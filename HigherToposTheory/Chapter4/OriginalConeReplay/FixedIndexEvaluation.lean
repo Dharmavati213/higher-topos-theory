@@ -2,10 +2,6 @@ module
 
 import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluation
 
-/-!
-Ported from Book PR #1343 (box A), adapted to `main`.
--/
-
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory
 open LeanFormalizations.Quasicategories.EnrichedOver (constant)
@@ -54,8 +50,8 @@ theorem evaluate_constantIndex {J : Type j} [EnrichedCategory SSet.{s} J]
   intro f
   rw [evaluate_map_app]
   let G := (α.obj y).obj.toEnrichedFunctor
-  let hom := (diagramEnrichedHomProjection (α.obj x).obj.toEnrichedFunctor
-    (α.obj y).obj.toEnrichedFunctor i).app d ((α.map x y).app d f)
+  let hom := (diagramEnrichedHomProjection (α.obj x).obj.toEnrichedFunctor (α.obj
+      y).obj.toEnrichedFunctor i).app d ((α.map x y).app d f)
   let z := (α.obj x).obj.toEnrichedFunctor.obj i
   change (eComp SSet.{s} z (G.obj i) (G.obj i)).app d
       (hom, (G.map i i).app d ((eId SSet.{s} i).app d PUnit.unit)) = hom

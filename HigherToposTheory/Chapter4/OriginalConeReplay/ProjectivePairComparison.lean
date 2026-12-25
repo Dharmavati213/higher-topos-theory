@@ -4,10 +4,6 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluatio
 import all HigherToposTheory.Chapter5.CoherentNervePostcomposition
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 
-/-!
-Ported from Book PR #1343 (box A).
--/
-
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory Opposite SSet
 open LeanFormalizations.Quasicategories.RightMappingComparison (homMap)
 open HigherToposTheory

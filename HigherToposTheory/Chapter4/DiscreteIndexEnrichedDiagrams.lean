@@ -12,8 +12,6 @@ import Mathlib.CategoryTheory.MorphismProperty.LiftingProperty
 An ordinary diagram extends to the discrete enrichment by viewing its maps as
 unit-shaped enriched points. Restriction recovers the diagram and every
 transformation component.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

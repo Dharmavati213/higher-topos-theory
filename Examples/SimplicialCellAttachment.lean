@@ -7,8 +7,6 @@ import Mathlib.CategoryTheory.Monoidal.Closed.Enrichment
 In the self-enrichment of simplicial sets, the weight of the identity of the
 tensor unit against an identity contains the whole target simplicial set as
 a retract. In particular this includes the simplicial interval and its edge.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory CategoryTheory.Category MonoidalCategory
@@ -17,6 +15,8 @@ open HigherToposTheory.SimplicialArrowFactorization
 open scoped MonoidalClosed
 
 noncomputable section
+
+attribute [-instance] CategoryTheory.Enriched.Functor.instEnrichedCategoryFunctorType
 
 private abbrev unitGen : (𝟙_ SSet.{0}) ⟶ (𝟙_ SSet.{0}) := 𝟙 _
 
@@ -34,5 +34,7 @@ example (X : SSet.{0}) : ∃ (e : X ⟶ squareWeight unitGen (arrowDiagram (𝟙
   let fromArrow := arrowDiagram unitGen
   let toArrow := arrowDiagram (𝟙 X)
   let e : X ⟶ squareWeight unitGen toArrow := squareLift (f := fromArrow) (g := toArrow) p p w
-  exact ⟨e, _, (squareLift_source_assoc (f := fromArrow) (g := toArrow) p p w q).trans
-    (MonoidalClosed.unitNatIso.hom_inv_id_app X)⟩
+  refine ⟨e, diagramEnrichedHomProjection fromArrow.toEnrichedFunctor toArrow.toEnrichedFunctor
+      .source ≫ q, ?_⟩
+  have h := squareLift_source_assoc (f := fromArrow) (g := toArrow) p p w q
+  exact h.trans (MonoidalClosed.unitNatIso.hom_inv_id_app X)

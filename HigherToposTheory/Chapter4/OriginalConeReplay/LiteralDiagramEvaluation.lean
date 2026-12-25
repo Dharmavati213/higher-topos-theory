@@ -3,11 +3,7 @@ module
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramRestriction
 public import HigherToposTheory.Chapter5.CoherentForwardHomTriangle
 public import HigherToposTheory.Chapter5.BifibrantCollageUniverse
-import HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
-
-/-!
-Ported from Book PR #1343 (box A), adapted to `main`.
--/
+import all HigherToposTheory.Chapter2.CoherentNerveRightMappingUniverse
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory HigherToposTheory.StrictSimplicialDiagrams
@@ -137,7 +133,8 @@ public theorem literalEvaluation_postcompose
 original ordinary component at the given index object. -/
 public theorem originalTransformationPoint_component {F G : P.FullSubcategory} (α : F.obj ⟶ G.obj)
     (i : I) :
-    eHomEquiv SSet.{s} α ≫ diagramEnrichedHomProjection F.obj.toEnrichedFunctor G.obj.toEnrichedFunctor i =
+    eHomEquiv SSet.{s} α ≫ diagramEnrichedHomProjection F.obj.toEnrichedFunctor
+        G.obj.toEnrichedFunctor i =
       eHomEquiv SSet.{s} (component α i) :=
   diagram_eHomEquiv_π α i
 

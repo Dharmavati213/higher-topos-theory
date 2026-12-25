@@ -1,15 +1,12 @@
 module
 
 public import HigherToposTheory.Chapter4.EnrichedChunkHomotopyClasses
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Enlarging a chunk without changing its localized image
 
 The actual inclusion of bifibrant objects is a Bergner weak equivalence
 when the enlargement has the same essential image in the model localization.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

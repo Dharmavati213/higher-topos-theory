@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.ConeRepresentablePresheaves
 public import HigherToposTheory.Chapter1.EnrichedDiagramTensors
-import HigherToposTheory.Chapter1.EnrichedDiagramTensors
+import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
 import all HigherToposTheory.Chapter4.OriginalConeReplay.OriginalConeLegData
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYoneda
 
@@ -12,8 +12,6 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeRepresentableYone
 The transformation for HTT 4.2.4.1 starts at the diagonal representable of
 the supplied apex. Its targets are the original opposite diagram of
 representables and the specified replacement of that diagram.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

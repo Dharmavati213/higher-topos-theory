@@ -15,8 +15,6 @@ The comparison in the geometric localization intertwines composition by a
 specified edge with composition by its actual enriched point. It uses the
 coherent counit on each Hom, so it also applies after a map out of the
 coherent nerve, such as evaluation into a functor quasicategory.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

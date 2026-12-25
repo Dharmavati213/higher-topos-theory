@@ -14,8 +14,6 @@ HTT Theorem 4.2.4.1 takes the extension of the original diagram to the
 right cone determined by a supplied compatible family of legs. The mixed
 hom maps in this construction are those legs. The join description follows
 the shared construction `EnrichedOver.Fibers.cone`.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

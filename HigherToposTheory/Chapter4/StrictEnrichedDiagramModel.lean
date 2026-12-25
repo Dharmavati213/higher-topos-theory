@@ -9,7 +9,6 @@ import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
 import HigherToposTheory.Chapter1.KanComplexes
 import LeanFormalizations.Quasicategories.SimplicialNerve.Quasicategory
 import Mathlib.CategoryTheory.Adjunction.Limits
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Bifibrant objects in the strict diagram comparison
@@ -18,8 +17,6 @@ This module identifies the restrictions of the two full enriched categories
 used in HTT Proposition 4.2.4.4. It uses the actual model structures on the
 ambient and strict diagram categories. The point-set comparison needs the
 objectwise cofibrancy and fibrancy of the projectively bifibrant diagrams.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section
