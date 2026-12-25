@@ -39,7 +39,7 @@ open LeanFormalizations.Quasicategories (arrowEndpoint)
 open HigherToposTheory
 open HigherToposTheory.LocalMorphismClasses
   (equivalenceArrows isPullbackStableArrowClass_equivalenceArrows
-    isLocalMorphismClass_equivalenceArrows isLocalMorphismClass_univ_spaces
+    isLocalMorphismClass_univ_spaces
     isColimitDiagram_arrow_iff isCartesianTransformation_of_discreteNerve
     coneRadialEdge δ_zero_coneRadialEdge δ_one_coneRadialEdge)
 open scoped Cardinal Simplicial
@@ -316,19 +316,20 @@ theorem not_isStableUnderSmallCoproducts_isoOrInitial_relativelyCompact
       (radFalse ≫ arrowEndpoint spaces.{0} 0) hEdgeSrc hEdgeTgt hApexInit)
 
 /-- Combined moving positive and negative witnesses for HTT Proposition 6.1.6.7 in `spaces.{0}`:
-1. There exists an uncountable regular cardinal `τ ≥ ℵ₀` where `spaces.{0}` is `τ`-accessible
-   and `spaces.{0}^τ` is pullback-closed.
+1. There exist regular cardinals `κ < τ` with `ℵ₀ < τ` where `spaces.{0}` is `κ`- and
+   `τ`-accessible and `spaces.{0}^τ` is pullback-closed.
 2. For `S = Set.univ`, `S_τ` is pullback-stable and coproduct-stable unconditionally; its
    restricted slices over `*` and `Bool` are essentially small unconditionally; it strictly
    contains `(equivalenceArrows spaces.{0})_τ` (containing both `id_*` and the non-equivalence
    `! : ∅ → *`); and the conditional locality and classifying-object implications from HTT Lemma
-   6.1.6.6 and HTT Proposition 6.1.6.3 instantiate.
-3. For `S = equivalenceArrows spaces.{0}`, the same holds for `(equivalenceArrows spaces.{0})_τ`.
-4. Dropping locality of `S`: for `T = isoOrInitialSourceArrowsSpaces`, `T_τ` is pullback-stable
-   and has essentially small restricted slices, yet fails `IsStableUnderSmallCoproducts` (and
-   hence fails `IsLocalMorphismClass`). -/
+   6.1.6.6 and HTT Lemma 6.1.3.7 (`ArrowClassLocalityPreservesLimits`, via HTT Proposition 6.1.6.3)
+   instantiate.
+3. Dropping locality of `S`: for `T = isoOrInitialSourceArrowsSpaces`, `T_τ` is pullback-stable
+   and contains both `id_*` and `!`, yet fails `IsStableUnderSmallCoproducts` (and hence fails
+   `IsLocalMorphismClass`). -/
 example :
-    ∃ τ : Cardinal.{0}, τ.IsRegular ∧ Cardinal.aleph0 < τ ∧
+    ∃ (κ τ : Cardinal.{0}), κ.IsRegular ∧ τ.IsRegular ∧ κ < τ ∧ Cardinal.aleph0 < τ ∧
+      IsKappaAccessibleQuasicategory.{1, 0, 0} spaces.{0} κ ∧
       IsKappaAccessibleQuasicategory.{1, 0, 0} spaces.{0} τ ∧
       IsPullbackClosedCompactObjects spaces.{0} τ ∧
       IsPullbackStableArrowClass (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ) ∧
@@ -336,10 +337,10 @@ example :
         (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ) ∧
       IsEssentiallySmallQuasicategory.{0}
         (arrowClassSlice (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ)
-          (spaces.ofKan (discreteKan Unit))).toSSet ∧
+          (spaces.ofKan (discreteKan Unit)) : SSet.{1}) ∧
       IsEssentiallySmallQuasicategory.{0}
         (arrowClassSlice (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ)
-          (spaces.ofKan (discreteKan Bool))).toSSet ∧
+          (spaces.ofKan (discreteKan Bool)) : SSet.{1}) ∧
       ((SSet.const (spaces.ofKan (discreteKan Unit)) : (Δ[1] : SSet.{1}) ⟶ spaces.{0}) ∈
         relativelyKappaCompactLocalClass spaces.{0} (equivalenceArrows spaces.{0}) τ) ∧
       (∃ u : (Δ[1] : SSet.{1}) ⟶ spaces.{0},
@@ -349,7 +350,7 @@ example :
         LocalMorphismClasses.IsLocalMorphismClass.{1, 0}
           (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ)) ∧
       (RelativeCompactCartesianPushoutHypothesis spaces.{0} τ →
-        ClassifyingObjectCriterionHypothesis spaces.{0}
+        ArrowClassLocalityPreservesLimits
           (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ) →
         ∃ y : spaces.{0} _⦋0⦌,
           IsClassifyingObject (relativelyKappaCompactLocalClass spaces.{0} Set.univ τ) y) ∧
@@ -360,7 +361,8 @@ example :
   have hPres : IsPresentableQuasicategory.{0, 1} spaces.{0} := isPresentableQuasicategory_spaces.{0}
   have hUniv : HasSmallUniversalColimits.{1, 0} spaces.{0} :=
     fun K _ ↦ @spaces_hasSmallUniversalColimits_original.{0} K _
-  obtain ⟨τ, hτReg, _, hτ₀, hAccτ, hPull, hStab, hCoprod, hEss, hLocCond, hClassCond⟩ :=
+  obtain ⟨κ, τ, hκReg, hτReg, _, hκτ, hτ₀, hAccκ, hAccτ, hPull, hStab, hCoprod, hEss, hLocCond,
+      hClassCond⟩ :=
     exists_classifyingObject_relativelyKappaCompactLocalClass_above
       hPres hUniv isLocalMorphismClass_univ_spaces.{0} Cardinal.aleph0
   let e : spaces.{0} _⦋0⦌ := spaces.ofKan (discreteKan PEmpty.{1})
@@ -381,7 +383,7 @@ example :
     · have h1 : uArrow.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = t := by
         rw [← huTgt', SSet.yonedaEquiv_comp]; congr 1; exact stdSimplex.obj₀Equiv.injective rfl
       exact h1.symm ▸ hCompT
-  refine ⟨τ, hτReg, hτ₀, hAccτ, hPull, hStab, hCoprod,
+  refine ⟨κ, τ, hκReg, hτReg, hκτ, hτ₀, hAccκ, hAccτ, hPull, hStab, hCoprod,
     hEss (spaces.ofKan (discreteKan Unit)),
     hEss (spaces.ofKan (discreteKan Bool)),
     ⟨const_mem_equivalenceArrows t,
@@ -391,29 +393,6 @@ example :
     isPullbackStableArrowClass_relativelyKappaCompactLocalClass
       isPullbackStable_isoOrInitialSourceArrowsSpaces τ,
     not_isStableUnderSmallCoproducts_isoOrInitial_relativelyCompact hτReg hτ₀.le hPull⟩
-
-/-- Threshold-form witness in `spaces.{0}`: `exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass`
-instantiates cleanly on `equivalenceArrows spaces.{0}`. -/
-example :
-    ∃ (κ σ : Cardinal.{0}), κ.IsRegular ∧
-      ∀ {τ : Cardinal.{0}}, τ.IsRegular → Cardinal.aleph0 < τ → σ ≤ τ →
-        HasSharpCardinalBound κ τ →
-        IsPullbackClosedCompactObjects spaces.{0} τ ∧
-        LocalMorphismClasses.IsStableUnderSmallCoproducts.{1, 0}
-          (relativelyKappaCompactLocalClass spaces.{0} (equivalenceArrows spaces.{0}) τ) ∧
-        IsEssentiallySmallQuasicategory.{0}
-          (arrowClassSlice
-            (relativelyKappaCompactLocalClass spaces.{0} (equivalenceArrows spaces.{0}) τ)
-            (spaces.ofKan (discreteKan Unit))).toSSet := by
-  have hPres : IsPresentableQuasicategory.{0, 1} spaces.{0} := isPresentableQuasicategory_spaces.{0}
-  have hUniv : HasSmallUniversalColimits.{1, 0} spaces.{0} :=
-    fun K _ ↦ @spaces_hasSmallUniversalColimits_original.{0} K _
-  obtain ⟨κ, σ, hκ, hAll⟩ :=
-    exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass
-      hPres hUniv (isLocalMorphismClass_equivalenceArrows spaces.{0})
-  exact ⟨κ, σ, hκ, fun hτ hτ₀ hστ hSharp ↦ by
-    have h := hAll hτ hτ₀ hστ hSharp
-    exact ⟨h.2.1, h.2.2.2.1, h.2.2.2.2.1 (spaces.ofKan (discreteKan Unit))⟩⟩
 
 end
 

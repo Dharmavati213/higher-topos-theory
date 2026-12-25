@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter6.ClassifyingObjectCharacterization
 public import HigherToposTheory.Chapter6.ClassifyingObjects
 public import HigherToposTheory.Chapter6.CompactObjectsEssentiallySmall
 public import HigherToposTheory.Chapter6.CompactSubobjectStability
@@ -64,8 +65,10 @@ Formalization of [HTT Proposition 6.1.6.7](https://www.math.ias.edu/~lurie/paper
    - Cartesian pushout stability of `S_τ` reduces directly to HTT Lemma 6.1.6.6
      (`RelativeCompactCartesianPushoutHypothesis`, matching the exact statement of PR #1827).
    - Locality of `S_τ` then follows unconditionally from `isLocalMorphismClass_iff_coproductAndPushoutDescent`.
-   - Existence of a classifying object for `S_τ` then follows from HTT Proposition 6.1.6.3
-     (`ClassifyingObjectCriterionHypothesis`).
+   - Existence of a classifying object for `S_τ` then follows directly from HTT Proposition 6.1.6.3
+     (`exists_classifyingObject_iff_local_and_essentiallySmall` in
+     `ClassifyingObjectCharacterization`), leaving only its `ArrowClassLocalityPreservesLimits S_τ`
+     hypothesis (the `(2) ↔ (3)` limit-preservation clause of HTT Lemma 6.1.3.7).
 -/
 
 @[expose] public section
@@ -88,14 +91,6 @@ def relativelyKappaCompactLocalClass (X : SSet.{u + 1})
     (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)) (κ : Cardinal.{u}) :
     Set ((Δ[1] : SSet.{u + 1}) ⟶ X) :=
   S ∩ relativelyKappaCompactArrows X κ
-
-/-- The full subcategory of the slice `X_{/x} = simplicialOvercategory (SSet.const x)` spanned by
-morphisms belonging to `S` (HTT Proposition 6.1.6.3(2) / 6.1.6.7). -/
-def arrowClassSlice {X : SSet.{u}} (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) (x : X _⦋0⦌) :
-    (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)).Subcomplex :=
-  fullSubcategory (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
-    (fun v ↦ arrowVertexEquiv X
-      ((overcategoryArrow (SSet.const x)).app (op ⦋0⦌) (HomotopyCategory.objEquiv v)) ∈ S)
 
 /-- The full subcategory of the strict arrow target fiber `fixedTargetArrowFiber (SSet.const x)`
 spanned by morphisms belonging to `S`. -/
@@ -132,15 +127,6 @@ def RelativeCompactCartesianPushoutHypothesis (X : SSet.{u + 1})
       (arrowVertexEquiv X (α.app (op ⦋0⦌) (squareShapeVertex 0 1))) →
     IsRelativelyKappaCompact.{u + 1, u, u} τ
       (arrowVertexEquiv X (α.app (op ⦋0⦌) (squareShapeVertex 1 1)))
-
-/-- Exact statement of the sufficient direction of **HTT Proposition 6.1.6.3**: a local class `S`
-whose restricted slices `arrowClassSlice S x` are all essentially small admits a classifying
-object. -/
-def ClassifyingObjectCriterionHypothesis (X : SSet.{u + 1})
-    (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)) : Prop :=
-  LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S →
-  (∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S x : SSet.{u + 1})) →
-  ∃ y : X _⦋0⦌, IsClassifyingObject S y
 
 /-- If `S` is pullback-stable, then `S_κ = S ∩ relativelyKappaCompactArrows X κ` is
 pullback-stable. -/
@@ -2862,75 +2848,11 @@ private theorem small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKa
     (hSpec v₁).2.2.1 (hSpec v₂).2.2.1 (hSpec v₁).2.2.2.1 (hSpec v₂).2.2.2.1
     φ ((hπw v₁).trans (hπw v₂).symm) hφProj
 
-/-- **Essential smallness of restricted slices `X_{/x}^{S'}`** (used in HTT Proposition 6.1.6.7):
-in any presentable quasicategory `X` with universal small colimits that is `κ`-accessible, for
-every regular cardinal `τ ≥ κ`, every class `S' ⊆ relativelyKappaCompactArrows X τ`, and every
-object `x : X _⦋0⦌`, the full subcategory `arrowClassSlice S' x ⊆ X_{/x}` is essentially
-`u`-small. -/
-theorem isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
-    {X : SSet.{u + 1}} [X.Quasicategory]
-    (hLoc : IsLocallySmallQuasicategory.{u} X)
-    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
-    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
-    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
-    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
-    {S' : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
-    (hS' : S' ⊆ relativelyKappaCompactArrows X τ) (x : X _⦋0⦌) :
-    IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S' x).toSSet := by
-  let : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-    quasicategory_simplicialOvercategory _
-  refine IsEssentiallySmallQuasicategory.fullSubcategory_mono
-    (Q := fun v ↦ arrowVertexEquiv X
-      ((overcategoryArrow (SSet.const x)).app (op ⦋0⦌) (HomotopyCategory.objEquiv v)) ∈
-      relativelyKappaCompactArrows X τ)
-    (fun _ hv ↦ hS' hv) ?_
-  let OverX := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
-  let FibX := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
-  let SubOver := arrowClassSlice (relativelyKappaCompactArrows X τ) x
-  let SubFib := fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x
-  let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
-  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
-  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
-    functorSimplicialSet_quasicategory _ _
-  let : FibX.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
-  let : SubOver.toSSet.Quasicategory := fullSubcategory_quasicategory _
-  let : SubFib.toSSet.Quasicategory := fullSubcategory_quasicategory _
-  rw [isEssentiallySmallQuasicategory_iff_small_isomorphismClasses]
-  refine ⟨?_, isLocallySmallQuasicategory_fullSubcategory
-    (isLocallySmallQuasicategory_simplicialOvercategory hLoc (SSet.const x)) _⟩
-  have hSmallFib : Small.{u} ((hoFunctor ⋙ isomorphismClasses).obj SubFib.toSSet) :=
-    small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKappaCompact
-      hLoc hAcc hColim hUniv hτ hκτ x
-  let e := overcategoryToFixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
-  have he : categoricalEquivalences e :=
-    categoricalEquivalences_overcategoryToFixedTargetArrowFiber (SSet.const x)
-  obtain ⟨ffE⟩ := ((SimplicialMap.isGeometricEquivalence_iff e).1
-    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ he)).1.ordinary
-  let eSub : SubOver.toSSet ⟶ SubFib.toSSet :=
-    lift_fullSubcategory_of_vertices _ (SubOver.ι ≫ e) (fun v ↦ (mem_fullSubcategory_obj_zero _ _).1 v.property)
-  let F := mapHomotopyCategory eSub
-  let q : (hoFunctor ⋙ isomorphismClasses).obj SubOver.toSSet →
-      (hoFunctor ⋙ isomorphismClasses).obj SubFib.toSSet :=
-    Quotient.map F.obj fun _ _ ⟨i⟩ ↦ ⟨F.mapIso i⟩
-  refine small_of_injective (f := q) ?_
-  refine Quotient.ind fun a ↦ Quotient.ind fun b hab ↦ ?_
-  obtain ⟨i⟩ := Quotient.exact hab
-  obtain ⟨ffOver⟩ := (isFullyFaithful_fullSubcategory_ι (C := OverX) _).ordinary
-  have hComm : SubOver.ι ≫ e = eSub ≫ SubFib.ι := (SSet.Subcomplex.lift_ι _ _).symm
-  have hMapIso : (mapHomotopyCategory e).obj ((mapHomotopyCategory SubOver.ι).obj a) ≅
-      (mapHomotopyCategory e).obj ((mapHomotopyCategory SubOver.ι).obj b) := by
-    have hEq (z : SubOver.toSSet.HomotopyCategory) :
-        (mapHomotopyCategory e).obj ((mapHomotopyCategory SubOver.ι).obj z) =
-          (mapHomotopyCategory SubFib.ι).obj (F.obj z) := by
-      have h := congrArg (fun m : SubOver.toSSet ⟶ FibX ↦ (mapHomotopyCategory m).obj z) hComm
-      dsimp only [FibX, F] at h ⊢
-      simpa only [mapHomotopyCategory_comp, Functor.comp_obj] using h
-    exact eqToIso (hEq a) ≪≫ (mapHomotopyCategory SubFib.ι).mapIso i ≪≫ eqToIso (hEq b).symm
-  exact Quotient.sound ⟨ffOver.preimageIso (ffE.preimageIso hMapIso)⟩
-
 /-- **Essential smallness of restricted strict arrow fibers `fixedTargetArrowClassFiber S' x`**:
-same bound as `isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact` for the
-strict target fiber `pullback (arrowEndpoint X 1) (SSet.const x)`. -/
+in any locally small `κ`-accessible quasicategory `X` with small universal colimits, for every
+regular cardinal `τ ≥ κ`, every class `S' ⊆ relativelyKappaCompactArrows X τ`, and every
+object `x : X _⦋0⦌`, the full subcategory `fixedTargetArrowClassFiber S' x` of the strict target
+fiber `pullback (arrowEndpoint X 1) (SSet.const x)` is essentially `u`-small. -/
 theorem isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKappaCompact
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hLoc : IsLocallySmallQuasicategory.{u} X)
@@ -2977,6 +2899,47 @@ theorem isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKap
   obtain ⟨K, hKs, hKk, m, hm⟩ := hOverLoc (g.app (op ⦋0⦌) y) (g.app (op ⦋0⦌) z)
   exact ⟨K, hKs, hKk, m ≫ r, simplicialGeometricWeakEquivalences.comp_mem _ _ hm
     ((geometricEquivalence_iff_homotopyInverse r).2 ⟨rightMappingSpaceMap g y z, hr₂, hr₁⟩)⟩
+
+/-- **Essential smallness of restricted slices `X_{/x}^{S'}`** (used in HTT Proposition 6.1.6.7):
+in any locally small `κ`-accessible quasicategory `X` with small universal colimits, for every
+regular cardinal `τ ≥ κ`, every class `S' ⊆ relativelyKappaCompactArrows X τ`, and every
+object `x : X _⦋0⦌`, the full subcategory `arrowClassSlice S' x ⊆ X_{/x}` is essentially
+`u`-small. -/
+theorem isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    (hLoc : IsLocallySmallQuasicategory.{u} X)
+    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
+    {S' : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
+    (hS' : S' ⊆ relativelyKappaCompactArrows X τ) (x : X _⦋0⦌) :
+    IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S' x : SSet.{u + 1}) := by
+  have hx : (SSet.yonedaEquiv.symm x : (Δ[0] : SSet.{u + 1}) ⟶ X) = SSet.const x :=
+    SSet.yonedaEquiv.injective (by rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const])
+  have hFib : IsEssentiallySmallQuasicategory.{u}
+      (arrowClassFixedTargetSlice S' (SSet.yonedaEquiv.symm x) : SSet.{u + 1}) := by
+    rw [arrowClassFixedTargetSlice_eq_fullSubcategory, hx]
+    exact isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKappaCompact
+      hLoc hAcc hColim hUniv hτ hκτ hS' x
+  let : (simplicialOvercategory (SSet.yonedaEquiv.symm x)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let : (arrowClassSlice S' x : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : (fixedTargetArrowFiber (SSet.yonedaEquiv.symm x)).Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+  have : (arrowClassFixedTargetSlice S' (SSet.yonedaEquiv.symm x) : SSet.{u + 1}).Quasicategory := by
+    rw [arrowClassFixedTargetSlice_eq_fullSubcategory]
+    exact fullSubcategory_quasicategory _
+  obtain ⟨f, _, hf⟩ := exists_categoricalEquivalence_arrowClassSlice_fixedTarget S' x
+  obtain ⟨g, hfg, hgf⟩ := (categoricalEquivalences_iff_exists_inverse f).1 hf
+  have hg : categoricalEquivalences g :=
+    (categoricalEquivalences_iff_exists_inverse g).2 ⟨f, hgf, hfg⟩
+  obtain ⟨K, hKs, hKq, m, hm⟩ := hFib
+  exact ⟨K, hKs, hKq, m ≫ g, categoricalEquivalences.comp_mem _ _ hm hg⟩
 
 /-! ### Section 4: Assembly of HTT Proposition 6.1.6.7 -/
 
@@ -3049,7 +3012,7 @@ theorem isStableUnderCartesianArrowPushouts_relativelyKappaCompactLocalClass
   exact ⟨hSouth, hEast, h11S, h6166 σ hCart hPushEnds h00.2 h10.2 h01.2⟩
 
 /-- **Locality of `S_τ`** (first half of HTT Proposition 6.1.6.7): in a presentable quasicategory
-`X` with universal small colimits and a local class `S`, for every regular cardinal `τ ≥ κ` such
+`X` with universal small colimits and a local class `S`, for every regular cardinal `τ > κ` such
 that `X` is `κ`-accessible, `X^τ` is pullback-closed, and HTT Lemma 6.1.6.6 holds at rank `τ`,
 the class `S_τ = S ∩ relativelyKappaCompactArrows X τ` is local. -/
 theorem isLocalMorphismClass_relativelyKappaCompactLocalClass
@@ -3057,7 +3020,7 @@ theorem isLocalMorphismClass_relativelyKappaCompactLocalClass
     (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
     {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
-    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
+    (hτ : τ.IsRegular) (hκτ : κ < τ)
     (hPull : IsPullbackClosedCompactObjects X τ)
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
     (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S)
@@ -3069,53 +3032,57 @@ theorem isLocalMorphismClass_relativelyKappaCompactLocalClass
     hPb hColim hUniv (relativelyKappaCompactLocalClass X S τ)).2
     ⟨isPullbackStableArrowClass_relativelyKappaCompactLocalClass hS.1 τ,
       isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass
-        hColim hAcc hUniv hτ hκτ hPull hS,
+        hColim hAcc hUniv hτ hκτ.le hPull hS,
       isStableUnderCartesianArrowPushouts_relativelyKappaCompactLocalClass hColim hS h6166⟩
 
 /-- **HTT Proposition 6.1.6.7 (fixed pullback-closed rank `τ`).**
 Let `X` be a locally small `κ`-accessible quasicategory admitting small universal colimits,
-`S` a local class of morphisms in `X`, and `τ ≥ κ` a regular cardinal such that `X^τ` is closed
+`S` a local class of morphisms in `X`, and `τ > κ` a regular cardinal such that `X^τ` is closed
 under pullbacks. Given HTT Lemma 6.1.6.6 at rank `τ` (`RelativeCompactCartesianPushoutHypothesis`)
-and HTT Proposition 6.1.6.3 for `S_τ` (`ClassifyingObjectCriterionHypothesis`), the class `S_τ`
-is local, every restricted slice `arrowClassSlice S_τ x` is essentially small, and `S_τ` admits a
-classifying object. -/
+and the limit-preservation clause of HTT Lemma 6.1.3.7 for `S_τ`
+(`ArrowClassLocalityPreservesLimits`), the class `S_τ` is local, every restricted slice
+`arrowClassSlice S_τ x` is essentially small, and `S_τ` admits a classifying object (via
+`exists_classifyingObject_iff_local_and_essentiallySmall`). -/
 theorem exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hLoc : IsLocallySmallQuasicategory.{u} X)
     (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
     {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
-    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
+    (hτ : τ.IsRegular) (hκτ : κ < τ)
     (hPull : IsPullbackClosedCompactObjects X τ)
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
     (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S)
     (h6166 : RelativeCompactCartesianPushoutHypothesis X τ)
-    (h6163 : ClassifyingObjectCriterionHypothesis X (relativelyKappaCompactLocalClass X S τ)) :
+    (h6137 : ArrowClassLocalityPreservesLimits (relativelyKappaCompactLocalClass X S τ)) :
     LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
         (relativelyKappaCompactLocalClass X S τ) ∧
       (∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u}
-        (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x).toSSet) ∧
+        (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1})) ∧
       ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactLocalClass X S τ) y := by
   have hLocSτ : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
       (relativelyKappaCompactLocalClass X S τ) :=
     isLocalMorphismClass_relativelyKappaCompactLocalClass
       hColim hUniv hAcc hτ hκτ hPull hS h6166
   have hEss : ∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u}
-      (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x).toSSet := fun x ↦
+      (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1}) := fun x ↦
     isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
-      hLoc hAcc hColim hUniv hτ hκτ (Set.inter_subset_right (s := S)) x
-  exact ⟨hLocSτ, hEss, h6163 hLocSτ hEss⟩
+      hLoc hAcc hColim hUniv hτ hκτ.le (Set.inter_subset_right (s := S)) x
+  have hPres : IsPresentableQuasicategory.{u, u + 1} X := ⟨⟨hLoc, κ, hAcc⟩, hColim⟩
+  exact ⟨hLocSτ, hEss,
+    (exists_classifyingObject_iff_local_and_essentiallySmall hPres hUniv hLocSτ.1 h6137).2
+      ⟨hLocSτ, hEss⟩⟩
 
 /-- **HTT Proposition 6.1.6.7 (cofinal existence above any cardinal cutoff `κ₀`).**
 Let `X` be a presentable quasicategory in which small colimits are universal and let `S` be a
-local class of morphisms in `X`. Above every cardinal cutoff `κ₀`, there exists an uncountable
-regular cardinal `τ ≥ κ₀` such that:
-1. `X` is `τ`-accessible and `X^τ` is closed under pullbacks (unconditional);
+local class of morphisms in `X`. Above every cardinal cutoff `κ₀`, there exist regular cardinals
+`κ < τ` with `κ₀ ≤ τ` and `ℵ₀ < τ` such that:
+1. `X` is `κ`-accessible and `τ`-accessible, and `X^τ` is closed under pullbacks (unconditional);
 2. `S_τ` is pullback-stable and stable under small coproducts (unconditional);
 3. every restricted slice `arrowClassSlice S_τ x` is essentially small (unconditional);
 4. under HTT Lemma 6.1.6.6 at rank `τ`, `S_τ` is local;
-5. under HTT Lemma 6.1.6.6 at rank `τ` and HTT Proposition 6.1.6.3 for `S_τ`, `S_τ` has a
-   classifying object. -/
+5. under HTT Lemma 6.1.6.6 at rank `τ` and HTT Lemma 6.1.3.7 `(2) ↔ (3)` for `S_τ`
+   (`ArrowClassLocalityPreservesLimits`), `S_τ` has a classifying object (via HTT Prop 6.1.6.3). -/
 theorem exists_classifyingObject_relativelyKappaCompactLocalClass_above
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hPres : IsPresentableQuasicategory.{u, u + 1} X)
@@ -3123,43 +3090,45 @@ theorem exists_classifyingObject_relativelyKappaCompactLocalClass_above
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
     (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S)
     (κ₀ : Cardinal.{u}) :
-    ∃ τ : Cardinal.{u}, τ.IsRegular ∧ κ₀ ≤ τ ∧ Cardinal.aleph0 < τ ∧
+    ∃ (κ τ : Cardinal.{u}), κ.IsRegular ∧ τ.IsRegular ∧ κ₀ ≤ τ ∧ κ < τ ∧
+      Cardinal.aleph0 < τ ∧
+      IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ ∧
       IsKappaAccessibleQuasicategory.{u + 1, u, u} X τ ∧
       IsPullbackClosedCompactObjects X τ ∧
       IsPullbackStableArrowClass (relativelyKappaCompactLocalClass X S τ) ∧
       LocalMorphismClasses.IsStableUnderSmallCoproducts.{u + 1, u}
         (relativelyKappaCompactLocalClass X S τ) ∧
       (∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u}
-        (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x).toSSet) ∧
+        (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1})) ∧
       (RelativeCompactCartesianPushoutHypothesis X τ →
         LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
           (relativelyKappaCompactLocalClass X S τ)) ∧
       (RelativeCompactCartesianPushoutHypothesis X τ →
-        ClassifyingObjectCriterionHypothesis X (relativelyKappaCompactLocalClass X S τ) →
+        ArrowClassLocalityPreservesLimits (relativelyKappaCompactLocalClass X S τ) →
         ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactLocalClass X S τ) y) := by
-  obtain ⟨κ, τ, _, hτReg, hκ₀τ, hκτ, hτ₀, hAcc, hAccτ, hPull⟩ :=
+  obtain ⟨κ, τ, hκReg, hτReg, hκ₀τ, hκτ, hτ₀, hAcc, hAccτ, hPull⟩ :=
     exists_regular_pullbackClosed_above hPres κ₀
   have hLoc : IsLocallySmallQuasicategory.{u} X := hPres.1.1
   have hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X := hPres.2
-  refine ⟨τ, hτReg, hκ₀τ, hτ₀, hAccτ, hPull,
+  refine ⟨κ, τ, hκReg, hτReg, hκ₀τ, hκτ, hτ₀, hAcc, hAccτ, hPull,
     isPullbackStableArrowClass_relativelyKappaCompactLocalClass hS.1 τ,
     isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass
       hColim hAcc hUniv hτReg hκτ.le hPull hS,
     fun x ↦ isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
       hLoc hAcc hColim hUniv hτReg hκτ.le (Set.inter_subset_right (s := S)) x,
     fun h6166 ↦ isLocalMorphismClass_relativelyKappaCompactLocalClass
-      hColim hUniv hAcc hτReg hκτ.le hPull hS h6166,
-    fun h6166 h6163 ↦
+      hColim hUniv hAcc hτReg hκτ hPull hS h6166,
+    fun h6166 h6137 ↦
       (exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed
-        hLoc hColim hUniv hAcc hτReg hκτ.le hPull hS h6166 h6163).2.2⟩
+        hLoc hColim hUniv hAcc hτReg hκτ hPull hS h6166 h6137).2.2⟩
 
 /-- **HTT Proposition 6.1.6.7 (threshold form for all sufficiently large regular `τ ≫ κ`).**
 In any presentable quasicategory `X` with universal small colimits and any local class `S`, there
-exist a regular cardinal `κ` and a cutoff `σ` such that for **every** uncountable regular cardinal
-`τ ≥ σ` sharply above `κ` (`HasSharpCardinalBound κ τ`), `X^τ` is pullback-closed, `S_τ` is
-pullback-stable, coproduct-stable, and has essentially small restricted slices unconditionally,
-and `S_τ` is local and admits a classifying object given HTT Lemma 6.1.6.6 at rank `τ` and HTT
-Proposition 6.1.6.3 for `S_τ`. -/
+exist a regular accessibility rank `κ` of `X` and a cutoff `σ` such that for **every** uncountable
+regular cardinal `τ ≥ σ` sharply above `κ` (`HasSharpCardinalBound κ τ`), `κ < τ`, `X^τ` is
+pullback-closed, `S_τ` is pullback-stable, coproduct-stable, and has essentially small restricted
+slices unconditionally, and `S_τ` is local and admits a classifying object given HTT Lemma 6.1.6.6
+at rank `τ` and HTT Lemma 6.1.3.7 `(2) ↔ (3)` (`ArrowClassLocalityPreservesLimits`) for `S_τ`. -/
 theorem exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hPres : IsPresentableQuasicategory.{u, u + 1} X)
@@ -3167,20 +3136,22 @@ theorem exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
     (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S) :
     ∃ (κ σ : Cardinal.{u}), κ.IsRegular ∧
+      IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ ∧
       ∀ {τ : Cardinal.{u}}, τ.IsRegular → Cardinal.aleph0 < τ → σ ≤ τ →
         HasSharpCardinalBound κ τ →
+        κ < τ ∧
         IsKappaAccessibleQuasicategory.{u + 1, u, u} X τ ∧
         IsPullbackClosedCompactObjects X τ ∧
         IsPullbackStableArrowClass (relativelyKappaCompactLocalClass X S τ) ∧
         LocalMorphismClasses.IsStableUnderSmallCoproducts.{u + 1, u}
           (relativelyKappaCompactLocalClass X S τ) ∧
         (∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u}
-          (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x).toSSet) ∧
+          (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1})) ∧
         (RelativeCompactCartesianPushoutHypothesis X τ →
           LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
             (relativelyKappaCompactLocalClass X S τ)) ∧
         (RelativeCompactCartesianPushoutHypothesis X τ →
-          ClassifyingObjectCriterionHypothesis X (relativelyKappaCompactLocalClass X S τ) →
+          ArrowClassLocalityPreservesLimits (relativelyKappaCompactLocalClass X S τ) →
           ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactLocalClass X S τ) y) := by
   obtain ⟨⟨hLoc, κ, hAcc⟩, hColim⟩ := hPres
   have hAcc' := hAcc
@@ -3188,23 +3159,23 @@ theorem exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass
   let : B.Quasicategory := hBq
   let : FunctorToTypes.Small.{u} B := hSmallB
   obtain ⟨σB, _, _, hBsmall⟩ := exists_isKappaSmall_of_small B
-  refine ⟨κ, max κ σB, hCol.isRegular, fun {τ} hτReg hτ₀ hστ hSharp ↦ ?_⟩
-  have hκτ : κ ≤ τ := le_trans (le_max_left _ _) hστ
+  refine ⟨κ, max (Order.succ κ) σB, hCol.isRegular, hAcc, fun {τ} hτReg hτ₀ hστ hSharp ↦ ?_⟩
+  have hκτ : κ < τ := lt_of_lt_of_le (Order.lt_succ κ) (le_trans (le_max_left _ _) hστ)
   have hBτ : IsKappaSmall B τ :=
     lt_of_lt_of_le hBsmall (Cardinal.lift_le.2 (le_trans (le_max_right _ _) hστ))
   have hPull : IsPullbackClosedCompactObjects X τ :=
     isPullbackClosedCompactObjects_of_sharp hCol hτReg hτ₀ hSharp hBτ f hf hComp hGen
-  refine ⟨hAcc.of_hasSharpCardinalBound hτReg hSharp, hPull,
+  refine ⟨hκτ, hAcc.of_hasSharpCardinalBound hτReg hSharp, hPull,
     isPullbackStableArrowClass_relativelyKappaCompactLocalClass hS.1 τ,
     isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass
-      hColim hAcc hUniv hτReg hκτ hPull hS,
+      hColim hAcc hUniv hτReg hκτ.le hPull hS,
     fun x ↦ isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
-      hLoc hAcc hColim hUniv hτReg hκτ (Set.inter_subset_right (s := S)) x,
+      hLoc hAcc hColim hUniv hτReg hκτ.le (Set.inter_subset_right (s := S)) x,
     fun h6166 ↦ isLocalMorphismClass_relativelyKappaCompactLocalClass
       hColim hUniv hAcc hτReg hκτ hPull hS h6166,
-    fun h6166 h6163 ↦
+    fun h6166 h6137 ↦
       (exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed
-        hLoc hColim hUniv hAcc hτReg hκτ hPull hS h6166 h6163).2.2⟩
+        hLoc hColim hUniv hAcc hτReg hκτ hPull hS h6166 h6137).2.2⟩
 
 end
 
