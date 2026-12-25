@@ -2556,6 +2556,7 @@ public import HigherToposTheory.Chapter7.NisnevichSchemeLifts
 public import HigherToposTheory.Chapter7.NisnevichSite
 public import HigherToposTheory.Chapter7.NisnevichSplittingFiltration
 public import HigherToposTheory.Chapter7.NormalizedRealCoarsening
+public import HigherToposTheory.Chapter7.NormedQuotientSpectrum
 public import HigherToposTheory.Chapter7.OpenExtensionByZero
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
@@ -2570,6 +2571,7 @@ public import HigherToposTheory.Chapter7.ProductLeftExactComparison
 public import HigherToposTheory.Chapter7.ProductLeftExactInverse
 public import HigherToposTheory.Chapter7.ProductWedgeComparison
 public import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
+public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
