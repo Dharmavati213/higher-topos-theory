@@ -2282,6 +2282,8 @@ public import HigherToposTheory.Chapter5.IndCanonicalRepresentative
 public import HigherToposTheory.Chapter5.IndObjectCharacterizations
 public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
+public import HigherToposTheory.Chapter5.LiteralAccessibleCoproducts
+public import HigherToposTheory.Chapter5.LiteralAccessibleProducts
 public import HigherToposTheory.Chapter5.LocalizationAtMorphismsAdjoint
 public import HigherToposTheory.Chapter5.PointwiseUnitCriterion
 public import HigherToposTheory.Chapter5.PostnikovTowerLimits
