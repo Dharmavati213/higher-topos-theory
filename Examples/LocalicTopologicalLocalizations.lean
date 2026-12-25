@@ -70,7 +70,7 @@ theorem setFin2_sheaves_topologicalLocalization_zeroLocalic
   exact ⟨hX', (localicSiteCharacterization.{0} 0 X').1 hX'⟩
 
 /-- Unconditional closed complement of a `(-1)`-truncated object in a `0`-localic ∞-topos
-(combining HTT Proposition 6.4.5.9 with `IsLocalic.closedComplement_zeroLocalic_locale`):
+(HTT Corollary 7.3.2.9, `IsLocalic.closedComplement_zeroLocalic`, with Proposition 6.4.5.9):
 `closedComplement Ũ.val` is `0`-localic with locale `Set.Ici U`, and categorically equivalent to
 `Shv(C, J')` for a small `0`-category `C` with finite limits. -/
 theorem closedComplement_zeroLocalic_locale_unconditional {X : SSet.{u + 1}}
@@ -83,9 +83,7 @@ theorem closedComplement_zeroLocalic_locale_unconditional {X : SSet.{u + 1}}
         ∃ (J' : InfinityGrothendieckTopology C)
           (φ : (closedComplement Ũ.val : SSet.{u + 1}) ⟶ (siteSheaves J' : SSet.{u + 1})),
           categoricalEquivalences φ := by
-  obtain ⟨hLoc, hLocale⟩ :=
-    hXloc.closedComplement_zeroLocalic_locale
-      (localicStableUnderTopologicalLocalization.{u, u + 1} 0) e U Ũ hŨ
+  obtain ⟨hLoc, hLocale⟩ := (hXloc.closedComplement_zeroLocalic e U).2 Ũ hŨ
   let : (closedComplement Ũ.val : SSet.{u + 1}).Quasicategory := hLoc.isInfinityTopos.quasicategory
   exact ⟨hLoc, hLocale, (localicSiteCharacterization.{u} 0 _).1 hLoc⟩
 
@@ -98,6 +96,19 @@ theorem bool_sheaves_closedComplement_zeroLocalic
     IsLocalic.{0, 1} 0 (closedComplement Ũ.val : SSet.{1}) :=
   (closedComplement_zeroLocalic_locale_unconditional
     (isLocalic_siteSheaves_completeLattice J 0) (OrderIso.refl _) (subterminalClass Ũ) Ũ rfl).1
+
+/-- HTT Corollary 7.3.2.9 in full on `Shv(nerve Bool, J)`, with its locale identified with
+`Sub(1)` by the identity: every subterminal class `U` has a `(-1)`-truncated representative `Ũ`,
+and `closedComplement Ũ.val` is `0`-localic with locale `Set.Ici U`. -/
+theorem bool_sheaves_exists_closedComplement_zeroLocalic
+    (J : InfinityGrothendieckTopology (nerve Bool))
+    (U : SubterminalClasses (siteSheaves J : SSet.{1})) :
+    ∃ Ũ : SubterminalVertices (siteSheaves J : SSet.{1}), subterminalClass Ũ = U ∧
+      IsLocalic.{0, 1} 0 (closedComplement Ũ.val : SSet.{1}) ∧
+        Nonempty (SubterminalClasses (closedComplement Ũ.val : SSet.{1}) ≃o Set.Ici U) := by
+  obtain ⟨⟨Ũ, hŨ⟩, h⟩ :=
+    (isLocalic_siteSheaves_completeLattice J 0).closedComplement_zeroLocalic (OrderIso.refl _) U
+  exact ⟨Ũ, hŨ, h Ũ hŨ⟩
 
 /-- For any small ordinary category `E` with finite limits and any Grothendieck topology `J` on
 `nerve E`, every topological localization of `Shv(nerve E, J)` is `1`-localic. -/

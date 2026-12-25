@@ -11,4 +11,5 @@ example : List Lean.Name :=
     ``HigherToposTheory.orderIsoIci_apply_val,
     ``HigherToposTheory.IsInfinityTopos.closedComplement_locale,
     ``HigherToposTheory.IsInfinityTopos.exists_isTopologicalLocalization_closedComplement,
-    ``HigherToposTheory.IsLocalic.closedComplement_zeroLocalic_locale]
+    ``HigherToposTheory.IsLocalic.closedComplement_zeroLocalic_locale,
+    ``HigherToposTheory.IsLocalic.closedComplement_zeroLocalic]
