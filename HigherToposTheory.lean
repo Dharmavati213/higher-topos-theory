@@ -2012,6 +2012,7 @@ public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
 public import HigherToposTheory.Chapter1.SimplicialEnrichedEquivalenceCore
+public import HigherToposTheory.Chapter1.SingularCoveringLifts
 public import HigherToposTheory.Chapter1.StrictArrowFiber
 public import HigherToposTheory.Chapter1.StrictCompositeObstruction
 public import HigherToposTheory.Chapter1.StrictNerveSimplices
@@ -2648,6 +2649,7 @@ public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandContinuousActions
 public import HigherToposTheory.Chapter7.WielandLoopSpacePresheaf
+public import HigherToposTheory.Chapter7.WielandSingularCircleCover
 public import HigherToposTheory.Foundations.EilenbergMacLaneComparison
 public import HigherToposTheory.Foundations.GroupObjectDescent
 public import HigherToposTheory.Foundations.SimplicialEilenbergMacLane
