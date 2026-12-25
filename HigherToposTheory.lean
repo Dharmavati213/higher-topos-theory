@@ -2653,6 +2653,7 @@ public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandContinuousActions
 public import HigherToposTheory.Chapter7.WielandLoopSpacePresheaf
 public import HigherToposTheory.Chapter7.WielandSingularCircleCover
+public import HigherToposTheory.Chapter7.WielandSingularHomotopyQuotient
 public import HigherToposTheory.Foundations.EilenbergMacLaneComparison
 public import HigherToposTheory.Foundations.GroupObjectDescent
 public import HigherToposTheory.Foundations.SimplicialEilenbergMacLane
