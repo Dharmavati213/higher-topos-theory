@@ -10,6 +10,7 @@ import all HigherToposTheory.Chapter4.GeometricUniverseLift
 import all HigherToposTheory.Chapter5.PresentableRepresentability.FullyFaithfulYonedaRestriction
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LocalizationLimitReflection
 import HigherToposTheory.Chapter6.UniversalColimits
+import HigherToposTheory.Chapter6.LeftFibrationUniqueness
 
 /-!
 # Representability in an independently chosen ambient universe
@@ -56,10 +57,10 @@ equivalence to its printed mapping-space classifier. -/
 set_option backward.isDefEq.respectTransparency false in
 /-- An actual representer makes the original functor preserve the given
 limiting cones at the original smallness bound. -/
-theorem IsRepresentedInAmbient.preservesLimitsOfSmallShapes
+theorem IsRepresentedInAmbient.preservesSmallLimits
     {C : SSet.{max (u+1) w}} [C.Quasicategory]
     {f : C.op ⟶ (SSet.uliftFunctor.{w,u+1}).obj spaces.{u}}
-    (hf : IsRepresentedInAmbient f) : PreservesLimitsOfSmallShapes.{max (u+1) w,u} f := by
+    (hf : IsRepresentedInAmbient f) : PreservesSmallLimits.{u,max (u+1) w} f := by
   obtain ⟨x, hx⟩ := hf
   let : C.op.Quasicategory := quasicategory_op
   let : (A.{u,w}.obj spaces.{u}).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
@@ -73,7 +74,7 @@ theorem IsRepresentedInAmbient.preservesLimitsOfSmallShapes
   intro K _ q hq
   let r := liftLimitCone.{max (u+1) w,(max (u+1) w)+1} q
   have hr := (isLimitDiagram_liftLimitCone_iff q).2 hq
-  have hR := printedCovariantYonedaRestriction_preservesLimits (SSet.opObjEquiv.symm x) r hr
+  have hR := isLimitDiagram_comp_printedCovariantYonedaRestriction (SSet.opObjEquiv.symm x) r hr
   have hcomp := (isLimitDiagram_iff_of_areHomotopic (hx.comp_left r)).2 hR
   let q' := ((r ≫ Q.{u,w}.map f) ≫ R) ≫ T
   have hcomp' : IsLimitDiagram (q' ≫ ambientSpacesValueLift.{u+1,w}) := by
@@ -94,8 +95,8 @@ theorem representable_iff_preservesSmallLimits_inAmbient
     {C : SSet.{max (u+1) w}} [C.Quasicategory]
     (hC : IsPresentableQuasicategory.{u, max (u+1) w} C)
     (F : C.op ⟶ (SSet.uliftFunctor.{w,u+1}).obj spaces.{u}) :
-    IsRepresentedInAmbient F ↔ PreservesLimitsOfSmallShapes.{max (u+1) w,u} F := by
-  refine ⟨IsRepresentedInAmbient.preservesLimitsOfSmallShapes, fun hF ↦ ?_⟩
+    IsRepresentedInAmbient F ↔ PreservesSmallLimits.{u,max (u+1) w} F := by
+  refine ⟨IsRepresentedInAmbient.preservesSmallLimits, fun hF ↦ ?_⟩
   obtain ⟨B, hB, e, he, hP⟩ := exists_adjacent_presentable_model hC
   let : B.op.Quasicategory := quasicategory_op
   let : C.op.Quasicategory := quasicategory_op
@@ -108,9 +109,9 @@ theorem representable_iff_preservesSmallLimits_inAmbient
   let ff := fullyFaithfulSSetULift.{u+1,w}
   let G := ff.preimage (e' ≫ F)
   have hG : A.{u,w}.map G = e' ≫ F := ff.map_preimage _
-  have hg : PreservesSmallLimits G :=
-    (preservesLimitsOfSmallShapes_lift_iff.{u,u+1,w} G).1 (hG.symm ▸
-      (preservesLimitsOfSmallShapes_comp_equivalence_iff he' F).2 hF)
+  have hg : PreservesSmallLimits.{u} G :=
+    (preservesSmallLimits_lift_iff.{u,u+1,w} G).1 (hG.symm ▸
+      (preservesSmallLimits_comp_equivalence_iff he' F).2 hF)
   obtain ⟨a, ha⟩ := (representable_iff_preservesSmallLimits hP G).2 hg
   let x : C _⦋0⦌ := e.app (op ⦋0⦌) (ULift.up a)
   let a' : B.op _⦋0⦌ := SSet.opObjEquiv.symm a
