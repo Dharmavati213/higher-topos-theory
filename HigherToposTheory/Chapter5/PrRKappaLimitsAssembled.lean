@@ -19,11 +19,11 @@ as far as they are proved:
   `SubcategoryLimitClosureComplete.largeCatKappaFiltered_isClosedUnderSmallLimitDiagrams`.
 * Theorem 5.5.3.18 in closure form is `prR_isClosedUnderSmallLimitDiagrams`, which is proved
   from HTT Proposition 5.5.3.3(1) (`PresentableFibrationClassification`) and HTT
-  Proposition 5.5.3.17 (`SectionPresentability`). These two remain explicit hypotheses. On the
-  Book, Proposition 5.5.3.3(1) is proved for bases in `SSet.{u + 1}`
+  Proposition 5.5.3.17 (`SectionPresentability`). These two remain explicit hypotheses.
+  Proposition 5.5.3.3(1) is formalized for bases in `SSet.{u + 1}`, given Corollary 5.5.2.9(2)
   (`ClassifiesCartesianFibration.isPresentableFibration_iff_of_adjointFunctorTheorem`), while
   `PresentableFibrationClassification` quantifies over bases in the universe `SSet.{u + 2}` of
-  `\widehat{Cat}_∞`; Proposition 5.5.3.17 is proved only in part (row 5.5.3.17).
+  `\widehat{Cat}_∞`. Proposition 5.5.3.17 is proved only in part.
 
 ## Main declarations
 
