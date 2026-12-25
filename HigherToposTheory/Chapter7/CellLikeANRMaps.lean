@@ -2,11 +2,14 @@ module
 
 public import HigherToposTheory.Chapter7.CellLikeSheafMaps
 public import HigherToposTheory.Chapter7.LocalFillersHomotopyGroups
+public import HigherToposTheory.Chapter7.ToposShape.ParacompactShapeEquivalence
 public import Mathlib.Topology.Homotopy.Equiv
 public import Mathlib.Topology.TietzeExtension
 
 import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
 import HigherToposTheory.Chapter5.FullyFaithfulLeftAdjoints
+import Mathlib.Topology.EMetricSpace.Paracompact
+import Mathlib.Topology.GDelta.MetrizableSpace
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
 /-!
@@ -38,11 +41,20 @@ HTT Corollary 7.3.6.5 in `HigherToposTheory.Chapter7.CellLikeSheafMaps`.
   - `HomotopyEquivalenceSectionsEquivalence` for (2) ⇒ (1): HTT Corollary 7.1.4.4 and Proposition
     7.1.5.1, for a proper map of locally compact ANRs satisfying (2) for every open subset;
   - `CellLikeRestrictionHomotopyEquivalence` for (3) ⇒ (2): the classical theorem cited as [37].
+* `shapeEquivalenceHomotopyEquivalence_of_openSubsetsHaveCWHomotopyType`: the input for (1) ⇒ (2)
+  follows from HTT Proposition 7.1.6.8 and the classical fact `OpenSubsetsHaveCWHomotopyType` that
+  open subsets of ANRs have the homotopy type of CW complexes. The restriction to an open `U` of
+  the criterion of Proposition 7.1.6.8 is `isSectionsEquivalence_constantSheaf_iff`.
+* `cellLike_tfae_of_openSubsetsHaveCWHomotopyType`: the equivalence of the three conditions with
+  that input discharged. The inputs for (2) ⇒ (1) and (3) ⇒ (2) remain explicit.
+* `isSectionsEquivalence_constantSheaf_of_isHomotopyEquivalence`: the input for (2) ⇒ (1) holds
+  for constant sheaves, for every continuous map of metrizable spaces and every single open set.
 -/
 
 public section
 
-open CategoryTheory SSet TopologicalSpace Topology
+open CategoryTheory Opposite SSet TopologicalSpace Topology
+open LeanFormalizations.Quasicategories (HasSimplicialHomotopyInverse)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
@@ -183,6 +195,81 @@ HTT Proposition 7.3.6.6. -/
     IsAbsoluteNeighborhoodRetract X → IsAbsoluteNeighborhoodRetract Y → IsProperMap p →
       (∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y}))) → RestrictsToHomotopyEquivalences p
 
+/-! ### The input for (1) ⇒ (2), reduced to the homotopy type of ANRs -/
+
+omit [TopologicalSpace X] in
+/-- In a metrizable space every open subset is `Fσ`, so it lies in the open `Fσ` basis. -/
+theorem mem_paracompactOpenBasis_of_metrizableSpace [MetrizableSpace Y] (U : Opens Y) :
+    (U : Set Y) ∈ paracompactOpenBasis Y := by
+  obtain ⟨V, hV, hEq⟩ := isGδ_iff_eq_iInter_nat.1 U.isOpen.isClosed_compl.isGδ
+  refine ⟨U.isOpen, fun n ↦ (V n)ᶜ, fun n ↦ (hV n).isClosed_compl, ?_⟩
+  rw [← Set.compl_iInter, ← hEq, compl_compl]
+
+/-- **Open subsets of ANRs have CW homotopy type.** Every open subset `U` of an absolute
+neighborhood retract is homotopy equivalent to the geometric realization `|K|` of a Kan complex `K`.
+This combines two classical facts that the printed proof of (1) ⇒ (2) of HTT Proposition 7.3.6.6
+uses: an open subset of an ANR is an ANR, and every ANR has the homotopy type of a CW complex
+(Milnor), hence of `|Sing U|`. -/
+@[expose] def OpenSubsetsHaveCWHomotopyType : Prop :=
+  ∀ {X : Type u} [TopologicalSpace X], IsAbsoluteNeighborhoodRetract X → ∀ U : Opens X,
+    ∃ (K : SSet.{u}) (_ : K.KanComplex), Nonempty (ContinuousMap.HomotopyEquiv U |K|)
+
+/-- **Sections of the unit at constant sheaves.** Let `p : X ⟶ Y` be a continuous map of metrizable
+spaces and let `U ⊆ Y` be open. For every Kan complex `K`, the map
+`Γ(U, L_Y K) ⟶ Γ(p⁻¹ U, p^* L_Y K)` on sections of the constant sheaf is an equivalence if and
+only if precomposition `Map_Top(U, |K|) ⟶ Map_Top(p⁻¹ U, |K|)` along `p⁻¹ U ⟶ U` has a simplicial
+homotopy inverse. This is the restriction to `U` of the criterion of HTT Proposition 7.1.6.8, and
+it is the content of HTT Remark 7.3.6.3 used in the proof of (1) ⇒ (2) of Proposition 7.3.6.6. -/
+theorem isSectionsEquivalence_constantSheaf_iff [MetrizableSpace X] [MetrizableSpace Y]
+    (p : C(X, Y)) (U : Opens Y) (K : SSet.{u}) [K.KanComplex] :
+    IsSectionsEquivalence p U
+        ((constantSheafFunctor (ULift.{u + 1} Y)).app (op ⦋0⦌) (spaces.ofKan ⟨K, inferInstance⟩)) ↔
+      HasSimplicialHomotopyInverse (ShapeMappingTests.pre (T := |K|) (p.restrictPreimage U)) := by
+  have : ParacompactSpace X := by let := metrizableSpaceMetric X; infer_instance
+  have : ParacompactSpace Y := by let := metrizableSpaceMetric Y; infer_instance
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1
+    (sheafPullback_isLeftAdjoint (uliftContinuousMap.{u, u + 1} p))
+  have hiff := fun (η' : AdjunctionUnitTransformation
+      (sheafPullback (uliftContinuousMap.{u, u + 1} p))
+      (sheafDirectImage (uliftContinuousMap.{u, u + 1} p) spaces.{u})) (hη' : η'.IsUnit) ↦
+    ToposShape.isIso_unit_sheafEvaluation_iff p
+      (sheafGeometricMorphism (uliftContinuousMap.{u, u + 1} p)) rfl η' hη' ⟨K, inferInstance⟩ U
+      (mem_paracompactOpenBasis_of_metrizableSpace U)
+  exact ⟨fun h ↦ (hiff η hη).1 (h η hη), fun h η' hη' ↦ (hiff η' hη').2 h⟩
+
+/-- A homotopy equivalence over `U` gives equivalences on sections of all constant sheaves over
+`U`. This is the special case of the input `HomotopyEquivalenceSectionsEquivalence` for constant
+sheaves; it holds for every continuous map of metrizable spaces and a single open set `U`. -/
+theorem isSectionsEquivalence_constantSheaf_of_isHomotopyEquivalence [MetrizableSpace X]
+    [MetrizableSpace Y] {p : C(X, Y)} {U : Opens Y}
+    (h : IsHomotopyEquivalence (p.restrictPreimage U)) (K : SSet.{u}) [K.KanComplex] :
+    IsSectionsEquivalence p U
+      ((constantSheafFunctor (ULift.{u + 1} Y)).app (op ⦋0⦌) (spaces.ofKan ⟨K, inferInstance⟩)) := by
+  obtain ⟨e, he⟩ := h
+  refine (isSectionsEquivalence_constantSheaf_iff p U K).2 ?_
+  have h' := ShapeMappingTests.hasSimplicialHomotopyInverse_pre_of_homotopyEquiv (T := |K|) e
+  rwa [show e.toFun = p.restrictPreimage U from he] at h'
+
+/-- **The input for (1) ⇒ (2), discharged.** The input `ShapeEquivalenceHomotopyEquivalence` follows
+from the classical fact that open subsets of ANRs have the homotopy type of CW complexes. The rest
+of the printed argument is proved: the restriction of `p` over `U` passes the test of HTT
+Proposition 7.1.6.8 against every Kan complex (`isSectionsEquivalence_constantSheaf_iff`, using
+only constant sheaves), and a map between spaces of CW homotopy type that passes this test is a
+homotopy equivalence. -/
+theorem shapeEquivalenceHomotopyEquivalence_of_openSubsetsHaveCWHomotopyType
+    (h : OpenSubsetsHaveCWHomotopyType.{u}) : ShapeEquivalenceHomotopyEquivalence.{u} := by
+  intro X Y _ _ p hX hY U hU
+  have := hX.metrizableSpace
+  have := hY.metrizableSpace
+  have hAll : ∀ (K : SSet.{u}) [K.KanComplex],
+      HasSimplicialHomotopyInverse (ShapeMappingTests.pre (T := |K|) (p.restrictPreimage U)) :=
+    fun K _ ↦ (isSectionsEquivalence_constantSheaf_iff p U K).1 (hU _)
+  obtain ⟨K₁, _, ⟨a⟩⟩ := h hX ⟨p ⁻¹' U, U.isOpen.preimage p.continuous⟩
+  obtain ⟨K₂, _, ⟨b⟩⟩ := h hY U
+  exact ShapeMappingTests.exists_homotopyEquiv_of_twoTargetPiZeroTest _ a b
+    (ShapeMappingTests.bijective_mapπ₀_of_hasSimplicialHomotopyInverse (hAll K₁)).2
+    (ShapeMappingTests.bijective_mapπ₀_of_hasSimplicialHomotopyInverse (hAll K₂)).1
+
 /-- **(1) ⇒ (3) of HTT Proposition 7.3.6.6.** Let `p : X ⟶ Y` be a proper map of ANRs with `Y`
 locally compact. If `p^*` is fully faithful, then every fibre of `p` has trivial shape. -/
 theorem hasTrivialSheafShape_fibre_of_isFullyFaithful_of_isAbsoluteNeighborhoodRetract
@@ -219,5 +306,20 @@ theorem cellLike_tfae (h₁₂ : ShapeEquivalenceHomotopyEquivalence.{u})
     hasTrivialSheafShape_fibre_of_isFullyFaithful_of_isAbsoluteNeighborhoodRetract hX hY hp
   tfae_have 3 → 2 := h₃₂ p hX hY hp
   tfae_finish
+
+/-- **Cell-like maps of locally compact ANRs, with the input for (1) ⇒ (2) discharged.** The
+equivalence of `cellLike_tfae`, where the input for (1) ⇒ (2) is replaced by the classical fact that
+open subsets of ANRs have CW homotopy type. The inputs for (2) ⇒ (1) and (3) ⇒ (2) remain
+explicit. -/
+theorem cellLike_tfae_of_openSubsetsHaveCWHomotopyType (hCW : OpenSubsetsHaveCWHomotopyType.{u})
+    (h₂₁ : HomotopyEquivalenceSectionsEquivalence.{u})
+    (h₃₂ : CellLikeRestrictionHomotopyEquivalence.{u}) [LocallyCompactSpace X]
+    [LocallyCompactSpace Y] {p : C(X, Y)} (hX : IsAbsoluteNeighborhoodRetract X)
+    (hY : IsAbsoluteNeighborhoodRetract Y) (hp : IsProperMap p) :
+    [SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p)),
+      RestrictsToHomotopyEquivalences p,
+      ∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y}))].TFAE :=
+  cellLike_tfae (shapeEquivalenceHomotopyEquivalence_of_openSubsetsHaveCWHomotopyType hCW) h₂₁ h₃₂
+    hX hY hp
 
 end HigherToposTheory
