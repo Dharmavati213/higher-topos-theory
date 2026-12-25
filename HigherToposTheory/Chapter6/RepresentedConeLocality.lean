@@ -142,13 +142,21 @@ private theorem comparisonArrowFamily_endpoint_aux {X C : SSet.{u}} {a b : X ⟶
 theorem comparisonArrowFamily_endpoint_zero {X C : SSet.{u}} {a b : X ⟶ C}
     (e : Edge (functionSpaceVertexEquiv X C a) (functionSpaceVertexEquiv X C b)) :
     comparisonArrowFamily e ≫ arrowEndpoint C 0 = a := by
-  rw [comparisonArrowFamily_endpoint_aux, edge_app_zero, Equiv.symm_apply_apply]
+  have h := e.δ_one_yonedaEquiv_symm
+  rw [stdSimplex.δ_one_eq_const, SSet.const_comp] at h
+  have endpoint := congrArg SSet.yonedaEquiv h
+  rw [SSet.yonedaEquiv_const, Equiv.apply_symm_apply] at endpoint
+  rw [comparisonArrowFamily_endpoint_aux, endpoint, Equiv.symm_apply_apply]
 
 @[simp]
 theorem comparisonArrowFamily_endpoint_one {X C : SSet.{u}} {a b : X ⟶ C}
     (e : Edge (functionSpaceVertexEquiv X C a) (functionSpaceVertexEquiv X C b)) :
     comparisonArrowFamily e ≫ arrowEndpoint C 1 = b := by
-  rw [comparisonArrowFamily_endpoint_aux, edge_app_one, Equiv.symm_apply_apply]
+  have h := e.δ_zero_yonedaEquiv_symm
+  rw [stdSimplex.δ_zero_eq_const, SSet.const_comp] at h
+  have endpoint := congrArg SSet.yonedaEquiv h
+  rw [SSet.yonedaEquiv_const, Equiv.apply_symm_apply] at endpoint
+  rw [comparisonArrowFamily_endpoint_aux, endpoint, Equiv.symm_apply_apply]
 
 /-- The edge at any vertex is literally the value of the given diagram edge. -/
 theorem comparisonArrowFamily_at {X C : SSet.{u}} {a b : X ⟶ C}
