@@ -8,11 +8,12 @@ import LeanFormalizations.Quasicategories.JoyalEquivalenceCriterion
 import Mathlib.Topology.Instances.Real.Lemmas
 
 /-!
-# A moving pullback square in `RTop` via Observation (a) of HTT Proposition 6.3.4.6
+# Moving pullback squares in `RTop` via Observations (a) and (b) of HTT Proposition 6.3.4.6
 
 Let `Line = ℝ`, `HalfLine = (-∞, 1] ⊂ ℝ` (the closed complement of `U = (1, ∞)`),
-`ZeroPt = {0} ⊂ HalfLine` (the closed complement of `V = ℝ ∖ {0}`), and `Two = {false, true}`
-mapping into `HalfLine` via `false ↦ 0`, `true ↦ 1`.
+`ZeroPt = {0} ⊂ HalfLine` (the closed complement of `V = ℝ ∖ {0}`), `Two = {false, true}`
+mapping into `HalfLine` via `false ↦ 0`, `true ↦ 1`, and `TruePt = {true} ⊂ Two` (the closed
+complement of `OFalse = {false}`).
 
 1. The closed immersion `iU_* : Shv((-∞, 1]) ⟶ Shv(ℝ)` is a fully faithful geometric morphism
    (`isFullyFaithful_iU`), hence a monomorphism in `RTop` (`isMonomorphism_rTopSide_iU`), and is
@@ -25,6 +26,13 @@ mapping into `HalfLine` via `false ↦ 0`, `true ↦ 1`.
    Observation (a) of HTT Proposition 6.3.4.6 (`exists_isPullbackSquare_rTop_of_target_localization`)
    therefore unconditionally produces a pullback square for `(pZ_*, k_*)` in `RTop`
    (`exists_isPullbackSquare_halfLine`).
+4. The closed immersion `jTrue_* : Shv({true}) ⟶ Shv({false, true})` is a fully faithful
+   geometric morphism (`isFullyFaithful_jTrue`) and is **not** an equivalence
+   (`not_isIso_rTopSide_jTrue`, witnessed by `false ∈ {false, true}`). Unconditional Observation (b)
+   of HTT Proposition 6.3.4.6 (`exists_isPullbackSquare_rTop_of_source_localization_one`, using
+   HTT Proposition 6.2.1.2 from `main`) therefore produces a pullback square in `RTop` for the
+   restricted cospan `(jTrue_* ≫ pZ_*, k_*)` over `Shv((-∞, 1])`
+   (`exists_isPullbackSquare_truePt_halfLine`).
 -/
 
 open CategoryTheory HigherToposTheory MonoidalCategory Opposite SSet TopologicalSpace
@@ -296,6 +304,72 @@ theorem exists_isPullbackSquare_halfLine :
     exact h1.symm.trans h2
   have hTr1 := exists_isPullbackSquare_of_isIso_left hIsoE hCompV ⟨_, _, _, σ, hPB, hSq⟩
   exact exists_isPullbackSquare_of_homMk_eq_left hEqP (exists_isPullbackSquare_swap hTr1)
+
+/-- The open singleton `{false}` in `Two`. -/
+def OFalse : Opens Two := ⟨{b | b.down = false}, isOpen_discrete _⟩
+
+/-- The closed singleton `{true} ⊂ Two`. -/
+abbrev TruePt : Type 1 := ↥(OFalse : Set Two)ᶜ
+
+instance : Small.{0} TruePt := inferInstance
+
+/-- The closed inclusion `{true} ↪ {false, true}`. -/
+def jTrue : C(TruePt, Two) := ⟨Subtype.val, continuous_subtype_val⟩
+
+/-- The open ray `(-∞, 1)` in `ℝ`. -/
+def OZero : Opens Line := ⟨{x | x.down < (1 : ℝ)}, isOpen_lt continuous_uliftDown continuous_const⟩
+
+/-- The closed immersion `Shv({true}) ⟶ Shv({false, true})` has a fully faithful pushforward. -/
+theorem isFullyFaithful_jTrue : SimplicialMap.IsFullyFaithful (toposMap jTrue).pushforward := by
+  let : (sheavesOfSpace TruePt spaces.{0} : SSet.{1}).Quasicategory :=
+    (isInfinityTopos_sheavesOfSpace TruePt).quasicategory
+  let : (sheavesOfSpace Two spaces.{0} : SSet.{1}).Quasicategory :=
+    (isInfinityTopos_sheavesOfSpace Two).quasicategory
+  obtain ⟨-, e, he, heι⟩ := isClosedImmersion_sheafDirectImage_compl.{0} OFalse
+  have hFFe : SimplicialMap.IsFullyFaithful e :=
+    (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_sharedRightMappingSpaceMap e).2
+      ((LeanFormalizations.Quasicategories.categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse e).1 he).2
+  have hFFι : SimplicialMap.IsFullyFaithful
+      (closedSubtopos (sheavesOfSpace Two spaces.{0} : SSet.{1}) (openSubterminal OFalse)).ι :=
+    closedSubtopos_inclusion_isFullyFaithful (openSubterminal OFalse)
+  change SimplicialMap.IsFullyFaithful (sheafDirectImage jTrue spaces.{0})
+  unfold jTrue
+  rw [← heι]
+  exact hFFe.comp hFFι
+
+/-- `jTrue_* : Shv({true}) ⟶ Shv({false, true})` is NOT an equivalence in `RTop`
+(witnessed by `false ∈ {false, true}`). -/
+theorem not_isIso_rTopSide_jTrue : ¬ IsIso (homMk (rTopSide (toposMap jTrue))) := by
+  let ptFalse : C(Pt, Two) := ⟨fun _ ↦ ⟨false⟩, continuous_const⟩
+  refine not_isIso_rTopSide_of_witness jTrue OZero p ptFalse ?_ ?_
+  · ext x
+    have hx : x.1.down = true := by
+      cases h : x.1.down
+      · exact False.elim (x.2 h)
+      · rfl
+    change (if x.1.down then (1 : ℝ) else 0) < 1 ↔ False
+    rw [hx]
+    simp
+  · intro h
+    have : PUnit.unit ∈ OZero.comap (p.comp ptFalse) := by
+      change (0 : ℝ) < 1; norm_num
+    rw [h] at this; exact this
+
+/-- **Moving pullback square in `RTop` via unconditional Observation (b) of HTT Proposition 6.3.4.6.**
+Restricting the left leg of `exists_isPullbackSquare_halfLine` along the non-equivalence closed
+immersion `jTrue_* : Shv({true}) ↪ Shv({false, true})` unconditionally produces a pullback square
+for `(jTrue_* ≫ pZ_*, k_*)` over `Shv((-∞, 1])` in `RTop`. -/
+theorem exists_isPullbackSquare_truePt_halfLine :
+    ∃ (w : (rTop.{0} : SSet.{2}) _⦋0⦌)
+      (wx : Edge w (toposVertex (toposMap jTrue).sourceTopos))
+      (wy : Edge w (toposVertex (toposMap k).sourceTopos))
+      (s : (Δ[1] : SSet.{2}) ⊗ Δ[1] ⟶ (rTop.{0} : SSet.{2})),
+      IsPullbackSquare s ∧
+        IsSquareWithSides s wx wy
+          (rTopSide ((toposMap jTrue).comp (toposMap pZ))) (rTopSide (toposMap k)) :=
+  exists_isPullbackSquare_rTop_of_source_localization_one
+    (toposMap jTrue) isFullyFaithful_jTrue (toposMap pZ) (toposMap k)
+    exists_isPullbackSquare_halfLine
 
 end
 

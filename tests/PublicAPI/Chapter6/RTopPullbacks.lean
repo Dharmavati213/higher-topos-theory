@@ -18,8 +18,6 @@ example : List Lean.Name := [
   -- LocalizationReduction
   ``HigherToposTheory.RTopPullbacks.exists_isPullbackSquare_of_monomorphism_target,
   ``HigherToposTheory.RTopPullbacks.admitsPullbacks_of_forall_exists_isPullbackSquare,
-  ``HigherToposTheory.RTopPullbacks.pullbackStableClosure,
-  ``HigherToposTheory.RTopPullbacks.PullbackStableSmallGenerationHypothesis,
   ``HigherToposTheory.RTopPullbacks.isMonomorphism_rTopSide_of_isFullyFaithful,
   ``HigherToposTheory.RTopPullbacks.exists_isPullbackSquare_rTop_of_target_localization,
   ``HigherToposTheory.RTopPullbacks.exists_isPullbackSquare_rTop_of_source_localization_one,
@@ -44,7 +42,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.RTopPullbacks.isPullbackSquare_covPresheafNerveFunctor,
   ``HigherToposTheory.RTopPullbacks.exists_isPullbackSquare_covPresheafRestriction,
   -- RTopPullbacks (HTT Proposition 6.3.4.6)
-  ``HigherToposTheory.RTopPullbacks.FiniteSitePresentationHypothesis,
+  ``HigherToposTheory.RTopPullbacks.exists_finiteLimit_presheafGeometricMorphism,
   ``HigherToposTheory.RTopPullbacks.CatInfinityLexAdmitsSmallColimitsHypothesis,
   ``HigherToposTheory.RTopPullbacks.GeometricPresheafFactorizationHypothesis,
   ``HigherToposTheory.RTopPullbacks.exists_isPullbackSquare_rTop,

@@ -18,10 +18,13 @@ import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 import HigherToposTheory.Chapter5.StronglySaturatedPreimages
 import HigherToposTheory.Chapter6.DisjointCoproductPullback
+import HigherToposTheory.Chapter6.FilteredToposCartesianSections.ToposExactness
 import HigherToposTheory.Chapter6.InfinitySubobjects
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter6.LiteralPresentability
 import HigherToposTheory.Chapter6.MonomorphismFactorization
+import HigherToposTheory.Chapter6.PresentableFullSubcategories
+import HigherToposTheory.Chapter6.PullbackStableSaturationRegularMovingComparison
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.StronglySaturatedPreimageSmallGeneration
@@ -53,9 +56,10 @@ Observations (a) and (b) of
   factors through `Z` lifts to a pullback square over `Z`.
 - **Observation (b)** (`exists_isPullbackSquare_rTop_of_source_localization_one`,
   `exists_isPullbackSquare_rTop_of_source_localizations`): given a pullback square `(W, X, Y, Z)`
-  in `RTop` and left exact localizations `X' ↪ X` and `Y' ↪ Y`, under the explicit HTT
-  Proposition 6.2.1.2 hypothesis `PullbackStableSmallGenerationHypothesis` (covered by open draft
-  PR #1779), the pullback of `(X' ⟶ X ⟶ Z ⟵ Y ⟵ Y')` exists in `RTop`.
+  in `RTop` and left exact localizations `X' ↪ X` and `Y' ↪ Y`, the pullback of
+  `(X' ⟶ X ⟶ Z ⟵ Y ⟵ Y')` exists unconditionally in `RTop` (using HTT Proposition 6.2.1.2,
+  `PullbackStableSaturation.isSmallGeneratedStronglySaturated_pullbackStableClosure`, and
+  HTT Example 7.3.4.7, `IsInfinityTopos.hasLeftExactFilteredColimits`).
 -/
 
 @[expose] public section
@@ -300,44 +304,60 @@ end GeneralPullbacks
 
 /-! ### Section 2: Accessible left exact localizations and monomorphisms in `RTop` -/
 
-/-- The smallest strongly saturated pullback-stable class of morphisms of `C` containing `S`,
-matching PR #1779 (`HigherToposTheory.PullbackStableSaturation.pullbackStableClosure`). -/
-def pullbackStableClosure {C : SSet.{v}} (S : Set ((Δ[1] : SSet.{v}) ⟶ C)) :
-    Set ((Δ[1] : SSet.{v}) ⟶ C) :=
-  {f | ∀ T : Set ((Δ[1] : SSet.{v}) ⟶ C), IsStronglySaturated.{v, w} T →
-    IsPullbackStableArrowClass T → S ⊆ T → f ∈ T}
+private theorem functionSpaceVertexEquiv_symm_eq_uncurry' {T C : SSet.{v}}
+    (x : ((ihom T).obj C) _⦋0⦌) :
+    (functionSpaceVertexEquiv T C).symm x = uncurry' ((SSet.unitHomEquiv _).symm x) := by
+  have h : (isTerminalTensorUnit.uniqueUpToIso SSet.stdSimplex.isTerminalObj₀).hom ≫
+      SSet.yonedaEquiv.symm x = (SSet.unitHomEquiv _).symm x := by
+    apply (SSet.unitHomEquiv _).injective
+    rw [Equiv.apply_symm_apply]
+    change (((isTerminalTensorUnit.uniqueUpToIso SSet.stdSimplex.isTerminalObj₀).hom ≫
+      SSet.yonedaEquiv.symm x).app (op ⦋0⦌)) PUnit.unit = x
+    rw [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
+    change ((ihom T).obj C).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x = x
+    rw [show SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 _ from Subsingleton.elim _ _, op_id,
+      Functor.map_id_apply]
+  change uncurry' ((isTerminalTensorUnit.uniqueUpToIso SSet.stdSimplex.isTerminalObj₀).hom ≫
+    SSet.yonedaEquiv.symm x) = _
+  rw [h]
 
-theorem subset_pullbackStableClosure {C : SSet.{v}} (S : Set ((Δ[1] : SSet.{v}) ⟶ C)) :
-    S ⊆ pullbackStableClosure.{v, w} S :=
-  fun _ hf _ _ _ hST ↦ hST hf
+private theorem hasPullbacksCommutingWithFilteredColimits_of_isInfinityTopos {W : SSet.{u + 1}}
+    (hW : IsInfinityTopos.{u, u + 1} W) :
+    PullbackStableSaturation.HasPullbacksCommutingWithFilteredColimits.{u + 1, u} W := by
+  let : W.Quasicategory := hW.quasicategory_ambient
+  intro K hK hFilt q hq hLim
+  let : FunctorToTypes.Small.{u} K := hK
+  obtain ⟨L⟩ := FilteredToposCartesianSections.IsInfinityTopos.hasLeftExactFilteredColimits hW K hFilt
+  have hRes := L.isLimitDiagram_comp_of_pointwise_colimitDiagram
+    (K := (Λ[2, 2] : SSet.{u + 1})) (𝟙 (simplicialLeftCone (Λ[2, 2] : SSet.{u + 1}))) q
+    (fun y ↦ hq y) (fun x ↦ by
+      have hx : 𝟙 (simplicialLeftCone (Λ[2, 2] : SSet.{u + 1})) ≫
+          (functionSpaceVertexEquiv (simplicialLeftCone (Λ[2, 2] : SSet.{u + 1})) W).symm
+            ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) x) =
+          uncurry' ((SSet.unitHomEquiv _).symm
+            ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) x)) :=
+        (Category.id_comp _).trans (functionSpaceVertexEquiv_symm_eq_uncurry' _)
+      exact hx.symm ▸ hLim x)
+  have hEnd : 𝟙 (simplicialLeftCone (Λ[2, 2] : SSet.{u + 1})) ≫
+      (functionSpaceVertexEquiv (simplicialLeftCone (Λ[2, 2] : SSet.{u + 1})) W).symm
+        (colimitConeApex q) =
+      uncurry' ((SSet.unitHomEquiv _).symm
+        (q.app (op ⦋0⦌) (simplicialRightConeVertex K))) := by
+    have hApex : colimitConeApex q = q.app (op ⦋0⦌) (simplicialRightConeVertex K) :=
+      SSet.yonedaEquiv_comp (simplicialJoinInr K Δ[0]) (q : simplicialJoin K Δ[0] ⟶ _)
+    rw [Category.id_comp, functionSpaceVertexEquiv_symm_eq_uncurry', hApex]
+  exact hEnd ▸ hRes
 
-theorem isStronglySaturated_pullbackStableClosure {C : SSet.{v}}
-    (S : Set ((Δ[1] : SSet.{v}) ⟶ C)) :
-    IsStronglySaturated.{v, w} (pullbackStableClosure.{v, w} S) where
-  pushout hq hf T hT hPB hST := hT.pushout hq (hf T hT hPB hST)
-  colimit hK hq hf T hT hPB hST := hT.colimit hK hq fun x ↦ hf x T hT hPB hST
-  twoOfThree σ :=
-    ⟨fun h₂ h₀ T hT hPB hST ↦ (hT.twoOfThree σ).1 (h₂ T hT hPB hST) (h₀ T hT hPB hST),
-     fun h₂ h₁ T hT hPB hST ↦ (hT.twoOfThree σ).2.1 (h₂ T hT hPB hST) (h₁ T hT hPB hST),
-     fun h₀ h₁ T hT hPB hST ↦ (hT.twoOfThree σ).2.2 (h₀ T hT hPB hST) (h₁ T hT hPB hST)⟩
-
-theorem isPullbackStableArrowClass_pullbackStableClosure {C : SSet.{v}}
-    (S : Set ((Δ[1] : SSet.{v}) ⟶ C)) :
-    IsPullbackStableArrowClass (pullbackStableClosure.{v, w} S) :=
-  fun F hF h0 T hT hPB hST ↦ hPB F hF (h0 T hT hPB hST)
-
-theorem pullbackStableClosure_subset_iff {C : SSet.{v}} {S T : Set ((Δ[1] : SSet.{v}) ⟶ C)}
-    (hT : IsStronglySaturated.{v, w} T) (hPB : IsPullbackStableArrowClass T) :
-    pullbackStableClosure.{v, w} S ⊆ T ↔ S ⊆ T :=
-  ⟨(subset_pullbackStableClosure S).trans, fun h _ hf ↦ hf T hT hPB h⟩
-
-/-- Explicit hypothesis for **HTT Proposition 6.2.1.2** (covered by open draft PR #1779):
-for every ∞-topos `W` and every `u`-small set `S` of morphisms of `W`, the smallest strongly
-saturated pullback-stable class of morphisms containing `S` is of `u`-small generation. -/
-def PullbackStableSmallGenerationHypothesis : Prop :=
-  ∀ {W : SSet.{u + 1}}, IsInfinityTopos.{u, u + 1} W →
-    ∀ (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ W)), Small.{u} S →
-      IsSmallGeneratedStronglySaturated.{u + 1, u} (pullbackStableClosure.{u + 1, u} S)
+private theorem isSmallGeneratedStronglySaturated_pullbackStableClosure_of_isInfinityTopos
+    {W : SSet.{u + 1}} (hW : IsInfinityTopos.{u, u + 1} W)
+    (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ W)) [Small.{u} S] :
+    IsSmallGeneratedStronglySaturated.{u + 1, u}
+      (PullbackStableSaturation.pullbackStableClosure.{u + 1, u} S) := by
+  let : W.Quasicategory := hW.quasicategory_ambient
+  exact PullbackStableSaturation.isSmallGeneratedStronglySaturated_pullbackStableClosure.{u, u + 1}
+    (IsInfinityTopos.isPresentableQuasicategory hW)
+    (IsInfinityTopos.hasSmallUniversalColimits_anyUniverse hW)
+    (hasPullbacksCommutingWithFilteredColimits_of_isInfinityTopos hW) S
 
 private instance isClosedUnderIsomorphisms_localObjectsFor {W : SSet.{u + 1}} [W.Quasicategory]
     (S : Set ((Δ[1] : SSet.{u + 1}) ⟶ W)) :
@@ -751,10 +771,8 @@ private theorem exists_eq_toposVertex_rTop (z : (rTop.{u} : SSet.{u + 2}) _⦋0�
 
 /-- **One-sided Observation (b) of HTT Proposition 6.3.4.6.**
 Given a pullback square `(W, X, Y, Z)` in `rTop.{u}` and a fully faithful geometric morphism
-`i_X : X' ⟶ X`, under `PullbackStableSmallGenerationHypothesis.{u}` (HTT 6.2.1.2), the cospan
-`(i_X ≫ g, f)` admits a pullback square in `rTop.{u}`. -/
+`i_X : X' ⟶ X`, the cospan `(i_X ≫ g, f)` admits a pullback square in `rTop.{u}`. -/
 theorem exists_isPullbackSquare_rTop_of_source_localization_one
-    (h6212 : PullbackStableSmallGenerationHypothesis.{u})
     {X' X Y Z : SSet.{u + 1}}
     (iX : GeometricMorphism.{u, u + 1} X' X) (hiX : SimplicialMap.IsFullyFaithful iX.pushforward)
     (g : GeometricMorphism.{u, u + 1} X Z) (f : GeometricMorphism.{u, u + 1} Y Z)
@@ -781,10 +799,11 @@ theorem exists_isPullbackSquare_rTop_of_source_localization_one
   -- Step 2: Push `S` along `f'.inverseImage` and apply HTT 6.2.1.2.
   let SW : Set ((Δ[1] : SSet.{u + 1}) ⟶ W) := (· ≫ f'.inverseImage) '' S
   have hSWsmall : Small.{u} SW := inferInstance
-  obtain ⟨U₀, hU₀small, hU₀sub, hU₀gen⟩ := h6212 hW SW hSWsmall
+  obtain ⟨U₀, hU₀small, hU₀sub, hU₀gen⟩ :=
+    isSmallGeneratedStronglySaturated_pullbackStableClosure_of_isInfinityTopos hW SW
   have hU₀PB : IsPullbackStableArrowClass (stronglySaturatedClosure.{u + 1, u} U₀) := by
     rw [hU₀gen]
-    exact isPullbackStableArrowClass_pullbackStableClosure SW
+    exact PullbackStableSaturation.isPullbackStableArrowClass_pullbackStableClosure SW
   -- Step 3: Form the ∞-topos `Wloc := fullSubcategory W (localObjectsFor U₀)`.
   obtain ⟨hWlocTopos, ιW, hιW, hιWinv⟩ := exists_geometricMorphism_localObjects hW U₀ hU₀PB
   let WlocSub := fullSubcategory W (localObjectsFor U₀)
@@ -792,7 +811,7 @@ theorem exists_isPullbackSquare_rTop_of_source_localization_one
   -- Step 4: `WlocSub.ι ≫ f'.pushforward` factors strictly through `Xloc.ι`.
   have hSW_in_inv : SW ⊆ invertedArrows ιW.inverseImage := by
     rw [hιWinv, hU₀gen]
-    exact subset_pullbackStableClosure SW
+    exact PullbackStableSaturation.subset_pullbackStableClosure SW
   have hRangeWloc : Subcomplex.range (WlocSub.ι ≫ f'.pushforward) ≤
       fullSubcategory X (localObjectsFor S) := by
     refine range_le_fullSubcategory_of_vertices _ _ fun z ↦ ?_
@@ -907,7 +926,7 @@ theorem exists_isPullbackSquare_rTop_of_source_localization_one
     obtain ⟨hSatV, hPBV⟩ :=
       isStronglySaturated_and_isPullbackStable_invertedArrows hW hV hColV φb.leftExact
     have hU₀_inv : U₀ ⊆ invertedArrows φb.inverseImage :=
-      hU₀sub.trans ((pullbackStableClosure_subset_iff hSatV hPBV).2 hSW_inv)
+      hU₀sub.trans fun _ hf ↦ hf _ hSatV hPBV hSW_inv
     have hRangeV : Subcomplex.range φb.pushforward ≤ WlocSub :=
       range_le_fullSubcategory_of_vertices _ _ fun y ↦
         (forall_isLocal_rightAdjoint_iff φb.adjunction U₀).2 hU₀_inv y
@@ -952,10 +971,9 @@ theorem exists_isPullbackSquare_rTop_of_source_localization_one
 
 /-- **Two-sided Observation (b) of HTT Proposition 6.3.4.6.**
 Given a pullback square for `(g : X ⟶ Z, f : Y ⟶ Z)` in `rTop.{u}` and fully faithful geometric
-morphisms `iX : X' ⟶ X` and `iY : Y' ⟶ Y`, under `PullbackStableSmallGenerationHypothesis.{u}`
-(HTT 6.2.1.2), the cospan `(iX ≫ g, iY ≫ f)` admits a pullback square in `rTop.{u}`. -/
+morphisms `iX : X' ⟶ X` and `iY : Y' ⟶ Y`, the cospan `(iX ≫ g, iY ≫ f)` admits a pullback
+square in `rTop.{u}`. -/
 theorem exists_isPullbackSquare_rTop_of_source_localizations
-    (h6212 : PullbackStableSmallGenerationHypothesis.{u})
     {X' X Y' Y Z : SSet.{u + 1}}
     (iX : GeometricMorphism.{u, u + 1} X' X) (hiX : SimplicialMap.IsFullyFaithful iX.pushforward)
     (iY : GeometricMorphism.{u, u + 1} Y' Y) (hiY : SimplicialMap.IsFullyFaithful iY.pushforward)
@@ -970,9 +988,9 @@ theorem exists_isPullbackSquare_rTop_of_source_localizations
       IsPullbackSquare s' ∧
         IsSquareWithSides s' wx' wy' (rTopSide (iX.comp g)) (rTopSide (iY.comp f)) := by
   let : (rTop.{u} : SSet.{u + 2}).Quasicategory := quasicategory_rTop
-  have h1 := exists_isPullbackSquare_rTop_of_source_localization_one h6212 iX hiX g f h
+  have h1 := exists_isPullbackSquare_rTop_of_source_localization_one iX hiX g f h
   exact exists_isPullbackSquare_swap
-    (exists_isPullbackSquare_rTop_of_source_localization_one h6212 iY hiY f (iX.comp g)
+    (exists_isPullbackSquare_rTop_of_source_localization_one iY hiY f (iX.comp g)
       (exists_isPullbackSquare_swap h1))
 
 end
