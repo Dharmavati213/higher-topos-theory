@@ -2528,6 +2528,7 @@ public import HigherToposTheory.Chapter7.FrameSubterminalTopos
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.GermComparisonInduction
 public import HigherToposTheory.Chapter7.GermEffectiveEpimorphisms
+public import HigherToposTheory.Chapter7.GlobalSectionEvaluation
 public import HigherToposTheory.Chapter7.GradedFrontier
 public import HigherToposTheory.Chapter7.GrothendieckAbelianCategories
 public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
@@ -2536,6 +2537,8 @@ public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
 public import HigherToposTheory.Chapter7.HypercoverFiniteRefinement
 public import HigherToposTheory.Chapter7.InductiveDimensionOne
+public import HigherToposTheory.Chapter7.InjectiveResolutionHomology
+public import HigherToposTheory.Chapter7.InjectiveResolutionHomologyNaturality
 public import HigherToposTheory.Chapter7.KSpaceDependentProduct
 public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
@@ -2572,6 +2575,7 @@ public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
 public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
+public import HigherToposTheory.Chapter7.ResolutionGlobalSectionCohomology
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
 public import HigherToposTheory.Chapter7.SheafGerms
 public import HigherToposTheory.Chapter7.SimplexGradedFrontier
