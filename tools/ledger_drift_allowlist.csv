@@ -6,23 +6,20 @@ ref,reason
 4.2.1.8,ledger status is reused: the row is verified using shared mapping-space results
 4.2.4.5,"proved for the whole model category, and for chunks only with injective replacements; the printed chunk form is not proved (Hub #3965)"
 5.3.2.8,ledger status is reused: the statement is transported from a shared result
-5.3.5.10,proved only for targets in the universe of Ind_κ(C); the statement for an arbitrary target universe is open
-5.3.6.5,thin alias of colimitDiagramsIndexedBy; the row has not yet been audited and credited
 5.3.6.10,partial: assumes a same-universe family of free cocompletions; the ledger note lists what is missing
 5.4.1.6,the assertions about weak homotopy equivalences and the Wall finiteness obstruction are missing
 5.4.1.8,"ledger status is refuted: the printed essential-smallness conclusion fails, and the corrected conclusion is proved"
-5.4.2.9,headline uses compact-generation accessibility; row not re-reviewed since 5.4.2.2 (1) <=> (3) landed
 5.4.2.18,only the objectwise characterization and canonical representative; the functor Ind_kappa from Cat_infinity to Acc_kappa is not constructed
 5.4.7.4,headline uses compact-generation accessibility; row not re-reviewed since 5.4.2.2 (1) <=> (3) landed
-5.4.7.10,assumes Lemma 5.4.7.2 and Proposition 5.4.6.6 as hypotheses and requires subcategories closed under equivalence
+5.4.7.10,"corrected form proved unconditionally (requires subcategories closed under equivalence, erratum Hub #3700); printed un-replete statement fails"
 5.4.7.11,"corrected form only: assumes repleteness and a strict-limit encoding of (a), which are not in the printed statement"
 5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
 5.4.7.17,"conditional on planned inputs, coCartesian case only"
-5.5.2.4,proved only for presentable quasicategories in SSet.{u + 1}; the statement for an arbitrary ambient universe is open
 5.5.3.7,partial: the first assertion and a fixed-target equivalence are proved; the left adjointness of S ↦ P(S) is missing
+5.5.4.17,the right adjoint f* is supplied as a hypothesis; its existence for a colimit-preserving f is Corollary 5.5.2.9 (planned)
 5.5.6.22,assumes a truncation functor or an infinity-topos; its existence for presentable C (Proposition 5.5.6.18) is not proved
 5.5.7.7,"defines the notation, but the restricted equivalence between Pr^L_kappa and (Pr^R_kappa)^op that it asserts is not formalized"
-6.2.2.11,"partial: left exactness of the plus construction is proved; the Cartesian fibration, cofinality and colimit formula are not stated"
+6.2.1.6,accessibility is proved only when small colimits are universal (the hypothesis of 6.2.1.5 used by the printed proof); left exactness and the infinity-topos case are proved
 6.3.3.3,partial: accessibility of the ambient section category is not yet proved
 6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
 6.3.5.3,"the equivalence is proved on homotopy categories only, not for the infinity-categories of etale morphisms"
