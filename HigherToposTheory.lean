@@ -2100,6 +2100,7 @@ public import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 public import HigherToposTheory.Chapter4.EnrichedChunkReplacement
 public import HigherToposTheory.Chapter4.FiniteDominationCancellation
 public import HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
+public import HigherToposTheory.Chapter4.GroupRelativeNerveSections
 public import HigherToposTheory.Chapter4.HomComplexConeFiber
 public import HigherToposTheory.Chapter4.HomotopyIdempotentTelescope
 public import HigherToposTheory.Chapter4.InjectiveFibrancyUniverseLift
@@ -2663,6 +2664,7 @@ public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandCircleRealization
 public import HigherToposTheory.Chapter7.WielandContinuousActions
 public import HigherToposTheory.Chapter7.WielandCoveringSieveCofinality
+public import HigherToposTheory.Chapter7.WielandDeckRelativeNerveSections
 public import HigherToposTheory.Chapter7.WielandExactPoint
 public import HigherToposTheory.Chapter7.WielandHomogeneousAction
 public import HigherToposTheory.Chapter7.WielandHomotopyFixedPoints
