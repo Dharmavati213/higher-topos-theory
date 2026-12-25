@@ -3,7 +3,6 @@ module
 import HigherToposTheory.Chapter4.KanQuillenConeMappingTests
 import all Examples.OriginalModelSmallColimits
 import all HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 The pushout of `Two ← Point → Point` with right leg the identity is `Two`.
@@ -11,8 +10,6 @@ Precomposition into `Two` gives an injectively fibrant diagram on the
 opposite span and an actual homotopy limit cone. Use this very cone as
 input to the covariant test. Evaluating at identities detects the moving
 point selection after each of the two tests.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory Category EnrichedOrdinaryCategory HomotopicalAlgebra Limits

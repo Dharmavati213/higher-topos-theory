@@ -10,8 +10,6 @@ simplicial action of the index. Evaluating such cones on standard simplices
 constructs the simplicial set representing these families. This is the
 ordinary enriched limit applied after injective replacement in the
 homotopy-limit criterion of HTT Remark A.3.3.13.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

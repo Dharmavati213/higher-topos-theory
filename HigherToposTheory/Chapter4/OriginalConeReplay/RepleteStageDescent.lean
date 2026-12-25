@@ -3,11 +3,6 @@ module
 public import HigherToposTheory.Chapter4.StrictEnrichedPresentedRestriction
 import all HigherToposTheory.Chapter4.StrictEnrichedDiagramSimplicialChunk
 import all HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluationDescent
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
-
-/-!
-Ported from Book PR #1343 (box A), adapted to `main`.
--/
 
 set_option backward.isDefEq.respectTransparency false
 

@@ -8,7 +8,6 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 public import Mathlib.CategoryTheory.Monoidal.Closed.FunctorToTypes
 import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
 import all HigherToposTheory.Chapter1.EnrichedDiagramLimits
-import all HigherToposTheory.Chapter1.EnrichedNaturalTransformations
 
 /-!
 # The simplicial enrichment of strict diagrams
@@ -19,8 +18,6 @@ component homs. The enriched naturality equation is imposed after every
 restriction out of degree (n). This is the pointwise description of the
 graded natural transformations in Mathlib and gives the simplicial enrichment
 needed for HTT Remark A.3.3.4.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section
@@ -211,7 +208,7 @@ theorem homEquiv_app {F G : EnrichedFunctorCategory SSet.{s} C A} (η : F ⟶ G)
   (congrArg (fun a ↦ a.app X)
     ((gradedHomEquiv F.toEnrichedFunctor G.toEnrichedFunctor _).apply_symm_apply
       (EnrichedFunctorCategory.homEquivBraidedUnit F G η))).trans
-    (ForgetEnrichment.homTo_homOf SSet.{s} ((EnrichedFunctorCategory.homEquiv F G η).app X)).symm
+    (EnrichedFunctorCategory.homEquivBraidedUnit_app η X)
 
 /-- Evaluation on homs, first taking the component at the source
 and then applying the target functor to the index arrow. -/
@@ -268,33 +265,39 @@ set_option backward.isDefEq.respectTransparency false
 graded transformations as the componentwise simplicial hom. -/
 def diagramHomIso (F G : EnrichedFunctorCategory SSet.{s} C A) :
     (F ⟶[SSet.{s}] G) ≅ hom F.toEnrichedFunctor G.toEnrichedFunctor where
-  hom := (gradedHomEquiv _ _ (diagramEnrichedHom F.toEnrichedFunctor G.toEnrichedFunctor)).symm (diagramEnrichedHomGraded F.toEnrichedFunctor G.toEnrichedFunctor)
-  inv := (diagramEnrichedHomEquiv _ _ _).symm (gradedHomEquiv _ _ _ (𝟙 (hom F.toEnrichedFunctor G.toEnrichedFunctor)))
+  hom := (gradedHomEquiv _ _ (diagramEnrichedHom F.toEnrichedFunctor G.toEnrichedFunctor)).symm
+      (diagramHomGraded F.toEnrichedFunctor G.toEnrichedFunctor)
+  inv := (diagramEnrichedHomEquiv _ _ _).symm (gradedHomEquiv _ _ _ (𝟙 (hom F.toEnrichedFunctor
+      G.toEnrichedFunctor)))
   hom_inv_id := by
     apply diagramEnrichedHom_ext
     intro x
     rw [Category.assoc, diagramEnrichedHomEquiv_symm_projection, Category.id_comp]
-    exact congrArg (fun a : GradedNatTrans ((Center.ofBraided _).obj _) F.toEnrichedFunctor
+    exact congrArg (fun a : GradedNatTrans ((Center.ofBraided SSet.{s}).obj _) F.toEnrichedFunctor
         G.toEnrichedFunctor ↦ a.app x)
-      ((gradedHomEquiv _ _ _).apply_symm_apply (diagramEnrichedHomGraded F.toEnrichedFunctor G.toEnrichedFunctor))
+      ((gradedHomEquiv _ _ _).apply_symm_apply (diagramHomGraded F.toEnrichedFunctor
+          G.toEnrichedFunctor))
   inv_hom_id := by
     apply hom_ext
     intro x
     rw [Category.assoc, Category.id_comp]
-    have h := congrArg (fun a : GradedNatTrans ((Center.ofBraided _).obj _) F.toEnrichedFunctor
-        G.toEnrichedFunctor ↦ a.app x)
-      ((gradedHomEquiv _ _ _).apply_symm_apply (diagramEnrichedHomGraded F.toEnrichedFunctor G.toEnrichedFunctor))
-    change (gradedHomEquiv _ _ _).symm (diagramEnrichedHomGraded F.toEnrichedFunctor G.toEnrichedFunctor) ≫
+    have h := congrArg (fun a : GradedNatTrans ((Center.ofBraided SSet.{s}).obj _)
+        F.toEnrichedFunctor G.toEnrichedFunctor ↦ a.app x)
+      ((gradedHomEquiv _ _ _).apply_symm_apply (diagramHomGraded F.toEnrichedFunctor
+          G.toEnrichedFunctor))
+    change (gradedHomEquiv _ _ _).symm (diagramHomGraded F.toEnrichedFunctor G.toEnrichedFunctor) ≫
       homApp _ _ x = diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x at h
     rw [h, diagramEnrichedHomEquiv_symm_projection]
     exact Category.id_comp _
 
 @[reassoc (attr := simp)]
 theorem diagramHomIso_hom_app (F G : EnrichedFunctorCategory SSet.{s} C A) (x : C) :
-    (diagramHomIso F G).hom ≫ homApp _ _ x = diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x :=
-  congrArg (fun a : GradedNatTrans ((Center.ofBraided _).obj _) F.toEnrichedFunctor
-        G.toEnrichedFunctor ↦ a.app x)
-    ((gradedHomEquiv _ _ _).apply_symm_apply (diagramEnrichedHomGraded F.toEnrichedFunctor G.toEnrichedFunctor))
+    (diagramHomIso F G).hom ≫ homApp _ _ x = diagramEnrichedHomProjection F.toEnrichedFunctor
+        G.toEnrichedFunctor x :=
+  congrArg (fun a : GradedNatTrans ((Center.ofBraided SSet.{s}).obj _) F.toEnrichedFunctor
+      G.toEnrichedFunctor ↦ a.app x)
+    ((gradedHomEquiv _ _ _).apply_symm_apply (diagramHomGraded F.toEnrichedFunctor
+        G.toEnrichedFunctor))
 
 @[reassoc (attr := simp)]
 theorem diagramId_diagramHomIso (F : EnrichedFunctorCategory SSet.{s} C A) :

@@ -14,8 +14,6 @@ import all HigherToposTheory.Chapter4.DiscretePresheafLimit
 For the Hom tests of HTT 4.2.4.1 used in Corollary 4.2.4.8, restrict the
 native injective replacement itself. The comparison into its strict limit
 then agrees, projection by projection, with the ordinary comparison.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

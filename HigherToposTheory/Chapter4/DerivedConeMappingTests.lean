@@ -5,7 +5,6 @@ public import HigherToposTheory.Chapter1.SimplicialTensorMate
 import Mathlib.AlgebraicTopology.ModelCategory.Opposite
 import Mathlib.CategoryTheory.Adjunction.Whiskering
 import Mathlib.CategoryTheory.Limits.Preserves.Limits
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # The original mapping tests for ordinary derived cones
@@ -14,8 +13,6 @@ The homotopy-limit tests in HTT Remark A.3.3.13 use the actual enriched maps
 induced by the legs of the supplied cone. Right Quillen functors carry an
 injectively fibrant ordinary diagram and its corresponding comparison into the
 limit to an injectively fibrant diagram and a comparison into its limit.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

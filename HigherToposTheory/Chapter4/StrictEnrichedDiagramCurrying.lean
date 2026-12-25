@@ -7,8 +7,6 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDiagramComparison
 
 The strict part of the product comparison used in HTT A.3.4.13–14.
 The enriched action is in the original equalizer hom of strict diagrams.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section
@@ -227,7 +225,8 @@ def curryEnrichedDiagrams : ProductDiagrams ⥤ IteratedDiagrams where
     apply ConcreteCategory.hom_ext
     intro u
     change (eHomWhiskerLeft SSet.{s} _ (component (sliceTransformation g e) x)).app n
-        (((curryEnriched F.toEnrichedFunctor).map d e ≫ diagramEnrichedHomProjection _ _ x).app n u) =
+        (((curryEnriched F.toEnrichedFunctor).map d e ≫ diagramEnrichedHomProjection _ _ x).app n
+            u) =
       (eHomWhiskerRight SSet.{s} (component (sliceTransformation g d) x) _).app n
         (((curryEnriched G.toEnrichedFunctor).map d e ≫ diagramEnrichedHomProjection _ _ x).app n u)
     rw [curryEnriched_map_component, curryEnriched_map_component]

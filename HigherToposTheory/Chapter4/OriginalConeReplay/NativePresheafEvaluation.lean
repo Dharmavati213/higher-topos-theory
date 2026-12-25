@@ -6,10 +6,6 @@ public import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter4.StrictEnrichedDiagramModel
 
-/-!
-Ported from Book PR #1343 (box A).
--/
-
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MorphismProperty Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory HigherToposTheory.StrictSimplicialDiagrams
 open HigherToposTheory.NativeCoherentOpposite (O)

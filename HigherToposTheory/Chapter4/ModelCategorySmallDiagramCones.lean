@@ -12,8 +12,6 @@ import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 The original projective and injective diagram models give the ordinary
 cones and all the objectwise model conditions. The two simplicial
 comparison statements are the inputs to the reduction.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

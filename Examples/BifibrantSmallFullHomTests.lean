@@ -5,13 +5,10 @@ import all HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter4.KanQuillenConeMappingTests
 import all Examples.OriginalModelSmallColimits
 import all Examples.KanQuillenConeMappingTests
-import all HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 Test both native criteria in the actual small full subcategories on the
 vertices of the moving pushout and its precomposition cone in Kan–Quillen.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory HomotopicalAlgebra Limits MorphismProperty Opposite SSet

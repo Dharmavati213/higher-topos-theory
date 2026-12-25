@@ -11,8 +11,6 @@ import all HigherToposTheory.Chapter3.PointedSpacesClassifier
 The limit variance of HTT 4.2.4.8 uses the opposite of the actual enriched
 cone. The native strict limit test is the homotopy colimit test on its actual
 opposite cocone.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

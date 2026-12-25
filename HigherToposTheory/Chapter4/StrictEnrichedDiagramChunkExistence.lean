@@ -7,7 +7,6 @@ public import Mathlib.CategoryTheory.Localization.Construction
 public import Mathlib.CategoryTheory.ObjectProperty.Small
 import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
 import HigherToposTheory.Chapter1.SmallObjectPreservation
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Simultaneous closure under projective factorizations
@@ -15,8 +14,6 @@ import HigherToposTheory.Chapter1.EnrichedDiagramModels
 The finite families and small closure of HTT Lemma A.3.4.15 (printed pp. 890–891).
 The coproduct map is factored by a projective cofibration followed by a
 projective trivial fibration, as in Definition A.3.4.1(b) and Hub #3278.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 @[expose] public section

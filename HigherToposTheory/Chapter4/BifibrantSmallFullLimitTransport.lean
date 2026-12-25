@@ -15,8 +15,6 @@ Transport the universal property, not just the cone map, across the index
 isomorphism, universe lift and small full subcategory identification. The
 only recognition input in the last step is the small, locally Kan statement
 of HTT Theorem 4.2.4.1 for strict enriched cones.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

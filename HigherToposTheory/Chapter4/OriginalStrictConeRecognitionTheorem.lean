@@ -51,8 +51,6 @@ The nerve criterion in [HTT 4.2.4.1 (2)](https://www.math.ias.edu/~lurie/papers/
 gives the mapping-space test
 of 4.2.4.3 in the opposite variance. The native test on the evaluated
 injective replacement is HTT 4.2.4.1 (1).
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits
@@ -119,8 +117,8 @@ private abbrev indexComponents (J : Type u) [EnrichedCategory SSet.{u} J] :=
   Quotient (Relation.EqvGen.setoid (indexComponent (J := J)))
 
 private theorem constantHom_family (X Y : A) {T : SSet.{u}}
-    (p : GradedNatTrans ((Center.ofBraided SSet.{u}).obj T)
-      (of (constant SSet.{u} J X)).toEnrichedFunctor (of (constant SSet.{u} J Y)).toEnrichedFunctor) :
+    (p : GradedNatTrans ((Center.ofBraided SSet.{u}).obj T) (of (constant SSet.{u} J
+        X)).toEnrichedFunctor (of (constant SSet.{u} J Y)).toEnrichedFunctor) :
     ∀ i j : J, Relation.EqvGen indexComponent i j → p.app i = p.app j := by
   intro i j h
   induction h with
@@ -136,7 +134,8 @@ private theorem constantHom_family (X Y : A) {T : SSet.{u}}
 /-- A Hom between two constant enriched diagrams is Kan when the coefficient
 Hom is Kan. A horn is filled once for each connected component of the index. -/
 private theorem diagonalHom_kan (X Y : A) (h : (X ⟶[SSet.{u}] Y).KanComplex) :
-    (diagramEnrichedHom (of (constant SSet.{u} J X)).toEnrichedFunctor (of (constant SSet.{u} J Y)).toEnrichedFunctor).KanComplex := by
+    (diagramEnrichedHom (of (constant SSet.{u} J X)).toEnrichedFunctor (of (constant SSet.{u} J
+        Y)).toEnrichedFunctor).KanComplex := by
   classical
   apply (kanComplex_iff_hornFilling _).2
   intro n i f
@@ -145,7 +144,8 @@ private theorem diagonalHom_kan (X Y : A) (h : (X ⟶[SSet.{u}] Y).KanComplex) :
   let p : GradedNatTrans ((Center.ofBraided SSet.{u}).obj _) P.toEnrichedFunctor
       Q.toEnrichedFunctor :=
     ⟨fun j ↦ f ≫ diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor j, fun j k ↦
-      Commutes.pre_vertical (show Commutes _ _ _ _ from (diagramEnrichedHomGraded P.toEnrichedFunctor Q.toEnrichedFunctor).naturality j k) f⟩
+      Commutes.pre_vertical (show Commutes _ _ _ _ from (diagramHomGraded P.toEnrichedFunctor
+          Q.toEnrichedFunctor).naturality j k) f⟩
   let v : ∀ _ : indexComponents J, (Λ[n + 1, i].toSSet) ⟶ (X ⟶[SSet.{u}] Y) :=
     Quotient.lift (s := Relation.EqvGen.setoid indexComponent) p.app (constantHom_family X Y p)
   choose g hg using fun a ↦ (kanComplex_iff_hornFilling _).1 h n i (v a)
@@ -1353,7 +1353,8 @@ include hK in
 private theorem diagonalToReplacement_kan {R : OppositePresheafDiagrams I C}
     (hR : letI : ModelCategory (OppositePresheafDiagrams I C) :=
       (nativeInjective (I := I) (C := C)).model; IsFibrant R) (W : C) :
-    (diagramEnrichedHom (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp) (testDiagonal (I := I) W).toEnrichedFunctor R.toEnrichedFunctor).KanComplex :=
+    (diagramEnrichedHom (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp) (testDiagonal (I := I)
+        W).toEnrichedFunctor R.toEnrichedFunctor).KanComplex :=
   (originalDiagramReplacementHomData Opp Idx (X := testDiagonal (I := I) W) (Y := R)
     (fun _ ↦ (covariantRepresentableProperty hK W).2) hR).literalHomKan
 
@@ -1558,8 +1559,8 @@ private theorem testDiagonal_obj_eq (W : C) :
 
 include hK in
 private theorem testDiagonal_kan_explicit (W V : C) :
-    (diagramEnrichedHom (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp)
-      (testDiagonal (I := I) W).toEnrichedFunctor (testDiagonal (I := I) V).toEnrichedFunctor).KanComplex :=
+    (diagramEnrichedHom (V := SSet.{u}) (C := Iᵒᵖ) (A := Presheaves Opp) (testDiagonal (I := I)
+        W).toEnrichedFunctor (testDiagonal (I := I) V).toEnrichedFunctor).KanComplex :=
   diagonalHom_kan (J := Iᵒᵖ) (A := Presheaves Opp) (originalRepresentable W) (originalRepresentable V)
     (kan_of_iso (coefficientHomIso W V) (hK V W))
 

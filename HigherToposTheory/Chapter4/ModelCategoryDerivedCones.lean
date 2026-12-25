@@ -12,8 +12,6 @@ A projectively cofibrant diagram has a colimit represented by its ordinary
 colimit followed by fibrant replacement. The injectively fibrant case uses
 ordinary limits followed by cofibrant replacement. These constructions preserve
 the supplied strict diagram.
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

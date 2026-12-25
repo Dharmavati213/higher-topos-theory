@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter4.BergnerProjectiveRestriction
 public import HigherToposTheory.Chapter4.EnrichedChunkHomotopyClasses
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Localized equality after replacing the enriched index
@@ -11,8 +10,6 @@ For strict functors to the original bifibrant chunk, equality in the Bergner
 localization is detected by the projective diagram localization. The reverse
 implication uses the chunk closure for the original index, so no closure
 condition on the replacement index is needed.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

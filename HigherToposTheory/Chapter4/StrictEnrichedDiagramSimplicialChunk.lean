@@ -2,7 +2,6 @@ module
 
 public import HigherToposTheory.Chapter4.SimplicialChunk
 public import HigherToposTheory.Chapter4.SimplicialChunkFactorizations
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Small simplicial chunks
@@ -12,8 +11,6 @@ HTT Definition A.3.4.9 and Lemma A.3.4.15, specialized to simplicial sets
 The ambient and projective clauses use the same enriched factorizations that
 generate the enlargement. The coproduct right leg is a projective trivial
 fibration, as in Definition A.3.4.1(b) and Hub #3278.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section
