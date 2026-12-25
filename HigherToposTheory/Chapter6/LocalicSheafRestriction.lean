@@ -730,8 +730,9 @@ theorem isLocalic_of_isTopologicalLocalization_presheaves {n : ℕ}
       obtain ⟨ff₂⟩ := hi₂.ordinary
       exact ⟨HomotopyCategory.mk a, ⟨ff₂.preimageIso hθa_eq⟩⟩
 
-/-- **HTT Lemma 6.4.5.6** (in the form of `IsLocalic`): for a small `n`-category `C` admitting
-finite limits and a Grothendieck topology `J` on `C`, `siteSheaves J` is an `n`-localic ∞-topos. -/
+/-- Sheaves on a small `n`-category with finite limits are `n`-localic (HTT Lemma 6.4.5.6, in the
+form of `IsLocalic`): for a small `n`-category `C` admitting finite limits and a Grothendieck
+topology `J` on `C`, `siteSheaves J` is an `n`-localic ∞-topos. -/
 theorem isLocalic_siteSheaves {n : ℕ} {C : SSet.{u}} [C.Quasicategory]
     (hC : IsNCategory n C) (hCfin : AdmitsFiniteColimits C.op)
     (J : InfinityGrothendieckTopology C) :
@@ -845,7 +846,8 @@ theorem isLocalic_siteSheaves {n : ℕ} {C : SSet.{u}} [C.Quasicategory]
       rwa [hEq1] at hres
   exact isLocalic_of_isTopologicalLocalization_presheaves hC hCfin hTop
 
-/-- **HTT Lemma 6.4.5.6** for `SiteSheaves.sheavesOnSite J` (which equals `siteSheaves J`). -/
+/-- Sheaves on a small `n`-category with finite limits are `n`-localic (HTT Lemma 6.4.5.6) for
+`SiteSheaves.sheavesOnSite J` (which equals `siteSheaves J`). -/
 theorem isLocalic_sheavesOnSite {n : ℕ} {C : SSet.{u}} [C.Quasicategory]
     (hC : IsNCategory n C) (hCfin : AdmitsFiniteColimits C.op)
     (J : InfinityGrothendieckTopology C) :

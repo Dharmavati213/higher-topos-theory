@@ -110,8 +110,8 @@ theorem presheafLeftExactCriterion_of (h : InfinityToposDisjointEffective.{u, v}
   exact PresheafAmbient.isLeftExact_of_yoneda_giraud hC hY.admitsSmallColimits
     hY.hasSmallUniversalColimits_ambient hDis hEff F hF hYon
 
-/-- **HTT Lemma 6.4.5.5** from HTT Theorem 6.1.0.6 (axioms (iii) and (iv)) and the printed step
-"`ψ'` is fully faithful". -/
+/-- Restriction equivalence (HTT Lemma 6.4.5.5) from HTT Theorem 6.1.0.6 (axioms (iii) and (iv))
+and the printed step "`ψ'` is fully faithful". -/
 theorem localicRestrictionEquivalence_of_disjointEffective {n : ℕ}
     (h₂ : InfinityToposDisjointEffective.{u, v})
     (h₃ : LocalicTruncatedYonedaFullyFaithful.{u, v} n) :
@@ -303,21 +303,22 @@ theorem localicTruncatedYonedaFullyFaithful (n : ℕ) :
     LocalicTruncatedYonedaFullyFaithful.{u, v} n :=
   localicTruncatedYonedaFullyFaithful_of infinityToposTruncationReflective n
 
-/-- **HTT Lemma 6.4.5.5**, left adjoint form, unconditionally in all universes `{u, v}`. -/
+/-- Left-adjoint restriction equivalence (HTT Lemma 6.4.5.5), unconditionally in all universes
+`{u, v}`. -/
 theorem localicLeftRestrictionEquivalence (n : ℕ) :
     LocalicLeftRestrictionEquivalence.{u, v} n :=
   localicLeftRestrictionEquivalence_of presheafYonedaLeftExact presheafLeftExactCriterion
     (localicTruncatedYonedaFullyFaithful n)
 
-/-- **HTT Lemma 6.4.5.5**, unconditionally in all universes `{u, v}`: for a small `n`-category
-`C` admitting finite limits and an ∞-topos `Y`, restriction
+/-- Restriction equivalence for presheaves (HTT Lemma 6.4.5.5), unconditionally in all universes
+`{u, v}`: for a small `n`-category `C` admitting finite limits and an ∞-topos `Y`, restriction
 `Fun_*(Y, 𝒫(C)) ⟶ Fun_*(τ≤n-1 Y, 𝒫≤n-1(C))` is a categorical equivalence. -/
 theorem localicRestrictionEquivalence (n : ℕ) : LocalicRestrictionEquivalence.{u, v} n :=
   localicRestrictionEquivalence_of presheafYonedaLeftExact presheafLeftExactCriterion
     (localicTruncatedYonedaFullyFaithful n)
 
-/-- **HTT Lemma 6.4.5.5** from HTT Theorem 6.1.0.6 (axioms (iii) and (iv)) and HTT
-Proposition 5.5.6.18 for ∞-topoi. -/
+/-- Restriction equivalence (HTT Lemma 6.4.5.5) from HTT Theorem 6.1.0.6 (axioms (iii) and (iv))
+and HTT Proposition 5.5.6.18 for ∞-topoi. -/
 theorem localicRestrictionEquivalence_of_disjointEffective_truncationReflective {n : ℕ}
     (h₂ : InfinityToposDisjointEffective.{u, v}) (h₃ : InfinityToposTruncationReflective.{u, v}) :
     LocalicRestrictionEquivalence.{u, v} n :=
@@ -328,8 +329,8 @@ theorem localicRestrictionEquivalence_of_disjointEffective_truncationReflective 
 theorem infinityToposTruncationReflective_succ : InfinityToposTruncationReflective.{u, u + 1} :=
   infinityToposTruncationReflective.{u, u + 1}
 
-/-- **HTT Lemma 6.4.5.5** in the universes `(u, u + 1)`, from HTT Theorem 6.1.0.6
-(axioms (iii) and (iv)). -/
+/-- Restriction equivalence (HTT Lemma 6.4.5.5) in the universes `(u, u + 1)`, from HTT Theorem
+6.1.0.6 (axioms (iii) and (iv)). -/
 theorem localicRestrictionEquivalence_succ_of_disjointEffective {n : ℕ}
     (h : InfinityToposDisjointEffective.{u, u + 1}) :
     LocalicRestrictionEquivalence.{u, u + 1} n :=
