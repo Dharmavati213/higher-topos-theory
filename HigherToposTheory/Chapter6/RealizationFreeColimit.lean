@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter3.RelativeNerveFreeDiagram
+public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjoint
 public import Mathlib.CategoryTheory.Limits.Final
 public import Mathlib.CategoryTheory.Category.Cat.AsSmall
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
