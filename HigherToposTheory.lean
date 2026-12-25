@@ -2607,6 +2607,7 @@ public import HigherToposTheory.Chapter7.PadicFiniteCochains
 public import HigherToposTheory.Chapter7.PadicFiniteRepresentation
 public import HigherToposTheory.Chapter7.PadicHomogeneousDescent
 public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
+public import HigherToposTheory.Chapter7.PadicSheafInvariantResolution
 public import HigherToposTheory.Chapter7.ParameterFreeOrderTypes
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.ProOpenSheafRestriction
