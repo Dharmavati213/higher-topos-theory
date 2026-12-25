@@ -2470,6 +2470,7 @@ public import HigherToposTheory.Chapter6.DiscreteEssentialImageLevelShift
 public import HigherToposTheory.Chapter6.DiscreteRepresentableDensity
 public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
+public import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 public import HigherToposTheory.Chapter6.EssentialImageClosure
 public import HigherToposTheory.Chapter6.EtaleToposSubcategory
 public import HigherToposTheory.Chapter6.FactorizationFamilies
