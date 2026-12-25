@@ -836,7 +836,7 @@ theorem exists_subinterval_const_or_inj (hOM : IsOMinimalStructure L M)
 omit [NoMaxOrder M] [Nonempty M] in
 /-- Locally strictly increasing everywhere on `Ioo c d` implies globally strictly increasing on
 `Ioo c d`. -/
-private theorem strictMonoOn_of_locally_inc (hOM : IsOMinimalStructure L M)
+theorem strictMonoOn_of_locally_inc (hOM : IsOMinimalStructure L M)
     {c d : M} {f : M → M} (hf : DefinableOn L (Ioo c d) f)
     (hLoc : ∀ x ∈ Ioo c d, ∃ u v : M, u < x ∧ x < v ∧
       (∀ t ∈ Ioo u x, t ∈ Ioo c d → f t < f x) ∧
@@ -893,7 +893,7 @@ private theorem strictMonoOn_of_locally_inc (hOM : IsOMinimalStructure L M)
 omit [NoMaxOrder M] [Nonempty M] in
 /-- Locally strictly decreasing everywhere on `Ioo c d` implies globally strictly decreasing on
 `Ioo c d`. -/
-private theorem strictAntiOn_of_locally_dec (hOM : IsOMinimalStructure L M)
+theorem strictAntiOn_of_locally_dec (hOM : IsOMinimalStructure L M)
     {c d : M} {f : M → M} (hf : DefinableOn L (Ioo c d) f)
     (hLoc : ∀ x ∈ Ioo c d, ∃ u v : M, u < x ∧ x < v ∧
       (∀ t ∈ Ioo u x, t ∈ Ioo c d → f x < f t) ∧
@@ -1887,7 +1887,7 @@ theorem exists_subinterval_monotone_continuous [TopologicalSpace M] [OrderTopolo
 omit [Nonempty M] in
 /-- Locally constant everywhere on `Ioo c d` implies globally constant on `Ioo c d` for a
 definable function in an o-minimal structure. -/
-private theorem const_of_locally_const (hOM : IsOMinimalStructure L M)
+theorem const_of_locally_const (hOM : IsOMinimalStructure L M)
     {c d : M} {f : M → M} (hf : DefinableOn L (Ioo c d) f)
     (hLoc : ∀ x ∈ Ioo c d, ∃ u v : M, u < x ∧ x < v ∧
       ∀ t ∈ Ioo u v, t ∈ Ioo c d → f t = f x) :
