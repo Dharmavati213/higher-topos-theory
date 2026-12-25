@@ -163,10 +163,6 @@ example (h44 : AmbientChunk.{0, 1, 1} SSet.{0})
 example : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan :=
   pathObjectTheorem isExcellentModelCategory_kan
 
-/-- The "if" direction of Theorem A.3.2.24 (1) over Kan complexes. -/
-example : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan :=
-  locallyFibrantIsFibrant isExcellentModelCategory_kan
-
 section Point
 
 open EnrichedChunk

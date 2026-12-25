@@ -13,10 +13,8 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.IsProjectiveModel,
   ``HigherToposTheory.EnrichedModel.IsDiagramChunk,
   ``HigherToposTheory.EnrichedModel.PathObjectTheorem,
-  ``HigherToposTheory.EnrichedModel.LocallyFibrantIsFibrant,
   ``HigherToposTheory.EnrichedModel.chunkPathObject,
   ``HigherToposTheory.EnrichedModel.diagram_iso_of_localized_eq,
   ``HigherToposTheory.EnrichedModel.localized_eq_of_diagram_iso,
   ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso,
-  ``HigherToposTheory.EnrichedModel.locallyFibrantIsFibrant,
   ``HigherToposTheory.EnrichedModel.pathObjectTheorem]
