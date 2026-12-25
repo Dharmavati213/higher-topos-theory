@@ -29,6 +29,7 @@ exactness of the sheafification functor. This file isolates that reduction:
 - `topologyEquivTopologicalClassesOfIsLeftExact`: the conditional form of HTT Proposition 6.2.2.17.
   Given left exactness of sheafification for every topology, Grothendieck topologies on `C`
   correspond bijectively to topological strongly saturated classes of morphisms in `P(C)`.
+  The unconditional form, `topologyEquivTopologicalClasses`, is in `TopologyCorrespondence.lean`.
 -/
 
 public section
