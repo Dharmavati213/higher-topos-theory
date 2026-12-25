@@ -2402,6 +2402,7 @@ public import HigherToposTheory.Chapter5.RelativeUndercategorySections
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
 public import HigherToposTheory.Chapter5.SmallProjectiveObjects
 public import HigherToposTheory.Chapter5.SmallSetLocalizationUniversalProperty
+public import HigherToposTheory.Chapter5.SpacesEdges
 public import HigherToposTheory.Chapter5.SpacesFunctionCotensor
 public import HigherToposTheory.Chapter5.StronglySaturatedPresentability
 public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
@@ -2568,8 +2569,11 @@ public import HigherToposTheory.Chapter6.SliceEssentialImageReduction
 public import HigherToposTheory.Chapter6.SlicePullbackCocones
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
+public import HigherToposTheory.Chapter6.SpacesEdgeHomotopy
 public import HigherToposTheory.Chapter6.SpacesHomotopyGroupsZero
 public import HigherToposTheory.Chapter6.SpacesRelativeZeroTruncation
+public import HigherToposTheory.Chapter6.SpacesSubobjectClassifier
+public import HigherToposTheory.Chapter6.SpacesSubobjectClassifierFinality
 public import HigherToposTheory.Chapter6.SpacesUniverseEmbedding
 public import HigherToposTheory.Chapter6.SpacesZeroTruncation
 public import HigherToposTheory.Chapter6.SphereCotensorGroupObjects
