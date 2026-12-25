@@ -13,6 +13,7 @@ import HigherToposTheory.Chapter5.LocalObjectsAndEquivalences
 import HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
 import HigherToposTheory.Chapter5.PresheafSlices
 import HigherToposTheory.Chapter6.CanonicalTopologies
+import HigherToposTheory.Chapter6.FinalInfinityTopos
 import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
 import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter6.SliceCounitSquares
@@ -84,14 +85,34 @@ topological-space biconditionals of
      `p : X ⟶ Shv(T)` into sheaves on a paracompact Hausdorff space `T` of finite covering
      dimension.
 
+5. **Unconditional forms and base change** (Section 6):
+   - `forall_isShapeEquivalence_slice_iff_of_generatesUnderSmallColimits` and
+     `isStableUnderSmallColimits_isShapeEquivalence_slice'`: the colimit-generator reduction with no
+     auxiliary `q : Y ⟶ 𝒮` (it exists by HTT Proposition 6.3.4.1).
+   - `forall_isShapeEquivalence_slice_iff_forall_isIso_unit_constant`: all slice shape equivalences
+     iff the unit is invertible on all constant sheaves.
+   - `forall_isIso_unit_constant_of_isToposFiberProduct` and
+     `forall_isShapeEquivalence_slice_of_isToposFiberProduct`: for proper `p`, the hypothesis of the
+     remark is stable under base change along any geometric morphism `Y' ⟶ Y` (pullbacks exist in
+     `RTop` by HTT Proposition 6.3.4.6).
+   - `isToposCellLike_iff_forall_isShapeEquivalence_slice` and
+     `isToposCellLike_iff_forall_mem_isShapeEquivalence_slice`: the remark as printed for every
+     base with enough points, with no further hypothesis.
+   - `isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative`: the converse for
+     every base `Y` admitting a jointly conservative family of geometric morphisms from ∞-topoi with
+     enough points.
+   - `isToposCellLike_of_isToposFiberProduct_of_hasEnoughPoints`: the pullback of a cell-like
+     morphism to a base with enough points is cell-like (a case of HTT Remark 7.3.6.8).
+
 ## Scope relative to printed HTT Remark 7.3.6.7
 
-The forward direction and the colimit-generator reduction hold for arbitrary ∞-topoi, using an
-explicit `q : Y ⟶ 𝒮` (existence of `q` is HTT Proposition 6.3.4.1, still planned). The
-converse direction is proved here for ∞-topoi with enough points (given point pullbacks, HTT
-Proposition 6.3.4.6, still planned) and unconditionally for sheaves on `T1Space` bases with
-enough points and on paracompact Hausdorff spaces of finite covering dimension; the converse for
-general pointless or non-hypercomplete ∞-topoi remains open.
+The forward direction and the colimit-generator reduction hold for arbitrary ∞-topoi. The converse
+is proved for every base that is covered, in the sense of jointly conservative inverse images, by
+∞-topoi with enough points; in particular for every base with enough points. Such a base is
+hypercomplete. The converse for an arbitrary base (for example a non-hypercomplete one) remains
+open: the slice condition only says that the unit `F ⟶ p_* p^* F` is invertible on constant sheaves
+`F = q^* K` (also after every base change), and without points there is no argument that reduces an
+arbitrary sheaf to constant ones. The printed remark gives no proof.
 -/
 
 public section
@@ -1558,6 +1579,232 @@ theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_hasCoveringDimLE
   exact isToposCellLike_iff_forall_isShapeEquivalence_slice_of_t1Space hp hEnough hA
 
 end Biconditionals
+
+/-! ### Section 6: Unconditional forms and base change
+
+The geometric morphism `q : Y ⟶ 𝒮` always exists (HTT Proposition 6.3.4.1,
+`IsInfinityTopos.nonempty_geometricMorphism_to_spaces`) and is unique up to homotopy, and pullbacks
+of geometric morphisms exist in `RTop` (HTT Proposition 6.3.4.6, `exists_isToposFiberProduct`).
+So the auxiliary `q` and the point-pullback hypothesis `hex` above can be dropped. -/
+
+section Unconditional
+
+variable {X Y : SSet.{u + 1}}
+
+/-- The full subcategory of `U ∈ Y` whose slice morphism `X_{/p^* U} ⟶ Y_{/U}` is a shape
+equivalence is stable under small colimits (no auxiliary `q : Y ⟶ 𝒮`). -/
+theorem isStableUnderSmallColimits_isShapeEquivalence_slice'
+    (p : GeometricMorphism.{u, u + 1} X Y) :
+    IsStableUnderSmallColimits.{u} (C := Y)
+      (fun U ↦ ∀ q_U : GeometricMorphism.{u, u + 1}
+          (sliceOver (HomotopyCategory.objEquiv U)) spaces.{u},
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p (HomotopyCategory.objEquiv U))
+          q_U) := by
+  obtain ⟨q⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p.targetTopos
+  exact isStableUnderSmallColimits_isShapeEquivalence_slice p q
+
+/-- **Colimit-generator reduction (HTT Remark 7.3.6.7, parenthetical clause), unconditional.**
+For any geometric morphism `p : X ⟶ Y` and any collection `A` generating `Y` under small colimits,
+the slice morphisms `X_{/p^* U} ⟶ Y_{/U}` are shape equivalences for all `U ∈ A` if and only if
+they are shape equivalences for all `U ∈ Y`. -/
+theorem forall_isShapeEquivalence_slice_iff_of_generatesUnderSmallColimits
+    (p : GeometricMorphism.{u, u + 1} X Y)
+    {A : Set (Y _⦋0⦌)} (hA : GeneratesUnderSmallColimits.{u} A) :
+    (∀ U ∈ A, ∀ q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u},
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U) ↔
+      ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U := by
+  obtain ⟨q⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p.targetTopos
+  exact forall_isShapeEquivalence_slice_of_generatesUnderSmallColimits_iff p q hA
+
+/-- The set of all objects generates an ∞-topos under small colimits. -/
+theorem generatesUnderSmallColimits_univ (Y : SSet.{u + 1}) [Y.Quasicategory] :
+    GeneratesUnderSmallColimits.{u} (Set.univ : Set (Y _⦋0⦌)) := fun P hP _ ↦ by
+  apply top_le_iff.mp
+  intro d x _
+  exact (mem_fullSubcategory_obj P x).2 fun a ↦ hP _ trivial
+
+/-- **All slice shape equivalences iff the unit is invertible on constant sheaves.** For any
+geometric morphism `p : X ⟶ Y` and any `q : Y ⟶ 𝒮`, every slice morphism `X_{/p^* U} ⟶ Y_{/U}` is a
+shape equivalence if and only if the unit `q^* K ⟶ p_* p^* q^* K` is an isomorphism for every
+space `K`. -/
+theorem forall_isShapeEquivalence_slice_iff_forall_isIso_unit_constant
+    (p : GeometricMorphism.{u, u + 1} X Y)
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u})
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward) :
+    (∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U) ↔
+      ∀ K : spaces.{u}.HomotopyCategory,
+        IsIso (adj_p.unit.app ((mapHomotopyCategory q.inverseImage).obj K)) := by
+  have : Y.Quasicategory := p.targetTopos.quasicategory_ambient
+  refine Iff.trans ⟨fun h U _ q_U ↦ h U q_U, fun h U q_U ↦ h U trivial q_U⟩
+    (forall_isShapeEquivalence_slice_of_generatesUnderSmallColimits_iff_forall_isIso_unit_constant
+      p q adj_p (generatesUnderSmallColimits_univ Y))
+
+/-- **Base change of the constant-sheaf unit condition.** Let `p : X ⟶ Y` be proper and let
+`X'` be the fiber product of `p` and an arbitrary geometric morphism `g : Y' ⟶ Y` in `RTop`, with
+projection `p' : X' ⟶ Y'`. If the unit of `p` is invertible on every constant sheaf `q^* K` of `Y`,
+then the unit of `p'` is invertible on every constant sheaf `q'^* K` of `Y'`. -/
+theorem forall_isIso_unit_constant_of_isToposFiberProduct
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u})
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    (hconst : ∀ K : spaces.{u}.HomotopyCategory,
+      IsIso (adj_p.unit.app ((mapHomotopyCategory q.inverseImage).obj K)))
+    {X' Y' : SSet.{u + 1}} {g : GeometricMorphism.{u, u + 1} Y' Y}
+    {g' : GeometricMorphism.{u, u + 1} X' X} {p' : GeometricMorphism.{u, u + 1} X' Y'}
+    (hpb : IsToposFiberProduct g' p' p g) (q' : GeometricMorphism.{u, u + 1} Y' spaces.{u})
+    (adj_p' : mapHomotopyCategory p'.inverseImage ⊣ mapHomotopyCategory p'.pushforward)
+    (K : spaces.{u}.HomotopyCategory) :
+    IsIso (adj_p'.unit.app ((mapHomotopyCategory q'.inverseImage).obj K)) := by
+  have : X.Quasicategory := p.sourceTopos.quasicategory_ambient
+  have : Y.Quasicategory := p.targetTopos.quasicategory_ambient
+  have : X'.Quasicategory := p'.sourceTopos.quasicategory_ambient
+  have : Y'.Quasicategory := p'.targetTopos.quasicategory_ambient
+  obtain ⟨σ, hσ, hT, hB, hL, hR⟩ := hpb
+  induction K using HomotopyCategory.rec with | mk K => ?_
+  have hcomp : AreHomotopic (g.comp q).inverseImage q'.inverseImage :=
+    (GeometricMorphism.areHomotopic_pushforward_iff_inverseImage (g.comp q) q').1
+      (areHomotopic_pushforward_spaces (g.comp q) q')
+  obtain ⟨i⟩ := hcomp.nonempty_iso_app K
+  have hpb_iso : IsIso (adj_p'.unit.app
+      ((mapHomotopyCategory g.inverseImage).obj
+        ((mapHomotopyCategory q.inverseImage).obj (HomotopyCategory.mk K)))) :=
+    (isIso_map_unit_app_iff_of_isPullbackSquare hp hσ hT hB hL hR adj_p adj_p'
+      ((mapHomotopyCategory q.inverseImage).obj (HomotopyCategory.mk K))).1
+      (by
+        have := hconst (HomotopyCategory.mk K)
+        infer_instance)
+  exact (NatTrans.isIso_app_iff_of_iso adj_p'.unit i).1 hpb_iso
+
+/-- **The hypothesis of HTT Remark 7.3.6.7 is stable under base change.** Let `p : X ⟶ Y` be
+proper and suppose every slice morphism `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence. Then for every
+pullback square in `RTop` along any geometric morphism `g : Y' ⟶ Y`, with projection
+`p' : X' ⟶ Y'`, every slice morphism `X'_{/p'^* V} ⟶ Y'_{/V}` is a shape equivalence. -/
+theorem forall_isShapeEquivalence_slice_of_isToposFiberProduct
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    {X' Y' : SSet.{u + 1}} {g : GeometricMorphism.{u, u + 1} Y' Y}
+    {g' : GeometricMorphism.{u, u + 1} X' X} {p' : GeometricMorphism.{u, u + 1} X' Y'}
+    (hpb : IsToposFiberProduct g' p' p g) :
+    ∀ (V : Y' _⦋0⦌) (q_V : GeometricMorphism.{u, u + 1} (sliceOver V) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p' V) q_V := by
+  have : X.Quasicategory := p.sourceTopos.quasicategory_ambient
+  have : Y.Quasicategory := p.targetTopos.quasicategory_ambient
+  have : X'.Quasicategory := p'.sourceTopos.quasicategory_ambient
+  have : Y'.Quasicategory := p'.targetTopos.quasicategory_ambient
+  obtain ⟨q⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p.targetTopos
+  obtain ⟨q'⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p'.targetTopos
+  obtain ⟨adj_p⟩ := p.adjunction.nonempty_adjunction
+  obtain ⟨adj_p'⟩ := p'.adjunction.nonempty_adjunction
+  exact (forall_isShapeEquivalence_slice_iff_forall_isIso_unit_constant p' q' adj_p').2
+    (forall_isIso_unit_constant_of_isToposFiberProduct hp q adj_p
+      ((forall_isShapeEquivalence_slice_iff_forall_isIso_unit_constant p q adj_p).1 h) hpb
+      q' adj_p')
+
+/-- **Converse of HTT Remark 7.3.6.7 for bases with enough points (unconditional).** If
+`p : X ⟶ Y` is proper, `Y` has enough points, and every slice morphism `X_{/p^* U} ⟶ Y_{/U}` is a
+shape equivalence, then `p` is cell-like. -/
+theorem isToposCellLike_of_forall_isShapeEquivalence_slice
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (hY : HasEnoughPoints Y)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U) :
+    IsToposCellLike IsProperGeometricMorphism p := by
+  have : X.Quasicategory := p.sourceTopos.quasicategory_ambient
+  have : Y.Quasicategory := p.targetTopos.quasicategory_ambient
+  obtain ⟨q⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p.targetTopos
+  obtain ⟨adj_p⟩ := p.adjunction.nonempty_adjunction
+  exact isToposCellLike_of_forall_isIso_unit_constant_of_hasEnoughPoints hp q hY
+    (fun x ↦ exists_isToposFiberProduct p x) adj_p
+    ((forall_isShapeEquivalence_slice_iff_forall_isIso_unit_constant p q adj_p).1 h)
+
+/-- **Converse of HTT Remark 7.3.6.7 for bases covered by ∞-topoi with enough points.** Let
+`p : X ⟶ Y` be proper and suppose that every slice morphism `X_{/p^* U} ⟶ Y_{/U}` is a shape
+equivalence. Let `g_i : Y_i ⟶ Y` be a family of geometric morphisms whose inverse images jointly
+detect equivalences in `Y`, with every `Y_i` having enough points. Then `p` is cell-like.
+
+The family of all points of `Y` (each `Y_i = 𝒮`) recovers
+`isToposCellLike_of_forall_isShapeEquivalence_slice`.
+Since the inverse images of the `g_i` jointly detect equivalences and each `Y_i` is hypercomplete,
+`Y` is hypercomplete. -/
+theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    {ι : Type*} {Yi : ι → SSet.{u + 1}} (g : ∀ i, GeometricMorphism.{u, u + 1} (Yi i) Y)
+    (hg : ∀ ⦃x y : Y _⦋0⦌⦄ (f : Edge x y),
+      (∀ i, IsIso (homMk (f.map (g i).inverseImage))) → IsIso (homMk f))
+    (hYi : ∀ i, HasEnoughPoints (Yi i)) :
+    IsToposCellLike IsProperGeometricMorphism p := by
+  have : X.Quasicategory := p.leftExact.2.1
+  have : Y.Quasicategory := p.leftExact.1
+  obtain ⟨adj⟩ := p.adjunction.nonempty_adjunction
+  refine ⟨hp, (hasFullyFaithfulInverseImage_iff_isIso_unit p adj).2 fun F ↦ ?_⟩
+  induction F using HomotopyCategory.rec with | mk F => ?_
+  obtain ⟨f, hf⟩ := exists_edge_of_homotopyCategory_hom (adj.unit.app (HomotopyCategory.mk F))
+  rw [← hf]
+  refine hg f fun i ↦ ?_
+  obtain ⟨X', g', p', hpb⟩ := exists_isToposFiberProduct p (g i)
+  obtain ⟨σ, hσ, hT, hB, hL, hR⟩ := id hpb
+  have : X'.Quasicategory := p'.leftExact.2.1
+  have : (Yi i).Quasicategory := p'.leftExact.1
+  have hp' : IsProperGeometricMorphism p' :=
+    isProperGeometricMorphism_of_isPullbackSquare σ hσ hL hR hp
+  have hcl : IsToposCellLike IsProperGeometricMorphism p' :=
+    isToposCellLike_of_forall_isShapeEquivalence_slice hp' (hYi i)
+      (forall_isShapeEquivalence_slice_of_isToposFiberProduct hp h hpb)
+  obtain ⟨adj'⟩ := p'.adjunction.nonempty_adjunction
+  have hunit := (hasFullyFaithfulInverseImage_iff_isIso_unit p' adj').1 hcl.2
+    ((mapHomotopyCategory (g i).inverseImage).obj (HomotopyCategory.mk F))
+  have := (isIso_map_unit_app_iff_of_isPullbackSquare hp hσ hT hB hL hR adj adj'
+    (HomotopyCategory.mk F)).2 hunit
+  rwa [← hf] at this
+
+/-- **HTT Remark 7.3.6.7 for bases with enough points, with a generating family (unconditional).**
+Let `p : X ⟶ Y` be a proper geometric morphism, suppose that `Y` has enough points, and let `A`
+generate `Y` under small colimits. Then `p` is cell-like if and only if for every `U ∈ A` the slice
+morphism `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence. -/
+theorem isToposCellLike_iff_forall_mem_isShapeEquivalence_slice
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (hY : HasEnoughPoints Y) {A : Set (Y _⦋0⦌)} (hA : GeneratesUnderSmallColimits.{u} A) :
+    IsToposCellLike IsProperGeometricMorphism p ↔
+      ∀ U ∈ A, ∀ q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u},
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U := by
+  obtain ⟨q⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p.targetTopos
+  exact isToposCellLike_iff_forall_isShapeEquivalence_slice_of_generatesUnderSmallColimits hp q hY
+    (fun x ↦ exists_isToposFiberProduct p x) hA
+
+/-- **HTT Remark 7.3.6.7 for bases with enough points (unconditional).** A proper geometric
+morphism `p : X ⟶ Y` into an ∞-topos with enough points is cell-like if and only if for every
+`U ∈ Y` the slice morphism `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence. -/
+theorem isToposCellLike_iff_forall_isShapeEquivalence_slice
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (hY : HasEnoughPoints Y) :
+    IsToposCellLike IsProperGeometricMorphism p ↔
+      ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U :=
+  ⟨fun h U q_U ↦ isShapeEquivalence_sliceGeometricMorphism_of_isToposCellLike p h U q_U,
+    isToposCellLike_of_forall_isShapeEquivalence_slice hp hY⟩
+
+/-- **Base change of cell-like morphisms onto bases with enough points (HTT Remark 7.3.6.8, special
+case).** Let `p : X ⟶ Y` be cell-like and let `X'` be its pullback along any geometric morphism
+`g : Y' ⟶ Y` in `RTop`. If `Y'` has enough points, then `p' : X' ⟶ Y'` is cell-like. -/
+theorem isToposCellLike_of_isToposFiberProduct_of_hasEnoughPoints
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsToposCellLike IsProperGeometricMorphism p)
+    {X' Y' : SSet.{u + 1}} {g : GeometricMorphism.{u, u + 1} Y' Y}
+    {g' : GeometricMorphism.{u, u + 1} X' X} {p' : GeometricMorphism.{u, u + 1} X' Y'}
+    (hpb : IsToposFiberProduct g' p' p g) (hY' : HasEnoughPoints Y') :
+    IsToposCellLike IsProperGeometricMorphism p' := by
+  obtain ⟨σ, hσ, -, -, hL, hR⟩ := id hpb
+  have hp' : IsProperGeometricMorphism p' :=
+    isProperGeometricMorphism_of_isPullbackSquare σ hσ hL hR hp.1
+  exact isToposCellLike_of_forall_isShapeEquivalence_slice hp' hY'
+    (forall_isShapeEquivalence_slice_of_isToposFiberProduct hp.1
+      (fun U q_U ↦ isShapeEquivalence_sliceGeometricMorphism_of_isToposCellLike p hp U q_U) hpb)
+
+end Unconditional
 
 end
 
