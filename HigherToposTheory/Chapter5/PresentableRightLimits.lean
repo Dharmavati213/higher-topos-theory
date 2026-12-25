@@ -80,7 +80,8 @@ open PresentableSectionLocalization in
         ∃ χ₀ : S ⟶ ((prR.{u}).op : SSet.{u + 2}), χ₀ ≫ (prR.{u}).op.ι = χ)
 
 open PresentableSectionLocalization in
-/-- **HTT Proposition 5.5.3.17**, in the form of its formalized assembly: for a presentable
+/-- Statement of HTT Proposition 5.5.3.17 for the conditional assembly.
+The general case remains open. The assertion is as follows: for a presentable
 fibration `p : X → S` over a `u`-small simplicial set, the ∞-category of sections is presentable
 and the full subcategory of Cartesian sections is strongly reflective. Clause (2) of the printed
 statement says that the Cartesian sections are the essential image of an accessible
