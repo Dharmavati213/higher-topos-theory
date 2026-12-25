@@ -37,4 +37,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModelTensors.weakEquivalence_eHomWhiskerRight,
   ``HigherToposTheory.isFibrant_prod,
   ``HigherToposTheory.weakEquivalence_of_isPullback_of_fibrant,
-  ``HigherToposTheory.weakEquivalence_prodMap]
+  ``HigherToposTheory.weakEquivalence_prodMap,
+  ``HigherToposTheory.EnrichedModel.isLocallyFibrant_smallModel,
+  ``HigherToposTheory.EnrichedModel.nonempty_localizedIso_of_iso]
