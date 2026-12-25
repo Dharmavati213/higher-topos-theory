@@ -107,7 +107,7 @@ example :
     HasSmallKappaFilteredColimits.{0, 0, 0} IsoCat κ ∧
     IsKappaCompactObject.{0, 0, 0} κ coherentIso.x₀.{0} ∧
     IsKappaCompactObject.{0, 0, 0} κ coherentIso.x₁.{0} := by
-  have hBoth := coherentIsoSquare_homotopyCartesian.smallKappaFilteredColimits_and_compactObjects
+  have hBoth := coherentIsoSquare_homotopyCartesian.smallKappaFilteredColimits_and_compactObjects_of_isSmallKappaContinuous
     pointIdContinuous pointIdContinuous
   refine ⟨?_, hBoth.1,
     hBoth.2 coherentIso.x₀.{0} (pointSmallCompact _) (pointSmallCompact _) (pointSmallCompact _),

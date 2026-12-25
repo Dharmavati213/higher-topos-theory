@@ -12,7 +12,7 @@ example : List Lean.Name := [
   ``IsJoyalHomotopyCartesian.isSmallKappaContinuous_snd,
   ``IsJoyalHomotopyCartesian.geometric_corepresentingConeComparison,
   ``IsJoyalHomotopyCartesian.isKappaCompactObject,
-  ``IsJoyalHomotopyCartesian.smallKappaFilteredColimits_and_compactObjects,
+  ``IsJoyalHomotopyCartesian.smallKappaFilteredColimits_and_compactObjects_of_isSmallKappaContinuous,
   ``IsJoyalHomotopyCartesian.hasKappaFilteredColimits,
   ``IsJoyalHomotopyCartesian.isKappaContinuous_fst,
   ``IsJoyalHomotopyCartesian.isKappaContinuous_snd,

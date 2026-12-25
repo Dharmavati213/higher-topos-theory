@@ -14,7 +14,7 @@ def exportedDeclarations : List Lean.Name := [
   ``HigherToposTheory.IsJoyalHomotopyCartesian.isSmallKappaContinuous_snd,
   ``HigherToposTheory.IsJoyalHomotopyCartesian.geometric_corepresentingConeComparison,
   ``HigherToposTheory.IsJoyalHomotopyCartesian.isKappaCompactObject,
-  ``HigherToposTheory.IsJoyalHomotopyCartesian.smallKappaFilteredColimits_and_compactObjects,
+  ``HigherToposTheory.IsJoyalHomotopyCartesian.smallKappaFilteredColimits_and_compactObjects_of_isSmallKappaContinuous,
   ``HigherToposTheory.IsJoyalHomotopyCartesian.hasKappaFilteredColimits,
   ``HigherToposTheory.IsJoyalHomotopyCartesian.isKappaContinuous_fst,
   ``HigherToposTheory.IsJoyalHomotopyCartesian.isKappaContinuous_snd,
@@ -78,7 +78,7 @@ example {P X B Y : SSet.{u}} [P.Quasicategory]
       IsColimitDiagram (c ≫ a) ∧
       IsColimitDiagram (c ≫ b) ∧
       simplicialGeometricWeakEquivalences (corepresentingConeComparison (SSet.const v) c).left := by
-  have hBoth := sq.smallKappaFilteredColimits_and_compactObjects hp hq
+  have hBoth := sq.smallKappaFilteredColimits_and_compactObjects_of_isSmallKappaContinuous hp hq
   obtain ⟨c, hd, hc⟩ := hBoth.1.exists_colimit hK d
   have hProj := (sq.isColimitDiagram_iff_of_smallKappaContinuous hp hq hK c).1 hc
   have hComp : IsKappaCompactObject.{u, v, shape} κ (SSet.yonedaEquiv (SSet.const v)) := by

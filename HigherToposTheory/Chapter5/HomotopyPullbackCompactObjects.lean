@@ -218,7 +218,7 @@ theorem IsJoyalHomotopyCartesian.isKappaCompactObject
 square of quasicategories whose legs `p : X ⟶ Y` and `q : B ⟶ Y` are `κ`-continuous,
 the homotopy pullback `P` admits small `κ`-filtered colimits and detects `κ`-compactness
 from `X`, `B`, and `Y`. -/
-theorem IsJoyalHomotopyCartesian.smallKappaFilteredColimits_and_compactObjects
+theorem IsJoyalHomotopyCartesian.smallKappaFilteredColimits_and_compactObjects_of_isSmallKappaContinuous
     [P.Quasicategory]
     (sq : IsJoyalHomotopyCartesian a b p q)
     (hp : IsSmallKappaContinuous.{u, v, shape} p κ)
