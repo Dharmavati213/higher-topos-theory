@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter5.PresentableSmallLimits
 public import HigherToposTheory.Chapter6.GiraudFromDescent
 public import HigherToposTheory.Chapter6.SmallColimitDescent
 public import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
+import HigherToposTheory.Chapter6.PresentableTruncatedMorphisms
 import HigherToposTheory.Chapter6.SliceTopoi
 
 /-!
@@ -11,7 +12,7 @@ import HigherToposTheory.Chapter6.SliceTopoi
 
 * `presentableHasPullbacks`: the hypothesis `PresentableHasPullbacks` of `htt61319` holds, by
   [HTT Corollary 5.5.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=482)
-  (`IsPresentableQuasicategory.exists_limitDiagram`) applied to cospans.
+  (`PresentableTruncatedMorphisms.presentableHasPullbacks`).
 * `IsPresentableQuasicategory.universal_and_cartesianArrowPushouts_iff_hasColimitDescent`: the
   equivalence (1) ⇔ (4) of
   [HTT Theorem 6.1.3.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566) for a presentable
@@ -42,16 +43,8 @@ namespace HigherToposTheory
 /-- **HTT Corollary 5.5.2.4, pullbacks.** A presentable quasicategory admits pullbacks: target
 evaluation on its arrows is a Cartesian fibration. This discharges the hypothesis
 `PresentableHasPullbacks` of HTT Proposition 6.1.3.19 (`htt61319`) in every ambient universe. -/
-theorem presentableHasPullbacks : PresentableHasPullbacks.{u, max (u + 1) v} := by
-  intro C _ hC
-  apply isCartesianFibration_arrowTarget_iff_cospanLimits.2
-  intro d
-  let : FunctorToTypes.Small.{u} (Λ[2, 2] : SSet.{max (u + 1) v}) := fun _ ↦ inferInstance
-  obtain ⟨q, hq, hl⟩ := hC.exists_limitDiagram d
-  refine ⟨(simplicialOvercategoryVertexEquiv d).symm ⟨q, hq⟩,
-    (isInfinityLimit_iff_isLimitDiagram _ _).2 ?_⟩
-  rw [Equiv.apply_symm_apply]
-  exact hl
+theorem presentableHasPullbacks : PresentableHasPullbacks.{u, max (u + 1) v} :=
+  PresentableTruncatedMorphisms.presentableHasPullbacks
 
 variable {X : SSet.{max (u + 1) v}}
 
