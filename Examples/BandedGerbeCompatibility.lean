@@ -30,13 +30,15 @@ Concrete moving (non-final, non-`0`-truncated) witnesses in `spaces.{0}` exercis
    `Edge.id xB2`, and `inducedSliceEndOfEdge_eq_of_homMk_eq` proves unconditionally (without
    Proposition 7.2.2.12) that the induced endomorphism of `B(ℤ/2) × xBool` over `B(ℤ/2)` agrees
    with that of any other choice `(P', Q')` over any homotopic edge `e' : Edge xB2 xB2`.
-4. **HTT Lemma 7.2.2.24 on `B(ℤ/2)` depending SOLELY on pure Proposition 7.2.2.12**:
+4. **HTT Lemma 7.2.2.24 on `B(ℤ/2)` from Proposition 7.2.2.12 + `fiberIso` compatibility data**:
    `witness_lemma_7_2_2_24_B2_of_prop72212` instantiates
    `hasSimplicialHomotopyInverse_bandedGerbePrecomposition_grp_of_prop72212` on the moving
-   `1`-gerbe `B(ℤ/2)` with `A = xBool` in `spaces.{0}`, requiring **only** `PureProp72212GrpInput`
-   (pure HTT Proposition 7.2.2.12(2)) and `GerbeBanding`, with **zero** extra banding-compatibility
-   hypotheses (`classifyingIso_u`, `classifyingIso_g`, `inducedSliceEnd`, `pullback_compat` are all
-   discharged unconditionally).
+   `1`-gerbe `B(ℤ/2)` with `A = xBool` in `spaces.{0}`, taking `PureProp72212GrpInput`
+   (HTT Proposition 7.2.2.12(2) together with `fiberIso` / `fiberIso_isMonHom` /
+   `fiberIso_naturality` compatibility data against this module's sphere-homotopy maps; an adapter
+   from a standalone Proposition 7.2.2.12 formalization is still needed) and `GerbeBanding`, while
+   discharging all banding-compatibility obligations (`classifyingIso_u`, `classifyingIso_g`,
+   `inducedSliceEnd`, `pullback_compat`) unconditionally.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.BandedGerbeMappingSpaces
@@ -197,13 +199,15 @@ theorem witness_B2_inducedSliceEndOfEdge_id
     ((HomotopyCategory.homMk_id xB2).trans he'.symm)
     P P' hQ hlimQ hlim₀ hlim₁ hQ' hlimQ' hlim₀' hlim₁'
 
-/-! ### 4. HTT Lemma 7.2.2.24 on `B(ℤ/2)` depending SOLELY on pure Proposition 7.2.2.12 -/
+/-! ### 4. HTT Lemma 7.2.2.24 on `B(ℤ/2)` from Proposition 7.2.2.12 + `fiberIso` compatibility data -/
 
-/-- **Instantiating HTT Lemma 7.2.2.24 (`n = 1`, `Grp(Disc(spaces.{0}))`) on `B(ℤ/2)` using ONLY
-pure Proposition 7.2.2.12(2) (`PureProp72212GrpInput`) and `GerbeBanding`.**
-Compared with `Examples.BandedGerbeMappingSpaces.witness_lemma_7_2_2_24_B2`, ALL banding-compatibility
+/-- **Instantiating HTT Lemma 7.2.2.24 (`n = 1`, `Grp(Disc(spaces.{0}))`) on `B(ℤ/2)` from
+`PureProp72212GrpInput` (Proposition 7.2.2.12(2) together with `fiberIso` / `fiberIso_isMonHom` /
+`fiberIso_naturality` compatibility data) and `GerbeBanding`.**
+Compared with `Examples.BandedGerbeMappingSpaces.witness_lemma_7_2_2_24_B2`, all banding-compatibility
 assumptions (`classifyingIso_u`, `classifyingIso_g`, `inducedSliceEnd`, `pullback_compat`) are
-completely discharged unconditionally from first principles. -/
+discharged unconditionally from first principles; connecting a standalone Proposition 7.2.2.12
+formalization still requires an adapter supplying the `fiberIso` compatibility fields. -/
 theorem witness_lemma_7_2_2_24_B2_of_prop72212
     {qA : simplicialJoin (Δ[0] : SSet.{1}) (twoPoints : SSet.{1}) ⟶ spaces.{0}}
     (hqA : simplicialJoinInr _ _ ≫ qA =

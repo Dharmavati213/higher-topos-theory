@@ -23,9 +23,11 @@ This module discharges the banding-compatibility obligations (`classifyingIso_g`
 `inducedSliceEnd`, `pullback_compat`) packaged in
 `HigherToposTheory.BandedGerbeMappingSpaces.BandedGerbeEMInput` from first principles in any
 `∞`-topos `X`, reducing [HTT Lemma 7.2.2.24](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=750)
-(April 9, 2017, printed pp. 732–733) purely to the Eilenberg–MacLane equivalence of
+(April 9, 2017, printed pp. 732–733) to the Eilenberg–MacLane equivalence of
 [HTT Proposition 7.2.2.12](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=746)
-(printed p. 728):
+(printed p. 728) together with the `fiberIso` / `fiberIso_isMonHom` / `fiberIso_naturality`
+compatibility data against this module's sphere-homotopy maps (`PureProp72212Input`, for which an
+adapter from a standalone Proposition 7.2.2.12 formalization is still needed):
 
 1. **Section 1 (`ConstantSlicePullbacks`)** — unconditional slice pullback lemmas:
    - `isTruncatedObject_functor`: slice pullback preserves `k`-truncated objects in any
@@ -2041,7 +2043,7 @@ theorem sphereCotensorApexEdge_eq_of_homMk_eq (hX : IsInfinityTopos.{u, u + 1} X
 
 end SphereHomotopyGroupFunctoriality
 
-/-! ## Section 3: Pure HTT Proposition 7.2.2.12 and Gerbe Bandings -/
+/-! ## Section 3: HTT Proposition 7.2.2.12 + `fiberIso` Compatibility Data and Gerbe Bandings -/
 
 section PureProp72212AndBanding
 
@@ -2495,17 +2497,21 @@ theorem grpObjOfDiscreteIso_eq_of_hom_eq (hX : IsInfinityTopos.{u, u + 1} X)
   subst heq
   rfl
 
-/-- **Pure HTT Proposition 7.2.2.12 input (ZERO banding-compatibility assumptions).**
-Packages ONLY the statement of HTT Proposition 7.2.2.12(2)–(3) for an `∞`-topos `X` and degree
-`m + 1 ≥ 1`:
+/-- **HTT Proposition 7.2.2.12 plus `fiberIso` compatibility data (no banding-compatibility fields).**
+Packages the Eilenberg–MacLane equivalence of HTT Proposition 7.2.2.12(2)–(3) for an `∞`-topos `X`
+and degree `m + 1 ≥ 1` **together with** its `fiberIso` / `fiberIso_isMonHom` /
+`fiberIso_naturality` compatibility data against this module's sphere-homotopy maps:
 1. A categorical equivalence `F : EM_{m+1}(X) ⟶ N(𝒢)` into the nerve of an ordinary category `𝒢`
    equipped with a fully faithful forgetful functor `toGrp : 𝒢 ⥤ Grp(Disc(X))` lifting
    `U : 𝒢 ⥤ Disc(X)` (`Grp(Disc(X))` for `m = 0`, `CommGrp(Disc(X))` for `m ≥ 1`).
-2. Identification of `F` with the homotopy group functor `π_{m+1}` of HTT Definition 6.5.1.1:
+2. Compatibility of `F` with the sphere homotopy group maps of this module (HTT Definition 6.5.1.1):
    - at every vertex `p : 1_X ⟶ y` of `EM_{m+1}(X)`, a group-object isomorphism
-     `fiberIso : F(p) ≅ p^*(π_{m+1}(y))` in `hX`;
+     `fiberIso : F(p) ≅ p^*(π_{m+1}(y))` in `hX` (`fiberIso_isMonHom`);
    - on every morphism `α : p ⟶ q` in `h(EM_{m+1}(X))` covering `e : y ⟶ z`, naturality of
-     `fiberIso` with respect to `canonicalSphereHomotopyGroupTotalMap`. -/
+     `fiberIso` with respect to `canonicalSphereHomotopyGroupTotalMap` (`fiberIso_naturality`).
+
+Connecting a standalone formalization of HTT Proposition 7.2.2.12 still requires an adapter
+supplying `fiberIso`, `fiberIso_isMonHom`, and `fiberIso_naturality`. -/
 structure PureProp72212Input (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
     [CartesianMonoidalCategory (discreteObjectsCategory X)]
@@ -2586,14 +2592,16 @@ structure PureProp72212Input (hX : IsInfinityTopos.{u, u + 1} X)
       (fiberIso q piZ Pq).hom ≫
       homMk (Pq.edge piZ.t)
 
-/-- Pure HTT Proposition 7.2.2.12(2) input for `n = 1` and `𝒢 = Grp(Disc(X))`. -/
+/-- HTT Proposition 7.2.2.12(2) + `fiberIso` compatibility input for `n = 1` and
+`𝒢 = Grp(Disc(X))`. -/
 abbrev PureProp72212GrpInput (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
     [CartesianMonoidalCategory (discreteObjectsCategory X)] :=
   PureProp72212Input hX 0 (Grp (discreteObjectsCategory X)) (Grp.forget (discreteObjectsCategory X))
     (𝟭 (Grp (discreteObjectsCategory X))) rfl
 
-/-- Pure HTT Proposition 7.2.2.12(3) input for `n = m + 2 ≥ 2` and `𝒢 = CommGrp(Disc(X))`. -/
+/-- HTT Proposition 7.2.2.12(3) + `fiberIso` compatibility input for `n = m + 2 ≥ 2` and
+`𝒢 = CommGrp(Disc(X))`. -/
 abbrev PureProp72212CommGrpInput (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
     [CartesianMonoidalCategory (discreteObjectsCategory X)]
@@ -3580,11 +3588,15 @@ private theorem pullback_compat_of_pureProp72212
   exact hStep1.trans (hStep2.trans hStep3)
 
 /-- **Main adapter (discharging banding compatibility in `BandedGerbeEMInput`).**
-Builds `HigherToposTheory.BandedGerbeMappingSpaces.BandedGerbeEMInput` from **ONLY**:
-1. The pure HTT Proposition 7.2.2.12 equivalence `PureProp72212Input`, and
+Builds `HigherToposTheory.BandedGerbeMappingSpaces.BandedGerbeEMInput` from:
+1. `PureProp72212Input` (the HTT Proposition 7.2.2.12 equivalence together with the `fiberIso` /
+   `fiberIso_isMonHom` / `fiberIso_naturality` compatibility data against this module's
+   sphere-homotopy maps; an adapter from a standalone Proposition 7.2.2.12 formalization is still
+   needed), and
 2. The printed gerbe bandings `bandK : π_{m+1}(K) ≃ K × A` and `bandx : π_{m+1}(x) ≃ x × A`
    (`GerbeBanding`),
-with **zero** extra banding-compatibility assumptions. -/
+discharging all four banding-compatibility obligations (`classifyingIso_u`, `classifyingIso_g`,
+`inducedSliceEnd`, `pullback_compat`) unconditionally. -/
 def bandedGerbeEMInputOfPureProp72212
     (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
@@ -3691,7 +3703,8 @@ def bandedGerbeEMInputOfPureProp72212
           (bandx.castBase hgTgt.symm hqAx_g))
         α }
 
-/-- **HTT Lemma 7.2.2.24 (trivial Kan fibration), depending SOLELY on pure Proposition 7.2.2.12.** -/
+/-- **HTT Lemma 7.2.2.24 (trivial Kan fibration), from Proposition 7.2.2.12 together with
+`fiberIso` compatibility data (`PureProp72212Input`) and `GerbeBanding`.** -/
 theorem rlp_monomorphisms_bandedGerbePrecomposition_of_prop72212
     (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
@@ -3744,7 +3757,8 @@ theorem rlp_monomorphisms_bandedGerbePrecomposition_of_prop72212
     (bandedGerbeEMInputOfPureProp72212 hX m u x ht hu hx A hqA hlimA hA₁ hA₂
       hqAx hlimAx hAx₁ hAx₂ 𝒢 U toGrp htogrp em A_obj U_A_iso bandK bandx)
 
-/-- **HTT Lemma 7.2.2.24 (homotopy equivalence), depending SOLELY on pure Proposition 7.2.2.12.** -/
+/-- **HTT Lemma 7.2.2.24 (homotopy equivalence), from Proposition 7.2.2.12 together with
+`fiberIso` compatibility data (`PureProp72212Input`) and `GerbeBanding`.** -/
 theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition_of_prop72212
     (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
@@ -3801,8 +3815,8 @@ theorem eqToIso_refl_trans_hom {C : Type*} [Category C] {X Y : C} (h : X = X) (e
     (eqToIso h ≪≫ e).hom = e.hom := by
   simp
 
-/-- **HTT Lemma 7.2.2.24 for `n = 1` with `𝒢 = Grp(Disc(X))`, depending SOLELY on pure
-Proposition 7.2.2.12(2).** -/
+/-- **HTT Lemma 7.2.2.24 for `n = 1` with `𝒢 = Grp(Disc(X))`, from Proposition 7.2.2.12(2)
+together with `fiberIso` compatibility data (`PureProp72212GrpInput`) and `GerbeBanding`.** -/
 theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition_grp_of_prop72212
     (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory X.HomotopyCategory]
@@ -3872,8 +3886,9 @@ theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition_grp_of_prop72212
             (rfl : 𝟭 (Grp (discreteObjectsCategory X)) ⋙ Grp.forget _ = Grp.forget _) A_obj)
           U_A_iso)).symm ▸ bandx))
 
-/-- **HTT Lemma 7.2.2.24 for `n = m + 2 ≥ 2` with `𝒢 = CommGrp(Disc(X))`, depending SOLELY on pure
-Proposition 7.2.2.12(3).** -/
+/-- **HTT Lemma 7.2.2.24 for `n = m + 2 ≥ 2` with `𝒢 = CommGrp(Disc(X))`, from
+Proposition 7.2.2.12(3) together with `fiberIso` compatibility data (`PureProp72212CommGrpInput`)
+and `GerbeBanding`.** -/
 theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition_commGrp_of_prop72212
     (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ)
     [CartesianMonoidalCategory X.HomotopyCategory]
