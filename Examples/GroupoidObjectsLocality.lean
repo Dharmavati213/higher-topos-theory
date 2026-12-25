@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter6.GroupoidObjectsLocality
+public import HigherToposTheory.Chapter6.GroupoidObjectsLocality
 import HigherToposTheory.Chapter4.SpacesColimitExistence
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
@@ -36,6 +36,9 @@ simplicial space, witnessed by `¬ Nonempty (HomotopyCategory.mk U₀ ≅ Homoto
    2-element non-group monoid `(Bool, &&)`. It has `|π₀(U_bad[0])| = 1 ≠ 2 = |π₀(U_bad[1])|`,
    fails the outer face-square pullback condition (`¬ IsGroupoidObject U_bad`), and is therefore
    not `W`-local.
+
+Both witnesses are exported as `exists_nonconstant_groupoid_and_nonGroupoid_spaces` for the
+strong-reflectivity examples in `Examples/GroupoidObjectsStronglyReflective.lean`.
 -/
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MorphismProperty Opposite SSet
@@ -1501,6 +1504,21 @@ example :
     exact not_isGroupoidObject_boolAndSimplicial hGpd
   exact ⟨W, U_good, boolAndSimplicial, hWsmall, hGoodNonconst, hGoodGpd, hGoodLoc,
     boolAndSimplicial_nonconstant, not_isGroupoidObject_boolAndSimplicial, hBadNotLoc⟩
+
+/-- The two non-constant witnesses of this file, exported for reuse: the Čech nerve of
+`Bool ⟶ PUnit` (a groupoid object) and the nerve of the monoid `(Bool, &&)` (not a groupoid
+object), both genuinely non-constant simplicial spaces. -/
+public theorem exists_nonconstant_groupoid_and_nonGroupoid_spaces :
+    ∃ U_good U_bad : SimplicialObjectIn spaces.{0},
+      (¬ Nonempty (SSet.HomotopyCategory.mk (SSet.yonedaEquiv (U_good.degree 0)) ≅
+        SSet.HomotopyCategory.mk (SSet.yonedaEquiv (U_good.degree 1)))) ∧
+      IsGroupoidObject U_good ∧
+      (¬ Nonempty (SSet.HomotopyCategory.mk (SSet.yonedaEquiv (U_bad.degree 0)) ≅
+        SSet.HomotopyCategory.mk (SSet.yonedaEquiv (U_bad.degree 1)))) ∧
+      ¬ IsGroupoidObject U_bad := by
+  obtain ⟨U_good, hGoodGpd, hGoodNonconst⟩ := exists_nonconstant_groupoid_spaces
+  exact ⟨U_good, boolAndSimplicial, hGoodNonconst, hGoodGpd, boolAndSimplicial_nonconstant,
+    not_isGroupoidObject_boolAndSimplicial⟩
 
 end
 

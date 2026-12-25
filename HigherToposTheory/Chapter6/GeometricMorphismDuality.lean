@@ -835,20 +835,29 @@ theorem exists_composePaired {K₁ K₂ X M Y : SSet.{u}}
     exact Subcomplex.lift_ι rawR hRangeR
 
 /-! ### Adjoint duality compatibility for HTT Proposition 6.3.4.9 -/
-
-/-- For any paired family `e : K ⟶ Fun_*(M, X)` and `eL : Kᵒᵖ ⟶ Fun^*(X, M)` witnessed
-by `p : Kᵒᵖ ⟶ Paired X M`, postcomposition with `e` on `Fun_*(Y, M)` is a categorical
-equivalence if and only if precomposition with `eL` on `Fun^*(M, Y)` is a categorical
-equivalence. -/
-theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposition
+/-- **The duality square.** For a paired family `e : K ⟶ Fun_*(M, X)` and `eL : Kᵒᵖ ⟶ Fun^*(X, M)`
+witnessed by `p : Kᵒᵖ ⟶ Paired X M`, and for the antiequivalences `ΦMY`, `ΦXY` given by sections
+of the left endpoint projections, the two routes `Fun^*(M, Y) ⟶ Fun(Kᵒᵖ, Fun_*(Y, X)ᵒᵖ)` are
+homotopic: postcomposition with `e` corresponds to precomposition with `eL`. -/
+theorem areHomotopic_geometricPostcomposition_algebraicPrecomposition
     {K X M Y : SSet.{u}} [X.Quasicategory] [M.Quasicategory] [Y.Quasicategory]
     (e : K ⟶ (geometricMorphisms M X : SSet.{u}))
     (eL : K.op ⟶ (algebraicMorphisms X M : SSet.{u}))
     (p : K.op ⟶ Paired X M)
     (hpL : p ≫ leftEndpoint X M = eL ≫ algebraicToFunLeft X M)
-    (hpR : p ≫ rightEndpoint X M = SSet.opFunctor.map (e ≫ geometricToFunRight M X)) :
-    SSet.categoricalEquivalences (geometricPostcomposition e Y) ↔
-      SSet.categoricalEquivalences (algebraicPrecomposition eL Y) := by
+    (hpR : p ≫ rightEndpoint X M = SSet.opFunctor.map (e ≫ geometricToFunRight M X))
+    (sMY : (FunLeft M Y : SSet.{u}) ⟶ Paired M Y) (hsMY : sMY ≫ leftEndpoint M Y = 𝟙 _)
+    (ΦMY : (algebraicMorphisms M Y : SSet.{u}) ⟶ (geometricMorphisms Y M : SSet.{u}).op)
+    (hΦMY : ΦMY ≫ SSet.opFunctor.map (geometricToFunRight Y M) =
+      algebraicToFunLeft M Y ≫ sMY ≫ rightEndpoint M Y)
+    (sXY : (FunLeft X Y : SSet.{u}) ⟶ Paired X Y) (hsXY : sXY ≫ leftEndpoint X Y = 𝟙 _)
+    (ΦXY : (algebraicMorphisms X Y : SSet.{u}) ⟶ (geometricMorphisms Y X : SSet.{u}).op)
+    (hΦXY : ΦXY ≫ SSet.opFunctor.map (geometricToFunRight Y X) =
+      algebraicToFunLeft X Y ≫ sXY ≫ rightEndpoint X Y) :
+    AreHomotopic
+      (ΦMY ≫ SSet.opFunctor.map (geometricPostcomposition e Y) ≫
+        (functorSimplicialSetOpIso K (geometricMorphisms Y X : SSet.{u})).hom)
+      (algebraicPrecomposition eL Y ≫ (ihom K.op).map ΦXY) := by
   let : (algebraicMorphisms M Y : SSet.{u}).Quasicategory := algebraicMorphisms_quasicategory M Y
   let : (algebraicMorphisms X Y : SSet.{u}).Quasicategory := algebraicMorphisms_quasicategory X Y
   let : (geometricMorphisms Y M : SSet.{u}).Quasicategory := geometricMorphisms_quasicategory Y M
@@ -863,15 +872,6 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
     functorSimplicialSet_quasicategory _ _
   let : (functorSimplicialSet K (geometricMorphisms Y X : SSet.{u})).op.Quasicategory :=
     HigherToposTheory.quasicategory_op
-  -- Choose sections of `Paired M Y ⟶ FunLeft M Y` and `Paired X Y ⟶ FunLeft X Y`
-  let B₁ := (⊥ : (FunLeft M Y : SSet.{u}).Subcomplex)
-  obtain ⟨sMY, hsMY, -⟩ := TwistedAttachment.relativeComparison B₁.ι
-    (Subcomplex.isInitialBot.to (Paired M Y)) (Subcomplex.isInitialBot.hom_ext _ _)
-  obtain ⟨ΦMY, hΦMY, hEqΦMY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sMY hsMY
-  let B₂ := (⊥ : (FunLeft X Y : SSet.{u}).Subcomplex)
-  obtain ⟨sXY, hsXY, -⟩ := TwistedAttachment.relativeComparison B₂.ι
-    (Subcomplex.isInitialBot.to (Paired X Y)) (Subcomplex.isInitialBot.hom_ext _ _)
-  obtain ⟨ΦXY, hΦXY, hEqΦXY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sXY hsXY
   -- Compose `p : K.op ⟶ Paired X M` with `algebraicToFunLeft M Y ≫ sMY : Fun^*(M, Y) ⟶ Paired M Y`
   obtain ⟨q, hqL, hqR⟩ := exists_composePaired p (algebraicToFunLeft M Y ≫ sMY)
   let q' : K.op ⊗ (algebraicMorphisms M Y : SSet.{u}) ⟶ Paired X Y :=
@@ -1214,6 +1214,55 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
             CartesianMonoidalCategory.lift_snd, SSet.comp_const]
       rw [h1, hH₁]
   -- Conclude by 2-out-of-3 across the duality square
+  exact hHomRoute
+
+
+/-- For any paired family `e : K ⟶ Fun_*(M, X)` and `eL : Kᵒᵖ ⟶ Fun^*(X, M)` witnessed
+by `p : Kᵒᵖ ⟶ Paired X M`, postcomposition with `e` on `Fun_*(Y, M)` is a categorical
+equivalence if and only if precomposition with `eL` on `Fun^*(M, Y)` is a categorical
+equivalence. -/
+theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposition
+    {K X M Y : SSet.{u}} [X.Quasicategory] [M.Quasicategory] [Y.Quasicategory]
+    (e : K ⟶ (geometricMorphisms M X : SSet.{u}))
+    (eL : K.op ⟶ (algebraicMorphisms X M : SSet.{u}))
+    (p : K.op ⟶ Paired X M)
+    (hpL : p ≫ leftEndpoint X M = eL ≫ algebraicToFunLeft X M)
+    (hpR : p ≫ rightEndpoint X M = SSet.opFunctor.map (e ≫ geometricToFunRight M X)) :
+    SSet.categoricalEquivalences (geometricPostcomposition e Y) ↔
+      SSet.categoricalEquivalences (algebraicPrecomposition eL Y) := by
+  let : (algebraicMorphisms M Y : SSet.{u}).Quasicategory := algebraicMorphisms_quasicategory M Y
+  let : (algebraicMorphisms X Y : SSet.{u}).Quasicategory := algebraicMorphisms_quasicategory X Y
+  let : (geometricMorphisms Y M : SSet.{u}).Quasicategory := geometricMorphisms_quasicategory Y M
+  let : (geometricMorphisms Y X : SSet.{u}).Quasicategory := geometricMorphisms_quasicategory Y X
+  let : (geometricMorphisms Y M : SSet.{u}).op.Quasicategory := HigherToposTheory.quasicategory_op
+  let : (geometricMorphisms Y X : SSet.{u}).op.Quasicategory := HigherToposTheory.quasicategory_op
+  let : (functorSimplicialSet K.op (algebraicMorphisms X Y : SSet.{u})).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : (functorSimplicialSet K.op (geometricMorphisms Y X : SSet.{u}).op).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : (functorSimplicialSet K (geometricMorphisms Y X : SSet.{u})).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : (functorSimplicialSet K (geometricMorphisms Y X : SSet.{u})).op.Quasicategory :=
+    HigherToposTheory.quasicategory_op
+  -- Choose sections of `Paired M Y ⟶ FunLeft M Y` and `Paired X Y ⟶ FunLeft X Y`
+  let B₁ := (⊥ : (FunLeft M Y : SSet.{u}).Subcomplex)
+  obtain ⟨sMY, hsMY, -⟩ := TwistedAttachment.relativeComparison B₁.ι
+    (Subcomplex.isInitialBot.to (Paired M Y)) (Subcomplex.isInitialBot.hom_ext _ _)
+  obtain ⟨ΦMY, hΦMY, hEqΦMY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sMY hsMY
+  let B₂ := (⊥ : (FunLeft X Y : SSet.{u}).Subcomplex)
+  obtain ⟨sXY, hsXY, -⟩ := TwistedAttachment.relativeComparison B₂.ι
+    (Subcomplex.isInitialBot.to (Paired X Y)) (Subcomplex.isInitialBot.hom_ext _ _)
+  obtain ⟨ΦXY, hΦXY, hEqΦXY, _⟩ := exists_algebraicToGeometricEquivalence_of_section sXY hsXY
+  have hHomRoute := areHomotopic_geometricPostcomposition_algebraicPrecomposition e eL p hpL hpR
+    sMY hsMY ΦMY hΦMY sXY hsXY ΦXY hΦXY
+  let topRoute : (algebraicMorphisms M Y : SSet.{u}) ⟶
+      functorSimplicialSet K.op (geometricMorphisms Y X : SSet.{u}).op :=
+    algebraicPrecomposition eL Y ≫ (ihom K.op).map ΦXY
+  let botRoute : (algebraicMorphisms M Y : SSet.{u}) ⟶
+      functorSimplicialSet K.op (geometricMorphisms Y X : SSet.{u}).op :=
+    ΦMY ≫ SSet.opFunctor.map (geometricPostcomposition e Y) ≫
+      (functorSimplicialSetOpIso K (geometricMorphisms Y X : SSet.{u})).hom
+  change AreHomotopic botRoute topRoute at hHomRoute
   have hIhomΦ : SSet.categoricalEquivalences ((ihom K.op).map ΦXY) :=
     hEqΦXY.ihom_map K.op
   have hIsoOp : SSet.categoricalEquivalences
@@ -1241,6 +1290,7 @@ theorem categoricalEquivalences_geometricPostcomposition_iff_algebraicPrecomposi
         (SSet.categoricalEquivalences.comp_mem _ _ h hIsoOp)
   rw [← hBot_iff, ← hTop_iff]
   exact categoricalEquivalences_iff_of_areHomotopic hHomRoute
+
 
 end
 
