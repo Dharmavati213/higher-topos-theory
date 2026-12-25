@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter5.IndAmbientArrowsPlacement
 public import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
 public import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 public import HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
+public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
 public import Mathlib.Data.List.TFAE
 import all HigherToposTheory.Chapter5.FilteredSections
 import all HigherToposTheory.Chapter5.IndAmbientUniversalProperty
@@ -34,12 +35,6 @@ noncomputable section
 
 open IndAmbient
 
-/-- HTT Definition 5.4.2.1, with the small generator and the literal
-printed Ind-category in its mapping-space universe. -/
-@[expose] def IsKappaAccessibleQuasicategoryOfInd (C : SSet.{u + 1}) (κ : Cardinal.{v}) : Prop :=
-  ∃ (A : SSet.{u}) (_ : A.Quasicategory) (e : (indObjects A κ : SSet.{u + 1}) ⟶ C),
-    categoricalEquivalences e
-
 set_option linter.checkUnivs false in
 /-- Accessibility in a common ambient universe containing the original Ind-category. -/
 @[expose] def IsKappaAccessibleQuasicategoryInAmbient
@@ -49,7 +44,8 @@ set_option linter.checkUnivs false in
 
 /-- At the original ambient universe the two accessibility predicates agree. -/
 theorem isKappaAccessibleQuasicategoryInAmbient_iff {C : SSet.{u + 1}} {κ : Cardinal.{v}} :
-    IsKappaAccessibleQuasicategoryInAmbient.{u, v, 0} C κ ↔ IsKappaAccessibleQuasicategoryOfInd C κ := by
+    IsKappaAccessibleQuasicategoryInAmbient.{u, v, 0} C κ ↔
+      AccessibleCompactEmbedding.IsIndKappaAccessible C κ := by
   let e (A : SSet.{u}) : ambientInd.{u, v, 0} A κ ≅ (indObjects A κ : SSet.{u + 1}) :=
     NatIso.ofComponents (fun _ ↦ Equiv.ulift.toIso) (by intros; rfl)
   constructor
@@ -75,9 +71,9 @@ private theorem exists_small_mapping_model {B C : SSet.{b}} [B.Quasicategory] [C
 
 /-- The actual right mapping space of an accessible category has a model
 in the presheaf value universe. -/
-theorem IsKappaAccessibleQuasicategoryOfInd.exists_small_rightMappingSpace
+theorem AccessibleCompactEmbedding.IsIndKappaAccessible.exists_small_rightMappingSpace
     {C : SSet.{u + 1}} [C.Quasicategory] {κ : Cardinal.{v}}
-    (h : IsKappaAccessibleQuasicategoryOfInd C κ) (x y : C _⦋0⦌) :
+    (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ) (x y : C _⦋0⦌) :
     ∃ (M : SSet.{u}) (f : rightMappingSpace x y ⟶ (SSet.uliftFunctor.{u + 1, u}).obj M),
       simplicialGeometricWeakEquivalences f := by
   obtain ⟨A, _, e, he⟩ := h
