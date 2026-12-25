@@ -2545,6 +2545,7 @@ public import HigherToposTheory.Chapter7.NisnevichGenericStalk
 public import HigherToposTheory.Chapter7.NisnevichGeometricCover
 public import HigherToposTheory.Chapter7.NisnevichMayerVietoris
 public import HigherToposTheory.Chapter7.NisnevichSchemeLifts
+public import HigherToposTheory.Chapter7.NisnevichSite
 public import HigherToposTheory.Chapter7.NisnevichSplittingFiltration
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
