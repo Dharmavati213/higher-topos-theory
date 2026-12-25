@@ -41,12 +41,13 @@ printed proof of Proposition A.3.6.16 applies Proposition A.3.6.15 to the model 
   generating sets for both lifting classes
   (`IsExcellentModelCategory.enrichedModel_exists_rlpGenerators`).
 
-Proposition A.3.6.16 itself is not proved here. Condition (ii) of the printed proof is Corollary
-A.3.4.14, which is refuted as printed (Hub issue 3400; the counterexample has a non-cofibrant
-indexing category). The case needed here, a cofibrant `C_a` and a small `C_a`-chunk, is not
-formalized.
-The functorial diagrams `a ↦ U_f^{C_a}[W_a⁻¹]` and `(a, b) ↦ P(a, b)` with their evaluation maps are
-not constructed here.
+Proposition A.3.6.16 itself is proved in `Chapter3/EnrichedModel/ChunkDiagramHomotopyLimit`
+(`IsExcellentModelCategory.isHomotopyLimit_chunkLocalizationDiagram`), which builds the diagrams
+`a ↦ U_f^{C_a}[W_a⁻¹]` and `(a, b) ↦ P(a, b)` with their evaluation maps. Condition (ii) of the
+printed proof is Corollary A.3.4.14, which is refuted as printed (Hub issue 3400; the
+counterexample has a non-cofibrant indexing category). The case needed there, a cofibrant `C_a`
+and a small `C_a`-chunk, is `EvaluationMap.bijective_compChunkEvaluation` in
+`Chapter3/EnrichedModel/CofibrantChunkEvaluation`.
 -/
 
 @[expose] public section
