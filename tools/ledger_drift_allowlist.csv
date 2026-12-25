@@ -48,7 +48,7 @@ ref,reason
 A.2.9.19,ledger status is refuted: only a corrected statement is proved
 A.3.1.9,proves the reversed comparison map only; the printed direction is under erratum review
 A.3.1.10,proves the reversed comparison map (erratum under review) and assumes a localization or monoidal weak equivalences
-A.3.2.20,"assumes in addition that every object is cofibrant, which (A1)-(A4) do not give (Remark A.3.2.17 is refuted)"
+A.3.2.20,"ledger status is refuted: the corrected lemma assumes in addition that every object of the target is cofibrant, which (A1)-(A4) do not give"
 A.3.2.21,proves one consequence of the remark; the row has not yet been audited against the full remark
 A.3.6.15,conditional on a model presentation and coherent providers given as hypotheses
 A.3.7.8,proved only for localizations given by a small set of morphisms; the accessible case is not derived and needs A.3.7.6
