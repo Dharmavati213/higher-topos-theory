@@ -2459,6 +2459,7 @@ public import HigherToposTheory.Chapter6.PullbackStableSaturation
 public import HigherToposTheory.Chapter6.RankZeroLocalizationAccessibility
 public import HigherToposTheory.Chapter6.RelativeCompactClassifierDescent
 public import HigherToposTheory.Chapter6.RepresentableToposSheaves
+public import HigherToposTheory.Chapter6.RepresentedConeLocality
 public import HigherToposTheory.Chapter6.SaturatedClassCriterion
 public import HigherToposTheory.Chapter6.SaturatedPullbackStability
 public import HigherToposTheory.Chapter6.SheafPlusCounitMate
