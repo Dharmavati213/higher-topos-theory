@@ -2327,6 +2327,7 @@ public import HigherToposTheory.Chapter5.AccKappaSubcategory
 public import HigherToposTheory.Chapter5.AccessibilityRankChange
 public import HigherToposTheory.Chapter5.AccessibilityRankChangeCover
 public import HigherToposTheory.Chapter5.AccessibilityRankRecognition
+public import HigherToposTheory.Chapter5.AccessibleCategoryLimits
 public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
 public import HigherToposTheory.Chapter5.AccessibleCompactRanks
 public import HigherToposTheory.Chapter5.AccessibleCompactRestriction
