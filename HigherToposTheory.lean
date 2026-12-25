@@ -2401,6 +2401,8 @@ public import HigherToposTheory.Chapter6.LocalClassesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.Compatibility
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.Core
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
+public import HigherToposTheory.Chapter6.LocalizationIntersection
+public import HigherToposTheory.Chapter6.LocalizationIntersectionTopos
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.MoorePostnikovTruncation
 public import HigherToposTheory.Chapter6.NToposCanonicalSetting
