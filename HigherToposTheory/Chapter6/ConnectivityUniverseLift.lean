@@ -811,6 +811,19 @@ private theorem liftUnder_eval {K T B : SSet.{u}} (p : K ⟶ B)
     Category.assoc, HigherToposTheory.simplicialJoinBifunctor, δ, ← Functor.map_comp, prod_comp,
     Category.id_comp, Iso.hom_inv_id_assoc]
 
+section
+
+local notation:80 f " ⋆ₘ " g => simplicialJoinBifunctor.map (f ×ₘ g)
+
+private theorem joinMap_comp {X X' X'' Y Y' Y'' : SSet.{u}} (f : X ⟶ X') (f' : X' ⟶ X'')
+    (g : Y ⟶ Y') (g' : Y' ⟶ Y'') : (f ⋆ₘ g) ≫ (f' ⋆ₘ g') = (f ≫ f') ⋆ₘ (g ≫ g') := by
+  rw [← Functor.map_comp, prod_comp]
+
+private theorem joinMap_id (X Y : SSet.{u}) : ((𝟙 X) ⋆ₘ (𝟙 Y)) = 𝟙 (simplicialJoin X Y) :=
+  simplicialJoinBifunctor.map_id (X, Y)
+
+end
+
 private def changeUnder {K L B D : SSet.{u}} (p : K ⟶ B) (q : L ⟶ D)
     (d : L ≅ K) (e : B ≅ D) (h : d.hom ≫ p ≫ e.hom = q) :
     simplicialUndercategory p ≅ simplicialUndercategory q where

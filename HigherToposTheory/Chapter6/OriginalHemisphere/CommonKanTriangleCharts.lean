@@ -49,7 +49,7 @@ private theorem exists_equivalenceBaseChange {x y : S _⦋0⦌}
   have he : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv E[f]))) :=
     isIso_homMk_of_edge_eq f _ (by rw [Edge.mk'_edge, Equiv.apply_symm_apply]) hf
   obtain ⟨F, hF, h⟩ := exists_sliceReindexing_of_equivalenceEdge
-    spaces_arrowTarget_isCartesianFibration E[f] he
+    E[f] he
   exact ⟨F, hF, typedSlicePullback_equivalence h⟩
 
 private theorem ambientSliceChart_mate_target {a b : B}
