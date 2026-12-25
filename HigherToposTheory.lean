@@ -2084,6 +2084,7 @@ public import HigherToposTheory.Chapter4.CatInfinityMarkedModel
 public import HigherToposTheory.Chapter4.CatInfinityMarkedSimplicialModel
 public import HigherToposTheory.Chapter4.CatInfinityModelDiagramTransfer
 public import HigherToposTheory.Chapter4.ChainComplexMappingGroups
+public import HigherToposTheory.Chapter4.CombinatorialModelNerveLimits
 public import HigherToposTheory.Chapter4.ConeRepresentablePresheaves
 public import HigherToposTheory.Chapter4.DerivedConeMappingTests
 public import HigherToposTheory.Chapter4.DiagramExistenceTransport
@@ -2114,6 +2115,7 @@ public import HigherToposTheory.Chapter4.JoinMappingBridgeStructure
 public import HigherToposTheory.Chapter4.JoinMappingChainCompatibility
 public import HigherToposTheory.Chapter4.JoinMappingFourArrowChain
 public import HigherToposTheory.Chapter4.KanQuillenConeMappingTests
+public import HigherToposTheory.Chapter4.KanQuillenNerveLimits
 public import HigherToposTheory.Chapter4.LeftConeCofinalReduction
 public import HigherToposTheory.Chapter4.MarkedProjectiveColimitRecognition
 public import HigherToposTheory.Chapter4.ModelCategoryDerivedCones
