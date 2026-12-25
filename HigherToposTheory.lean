@@ -2107,6 +2107,7 @@ public import HigherToposTheory.Chapter4.EnrichedChunkLocalizedClasses
 public import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 public import HigherToposTheory.Chapter4.EnrichedChunkReplacement
 public import HigherToposTheory.Chapter4.FiniteDominationCancellation
+public import HigherToposTheory.Chapter4.FiniteProductDiagrams
 public import HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
 public import HigherToposTheory.Chapter4.GroupRelativeNerveSections
 public import HigherToposTheory.Chapter4.HomComplexConeFiber
@@ -2556,6 +2557,7 @@ public import HigherToposTheory.Chapter6.SheafPlusUnit
 public import HigherToposTheory.Chapter6.SheafPlusUnitLocality
 public import HigherToposTheory.Chapter6.SheafPlusUnitRightKan
 public import HigherToposTheory.Chapter6.SheafPlusUniversalProperty
+public import HigherToposTheory.Chapter6.SimplicialObjectDegrees
 public import HigherToposTheory.Chapter6.SliceEssentialImageReduction
 public import HigherToposTheory.Chapter6.SlicePullbackCocones
 public import HigherToposTheory.Chapter6.SmallLimitReduction
@@ -2662,6 +2664,7 @@ public import HigherToposTheory.Chapter7.GlobalSectionEvaluation
 public import HigherToposTheory.Chapter7.GradedFrontier
 public import HigherToposTheory.Chapter7.GrothendieckAbelianCategories
 public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
+public import HigherToposTheory.Chapter7.GroupObjects
 public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
