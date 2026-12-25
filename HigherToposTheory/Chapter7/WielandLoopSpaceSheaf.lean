@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter7.WielandNativeCoverComparison
 
+import HigherToposTheory.Chapter6.LeftExactDetection
 import all HigherToposTheory.Chapter7.WielandNativeCoverComparison
 import all HigherToposTheory.Chapter6.OrdinarySieveDensity
 import all HigherToposTheory.Chapter6.RepresentedConeLocality
@@ -302,7 +303,7 @@ theorem circleLoopSpacePresheaf_mem_wielandInfinitySheaves (K : CompactlyGenerat
   let S₀ := (sieveEquivObjectSieve c₀).symm R
   let m₀ := (edgeOfMap w).ofEq rfl hc.1
   have hm₀ : IsMonomorphism m₀ :=
-    (isTruncatedMorphism_iff_of_edge_eq (k := -1) (f := edgeOfMap w) (g := m₀) rfl).1 hm
+    (isTruncatedMorphism_iff_of_edge (k := -1) (f := edgeOfMap w) (g := m₀) rfl).1 hm
   have he : SSet.yonedaEquiv.symm m₀.edge = w := Equiv.symm_apply_apply _ _
   have hS₀ : SiteSheaves.CorrespondsToSieve (sieveEquivObjectSieve c₀ S₀)
       (SSet.yonedaEquiv.symm m₀.edge) := by
