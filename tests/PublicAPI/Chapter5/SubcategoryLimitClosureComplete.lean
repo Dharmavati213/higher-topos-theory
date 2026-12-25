@@ -21,7 +21,7 @@ example : List Lean.Name := [
   ``admitsPullbacks_subcomplex,
   ``preservesPullbacks_subcomplex_ι,
   ``largeCatInfinity_admitsSmallLimitsOfSize,
-  ``largeCatInfinityHasSmallLimits,
+  ``SubcategoryLimitClosureComplete.largeCatInfinityHasSmallLimits,
   ``admitsSmallLimitsOfSize_subcomplex,
   ``preservesSmallLimitsOfSize_subcomplex_ι,
   ``isClosedUnderSmallLimitDiagrams_subcomplex,
