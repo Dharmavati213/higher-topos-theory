@@ -2029,6 +2029,8 @@ public import HigherToposTheory.Chapter1.TensoredEnrichedRepresentable
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCore
 public import HigherToposTheory.Chapter1.TopologicalMonoidComponents
 public import HigherToposTheory.Chapter1.TwoObjectNormalization
+public import HigherToposTheory.Chapter1.WalkingCellPresentation
+public import HigherToposTheory.Chapter1.WalkingCellPresentationBook
 public import HigherToposTheory.Chapter1.WeakExponentialInvariance
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
 public import HigherToposTheory.Chapter1.WeakExponentials
