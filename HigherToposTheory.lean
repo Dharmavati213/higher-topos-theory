@@ -2530,6 +2530,7 @@ public import HigherToposTheory.Chapter7.BandedGroupoidEvaluation
 public import HigherToposTheory.Chapter7.BarCohomologyInflation
 public import HigherToposTheory.Chapter7.BaseChangeRealization
 public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
+public import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
@@ -2643,9 +2644,12 @@ public import HigherToposTheory.Chapter7.PureOrderTypeSpaceBound
 public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
+public import HigherToposTheory.Chapter7.RankOneAdditiveValuation
+public import HigherToposTheory.Chapter7.RankOneRationalTopology
 public import HigherToposTheory.Chapter7.RationalFractionRelations
 public import HigherToposTheory.Chapter7.RationalFractionSpectrum
 public import HigherToposTheory.Chapter7.RationalSpectrumComparison
+public import HigherToposTheory.Chapter7.RationalValuationTopology
 public import HigherToposTheory.Chapter7.RealValuationWeight
 public import HigherToposTheory.Chapter7.RelativeFrontierRank
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
