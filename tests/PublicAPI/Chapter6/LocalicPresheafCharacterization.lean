@@ -13,4 +13,8 @@ example : List Lean.Name :=
     ``HigherToposTheory.localicPresheafCharacterization,
     ``HigherToposTheory.localicSiteCharacterization,
     ``HigherToposTheory.IsLocalic.of_categoricalEquivalences,
-    ``HigherToposTheory.localicStableUnderTopologicalLocalization]
+    ``HigherToposTheory.localicStableUnderTopologicalLocalization,
+    ``HigherToposTheory.isInfinityTopos_of_isTopologicalLocalization,
+    ``HigherToposTheory.IsENatLocalic,
+    ``HigherToposTheory.IsENatLocalic.isInfinityTopos,
+    ``HigherToposTheory.isENatLocalic_of_isTopologicalLocalization]
