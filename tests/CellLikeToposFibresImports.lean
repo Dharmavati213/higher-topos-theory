@@ -19,7 +19,8 @@ example : List Lean.Name :=
     ``isToposFiberProduct_of_equivalences, ``hasTrivialShape_iff_forall_isIso_map_unit,
     ``hasTrivialShape_of_isToposCellLike, ``isToposCellLike_of_forall_hasTrivialShape,
     ``isToposCellLike_iff_forall_hasTrivialShape,
-    ``exists_isToposFiberProduct_comp_closedSubtopos, ``isToposCellLike_iff_of_t1Space]
+    ``exists_isToposFiberProduct_comp_closedSubtopos, ``isToposCellLike_iff_of_t1Space,
+    ``exists_isToposFiberProduct, ``isToposCellLike_iff_of_hasEnoughPoints]
 
 /-- Let `p` and `r` have fully faithful inverse images and suppose that `r ∘ p` is proper. Then the
 pullback of `r ∘ p` along every point has trivial shape, for every geometric morphism to spaces. -/
