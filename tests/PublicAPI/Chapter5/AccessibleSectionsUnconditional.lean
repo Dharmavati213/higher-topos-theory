@@ -4,7 +4,6 @@ import HigherToposTheory
 
 -- AccessibleSectionsUnconditional (HTT Corollary 5.4.7.17, unconditional coCartesian & Cartesian)
 example : List Lean.Name := [
-  ``HigherToposTheory.literalAccessibleJoyalPullbackStatement,
   ``HigherToposTheory.isAccessible_functorQuasicategory,
   ``HigherToposTheory.literalAccessibleArrowStatement,
   ``HigherToposTheory.isAccessibleFunctor_evalAtVertex,

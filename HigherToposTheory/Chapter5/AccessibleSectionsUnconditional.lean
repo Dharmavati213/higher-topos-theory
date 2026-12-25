@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter5.AccessibleSectionCategories
 public import HigherToposTheory.Chapter5.AccessibleCategoryLimits
 public import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
+public import HigherToposTheory.Chapter5.PresentableJoyalPullbacks
 public import HigherToposTheory.Chapter5.IntervalCorrespondenceOpposite
 public import HigherToposTheory.Chapter5.OppositeFunctorHomotopies
 public import HigherToposTheory.Chapter4.OppositeSectionSpaces
@@ -35,10 +36,11 @@ Then `Map_S(S, X)` is an accessible ∞-category, and if `Z` is accessible, a fu
 
 ## Main results
 
-* `literalAccessibleJoyalPullbackStatement`, `literalAccessibleArrowStatement`,
-  `literalAccessibleTowerStatement`: unconditional proofs of the three planned inputs of
-  `HigherToposTheory.Chapter5.AccessibleSectionCategories` (HTT Propositions 5.4.6.6, 5.4.4.3,
-  and the tower case of 5.4.7.3).
+* `literalAccessibleArrowStatement`, `literalAccessibleTowerStatement`: unconditional proofs of
+  two of the three planned inputs of `HigherToposTheory.Chapter5.AccessibleSectionCategories`
+  (HTT Proposition 5.4.4.3 and the tower case of 5.4.7.3); the third,
+  `literalAccessibleJoyalPullbackStatement` (HTT Proposition 5.4.6.6), comes from
+  `HigherToposTheory.Chapter5.PresentableJoyalPullbacks`.
 * `accessibleSectionsStatement`: unconditional proof of the **coCartesian** case of
   HTT Corollary 5.4.7.17 (`AccessibleSectionsStatement`).
 * `CartesianAccessibleSectionsStatement`, `cartesianAccessibleSectionsStatement`: unconditional
@@ -65,46 +67,6 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### Section 1: Discharging the Joyal pullback and arrow inputs -/
-
-/-- Literal `IsAccessible` agrees with `IsIndAccessibleQuasicategory.{u, 0}` on quasicategories
-in `SSet.{u + 1}`. -/
-private theorem isAccessible_iff_isIndAccessibleQuasicategory {C : SSet.{u + 1}}
-    [C.Quasicategory] :
-    AccessibleFunctorsDefinition.IsAccessible.{u} C ↔
-      IsIndAccessibleQuasicategory.{u, 0} C :=
-  (isAccessible_iff_isIndAccessible.trans isIndAccessible_iff).trans
-    (isAccessibleQuasicategory_iff_isIndAccessibleQuasicategory.{u, 0} C)
-
-/-- Literal `IsAccessibleFunctor` out of an accessible quasicategory agrees with
-`IsAccessibleFunctorInAmbient.{u, 0}`. -/
-private theorem literal_isAccessibleFunctor_iff_inAmbient {C D : SSet.{u + 1}}
-    [D.Quasicategory] (hC : AccessibleFunctorsDefinition.IsAccessible.{u} C) (f : C ⟶ D) :
-    AccessibleFunctorsDefinition.IsAccessibleFunctor.{u} f ↔
-      IsAccessibleFunctorInAmbient.{u, 0} f := by
-  let : C.Quasicategory := hC.quasicategory
-  have hC' : IsAccessibleQuasicategory.{u, u + 1} C :=
-    isIndAccessible_iff.1 (isAccessible_iff_isIndAccessible.1 hC)
-  refine ⟨fun hf ↦ (isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hC' f).1 hf.2,
-    fun hf ↦ ⟨hC, (isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hC' f).2 hf⟩⟩
-
-/-- **HTT Proposition 5.4.6.6** in the literal predicate form
-`LiteralAccessibleJoyalPullbackStatement`, discharged from
-`IsJoyalHomotopyCartesian.accessibility`. -/
-theorem literalAccessibleJoyalPullbackStatement :
-    LiteralAccessibleJoyalPullbackStatement.{u} := by
-  intro P X B Y _ _ _ _ a b p q hsq hX hB hY hp hq
-  obtain ⟨hP, hdet, -, -⟩ := hsq.accessibility.{u, 0}
-    (isAccessible_iff_isIndAccessibleQuasicategory.1 hX)
-    (isAccessible_iff_isIndAccessibleQuasicategory.1 hB)
-    (isAccessible_iff_isIndAccessibleQuasicategory.1 hY)
-    ((literal_isAccessibleFunctor_iff_inAmbient hX p).1 hp)
-    ((literal_isAccessibleFunctor_iff_inAmbient hB q).1 hq)
-  refine ⟨isAccessible_iff_isIndAccessibleQuasicategory.2 hP, fun {C} hC f ↦ ?_⟩
-  let : C.Quasicategory := hC.quasicategory
-  rw [literal_isAccessibleFunctor_iff_inAmbient hC f,
-    literal_isAccessibleFunctor_iff_inAmbient hC (f ≫ a),
-    literal_isAccessibleFunctor_iff_inAmbient hC (f ≫ b)]
-  exact hdet (isAccessible_iff_isIndAccessibleQuasicategory.1 hC) f
 
 /-- **HTT Proposition 5.4.4.3** for any degreewise `u`-small shape `K` in the literal
 `AccessibleFunctorsDefinition.IsAccessible` predicate. -/
