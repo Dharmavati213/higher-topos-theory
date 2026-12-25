@@ -2169,6 +2169,7 @@ public import HigherToposTheory.Chapter4.SimplicialWeightedCells
 public import HigherToposTheory.Chapter4.SmallCofinalPoset
 public import HigherToposTheory.Chapter4.SmallDiagramNerveReduction
 public import HigherToposTheory.Chapter4.SpacesCompositionPrisms
+public import HigherToposTheory.Chapter4.StrictCanonicalSections
 public import HigherToposTheory.Chapter4.StrictDiagramConeNerves
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluation
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluationDescent
@@ -2666,6 +2667,7 @@ public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandCircleRealization
 public import HigherToposTheory.Chapter7.WielandContinuousActions
 public import HigherToposTheory.Chapter7.WielandCoveringSieveCofinality
+public import HigherToposTheory.Chapter7.WielandCoveringSieveLimits
 public import HigherToposTheory.Chapter7.WielandDeckRelativeNerveSections
 public import HigherToposTheory.Chapter7.WielandExactPoint
 public import HigherToposTheory.Chapter7.WielandHomogeneousAction
