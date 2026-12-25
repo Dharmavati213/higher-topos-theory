@@ -2386,6 +2386,9 @@ public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
 public import HigherToposTheory.Chapter5.AdjunctionUnitComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitExchange
 public import HigherToposTheory.Chapter5.AdjunctionUnitInitial
+public import HigherToposTheory.Chapter5.AmbientAccessibleProducts
+public import HigherToposTheory.Chapter5.AmbientAccessibleSections
+public import HigherToposTheory.Chapter5.AmbientTowerHomotopyEqualizer
 public import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
 public import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
@@ -2470,6 +2473,8 @@ public import HigherToposTheory.Chapter5.PrRKappaLimitAccessibility
 public import HigherToposTheory.Chapter5.PrRKappaLimitSectionModel
 public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PrRKappaLimitsAssembled
+public import HigherToposTheory.Chapter5.PrRKappaLimitsUnconditional
+public import HigherToposTheory.Chapter5.PrRLimitsUnconditional
 public import HigherToposTheory.Chapter5.PresentableAdjointConverse
 public import HigherToposTheory.Chapter5.PresentableAdjointFunctor
 public import HigherToposTheory.Chapter5.PresentableAdjointFunctor.AmbientPointClassifier
@@ -2573,6 +2578,7 @@ public import HigherToposTheory.Chapter5.RelativeUndercategory
 public import HigherToposTheory.Chapter5.RelativeUndercategorySections
 public import HigherToposTheory.Chapter5.SaturatedArrowPresentability
 public import HigherToposTheory.Chapter5.SaturatedUndercategories
+public import HigherToposTheory.Chapter5.SectionPresentabilityAmbient
 public import HigherToposTheory.Chapter5.SimplicialProductPreservingDiagrams
 public import HigherToposTheory.Chapter5.SimpsonIndSmallColimits
 public import HigherToposTheory.Chapter5.SimpsonPresentability
