@@ -23,8 +23,8 @@ spherical folds of `τ≤k^C` to spherical folds of `D`, so it sends `τ≤k^C`-
 
 ## Main results
 
-- `IsPresentableQuasicategory.admitsFiniteColimits_op`: a presentable ∞-category admits finite
-  limits.
+- `IsPresentableQuasicategory.admitsFiniteColimits_op_max`: a presentable ∞-category in any
+  universe above `u + 1` admits finite limits.
 - `IsLeftExact.areHomotopic_truncation_comp_of_isPresentable`: HTT Proposition 5.5.6.28 for
   presentable ∞-categories and any `k`-truncation reflections.
 - `IsLeftExact.areHomotopic_truncation_comp_ι_of_isPresentable`: the same comparison after the
@@ -44,8 +44,10 @@ universe u w
 
 namespace HigherToposTheory
 
-/-- A presentable ∞-category admits finite limits (part of HTT Corollary 5.5.2.4). -/
-theorem IsPresentableQuasicategory.admitsFiniteColimits_op {C : SSet.{max (u + 1) w}}
+/-- A presentable ∞-category admits finite limits (part of HTT Corollary 5.5.2.4), for a
+simplicial set in any universe above `u + 1`. This generalizes
+`IsPresentableQuasicategory.admitsFiniteColimits_op`, which is stated in universe `u + 1`. -/
+theorem IsPresentableQuasicategory.admitsFiniteColimits_op_max {C : SSet.{max (u + 1) w}}
     [C.Quasicategory] (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) :
     AdmitsFiniteColimits C.op := by
   refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
@@ -78,7 +80,8 @@ theorem IsLeftExact.areHomotopic_truncation_comp_of_isPresentable
     (hRC : IsQuasicategoryLeftAdjoint RC (truncatedObjects k C).ι)
     (hRD : IsQuasicategoryLeftAdjoint RD (truncatedObjects k D).ι) :
     AreHomotopic (F ≫ RD)
-      (RC ≫ truncatedObjectsMap F k (hF.preservesTruncatedObjects hC.admitsFiniteColimits_op k)) := by
+      (RC ≫ truncatedObjectsMap F k
+        (hF.preservesTruncatedObjects hC.admitsFiniteColimits_op_max k)) := by
   let : (truncatedObjects k D : SSet.{max (u + 1) w}).Quasicategory :=
     fullSubcategory_quasicategory _
   obtain ⟨ηC, hηC⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hRC
@@ -88,7 +91,7 @@ theorem IsLeftExact.areHomotopic_truncation_comp_of_isPresentable
     ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory D).1 hD) hF hc ηC hηC ηD hηD
   obtain ⟨H, hH, -⟩ := TruncationReflectionComparison.comparison_in_truncated_target hfn e he
   have hfn' : fn = truncatedObjectsMap F k
-      (hF.preservesTruncatedObjects hC.admitsFiniteColimits_op k) :=
+      (hF.preservesTruncatedObjects hC.admitsFiniteColimits_op_max k) :=
     (cancel_mono (truncatedObjects k D).ι).1 (hfn.trans (truncatedObjectsMap_ι _ _ _).symm)
   rw [← hfn']
   exact areHomotopic_of_isEquivalenceCylinder H hH
@@ -123,7 +126,7 @@ theorem IsLeftExact.exists_truncation_comp_of_isPresentable
       IsQuasicategoryLeftAdjoint RD (truncatedObjects k D).ι ∧
       AreHomotopic (F ≫ RD)
         (RC ≫ truncatedObjectsMap F k
-          (hF.preservesTruncatedObjects hC.admitsFiniteColimits_op k)) := by
+          (hF.preservesTruncatedObjects hC.admitsFiniteColimits_op_max k)) := by
   obtain ⟨-, RC, hRC, -⟩ := TruncationReflection.exists_accessibleTruncationReflection hk
     ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory C).1 hC)
   obtain ⟨-, RD, hRD, -⟩ := TruncationReflection.exists_accessibleTruncationReflection hk

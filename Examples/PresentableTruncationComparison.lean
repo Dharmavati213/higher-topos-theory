@@ -30,7 +30,7 @@ theorem preservesSmallColimits_id : PreservesSmallColimits.{u} (𝟙 C) := fun q
 /-- The restriction of the identity to the `k`-truncated objects is the identity. -/
 theorem truncatedObjectsMap_id (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C) (k : ℤ) :
     truncatedObjectsMap (𝟙 C) k
-        ((isLeftExact_of_isIso (𝟙 C)).preservesTruncatedObjects hC.admitsFiniteColimits_op k) =
+        ((isLeftExact_of_isIso (𝟙 C)).preservesTruncatedObjects hC.admitsFiniteColimits_op_max k) =
       𝟙 _ :=
   (cancel_mono (truncatedObjects k C).ι).1 (by
     rw [truncatedObjectsMap_ι]

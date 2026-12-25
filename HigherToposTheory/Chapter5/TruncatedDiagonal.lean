@@ -1,6 +1,5 @@
 module
 
-public import HigherToposTheory.Chapter1.FunctorSimplicialSets
 public import HigherToposTheory.Chapter5.DiagonalCofinal
 public import HigherToposTheory.Chapter2.TruncatedKanComplexes
 public import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
