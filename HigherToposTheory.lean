@@ -2046,6 +2046,7 @@ public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
 public import HigherToposTheory.Chapter3.CatInfinityOpposite
 public import HigherToposTheory.Chapter3.CatInfinityOppositeInvolution
 public import HigherToposTheory.Chapter3.ColorFiberMarkedAnodyne
+public import HigherToposTheory.Chapter3.CylinderLifting
 public import HigherToposTheory.Chapter3.EnrichedKanProbeCounterexample
 public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedQuillenEquivalences
@@ -2300,6 +2301,7 @@ public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
 public import HigherToposTheory.Chapter5.ConvergentPostnikovTowerLimits
 public import HigherToposTheory.Chapter5.EnrichedPresheafWeightedRealization
 public import HigherToposTheory.Chapter5.EssentiallySmallHomotopyRetracts
+public import HigherToposTheory.Chapter5.FilteredFiberLifting
 public import HigherToposTheory.Chapter5.FiniteProductEnvelopeSubcategory
 public import HigherToposTheory.Chapter5.FiniteWeakEquivalenceModels
 public import HigherToposTheory.Chapter5.FixedSourceColimits
