@@ -11,7 +11,6 @@ ref,reason
 5.4.7.10,"corrected form proved unconditionally (requires subcategories closed under equivalence, erratum Hub #3700); printed un-replete statement fails"
 5.4.7.11,"corrected form only: assumes repleteness and a strict-limit encoding of (a), which are not in the printed statement"
 5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
-5.4.7.17,"conditional on planned inputs, coCartesian case only"
 5.5.7.7,"defines the notation, but the restricted equivalence between Pr^L_kappa and (Pr^R_kappa)^op that it asserts is not formalized"
 6.3.3.3,partial: accessibility of the ambient section category is not yet proved
 6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
