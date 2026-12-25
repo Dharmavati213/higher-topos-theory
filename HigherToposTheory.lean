@@ -2353,6 +2353,7 @@ public import HigherToposTheory.Chapter6.CartesianSectionColimitComparison
 public import HigherToposTheory.Chapter6.CartesianSectionRelativeColimits
 public import HigherToposTheory.Chapter6.CartesianSectionsColimitFormula
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
+public import HigherToposTheory.Chapter6.CechNerveFunctor
 public import HigherToposTheory.Chapter6.ColimitPreservingFunctorAccessibility
 public import HigherToposTheory.Chapter6.ConstantConeMappingSets
 public import HigherToposTheory.Chapter6.ConstantHypercoverings
@@ -2478,6 +2479,7 @@ public import HigherToposTheory.Chapter6.ToposSectionSpaces
 public import HigherToposTheory.Chapter6.TruncatedGeneratorLocality
 public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
 public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
+public import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 public import HigherToposTheory.Chapter6.UnstraighteningCorrespondences
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter7.ArrowsOverEdge
@@ -2485,6 +2487,7 @@ public import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
 public import HigherToposTheory.Chapter7.BandedGroupoidEvaluation
 public import HigherToposTheory.Chapter7.BarCohomologyInflation
 public import HigherToposTheory.Chapter7.BaseChangeRealization
+public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
@@ -2497,10 +2500,12 @@ public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
 public import HigherToposTheory.Chapter7.CoherentProperGlobalSections
 public import HigherToposTheory.Chapter7.CohomologyProductFunctoriality
 public import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
+public import HigherToposTheory.Chapter7.ConnectedPointedObjects
 public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
 public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
+public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.FiniteAlexandrovSheafShape
 public import HigherToposTheory.Chapter7.FrameSubterminalTopos
