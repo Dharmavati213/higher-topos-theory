@@ -51,8 +51,10 @@ This is the map of [HTT Lemma 6.4.5.5](https://www.math.ias.edu/~lurie/papers/HT
 - `LocalicRestrictionEquivalence` and `HasLocalicEnvelope`: the statements of Lemma 6.4.5.5 and
   Proposition 6.4.5.7.
 - `IsNTopos.hasLocalicEnvelope_self`: Proposition 6.4.5.7 in the case `m = n`.
-- `IsLocalic`: `m`-localic ∞-topoi, for finite `m`
-  ([HTT Definition 6.4.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=674)).
+- `IsNLocalic` and `IsLocalic`: `m`-localic `n`-topoi and `m`-localic ∞-topoi
+  ([HTT Definition 6.4.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=674)), for finite
+  `m`. For `m = n = ∞` the restriction map is the identity, so that case is not stated.
+- `IsNTopos.isNLocalic_self`: every `n`-topos is `n`-localic.
 -/
 
 public section
@@ -176,7 +178,7 @@ theorem IsGeometricPushforward.comp {g : X ⟶ Y} {g' : Y ⟶ Z} (hg : IsGeometr
 
 /-- A map into `Fun(A, X)` whose vertices are functors with values in a full subcategory of `X`
 factors through `Fun(A, X')`, for that full subcategory `X'`. -/
-private theorem exists_lift_ihom_fullSubcategory (Q : ObjectProperty X.HomotopyCategory)
+theorem exists_lift_ihom_fullSubcategory (Q : ObjectProperty X.HomotopyCategory)
     (h : T ⟶ (ihom A).obj X)
     (hh : ∀ (t : T _⦋0⦌) (a : A _⦋0⦌), Q (HomotopyCategory.mk
       (((functionSpaceVertexEquiv A X).symm (h.app (op ⦋0⦌) t)).app (op ⦋0⦌) a))) :
@@ -276,6 +278,35 @@ theorem geometricPostcomp_ι [X.Quasicategory] [Y.Quasicategory] (e : X ⟶ Y)
     geometricPostcomp (A := A) e he ≫ (geometricMorphisms A Y).ι =
       (geometricMorphisms A X).ι ≫ (ihom A).map e :=
   Subcomplex.lift_ι _ _
+
+theorem geometricPostcomp_comp [X.Quasicategory] [Y.Quasicategory] [Z.Quasicategory]
+    (e : X ⟶ Y) (he : categoricalEquivalences e) (e' : Y ⟶ Z) (he' : categoricalEquivalences e')
+    (he'' : categoricalEquivalences (e ≫ e')) :
+    geometricPostcomp (A := A) e he ≫ geometricPostcomp e' he' =
+      geometricPostcomp (e ≫ e') he'' := by
+  apply (cancel_mono (geometricMorphisms A Z).ι).1
+  simp only [Category.assoc, geometricPostcomp_ι, geometricPostcomp_ι_assoc, Functor.map_comp]
+
+theorem geometricPostcomp_id [X.Quasicategory] (he : categoricalEquivalences (𝟙 X)) :
+    geometricPostcomp (A := A) (𝟙 X) he = 𝟙 _ := by
+  apply (cancel_mono (geometricMorphisms A X).ι).1
+  simp only [geometricPostcomp_ι, CategoryTheory.Functor.map_id, Category.comp_id,
+    Category.id_comp]
+
+/-- Postcomposition with an isomorphism is an isomorphism of ∞-categories of geometric
+morphisms. -/
+theorem isIso_geometricPostcomp [X.Quasicategory] [Y.Quasicategory] (e : X ⟶ Y) [IsIso e]
+    (he : categoricalEquivalences e) : IsIso (geometricPostcomp (A := A) e he) := by
+  have hi : categoricalEquivalences (inv e) := categoricalEquivalences.of_isIso _
+  refine ⟨geometricPostcomp (inv e) hi, ?_, ?_⟩
+  · rw [geometricPostcomp_comp _ _ _ _
+      (by rw [IsIso.hom_inv_id]; exact categoricalEquivalences.of_isIso _)]
+    simp only [IsIso.hom_inv_id]
+    exact geometricPostcomp_id _
+  · rw [geometricPostcomp_comp _ _ _ _
+      (by rw [IsIso.inv_hom_id]; exact categoricalEquivalences.of_isIso _)]
+    simp only [IsIso.inv_hom_id]
+    exact geometricPostcomp_id _
 
 /-! ### Restriction to truncated objects -/
 
@@ -471,6 +502,15 @@ theorem IsNTopos.hasLocalicEnvelope_self {n : ℕ} {Y : SSet.{max (u + 1) v}}
 /-! ### `m`-localic topoi (HTT Definition 6.4.5.8) -/
 
 set_option linter.checkUnivs false in
+/-- **HTT Definition 6.4.5.8** for finite `0 ≤ m ≤ n`. An `n`-topos `X` is *`m`-localic* if, for
+every `n`-topos `Y`, restriction to `(m-1)`-truncated objects
+`Fun_*(Y, X) ⟶ Fun_*(τ≤m-1 Y, τ≤m-1 X)` is an equivalence of ∞-categories. -/
+@[expose] def IsNLocalic (m n : ℕ) (X : SSet.{max (u + 1) v}) : Prop :=
+  m ≤ n ∧ ∃ hX : IsNTopos.{u, v} n X, ∀ (Y : SSet.{max (u + 1) v}) (hY : IsNTopos.{u, v} n Y),
+    categoricalEquivalences (truncationRestriction hY.admitsFiniteColimits_op
+      hX.admitsFiniteColimits_op ((m : ℤ) - 1))
+
+set_option linter.checkUnivs false in
 /-- **HTT Definition 6.4.5.8** for `n = ∞` and finite `m`. An ∞-topos `X` is *`m`-localic* if,
 for every ∞-topos `Y`, restriction to `(m-1)`-truncated objects
 `Fun_*(Y, X) ⟶ Fun_*(τ≤m-1 Y, τ≤m-1 X)` is an equivalence of ∞-categories. -/
@@ -483,6 +523,45 @@ for every ∞-topos `Y`, restriction to `(m-1)`-truncated objects
 theorem IsLocalic.isInfinityTopos {m : ℕ} {X : SSet.{max (u + 1) v}}
     (h : IsLocalic.{u, v} m X) : IsInfinityTopos.{u, v} X :=
   h.1
+
+/-- An `m`-localic `n`-topos is an `n`-topos. -/
+theorem IsNLocalic.isNTopos {m n : ℕ} {X : SSet.{max (u + 1) v}}
+    (h : IsNLocalic.{u, v} m n X) : IsNTopos.{u, v} n X :=
+  h.2.1
+
+/-- For `n`-topoi `Y` and `X`, restriction `Fun_*(Y, X) ⟶ Fun_*(τ≤n-1 Y, τ≤n-1 X)` is an
+equivalence: both inclusions of `(n-1)`-truncated objects are isomorphisms. -/
+theorem IsNTopos.categoricalEquivalences_truncationRestriction {n : ℕ}
+    {Y X : SSet.{max (u + 1) v}} (hY : IsNTopos.{u, v} n Y) (hX : IsNTopos.{u, v} n X) :
+    categoricalEquivalences (truncationRestriction hY.admitsFiniteColimits_op
+      hX.admitsFiniteColimits_op ((n : ℤ) - 1)) := by
+  let : X.Quasicategory := hX.quasicategory
+  let : Y.Quasicategory := hY.quasicategory
+  let : (truncatedObjects ((n : ℤ) - 1) X : SSet).Quasicategory := fullSubcategory_quasicategory _
+  let : (truncatedObjects ((n : ℤ) - 1) Y : SSet).Quasicategory := fullSubcategory_quasicategory _
+  have hXι := hX.isIso_truncatedObjects_ι
+  have hYι := hY.isIso_truncatedObjects_ι
+  have heX : categoricalEquivalences (truncatedObjects ((n : ℤ) - 1) X).ι :=
+    categoricalEquivalences.of_isIso _
+  have heY : categoricalEquivalences (truncatedObjects ((n : ℤ) - 1) Y).ι :=
+    categoricalEquivalences.of_isIso _
+  have hθ : truncationRestriction hY.admitsFiniteColimits_op hX.admitsFiniteColimits_op
+      ((n : ℤ) - 1) ≫ geometricPostcomp _ heX = geometricPrecomp _ heY := by
+    apply (cancel_mono (geometricMorphisms _ X).ι).1
+    simp only [Category.assoc, geometricPostcomp_ι, geometricPrecomp_ι]
+    exact truncationRestriction_ι_map _ _ _
+  have := isIso_geometricPrecomp (X := X) _ heY
+  have := isIso_geometricPostcomp (A := (truncatedObjects ((n : ℤ) - 1) Y : SSet)) _ heX
+  have hr : truncationRestriction hY.admitsFiniteColimits_op hX.admitsFiniteColimits_op
+      ((n : ℤ) - 1) = geometricPrecomp _ heY ≫ inv (geometricPostcomp _ heX) := by
+    rw [← hθ, Category.assoc, IsIso.hom_inv_id, Category.comp_id]
+  rw [hr]
+  exact categoricalEquivalences.of_isIso _
+
+/-- **Every `n`-topos is `n`-localic** (HTT Definition 6.4.5.8 with `m = n`). -/
+theorem IsNTopos.isNLocalic_self {n : ℕ} {X : SSet.{max (u + 1) v}} (hX : IsNTopos.{u, v} n X) :
+    IsNLocalic.{u, v} n n X :=
+  ⟨le_rfl, hX, fun _ hY ↦ hY.categoricalEquivalences_truncationRestriction hX⟩
 
 end
 
