@@ -20,6 +20,7 @@ import Examples.GroupoidObjectsLocality
 
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory HigherToposTheory.LocalEquivalences
+open HigherToposTheory.PresentableSectionLocalization (IsStronglyReflectiveSubcategory)
 open scoped Simplicial
 
 namespace GroupoidObjectsStronglyReflectiveExamples

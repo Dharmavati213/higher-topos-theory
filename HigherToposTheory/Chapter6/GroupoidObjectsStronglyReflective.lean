@@ -35,6 +35,7 @@ presentability of `Fun(N(Δ)ᵒᵖ, C)`.
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory.LocalEquivalences HigherToposTheory.SmallSetLocality
+open HigherToposTheory.PresentableSectionLocalization (IsStronglyReflectiveSubcategory)
 open scoped Simplicial
 
 universe u w a
