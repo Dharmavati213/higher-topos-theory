@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.PadicExactCoinduction
+import HigherToposTheory.Chapter7.PadicExactHomogeneousCochains
 import HigherToposTheory.Chapter7.PadicContinuousH2
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 import Mathlib.CategoryTheory.Abelian.Exact
@@ -44,6 +44,16 @@ presentation also gives an actual short exact sequence. -/
 example : (S.map (abelianSheafToDiscreteIntegralRep 2 ⋙ discreteIntegralCoind₁ 2 ⋙
     discreteIntegralUnderlyingAbelian 2)).ShortExact := by
   apply abelianStalkCoindUnderlying_map_shortExact S
+  change (ShortComplex.mk (Injective.ι F) (cokernel.π (Injective.ι F))
+    (cokernel.condition _)).ShortExact
+  exact { exact := ShortComplex.exact_cokernel (Injective.ι F) }
+
+/-- The native homogeneous cochain complexes of the original injective
+presentation of the integral abelian sheaf form a short exact sequence in
+every degree, with their actual differentials. -/
+example : (S.map (abelianSheafToDiscreteIntegralRep 2 ⋙
+    underlyingDiscreteHomogeneousCochains 2)).ShortExact := by
+  apply abelianStalkHomogeneousCochains_shortExact S
   change (ShortComplex.mk (Injective.ι F) (cokernel.π (Injective.ι F))
     (cokernel.condition _)).ShortExact
   exact { exact := ShortComplex.exact_cokernel (Injective.ι F) }
