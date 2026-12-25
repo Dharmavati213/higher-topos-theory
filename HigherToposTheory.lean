@@ -2490,6 +2490,7 @@ public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
 public import HigherToposTheory.Chapter7.CellLikeToposFibres
 public import HigherToposTheory.Chapter7.ClassicalProperBaseChangeBridge
+public import HigherToposTheory.Chapter7.ClosedSubspaceGerms
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
 public import HigherToposTheory.Chapter7.CoefficientSheafIntersection
 public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
@@ -2504,6 +2505,8 @@ public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.FiniteAlexandrovSheafShape
 public import HigherToposTheory.Chapter7.FrameSubterminalTopos
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
+public import HigherToposTheory.Chapter7.GermComparisonInduction
+public import HigherToposTheory.Chapter7.GermEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.GrothendieckAbelianCategories
 public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
 public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
@@ -2531,7 +2534,9 @@ public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
+public import HigherToposTheory.Chapter7.SheafGerms
 public import HigherToposTheory.Chapter7.SpacesArrowsOverEdge
+public import HigherToposTheory.Chapter7.SpacesConnectivityInduction
 public import HigherToposTheory.Chapter7.SpacesFibrePoints
 public import HigherToposTheory.Chapter7.SpacesFibrewiseEquivalences
 public import HigherToposTheory.Chapter7.SpacesSliceFamilies
