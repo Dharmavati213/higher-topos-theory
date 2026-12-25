@@ -1,12 +1,10 @@
 module
 
 public import HigherToposTheory.Chapter5.AccessibleSmallSetLocalization
+public import HigherToposTheory.Chapter5.LiteralPresentableSections
 public import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
-public import HigherToposTheory.Chapter6.InvertedArrowsSmallGeneration
 public import HigherToposTheory.Chapter6.AccessibleDiagramCategories
 import HigherToposTheory.Chapter6.StronglySaturatedPreimageSmallGeneration
-import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
-import all HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 
 /-!
 # Strongly reflective subcategories (HTT Lemmas 5.5.4.17–5.5.4.19)
@@ -14,15 +12,18 @@ import all HigherToposTheory.Chapter6.LocalizationAccessibilityCriterion
 [HTT, §5.5.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=501) (April 9, 2017,
 printed pp. 483–484). A full subcategory `C₀` of a presentable ∞-category `C` is *strongly
 reflective* if it is presentable, stable under equivalence in `C`, and the inclusion `C₀ ⊆ C` has
-a left adjoint (`IsStronglyReflectiveSubcategory`, the second description on printed p. 483).
+a left adjoint. This is the predicate
+`PresentableSectionLocalization.IsStronglyReflectiveSubcategory` (the second description on
+printed p. 483).
 
 * `isStronglyReflectiveSubcategory_localObjects`: for a small set `S` of morphisms, the `S`-local
-  objects form a strongly reflective subcategory (HTT Proposition 5.5.4.15).
+  objects form a strongly reflective subcategory (HTT Proposition 5.5.4.15), at an arbitrary
+  ambient universe `max (w + 1) a`.
 * `IsStronglyReflectiveSubcategory.exists_small_isLocal`: conversely, every strongly reflective
   subcategory is the subcategory of `S`-local objects for a small set `S` (printed p. 483,
-  "According to Proposition 5.5.4.15 …"). The arrows inverted by the reflector form a strongly
-  saturated class. By HTT Proposition 5.5.4.16 it has small generation, and its local objects are
-  the objects of `C₀` by HTT Proposition 5.5.4.2 (1).
+  "According to Proposition 5.5.4.15 …"). This restates, in terms of `localObjects`, the
+  implication (2) → (4) of
+  `LiteralPresentableSections.isAccessibleLocalization_tfae_of_presentable`.
 * **HTT Lemma 5.5.4.17** (`IsStronglyReflectiveSubcategory.inverseImage_rightAdjoint`): for an
   adjunction `f ⊣ f*` between presentable ∞-categories and a strongly reflective `C₀ ⊆ C`, the
   objects `D` with `f* D ∈ C₀` form a strongly reflective subcategory of `D`.
@@ -46,6 +47,7 @@ The converse direction and Lemmas 5.5.4.17–5.5.4.19 are stated for quasicatego
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories
 open HigherToposTheory.LocalEquivalences
+open HigherToposTheory.PresentableSectionLocalization (IsStronglyReflectiveSubcategory)
 open scoped Simplicial
 
 universe u v w a
@@ -53,15 +55,6 @@ universe u v w a
 namespace HigherToposTheory
 
 noncomputable section
-
-/-- **Strongly reflective subcategories (HTT §5.5.4, printed p. 483).** The full subcategory of `C`
-on the objects satisfying `P` is reflective, `P` is stable under equivalence in the homotopy
-category, and the full subcategory is presentable at smallness universe `u`. This is the second,
-equivalent description on printed p. 483. -/
-def IsStronglyReflectiveSubcategory {C : SSet.{v}} (P : ObjectProperty C.HomotopyCategory) :
-    Prop :=
-  IsReflectiveSubcategory P ∧ P.IsClosedUnderIsomorphisms ∧
-    IsPresentableQuasicategory.{u, v} (fullSubcategory C P : SSet.{v})
 
 /-- Local objects are stable under equivalence in the homotopy category. -/
 theorem isClosedUnderIsomorphisms_localObjects {C : SSet.{v}} [C.Quasicategory]
@@ -94,69 +87,20 @@ section Converse
 
 variable {C : SSet.{u + 1}} [C.Quasicategory]
 
-/-- For a reflective full subcategory, the objects local for the arrows inverted by the reflector
-are the objects of the subcategory (HTT Proposition 5.5.4.2 (1)). -/
-private theorem isLocal_invertedArrows_reflector_iff {P : ObjectProperty C.HomotopyCategory}
-    [P.IsClosedUnderIsomorphisms] {L : C ⟶ (fullSubcategory C P : SSet.{u + 1})}
-    (hL : IsQuasicategoryLeftAdjoint L (fullSubcategory C P).ι) (z : C _⦋0⦌) :
-    IsLocal (invertedArrows (L ≫ (fullSubcategory C P).ι)) z ↔ P (HomotopyCategory.mk z) := by
-  have hff := isFullyFaithful_fullSubcategory_ι P
-  have hE : IsLocalizationEndofunctor (L ≫ (fullSubcategory C P).ι) :=
-    ⟨_, inferInstance, L, (fullSubcategory C P).ι, hL, hff, NaturallyEquivalent.refl _⟩
-  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hL
-  rw [hE.isLocal_invertedArrows_iff, essentialImageProperty_comp_eq_of_adjoint hff η hη]
-  constructor
-  · rintro ⟨w, ⟨i⟩⟩
-    obtain ⟨w, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective w
-    exact P.prop_of_iso i ((mem_fullSubcategory_obj_zero P _).1 w.2)
-  · exact fun hz ↦ ⟨HomotopyCategory.mk ⟨z, (mem_fullSubcategory_obj_zero P z).2 hz⟩,
-      ⟨Iso.refl _⟩⟩
-
 /-- **Strongly reflective subcategories are local (HTT §5.5.4, printed p. 483).** Let `C` be a
 presentable quasicategory. Every strongly reflective subcategory of `C` is the subcategory of
-`S`-local objects for a small set `S` of morphisms of `C`. The set `S` may be taken among the
-arrows inverted by a reflector. -/
-theorem IsStronglyReflectiveSubcategory.exists_small_isLocal
+`S`-local objects for a small set `S` of morphisms of `C`. This is the implication (2) → (4) of
+`LiteralPresentableSections.isAccessibleLocalization_tfae_of_presentable`, stated with
+`localObjects`. -/
+theorem PresentableSectionLocalization.IsStronglyReflectiveSubcategory.exists_small_isLocal
     (hC : IsPresentableQuasicategory.{u, u + 1} C) {P : ObjectProperty C.HomotopyCategory}
     (hP : IsStronglyReflectiveSubcategory.{u, u + 1} P) :
     ∃ S : Set ((Δ[1] : SSet.{u + 1}) ⟶ C), Small.{u} S ∧ P = localObjects S := by
-  obtain ⟨⟨L, hL⟩, hrep, hD⟩ := hP
-  have hff := isFullyFaithful_fullSubcategory_ι P
-  have hE : IsLocalizationEndofunctor (L ≫ (fullSubcategory C P).ι) :=
-    ⟨_, inferInstance, L, (fullSubcategory C P).ι, hL, hff, NaturallyEquivalent.refl _⟩
-  let W := invertedArrows (L ≫ (fullSubcategory C P).ι)
-  have hWsat : IsStronglySaturated.{u + 1, u} W := by
-    have h := isStronglySaturated_isLocalEquivalence.{u + 1, u} (fun _ _ p ↦ hC.2 p) W
-    have hW : {f | IsLocalEquivalence W f} = W :=
-      Set.ext fun f ↦ hE.isLocalEquivalence_invertedArrows_iff f
-    rwa [hW] at h
-  have hWG (m : (Δ[1] : SSet.{u + 1}) ⟶ C) : m ∈ W ↔ IsEquivalenceEdge (m ≫ L) :=
-    (Set.ext_iff.1 (invertedArrows_comp_of_isFullyFaithful L hff) m).trans
-      (isIso_homMk_iff_nonempty_invStruct _).symm
-  have hG : ∃ ρ : Cardinal.{u}, IsKappaContinuousOfSize L ρ :=
-    ⟨Cardinal.aleph0,
-      { sourceQuasicategory := inferInstance
-        targetQuasicategory := inferInstance
-        isRegular := Cardinal.isRegular_aleph0
-        exists_colimit := fun _ d ↦ hC.2 d
-        preserves_colimit := fun _ c hc ↦ hL.isColimitDiagram_comp c hc }⟩
-  obtain ⟨T, hTsmall, -, hTW⟩ :=
-    isSmallGeneratedStronglySaturated_of_mem_iff_isEquivalenceEdge_comp hC hD.1 hG hWG hWsat
-  refine ⟨T, hTsmall, funext fun X ↦ propext ?_⟩
+  obtain ⟨S, hS, hPS⟩ :=
+    ((LiteralPresentableSections.isAccessibleLocalization_tfae_of_presentable hC P).out 2 4).1 hP
+  refine ⟨S, hS, funext fun X ↦ propext ?_⟩
   induction X using HomotopyCategory.rec with | mk z =>
-  change P (HomotopyCategory.mk z) ↔ IsLocal T z
-  rw [← isLocal_stronglySaturatedClosure_iff hC.2 T z, hTW]
-  exact (isLocal_invertedArrows_reflector_iff hL z).symm
-
-/-- **Strong reflectivity is locality for a small set (HTT §5.5.4, printed p. 483).** For a
-presentable quasicategory `C`, an object property is strongly reflective exactly when it is the
-class of `S`-local objects for a small set `S` of morphisms. -/
-theorem isStronglyReflectiveSubcategory_iff_exists_small_isLocal
-    (hC : IsPresentableQuasicategory.{u, u + 1} C) (P : ObjectProperty C.HomotopyCategory) :
-    IsStronglyReflectiveSubcategory.{u, u + 1} P ↔
-      ∃ S : Set ((Δ[1] : SSet.{u + 1}) ⟶ C), Small.{u} S ∧ P = localObjects S :=
-  ⟨fun hP ↦ hP.exists_small_isLocal hC, fun ⟨_, hS, hP⟩ ↦
-    isStronglyReflectiveSubcategory_of_eq_localObjects.{u, u} hC hS hP⟩
+  exact hPS z
 
 end Converse
 
@@ -164,8 +108,8 @@ end Converse
 a right adjoint `g`, and let `C₀ ⊆ C` be strongly reflective. Then the full subcategory `D₀ ⊆ D`
 of the objects `d` with `g d ∈ C₀` is strongly reflective. If `C₀` consists of the `S`-local
 objects, then `D₀` consists of the `f(S)`-local objects. -/
-theorem IsStronglyReflectiveSubcategory.inverseImage_rightAdjoint {C D : SSet.{u + 1}}
-    [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
+theorem PresentableSectionLocalization.IsStronglyReflectiveSubcategory.inverseImage_rightAdjoint
+    {C D : SSet.{u + 1}} [C.Quasicategory] [D.Quasicategory] {f : C ⟶ D} {g : D ⟶ C}
     (hC : IsPresentableQuasicategory.{u, u + 1} C) (hD : IsPresentableQuasicategory.{u, u + 1} D)
     (hfg : IsQuasicategoryLeftAdjoint f g) {P : ObjectProperty C.HomotopyCategory}
     (hP : IsStronglyReflectiveSubcategory.{u, u + 1} P) :
@@ -180,7 +124,8 @@ theorem IsStronglyReflectiveSubcategory.inverseImage_rightAdjoint {C D : SSet.{u
 of strongly reflective subcategories of `C`. Then their intersection is strongly reflective. If
 each `P i` consists of the `S i`-local objects, the intersection consists of the
 `⋃ i, S i`-local objects. -/
-theorem IsStronglyReflectiveSubcategory.iInf {C : SSet.{u + 1}}
+theorem PresentableSectionLocalization.IsStronglyReflectiveSubcategory.iInf
+    {C : SSet.{u + 1}}
     (hC : IsPresentableQuasicategory.{u, u + 1} C) {I : Type v} [Small.{u} I]
     (P : I → ObjectProperty C.HomotopyCategory)
     (hP : ∀ i, IsStronglyReflectiveSubcategory.{u, u + 1} (P i)) :

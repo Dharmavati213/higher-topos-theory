@@ -61,6 +61,16 @@ for claims, independent review and integration.
 
 ## Verify reuse
 
+Keep an existing warm build. For a fresh Book checkout, follow the
+[cache instructions](README.md#download-the-book-cache) before starting Lean.
+Run `lake exe cache get` for Mathlib and `python tools/get-cache.py` for HTT.
+The latter replaces `.lake/build`. Never restore into an active worktree
+while another process is using its build outputs. Start with the affected
+targets. If Lake unexpectedly starts a broad rebuild, stop and report the
+first invalidation, checkout SHA and cache SHA on the work unit. Check
+[Hub #4117](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4117)
+before requesting another shared build. Report only checks run on your revision.
+
 For dependency changes, test the actual imports in a clean checkout with pinned
 revisions and a committed Lake manifest. For API migrations, check
 representative callers through `import HigherToposTheory` before and after the

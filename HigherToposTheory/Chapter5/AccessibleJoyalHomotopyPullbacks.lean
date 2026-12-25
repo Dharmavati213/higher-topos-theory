@@ -28,8 +28,9 @@ import HigherToposTheory.Chapter5.UndercategoryHomotopyPullbacks
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 import HigherToposTheory.Chapter5.AccessibilityRankRecognition
 public import HigherToposTheory.Chapter5.KappaAccessibleQuasicategories
 public import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
@@ -456,8 +457,10 @@ private theorem compactSlice_filtered_and_colimit
     (htip : simplicialRightConePoint.app J ≫ c = x) (hc : IsColimitDiagram c) :
     IsKappaFiltered (compactSlice τ x) τ ∧ IsColimitDiagram (joinCommaCone (compactCoreInclusion τ) x) := by
   let : J.Quasicategory := hJ.1
+  have hC := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hτ).2 hCτ
   have hcanonical := canonicalSlice_of_smallCompactPresentation (relativeCompactProperty C τ)
-    x d c hbase htip hJ hc (fun z ↦ isSmallKappaCompact_of_point z)
+    x d c hbase htip hJ hc (fun z ↦
+      (isSmallKappaCompact_iff_isKappaCompactObject hC _).1 (isSmallKappaCompact_of_point z))
   refine ⟨?_, hcanonical.2⟩
   apply isKappaFiltered_joinComma_of_diagramComparisons (relativeCompactProperty C τ)
     x d c hbase htip hτ
@@ -1606,7 +1609,11 @@ private theorem exists_edge_to_compactPresentationStage
     dsimp only [generatorArrowSource, s]
     rw [pullback.lift_fst]
     exact @hy
-  obtain ⟨j⟩ := (isWeaklyContractible_presentationArrowComma P x d c hbase htip s hJ hc hs).nonempty
+  have hw : IsWeaklyContractible (presentationArrowComma P x d c hbase htip s) := by
+    let : J.Quasicategory := hJ.1
+    exact isWeaklyContractible_presentationArrowComma_of_geometric P x d c hbase htip s
+      ((isColimitDiagram_corepresentingSpaces_iff (generatorArrowSource P x s) c).1 (hs hJ c hc))
+  obtain ⟨j⟩ := hw.nonempty
   let i := (pullback.fst (joinCommaOfCone Q.ι x d c hbase htip)
     (simplicialUndercategoryProjection s)).app (op ⦋0⦌) j
   let u := (pullback.snd (joinCommaOfCone Q.ι x d c hbase htip)
@@ -2467,7 +2474,7 @@ private theorem accessibilityInAmbient_sharpRank {C : SSet.{max (u+1) w}} [C.Qua
   let : A.Quasicategory := hA
   let C₀ := (indObjects A κ : SSet.{u+1})
   let : C₀.Quasicategory := fullSubcategory_quasicategory _
-  have h₀ : IsKappaAccessibleQuasicategoryOfInd C₀ κ :=
+  have h₀ : AccessibleCompactEmbedding.IsIndKappaAccessible C₀ κ :=
     ⟨A, hA, 𝟙 _, categoricalEquivalences.id_mem _⟩
   obtain ⟨B, hB, m, hm⟩ := h₀.of_sharpRank hκ hτ hlt hsharp
   exact ⟨B, hB, lift.{u+1,w}.map m ≫ e, categoricalEquivalences.comp_mem _ _
