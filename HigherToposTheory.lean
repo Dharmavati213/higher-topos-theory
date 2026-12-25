@@ -2131,6 +2131,7 @@ public import HigherToposTheory.Chapter4.NativeInjectiveLimit
 public import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 public import HigherToposTheory.Chapter4.OrdinaryEnrichedCoconeRecognition
 public import HigherToposTheory.Chapter4.OrdinaryNerveCones
+public import HigherToposTheory.Chapter4.OrdinaryNerveJoinCones
 public import HigherToposTheory.Chapter4.OrdinaryStrictEnrichedCocone
 public import HigherToposTheory.Chapter4.OrdinaryStrictEnrichedCone
 public import HigherToposTheory.Chapter4.OriginalConeReplay.FixedIndexEvaluation
@@ -2667,6 +2668,7 @@ public import HigherToposTheory.Chapter7.GlobalSectionEvaluation
 public import HigherToposTheory.Chapter7.GradedFrontier
 public import HigherToposTheory.Chapter7.GrothendieckAbelianCategories
 public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
+public import HigherToposTheory.Chapter7.GroupNerves
 public import HigherToposTheory.Chapter7.GroupObjects
 public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
@@ -2703,6 +2705,8 @@ public import HigherToposTheory.Chapter7.OrderFormulaBinders
 public import HigherToposTheory.Chapter7.OrderPatternTypes
 public import HigherToposTheory.Chapter7.OrderedFormulaLoci
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
+public import HigherToposTheory.Chapter7.OrdinaryGroupObjects
+public import HigherToposTheory.Chapter7.OrdinaryGroupObjectsEquivalence
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
 public import HigherToposTheory.Chapter7.OrdinarySiteInternalTruncation
