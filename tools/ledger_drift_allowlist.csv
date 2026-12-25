@@ -19,7 +19,6 @@ ref,reason
 5.4.7.17,"conditional on planned inputs, coCartesian case only"
 5.5.2.4,proved only for presentable quasicategories in SSet.{u + 1}; the statement for an arbitrary ambient universe is open
 5.5.3.7,partial: the first assertion and a fixed-target equivalence are proved; the left adjointness of S ↦ P(S) is missing
-5.5.4.17,the right adjoint f* is supplied as a hypothesis; its existence for a colimit-preserving f is Corollary 5.5.2.9 (planned)
 5.5.4.18,the full printed statement is proved; the row stays planned until the stacked prerequisite PRs (5.5.4.15 and the strong-reflectivity/small-set-locality equivalence) merge
 5.5.4.19,the full printed statement is proved; the row stays planned until the stacked prerequisite PRs (5.5.4.15 and the strong-reflectivity/small-set-locality equivalence) merge
 5.5.6.22,assumes a truncation functor or an infinity-topos; its existence for presentable C (Proposition 5.5.6.18) is not proved
