@@ -2288,6 +2288,7 @@ public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowPrism
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowTransformations
 public import HigherToposTheory.Chapter5.AbelianCechMooreComplex
 public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
+public import HigherToposTheory.Chapter5.AccessibleCompactRanks
 public import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 public import HigherToposTheory.Chapter5.AccessibleFunctorCompactTransport
 public import HigherToposTheory.Chapter5.AccessibleFunctorFiberTransport
@@ -2297,6 +2298,7 @@ public import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallGeneration
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallSlices
 public import HigherToposTheory.Chapter5.AccessibleLocalization
+public import HigherToposTheory.Chapter5.AccessibleLocalizationGenerators
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter5.AccessibleProducts
 public import HigherToposTheory.Chapter5.AccessibleSectionCategories
@@ -2569,6 +2571,7 @@ public import HigherToposTheory.Chapter6.StrictKanHomotopyPullbacks
 public import HigherToposTheory.Chapter6.StrictPushoutSquares
 public import HigherToposTheory.Chapter6.TCompleteness
 public import HigherToposTheory.Chapter6.TopologicalCotopologicalFactorization
+public import HigherToposTheory.Chapter6.TopologicalLocalizations
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.DiscreteSheafTest
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionFibers
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionKanEdges
