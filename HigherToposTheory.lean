@@ -2342,6 +2342,7 @@ public import HigherToposTheory.Chapter5.FreeCocompletionTransitivity
 public import HigherToposTheory.Chapter5.GeneratedLocalSmallness
 public import HigherToposTheory.Chapter5.HomotopyGroupsUniverseLift
 public import HigherToposTheory.Chapter5.HomotopyPullbackColimits
+public import HigherToposTheory.Chapter5.IdempotentCompletionReflective
 public import HigherToposTheory.Chapter5.IndCanonicalRepresentative
 public import HigherToposTheory.Chapter5.IndObjectCharacterizations
 public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
