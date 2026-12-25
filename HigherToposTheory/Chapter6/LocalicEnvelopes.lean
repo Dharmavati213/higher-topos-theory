@@ -19,7 +19,7 @@ a categorical equivalence `f : τ≤m-1 X ⟶ Y` such that, for every `n`-topos 
 `f` induces an equivalence `θ : Fun_*(Z, X) ⟶ Fun_*(τ≤m-1 Z, Y)`.
 
 The case `m = n` is `IsNTopos.hasLocalicEnvelope_self` (`LocalicTopoi`). This file proves the
-statement for all finite `m ≤ n`, following the printed proof.
+statement for all finite `m ≤ n` and for finite `m` with `n = ∞`, following the printed proof.
 
 * By Theorem 6.4.1.5, `Y ≃ Shv≤m-1(C)` for a small `m`-category `C` with finite limits and a
   Grothendieck topology (`IsNTopos.exists_siteSheafEquivalence_with_finiteLimits`). We take
@@ -50,6 +50,9 @@ Universes: the presentation results of Theorem 6.4.1.5 used here are stated for 
 - `truncationRestriction_comp_truncationRestriction`: restricting to `k`-truncated and then to
   `l`-truncated objects is restricting to `l`-truncated objects.
 - `IsNTopos.hasLocalicEnvelope`: **HTT Proposition 6.4.5.7** for finite `m ≤ n`.
+- `infinityLocalicComparison`, `HasInfinityLocalicEnvelope` and
+  `IsNTopos.hasInfinityLocalicEnvelope`: the case of finite `m` and `n = ∞`, where `X = Shv(C)`.
+  For `m = n = ∞` the printed proof takes `X = Y` and `θ` is the identity; that case is not stated.
 -/
 
 public section
@@ -283,6 +286,54 @@ theorem IsNTopos.hasLocalicEnvelope {m n : ℕ} (hmn : m ≤ n) {Y : SSet.{u + 1
   exact categoricalEquivalences.comp_mem _ _ hθm (categoricalEquivalences.comp_mem _ _
     (categoricalEquivalences_geometricPrecomp _ _) (categoricalEquivalences_geometricPostcomp g hg))
 
+
+/-! ### The case `n = ∞` -/
+
+/-- **The comparison map `θ` of HTT Proposition 6.4.5.7 for `n = ∞`**: for ∞-topoi `Z` and `X`
+and `f : τ≤m-1 X ⟶ Y`, restriction to `(m-1)`-truncated objects followed by composition with `f`,
+`Fun_*(Z, X) ⟶ Fun_*(τ≤m-1 Z, Y)`. -/
+def infinityLocalicComparison (m : ℕ) {Z X Y : SSet.{max (u + 1) v}}
+    (hZ : IsInfinityTopos.{u, v} Z) (hX : IsInfinityTopos.{u, v} X) [Y.Quasicategory]
+    (f : (truncatedObjects ((m : ℤ) - 1) X : SSet) ⟶ Y) (hf : categoricalEquivalences f) :
+    (geometricMorphisms Z X : SSet) ⟶
+      (geometricMorphisms (truncatedObjects ((m : ℤ) - 1) Z : SSet) Y : SSet) :=
+  let : X.Quasicategory := hX.quasicategory
+  let : (truncatedObjects ((m : ℤ) - 1) X : SSet).Quasicategory := fullSubcategory_quasicategory _
+  truncationRestriction hZ.admitsFiniteColimits_op hX.admitsFiniteColimits_op _ ≫
+    geometricPostcomp f hf
+
+set_option linter.checkUnivs false in
+/-- **The statement of HTT Proposition 6.4.5.7 for finite `m` and `n = ∞`**: there are an
+∞-topos `X` and an equivalence `f : τ≤m-1 X ⟶ Y` such that, for every ∞-topos `Z`,
+`θ : Fun_*(Z, X) ⟶ Fun_*(τ≤m-1 Z, Y)` is an equivalence of ∞-categories. -/
+@[expose] def HasInfinityLocalicEnvelope (m : ℕ) (Y : SSet.{max (u + 1) v}) [Y.Quasicategory] :
+    Prop :=
+  ∃ (X : SSet.{max (u + 1) v}) (hX : IsInfinityTopos.{u, v} X)
+    (f : (truncatedObjects ((m : ℤ) - 1) X : SSet) ⟶ Y) (hf : categoricalEquivalences f),
+    ∀ (Z : SSet.{max (u + 1) v}) (hZ : IsInfinityTopos.{u, v} Z),
+      categoricalEquivalences (infinityLocalicComparison m hZ hX f hf)
+
+set_option linter.checkUnivs false in
+/-- **HTT Proposition 6.4.5.7** for finite `m` and `n = ∞`. Every `m`-topos `Y` is `τ≤m-1 X` for
+an ∞-topos `X` such that `θ : Fun_*(Z, X) ⟶ Fun_*(τ≤m-1 Z, Y)` is an equivalence for every
+∞-topos `Z`. Here `X = Shv(C)` for a presentation `Y ≃ Shv≤m-1(C)`, and `θ` is an equivalence by
+Lemma 6.4.5.6. -/
+theorem IsNTopos.hasInfinityLocalicEnvelope {m : ℕ} {Y : SSet.{u + 1}}
+    (hY : IsNTopos.{u, u + 1} m Y) :
+    letI : Y.Quasicategory := hY.quasicategory
+    HasInfinityLocalicEnvelope.{u, u + 1} m Y := by
+  let : Y.Quasicategory := hY.quasicategory
+  obtain ⟨C, _, hCm, hCfin, J, eY, heY⟩ := hY.exists_siteSheafEquivalence_with_finiteLimits
+  let S : SSet.{u + 1} := SiteSheaves.sheavesOnSite J
+  have hS : IsInfinityTopos.{u, u + 1} S := isInfinityTopos_sheavesOnSite J
+  let : S.Quasicategory := hS.quasicategory
+  let : (truncatedObjects ((m : ℤ) - 1) S : SSet).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨g, hg₁, hg₂⟩ := (categoricalEquivalences_iff_exists_inverse eY).1 heY
+  have hg : categoricalEquivalences g :=
+    (categoricalEquivalences_iff_exists_inverse g).2 ⟨eY, hg₂, hg₁⟩
+  refine ⟨S, hS, g, hg, fun Z hZ ↦ ?_⟩
+  exact categoricalEquivalences.comp_mem _ _ ((isLocalic_sheavesOnSite hCm hCfin J).2 Z hZ)
+    (categoricalEquivalences_geometricPostcomp g hg)
 
 end
 
