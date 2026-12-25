@@ -582,7 +582,7 @@ variable {A : Type a} [Category.{s} A] [EnrichedOrdinaryCategory SSet.{s} A] [Mo
   (C : SmallSimplicialCategory.{s}) [P : ModelCategory (EnrichedFunctorCategory SSet.{s} C A)]
   (hP : IsProjectiveModel SSet.{s} C A)
 
-/-- **HTT Proposition A.3.4.13** over Kan complexes, for a cofibrant `D`: composition with `e`
+/-- **HTT Proposition A.3.4.13, over Kan complexes.** For a cofibrant `D`, composition with `e`
 is the bijection `Hom_{hCat_Δ}(D, (A^C)°) ≃ π₀ (A^C)^D ≃ π₀ A^{C ⊗ D} ≃ Hom_{hCat_Δ}(C ⊗ D, A°)`
 given by Proposition A.3.4.12 and currying. -/
 theorem compEvaluation_eq_of_isCofibrant (D : SmallSimplicialCategory.{s})
@@ -613,7 +613,7 @@ theorem compEvaluation_eq_of_isCofibrant (D : SmallSimplicialCategory.{s})
   rw [e₁, uncurryClasses_mk, ← underlyingDiagram_evaluate U (evaluationChunk hA hAe C U)
     (evaluationChunk_values hA hAe C hP U) g, hφCD, compEvaluationRep_ofFunctor]
 
-/-- **HTT Proposition A.3.4.13** over Kan complexes. Let `A` be a combinatorial simplicial model
+/-- **HTT Proposition A.3.4.13, over Kan complexes.** Let `A` be a combinatorial simplicial model
 category and `C` a small simplicial category, with `A^C` carrying the projective model
 structure. For every small simplicial category `D`, composition with the evaluation map
 `e : C ⊗ (A^C)° → A°` induces a bijection
