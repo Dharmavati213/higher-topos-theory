@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter1.CofibrantFunctorRepresentation
+import HigherToposTheory.Chapter1.TopologicalCategoryUniverseLift
 import HigherToposTheory.Chapter2.InitialFinalObjects
 
 /-! Witnesses for `HigherToposTheory.Chapter1.CofibrantFunctorRepresentation` and
@@ -18,7 +19,12 @@ represents all functors.
 
 (d) The mapping-path factorization of the projection from the interval resolution onto the
 commuting square [1] × [1]: the end-point functor is a trivial fibration, although the projection
-itself has no section (`noSection`). -/
+itself has no section (`noSection`).
+
+(e) The universe lift `universeLift` of `HigherToposTheory.Chapter1.TopologicalCategoryUniverseLift`.
+The lift of the interval-resolution projection to any larger universe is still a weak equivalence,
+and its nerve a categorical equivalence. The lift of the walking arrow represents all functors
+into topological categories of the larger universe once the lift of |C[N[1]]| does. -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.TopologicalCategory
 open HigherToposTheory.TopologicalCategory.IntervalResolution
@@ -67,5 +73,32 @@ example : quillenTrivialFibrations (pathEnd projection) ∧
       ((isGeometricEquivalence_iff_weakHomotopyEquivalence projection).1
         projection_isGeometricEquivalence).1,
     pathIncl_comp_pathEnd projection, fun F h ↦ noSection F h⟩
+
+/-! (e) The universe lift. -/
+
+universe v
+
+example : IsGeometricEquivalence (universeLift.{0, v}.map projection) :=
+  universeLift_map_isGeometricEquivalence projection
+    ((isGeometricEquivalence_iff_weakHomotopyEquivalence projection).1
+      projection_isGeometricEquivalence).1 projection_objHomOnto.1
+
+example : SimplicialMap.IsCategoricalEquivalence
+    (topologicalNerveFunctor.map (universeLift.{0, v}.map projection)) :=
+  (isGeometricEquivalence_iff_topologicalNerve _).1
+    (universeLift_map_isGeometricEquivalence projection
+      ((isGeometricEquivalence_iff_weakHomotopyEquivalence projection).1
+        projection_isGeometricEquivalence).1 projection_objHomOnto.1)
+
+noncomputable example (x y : walkingArrow) :
+    homSpace (C := universeLift.{0, v}.obj walkingArrow) (universeLiftObjEquiv _ x)
+      (universeLiftObjEquiv _ y) ≃ₜ homSpace x y :=
+  universeLiftHomHomeomorph _ x y
+
+example (hA : RepresentsFunctors (universeLift.{0, v}.obj
+      (topologicalCoherentRealization.obj (topologicalNerveFunctor.obj walkingArrow)))) :
+    RepresentsFunctors (universeLift.{0, v}.obj walkingArrow) :=
+  representsFunctors_universeLift_of_cofibrant
+    ((isCofibrantObject_iff_generators _).2 quillen_hasLiftingProperty_obstruction.1) hA
 
 end CofibrantFunctorRepresentationExamples
