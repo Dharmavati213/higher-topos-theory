@@ -2552,6 +2552,9 @@ public import HigherToposTheory.Chapter7.NisnevichSchemeLifts
 public import HigherToposTheory.Chapter7.NisnevichSite
 public import HigherToposTheory.Chapter7.NisnevichSplittingFiltration
 public import HigherToposTheory.Chapter7.NormalizedRealCoarsening
+public import HigherToposTheory.Chapter7.OpenExtensionByZero
+public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
+public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.PointSheaves
