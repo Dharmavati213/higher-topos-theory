@@ -2574,6 +2574,7 @@ public import HigherToposTheory.Chapter7.NormedQuotientSpectrum
 public import HigherToposTheory.Chapter7.OpenExtensionByZero
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
+public import HigherToposTheory.Chapter7.OrderComparisonFrontiers
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
