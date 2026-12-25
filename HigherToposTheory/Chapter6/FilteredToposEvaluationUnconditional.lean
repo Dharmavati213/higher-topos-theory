@@ -7,8 +7,10 @@ public import HigherToposTheory.Chapter6.LiteralAccessibility
 import HigherToposTheory.Chapter5.AccessibleJoyalHomotopyPullbacks
 import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
 import HigherToposTheory.Chapter5.AccessibleSectionCategories
+import HigherToposTheory.Chapter5.PresentableSubcategories
 import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
 import HigherToposTheory.Chapter6.GiraudFromDescent
+import HigherToposTheory.Chapter6.ContinuousOrdinalDiagrams
 import HigherToposTheory.Chapter6.GiraudTopos
 import HigherToposTheory.Chapter6.LiteralPresentability
 import HigherToposTheory.Chapter6.SlicePullbackComparison
@@ -45,6 +47,14 @@ This module proves unconditionally on the current Book base:
    `cartesianSections p` of Cartesian sections of `p` is an ∞-topos and the literal evaluation
    `cartesianSectionsEvaluation p (nerveVertex α) : cartesianSections p ⟶ pullback p (const α)`
    is the pushforward of a geometric morphism of ∞-topoi.
+5. **HTT Proposition 6.3.3.3 with the accessibility of Definition 5.4.2.5**
+   (`exists_accessibleLeftExactLocalization_cartesianSections_isAccessibleFunctor`,
+   [HTT, printed p. 605](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=623)): HTT calls a
+   localization functor accessible in the sense of Definition 5.4.2.5, which presupposes that its
+   source `sectionSpace p (𝟙 (nerve A))` is accessible. Main's
+   `FilteredToposCartesianSections.exists_accessibleLeftExactLocalization_cartesianSections` gives
+   the left exact localization and the `κ`-continuity of `L ≫ ι`; item 1 supplies the
+   accessibility of the ambient section category.
 -/
 
 public section
@@ -555,6 +565,31 @@ theorem exists_geometricMorphism_cartesianSectionsEvaluation
       g.pushforward = cartesianSectionsEvaluation p (nerveVertex α) :=
   exists_geometricMorphism_cartesianSectionsEvaluation_filtered
     (fun hp' ↦ isInfinityTopos_sectionSpace_of_isToposFibration hp') α hp
+
+/-- **HTT Proposition 6.3.3.3** (April 9, 2017, printed p. 605, PDF p. 623).
+Let `A` be a `u`-small filtered partially ordered set (nonempty and directed) and let
+`p : X ⟶ nerve A` be a topos fibration. Let `C = sectionSpace p (𝟙 (nerve A))` and let
+`C₀ = cartesianSections p` be the full subcategory spanned by the Cartesian sections. Then `C₀`
+is an accessible left exact localization of `C`: there is a left exact left adjoint
+`L : C ⟶ C₀` of the inclusion (`IsAccessibleLeftExactLocalization`), and the localization functor
+`L ≫ ι : C ⟶ C` is accessible in the literal sense of HTT Definition 5.4.2.5
+(`AccessibleFunctorsDefinition.IsAccessibleFunctor`), which includes the accessibility of `C`
+in the sense of HTT Definition 5.4.2.1. -/
+theorem exists_accessibleLeftExactLocalization_cartesianSections_isAccessibleFunctor
+    {A : Type (u + 1)} [PartialOrder A] [Small.{u} A] [Nonempty A] [IsDirected A (· ≤ ·)]
+    {X : SSet.{u + 1}} {p : X ⟶ nerve A} (hp : IsToposFibration.{u, u + 1} p) :
+    ∃ L : sectionSpace p (𝟙 (nerve A)) ⟶ (cartesianSections p : SSet.{u + 1}),
+      IsAccessibleLeftExactLocalization (cartesianSectionsProperty p) L ∧
+        AccessibleFunctorsDefinition.IsAccessibleFunctor.{u}
+          (L ≫ (cartesianSections p).ι) := by
+  let : FunctorToTypes.Small.{u} (nerve A) := ContinuousOrdinalDiagrams.small_nerve A
+  let : (sectionSpace p (𝟙 (nerve A))).Quasicategory := hp.quasicategory_sectionSpace _
+  obtain ⟨L, hL⟩ :=
+    FilteredToposCartesianSections.exists_accessibleLeftExactLocalization_cartesianSections hp
+  obtain ⟨κ, hκ⟩ := hL.accessible
+  exact ⟨L, hL, AccessibleFunctorsDefinition.isAccessible_iff_isIndAccessible.2
+    (isIndAccessible_sectionSpace_of_isToposFibration hp),
+    κ, (isSmallKappaContinuous_iff_isKappaContinuousOfSize _ κ).2 hκ⟩
 
 end
 

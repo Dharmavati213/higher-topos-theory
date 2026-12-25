@@ -630,4 +630,21 @@ example :
     intro hEq
     exact hmn (spaceAt_nat_injective hEq)
 
+/-- **HTT Proposition 6.3.3.3 for the moving fibration over `ULift ℕ`.** For the non-constant
+topos fibration `twistedProj` over the infinite filtered poset `NatPoset`, which has no greatest
+element, the Cartesian sections form an accessible left exact localization of the section
+∞-category: the localization functor is accessible in the literal sense of HTT Definition 5.4.2.5,
+so in particular `sectionSpace twistedProj (𝟙 (nerve NatPoset))` is accessible in the sense of
+HTT Definition 5.4.2.1. -/
+example :
+    AccessibleFunctorsDefinition.IsAccessible.{0} (sectionSpace twistedProj (𝟙 (nerve NatPoset))) ∧
+    ∃ L : sectionSpace twistedProj (𝟙 (nerve NatPoset)) ⟶ (cartesianSections twistedProj : SSet.{1}),
+      IsAccessibleLeftExactLocalization (cartesianSectionsProperty twistedProj) L ∧
+        AccessibleFunctorsDefinition.IsAccessibleFunctor.{0}
+          (L ≫ (cartesianSections twistedProj).ι) := by
+  obtain ⟨L, hL, hAcc⟩ :=
+    exists_accessibleLeftExactLocalization_cartesianSections_isAccessibleFunctor
+      twistedProj_isToposFibration
+  exact ⟨hAcc.1, L, hL, hAcc⟩
+
 end
