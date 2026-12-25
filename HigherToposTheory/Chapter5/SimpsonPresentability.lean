@@ -10,6 +10,7 @@ import all HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
 import all HigherToposTheory.Chapter5.IndUniversalPropertyFixedAmbient
 import all HigherToposTheory.Chapter5.KappaAccessibleQuasicategories
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import all HigherToposTheory.Chapter5.IndMappingSpaceSmallness
 import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter5.CompactPresheafInd
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories

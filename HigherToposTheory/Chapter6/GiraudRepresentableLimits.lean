@@ -54,11 +54,11 @@ private theorem exists_limitDiagram_ulift_with_image {B C : SSet.{v}} (j : B ⟶
     ((isKappaSmall_ulift_iff.{v,w,v} J _).1 (hK.of_mono e.hom))
   let p : J ⟶ B := ff.preimage (e.hom ≫ d)
   obtain ⟨r, hr, hl, hm⟩ := hJ J p
-  let c : simplicialLeftCone (V.obj J) ⟶ V.obj B := (uliftLeftConeIso.{v,w} J).inv ≫ V.map r
+  let c : simplicialLeftCone (V.obj J) ⟶ V.obj B := (printedULiftLeftConeIso.{v,w} J).inv ≫ V.map r
   let a := simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{max v w}) ×ₘ e.inv)
   have hc : simplicialLeftConeDiagram.app (V.obj J) ≫ c = e.hom ≫ d := by
     dsimp only [c]
-    rw [← Category.assoc, uliftLeftConeIso_inv_diagram, ← Functor.map_comp, hr]
+    rw [← Category.assoc, printedULiftLeftConeIso_inv_diagram, ← Functor.map_comp, hr]
     exact ff.map_preimage _
   refine ⟨a ≫ c, ?_, (isLimitDiagram_iff_of_iso e.symm c).1 (isLimitDiagram_uliftLeftCone r hl), ?_⟩
   · change simplicialJoinInr (Δ[0] : SSet.{max v w}) K ≫
@@ -68,7 +68,7 @@ private theorem exists_limitDiagram_ulift_with_image {B C : SSet.{v}} (j : B ⟶
     rw [hc, Iso.inv_hom_id_assoc]
   · rw [Category.assoc]
     apply (isLimitDiagram_iff_of_iso e.symm (c ≫ V.map j)).1
-    change IsLimitDiagram (((uliftLeftConeIso J).inv ≫ V.map r) ≫ V.map j)
+    change IsLimitDiagram (((printedULiftLeftConeIso J).inv ≫ V.map r) ≫ V.map j)
     rw [Category.assoc, ← Functor.map_comp]
     exact isLimitDiagram_uliftLeftCone (r ≫ j) hm
 

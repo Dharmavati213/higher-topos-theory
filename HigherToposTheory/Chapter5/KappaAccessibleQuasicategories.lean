@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
 public import HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
 public import Mathlib.Data.List.TFAE
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import all HigherToposTheory.Chapter5.IndMappingSpaceSmallness
 import all HigherToposTheory.Chapter5.FilteredSections
 import all HigherToposTheory.Chapter5.IndAmbientUniversalProperty
 import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
@@ -121,10 +122,22 @@ private def liftFullSubcategoryIso {D : SSet.{b}} (P : ObjectProperty D.Homotopy
       left_inv := fun _ ↦ rfl
       right_inv := fun _ ↦ rfl }) (by intros; rfl)
 
+/-- In a quasicategory with small `κ`-filtered colimits, `κ`-compactness of an object agrees
+with the geometric test `IsKappaCompactVertex`. -/
+private theorem isKappaCompactObject_iff_isKappaCompactVertex {D : SSet.{u + 1}}
+    [D.Quasicategory] {κ : Cardinal.{v}} (hD : HasSmallKappaFilteredColimits.{u + 1, v, u} D κ)
+    (x : D _⦋0⦌) :
+    IsKappaCompactObject.{u + 1, v, u} κ x ↔ IsKappaCompactVertex.{u, v, u + 1} κ x := by
+  rw [← isSmallKappaCompact_const_iff_isKappaCompactVertex]
+  unfold IsKappaCompactObject IsSmallKappaCompact
+  simp only [liftCorepresentingCone, corepresentingSpaces, SSet.yonedaEquiv_const, compactTestCone]
+  exact ⟨fun h ↦ h.2, fun h ↦ ⟨hD, h⟩⟩
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The lift of the compact Ind-objects is the actual full subcategory of
 objects compact at the original indexing bound in the ambient Ind-category. -/
-def IndAmbient.liftCompactIndObjectsIso {A : SSet.{u}} [A.Quasicategory] (κ : Cardinal.{v}) :
+def IndAmbient.liftCompactIndObjectsIso {A : SSet.{u}} [A.Quasicategory] {κ : Cardinal.{v}}
+    (hκ : κ.IsRegular) :
     lift.{u + 1, w}.obj (compactIndObjects A κ : SSet.{u + 1}) ≅
       (smallKappaCompactObjects.{max (u + 1) w, v, u} (ambientInd.{u, v, w} A κ) κ :
         SSet.{max (u + 1) w}) := by
@@ -132,19 +145,20 @@ def IndAmbient.liftCompactIndObjectsIso {A : SSet.{u}} [A.Quasicategory] (κ : C
   let E := ambientInd.{u, v, w} A κ
   let : E.Quasicategory := (quasicategory_ulift_iff D).2 inferInstance
   let P : ObjectProperty D.HomotopyCategory := fun x ↦
-    IsKappaCompactVertex.{u, v, u + 1} κ (HomotopyCategory.objEquiv x)
+    IsKappaCompactObject.{u + 1, v, u} κ (HomotopyCategory.objEquiv x)
   let Q : ObjectProperty E.HomotopyCategory := fun x ↦
     IsSmallKappaCompact.{max (u + 1) w, v, u} (SSet.const (HomotopyCategory.objEquiv x)) κ
   refine liftFullSubcategoryIso P Q (fun a ↦ ?_)
-  exact ((isKappaCompactVertex_lift_iff.{u, v, w} (B := D) κ a).symm.trans
+  exact (isKappaCompactObject_iff_isKappaCompactVertex
+    (hasSmallKappaFilteredColimits_indObjects A hκ) a).trans ((isKappaCompactVertex_lift_iff.{u, v, w} (B := D) κ a).symm.trans
     (isSmallKappaCompact_const_iff_isKappaCompactVertex.{u, v, max (u + 1) w}
-      (D := E) (ULift.up a) κ).symm)
+      (D := E) (ULift.up a) κ).symm))
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 theorem IndAmbient.liftCompactIndObjectsIso_inclusion {A : SSet.{u}} [A.Quasicategory]
-    (κ : Cardinal.{v}) :
-    (liftCompactIndObjectsIso.{u, v, w} (A := A) κ).hom ≫
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
+    (liftCompactIndObjectsIso.{u, v, w} (A := A) hκ).hom ≫
         (smallKappaCompactObjects.{max (u + 1) w, v, u} (ambientInd.{u, v, w} A κ) κ).ι =
       lift.{u + 1, w}.map (compactIndObjects A κ).ι := by
   apply SSet.hom_ext
@@ -158,7 +172,7 @@ private theorem ambientCompactIndObjects_essentiallySmall {A : SSet.{u}} [A.Quas
         SSet.{max (u + 1) w}) := by
   obtain ⟨M, hM, hq, f, hf⟩ := compactIndObjects_essentiallySmall A hκ
   let : FunctorToTypes.Small.{u} M := hM
-  let e := liftCompactIndObjectsIso.{u, v, w} (A := A) κ
+  let e := liftCompactIndObjectsIso.{u, v, w} (A := A) hκ
   exact ⟨_, small_lift M, (quasicategory_ulift_iff M).2 hq, lift.map f ≫ e.hom,
     categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_uliftFunctor_map hf)
       (categoricalEquivalences.of_isIso e.hom)⟩

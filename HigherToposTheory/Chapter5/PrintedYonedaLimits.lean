@@ -673,32 +673,35 @@ theorem printedYonedaLiftedConeIso_diagram (K : SSet.{u}) :
   apply (Iso.comp_inv_eq _).2
   exact (uliftStdJoinIso_inr.{u, u + 1} ⦋0⦌ K).symm
 
-/-- Change the ambient universe of a left cone, including its cone point. -/
-def uliftLeftConeIso (K : SSet.{u}) :
+/-- Change the ambient universe of a left cone, including its cone point. This is the same
+isomorphism as `uliftLeftConeIso` of `Chapter2.UniverseLiftLimitDiagrams`. That module is not
+imported here, because some importers of this module declare private copies of its other
+declarations. -/
+def printedULiftLeftConeIso (K : SSet.{u}) :
     (SSet.uliftFunctor.{w,u}).obj (simplicialLeftCone K) ≅
       simplicialLeftCone ((SSet.uliftFunctor.{w,u}).obj K) :=
   uliftStdJoinIso.{u,w} ⦋0⦌ K
 
 /-- The universe change identifies the original base inclusions. -/
 @[reassoc]
-theorem uliftLeftConeIso_inv_diagram (K : SSet.{u}) :
+theorem printedULiftLeftConeIso_inv_diagram (K : SSet.{u}) :
     simplicialLeftConeDiagram.app ((SSet.uliftFunctor.{w,u}).obj K) ≫
-      (uliftLeftConeIso.{u,w} K).inv =
+      (printedULiftLeftConeIso.{u,w} K).inv =
         (SSet.uliftFunctor.{w,u}).map (simplicialLeftConeDiagram.app K) :=
   (Iso.comp_inv_eq _).2 (uliftStdJoinIso_inr.{u,w} ⦋0⦌ K).symm
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Changing the ambient universe preserves and reflects the limit of the specified cone. -/
 theorem isLimitDiagram_uliftLeftCone_iff {K A : SSet.{u}} (q : simplicialLeftCone K ⟶ A) :
-    IsLimitDiagram ((uliftLeftConeIso.{u,w} K).inv ≫ (SSet.uliftFunctor.{w,u}).map q) ↔
+    IsLimitDiagram ((printedULiftLeftConeIso.{u,w} K).inv ≫ (SSet.uliftFunctor.{w,u}).map q) ↔
       IsLimitDiagram q := by
   let V := SSet.uliftFunctor.{w,u}
   let p := simplicialLeftConeDiagram.app K ≫ q
   let c := (simplicialOvercategoryVertexEquiv p).symm ⟨q, rfl⟩
   let x := (simplicialOvercategoryIsoShared p).hom.app (op ⦋0⦌) c
-  let q' := (uliftLeftConeIso.{u,w} K).inv ≫ V.map q
+  let q' := (printedULiftLeftConeIso.{u,w} K).inv ≫ V.map q
   have hq' : simplicialLeftConeDiagram.app (V.obj K) ≫ q' = V.map p := by
-    rw [← Category.assoc, uliftLeftConeIso_inv_diagram, ← Functor.map_comp]
+    rw [← Category.assoc, printedULiftLeftConeIso_inv_diagram, ← Functor.map_comp]
   let e := uliftLeftJoinExtensionsIso.{u,w} p
   have he : e.hom.app (op ⦋0⦌) (ULift.up x) =
       (Under.homMk q' hq' : (leftJoinExtensions (V.map p)) _⦋0⦌) := by
@@ -741,7 +744,7 @@ theorem isLimitDiagram_uliftLeftCone_iff {K A : SSet.{u}} (q : simplicialLeftCon
 /-- The specified limit cone stays limiting in the larger ambient universe. -/
 theorem isLimitDiagram_uliftLeftCone {K A : SSet.{u}} (q : simplicialLeftCone K ⟶ A)
     (h : IsLimitDiagram q) :
-    IsLimitDiagram ((uliftLeftConeIso.{u,w} K).inv ≫ (SSet.uliftFunctor.{w,u}).map q) :=
+    IsLimitDiagram ((printedULiftLeftConeIso.{u,w} K).inv ≫ (SSet.uliftFunctor.{w,u}).map q) :=
   (isLimitDiagram_uliftLeftCone_iff q).2 h
 
 /-- The specified cone stays limiting after lifting its simplicial degrees
