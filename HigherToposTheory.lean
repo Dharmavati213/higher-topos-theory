@@ -2656,6 +2656,7 @@ public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
 public import HigherToposTheory.Chapter7.CellLikeToposFibres
+public import HigherToposTheory.Chapter7.ClassicalDimensionComparison
 public import HigherToposTheory.Chapter7.ClassicalProperBaseChangeBridge
 public import HigherToposTheory.Chapter7.ClosedSubspaceGerms
 public import HigherToposTheory.Chapter7.ClosedSubtoposFiberProduct
@@ -2671,6 +2672,7 @@ public import HigherToposTheory.Chapter7.ConstantRealizationProduct
 public import HigherToposTheory.Chapter7.ContractibleFiberSummands
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.CosetDescent
+public import HigherToposTheory.Chapter7.CoveringDimensionComparison
 public import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
 public import HigherToposTheory.Chapter7.CyclicPeriodicInflation
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
@@ -2701,6 +2703,7 @@ public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
 public import HigherToposTheory.Chapter7.HypercoverFiniteRefinement
+public import HigherToposTheory.Chapter7.InductiveDimensionComparison
 public import HigherToposTheory.Chapter7.InductiveDimensionOne
 public import HigherToposTheory.Chapter7.InjectiveResolutionHomology
 public import HigherToposTheory.Chapter7.InjectiveResolutionHomologyNaturality
