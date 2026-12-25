@@ -25,14 +25,14 @@ g when N(F) and g are homotopic, that is, equivalent as objects of the ∞-categ
 Fun(N(C), N(C')) (`AreHomotopic`, HTT §2.2.5). `TopologicalCategory.RepresentsFunctors C` says
 that every map N(C) ⟶ N(C') into the nerve of every topological category C' is represented.
 
-`TopologicalCategory.IsCofibrant C` is the left lifting property of the functor from the empty
+`TopologicalCategory.IsCofibrantObject C` is the left lifting property of the functor from the empty
 topological category against the trivial fibrations `topologicalTrivialFibrations`: functors that
 are surjective on objects and whose hom maps become trivial Kan fibrations after taking singular
 complexes. Everything is stated in `TopologicalCategory.{u, u}` for an arbitrary universe `u`. In
 `TopologicalCategory.{0, 0}` the trivial fibrations are the right lifting class of the generating
 cofibrations `{∅ ⟶ *, [1](|∂Δ[n]|) ⟶ [1](|Δ[n]|)}` (`quillenTrivialFibrations_eq_rlp`), so
 cofibrancy agrees with the generator form of `TopologicalIntervalResolution`
-(`isCofibrant_iff_generators`).
+(`isCofibrantObject_iff_generators`).
 
 ## Main statements
 
@@ -63,11 +63,11 @@ representation from |C[N(C)]| (`RepresentsFunctors.of_section`).
 
 ## Universes
 
-All statements are universe-polymorphic, with C and C' in a common universe `u`. The remark
-quantifies over arbitrary topological categories C and C' without size conditions, and HTT
-§1.2.15 works relative to Grothendieck universes: any two topological categories lie in a common
-universe, in which the remark is read. A small C and a large C' are therefore both treated as
-objects of `TopologicalCategory.{u, u}` for a universe `u` containing both.
+All statements are universe-polymorphic, with C and C' in a common universe `u`, and cofibrancy
+(`IsCofibrantObject`) is taken in `u`. The remark puts no size condition on C or C', so it also
+covers a small cofibrant C with a large target C'. That case is not proved here: it needs the
+transport of cofibrancy, or of representation of all functors, along a universe lift of
+topological categories.
 -/
 
 public section
@@ -143,16 +143,16 @@ become trivial Kan fibrations after taking singular complexes). This is the left
 of the functor from the empty topological category against the trivial fibrations, stated in
 every universe. In `TopologicalCategory.{0, 0}` the trivial fibrations are the right lifting class
 of the generating cofibrations `{∅ ⟶ *, [1](|∂Δ[n]|) ⟶ [1](|Δ[n]|)}`, and cofibrancy agrees with
-the generator form used in `TopologicalIntervalResolution` (`isCofibrant_iff_generators`). -/
+the generator form used in `TopologicalIntervalResolution` (`isCofibrantObject_iff_generators`). -/
 @[expose]
-def IsCofibrant (C : TopologicalCategory.{u, u}) : Prop :=
+def IsCofibrantObject (C : TopologicalCategory.{u, u}) : Prop :=
   ∀ {X Y : TopologicalCategory.{u, u}} (F : X ⟶ Y), topologicalTrivialFibrations F →
     ∀ g : C ⟶ Y, ∃ l : C ⟶ X, l ≫ F = g
 
 /-- In `TopologicalCategory.{0, 0}`, cofibrancy is the left lifting property of the functor from
 the empty topological category against the right lifting class of the generating cofibrations. -/
-theorem isCofibrant_iff_generators (C : TopologicalCategory.{0, 0}) :
-    IsCofibrant C ↔ ∀ {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y),
+theorem isCofibrantObject_iff_generators (C : TopologicalCategory.{0, 0}) :
+    IsCofibrantObject C ↔ ∀ {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y),
       topologicalCofibrationGenerators.rlp F →
         HasLiftingProperty (emptyCategoryIsInitial.to C) F := by
   change ObjectLLP quillenTrivialFibrations C ↔ _
@@ -161,7 +161,7 @@ theorem isCofibrant_iff_generators (C : TopologicalCategory.{0, 0}) :
 /-- The cofibrancy step of HTT Remark 1.2.7.1. If `C` is cofibrant, `p : P ⟶ C` is a trivial
 fibration and `P` represents all functors, then so does `C`: `C` is a retract of `P`. -/
 theorem representsFunctors_of_cofibrant_of_trivialFibration {C P : TopologicalCategory.{u, u}}
-    (hC : IsCofibrant C) (p : P ⟶ C) (hp : topologicalTrivialFibrations p)
+    (hC : IsCofibrantObject C) (p : P ⟶ C) (hp : topologicalTrivialFibrations p)
     (hP : RepresentsFunctors P) : RepresentsFunctors C := by
   obtain ⟨s, hs⟩ := hC p hp (𝟙 C)
   exact hP.of_retract s p hs
@@ -184,7 +184,7 @@ that is surjective on objects, with `A` representing all functors. If `C` is cof
 represents all functors. The trivial fibration onto `C` is the end-point evaluation of the
 mapping-path category P(ε), and `A` is a retract of P(ε) through a weak equivalence. -/
 theorem representsFunctors_of_cofibrant_of_isGeometricEquivalence
-    {A C : TopologicalCategory.{u, u}} (hC : IsCofibrant C)
+    {A C : TopologicalCategory.{u, u}} (hC : IsCofibrantObject C)
     (ε : A ⟶ C) (hε : IsGeometricEquivalence ε) (hobj : Function.Surjective ε.obj)
     (hA : RepresentsFunctors A) : RepresentsFunctors C := by
   have hmap := ((isGeometricEquivalence_iff_weakHomotopyEquivalence ε).1 hε).1
@@ -205,7 +205,7 @@ local instance : ModelCategory SSet.{u} := kanQuillenModelCategory
 simplicial sets after taking topological nerves, and functors |C[S]| ⟶ D correspond to maps
 S ⟶ N(D). -/
 theorem topologicalCoherentRealization_cofibrant (S : SSet.{u}) :
-    IsCofibrant (topologicalCoherentRealization.obj S) := by
+    IsCofibrantObject (topologicalCoherentRealization.obj S) := by
   intro X Y F hF g
   have hB : bergnerGenerators.rlp (cgSingularEnrichmentFunctor.map F) := by
     rw [bergnerGenerators_rlp_iff]
@@ -231,8 +231,8 @@ end CoherentRealizationCofibrant
 for every topological category `D` in the same universe, every map of topological nerves
 N(C) ⟶ N(D) is homotopic, as an object of Fun(N(C), N(D)), to the nerve of a topological functor
 C ⟶ D. -/
-theorem representsFunctors_of_cofibrant {C : TopologicalCategory.{u, u}} (hC : IsCofibrant C) :
-    RepresentsFunctors C :=
+theorem representsFunctors_of_cofibrant {C : TopologicalCategory.{u, u}}
+    (hC : IsCofibrantObject C) : RepresentsFunctors C :=
   representsFunctors_of_cofibrant_of_isGeometricEquivalence hC
     (topologicalCoherentRealizationAdjunction.counit.app C)
     (topologicalCoherentRealizationCounit_isGeometricEquivalence C)

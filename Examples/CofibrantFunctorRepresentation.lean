@@ -34,14 +34,14 @@ example : ¬ (Λ[2, 1] : SSet.{u}).Quasicategory ∧
     RepresentsFunctors (topologicalCoherentRealization.obj (Λ[2, 1] : SSet.{u})) :=
   ⟨not_quasicategory_horn_two_one, representsFunctors_topologicalCoherentRealization _⟩
 
-example : IsCofibrant (topologicalCoherentRealization.obj (Λ[2, 1] : SSet.{u})) :=
+example : IsCofibrantObject (topologicalCoherentRealization.obj (Λ[2, 1] : SSet.{u})) :=
   topologicalCoherentRealization_cofibrant _
 
 example {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y)
     (hF : topologicalCofibrationGenerators.rlp F) :
     HasLiftingProperty
       (emptyCategoryIsInitial.to (topologicalCoherentRealization.obj (Λ[2, 1] : SSet.{0}))) F :=
-  (isCofibrant_iff_generators _).1 (topologicalCoherentRealization_cofibrant _) F hF
+  (isCofibrantObject_iff_generators _).1 (topologicalCoherentRealization_cofibrant _) F hF
 
 example (S : SSet.{u}) : RepresentsFunctors (topologicalCoherentRealization.obj S) :=
   representsFunctors_of_cofibrant (topologicalCoherentRealization_cofibrant S)
@@ -56,7 +56,7 @@ example {C P : TopologicalCategory.{u, u}} (e : C ≅ P) (hP : RepresentsFunctor
 
 example : RepresentsFunctors walkingArrow :=
   representsFunctors_of_cofibrant
-    ((isCofibrant_iff_generators _).2 quillen_hasLiftingProperty_obstruction.1)
+    ((isCofibrantObject_iff_generators _).2 quillen_hasLiftingProperty_obstruction.1)
 
 /-! (d) The mapping-path factorization of a projection without a section. -/
 
