@@ -6068,3 +6068,9 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.wielandSheafContinuousCohomologyNatIso,
     ``WielandProfiniteSite.wielandStalkContinuousConnecting,
     ``WielandProfiniteSite.wielandSheafContinuousCohomologyNatIso_comm_δ]
+
+-- WielandOrdinaryCohomologicalDimension
+example : List Lean.Name :=
+  [``WielandProfiniteSite.wielandSheafH_subsingleton_of_three_le,
+    ``WielandProfiniteSite.wielandSheaf_nontrivial_H2,
+    ``WielandProfiniteSite.wielandOrdinarySheafCohomologicalDimensionTwo]
