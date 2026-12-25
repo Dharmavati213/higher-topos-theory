@@ -12,6 +12,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.FundamentalGroupoid.Homoto
 import all HigherToposTheory.Chapter5.PresheafAmbient
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter2.HomotopicMorphisms
+import HigherToposTheory.Chapter5.FreeCocompletionUniqueness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import all HigherToposTheory.Chapter5.AdjointFunctorCategories.PointPairs
 import HigherToposTheory.Chapter5.AdjointFunctorCategories.TwistedAttachmentEndpointProbe
@@ -126,15 +127,6 @@ private theorem yonedaRestriction_vertex (C : SSet.{u}) {Y : SSet.{max (u+1) w}}
     rw [yonedaRestriction_eq]
     exact functionSpaceVertexEquiv_pre (yoneda C) L
 
-private theorem areHomotopic_iff_nonempty_iso {A B : SSet.{v}} {f g : A ⟶ B} :
-    AreHomotopic f g ↔ Nonempty
-      (HomotopyCategory.mk (functionSpaceVertexEquiv A B f) ≅
-        HomotopyCategory.mk (functionSpaceVertexEquiv A B g)) := by
-  unfold AreHomotopic
-  rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
-    functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv]
-  rfl
-
 /-- Theorem 5.1.5.6 supplies a colimit-preserving extension of any diagram on
 the actual Yoneda source. -/
 theorem exists_yonedaExtension (C : SSet.{u}) {Y : SSet.{max (u+1) w}} [Y.Quasicategory]
@@ -158,7 +150,7 @@ theorem exists_yonedaExtension (C : SSet.{u}) {Y : SSet.{max (u+1) w}} [Y.Quasic
   have hx : x = colimitFunctorVertex C L hL := by
     apply Subtype.ext
     exact (Equiv.apply_symm_apply _ _).symm
-  refine ⟨L, hL, areHomotopic_iff_nonempty_iso.2 ⟨?_⟩⟩
+  refine ⟨L, hL, (areHomotopic_iff_nonempty_iso _ _).2 ⟨?_⟩⟩
   have he : E.obj (E.objPreimage y) =
       HomotopyCategory.mk (functionSpaceVertexEquiv _ _ (yoneda C ≫ L)) :=
     congrArg HomotopyCategory.mk ((congrArg (p.app (op ⦋0⦌)) hx).trans
@@ -176,13 +168,13 @@ theorem yonedaExtension_unique (C : SSet.{u}) {Y : SSet.{max (u+1) w}} [Y.Quasic
   let : E.IsEquivalence :=
     (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences p
       (categoricalEquivalences_yonedaRestriction C hY)).isEquivalence_mapHomotopyCategory
-  obtain ⟨e⟩ := areHomotopic_iff_nonempty_iso.1 h
+  obtain ⟨e⟩ := (areHomotopic_iff_nonempty_iso _ _).1 h
   let a := HomotopyCategory.mk (colimitFunctorVertex C L hL)
   let b := HomotopyCategory.mk (colimitFunctorVertex C M hM)
   let eL := eqToIso (congrArg HomotopyCategory.mk (yonedaRestriction_vertex C L hL))
   let eM := eqToIso (congrArg HomotopyCategory.mk (yonedaRestriction_vertex C M hM))
   let i : a ≅ b := E.preimageIso (eL ≪≫ e ≪≫ eM.symm)
-  apply areHomotopic_iff_nonempty_iso.2
+  apply (areHomotopic_iff_nonempty_iso _ _).2
   let I := mapHomotopyCategory (colimitPreservingFunctors C Y).ι
   have ha : I.obj a = HomotopyCategory.mk (functionSpaceVertexEquiv _ _ L) := rfl
   have hb : I.obj b = HomotopyCategory.mk (functionSpaceVertexEquiv _ _ M) := rfl
