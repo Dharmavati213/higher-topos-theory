@@ -2014,6 +2014,7 @@ public import HigherToposTheory.Chapter1.RealizedAdditiveCircle
 public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
+public import HigherToposTheory.Chapter1.RetractionCylinderHomotopy
 public import HigherToposTheory.Chapter1.SimplicialEnrichedEquivalenceCore
 public import HigherToposTheory.Chapter1.SingularCompactOpenComparison
 public import HigherToposTheory.Chapter1.SingularCoveringLifts
@@ -2057,6 +2058,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalizati
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedGrothendieck
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedObjectLabelRectification
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedTensorProduct
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredCofibrantResolution
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredHomotopyColimit
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredLocalization
