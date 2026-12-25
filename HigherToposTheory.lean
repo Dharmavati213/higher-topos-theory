@@ -2104,6 +2104,8 @@ public import HigherToposTheory.Chapter4.FiniteDominationCancellation
 public import HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
 public import HigherToposTheory.Chapter4.GroupRelativeNerveSections
 public import HigherToposTheory.Chapter4.HomComplexConeFiber
+public import HigherToposTheory.Chapter4.HomotopyColimitRecognition
+public import HigherToposTheory.Chapter4.HomotopyColimitRecognitionTheorem
 public import HigherToposTheory.Chapter4.HomotopyIdempotentTelescope
 public import HigherToposTheory.Chapter4.InjectiveFibrancyUniverseLift
 public import HigherToposTheory.Chapter4.JoinMappingBridge
