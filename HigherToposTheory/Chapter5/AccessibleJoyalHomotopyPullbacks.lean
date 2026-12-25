@@ -2474,7 +2474,7 @@ private theorem accessibilityInAmbient_sharpRank {C : SSet.{max (u+1) w}} [C.Qua
   let : A.Quasicategory := hA
   let C₀ := (indObjects A κ : SSet.{u+1})
   let : C₀.Quasicategory := fullSubcategory_quasicategory _
-  have h₀ : IsKappaAccessibleQuasicategoryOfInd C₀ κ :=
+  have h₀ : AccessibleCompactEmbedding.IsIndKappaAccessible C₀ κ :=
     ⟨A, hA, 𝟙 _, categoricalEquivalences.id_mem _⟩
   obtain ⟨B, hB, m, hm⟩ := h₀.of_sharpRank hκ hτ hlt hsharp
   exact ⟨B, hB, lift.{u+1,w}.map m ≫ e, categoricalEquivalences.comp_mem _ _

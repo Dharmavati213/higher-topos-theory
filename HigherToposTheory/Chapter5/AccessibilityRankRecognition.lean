@@ -237,9 +237,9 @@ private theorem exists_colimit_with_apex_of_iso {K C : SSet.{u + 1}} [C.Quasicat
 /-- A small model of the larger-rank compact objects, with colimit existence
 and generation in the original category. The generating cone over a specified
 vertex ends at that vertex itself. -/
-theorem IsKappaAccessibleQuasicategoryOfInd.sharpRank_compactModel_and_generates
+theorem AccessibleCompactEmbedding.IsIndKappaAccessible.sharpRank_compactModel_and_generates
     {C : SSet.{u + 1}} [C.Quasicategory] {κ τ : Cardinal.{u}}
-    (h : IsKappaAccessibleQuasicategoryOfInd C κ) (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hlt : κ < τ)
+    (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ) (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hlt : κ < τ)
     (hsharp : HasSharpCardinalBound κ τ) :
     let Q := smallKappaCompactObjects.{u + 1, u, u} C τ
     CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, u, u} C τ ∧
@@ -277,11 +277,11 @@ theorem IsKappaAccessibleQuasicategoryOfInd.sharpRank_compactModel_and_generates
 /-- HTT Proposition 5.4.2.9 (printed p. 426). An accessible quasicategory
 is accessible at every regular larger rank satisfying the sharp cardinal
 bound. The larger Ind-presentation lands in the given quasicategory. -/
-theorem IsKappaAccessibleQuasicategoryOfInd.of_sharpRank
+theorem AccessibleCompactEmbedding.IsIndKappaAccessible.of_sharpRank
     {C : SSet.{u + 1}} [C.Quasicategory] {κ τ : Cardinal.{u}}
-    (h : IsKappaAccessibleQuasicategoryOfInd C κ) (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hlt : κ < τ)
+    (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ) (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hlt : κ < τ)
     (hsharp : HasSharpCardinalBound κ τ) :
-    IsKappaAccessibleQuasicategoryOfInd C τ := by
+    AccessibleCompactEmbedding.IsIndKappaAccessible C τ := by
   obtain ⟨hC, hgen, B, hB, g, hg⟩ := h.sharpRank_compactModel_and_generates hκ hτ hlt hsharp
   obtain ⟨F, _, hF⟩ := exists_printedInd_equivalence_of_small_compact_model hτ hC g hg hgen
   exact ⟨B, hB, F, hF⟩
@@ -290,8 +290,8 @@ theorem IsKappaAccessibleQuasicategoryOfInd.of_sharpRank
 predicate unchanged. -/
 theorem isKappaAccessibleQuasicategoryInd_lift_iff
     {C : SSet.{u + 1}} (κ : Cardinal.{v}) :
-    IsKappaAccessibleQuasicategoryOfInd C (Cardinal.lift.{w} κ) ↔
-      IsKappaAccessibleQuasicategoryOfInd C κ := by
+    AccessibleCompactEmbedding.IsIndKappaAccessible C (Cardinal.lift.{w} κ) ↔
+      AccessibleCompactEmbedding.IsIndKappaAccessible C κ := by
   have h (A : SSet.{u}) : indObjects A (Cardinal.lift.{w} κ) = indObjects A κ := by
     exact congrArg (fullSubcategory (printedPresheaves A))
       (funext fun _ ↦ propext (isKappaFiltered_lift_iff _ κ))
@@ -308,11 +308,11 @@ theorem isKappaAccessibleQuasicategoryInd_lift_iff
 /-- The same rank change for cardinals in an independent universe. The upper
 rank has a representative in the universe of small diagrams, which suffices
 for both ranks. The Ind equivalences have their original sources and target. -/
-theorem IsKappaAccessibleQuasicategoryOfInd.of_sharpRank_of_small
+theorem AccessibleCompactEmbedding.IsIndKappaAccessible.of_sharpRank_of_small
     {C : SSet.{u + 1}} [C.Quasicategory] {κ τ : Cardinal.{v}} [Small.{u} τ.out]
-    (h : IsKappaAccessibleQuasicategoryOfInd C κ) (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hlt : κ < τ)
+    (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ) (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hlt : κ < τ)
     (hsharp : HasSharpCardinalBound κ τ) :
-    IsKappaAccessibleQuasicategoryOfInd C τ := by
+    AccessibleCompactEmbedding.IsIndKappaAccessible C τ := by
   obtain ⟨e⟩ : Nonempty (κ.out ↪ τ.out) :=
     (Cardinal.le_def _ _).1 (by simpa only [Cardinal.mk_out] using hlt.le)
   let : Small.{u} κ.out := small_of_injective e.injective
@@ -330,7 +330,7 @@ theorem IsKappaAccessibleQuasicategoryOfInd.of_sharpRank_of_small
   have hs' : HasSharpCardinalBound κ' τ' := fun a ha b hb ↦ Cardinal.lift_lt.mp (by
     rw [Cardinal.lift_power]
     exact hs _ (Cardinal.lift_lt.mpr ha) _ (Cardinal.lift_lt.mpr hb))
-  have h' : IsKappaAccessibleQuasicategoryOfInd C κ' :=
+  have h' : AccessibleCompactEmbedding.IsIndKappaAccessible C κ' :=
     (isKappaAccessibleQuasicategoryInd_lift_iff κ').mp
       (hk.symm ▸ (isKappaAccessibleQuasicategoryInd_lift_iff κ).mpr h)
   exact (isKappaAccessibleQuasicategoryInd_lift_iff τ).mp
@@ -351,7 +351,7 @@ theorem exists_indEquivalence_of_sharpRank_of_ulift {A : SSet.{u}} [A.Quasicateg
         categoricalEquivalences ((SSet.uliftFunctor.{w, u + 1}).map q ≫ e) := by
   let D := (indObjects A κ : SSet.{u + 1})
   let : D.Quasicategory := fullSubcategory_quasicategory _
-  have h : IsKappaAccessibleQuasicategoryOfInd D κ :=
+  have h : AccessibleCompactEmbedding.IsIndKappaAccessible D κ :=
     ⟨A, inferInstance, 𝟙 D, categoricalEquivalences.id_mem D⟩
   obtain ⟨B, hB, q, hq⟩ := h.of_sharpRank_of_small hκ hτ hlt hsharp
   exact ⟨B, hB, q, hq, categoricalEquivalences.comp_mem _ _
