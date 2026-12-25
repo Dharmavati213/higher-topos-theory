@@ -65,10 +65,11 @@ representation from |C[N(C)]| (`RepresentsFunctors.of_section`).
 
 All statements are universe-polymorphic, with C and C' in a common universe `u`, and cofibrancy
 (`IsCofibrantObject`) is taken in `u`. The remark puts no size condition on C or C', so it also
-covers a small cofibrant C with a large target C'. That case is not proved. The universe lift
-`TopologicalCategory.universeLift` of `HigherToposTheory.Chapter1.TopologicalCategoryUniverseLift`
-reduces it to identifying the lift of |C[S]| with |C[ULift S]|
-(`representsFunctors_universeLift_of_cofibrant_of_iso`).
+covers a small cofibrant C with a large target C'. That case is proved in
+`HigherToposTheory.Chapter1.TopologicalCategoryUniverseLift`
+(`representsFunctors_universeLift_of_cofibrant`), via the universe lift
+`TopologicalCategory.universeLift` and the identification of the lift of |C[S]| with
+|C[ULift S]|.
 -/
 
 public section

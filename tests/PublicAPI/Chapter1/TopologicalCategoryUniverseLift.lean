@@ -12,5 +12,9 @@ example : List Lean.Name := [
   ``HigherToposTheory.TopologicalCategory.universeLift_map_isGeometricEquivalence,
   ``HigherToposTheory.TopologicalCategory.RepresentsFunctors.of_iso,
   ``HigherToposTheory.TopologicalCategory.representsFunctors_universeLift_of_cofibrant_of_isGeometricEquivalence,
-  ``HigherToposTheory.TopologicalCategory.representsFunctors_universeLift_of_cofibrant,
-  ``HigherToposTheory.TopologicalCategory.representsFunctors_universeLift_of_cofibrant_of_iso]
+  ``HigherToposTheory.TopologicalCategory.representsFunctors_universeLift_of_cofibrant_of_realization,
+  ``HigherToposTheory.TopologicalCategory.representsFunctors_universeLift_of_cofibrant_of_iso,
+  ``HigherToposTheory.TopologicalCategory.universeLiftRealizationIso,
+  ``HigherToposTheory.TopologicalCategory.universeLiftCoherentRealizationIso,
+  ``HigherToposTheory.TopologicalCategory.representsFunctors_universeLift_topologicalCoherentRealization,
+  ``HigherToposTheory.TopologicalCategory.representsFunctors_universeLift_of_cofibrant]

@@ -50,4 +50,3 @@ A.3.2.20,"assumes in addition that every object is cofibrant, which (A1)-(A4) do
 A.3.2.21,proves one consequence of the remark; the row has not yet been audited against the full remark
 A.3.6.15,conditional on a model presentation and coherent providers given as hypotheses
 A.3.7.8,proved only for localizations given by a small set of morphisms; the accessible case is not derived and needs A.3.7.6
-1.2.7.1,partial: proved for C and C' in a common universe; for a small cofibrant C and a large target the transfer along the universe lift is proved conditionally on the identification of the lifted coherent realization L|C[S]| with |C[ULift S]|; that identification is open

@@ -23,8 +23,11 @@ itself has no section (`noSection`).
 
 (e) The universe lift `universeLift` of `HigherToposTheory.Chapter1.TopologicalCategoryUniverseLift`.
 The lift of the interval-resolution projection to any larger universe is still a weak equivalence,
-and its nerve a categorical equivalence. The lift of the walking arrow represents all functors
-into topological categories of the larger universe once the lift of |C[N[1]]| does. -/
+and its nerve a categorical equivalence. The walking arrow is cofibrant, so its lift represents all
+functors into topological categories of any larger universe, and so does the lift of |C[Λ[2, 1]]|.
+
+(f) The universe-lift tools behind (e): the universe lift of small categories preserves pushouts,
+and coherent realization of the lifted horn Λ[2, 1] is the lift of its coherent realization. -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.TopologicalCategory
 open HigherToposTheory.TopologicalCategory.IntervalResolution
@@ -98,7 +101,42 @@ noncomputable example (x y : walkingArrow) :
 example (hA : RepresentsFunctors (universeLift.{0, v}.obj
       (topologicalCoherentRealization.obj (topologicalNerveFunctor.obj walkingArrow)))) :
     RepresentsFunctors (universeLift.{0, v}.obj walkingArrow) :=
-  representsFunctors_universeLift_of_cofibrant
+  representsFunctors_universeLift_of_cofibrant_of_realization
     ((isCofibrantObject_iff_generators _).2 quillen_hasLiftingProperty_obstruction.1) hA
+
+example : RepresentsFunctors (universeLift.{0, v}.obj walkingArrow) :=
+  representsFunctors_universeLift_of_cofibrant
+    ((isCofibrantObject_iff_generators _).2 quillen_hasLiftingProperty_obstruction.1)
+
+/-- Unfolded: every map from the nerve of the lifted walking arrow to the nerve of a topological
+category in universe 1 is homotopic to the nerve of a topological functor. -/
+example (D : TopologicalCategory.{1, 1})
+    (g : topologicalNerveFunctor.obj (universeLift.{0, 1}.obj walkingArrow) ⟶
+      topologicalNerveFunctor.obj D) :
+    ∃ F : universeLift.{0, 1}.obj walkingArrow ⟶ D,
+      AreHomotopic (topologicalNerveFunctor.map F) g :=
+  representsFunctors_universeLift_of_cofibrant
+    ((isCofibrantObject_iff_generators _).2 quillen_hasLiftingProperty_obstruction.1) D g
+
+example : RepresentsFunctors
+    (universeLift.{u, v}.obj (topologicalCoherentRealization.obj (Λ[2, 1] : SSet.{u}))) :=
+  representsFunctors_universeLift_topologicalCoherentRealization _
+
+noncomputable example : universeLift.{u, v}.obj
+      (topologicalCoherentRealization.obj (Λ[2, 1] : SSet.{u})) ≅
+    topologicalCoherentRealization.obj ((SSet.uliftFunctor.{v, u}).obj Λ[2, 1]) :=
+  universeLiftCoherentRealizationIso _
+
+/-! (f) The universe-lift tools. -/
+
+example : Limits.PreservesColimitsOfShape Limits.WalkingSpan Cat.uliftFunctor.{1, 0} :=
+  inferInstance
+
+example : Limits.PreservesColimitsOfShape Limits.WalkingSpan simplicialCategoryULift.{1, 0} :=
+  inferInstance
+
+noncomputable example : coherentRealization.obj ((SSet.uliftFunctor.{v, u}).obj Λ[2, 1]) ≅
+    simplicialCategoryULift.{v, u}.obj (coherentRealization.obj (Λ[2, 1] : SSet.{u})) :=
+  coherentRealizationULiftIso.app _
 
 end CofibrantFunctorRepresentationExamples
