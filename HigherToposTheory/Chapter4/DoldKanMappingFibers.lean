@@ -47,11 +47,22 @@ Dold–Kan functor `Γ`, whose inverse is the stock normalized Moore complex `N`
    (`simplicialGeometricWeakEquivalences_doldKanMap_pathDiagonal`), so `Γ T Q(K)` is a path object
    of the Kan complex `Γ T K` with its literal endpoints.
 
+5. **Pullbacks.** The good truncation preserves pullbacks (`isPullback_truncLE'`: in positive degrees
+   the square is the original one, in degree `0` taking cocycles is a kernel), hence so does
+   `Γ T` followed by the forgetful functor (`isPullback_doldKanMap`). The cochain square
+   `F(a - b) ⟶ Q(K)`, `(x, y, h) ↦ (a x, b y, h)`, over `a × b : L × M ⟶ K × K` is a pullback
+   (`isPullback_fiberComplex`), so `Γ T F(a - b)` is the pullback of the endpoint fibration of
+   `Γ T Q(K)` along `Γ T (a × b)` (`isPullback_doldKanMap_fiberComplex`); with the zero complex as
+   second factor it is the homotopy fiber of `Γ T a` over the zero vertex
+   (`isPullback_doldKanMap_fiberComplex_zero`). In the absolute case of step 2, a simplicial
+   abelian group with exact normalized Moore complex extends every boundary map over the simplex
+   (`exists_boundary_extension_of_exact`).
+
 Trivial fibrations are stated as the right lifting property against the boundary inclusions
-(`SSet.modelCategoryQuillen.I.rlp`). Not covered here: the identification of the pullback of the
-endpoints along
-`(Γ T a, Γ T b)` with `Γ T F(a - b)` and the coherent-nerve (co)limit comparison. The contravariant
-Hom-complex cone/fiber isomorphism of step 3 is in `HigherToposTheory.Chapter4.HomComplexConeFiber`.
+(`SSet.modelCategoryQuillen.I.rlp`). The Hom-complex cone/fiber isomorphisms are in
+`HigherToposTheory.Chapter4.HomComplexConeFiber` and their Dold–Kan homotopy fibers in
+`HigherToposTheory.Chapter4.DoldKanHomConeFibers`. Not covered: the simplicial composition of
+mapping spaces (Hub #4095) and the coherent-nerve (co)limit comparison.
 -/
 
 @[expose] public section
@@ -566,6 +577,33 @@ theorem rlp_boundary_of_normalizedMooreComplex (p : A ⟶ B)
     change A.δ 0 _ = _
     rw [← hd, hz₂]
 
+
+open SSet.modelCategoryQuillen in
+/-- **Boundary extensions from an exact normalized complex.** If the stock normalized Moore complex
+of a simplicial abelian group `A` is exact in every degree (every cycle, in degree `0` every
+element, is a boundary), then every map `∂Δ[n] ⟶ A` extends over `Δ[n]`: the underlying simplicial
+set of `A` is a trivial Kan fibration over the point. This is the absolute case of
+`rlp_boundary_of_normalizedMooreComplex`, applied to the map to the constant zero object. -/
+theorem exists_boundary_extension_of_exact (A : SimplicialObject AddCommGrpCat.{u})
+    (hE : ∀ (n : ℕ) (c : ((normalizedMooreComplex AddCommGrpCat.{u}).obj A).X n),
+      ((normalizedMooreComplex AddCommGrpCat.{u}).obj A).d n (n - 1) c = 0 →
+      ∃ z : ((normalizedMooreComplex AddCommGrpCat.{u}).obj A).X (n + 1),
+        ((normalizedMooreComplex AddCommGrpCat.{u}).obj A).d (n + 1) n z = c)
+    {n : ℕ} (t : (∂Δ[n] : SSet.{u}) ⟶ A ⋙ forget AddCommGrpCat.{u}) :
+    ∃ l : Δ[n] ⟶ A ⋙ forget AddCommGrpCat.{u}, ∂Δ[n].ι ≫ l = t := by
+  let B : SimplicialObject AddCommGrpCat.{u} :=
+    (Functor.const SimplexCategoryᵒᵖ).obj (AddCommGrpCat.of PUnit)
+  let p : A ⟶ B := 0
+  have hsub (m : ℕ) : Subsingleton (((normalizedMooreComplex AddCommGrpCat.{u}).obj B).X m) :=
+    ⟨fun x y ↦ objX_arrow_injective B m (Subsingleton.elim (α := PUnit) _ _)⟩
+  have hrlp := rlp_boundary_of_normalizedMooreComplex p (fun m y ↦ ⟨0, Subsingleton.elim _ _⟩)
+    (fun m c _ hc ↦ (hE m c hc).imp fun z hz ↦ ⟨Subsingleton.elim _ _, hz⟩)
+  have := hrlp _ (MorphismProperty.ofHoms.mk n)
+  let b : (Δ[n] : SSet.{u}) ⟶ B ⋙ forget AddCommGrpCat.{u} := SSet.yonedaEquiv.symm PUnit.unit
+  have sq : CommSq t ∂Δ[n].ι (Functor.whiskerRight p (forget AddCommGrpCat.{u})) b :=
+    ⟨by ext; exact Subsingleton.elim (α := PUnit) _ _⟩
+  exact ⟨sq.lift, sq.fac_left⟩
+
 end MooreFibration
 
 section Truncation
@@ -737,6 +775,120 @@ theorem chainRelAcyclic_truncLE'Map (hf : CochainRelAcyclicLE f) :
 
 end Truncation
 
+section Pullbacks
+
+open HomologicalComplex
+
+/-- Pullback squares of abelian groups are detected elementwise. -/
+theorem addCommGrp_isPullback_iff {P X Y Z : AddCommGrpCat.{u}} (fst : P ⟶ X) (snd : P ⟶ Y)
+    (f : X ⟶ Z) (g : Y ⟶ Z) :
+    IsPullback fst snd f g ↔ fst ≫ f = snd ≫ g ∧
+      (∀ x y : P, fst x = fst y → snd x = snd y → x = y) ∧
+      ∀ (x : X) (y : Y), f x = g y → ∃ p : P, fst p = x ∧ snd p = y := by
+  constructor
+  · intro h
+    have h' := (Types.isPullback_iff _ _ _ _).1 (h.map (forget AddCommGrpCat.{u}))
+    exact ⟨h.w, fun x y h₁ h₂ ↦ h'.2.1 x y ⟨h₁, h₂⟩, h'.2.2⟩
+  · rintro ⟨w, h₁, h₂⟩
+    refine IsPullback.of_map (forget AddCommGrpCat.{u}) w ?_
+    refine (Types.isPullback_iff _ _ _ _).2 ⟨?_, fun x y h ↦ h₁ x y h.1 h.2, h₂⟩
+    rw [← Functor.map_comp, w, Functor.map_comp]
+
+/-- A commutative square of complexes of abelian groups which is a pullback in every degree is a
+pullback. -/
+theorem isPullback_of_f {ι : Type*} {c : ComplexShape ι}
+    {P X Y Z : HomologicalComplex AddCommGrpCat.{u} c} {fst : P ⟶ X} {snd : P ⟶ Y} {f : X ⟶ Z}
+    {g : Y ⟶ Z} (w : fst ≫ f = snd ≫ g) (h : ∀ i, IsPullback (fst.f i) (snd.f i) (f.f i) (g.f i)) :
+    IsPullback fst snd f g :=
+  ⟨⟨w⟩, ⟨isLimitOfEval _ _ fun i ↦
+    (isLimitMapConePullbackConeEquiv (eval AddCommGrpCat.{u} c i) w).symm (h i).isLimit⟩⟩
+
+/-- A pullback of complexes of abelian groups is a pullback in every degree. -/
+theorem isPullback_f {ι : Type*} {c : ComplexShape ι}
+    {P X Y Z : HomologicalComplex AddCommGrpCat.{u} c} {fst : P ⟶ X} {snd : P ⟶ Y} {f : X ⟶ Z}
+    {g : Y ⟶ Z} (h : IsPullback fst snd f g) (i : ι) :
+    IsPullback (fst.f i) (snd.f i) (f.f i) (g.f i) :=
+  h.map (eval AddCommGrpCat.{u} c i)
+
+variable {K L : CochainComplex AddCommGrpCat.{u} ℤ}
+
+theorem truncXIsoSucc_inv_naturality (φ : K ⟶ L) (n : ℕ) :
+    φ.f _ ≫ (truncXIsoSucc L n).inv =
+      (truncXIsoSucc K n).inv ≫ (truncLE'Map φ ComplexShape.embeddingDownNat).f (n + 1) := by
+  ext x
+  rw [ConcreteCategory.comp_apply, ConcreteCategory.comp_apply, truncLE'Map_f_succ_apply,
+    iso_inv_hom_apply]
+
+private theorem comm_apply' {L K : CochainComplex AddCommGrpCat.{u} ℤ} (a : L ⟶ K) (i j : ℤ)
+    (x : L.X i) : a.f j (L.d i j x) = K.d i j (a.f i x) := by
+  have := ConcreteCategory.congr_hom (a.comm i j) x
+  simp only [ConcreteCategory.comp_apply] at this
+  exact this.symm
+
+private theorem iCycles_injective' (K : CochainComplex AddCommGrpCat.{u} ℤ) (q : ℤ) :
+    Function.Injective (K.iCycles q) :=
+  (AddCommGrpCat.mono_iff_injective _).mp inferInstance
+
+/-- **The good truncation preserves pullbacks.** In positive degrees the truncated square is the
+original square in the opposite degree; in degree `0` it is the square of cocycles, which is a
+pullback because taking cocycles is a kernel. -/
+theorem isPullback_truncLE' {P X Y Z : CochainComplex AddCommGrpCat.{u} ℤ} {fst : P ⟶ X}
+    {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (h : IsPullback fst snd f g) :
+    IsPullback (truncLE'Map fst ComplexShape.embeddingDownNat)
+      (truncLE'Map snd ComplexShape.embeddingDownNat) (truncLE'Map f ComplexShape.embeddingDownNat)
+      (truncLE'Map g ComplexShape.embeddingDownNat) := by
+  refine isPullback_of_f (by rw [← truncLE'Map_comp, h.w, truncLE'Map_comp]) fun n ↦ ?_
+  cases n with
+  | succ n =>
+      exact (isPullback_f h _).of_iso (truncXIsoSucc P n).symm (truncXIsoSucc X n).symm
+        (truncXIsoSucc Y n).symm (truncXIsoSucc Z n).symm (truncXIsoSucc_inv_naturality fst n)
+        (truncXIsoSucc_inv_naturality snd n) (truncXIsoSucc_inv_naturality f n)
+        (truncXIsoSucc_inv_naturality g n)
+  | zero =>
+      obtain ⟨-, h0inj, h0ex⟩ := (addCommGrp_isPullback_iff _ _ _ _).1 (isPullback_f h 0)
+      obtain ⟨-, h1inj, -⟩ := (addCommGrp_isPullback_iff _ _ _ _).1 (isPullback_f h 1)
+      have hcyc {A B : CochainComplex AddCommGrpCat.{u} ℤ} (φ : A ⟶ B) (c : A.cycles 0) :
+          B.iCycles 0 (cyclesMap φ 0 c) = φ.f 0 (A.iCycles 0 c) := by
+        rw [← ConcreteCategory.comp_apply, cyclesMap_i, ConcreteCategory.comp_apply]
+      refine (addCommGrp_isPullback_iff _ _ _ _).2 ⟨?_, ?_, ?_⟩
+      · rw [← HomologicalComplex.comp_f, ← truncLE'Map_comp, h.w, truncLE'Map_comp,
+          HomologicalComplex.comp_f]
+      · intro x y hx hy
+        rw [truncLE'Map_f_zero_apply, truncLE'Map_f_zero_apply] at hx hy
+        have hx' := congrArg (X.iCycles 0) (iso_inv_injective _ hx)
+        have hy' := congrArg (Y.iCycles 0) (iso_inv_injective _ hy)
+        rw [hcyc, hcyc] at hx' hy'
+        exact iso_hom_injective _ (iCycles_injective' P 0 (h0inj _ _ hx' hy'))
+      · intro x y hxy
+        rw [truncLE'Map_f_zero_apply, truncLE'Map_f_zero_apply] at hxy
+        have hxy' := congrArg (Z.iCycles 0) (iso_inv_injective _ hxy)
+        rw [hcyc, hcyc] at hxy'
+        obtain ⟨p, hp₁, hp₂⟩ := h0ex _ _ hxy'
+        have hdp : P.d 0 1 p = 0 := by
+          refine h1inj _ _ ?_ ?_
+          · rw [map_zero, comm_apply' fst, hp₁, ← ConcreteCategory.comp_apply, iCycles_d]; rfl
+          · rw [map_zero, comm_apply' snd, hp₂, ← ConcreteCategory.comp_apply, iCycles_d]; rfl
+        let k : AddCommGrpCat.of (ULift.{u} ℤ) ⟶ P.X 0 :=
+          AddCommGrpCat.ofHom ((zmultiplesHom _ p).comp AddEquiv.ulift.toAddMonoidHom)
+        have hk : k ≫ P.d 0 1 = 0 := by
+          ext n
+          simp [k, hdp]
+        let c : P.cycles 0 := P.liftCycles k 1 (by simp) hk (ULift.up 1)
+        have hc : P.iCycles 0 c = p := by
+          rw [← ConcreteCategory.comp_apply, liftCycles_i]
+          exact one_zsmul p
+        refine ⟨(truncXIsoZero P).inv c, ?_, ?_⟩
+        · rw [truncLE'Map_f_zero_apply, iso_inv_hom_apply]
+          conv_rhs => rw [← iso_hom_inv_apply (truncXIsoZero X) x]
+          congr 1
+          exact iCycles_injective' X 0 (by rw [hcyc, hc, hp₁])
+        · rw [truncLE'Map_f_zero_apply, iso_inv_hom_apply]
+          conv_rhs => rw [← iso_hom_inv_apply (truncXIsoZero Y) y]
+          congr 1
+          exact iCycles_injective' Y 0 (by rw [hcyc, hc, hp₂])
+
+end Pullbacks
+
 section DoldKan
 
 open HomologicalComplex AlgebraicTopology CategoryTheory.Abelian.DoldKan
@@ -828,10 +980,6 @@ private theorem XIsoOfEq_hom_hom_apply (K : CochainComplex AddCommGrpCat.{u} ℤ
     (K.XIsoOfEq h₂).hom ((K.XIsoOfEq h₁).hom x) = (K.XIsoOfEq (h₁.trans h₂)).hom x := by
   subst h₁ h₂; rfl
 
-private theorem comm_apply' (a : L ⟶ K) (i j : ℤ) (x : L.X i) : a.f j (L.d i j x) = K.d i j (a.f i x) := by
-  have := ConcreteCategory.congr_hom (a.comm i j) x
-  simp only [ConcreteCategory.comp_apply] at this
-  exact this.symm
 
 private theorem d_d_apply (K : CochainComplex AddCommGrpCat.{u} ℤ) (i j k : ℤ) (x : K.X i) :
     K.d j k (K.d i j x) = 0 := by
@@ -881,6 +1029,15 @@ theorem fiberComplex_d (i j : ℤ) (hij : i + 1 = j) :
 theorem fiberComplex_d_apply (i j : ℤ) (hij : i + 1 = j) (v : L.X i × M.X i × K.X (i - 1)) :
     (fiberComplex a b).d i j v = fiberDHom a b i j hij v := by
   rw [fiberComplex_d a b i j hij]
+  rfl
+
+/-- The path coordinate of the differential of `F(a - b)`: `a x - b y - dh`. -/
+theorem fiberComplex_d_apply_snd_snd (i j : ℤ) (hij : i + 1 = j)
+    (v : L.X i × M.X i × K.X (i - 1)) :
+    ((fiberComplex a b).d i j v).2.2 =
+      (K.XIsoOfEq (show i = j - 1 by omega)).hom (a.f i v.1 - b.f i v.2.1) -
+        K.d (i - 1) (j - 1) v.2.2 := by
+  rw [fiberComplex_d_apply a b i j hij]
   rfl
 
 /-- The product complex `L × M`, the target of the endpoint map. -/
@@ -1007,6 +1164,111 @@ theorem cochainRelAcyclicLE_pathFirst : CochainRelAcyclicLE (pathFirst K) := by
     rw [zero_sub, neg_neg, sub_zero, XIsoOfEq_hom_hom_apply]
     rfl
 
+
+/-- The first projection `L × M ⟶ L`. -/
+def prodFst (L M : CochainComplex AddCommGrpCat.{u} ℤ) : prodComplex L M ⟶ L where
+  f q := AddCommGrpCat.ofHom (AddMonoidHom.fst _ _)
+
+/-- The second projection `L × M ⟶ M`. -/
+def prodSnd (L M : CochainComplex AddCommGrpCat.{u} ℤ) : prodComplex L M ⟶ M where
+  f q := AddCommGrpCat.ofHom (AddMonoidHom.snd _ _)
+
+/-- The map `N ⟶ L × M` with components `a` and `b`. -/
+def prodComplexLift {N : CochainComplex AddCommGrpCat.{u} ℤ} (a : N ⟶ L) (b : N ⟶ M) :
+    N ⟶ prodComplex L M where
+  f q := AddCommGrpCat.ofHom ((a.f q).hom.prod (b.f q).hom)
+  comm' i j _ := by
+    refine AddCommGrpCat.ext fun x ↦ Prod.ext ?_ ?_
+    · exact (comm_apply' a i j x).symm
+    · exact (comm_apply' b i j x).symm
+
+/-- The product `a × b : L × M ⟶ L' × M'` of two cochain maps. -/
+def prodComplexMap {L' M' : CochainComplex AddCommGrpCat.{u} ℤ} (a : L ⟶ L') (b : M ⟶ M') :
+    prodComplex L M ⟶ prodComplex L' M' where
+  f q := AddCommGrpCat.ofHom ((a.f q).hom.prodMap (b.f q).hom)
+  comm' i j _ := by
+    refine AddCommGrpCat.ext fun x ↦ Prod.ext ?_ ?_
+    · exact (comm_apply' a i j x.1).symm
+    · exact (comm_apply' b i j x.2).symm
+
+@[simp]
+theorem fiberEndpoints_prodFst : fiberEndpoints a b ≫ prodFst L M = fiberFst a b := rfl
+
+@[simp]
+theorem fiberEndpoints_prodSnd : fiberEndpoints a b ≫ prodSnd L M = fiberSnd a b := rfl
+
+theorem fiberFst_f_surjective (q : ℤ) : Function.Surjective ((fiberFst a b).f q) :=
+  fun x ↦ ⟨(x, 0, 0), rfl⟩
+
+/-- The map `F(a - b) ⟶ Q(K)`, `(x, y, h) ↦ (a x, b y, h)`: the mapping fiber is the pullback of
+the path object along `a × b` (`isPullback_fiberComplex`), and `h` is its path coordinate. -/
+def fiberToPath : fiberComplex a b ⟶ pathComplex K where
+  f q := AddCommGrpCat.ofHom ((a.f q).hom.prodMap ((b.f q).hom.prodMap (AddMonoidHom.id _)))
+  comm' i j hij := by
+    simp only [ComplexShape.up_Rel] at hij
+    refine AddCommGrpCat.ext fun v ↦ ?_
+    obtain ⟨x, y, h⟩ := v
+    change (fiberComplex (𝟙 K) (𝟙 K)).d i j (a.f i x, b.f i y, h) =
+      ((a.f j) ((fiberComplex a b).d i j (x, y, h)).1,
+        (b.f j) ((fiberComplex a b).d i j (x, y, h)).2.1, ((fiberComplex a b).d i j (x, y, h)).2.2)
+    rw [fiberComplex_d_apply _ _ i j hij, fiberComplex_d_apply _ _ i j hij]
+    refine Prod.ext (comm_apply' a i j x).symm (Prod.ext (comm_apply' b i j y).symm rfl)
+
+@[simp]
+theorem fiberToPath_f_apply (q : ℤ) (v : L.X q × M.X q × K.X (q - 1)) :
+    (fiberToPath a b).f q v = (a.f q v.1, b.f q v.2.1, v.2.2) := rfl
+
+/-- **The mapping fiber is the pullback of the path object.** The square
+`F(a - b) ⟶ Q(K)`, `F(a - b) ⟶ L × M`, `Q(K) ⟶ K × K`, `L × M ⟶ K × K` (endpoints and `a × b`) is
+a pullback of cochain complexes. -/
+theorem isPullback_fiberComplex :
+    IsPullback (fiberToPath a b) (fiberEndpoints a b) (pathEndpoints K) (prodComplexMap a b) := by
+  refine isPullback_of_f (by ext; rfl) fun q ↦
+    (addCommGrp_isPullback_iff _ _ _ _).2 ⟨by ext v; rfl, ?_, ?_⟩
+  · rintro ⟨x, y, h⟩ ⟨x', y', h'⟩ h₁ h₂
+    have e₁ := congrArg (fun w ↦ w.2.2) h₁
+    have e₂ := congrArg Prod.fst h₂
+    have e₃ := congrArg Prod.snd h₂
+    simp only at e₁ e₂ e₃
+    change h = h' at e₁
+    change x = x' at e₂
+    change y = y' at e₃
+    rw [e₁, e₂, e₃]
+  · rintro ⟨k₀, k₁, h⟩ ⟨x, y⟩ hxy
+    have e₀ := congrArg Prod.fst hxy
+    have e₁ := congrArg Prod.snd hxy
+    change k₀ = a.f q x at e₀
+    change k₁ = b.f q y at e₁
+    exact ⟨(x, y, h), by rw [e₀, e₁]; rfl, rfl⟩
+
+/-- Every element of a zero object of `AddCommGrpCat` vanishes. -/
+theorem addCommGrp_eq_zero_of_isZero {Z : AddCommGrpCat.{u}} (hZ : IsZero Z) (z : Z) : z = 0 := by
+  simpa using ConcreteCategory.congr_hom (hZ.eq_of_src (𝟙 Z) 0) z
+
+open ZeroObject in
+/-- **The homotopy fiber over the zero vertex.** For `a : L ⟶ K`, the mapping fiber `F(a - 0)`
+against the zero complex is the pullback of the two endpoints `Q(K) ⟶ K × K` along
+`(a, 0) : L ⟶ K × K`, with the first projection `F(a - 0) ⟶ L`. -/
+theorem isPullback_fiberComplex_zero (a : L ⟶ K) :
+    IsPullback (fiberToPath a (0 : HomologicalComplex.zero ⟶ K)) (fiberFst a 0) (pathEndpoints K)
+      (prodComplexLift a 0) := by
+  refine isPullback_of_f (by ext; rfl) fun q ↦
+    (addCommGrp_isPullback_iff _ _ _ _).2 ⟨by ext v; rfl, ?_, ?_⟩
+  · rintro ⟨x, y, h⟩ ⟨x', y', h'⟩ h₁ h₂
+    have e₁ := congrArg (fun w ↦ w.2.2) h₁
+    change h = h' at e₁
+    change x = x' at h₂
+    rw [e₁, h₂, addCommGrp_eq_zero_of_isZero (isZero_zero _) y,
+      addCommGrp_eq_zero_of_isZero (isZero_zero _) y']
+  · rintro ⟨k₀, k₁, h⟩ x hx
+    have e₀ := congrArg Prod.fst hx
+    have e₁ := congrArg Prod.snd hx
+    change k₀ = a.f q x at e₀
+    change k₁ = 0 at e₁
+    refine ⟨(x, 0, h), ?_, rfl⟩
+    rw [e₀, e₁]
+    exact Prod.ext rfl (Prod.ext ((0 : HomologicalComplex.zero ⟶ K).f q).hom.map_zero rfl)
+
 end PathObject
 
 section DoldKanPathObject
@@ -1087,6 +1349,47 @@ theorem simplicialGeometricWeakEquivalences_doldKanMap_pathDiagonal :
   rw [simplicialGeometricWeakEquivalences_eq_inverseImage_isomorphisms,
     MorphismProperty.inverseImage_iff, CategoryTheory.Functor.map_id]
   exact MorphismProperty.isomorphisms.infer_property _
+
+
+/-- **`Γ T` preserves pullbacks.** A pullback square of cochain complexes of abelian groups is sent
+by good truncation, the Dold–Kan functor and the forgetful functor to a pullback square of
+simplicial sets. -/
+theorem isPullback_doldKanMap {P X Y Z : CochainComplex AddCommGrpCat.{u} ℤ} {fst : P ⟶ X}
+    {snd : P ⟶ Y} {f : X ⟶ Z} {g : Y ⟶ Z} (h : IsPullback fst snd f g) :
+    IsPullback (Functor.whiskerRight (doldKanMap fst) (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap snd) (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap f) (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap g) (forget AddCommGrpCat.{u})) :=
+  ((isPullback_truncLE' h).map (equivalence (A := AddCommGrpCat.{u})).inverse).map
+    ((Functor.whiskeringRight SimplexCategoryᵒᵖ _ _).obj (forget AddCommGrpCat.{u}))
+
+/-- **The homotopy pullback via the path object.** For cochain maps `a : L ⟶ K`, `b : M ⟶ K`,
+`Γ T F(a - b)` is the pullback of the endpoint fibration `Γ T Q(K) ⟶ Γ T (K × K)` along
+`Γ T (a × b)`, over the original factors through `Γ T (L × M)`. -/
+theorem isPullback_doldKanMap_fiberComplex (a : L ⟶ K) (b : M ⟶ K) :
+    IsPullback (Functor.whiskerRight (doldKanMap (fiberToPath a b)) (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap (fiberEndpoints a b)) (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap (pathEndpoints K)) (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap (prodComplexMap a b)) (forget AddCommGrpCat.{u})) :=
+  isPullback_doldKanMap (isPullback_fiberComplex a b)
+
+open ZeroObject in
+/-- **The homotopy fiber of `Γ T a` over the zero vertex.** `Γ T F(a - 0)` is the pullback of the
+endpoint fibration `Γ T Q(K) ⟶ Γ T (K × K)` along `Γ T (a, 0) : Γ T L ⟶ Γ T (K × K)`, with the
+first projection to `Γ T L`. -/
+theorem isPullback_doldKanMap_fiberComplex_zero (a : L ⟶ K) :
+    IsPullback (Functor.whiskerRight (doldKanMap (fiberToPath a (0 : HomologicalComplex.zero ⟶ K)))
+        (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap (fiberFst a (0 : HomologicalComplex.zero ⟶ K)))
+        (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap (pathEndpoints K)) (forget AddCommGrpCat.{u}))
+      (Functor.whiskerRight (doldKanMap (prodComplexLift a 0)) (forget AddCommGrpCat.{u})) :=
+  isPullback_doldKanMap (isPullback_fiberComplex_zero a)
+
+/-- The first projection `Γ T F(a - b) ⟶ Γ T L` is a Kan fibration. -/
+theorem fibration_doldKanMap_fiberFst (a : L ⟶ K) (b : M ⟶ K) :
+    Fibration (Functor.whiskerRight (doldKanMap (fiberFst a b)) (forget AddCommGrpCat.{u})) :=
+  fibration_Γ_map _ (truncLE'Map_f_succ_surjective _ fun _ ↦ fiberFst_f_surjective a b _)
 
 end DoldKanPathObject
 
