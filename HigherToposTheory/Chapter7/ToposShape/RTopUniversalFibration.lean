@@ -1,13 +1,13 @@
 module
 
 public import HigherToposTheory.Chapter1.HomotopyCategoryUniverseLift
+public import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
 public import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 public import HigherToposTheory.Chapter6.AdjunctionUniverseLift
 public import HigherToposTheory.Chapter6.UniversalCartesianTransport
 public import HigherToposTheory.Chapter7.ToposShape.ShapeFunctorRTop
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
-import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
 import LeanFormalizations.Quasicategories.FilteredUniverse
 import LeanFormalizations.Quasicategories.OvercategoryOpposite
 import LeanFormalizations.Quasicategories.PointFatJoinComparison
@@ -390,14 +390,21 @@ private theorem exists_pullback_edge_iso {E S B : SSet.{u}} (p : E ⟶ S) (f : B
       exact stdSimplex.isTerminalObj₀.hom_ext _ _
 
 set_option backward.isDefEq.respectTransparency false in
-/-- **The universal fibration over `RTopᵒᵖ` is also coCartesian.** Every edge of `RTop` is the
-pushforward of a geometric morphism and thus admits a left adjoint; HTT Corollary 5.2.2.5
-(`isCocartesianFibration_iff_forall_exists_associatedRight_hasLeftAdjoint`) therefore shows that
-`rTopUniversalProjection` is a coCartesian fibration. -/
-theorem isCocartesianFibration_rTopUniversalProjection :
-    IsCocartesianFibration rTopUniversalProjection.{u} := by
-  refine isCartesianFibration_rTopUniversalProjection.isCocartesianFibration_iff_forall_exists_associatedRight_hasLeftAdjoint.2 ?_
-  intro e
+/-- Along any edge `e` of `RTopᵒᵖ` opposite to an edge `e₀` of `RTop`, any associated right functor
+of `rTopUniversalProjection` along `e` is equivalent (`AreEquivalentFunctors`) to the lifted
+pushforward of any geometric morphism representing `e₀`. -/
+theorem areEquivalentFunctors_edgePullback_pushforward
+    (e₀ : (Δ[1] : SSet.{u + 2}) ⟶ (rTop.{u} : SSet.{u + 2}))
+    (e : (Δ[1] : SSet.{u + 2}) ⟶ (rTop.{u} : SSet.{u + 2}).op)
+    (he : e = (stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map e₀)
+    (g : pullback rTopUniversalProjection.{u} (edgeEndpointPoint e 1) ⟶
+      pullback rTopUniversalProjection.{u} (edgeEndpointPoint e 0))
+    (hg : (IntervalCorrespondence.ofEdge rTopUniversalProjection.{u} e).IsAssociatedRight g)
+    (p : GeometricMorphism.{u, u + 1}
+      (vertexCarrier ((largeCatInfinity.{u}).δ 1 (SSet.yonedaEquiv e₀).1))
+      (vertexCarrier ((largeCatInfinity.{u}).δ 0 (SSet.yonedaEquiv e₀).1)))
+    (hpPush : AreHomotopic p.pushforward (edgeFunctor (SSet.yonedaEquiv e₀).1)) :
+    AreEquivalentFunctors ((SSet.uliftFunctor.{u + 2, u + 1}).map p.pushforward) g := by
   let pU := ambientUniversalProjection.{u + 1}.hom
   let hpU := isCartesianFibration_ambientUniversalProjection.{u + 1}
   let hp := isCartesianFibration_rTopUniversalProjection.{u}
@@ -470,16 +477,16 @@ theorem isCocartesianFibration_rTopUniversalProjection :
         IsPullback.of_horiz_isIso ⟨by rw [Category.comp_id]; exact hOver⟩
       exact (hN.isCartesianEdge_iff_of_isPullback hIsoPb _).2 (by
         simpa [Category.assoc] using hCartN)
-  refine ⟨gM, hgM, ?_⟩
+  have : (pullback rTopUniversalProjection.{u} (edgeEndpointPoint e 0)).Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd rTopUniversalProjection.{u} (edgeEndpointPoint e 0))
+  have hgEq : AreHomotopic gM g := M.areHomotopic_of_isAssociatedRight hM hgM hg
   obtain ⟨u₁, u₀, hu₁, hu₀, hHom⟩ := ambientUniversalEdgePullback_areHomotopic.{u + 1} eAmb gN hgN
   have hEq1 : AreEquivalentFunctors ((SSet.uliftFunctor.{u + 2, u + 1}).map
       (ambientOppositeEdgeFunctor eAmb)) gN :=
     ⟨u₁, u₀, hu₁, hu₀, hHom.symm⟩
   have hEq2 : AreEquivalentFunctors gN gM :=
     AreEquivalentFunctors.of_iso e1.symm e0.symm (by simp [gM])
-  obtain ⟨e₀, he₀⟩ := exists_edge_opposite_eq e
   let s1 : (rTop.{u} : SSet.{u + 2}) _⦋1⦌ := SSet.yonedaEquiv e₀
-  obtain ⟨p, hpPush⟩ := isGeometricMorphismEdge_of_mem_rTop s1
   let A : SmallQuasicategory.{u + 1} := catInfinity.vertexEquiv.{u + 1} ((largeCatInfinity.{u}).δ 1 s1.1)
   let B : SmallQuasicategory.{u + 1} := catInfinity.vertexEquiv.{u + 1} ((largeCatInfinity.{u}).δ 0 s1.1)
   have hCatEdge : e₀ ≫ rTop.{u}.ι = catInfinityEdgeOf (C := A) (D := B) (edgeFunctor s1.1) := by
@@ -496,13 +503,13 @@ theorem isCocartesianFibration_rTopUniversalProjection :
       SSet.opFunctor.map (catInfinityEdgeOf (C := A) (D := B) (edgeFunctor s1.1)) ≫
       catInfinity.oppositeIso.{u + 1}.hom := by
     dsimp only [eAmb, rTopOpToAmbient]
-    rw [he₀, Category.assoc, ← Category.assoc (SSet.opFunctor.map e₀), ← SSet.opFunctor.map_comp,
+    rw [he, Category.assoc, ← Category.assoc (SSet.opFunctor.map e₀), ← SSet.opFunctor.map_comp,
       hCatEdge]
   have hEq3 : AreEquivalentFunctors (ambientOppositeEdgeFunctor eAmb) (edgeFunctor s1.1) := by
     rw [heAmb_eq]
     exact areEquivalentFunctors_ambientOppositeEdgeFunctor (C := A) (D := B) (edgeFunctor s1.1)
-  have hEq4 : AreEquivalentFunctors p.pushforward (edgeFunctor s1.1) := by
-    rw [hpPush]; exact .refl _
+  have hEq4 : AreEquivalentFunctors p.pushforward (edgeFunctor s1.1) :=
+    AreEquivalentFunctors.of_areHomotopic hpPush
   have : A.1.Quasicategory := A.2
   have : B.1.Quasicategory := B.2
   have : (ambientOppositeEdgeTarget eAmb).1.Quasicategory := (ambientOppositeEdgeTarget eAmb).2
@@ -517,16 +524,34 @@ theorem isCocartesianFibration_rTopUniversalProjection :
       categoricalEquivalences_uliftFunctor_map ha, categoricalEquivalences_uliftFunctor_map hb, ?_⟩
     rw [← Functor.map_comp, ← Functor.map_comp]
     exact areHomotopic_uliftFunctor_map hab
-  have hTotal : AreEquivalentFunctors ((SSet.uliftFunctor.{u + 2, u + 1}).map p.pushforward) gM :=
-    hEq5Lift.trans (hEq1.trans hEq2)
-  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj A.1).Quasicategory :=
-    (quasicategory_ulift_iff A.1).2 A.2
-  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj B.1).Quasicategory :=
-    (quasicategory_ulift_iff B.1).2 B.2
-  have : ((ambientMarkedValue (op (ambientOppositeEdgeTarget eAmb))).obj).Quasicategory :=
-    (quasicategory_ulift_iff _).2 (ambientOppositeEdgeTarget eAmb).2
-  have : ((ambientMarkedValue (op (ambientOppositeEdgeSource eAmb))).obj).Quasicategory :=
-    (quasicategory_ulift_iff _).2 (ambientOppositeEdgeSource eAmb).2
+  exact hEq5Lift.trans (hEq1.trans (hEq2.trans (AreEquivalentFunctors.of_areHomotopic hgEq)))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **The universal fibration over `RTopᵒᵖ` is also coCartesian.** Every edge of `RTop` is the
+pushforward of a geometric morphism and thus admits a left adjoint; HTT Corollary 5.2.2.5
+(`isCocartesianFibration_iff_forall_exists_associatedRight_hasLeftAdjoint`) therefore shows that
+`rTopUniversalProjection` is a coCartesian fibration. -/
+theorem isCocartesianFibration_rTopUniversalProjection :
+    IsCocartesianFibration rTopUniversalProjection.{u} := by
+  refine isCartesianFibration_rTopUniversalProjection.isCocartesianFibration_iff_forall_exists_associatedRight_hasLeftAdjoint.2 ?_
+  intro e
+  obtain ⟨e₀, he⟩ := exists_edge_opposite_eq e
+  let hp := isCartesianFibration_rTopUniversalProjection.{u}
+  have : InnerFibration rTopUniversalProjection.{u} := hp.innerFibration
+  let M := IntervalCorrespondence.ofEdge rTopUniversalProjection.{u} e
+  have hM : IsCartesianFibration M.projection :=
+    isCartesianFibration_of_isPullback (IsPullback.of_hasPullback _ e) hp
+  obtain ⟨gM, hgM⟩ := M.exists_isAssociatedRight hM
+  refine ⟨gM, hgM, ?_⟩
+  let s1 : (rTop.{u} : SSet.{u + 2}) _⦋1⦌ := SSet.yonedaEquiv e₀
+  obtain ⟨p, hpPush⟩ := isGeometricMorphismEdge_of_mem_rTop s1
+  have hTotal := areEquivalentFunctors_edgePullback_pushforward e₀ e he gM hgM p (hpPush ▸ .refl _)
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj
+      (vertexCarrier ((largeCatInfinity.{u}).δ 1 s1.1))).Quasicategory :=
+    (quasicategory_ulift_iff _).2 (vertexCarrier_quasicategory _)
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj
+      (vertexCarrier ((largeCatInfinity.{u}).δ 0 s1.1))).Quasicategory :=
+    (quasicategory_ulift_iff _).2 (vertexCarrier_quasicategory _)
   have : (pullback rTopUniversalProjection.{u} (edgeEndpointPoint e 0)).Quasicategory :=
     quasicategory_of_innerFibration (pullback.snd rTopUniversalProjection.{u} (edgeEndpointPoint e 0))
   have : (pullback rTopUniversalProjection.{u} (edgeEndpointPoint e 1)).Quasicategory :=
