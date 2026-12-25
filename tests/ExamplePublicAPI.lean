@@ -5944,3 +5944,41 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.discreteIntegralToAbelianSheaf_additive,
     ``WielandProfiniteSite.abelianSheafToDiscreteIntegralRep_additive,
     ``WielandProfiniteSite.abelianStalkCoindUnderlying_map_shortExact]
+
+-- DiscreteGroupContinuousCohomology
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.resolutionEval,
+    ``DiscreteGroupContinuousCohomology.resolutionCurry,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_injective,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_curry,
+    ``DiscreteGroupContinuousCohomology.resolutionTupleEquiv,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_action,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_d,
+    ``DiscreteGroupContinuousCohomology.homogeneousEval_translate,
+    ``DiscreteGroupContinuousCohomology.homogeneousCochainOfFunction,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv,
+    ``DiscreteGroupContinuousCohomology.ordinaryRep,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_d,
+    ``DiscreteGroupContinuousCohomology.underlyingHomogeneousCochains,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso]
+
+-- DiscreteCohomologyNaturality
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.ordinaryIntertwiner,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_map,
+    ``DiscreteGroupContinuousCohomology.partialProd_map,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_map,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso_natural,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso_natural]
+
+-- PadicContinuousDimension
+example : List Lean.Name :=
+  [``WielandProfiniteSite.finiteLevelReductionHom_surjective,
+    ``WielandProfiniteSite.finiteQuotient_generator,
+    ``WielandProfiniteSite.card_finiteQuotient,
+    ``WielandProfiniteSite.card_finiteLevelReductionKer,
+    ``WielandProfiniteSite.finiteLevelReduction_double_map_eq_zero,
+    ``WielandProfiniteSite.ordinaryFiniteClassMap_double_eq_zero,
+    ``WielandProfiniteSite.continuousCohomology_subsingleton_of_three_le,
+    ``WielandProfiniteSite.continuousIntegralCohomologicalDimensionTwo]
