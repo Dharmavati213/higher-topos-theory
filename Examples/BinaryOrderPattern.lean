@@ -44,3 +44,42 @@ example (s : Pattern) : realPatternReceiver s = s ∧ realPatternReceiver.symm s
   ⟨cmp_sample s,rfl⟩
 
 end BinaryOrderPatternExamples
+
+namespace BinaryOrderPatternExamples
+open Set Topology HigherToposTheory.BinaryOrderPattern
+
+/-- The normalized representatives are not a continuous section into the original product topology. -/
+theorem sample_not_continuous_real : ¬ Continuous (sample (K:=ℝ)) := by
+  intro hc
+  let V : Set (ℝ × ℝ) := {p | p.1 < 1}
+  have hV : IsOpen V := isOpen_lt continuous_fst continuous_const
+  have hU : IsOpen (sample (K:=ℝ) ⁻¹' V) := (continuous_def.mp hc) V hV
+  have he : Pattern.equal ∈ sample (K:=ℝ) ⁻¹' V := by
+    change (0 : ℝ) < 1
+    norm_num
+  have hAll : sample (K:=ℝ) ⁻¹' V = Set.univ :=
+    ((isOpen_iff _).mp hU).resolve_left (fun h ↦ h he)
+  have hg : Pattern.greater ∈ sample (K:=ℝ) ⁻¹' V := by
+    rw [hAll]
+    exact mem_univ _
+  change (1 : ℝ) < 1 at hg
+  exact (lt_irrefl (1 : ℝ)) hg
+
+/-- The strict branches are a proper dense subset in the coarse topology,
+so density there cannot replace the separate fine T1 hypothesis. -/
+theorem strict_branches_dense_proper :
+    Dense ({Pattern.less, Pattern.greater} : Set Pattern) ∧
+      ({Pattern.less, Pattern.greater} : Set Pattern) ≠ Set.univ := by
+  constructor
+  · intro p
+    cases p with
+    | less => exact subset_closure (by simp)
+    | equal =>
+      exact mem_closure_pattern.mpr (Or.inr ⟨rfl, ⟨Pattern.less, by simp⟩⟩)
+    | greater => exact subset_closure (by simp)
+  · intro h
+    have he : Pattern.equal ∈ ({Pattern.less, Pattern.greater} : Set Pattern) := by
+      rw [h]
+      exact mem_univ _
+    simp at he
+end BinaryOrderPatternExamples
