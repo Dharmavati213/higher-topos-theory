@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathObject
 public import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedFibrations
 
 /-!
 # Chunks of diagram categories and homotopy classes of maps to `U°`
@@ -17,15 +18,13 @@ chunk of `A^C` with its projective model structure. For a cofibrant `C`, two map
 `f, f' : C → U°` have the same class in the homotopy category `hCat_S` exactly when they
 are weakly equivalent as objects of `A^C`.
 
-The printed proof uses two results, stated here as `PathObjectTheorem` and
-`LocallyFibrantIsFibrant` and proved for every excellent `S`:
+The printed proof uses two results, both proved for every excellent `S`:
 
-* `pathObjectTheorem`: HTT Theorem A.3.4.8, that `π, π' : P(U) → U°` and `τ : U° → P(U)`
-  make `P(U)` a path object for `U°` in `Cat_S` (for chunks with a small set of objects),
-  from `pathObject_of_fanFactorization`;
-* `locallyFibrantIsFibrant`: the "if" direction of HTT Theorem A.3.2.24 (1), that a
-  locally fibrant `S`-enriched category is fibrant in `Cat_S`, from
-  `IsExcellentModelCategory.isFibrant_of_isLocallyFibrant`.
+* `pathObjectTheorem`: HTT Theorem A.3.4.8 (stated as `PathObjectTheorem`), that
+  `π, π' : P(U) → U°` and `τ : U° → P(U)` make `P(U)` a path object for `U°` in `Cat_S`
+  (for chunks with a small set of objects), from `pathObject_of_fanFactorization`;
+* `IsExcellentModelCategory.isFibrant_of_isLocallyFibrant`: the "if" direction of HTT
+  Theorem A.3.2.24 (1), that a locally fibrant `S`-enriched category is fibrant in `Cat_S`.
 -/
 
 @[expose] public section
@@ -263,25 +262,10 @@ def PathObjectTheorem (hS : IsExcellentModelCategory S) : Prop :=
       WeakEquivalence (smallMap (pathSection S U K)) ∧
         Fibration (prod.lift (smallMap (pathLeft S U)) (smallMap (pathRight S U)))
 
-variable (S) in
-/-- **HTT Theorem A.3.2.24 (1)**, the "if" direction (the statement; it is proved as
-`locallyFibrantIsFibrant`): a locally fibrant `S`-enriched category is a fibrant object of
-`Cat_S`. -/
-def LocallyFibrantIsFibrant (hS : IsExcellentModelCategory S) : Prop :=
-  letI := hS.enrichedModel
-  ∀ C : EnrichedCat.{w, u, w} S, IsLocallyFibrant S C → IsFibrant C
-
 omit [HasLimitsOfSize.{w, w} S] in
 /-- **HTT Theorem A.3.4.8** holds for every excellent model category `S`. -/
 theorem pathObjectTheorem (hS : IsExcellentModelCategory S) : PathObjectTheorem.{w, u, a} S hS :=
   fun _ _ _ _ _ hAe U _ _ K ↦ pathObject_of_fanFactorization hS hAe U K
-
-omit [IsMonoidalModelCategory S] [HasLimitsOfSize.{w, w} S] [HasLimitsOfSize.{0, 0} S] in
-/-- **HTT Theorem A.3.2.24 (1)**, the "if" direction, holds for every excellent model
-category `S`. -/
-theorem locallyFibrantIsFibrant (hS : IsExcellentModelCategory S) :
-    LocallyFibrantIsFibrant S hS :=
-  fun C hC ↦ hS.isFibrant_of_isLocallyFibrant C hC
 
 /-- The path object of `U°` in `Cat_S` given by Theorem A.3.4.8. -/
 def chunkPathObject (hS : IsExcellentModelCategory S) {A : Type a} [Category.{w} A]
