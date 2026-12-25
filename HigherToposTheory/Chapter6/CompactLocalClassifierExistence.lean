@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.ObjectClassifierToposCharacterization
 public import HigherToposTheory.Chapter6.RelativeCompactCartesianPushouts
 public import HigherToposTheory.Chapter6.ArrowClassLocalityLimits
 public import HigherToposTheory.Chapter5.AccessibleQuasicategoryComparison
+public import HigherToposTheory.Chapter6.ToposCompactPullbackClosure
 
 /-!
 # HTT Proposition 6.1.6.7 and Theorem 6.1.6.8 without hypotheses
@@ -30,13 +31,18 @@ Both are discharged here:
   any cutoff) and `exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass_of_presentable`
   (every uncountable regular rank `τ ≥ σ` sharply larger than an accessibility rank): HTT
   Proposition 6.1.6.7.
+* `IsInfinityTopos.exists_isPullbackClosedCompactObjects_threshold`: in any ∞-topos `X`, the
+  `τ`-compact objects are closed under pullbacks for every regular cardinal `τ ≥ κ₀` (no sharpness
+  hypothesis).
+* `IsInfinityTopos.exists_classifyingObject_relativelyKappaCompactLocalClass_threshold`: HTT
+  Proposition 6.1.6.7 in its printed regular-rank threshold form for every ∞-topos `X` and every
+  local class `S`.
+* `IsInfinityTopos.exists_relativelyCompactClassifiers` and
+  `isInfinityTopos_iff_universal_and_relativelyCompactClassifiers`: **HTT Theorem 6.1.6.8** in its
+  exact printed form (for every regular cardinal `κ ≥ κ₀`, no sharpness hypothesis).
 * `IsInfinityTopos.exists_sharpRelativelyCompactClassifiers_of_presentable` and
-  `isInfinityTopos_iff_universal_and_sharpRelativelyCompactClassifiers_of_presentable`: HTT
-  Theorem 6.1.6.8 in its threshold form.
-
-The pullback closure of `X^τ` is only available at the sharply larger ranks
-(`isPullbackClosedCompactObjects_of_sharp`), so the classifiers are obtained at those ranks, not
-at every regular rank above a cutoff.
+  `isInfinityTopos_iff_universal_and_sharpRelativelyCompactClassifiers_of_presentable`: the
+  earlier sharp-rank threshold forms of HTT Theorem 6.1.6.8, kept for compatibility.
 -/
 
 public section
@@ -215,6 +221,76 @@ theorem isInfinityTopos_iff_universal_and_sharpRelativelyCompactClassifiers_of_p
   ⟨fun hT ↦ ⟨hT.hasSmallUniversalColimits,
       hT.exists_sharpRelativelyCompactClassifiers_of_presentable⟩,
     fun ⟨hU, hCl⟩ ↦ isInfinityTopos_of_sharpRelativelyCompactClassifiers hX hU hCl⟩
+
+/-! ### 4. Printed regular-rank forms for ∞-topoi (no sharpness hypothesis) -/
+
+/-- In any ∞-topos `X : SSet.{u + 1}`, there is a cardinal threshold `κ₀ : Cardinal.{u}` such
+that for every regular cardinal `τ ≥ κ₀`, the `τ`-compact objects of `X` are closed under
+pullbacks (`IsPullbackClosedCompactObjects X τ`), with no sharpness hypothesis. -/
+theorem IsInfinityTopos.exists_isPullbackClosedCompactObjects_threshold
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) :
+    ∃ κ₀ : Cardinal.{u}, ∀ {τ : Cardinal.{u}}, τ.IsRegular → κ₀ ≤ τ →
+      IsPullbackClosedCompactObjects X τ := by
+  obtain ⟨κ₀, hκ₀⟩ := hX.exists_pullbackClosedCompactObjects_threshold
+  exact ⟨κ₀, fun hτ hle P hP h10 h01 h11 ↦ hκ₀ hτ hle P hP h10 h01 h11⟩
+
+/-- **HTT Proposition 6.1.6.7 (printed regular-rank form for any ∞-topos).** Let `X : SSet.{u + 1}`
+be an ∞-topos and `S` a local class of morphisms in `X`. There exists a threshold
+`κ₀ : Cardinal.{u}` such that for **every** regular cardinal `τ ≥ κ₀`, the `τ`-compact objects
+of `X` are closed under pullbacks and `S_τ = S ∩ relativelyKappaCompactArrows X τ` is local, has
+essentially small restricted slices, and admits a classifying object. -/
+theorem IsInfinityTopos.exists_classifyingObject_relativelyKappaCompactLocalClass_threshold
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
+    (hS : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S) :
+    ∃ κ₀ : Cardinal.{u}, ∀ {τ : Cardinal.{u}}, τ.IsRegular → κ₀ ≤ τ →
+      IsPullbackClosedCompactObjects X τ ∧
+      LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
+          (relativelyKappaCompactLocalClass X S τ) ∧
+        (∀ x : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u}
+          (arrowClassSlice (relativelyKappaCompactLocalClass X S τ) x : SSet.{u + 1})) ∧
+        ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactLocalClass X S τ) y := by
+  have hPres := hX.isPresentableQuasicategory
+  have hUniv := hX.hasSmallUniversalColimits
+  obtain ⟨κ, hAcc⟩ := hPres.1.2
+  obtain ⟨κ₁, hPull⟩ := hX.exists_isPullbackClosedCompactObjects_threshold
+  refine ⟨max (Order.succ κ) κ₁, fun {τ} hτ hle ↦ ?_⟩
+  have hκτ : κ < τ := lt_of_lt_of_le (Order.lt_succ κ) (le_trans (le_max_left _ _) hle)
+  have hPullτ : IsPullbackClosedCompactObjects X τ := hPull hτ (le_trans (le_max_right _ _) hle)
+  exact ⟨hPullτ, exists_classifyingObject_relativelyKappaCompactLocalClass_of_presentable
+    hPres hUniv hAcc hτ hκτ hPullτ hS⟩
+
+/-- **HTT Theorem 6.1.6.8, `⇒` (as printed).** For every ∞-topos `X : SSet.{u + 1}`, there exists
+a threshold `κ₀ : Cardinal.{u}` such that for **every** regular cardinal `κ ≥ κ₀`, there exists a
+classifying object for the class of all relatively `κ`-compact morphisms in `X`. -/
+theorem IsInfinityTopos.exists_relativelyCompactClassifiers
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) :
+    ∃ κ₀ : Cardinal.{u}, ∀ κ : Cardinal.{u}, κ.IsRegular → κ₀ ≤ κ →
+      ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactArrows X κ) y := by
+  have hLoc : LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u}
+      (Set.univ : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)) :=
+    ((SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_isLocalMorphismClass_univ
+      hX.isPresentableQuasicategory).1 ⟨hX.hasSmallUniversalColimits,
+        hX.hasCartesianArrowPushouts⟩).2
+  obtain ⟨κ₀, hκ₀⟩ := hX.exists_classifyingObject_relativelyKappaCompactLocalClass_threshold hLoc
+  refine ⟨κ₀, fun κ hκ hle ↦ ?_⟩
+  obtain ⟨-, -, -, y, hy⟩ := hκ₀ hκ hle
+  refine ⟨y, ?_⟩
+  rwa [relativelyKappaCompactLocalClass, Set.univ_inter] at hy
+
+/-- **HTT Theorem 6.1.6.8 (Rezk, as printed).** A presentable quasicategory `X : SSet.{u + 1}` is
+an ∞-topos if and only if
+1. small colimits in `X` are universal, and
+2. for all sufficiently large regular cardinals `κ` (i.e., all regular `κ ≥ κ₀` for some `κ₀`),
+   there exists a classifying object for the class of all relatively `κ`-compact morphisms in `X`. -/
+theorem isInfinityTopos_iff_universal_and_relativelyCompactClassifiers
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsPresentableQuasicategory.{u, u + 1} X) :
+    IsInfinityTopos.{u, u + 1} X ↔
+      HasSmallUniversalColimits.{u + 1, u} X ∧
+        ∃ κ₀ : Cardinal.{u}, ∀ κ : Cardinal.{u}, κ.IsRegular → κ₀ ≤ κ →
+          ∃ y : X _⦋0⦌, IsClassifyingObject (relativelyKappaCompactArrows X κ) y :=
+  ⟨fun hT ↦ ⟨hT.hasSmallUniversalColimits, hT.exists_relativelyCompactClassifiers⟩,
+    fun ⟨hU, κ₀, hCl⟩ ↦ isInfinityTopos_of_relativelyCompactClassifiers hX hU κ₀ hCl⟩
 
 end
 
