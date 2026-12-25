@@ -31,8 +31,9 @@ right adjoint.
   corollary for an ∞-topos `C`, where `L` exists.
 
 HTT assumes that `C` and `D` are presentable. For `D` this is not needed. For `C` it is used only
-for the existence of `L`, Proposition 5.5.6.18. This proposition is available here for ∞-topoi, but
-not for every presentable ∞-category, so this case of the corollary is missing.
+for the existence of `L`, Proposition 5.5.6.18. The case of a presentable `C` is
+`IsPresentableQuasicategory.exists_truncationLeftAdjointPrecomposition_isCategoricalEquivalence`
+in `HigherToposTheory.Chapter5.PresentableTruncationLeftAdjoints`.
 
 The proof identifies `truncatedObjects k C` with the `S`-local objects for the class `S` of the
 edges inverted by `L` and applies HTT Proposition 5.5.4.20
