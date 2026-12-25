@@ -73,19 +73,19 @@ belonging to an edge class `S`. -/
 @[expose] def saturatedArrowProperty {C : SSet.{v}}
     (S : Set ((Δ[1] : SSet.{v}) ⟶ C)) :
     ObjectProperty ((ihom (Δ[1] : SSet.{v})).obj C).HomotopyCategory :=
-  arrowObjectProperty S
+  StronglySaturatedClasses.arrowObjectProperty S
 
 /-- Full arrow subcomplex inside `Fun(Δ[1], C)` cut out by an edge set `S`. -/
 @[expose] def saturatedArrowSubcategory {C : SSet.{v}}
     (S : Set ((Δ[1] : SSet.{v}) ⟶ C)) :
     ((ihom (Δ[1] : SSet.{v})).obj C).Subcomplex :=
-  arrowFullSubcategory S
+  StronglySaturatedClasses.arrowFullSubcategory S
 
 @[simp]
 theorem mem_saturatedArrowSubcategory_vertex {C : SSet.{v}}
     (S : Set ((Δ[1] : SSet.{v}) ⟶ C)) (x : ((ihom (Δ[1] : SSet.{v})).obj C) _⦋0⦌) :
     x ∈ (saturatedArrowSubcategory S).obj (op ⦋0⦌) ↔ edgeOfArrowVertex x ∈ S := by
-  exact mem_arrowFullSubcategory_obj_zero S x
+  exact StronglySaturatedClasses.mem_arrowFullSubcategory_obj_zero S x
 
 private theorem isEquivalenceEdge_postcomp {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
     {e : (Δ[1] : SSet.{v}) ⟶ C} (he : IsEquivalenceEdge e) (F : C ⟶ D) :
