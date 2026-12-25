@@ -712,6 +712,28 @@ def functorToposAlgebraicComparison {C : SSet.{u}} [C.Quasicategory]
   lift (algebraicPrecomp (Z := Z) ((ihom K).map γW.inverseImage) h1)
     (algebraicPrecomp (Z := Z) (diagonalFunctor K W) h2)
 
+@[reassoc (attr := simp)]
+theorem functorToposAlgebraicComparison_fst {C : SSet.{u}} [C.Quasicategory]
+    {c₁ : C _⦋0⦌} (hc₁ : IsFinal C c₁)
+    {W : SSet.{u + 1}} (γW : GeometricMorphism.{u, u + 1} W spaces.{u})
+    (Z : SSet.{u + 1})
+    (h1 : IsAlgebraicMorphismMap ((ihom ((SSet.uliftFunctor.{u + 1, u}).obj C.op)).map γW.inverseImage)) :
+    functorToposAlgebraicComparison hc₁ γW Z ≫ fst _ _ =
+      algebraicPrecomp (Z := Z)
+        ((ihom ((SSet.uliftFunctor.{u + 1, u}).obj C.op)).map γW.inverseImage) h1 :=
+  lift_fst _ _
+
+@[reassoc (attr := simp)]
+theorem functorToposAlgebraicComparison_snd {C : SSet.{u}} [C.Quasicategory]
+    {c₁ : C _⦋0⦌} (hc₁ : IsFinal C c₁)
+    {W : SSet.{u + 1}} (γW : GeometricMorphism.{u, u + 1} W spaces.{u})
+    (Z : SSet.{u + 1})
+    (h2 : IsAlgebraicMorphismMap (diagonalFunctor ((SSet.uliftFunctor.{u + 1, u}).obj C.op) W)) :
+    functorToposAlgebraicComparison hc₁ γW Z ≫ snd _ _ =
+      algebraicPrecomp (Z := Z)
+        (diagonalFunctor ((SSet.uliftFunctor.{u + 1, u}).obj C.op) W) h2 :=
+  lift_snd _ _
+
 /-- Strict equality `leftExactFunctionSpace = leftExactFunctors`. -/
 private theorem leftExactFunctionSpace_eq_leftExactFunctors (C D : SSet.{u}) :
     leftExactFunctionSpace C D = leftExactFunctors C D := by
