@@ -5635,3 +5635,32 @@ example : List Lean.Name :=
     ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_map,
     ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso_natural,
     ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso_natural]
+
+-- CyclicPeriodicRefinement
+example : List Lean.Name :=
+  [``CyclicPeriodicRefinement.sum_along_surjective,
+    ``CyclicPeriodicRefinement.norm_restrict_eq,
+    ``CyclicPeriodicRefinement.regularQuotient,
+    ``CyclicPeriodicRefinement.regularQuotient_single,
+    ``CyclicPeriodicRefinement.regularQuotient_norm,
+    ``CyclicPeriodicRefinement.regularQuotient_sub,
+    ``CyclicPeriodicRefinement.generator_image_of_surjective,
+    ``CyclicPeriodicRefinement.periodicQuotientMap,
+    ``CyclicPeriodicRefinement.periodicQuotientMap_f,
+    ``CyclicPeriodicRefinement.periodicQuotientMap_augmentation]
+
+-- CyclicPeriodicBarHomotopy
+example : List Lean.Name :=
+  [``CyclicPeriodicBarHomotopy.homotopyZeroOfAugmentedExact,
+    ``CyclicPeriodicBarHomotopy.homotopyOfAugmentedExact,
+    ``CyclicPeriodicBarHomotopy.pullbackHomCochainsHomotopy,
+    ``CyclicPeriodicBarHomotopy.precomposeHomCochains,
+    ``CyclicPeriodicBarHomotopy.pullbackHomCochains_precompose,
+    ``CyclicPeriodicBarHomotopy.pullbackHomCochains_postcompose,
+    ``CyclicPeriodicBarHomotopy.precomposeHomCochains_id,
+    ``CyclicPeriodicBarHomotopy.precomposeHomotopyEquiv,
+    ``CyclicPeriodicBarHomotopy.homotopyIntoRestrictedResolution,
+    ``CyclicPeriodicBarHomotopy.periodicToBar,
+    ``CyclicPeriodicBarHomotopy.periodicBarQuotientHomotopy,
+    ``CyclicPeriodicBarHomotopy.periodicHomologyIso,
+    ``CyclicPeriodicBarHomotopy.periodicHomologyIso_natural]

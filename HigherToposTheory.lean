@@ -2523,6 +2523,7 @@ public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
 public import HigherToposTheory.Chapter7.ContractibleFiberSummands
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.CosetDescent
+public import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
 public import HigherToposTheory.Chapter7.DiscreteCohomologyNaturality
 public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology

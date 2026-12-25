@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
+import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.GroupTheory.Coset.Card
@@ -64,5 +64,23 @@ example :
     (MonoidAlgebra.single (Multiplicative.ofAdd (1 : ZMod 4)) 1) = _
   rw [regularQuotient_single, two_nsmul, ← MonoidAlgebra.single_add]
   norm_num
+
+open HigherToposTheory.BarCohomologyInflation HigherToposTheory.CyclicPeriodicBarHomotopy
+
+/-- The genuine integral degree-five inflation from C₂ to C₄, expressed through
+the actual homology of their periodic resolutions. -/
+example :
+    let g := Multiplicative.ofAdd (1 : ZMod 4)
+    let A := Rep.trivial ℤ H ℤ
+    let B := Rep.trivial ℤ G ℤ
+    groupCohomology.map reduction (𝟙 B : Rep.res reduction A ⟶ B) 5 ≫
+      (periodicHomologyIso g generator B 5).hom =
+    (periodicHomologyIso (reduction g)
+      (generator_image_of_surjective reduction reduction_surjective g generator) A 5).hom ≫
+      HomologicalComplex.homologyMap (pullbackHomCochains reduction
+        (periodicQuotientMap reduction reduction_surjective g generator)
+        (𝟙 B : Rep.res reduction A ⟶ B)) 5 := by
+  dsimp only
+  exact periodicHomologyIso_natural reduction reduction_surjective _ generator _ 5
 
 end HigherToposTheory.Examples.CyclicPeriodicRefinement
