@@ -5,6 +5,8 @@ public import HigherToposTheory.Chapter6.LocalMorphismClasses.Compatibility
 public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter5.YonedaValueUniverse
 public import HigherToposTheory.Chapter5.PrintedYonedaLimits
+import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
+import HigherToposTheory.Chapter6.ToposRepresentability
 import all HigherToposTheory.Chapter5.LocallySmallYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
 import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
@@ -36,15 +38,14 @@ The proof follows Lurie's printed argument directly, using the canonical classif
 - `preservesSmallLimits_of_comp_spacesValueUniverseLift`: full faithfulness of
   `spacesValueUniverseLift.{u}` reflects `u`-small limit preservation from `arrowClassPresheaf S`
   to `F`.
-- `exists_classifyingObject_iff_preservesSmallLimits_and_essentiallySmall`: reduces existence of a
-  classifying object to `PreservesSmallLimits.{u, u + 2} (arrowClassPresheaf S)` plus essential
-  smallness of slices, taking HTT Proposition 5.5.2.2 (`PresentableRepresentabilityHypothesis X`)
-  as an explicit checked hypothesis matching the representability theorem of PR #1696.
+- `exists_classifyingObject_iff_preservesSmallLimits_and_essentiallySmall`: proved unconditionally
+  for every presentable ∞-category `X` and pullback-stable arrow class `S` by combining
+  `ElementaryToposCartesianClosed.exists_presheafLocalization_of_isPresentable` with
+  `exists_representingObject_of_localization`.
 - `exists_classifyingObject_iff_local_and_essentiallySmall` and
   `exists_classifyingObject_iff_rootLocal_and_essentiallySmall`: full HTT Proposition 6.1.6.3
-  taking both `PresentableRepresentabilityHypothesis X` (HTT Proposition 5.5.2.2) and
-  `ArrowClassLocalityPreservesLimits S` (the `(2) ↔ (3)` limit-preservation clause of HTT Lemma
-  6.1.3.7) as explicit checked hypotheses.
+  taking only `ArrowClassLocalityPreservesLimits S` (the `(2) ↔ (3)` limit-preservation clause of
+  HTT Lemma 6.1.3.7) as an explicit checked hypothesis.
 -/
 
 public section
@@ -59,23 +60,7 @@ namespace HigherToposTheory
 
 noncomputable section
 
-/-! ### Section 1: Explicit checked hypotheses for HTT 5.5.2.2 and HTT 6.1.3.7 -/
-
-/-- A small-spaces presheaf `F : Xᵒᵖ ⟶ spaces.{u}` is represented by an object of `X` when its
-value-universe lift is homotopic to `printedCovariantYonedaRestriction` at some `x : X₀`.
-This matches `PresentableRepresentability.IsRepresented` definitionally. -/
-@[expose] def IsRepresentedPresheaf {X : SSet.{u + 1}} (F : X.op ⟶ spaces.{u}) : Prop :=
-  ∃ x : X _⦋0⦌, AreHomotopic
-    ((SSet.uliftFunctor.{u + 2, u + 1}).map F ≫ spacesValueUniverseLift.{u})
-    (printedCovariantYonedaRestriction (SSet.opObjEquiv.symm x : X.op _⦋0⦌))
-
-/-- Checked hypothesis capturing the representability direction of HTT Proposition 5.5.2.2:
-every `u`-small-limit-preserving presheaf `F : Xᵒᵖ ⟶ spaces.{u}` is represented by an object of
-`X`. This matches the backward implication of
-`PresentableRepresentability.representable_iff_preservesSmallLimits`. -/
-@[expose] def PresentableRepresentabilityHypothesis (X : SSet.{u + 1}) : Prop :=
-  ∀ F : X.op ⟶ spaces.{u},
-    PreservesSmallLimits.{u, u + 1} F → IsRepresentedPresheaf F
+/-! ### Section 1: Explicit checked hypothesis for HTT Lemma 6.1.3.7 `(2) ↔ (3)` -/
 
 /-- Checked hypothesis capturing the `(2) ↔ (3)` equivalence of HTT Lemma 6.1.3.7 for the
 canonical classifying presheaf `arrowClassPresheaf S`: `S` is local (Definition 6.1.3.8,
@@ -242,69 +227,65 @@ theorem preservesSmallLimits_of_comp_spacesValueUniverseLift
 
 /-! ### Section 3: Main characterization theorems (HTT Proposition 6.1.6.3) -/
 
-/-- Representability half of **HTT Proposition 6.1.6.3**: in a locally `u`-small quasicategory `X`
-admitting pullbacks and satisfying HTT Proposition 5.5.2.2 (`PresentableRepresentabilityHypothesis`),
-a pullback-stable arrow class `S` has a classifying object if and only if its canonical presheaf
-`arrowClassPresheaf S` preserves `u`-small limits and every full slice `arrowClassSlice S z` is
-essentially `u`-small. -/
+/-- **HTT Proposition 6.1.6.3 (unconditional representability characterization).**
+In a presentable ∞-category `X`, a pullback-stable arrow class `S` has a classifying object if and
+only if its canonical presheaf `arrowClassPresheaf S` preserves `u`-small limits and every full
+slice `arrowClassSlice S z` is essentially `u`-small. -/
 theorem exists_classifyingObject_iff_preservesSmallLimits_and_essentiallySmall
     {X : SSet.{u + 1}} [X.Quasicategory]
-    (hLoc : IsLocallySmallQuasicategory.{u, u + 1} X)
-    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)} (hS : IsPullbackStableArrowClass S)
-    (hp : IsCartesianFibration (arrowEndpoint X 1))
-    (hRep : PresentableRepresentabilityHypothesis X) :
+    (hX : IsPresentableQuasicategory.{u, u + 1} X)
+    {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)} (hS : IsPullbackStableArrowClass S) :
     (∃ z, IsClassifyingObject S z) ↔
       PreservesSmallLimits.{u, u + 2} (arrowClassPresheaf S) ∧
         ∀ z : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S z : SSet.{u + 1}) := by
+  have hp := ElementaryToposCartesianClosed.isCartesianFibration_arrowTarget_of_isPresentable hX
   constructor
   · rintro ⟨z, hz⟩
     exact ⟨hz.preservesSmallLimits_arrowClassPresheaf hS hp, fun b ↦
-      hz.essentiallySmall_arrowClassSlice hLoc hS hp b⟩
+      hz.essentiallySmall_arrowClassSlice hX.1.1 hS hp b⟩
   · rintro ⟨hLim, hSmall⟩
-    obtain ⟨F, hF⟩ := exists_smallArrowClassPresheaf hLoc hS hp hSmall
+    obtain ⟨F, hF⟩ := exists_smallArrowClassPresheaf hX.1.1 hS hp hSmall
     have hFLim : PreservesSmallLimits.{u, u + 1} F :=
       preservesSmallLimits_of_comp_spacesValueUniverseLift hF hLim
-    obtain ⟨z, hz⟩ := hRep F hFLim
+    obtain ⟨A, _, L, R, hAdj, hRFF, -⟩ :=
+      ElementaryToposCartesianClosed.exists_presheafLocalization_of_isPresentable hX
+    obtain ⟨z, hz⟩ := exists_representingObject_of_localization hAdj hRFF F hFLim
     exact ⟨z, ArrowClassPresheafRepresentedBy.isClassifyingObject hS hp (hF.symm.trans hz)⟩
 
-/-- **HTT Proposition 6.1.6.3.** Let `X` be a presentable ∞-category in which colimits are
-universal and let `S` be a pullback-stable class of morphisms in `X`. Under the representability
-criterion of HTT Proposition 5.5.2.2 (`PresentableRepresentabilityHypothesis X`) and the
-limit-preservation clause of HTT Lemma 6.1.3.7 (`ArrowClassLocalityPreservesLimits S`), there
-exists a classifying object for `S` if and only if:
+/-- **HTT Proposition 6.1.6.3 (conditional on Lemma 6.1.3.7).** Let `X` be a presentable
+∞-category in which colimits are universal and let `S` be a pullback-stable class of morphisms in
+`X`. Under the limit-preservation clause of HTT Lemma 6.1.3.7
+(`ArrowClassLocalityPreservesLimits S`), there exists a classifying object for `S` if and only if:
 1. `S` is local (`LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S`), and
 2. for every object `z` of `X`, the full subcategory `arrowClassSlice S z` of `X_{/z}` spanned by
    `S` is essentially small. -/
 theorem exists_classifyingObject_iff_local_and_essentiallySmall
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hX : IsPresentableQuasicategory.{u, u + 1} X)
-    (hU : HasSmallUniversalColimits.{u + 1, u} X)
+    (_hU : HasSmallUniversalColimits.{u + 1, u} X)
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)} (hS : IsPullbackStableArrowClass S)
-    (hRep : PresentableRepresentabilityHypothesis X)
     (hLocal : ArrowClassLocalityPreservesLimits S) :
     (∃ z, IsClassifyingObject S z) ↔
       LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S ∧
         ∀ z : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S z : SSet.{u + 1}) := by
-  have hp := arrowTarget_isCartesianFibration_of_hasSmallUniversalColimits hU
-  rw [exists_classifyingObject_iff_preservesSmallLimits_and_essentiallySmall hX.1.1 hS hp hRep]
+  rw [exists_classifyingObject_iff_preservesSmallLimits_and_essentiallySmall hX hS]
   exact and_congr_left fun _ ↦ hLocal.symm
 
-/-- **HTT Proposition 6.1.6.3** (mounted root local-class interface). Same statement expressed
-with `HigherToposTheory.IsLocalMorphismClass.{u + 1, u} S`, bridged unconditionally to
-`LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S` under pullbacks and universal small
-colimits. -/
+/-- **HTT Proposition 6.1.6.3 (mounted root local-class interface, conditional on Lemma 6.1.3.7).**
+Same statement expressed with `HigherToposTheory.IsLocalMorphismClass.{u + 1, u} S`, bridged
+unconditionally to `LocalMorphismClasses.IsLocalMorphismClass.{u + 1, u} S` under pullbacks and
+universal small colimits. -/
 theorem exists_classifyingObject_iff_rootLocal_and_essentiallySmall
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hX : IsPresentableQuasicategory.{u, u + 1} X)
     (hU : HasSmallUniversalColimits.{u + 1, u} X)
     {S : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)} (hS : IsPullbackStableArrowClass S)
-    (hRep : PresentableRepresentabilityHypothesis X)
     (hLocal : ArrowClassLocalityPreservesLimits S) :
     (∃ z, IsClassifyingObject S z) ↔
       HigherToposTheory.IsLocalMorphismClass.{u + 1, u} S ∧
         ∀ z : X _⦋0⦌, IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S z : SSet.{u + 1}) := by
   have hp := arrowTarget_isCartesianFibration_of_hasSmallUniversalColimits hU
-  rw [exists_classifyingObject_iff_local_and_essentiallySmall hX hU hS hRep hLocal,
+  rw [exists_classifyingObject_iff_local_and_essentiallySmall hX hU hS hLocal,
     LocalMorphismClasses.rootIsLocalMorphismClass_iff_isLocalMorphismClass hp hX.2 hU]
 
 end

@@ -12,11 +12,11 @@ public import HigherToposTheory.Chapter3.SmallLeftFibrationClassification
 public import HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import all HigherToposTheory.Chapter5.PrintedYoneda
-import all HigherToposTheory.Chapter5.PrintedYonedaLimits
 import all HigherToposTheory.Chapter5.RealizationSingularYoneda
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import all HigherToposTheory.Chapter5.PrintedYonedaMapping
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
+import HigherToposTheory.Chapter6.LeftFibrationUniqueness
 import all HigherToposTheory.Chapter4.RepresentableRightFibrations
 import all HigherToposTheory.Chapter4.ClassifiedLeftFibrationColimits
 import all HigherToposTheory.Chapter4.ClassifiedLeftFibrationLimits
@@ -859,45 +859,6 @@ theorem printedCovariantYonedaRestriction_classifiedBy_undercategory
       (Relation.EqvGen.symm _ _ (printedCovariantYonedaRestriction_zigzag x
         (AreHomotopic.refl _))))
 
-set_option backward.isDefEq.respectTransparency false in
-/-- The covariant Yoneda restriction at an object preserves all limit diagrams in `U(C)`. -/
-theorem printedCovariantYonedaRestriction_preservesLimits
-    {C : SSet.{v}} [C.Quasicategory] (x : C _⦋0⦌)
-    {K : SSet.{v + 1}} (q : simplicialLeftCone K ⟶ (SSet.uliftFunctor.{v + 1, v}).obj C)
-    (hq : IsLimitDiagram q) :
-    IsLimitDiagram (q ≫ printedCovariantYonedaRestriction x) := by
-  rw [printedCovariantYonedaRestriction_eq]
-  let B := realizationSingularCategory C.op
-  let a := realizationSingularCovariantObject x
-  let i := realizationSingularCovariantPresentation C
-  let h : ∀ b : B, (b ⟶[SSet.{v}] a).KanComplex :=
-    fun b ↦ realizationSingularCategory_kan C.op b a
-  let D := (simplicialNerveFunctor.obj (coherentYonedaLift B)).op
-  change IsLimitDiagram (q ≫ coherentCovariantYonedaDiagram i a h)
-  rw [covariantYoneda_precomp]
-  let p := simplicialUndercategoryProjection
-    (SSet.const (coherentCovariantYonedaVertex a) : (Δ[0] : SSet.{v + 1}) ⟶ D)
-  have hD : ∀ b c : coherentYonedaLift B, (b ⟶[SSet.{v + 1}] c).KanComplex :=
-    fun b c ↦ (kanComplex_ulift_iff _).2 (realizationSingularCategory_kan C.op b.down c.down)
-  let : (simplicialNerveFunctor.obj (coherentYonedaLift B)).Quasicategory :=
-    @CategoryTheory.SimplicialNerve.quasicategory (ForgetEnrichment SSet.{v + 1} (coherentYonedaLift B))
-      _ _ hD
-  let : D.Quasicategory := quasicategory_op
-  let : ((SSet.uliftFunctor.{v + 1, v}).obj C).Quasicategory := (quasicategory_ulift_iff C).2 inferInstance
-  have hi : IsLimitDiagram (q ≫ i) :=
-    (isLimitDiagram_comp_iff_of_isCategoricalEquivalence
-      (realizationSingularCovariantPresentation_isCategoricalEquivalence C) q).2 hq
-  have ht := (isLimitDiagram_iff_representableSectionRestriction (q ≫ i)).1 hi
-    (coherentCovariantYonedaVertex a)
-  have hp : leftFibrations p := (isLeftFibration_iff_leftFibrations _).1
-    (isLeftFibration_simplicialUndercategoryProjection _)
-  have hpb := leftFibrations.of_isPullback
-    (IsPullback.of_hasPullback pointedSpacesProjection (coherentCovariantYonedaDiagram (q ≫ i) a h))
-    leftFibrations_pointedSpacesProjection
-  have e := coherentCovariantYonedaDiagramIso (q ≫ i) a h
-  exact (isLimitDiagram_iff_classifiedSectionRestriction _ _ (LeftFibrationCovariantZigzag.of_iso e hpb)).2
-    ((sectionRestriction_iff_baseChange hp (q ≫ i) (simplicialLeftConeDiagram.app K)).1 ht)
-
 /-- Two spaces-valued functors classifying covariant-equivalent left fibrations preserve the exact
 same limit diagrams. -/
 theorem isLimitDiagram_iff_of_pointedPullbackZigzag {B K : SSet.{v + 1}}
@@ -1124,7 +1085,7 @@ theorem IsClassifyingObject.preservesSmallLimits_arrowClassPresheaf
       (Relation.EqvGen.trans _ _ _ (LeftFibrationCovariantZigzag.of_iso overI href) hY))
   intro K _ q hq
   exact (isLimitDiagram_iff_of_pointedPullbackZigzag q hZ).2
-    (printedCovariantYonedaRestriction_preservesLimits a q hq)
+    (isLimitDiagram_comp_printedCovariantYonedaRestriction a q hq)
 
 private def InitialAbove {B : SSet.{v}} (P : Over B) (b : B _⦋0⦌) : Prop :=
   ∃ x : P.left _⦋0⦌, P.hom.app (op ⦋0⦌) x = b ∧ SimplicialMap.IsHInitial x
