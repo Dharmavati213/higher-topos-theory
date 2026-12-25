@@ -2518,6 +2518,7 @@ public import HigherToposTheory.Chapter7.FrameSubterminalTopos
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.GermComparisonInduction
 public import HigherToposTheory.Chapter7.GermEffectiveEpimorphisms
+public import HigherToposTheory.Chapter7.GradedFrontier
 public import HigherToposTheory.Chapter7.GrothendieckAbelianCategories
 public import HigherToposTheory.Chapter7.GrothendieckAbelianPresentability
 public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
@@ -2548,6 +2549,7 @@ public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
 public import HigherToposTheory.Chapter7.SheafGerms
+public import HigherToposTheory.Chapter7.SimplexGradedFrontier
 public import HigherToposTheory.Chapter7.SpacesArrowsOverEdge
 public import HigherToposTheory.Chapter7.SpacesConnectivityInduction
 public import HigherToposTheory.Chapter7.SpacesFibrePoints
