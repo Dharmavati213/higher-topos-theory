@@ -10,15 +10,14 @@ import Mathlib.Tactic.IntervalCases
 /-!
 # Diagram chunks over Kan complexes
 
-[HTT Theorem A.3.2.24 (1), Theorem A.3.4.8 and Lemma A.3.4.10]
+[HTT Theorem A.3.4.8 and Lemma A.3.4.10]
 (https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=904), April 9, 2017, printed
-pp. 865 and 886–889, for the excellent model category of Kan complexes.
+pp. 886–889, for the excellent model category of Kan complexes.
 
 The model structure of HTT Proposition A.3.2.4 on simplicial categories, obtained from
 the excellence of the Kan–Quillen model structure, has the Bergner cofibrations and the
 Bergner weak equivalences. Hence the Bergner results of Chapter 4 apply to it:
 
-* `locallyFibrantIsFibrant_kan` discharges `LocallyFibrantIsFibrant`.
 * `pathObjectTheorem_kan` discharges `PathObjectTheorem`. The chunk factorization of
   `FanShape 2`-families gives a binary product factorization of spans
   (`productFactorization`), and the category `P(U)` of Notation A.3.4.7 is isomorphic, by
@@ -67,15 +66,6 @@ theorem kan_enrichedModel_weakEquivalences :
   rw [← enrichedWeakEquivalences_kan]
   exact isExcellentModelCategory_kan.enrichedModel_weakEquivalences
 
-/-- **HTT Theorem A.3.2.24 (1)**, the "if" direction, for simplicial sets: a simplicial
-category with Kan mapping spaces is fibrant in the model structure of A.3.2.4. -/
-theorem locallyFibrantIsFibrant_kan :
-    LocallyFibrantIsFibrant.{s, s + 1} SSet.{s} isExcellentModelCategory_kan := by
-  intro C hC
-  let := isExcellentModelCategory_kan.{s}.enrichedModel
-  let (x y : C) : (x ⟶[SSet.{s}] y).KanComplex := hC x y
-  exact StrictSimplicialDiagrams.isFibrant_of_locallyKan C kan_enrichedModel_cofibrations
-    kan_enrichedModel_weakEquivalences
 /-! ### Product factorizations of spans from the chunk factorization -/
 
 section Factorization
@@ -431,7 +421,7 @@ theorem pathObjectTheorem_kan :
     ((fibration_iff _).1 this))
 
 /-- **HTT Lemma A.3.4.10** for simplicial categories and Kan complexes, with Theorem A.3.4.8
-and Theorem A.3.2.24 (1) discharged: for a cofibrant simplicial category `C` and a `C`-chunk
+discharged: for a cofibrant simplicial category `C` and a `C`-chunk
 `U` with a small set of objects, two maps `f, f' : C → U°` have the same image in the
 homotopy category of simplicial categories exactly when the underlying diagrams are weakly
 equivalent in `A^C`. -/
@@ -451,10 +441,10 @@ theorem localized_eq_iff_diagram_iso_kan
         (weakEquivalences (EnrichedFunctorCategory SSet.{s} C A)).Q.obj
           (underlyingDiagram SSet.{s} f')) :=
   localized_eq_iff_diagram_iso isExcellentModelCategory_kan pathObjectTheorem_kan
-    locallyFibrantIsFibrant_kan hA hAe C hP hC U hU f f'
+    hA hAe C hP hC U hU f f'
 
 /-- **HTT Corollary A.3.4.11** for simplicial categories and Kan complexes, with Theorem A.3.4.8
-and Theorem A.3.2.24 (1) discharged. A simplicial functor `f : C → C'` inducing weak
+discharged. A simplicial functor `f : C → C'` inducing weak
 equivalences of mapping spaces induces, for every small simplicial category `D`, an injection
 `Hom_{hCat_Δ}(D, C) → Hom_{hCat_Δ}(D, C')` whose image consists of the maps with essential image
 in that of `hf`. Lemma A.3.4.15 enters as `ChunkEnlargement` and `DiagramChunkEnlargement`. -/
@@ -470,7 +460,7 @@ theorem fullyFaithful_classes_kan (hChunk : ChunkEnlargement SSet.{s})
           (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
             g).essImage ≤ (forgetHo f).essImage :=
   fullyFaithful_classes isExcellentModelCategory_kan pathObjectTheorem_kan
-    locallyFibrantIsFibrant_kan hChunk h15 f hf D
+    hChunk h15 f hf D
 
 end PathObject
 

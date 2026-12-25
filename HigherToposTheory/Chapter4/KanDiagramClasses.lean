@@ -16,8 +16,8 @@ map `φ : π₀ A^C → Hom_{hCat_Δ}(C, A°)` is bijective (`exists_diagramClas
 `Hom_{hCat_Δ}(C, U°)` over the chunks `U ⊆ A` with a small set of objects (see
 `Chapter3/EnrichedModel/DiagramClasses`).
 
-Theorem A.3.4.8, Theorem A.3.2.24 (1) and Lemma A.3.4.15 are discharged by
-`pathObjectTheorem_kan`, `locallyFibrantIsFibrant_kan` and `diagramChunkEnlargement_kan`. For a
+Theorem A.3.4.8 and Lemma A.3.4.15 are discharged by `pathObjectTheorem_kan` and
+`diagramChunkEnlargement_kan`. For a
 general `C`, the printed proof reduces to a cofibrant `C` with Proposition A.3.3.8; here this is
 restriction along the cofibrant replacement `C' → C`
 (`bergnerCofibrantReplacement_diagramIso_iff`,
@@ -70,7 +70,7 @@ theorem exists_diagramClasses_equiv_kan_of_isCofibrant
         φ (Quotient.mk _ (underlyingDiagram SSet.{s} f)) =
           Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan U hU f) :=
   exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP pathObjectTheorem_kan
-    locallyFibrantIsFibrant_kan diagramChunkEnlargement_kan hC
+    diagramChunkEnlargement_kan hC
 
 /-- **HTT Proposition A.3.4.12** over Kan complexes. Let `A` be a combinatorial simplicial model
 category and `C` a small simplicial category, with `A^C` carrying the projective model
@@ -112,7 +112,7 @@ theorem exists_diagramClasses_equiv_kan
     rw [Mc.fibrations_eq, Mc.weakEquivalences_eq]
     rfl
   exact exists_diagramClasses_equiv_of_restriction isExcellentModelCategory_kan
-    pathObjectTheorem_kan locallyFibrantIsFibrant_kan diagramChunkEnlargement_kan hA hAe C hP'
+    pathObjectTheorem_kan diagramChunkEnlargement_kan hA hAe C hP'
     (inferInstance : IsCofibrant C') p ((weakEquivalence_iff _).1 inferInstance) hres hres'
 
 /-- Two simplicial functors `f : C → U°` and `f' : C → U'°`, for chunks `U` and `U'` with small

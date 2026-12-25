@@ -48,5 +48,11 @@ A.3.1.9,proves the reversed comparison map only; the printed direction is under 
 A.3.1.10,proves the reversed comparison map (erratum under review) and assumes a localization or monoidal weak equivalences
 A.3.2.20,"assumes in addition that every object is cofibrant, which (A1)-(A4) do not give (Remark A.3.2.17 is refuted)"
 A.3.2.21,proves one consequence of the remark; the row has not yet been audited against the full remark
+A.3.4.6,proved with Lemma A.3.4.15 as the named hypothesis ChunkEnlargement
+A.3.4.8,the headline states the theorem as the named hypothesis PathObjectTheorem; it is not proved here
+A.3.4.10,proved with Theorem A.3.4.8 as the named hypothesis PathObjectTheorem
+A.3.4.11,proved with Theorem A.3.4.8 and Lemma A.3.4.15 as named hypotheses
+A.3.4.12,proved with Theorem A.3.4.8 and Lemma A.3.4.15 as named hypotheses
+A.3.4.15,the headlines state the lemma as the named hypotheses ChunkEnlargement and DiagramChunkEnlargement; it is not proved here
 A.3.6.15,conditional on a model presentation and coherent providers given as hypotheses
 A.3.7.8,proved only for localizations given by a small set of morphisms; the accessible case is not derived and needs A.3.7.6

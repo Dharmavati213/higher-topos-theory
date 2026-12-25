@@ -20,7 +20,7 @@ of maps commuting with both legs. Shifting every object by two is such a map, an
 three projections recover it. Shifting only the apex is not.
 
 Lemma A.3.4.10 is then stated for the Kan–Quillen model structure on simplicial sets,
-first with Theorems A.3.4.8 and A.3.2.24 (1) as hypotheses and then with both discharged.
+first with Theorem A.3.4.8 as a hypothesis and then with it discharged.
 The span `Δ[1] ← Δ[1] → Δ[0]` becomes a `FanShape 2`-family whose two arrows are its legs.
 
 Corollary A.3.4.11 is stated for Kan complexes, with Lemma A.3.4.15 as its only hypothesis,
@@ -123,7 +123,6 @@ local instance : HasLimitsOfSize.{0, 0} SSet.{0} :=
 
 /-- Lemma A.3.4.10 for simplicially enriched categories over Kan complexes. -/
 example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
     {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0}) [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)]
@@ -138,7 +137,7 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
           (underlyingDiagram SSet.{0} f) ≅
         (weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
           (underlyingDiagram SSet.{0} f')) :=
-  localized_eq_iff_diagram_iso isExcellentModelCategory_kan h8 h24 hA hAe C hP hC U hU f f'
+  localized_eq_iff_diagram_iso isExcellentModelCategory_kan h8 hA hAe C hP hC U hU f f'
 
 /-- Lemma A.3.4.10 for simplicially enriched categories over Kan complexes, with no
 hypotheses beyond the printed ones. -/

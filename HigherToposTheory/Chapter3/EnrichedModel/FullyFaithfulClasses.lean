@@ -26,8 +26,7 @@ statement then follows from the nested-chunk case (`comp_bifibrantInclusion_inje
 
 The inputs that are not formalized enter as named hypotheses:
 
-* `PathObjectTheorem` and `LocallyFibrantIsFibrant`, as in Lemma A.3.4.10 (Theorem A.3.4.8 and
-  the "if" direction of Theorem A.3.2.24 (1));
+* `PathObjectTheorem`, as in Lemma A.3.4.10 (Theorem A.3.4.8);
 * `ChunkEnlargement`, as in Lemma A.3.4.6 (Lemma A.3.4.15 for `[0]_S`);
 * `DiagramChunkEnlargement`: Lemma A.3.4.15 for the collection consisting of one cofibrant
   `D` (together with `[0]_S`, since a `D`-chunk is in particular a chunk).
@@ -220,7 +219,7 @@ def DiagramChunkEnlargement (hS : IsExcellentModelCategory S) [MonoidalClosed S]
 /-- **HTT Corollary A.3.4.11** for a cofibrant `D`. -/
 theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S)
     [MonoidalClosed S]
-    (h8 : PathObjectTheorem.{w, u, max u w} S hS) (h24 : LocallyFibrantIsFibrant S hS)
+    (h8 : PathObjectTheorem.{w, u, max u w} S hS)
     (hChunk : ChunkEnlargement S) (h15 : DiagramChunkEnlargement.{w, u, max u w} S hS)
     {C C' : EnrichedCat.{w, u, w} S} (f : C ⟶ C') (hf : ∀ x y, WeakEquivalence (f.map x y))
     (D : EnrichedCat.{w, u, w} S) (hD : letI := hS.enrichedModel; IsCofibrant D) :
@@ -292,7 +291,7 @@ theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S)
   have hsqL : L.map (shrinkTarget fV) ≫ L.map (smallMap (bifibrantInclusion S hVU)) =
       L.map f ≫ L.map (shrinkTarget F') := by
     rw [← L.map_comp, ← L.map_comp, hsq]
-  have hinj := comp_bifibrantInclusion_injective hS h8 h24 hA hAe D hP hD hU.1 hV hVU
+  have hinj := comp_bifibrantInclusion_injective hS h8 hA hAe D hP hD hU.1 hV hVU
   refine ⟨fun φ ψ h ↦ ?_, fun g ↦ ⟨?_, fun hg ↦ ?_⟩⟩
   · -- (1)
     have h' : φ ≫ L.map f = ψ ≫ L.map f := h
@@ -310,7 +309,7 @@ theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S)
     let b := L.map (shrinkTarget F')
     obtain ⟨g₀, hg₀⟩ : ∃ g₀ : EnrichedFunctor S D (bifibrantPart U).FullSubcategory,
         L.map (shrinkTarget g₀) = g ≫ b :=
-      exists_shrinkTarget_eq hS h24 hAe U D hD _
+      exists_shrinkTarget_eq hS hAe U D hD _
     have hval : ∀ x, ∃ Y, V Y ∧
         Nonempty ((weakEquivalences A).Q.obj (g₀.obj x).obj ≅ (weakEquivalences A).Q.obj Y) := by
       intro x
@@ -352,11 +351,10 @@ category. Then
 2. its image consists of the maps `g : D → C'` in `hCat_S` such that the essential image of the
    induced functor `hD → hC'` is contained in the essential image of `hf : hC → hC'`.
 
-Theorem A.3.4.8, Theorem A.3.2.24 (1) ("if") and Lemma A.3.4.15 enter as the named hypotheses
-`PathObjectTheorem`, `LocallyFibrantIsFibrant`, `ChunkEnlargement` and
-`DiagramChunkEnlargement`. -/
+Theorem A.3.4.8 and Lemma A.3.4.15 enter as the named hypotheses `PathObjectTheorem`,
+`ChunkEnlargement` and `DiagramChunkEnlargement`. -/
 theorem fullyFaithful_classes (hS : IsExcellentModelCategory S) [MonoidalClosed S]
-    (h8 : PathObjectTheorem.{w, u, max u w} S hS) (h24 : LocallyFibrantIsFibrant S hS)
+    (h8 : PathObjectTheorem.{w, u, max u w} S hS)
     (hChunk : ChunkEnlargement S) (h15 : DiagramChunkEnlargement.{w, u, max u w} S hS)
     {C C' : EnrichedCat.{w, u, w} S} (f : C ⟶ C') (hf : ∀ x y, WeakEquivalence (f.map x y))
     (D : EnrichedCat.{w, u, w} S) :
@@ -377,7 +375,7 @@ theorem fullyFaithful_classes (hS : IsExcellentModelCategory S) [MonoidalClosed 
     rw [isCofibrant_iff, Subsingleton.elim (initial.to h.Z) h.i, cofibration_iff]
     exact h.hi
   have hp : weakEquivalences _ h.p := h.hp.2
-  obtain ⟨h₁, h₂⟩ := fullyFaithful_classes_of_isCofibrant hS h8 h24 hChunk h15 f hf h.Z hZ
+  obtain ⟨h₁, h₂⟩ := fullyFaithful_classes_of_isCofibrant hS h8 hChunk h15 f hf h.Z hZ
   have : IsIso (L.map h.p) := Localization.inverts L _ _ hp
   refine ⟨fun φ ψ hφψ ↦ ?_, fun g ↦ ?_⟩
   · have e : φ ≫ L.map f = ψ ≫ L.map f := hφψ

@@ -7,7 +7,6 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.weakSaturation_bergnerGenerators,
   ``HigherToposTheory.EnrichedModel.kan_enrichedModel_cofibrations,
   ``HigherToposTheory.EnrichedModel.kan_enrichedModel_weakEquivalences,
-  ``HigherToposTheory.EnrichedModel.locallyFibrantIsFibrant_kan,
   ``HigherToposTheory.EnrichedModel.fanFunctor,
   ``HigherToposTheory.EnrichedModel.productFactorization,
   ``HigherToposTheory.EnrichedModel.toPaths,

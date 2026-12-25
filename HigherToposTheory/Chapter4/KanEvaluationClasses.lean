@@ -554,7 +554,7 @@ theorem compEvaluation_eq_of_isCofibrant (D : SmallSimplicialCategory.{s})
   induction z using Quot.ind with | mk x => ?_
   obtain ⟨U, hU, hom⟩ := x
   obtain ⟨g, rfl⟩ := exists_shrinkTarget_eq isExcellentModelCategory_kan
-    locallyFibrantIsFibrant_kan hAe' U D hD hom
+    hAe' U D hD hom
   have e₁ : φD.symm (Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan U hU g)) =
       Quotient.mk _ (underlyingDiagram SSet.{s} g) :=
     φD.symm_apply_eq.2 (hφD U hU g).symm
