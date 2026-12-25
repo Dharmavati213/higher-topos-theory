@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.RealizationConnectivityTopos
+import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 public import Examples.RealizationPrismDegree
 import all Examples.RealizationPrismDegree
 public import Examples.RealizationConnectivityLocalization
@@ -232,7 +233,7 @@ theorem presheaves_walkingArrow_movingBounded_connective (n : ℕ) :
     ¬ IsEquivalenceEdge (term (presheafBoundedArrow.{u,v} n) (n + 1)) ∧
     IsNConnective (↑(n : WithTop ℕ))
       (edgeOfMap (augmentation (presheafBoundedArrow.{u,v} n))) :=
-  ⟨PresheafAmbient.isInfinityTopos.{u,v} ArrowSite.{u},
+  ⟨InfinityToposIsSemitopos.isInfinityTopos_presheaves.{u,v} ArrowSite.{u},
     presheafBoundedArrow_realizes n,
     fun _ hk ↦ presheafBoundedArrow_equivalence_le n hk,
     presheafBoundedArrow_not_equivalence_succ n,

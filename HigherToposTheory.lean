@@ -527,7 +527,6 @@ public import HigherToposTheory.Chapter3.MarkedStraighteningQuillenEquivalence
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 public import HigherToposTheory.Chapter3.RelativeNerve
 public import HigherToposTheory.Chapter3.RelativeNerveBaseChange
-public import HigherToposTheory.Chapter3.RelativeNerveFreeDiagram
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjoint
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjointFiber
 public import HigherToposTheory.Chapter3.RelativeNerveQuillen
@@ -1377,8 +1376,6 @@ public import HigherToposTheory.Chapter6.CechDecalage
 public import HigherToposTheory.Chapter6.SquareShapeCharts
 public import HigherToposTheory.Chapter6.SquareShapeComparison
 public import HigherToposTheory.Chapter6.CechShiftedSquares
-public import HigherToposTheory.Chapter6.InfinitySubobjects
-public import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismDescent
 public import HigherToposTheory.Chapter6.EffectiveGroupoidEfficiency
 public import HigherToposTheory.Chapter6.InfinitySubobjects
@@ -1436,10 +1433,6 @@ public import HigherToposTheory.Chapter6.RepresentableSubobjects
 public import HigherToposTheory.Chapter6.GeneratedSieveImage
 public import HigherToposTheory.Chapter6.SheafPushforwardCriterion
 public import HigherToposTheory.Chapter6.SliceConnectivity
-public import HigherToposTheory.Chapter6.RealizationConnectivitySpaces
-public import HigherToposTheory.Chapter6.RealizationConnectivityLocalization
-public import HigherToposTheory.Chapter6.RealizationStrictCocones
-public import HigherToposTheory.Chapter6.RealizationConnectivityTopos
 public import HigherToposTheory.Chapter6.ConnectivityInvariance
 public import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
