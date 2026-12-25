@@ -2005,6 +2005,7 @@ public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationCounterexa
 public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationInvariance
 public import HigherToposTheory.Chapter1.HomotopyRepresenters
 public import HigherToposTheory.Chapter1.IntervalEndomorphisms
+public import HigherToposTheory.Chapter1.LocallyFibrantRepresentedKan
 public import HigherToposTheory.Chapter1.NerveEnrichedCat
 public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
