@@ -2602,6 +2602,7 @@ public import HigherToposTheory.Chapter7.SubterminalTowerDescent
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.HypercompletionTruncatedTests
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
+public import HigherToposTheory.Chapter7.ToposSpaceTensoring
 public import HigherToposTheory.Foundations.EilenbergMacLaneComparison
 public import HigherToposTheory.Foundations.GroupObjectDescent
 public import HigherToposTheory.Foundations.SimplicialEilenbergMacLane
