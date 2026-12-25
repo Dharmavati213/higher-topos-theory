@@ -1457,7 +1457,6 @@ public import HigherToposTheory.Chapter7.ClosedComplementLocality
 public import HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 public import HigherToposTheory.Chapter7.ClosedComplementSubtopos
 public import HigherToposTheory.Chapter7.ClosedComplementClassOrder
-public import HigherToposTheory.Chapter7.ClosedSubtoposLocale
 public import HigherToposTheory.Chapter7.HomotopyDimension
 public import HigherToposTheory.Chapter7.HeytingVanishing
 public import HigherToposTheory.Chapter7.CoveringDimension
@@ -1842,10 +1841,6 @@ public import HigherToposTheory.Chapter7.PresheavesHypercomplete
 public import HigherToposTheory.Chapter6.DescentToDiscreteObjects
 public import HigherToposTheory.Chapter6.DiscreteObjectLimits
 public import HigherToposTheory.Chapter7.EffectiveEpimorphismZeroTruncation
-public import HigherToposTheory.Chapter6.LocalicTopoi
-public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
-public import HigherToposTheory.Chapter6.LocalicTopologicalLocalizations
-public import HigherToposTheory.Chapter6.LocalicEquivalenceCriterion
 public import HigherToposTheory.Chapter6.MonomorphismFactorization
 public import HigherToposTheory.Chapter6.DisjointSummandMonomorphisms
 public import HigherToposTheory.Chapter6.PresheafConeComparison
@@ -1857,6 +1852,7 @@ public import HigherToposTheory.Chapter7.ClosedSubtoposLocalization
 public import HigherToposTheory.Chapter7.ClosedSubtoposSheaves
 public import HigherToposTheory.Chapter7.ClosedSubtoposPullback
 public import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
+public import HigherToposTheory.Chapter6.LocalicTopoi
 public import HigherToposTheory.Chapter6.PosetNerveFunctors
 public import HigherToposTheory.Chapter6.ZeroTopoiGeometricMorphisms
 public import HigherToposTheory.Chapter1.ReedyModelStructure
@@ -1865,6 +1861,7 @@ public import HigherToposTheory.Chapter5.SmallLeftKanAdjoint
 public import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
 public import HigherToposTheory.Chapter6.GroupoidObjectsLocality
 public import HigherToposTheory.Chapter6.ZeroToposTheorem
+public import HigherToposTheory.Chapter6.TopologicalStronglySaturated
 public import HigherToposTheory.Chapter6.EffectiveGroupoidsInSpaces
 public import HigherToposTheory.Chapter6.RelativeNerveCartesianRealization
 public import HigherToposTheory.Chapter6.SpacesCartesianRealization

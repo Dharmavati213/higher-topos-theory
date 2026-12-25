@@ -1711,22 +1711,6 @@ example : List Lean.Name :=
     ``exists_fiberwiseHomotopy_section_not_leftAnodyne,
     ``exists_fiberwiseHomotopy_section_not_rightAnodyne]
 
--- The locale of a closed subtopos (HTT Corollary 7.3.2.9)
-example : List Lean.Name := [
-  ``closedComplementLocaleOrderIso, ``closedComplementLocaleOrderIso_apply,
-  ``subterminalClass_surjective, ``orderIsoIci, ``orderIsoIci_apply_val,
-  ``IsInfinityTopos.closedComplement_locale,
-  ``IsInfinityTopos.exists_isTopologicalLocalization_closedComplement,
-  ``IsLocalic.closedComplement_zeroLocalic_locale]
-
--- LocalicTopoi
-example : List Lean.Name :=
-  [``HasLocalicEnvelope, ``IsNTopos.hasLocalicEnvelope_self, ``isNTopos_truncatedPresheaves,
-    ``truncationRestriction, ``truncationRestriction_vertex, ``geometricVertex,
-    ``isGeometricPushforward_of_categoricalEquivalences, ``IsNLocalic, ``IsLocalic,
-    ``IsNTopos.isNLocalic_self, ``IsNTopos.categoricalEquivalences_truncationRestriction,
-    ``LocalicStableUnderTopologicalLocalization]
-
 -- ReedyModelStructure and ReedyCoendQuillenBifunctor
 example : List Lean.Name :=
   [``HigherToposTheory.ReedyCategory.HasTrivialEndomorphisms,
@@ -1854,13 +1838,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators,
     ``HigherToposTheory.IsInfinityTopos.isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.IsInfinityTopos.exists_small_monomorphism_generators_of_topologicalLocalization]
-
--- LocalicEquivalenceCriterion
-example : List Lean.Name :=
-  [``nonempty_iso_geometricVertex_iff,
-    ``GeometricMorphism.categoricalEquivalences_of_isLocalic_of_essSurj,
-    ``TruncatedEssentialSurjectivity, ``GeometricMorphism.categoricalEquivalences_of_isLocalic]
-
 
 -- LocalicTopoi
 example : List Lean.Name :=
