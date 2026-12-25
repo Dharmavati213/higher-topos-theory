@@ -2002,6 +2002,7 @@ public import HigherToposTheory.Chapter1.EnrichedTensorConicalLimits
 public import HigherToposTheory.Chapter1.FullSimplicialSubcategoryNerve
 public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationCounterexample
 public import HigherToposTheory.Chapter1.HomotopyColimitMultiplicationInvariance
+public import HigherToposTheory.Chapter1.HomotopyRepresenters
 public import HigherToposTheory.Chapter1.IntervalEndomorphisms
 public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
