@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter6.SheafUniversalProperty
+import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 import all Examples.ProductFiniteLimits
 
 /-!
@@ -26,7 +27,7 @@ private abbrev X : SSet.{1} := PresheafAmbient.presheaves.{0, 0} A
 
 /-- `J : Fun^*(P(Δ[1]), X) → Fun(Δ[1], X)` is fully faithful. -/
 example : SimplicialMap.IsFullyFaithful (leftExactYonedaRestriction.{0, 0} A X) :=
-  isFullyFaithful_leftExactYonedaRestriction A (admitsSmallColimits A)
+  isFullyFaithful_leftExactYonedaRestriction A (presheaves_admitsSmallColimits A)
 
 /-- The Yoneda embedding of `Δ[1]` is left exact. -/
 example : IsLeftExact (PresheafAmbient.yoneda.{0, 0} A) :=
@@ -36,15 +37,16 @@ example : IsLeftExact (PresheafAmbient.yoneda.{0, 0} A) :=
 example : (mapHomotopyCategory (leftExactYonedaRestriction.{0, 0} A X)).essImage
     (HomotopyCategory.mk (functionSpaceVertexEquiv _ _ (PresheafAmbient.yoneda.{0, 0} A))) :=
   (mem_essImage_leftExactYonedaRestriction_iff admitsFiniteColimits_op_deltaOne
-    (admitsSmallColimits A) (hasSmallUniversalColimits A) (hasDisjointCoproducts A)
-    (isEffectiveGroupoid A) _).2 (isLeftExact_yoneda admitsFiniteColimits_op_deltaOne)
+    (presheaves_admitsSmallColimits A) (presheaves_hasSmallUniversalColimits A)
+    (hasDisjointCoproducts A) (isEffectiveGroupoid A) _).2
+      (isLeftExact_yoneda admitsFiniteColimits_op_deltaOne)
 
 /-- `Fun^*(P(Δ[1]), X) ≃ Fun^{lex}(Δ[1], X)`. -/
 example : SimplicialMap.IsCategoricalEquivalence
     (leftExactYonedaCorestriction.{0, 0} admitsFiniteColimits_op_deltaOne X) :=
   isCategoricalEquivalence_leftExactYonedaCorestriction admitsFiniteColimits_op_deltaOne
-    (admitsSmallColimits A)
-    (hasSmallUniversalColimits A) (hasDisjointCoproducts A) (isEffectiveGroupoid A)
+    (presheaves_admitsSmallColimits A)
+    (presheaves_hasSmallUniversalColimits A) (hasDisjointCoproducts A) (isEffectiveGroupoid A)
 
 end
 
