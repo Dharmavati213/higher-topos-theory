@@ -12,6 +12,8 @@ import all HigherToposTheory.Chapter6.GiraudRepresentableLimits
 import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
 import HigherToposTheory.Chapter5.PresheafSmallLimits
 import HigherToposTheory.Chapter6.PresheafGiraudColimits
+import HigherToposTheory.Chapter5.PresheafSlices
+import HigherToposTheory.Chapter6.InfinityToposDescentAmbient
 import all HigherToposTheory.Chapter5.SimpsonPresentability
 import all HigherToposTheory.Chapter5.AccessiblePresheafLocalization
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
@@ -72,7 +74,7 @@ public theorem presheaves_isInfinityTopos (A : SSet.{u}) [A.Quasicategory] :
   refine ⟨A, inferInstance, 𝟙 P, 𝟙 P, hAdj, hFull, hLex, Cardinal.aleph0,
     inferInstance, inferInstance, Cardinal.isRegular_aleph0, ?_, ?_⟩
   · intro K _ _ d
-    exact admitsSmallColimits A d
+    exact admitsSmallColimits_presheaves A d
   · intro K _ _ q hq
     change IsColimitDiagram (q ≫ (𝟙 P ≫ 𝟙 P))
     rwa [Category.id_comp, Category.comp_id]
@@ -92,7 +94,7 @@ public theorem leftExactReflector_of_topos
   let : A.Quasicategory := hA
   let : (ambientSite.{u,w} B).Quasicategory := hYon.1
   have hColA : PresheafAmbient.AdmitsSmallColimits.{u} (PresheafAmbient.presheaves.{u,w} A) :=
-    fun d ↦ PresheafAmbient.admitsSmallColimits A d
+    fun d ↦ admitsSmallColimits_presheaves A d
   obtain ⟨H, hH, hHY⟩ := exists_yonedaExtension B hColA
     ((yoneda.{u,w} B ≫ L) ≫ R₀)
   have hSite : AdmitsFiniteColimits (ambientSite.{u,w} B).op :=
@@ -106,7 +108,7 @@ public theorem leftExactReflector_of_topos
     simpa only [← Category.assoc] using
       hAdj₀.isLimitDiagram_comp _ (hYon.isLimitDiagram_postcomp ‹K.Finite› hq)
   have hHLex := isLeftExact_of_yoneda_giraud hB hColA
-    (hasSmallUniversalColimits A) (hasDisjointCoproducts A) (isEffectiveGroupoid A)
+    (presheaves_hasSmallUniversalColimits A) (hasDisjointCoproducts A) (isEffectiveGroupoid A)
     H hH hHYLex
   have hCompare : AreHomotopic (H ≫ L₀) L := by
     apply yonedaExtension_unique B hColX
@@ -164,8 +166,8 @@ public theorem originalLimitsOfYonedaExtension {C D : SSet.{u}} [C.Quasicategory
     admitsFiniteColimits_op_of_limitDiagrams fun K _ d ↦ by
       obtain ⟨q, hq, hl, _⟩ := wide d
       exact ⟨q, hq, hl⟩
-  refine isLeftExact_of_yoneda_giraud hC (admitsSmallColimits D)
-    (hasSmallUniversalColimits D) (hasDisjointCoproducts D) (isEffectiveGroupoid D) E hE ?_
+  refine isLeftExact_of_yoneda_giraud hC (admitsSmallColimits_presheaves D)
+    (presheaves_hasSmallUniversalColimits D) (hasDisjointCoproducts D) (isEffectiveGroupoid D) E hE ?_
   apply (isLeftExact_iff_preservesFiniteLimitDiagrams hFin _).2
   intro K _ q hq
   obtain ⟨r, hr, hl, hi⟩ := wide (K := K) (simplicialLeftConeDiagram.app K ≫ q)

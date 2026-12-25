@@ -78,10 +78,17 @@ abbrev ambientSiteMap {C D : SSet.{u}} (g : C ⟶ D) :
 
 /-- Restriction of the original space-valued presheaves is precomposition
 by the actual opposite site map. -/
-def restrict {C D : SSet.{u}} (g : C ⟶ D) :
+@[expose] def restrict {C D : SSet.{u}} (g : C ⟶ D) :
     PresheafAmbient.presheaves.{u,w} D ⟶ PresheafAmbient.presheaves.{u,w} C :=
   ambientLift.{u,w}.map
     ((pre ((SSet.uliftFunctor.{u+1,u}).map (SSet.opFunctor.map g))).app spaces.{u})
+
+/-- Restriction is the universe lift of precomposition with the lifted opposite
+site map on the original presheaf quasicategory `Fun((Dᵒᵖ)↑, 𝒮)`. -/
+theorem restrict_eq_ambientLift_map_pre {C D : SSet.{u}} (g : C ⟶ D) :
+    restrict.{u,w} g = ambientLift.{u,w}.map
+      ((pre ((SSet.uliftFunctor.{u+1,u}).map (SSet.opFunctor.map g))).app spaces.{u}) :=
+  rfl
 
 @[simp]
 theorem restrict_id (C : SSet.{u}) :
