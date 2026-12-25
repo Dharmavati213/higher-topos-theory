@@ -12,6 +12,7 @@ import io
 import json
 import re
 import subprocess
+import sys
 
 from tools.check_source_index import read_ledger
 
@@ -31,8 +32,8 @@ COLUMNS = ["proved", "reused", "planned with names", "planned without names", "b
 
 def snapshot(ref):
     sha = subprocess.check_output(
-        ["git", "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"], text=True).strip()
-    src = subprocess.check_output(["git", "show", sha + ":docs/ledger.csv"], text=True)
+        ["git", "rev-parse", "--verify", "--end-of-options", ref + "^{commit}"], encoding="utf-8").strip()
+    src = subprocess.check_output(["git", "show", sha + ":docs/ledger.csv"], encoding="utf-8")
     rows = read_ledger(io.StringIO(src))
     if not rows or len({r["ref"] for r in rows}) != len(rows):
         raise SystemExit("Expected a nonempty ledger with unique references.")
@@ -139,6 +140,8 @@ def report(sha, rows, live=False, other=None):
 
 
 if __name__ == "__main__":
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", default="HEAD")
     parser.add_argument("--compare")
