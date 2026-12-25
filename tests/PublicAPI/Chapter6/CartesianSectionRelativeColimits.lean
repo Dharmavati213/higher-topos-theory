@@ -6,6 +6,7 @@ import HigherToposTheory
 example : List Lean.Name :=
   [``HigherToposTheory.isPRelativeColimitDiagram_coneSection_iff,
     ``HigherToposTheory.isPRelativeColimitDiagram_of_isCartesianSection_of_comparison,
+    ``HigherToposTheory.isPRelativeColimitDiagram_of_isCartesianSection_of_comparison_of_restriction,
     ``HigherToposTheory.CartesianSectionMappingComparison,
     ``HigherToposTheory.CartesianSectionMappingComparisonAt,
     ``HigherToposTheory.cartesianSectionMappingComparisonAt_of_comparison,
