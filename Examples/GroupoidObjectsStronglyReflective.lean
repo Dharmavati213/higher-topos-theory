@@ -6,8 +6,8 @@ import Examples.GroupoidObjectsLocality
 /-!
 # Examples for strong reflectivity of groupoid objects (HTT Proposition 6.1.2.9)
 
-* In `Fun(N(Δ)ᵒᵖ, 𝒮)` the groupoid objects form a strongly reflective subcategory, with no
-  hypothesis: the presentability of `Fun(N(Δ)ᵒᵖ, 𝒮)` is discharged.
+* HTT Proposition 6.1.2.9 applies with no further hypothesis to every presentable quasicategory,
+  e.g. to `𝒮` and to the presheaf quasicategory `printedPresheaves A` of any small `A`.
 * For the presheaf quasicategory `printedPresheaves A`, the 5.5.4.15 interface
   `HasAccessibleSmallSetLocalizations` holds unconditionally.
 * Moving witnesses in `spaces.{0}`: the non-constant Čech nerve `U_good` of `Bool ⟶ PUnit` lies in
@@ -31,7 +31,21 @@ noncomputable section
 
 /-- HTT Proposition 6.1.2.9 for `C = 𝒮`, with no hypothesis. -/
 example : IsStronglyReflectiveSubcategory.{u, u + 1} (groupoidObjectProperty spaces.{u}) :=
-  isStronglyReflectiveSubcategory_groupoidObjectProperty_spaces
+  isStronglyReflectiveSubcategory_groupoidObjectProperty isPresentableQuasicategory_spaces
+
+/-- HTT Proposition 6.1.2.9 for the presheaf quasicategory `P(A) = Fun(Aᵒᵖ, 𝒮)` of any small
+simplicial set `A`, with no hypothesis. -/
+example (A : SSet.{u}) :
+    IsStronglyReflectiveSubcategory.{u, u + 1} (groupoidObjectProperty (printedPresheaves A)) :=
+  isStronglyReflectiveSubcategory_groupoidObjectProperty
+    (isPresentableQuasicategory_printedPresheaves A)
+
+/-- `Fun(N(Δ)ᵒᵖ, P(A))` is presentable for every small simplicial set `A` (HTT Proposition
+5.5.3.6). -/
+example (A : SSet.{u}) :
+    IsPresentableQuasicategory.{u, u + 1} (simplicialObjectCategory (printedPresheaves A)) :=
+  isPresentableQuasicategory_simplicialObjectCategory
+    (isPresentableQuasicategory_printedPresheaves A)
 
 /-- The 5.5.4.15 interface holds on every presheaf quasicategory. -/
 example (A : SSet.{u}) :
@@ -87,8 +101,7 @@ example :
   let : (simplicialObjectCategory spaces.{0}).Quasicategory :=
     functorSimplicialSet_quasicategory _ _
   obtain ⟨-, -, -, W, hW, hProp, L, hL, ⟨η, hη, hηW⟩, -, -⟩ :=
-    groupoidObjects_stronglyReflective_of_isPresentable.{0, 1} isPresentableQuasicategory_spaces
-      isPresentableQuasicategory_simplicialObjectCategory_spaces
+    groupoidObjects_stronglyReflective_of_isPresentable.{0} isPresentableQuasicategory_spaces
   obtain ⟨U_good, U_bad, hGoodNc, hGood, hBadNc, hBad⟩ :=
     GroupoidObjectsLocalityExamples.exists_nonconstant_groupoid_and_nonGroupoid_spaces
   have hLocIff (U : SimplicialObjectIn spaces.{0}) :

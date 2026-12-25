@@ -22,7 +22,6 @@ ref,reason
 5.5.3.7,partial: the first assertion and a fixed-target equivalence are proved; the left adjointness of S ↦ P(S) is missing
 5.5.6.22,assumes a truncation functor or an infinity-topos; its existence for presentable C (Proposition 5.5.6.18) is not proved
 5.5.7.7,"defines the notation, but the restricted equivalence between Pr^L_kappa and (Pr^R_kappa)^op that it asserts is not formalized"
-6.1.2.9,"assumes the presentability of Fun(N(Delta)^op, C) (Proposition 5.5.3.6, not on main); proved unconditionally only for C = spaces"
 6.2.2.11,"partial: left exactness of the plus construction is proved; the Cartesian fibration, cofinality and colimit formula are not stated"
 6.3.3.3,partial: accessibility of the ambient section category is not yet proved
 6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
