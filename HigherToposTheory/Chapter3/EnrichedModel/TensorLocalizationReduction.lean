@@ -115,7 +115,7 @@ theorem tensorLocalizationTest_iff_of_weakEquivalence {A A' : EnrichedCat.{w,u,w
       · rintro ⟨φ, rfl⟩
         have hm : g ≫ φ ≫ inv (L.map f) ∈ Set.range (fun φ ↦ g ≫ φ) := ⟨_, rfl⟩
         rw [h₂] at hm
-        change ∀ q, _ 
+        change ∀ q, _
         rw [hset']
         rw [Category.assoc]
         exact hm
