@@ -445,13 +445,13 @@ theorem topDiagram_realizes_presentableFibration_and_prL_dual :
     rw [areHomotopic_iff_functionSpaceIsoClass_eq]
     have h1 := prLToPrROpBijection_eq_postcomp χL
     have h2 : prLToPrROpBijection _ (SSet.functionSpaceIsoClass χL) =
-        opIsoClassesEquiv _ _ (prLToPrRBijection _ (SSet.functionSpaceIsoClass χL)) :=
+        opFunctorIsoClassesEquiv _ _ (prLToPrRBijection _ (SSet.functionSpaceIsoClass χL)) :=
       prLToPrROpBijection_apply _
-    have h3 : opIsoClassesEquiv _ _ (SSet.functionSpaceIsoClass topDiagramOp) =
+    have h3 : opFunctorIsoClassesEquiv _ _ (SSet.functionSpaceIsoClass topDiagramOp) =
         SSet.functionSpaceIsoClass
           (opFunctorCompOpFunctorIso.inv.app _ ≫ opFunctor.map topDiagramOp) :=
-      opIsoClassesEquiv_apply topDiagramOp
-    exact h1.symm.trans (h2.trans ((congrArg (opIsoClassesEquiv _ _) hBij).trans h3))
+      opFunctorIsoClassesEquiv_apply topDiagramOp
+    exact h1.symm.trans (h2.trans ((congrArg (opFunctorIsoClassesEquiv _ _) hBij).trans h3))
   exact ⟨χL, hBij, hOp⟩
 
 private inductive EmptyPoset : Type 0 where

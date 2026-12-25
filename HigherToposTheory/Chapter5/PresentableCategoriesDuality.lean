@@ -312,7 +312,7 @@ theorem ClassifiesLargeCocartesianFibration.isPresentableFibration_iff_factorsTh
     have := D.2
     have : (L.obj C.1).Quasicategory := (quasicategory_ulift_iff C.1).2 C.2
     have : (L.obj D.1).Quasicategory := (quasicategory_ulift_iff D.1).2 D.2
-    have hEq := hχ.areEquivalentFunctors e hg hF
+    have hEq := hχ.areEquivalentFunctors_edge e hg hF
     obtain ⟨a, b, ha, hb, -⟩ := id hEq
     have h0 : IsPresentableQuasicategory.{u, u + 1} C.1 ↔
         IsPresentableQuasicategory.{u, u + 2} (pullback p (edgeEndpointPoint e 0)) :=
@@ -371,14 +371,8 @@ theorem ClassifiesLargeCartesianFibration.isPresentableFibration_iff_factorsThro
     have := D.2
     have : (L.obj C.1).Quasicategory := (quasicategory_ulift_iff C.1).2 C.2
     have : (L.obj D.1).Quasicategory := (quasicategory_ulift_iff D.1).2 D.2
-    have := (ambientOppositeEdgeSource (e ≫ oppositeOfClassifier χ)).2
-    have := (ambientOppositeEdgeTarget (e ≫ oppositeOfClassifier χ)).2
-    have hE : AreEquivalentFunctors (ambientOppositeEdgeFunctor (e ≫ oppositeOfClassifier χ)) F := by
-      have h := _root_.HigherToposTheory.areEquivalentFunctors_ambientOppositeEdgeFunctor F
-      rw [← hF, ← Category.assoc, ← oppositeOfClassifier_edge'] at h
-      exact h
-    have h1 := hχ.areEquivalentFunctors_ambientOppositeEdgeFunctor e hg
-    have hEq : AreEquivalentFunctors g (L.map F) := h1.trans hE.ulift
+    have hEq : AreEquivalentFunctors g (L.map F) :=
+      hχ.areEquivalentFunctors_edge e hg hF
     obtain ⟨a, b, ha, hb, -⟩ := id hEq
     have h0 : IsPresentableQuasicategory.{u, u + 1} C.1 ↔
         IsPresentableQuasicategory.{u, u + 2} (pullback p (edgeEndpointPoint e 1)) :=
@@ -437,27 +431,6 @@ private theorem oppositeOfClassifier_surjective {T : SSet.{v + 1}}
   rw [← Category.assoc, Category.assoc (opFunctorCompOpFunctorIso.inv.app T), h1,
     Category.assoc, Iso.inv_hom_id, Category.comp_id]
 
-private theorem areHomotopic_oppositeOfClassifier_iff {T : SSet.{v + 1}}
-    {χ₀ χ₁ : T.op ⟶ catInfinity.{v}} :
-    AreHomotopic (oppositeOfClassifier χ₀) (oppositeOfClassifier χ₁) ↔ AreHomotopic χ₀ χ₁ := by
-  refine ⟨fun h ↦ ?_, fun h ↦ (h.op.comp_left _).comp_right _⟩
-  have h1 : AreHomotopic (opFunctorCompOpFunctorIso.inv.app T ≫ opFunctor.map χ₀)
-      (opFunctorCompOpFunctorIso.inv.app T ≫ opFunctor.map χ₁) := by
-    have h' := h.comp_right catInfinity.oppositeIso.inv
-    simp only [oppositeOfClassifier, Category.assoc, Iso.hom_inv_id, Category.comp_id] at h'
-    exact h'
-  have h2 : AreHomotopic (opFunctor.map χ₀) (opFunctor.map χ₁) := by
-    have h' := h1.comp_left (opFunctorCompOpFunctorIso.hom.app T)
-    simpa only [← Category.assoc, Iso.hom_inv_id_app, Category.id_comp] using h'
-  have : catInfinity.{v}.op.Quasicategory := quasicategory_op
-  have h3 := (h2.op.comp_left (opFunctorCompOpFunctorIso.inv.app T.op)).comp_right
-    (opFunctorCompOpFunctorIso.hom.app catInfinity.{v})
-  have key (χ : T.op ⟶ catInfinity.{v}) :
-      (opFunctorCompOpFunctorIso.inv.app T.op ≫ opFunctor.map (opFunctor.map χ)) ≫
-        opFunctorCompOpFunctorIso.hom.app catInfinity.{v} = χ := by
-    ext d x; rfl
-  rwa [key, key] at h3
-
 /-- Every presentable fibration in `SSet.{u + 1}` is classified, as a Cartesian fibration, by a
 functor to `Pr^R`, unique up to homotopy of functors to `Pr^R`. -/
 theorem PresentableFibrations.IsPresentableFibration.exists_classifier_prR
@@ -514,8 +487,8 @@ theorem presentableFibrationsEquivalent_iff_op {S : SSet.{u + 1}}
     (p q : PresentableFibrationOver.{u} S) :
     PresentableFibrationsEquivalent p q ↔
       CartesianFibrationsEquivalent (opFunctor.map p.hom) (opFunctor.map q.hom) :=
-  cartesianFibrationsEquivalent_iff_op p.isPresentable.isCartesian q.isPresentable.isCartesian
-    p.isPresentable.isCocartesian q.isPresentable.isCocartesian
+  cartesianFibrationsEquivalent_op_iff p.isPresentable.isCartesian p.isPresentable.isCocartesian
+    q.isPresentable.isCartesian q.isPresentable.isCocartesian
 
 /-- Setoid of presentable fibrations over `S : SSet.{u + 1}` up to equivalence. -/
 @[expose] def presentableFibrationSetoid (S : SSet.{u + 1}) :
@@ -707,8 +680,8 @@ private theorem prLPrRRelated_unique_right {S : SSet.{u + 2}}
   have hL₁' := hL₁.of_areHomotopic (hL.comp_right prL.{u}.ι)
   have heqOp := hL₁'.cartesianFibrationsEquivalent_op hL₂
   have heq : CartesianFibrationsEquivalent p₁ p₂ :=
-    (cartesianFibrationsEquivalent_iff_op hp₁.isCartesian hp₂.isCartesian
-      hp₁.isCocartesian hp₂.isCocartesian).2 heqOp
+    (cartesianFibrationsEquivalent_op_iff hp₁.isCartesian hp₁.isCocartesian
+      hp₂.isCartesian hp₂.isCocartesian).2 heqOp
   have hR₁' := hR₂.of_cartesianFibrationsEquivalent hp₁.isCartesian heq
   exact areHomotopic_of_comp_prRAt_ι.{u, u + 1}
     (areHomotopic_oppositeOfClassifier_iff.1 (hR₁.areHomotopic hR₁'))
@@ -726,8 +699,8 @@ private theorem prLPrRRelated_unique_left {S : SSet.{u + 2}}
   have hR₁' := hR₁.of_areHomotopic (areHomotopic_oppositeOfClassifier_iff.2 (hR.comp_right prR.{u}.ι))
   have heq := hR₁'.cartesianFibrationsEquivalent hR₂
   have heqOp : CartesianFibrationsEquivalent (opFunctor.map p₁) (opFunctor.map p₂) :=
-    (cartesianFibrationsEquivalent_iff_op hp₁.isCartesian hp₂.isCartesian
-      hp₁.isCocartesian hp₂.isCocartesian).1 heq
+    (cartesianFibrationsEquivalent_op_iff hp₁.isCartesian hp₁.isCocartesian
+      hp₂.isCartesian hp₂.isCocartesian).1 heq
   have hL₁' := hL₂.of_cartesianFibrationsEquivalent_op hp₁.isCocartesian heqOp
   exact areHomotopic_of_comp_prLAt_ι.{u, u + 1} (hL₁.areHomotopic hL₁')
 
@@ -854,69 +827,20 @@ theorem prLToPrRBijection_ulift_eq (S : SSet.{u + 1})
 
 /-! ### Section 5: HTT Corollary 5.5.3.4 — Canonical isomorphism `Pr^L ≃ (Pr^R)ᵒᵖ` in `hCat_∞` -/
 
-/-- Canonical bijection `[Sᵒᵖ, C] ≃ [S, Cᵒᵖ]` for any simplicial set `S` and quasicategory `C`,
-natural in `S`. -/
-def opIsoClassesEquiv (S C : SSet.{v}) [C.Quasicategory] :
-    (hoFunctor ⋙ isomorphismClasses).obj (functorSimplicialSet S.op C) ≃
-      (hoFunctor ⋙ isomorphismClasses).obj (functorSimplicialSet S C.op) := by
-  have : C.op.Quasicategory := quasicategory_op
-  let fwd (f : S.op ⟶ C) : S ⟶ C.op := opFunctorCompOpFunctorIso.inv.app S ≫ opFunctor.map f
-  let bwd (g : S ⟶ C.op) : S.op ⟶ C := opFunctor.map g ≫ opFunctorCompOpFunctorIso.hom.app C
-  have hfb (f : S.op ⟶ C) : bwd (fwd f) = f := by ext d x; rfl
-  have hbf (g : S ⟶ C.op) : fwd (bwd g) = g := by ext d x; rfl
-  have hHomFwd {f₁ f₂ : S.op ⟶ C} (h : AreHomotopic f₁ f₂) : AreHomotopic (fwd f₁) (fwd f₂) :=
-    h.op.comp_left _
-  have hHomBwd {g₁ g₂ : S ⟶ C.op} (h : AreHomotopic g₁ g₂) : AreHomotopic (bwd g₁) (bwd g₂) :=
-    h.op.comp_right _
-  let toFun : (hoFunctor ⋙ isomorphismClasses).obj (functorSimplicialSet S.op C) →
-      (hoFunctor ⋙ isomorphismClasses).obj (functorSimplicialSet S C.op) := fun z ↦
-    SSet.functionSpaceIsoClass (fwd (SSet.functionSpaceIsoClass_surjective S.op C z).choose)
-  refine Equiv.ofBijective toFun ⟨?_, ?_⟩
-  · intro z₁ z₂ h
-    have hz₁ := (SSet.functionSpaceIsoClass_surjective S.op C z₁).choose_spec
-    have hz₂ := (SSet.functionSpaceIsoClass_surjective S.op C z₂).choose_spec
-    have h1 : AreHomotopic (fwd (SSet.functionSpaceIsoClass_surjective S.op C z₁).choose)
-        (fwd (SSet.functionSpaceIsoClass_surjective S.op C z₂).choose) :=
-      (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 h
-    have h2 := hHomBwd h1
-    rw [hfb, hfb] at h2
-    rw [← hz₁, ← hz₂]
-    exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h2
-  · intro w
-    obtain ⟨g, rfl⟩ := SSet.functionSpaceIsoClass_surjective S C.op w
-    refine ⟨SSet.functionSpaceIsoClass (bwd g), ?_⟩
-    change SSet.functionSpaceIsoClass (fwd _) = SSet.functionSpaceIsoClass g
-    have hEq := (SSet.functionSpaceIsoClass_surjective S.op C
-      (SSet.functionSpaceIsoClass (bwd g))).choose_spec
-    have h1 := hHomFwd ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hEq)
-    rw [hbf] at h1
-    exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h1
-
-@[simp]
-theorem opIsoClassesEquiv_apply {S C : SSet.{v}} [C.Quasicategory] (f : S.op ⟶ C) :
-    opIsoClassesEquiv S C (SSet.functionSpaceIsoClass f) =
-      SSet.functionSpaceIsoClass (opFunctorCompOpFunctorIso.inv.app S ≫ opFunctor.map f) := by
-  have : C.op.Quasicategory := quasicategory_op
-  change SSet.functionSpaceIsoClass _ = SSet.functionSpaceIsoClass _
-  rw [← areHomotopic_iff_functionSpaceIsoClass_eq]
-  have hEq := (SSet.functionSpaceIsoClass_surjective S.op C
-    (SSet.functionSpaceIsoClass f)).choose_spec
-  exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hEq).op.comp_left _
-
 /-- Natural bijection `[S, Pr^L] ≃ [S, (Pr^R)ᵒᵖ]` obtained by composing `prLToPrRBijection` with
-`opIsoClassesEquiv`. -/
+`opFunctorIsoClassesEquiv`. -/
 def prLToPrROpBijection (S : SSet.{u + 2}) :
     (hoFunctor ⋙ isomorphismClasses).obj (functorSimplicialSet S (prL.{u} : SSet.{u + 2})) ≃
       (hoFunctor ⋙ isomorphismClasses).obj
         (functorSimplicialSet S ((prR.{u} : SSet.{u + 2})).op) :=
-  (prLToPrRBijection S).trans (opIsoClassesEquiv S (prR.{u} : SSet.{u + 2}))
+  (prLToPrRBijection S).trans (opFunctorIsoClassesEquiv S (prR.{u} : SSet.{u + 2}))
 
-/-- Evaluation of `prLToPrROpBijection` as `opIsoClassesEquiv ∘ prLToPrRBijection`. -/
+/-- Evaluation of `prLToPrROpBijection` as `opFunctorIsoClassesEquiv ∘ prLToPrRBijection`. -/
 theorem prLToPrROpBijection_apply {S : SSet.{u + 2}}
     (x : (hoFunctor ⋙ isomorphismClasses).obj
       (functorSimplicialSet S (prL.{u} : SSet.{u + 2}))) :
     prLToPrROpBijection S x =
-      opIsoClassesEquiv S (prR.{u} : SSet.{u + 2}) (prLToPrRBijection S x) := by
+      opFunctorIsoClassesEquiv S (prR.{u} : SSet.{u + 2}) (prLToPrRBijection S x) := by
   rfl
 
 /-- Naturality of `prLToPrROpBijection` in `f : S' ⟶ S`. -/
@@ -929,12 +853,12 @@ theorem prLToPrROpBijection_naturality {S' S : SSet.{u + 2}} (f : S' ⟶ S)
     opFunctor.map ψ ≫ opFunctorCompOpFunctorIso.hom.app (prR.{u} : SSet.{u + 2})
   have hψ : opFunctorCompOpFunctorIso.inv.app S ≫ opFunctor.map χR = ψ := by ext d x; rfl
   have h1 : prLToPrRBijection S (SSet.functionSpaceIsoClass χL) = SSet.functionSpaceIsoClass χR := by
-    apply (opIsoClassesEquiv S (prR.{u} : SSet.{u + 2})).injective
-    rw [opIsoClassesEquiv_apply, hψ]
+    apply (opFunctorIsoClassesEquiv S (prR.{u} : SSet.{u + 2})).injective
+    rw [opFunctorIsoClassesEquiv_apply, hψ]
     exact h
   have h2 := prLToPrRBijection_naturality f χL χR h1
-  change opIsoClassesEquiv S' _ (prLToPrRBijection S' (SSet.functionSpaceIsoClass (f ≫ χL))) = _
-  rw [h2, opIsoClassesEquiv_apply]
+  change opFunctorIsoClassesEquiv S' _ (prLToPrRBijection S' (SSet.functionSpaceIsoClass (f ≫ χL))) = _
+  rw [h2, opFunctorIsoClassesEquiv_apply]
   have hfψ : opFunctorCompOpFunctorIso.inv.app S' ≫ opFunctor.map (opFunctor.map f ≫ χR) =
       f ≫ ψ := by
     ext d x; rfl
@@ -1148,10 +1072,10 @@ theorem prLToPrROp_edge_isQuasicategoryLeftAdjoint
     opFunctor.map (eL ≫ prLToPrROp.{u}) ≫ opFunctorCompOpFunctorIso.hom.app _
   have hRel : PrLPrRRelated eL χR := by
     rw [← prLToPrRBijection_eq_iff]
-    apply (opIsoClassesEquiv (Δ[1] : SSet.{u + 2}) (prR.{u} : SSet.{u + 2})).injective
+    apply (opFunctorIsoClassesEquiv (Δ[1] : SSet.{u + 2}) (prR.{u} : SSet.{u + 2})).injective
     have hψ : opFunctorCompOpFunctorIso.inv.app Δ[1] ≫ opFunctor.map χR = eL ≫ prLToPrROp.{u} := by
       ext d x; rfl
-    rw [opIsoClassesEquiv_apply, hψ]
+    rw [opFunctorIsoClassesEquiv_apply, hψ]
     exact prLToPrROpBijection_eq_postcomp eL
   obtain ⟨X, p, hL, hR⟩ := hRel
   have hp : IsPresentableFibration.{u, u + 2} p :=
@@ -1175,16 +1099,9 @@ theorem prLToPrROp_edge_isQuasicategoryLeftAdjoint
     rw [opFunctor.map_id, Category.comp_id, ← Category.assoc]
     exact hG
   have hEqL : AreEquivalentFunctors gL (L.map F) :=
-    hL.areEquivalentFunctors (𝟙 _) hgL heL_eq
-  have := (ambientOppositeEdgeSource (𝟙 (Δ[1] : SSet.{u + 2}) ≫ oppositeOfClassifier (χR ≫ prR.{u}.ι))).2
-  have := (ambientOppositeEdgeTarget (𝟙 (Δ[1] : SSet.{u + 2}) ≫ oppositeOfClassifier (χR ≫ prR.{u}.ι))).2
-  have hE : AreEquivalentFunctors
-      (ambientOppositeEdgeFunctor (𝟙 (Δ[1] : SSet.{u + 2}) ≫ oppositeOfClassifier (χR ≫ prR.{u}.ι))) G := by
-    have h := _root_.HigherToposTheory.areEquivalentFunctors_ambientOppositeEdgeFunctor G
-    rw [← heR_eq, ← Category.assoc, ← oppositeOfClassifier_edge'] at h
-    exact h
+    hL.areEquivalentFunctors_edge (𝟙 _) hgL heL_eq
   have hEqR : AreEquivalentFunctors gR (L.map G) :=
-    (hR.areEquivalentFunctors_ambientOppositeEdgeFunctor (𝟙 _) hgR).trans hE.ulift
+    hR.areEquivalentFunctors_edge (𝟙 _) hgR heR_eq
   exact exists_adjoint_of_areEquivalentFunctors_ulift hAdj_g hEqL hEqR
 
 end

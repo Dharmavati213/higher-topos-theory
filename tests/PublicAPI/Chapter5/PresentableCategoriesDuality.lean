@@ -22,8 +22,6 @@ example : List Lean.Name :=
    ``HigherToposTheory.prLToPrRBijection_eq_iff,
    ``HigherToposTheory.prLToPrRBijection_naturality,
    ``HigherToposTheory.prLToPrRBijection_ulift_eq,
-   ``HigherToposTheory.opIsoClassesEquiv,
-   ``HigherToposTheory.opIsoClassesEquiv_apply,
    ``HigherToposTheory.prLToPrROpBijection,
    ``HigherToposTheory.prLToPrROpBijection_apply,
    ``HigherToposTheory.prLToPrROpBijection_naturality,
