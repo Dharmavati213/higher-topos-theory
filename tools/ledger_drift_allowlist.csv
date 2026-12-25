@@ -23,7 +23,6 @@ ref,reason
 6.3.5.10,the classifying functor into the coslice of LTop is missing
 6.3.5.19,"defines sheaves for an abstract ambient quasicategory, not instantiated at LTop"
 6.3.5.22,defines universal morphisms for an abstract system of functors; LTop is not instantiated and Remark 6.3.5.18 is only partial
-6.4.4.7,locality is proved as criterion (3) of Lemma 6.1.3.7; its equivalence with Definition 6.1.3.8 is not formalized
 6.5.1.15,ledger status is refuted: only the finite-degree correction is proved
 6.5.4.7,proves only the definitions and some consequences of the remark
 7.1.4.1,ledger status is refuted: only a corrected statement is proved
