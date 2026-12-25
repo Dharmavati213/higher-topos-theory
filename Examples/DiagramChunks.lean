@@ -16,8 +16,8 @@ of maps commuting with both legs. Shifting every object by two is such a map, an
 three projections recover it. Shifting only the apex is not.
 
 Lemma A.3.4.10, Corollary A.3.4.11 and Proposition A.3.4.12 are then instantiated for the
-Kan–Quillen model structure on simplicial sets, with Theorem A.3.4.8, the "if" direction of
-Theorem A.3.2.24 (1) and Lemma A.3.4.15 as the named hypotheses of the general statements.
+Kan–Quillen model structure on simplicial sets, with Theorem A.3.4.8 and Lemma A.3.4.15 as the named hypotheses of the general statements;
+the "if" direction of Theorem A.3.2.24 (1) comes from `main`.
 Corollary A.3.4.11 is applied to the inclusion `V° → U°` of nested full subcategories, which is
 the identity on mapping spaces but in general not surjective on objects.
 -/
