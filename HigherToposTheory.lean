@@ -2645,6 +2645,8 @@ public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.HypercompletionTruncatedTests
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
 public import HigherToposTheory.Chapter7.ToposSpaceTensoring
+public import HigherToposTheory.Chapter7.UnaryOMinimalTransfer
+public import HigherToposTheory.Chapter7.UnaryOMinimalTypeSpace
 public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandContinuousActions
