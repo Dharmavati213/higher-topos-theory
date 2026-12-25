@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.LocalicSheafRestriction
 public import HigherToposTheory.Chapter6.TruncatedToposSiteRecognition
+public import Mathlib.Data.ENat.Basic
 
 import all HigherToposTheory.Chapter5.IndAmbientCones
 import all HigherToposTheory.Chapter5.PresheafColimitAdjunction
@@ -16,6 +17,7 @@ import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 import HigherToposTheory.Chapter5.AccessibleFunctorPresentations
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.QuasicategoryAdjunctionTransport
+import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 import HigherToposTheory.Chapter6.LeftExactLocalizations
 import HigherToposTheory.Chapter6.PresheafLeftExactness
 import HigherToposTheory.Chapter6.SlicePresentability
@@ -45,8 +47,13 @@ This module completes the unconditional formalization of
    `n`-category `C` admitting finite limits and a Grothendieck topology `J` on `C`.
 4. `IsLocalic.of_categoricalEquivalences`: invariance of `IsLocalic.{u, v} n` under categorical
    equivalences.
-5. `localicStableUnderTopologicalLocalization`: **HTT Proposition 6.4.5.9** unconditionally —
-   every topological localization of an `n`-localic ∞-topos is `n`-localic.
+5. `localicStableUnderTopologicalLocalization`: finite-`n` case (`n : ℕ`) of HTT Proposition
+   6.4.5.9 — every topological localization of an `n`-localic ∞-topos is `n`-localic.
+6. `isInfinityTopos_of_isTopologicalLocalization`: the `n = ∞` case of HTT Proposition 6.4.5.9 —
+   every topological localization of an ∞-topos is an ∞-topos (via HTT Corollary 6.2.1.6).
+7. `IsENatLocalic` and `isENatLocalic_of_isTopologicalLocalization`: unified `0 ≤ n ≤ ∞`
+   (`n : ENat`) packaging of **HTT Proposition 6.4.5.9** covering both finite `n : ℕ` and
+   `n = ∞` (`⊤`).
 -/
 
 public section
@@ -951,13 +958,82 @@ theorem IsLocalic.of_categoricalEquivalences {n : ℕ}
   exact (localicPresheafCharacterization.{u, v} n Y).2
     ⟨C, hC, hCn, hCfin, L ≫ e, isTopologicalLocalization_comp_categoricalEquivalences hL he⟩
 
-/-- **HTT Proposition 6.4.5.9 (in full generality).** Let `X` be an `n`-localic ∞-topos (for any
-finite `n : ℕ` and arbitrary ambient universe `max (u + 1) v`). Then every topological localization
-`L : X ⟶ X'` of `X` is also `n`-localic. -/
+/-- **HTT Proposition 6.4.5.9, finite-`n` case.** Let `X` be an `n`-localic ∞-topos for a finite
+`n : ℕ` in arbitrary ambient universe `max (u + 1) v`. Then every topological localization
+`L : X ⟶ X'` of `X` is also `n`-localic. See `isInfinityTopos_of_isTopologicalLocalization`
+for the `n = ∞` case and `isENatLocalic_of_isTopologicalLocalization` for the unified `0 ≤ n ≤ ∞`
+(`n : ENat`) statement. -/
 theorem localicStableUnderTopologicalLocalization (n : ℕ) :
     LocalicStableUnderTopologicalLocalization.{u, v} n :=
   localicStableUnderTopologicalLocalization_of_presheafCharacterization
     (localicPresheafCharacterization.{u, v} n)
+
+/-- **HTT Proposition 6.4.5.9, `n = ∞` case.** Every topological localization `L : X ⟶ X'` of an
+∞-topos `X` (in arbitrary ambient universe `max (u + 1) v`) is again an ∞-topos: since `X` is
+accessible with universal small colimits and finite limits, `L` is accessible and left exact
+(HTT Corollary 6.2.1.6), so composing with a presheaf presentation `𝒫(C) ⟶ X` exhibits `X'` as an
+accessible left exact localization of `𝒫(C)`. -/
+theorem isInfinityTopos_of_isTopologicalLocalization
+    {X X' : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) (L : X ⟶ X')
+    (hL : let : X.Quasicategory := hX.quasicategory
+      IsTopologicalLocalization.{max (u + 1) v, u} L) :
+    IsInfinityTopos.{u, v} X' := by
+  let : X.Quasicategory := hX.quasicategory
+  let : X'.Quasicategory := by
+    obtain ⟨_, hAdj, -⟩ := hL.1
+    obtain ⟨M, -, -⟩ := hAdj
+    exact M.targetQuasicategory
+  obtain ⟨κ_acc, hAcc⟩ := InfinityToposIsSemitopos.isKappaAccessibleQuasicategory_of_isInfinityTopos hX
+  have hFin := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hX.admitsFiniteColimits_op
+  obtain ⟨hLex, G, hAdj, hG, κ₁, -, h₁⟩ :=
+    isAccessibleOfSize_and_isLeftExact_of_isTopologicalLocalization L hAcc
+      hX.admitsSmallColimits hFin hX.hasSmallUniversalColimits_anyUniverse hL
+  obtain ⟨C, hC, L₀, R₀, hAdj₀, hR₀, hlex₀, κ₀, h₀⟩ := hX
+  let : (PresheafAmbient.presheaves.{u, v} C).Quasicategory := h₀.sourceQuasicategory
+  have hκ : (max κ₀ κ₁).IsRegular := by
+    rcases max_choice κ₀ κ₁ with h | h <;> rw [h]
+    exacts [h₀.isRegular, h₁.isRegular]
+  refine ⟨C, hC, L₀ ≫ L, G ≫ R₀,
+    isQuasicategoryLeftAdjoint_comp L₀ L R₀ G hAdj₀ hAdj,
+    hG.comp hR₀, hlex₀.comp hLex, max κ₀ κ₁,
+    inferInstance, inferInstance, hκ,
+    fun hK d ↦ h₀.exists_colimit (hK.of_le h₀.isRegular (le_max_left _ _)) d,
+    fun hK c hc ↦ ?_⟩
+  have hK₀ := hK.of_le h₀.isRegular (le_max_left _ _)
+  have h := hAdj₀.isColimitDiagram_comp_right hR₀ (h₀.exists_colimit hK₀)
+    (h₀.preserves_colimit hK₀) _ (h₁.preserves_colimit (hK.of_le h₁.isRegular (le_max_right _ _)) _
+      (hAdj₀.isColimitDiagram_comp c hc))
+  exact (congrArg IsColimitDiagram (show c ≫ (L₀ ≫ L) ≫ G ≫ R₀ =
+    ((c ≫ L₀) ≫ L ≫ G) ≫ R₀ by simp only [Category.assoc])).mpr h
+
+set_option linter.checkUnivs false in
+/-- `n`-localic ∞-topoi for `n : ENat` (`0 ≤ n ≤ ∞`), matching HTT Definition 6.4.5.8:
+`IsLocalic.{u, v} m X` for finite `n = (m : ℕ)` and `IsInfinityTopos.{u, v} X` for `n = ⊤` (`∞`,
+where every ∞-topos is `∞`-localic). -/
+@[expose] def IsENatLocalic (n : ENat) (X : SSet.{max (u + 1) v}) : Prop :=
+  match n with
+  | (m : ℕ) => IsLocalic.{u, v} m X
+  | ⊤ => IsInfinityTopos.{u, v} X
+
+/-- Every `n`-localic ∞-topos (for any `0 ≤ n ≤ ∞`) is an ∞-topos. -/
+theorem IsENatLocalic.isInfinityTopos {n : ENat} {X : SSet.{max (u + 1) v}}
+    (h : IsENatLocalic.{u, v} n X) : IsInfinityTopos.{u, v} X := by
+  cases n with
+  | top => exact h
+  | coe m => exact IsLocalic.isInfinityTopos h
+
+/-- **HTT Proposition 6.4.5.9.** Let `X` be an `n`-localic ∞-topos for any `0 ≤ n ≤ ∞` (`n : ENat`)
+and arbitrary ambient universe `max (u + 1) v`. Then every topological localization `L : X ⟶ X'` of
+`X` is also `n`-localic (combining `localicStableUnderTopologicalLocalization` for finite `n : ℕ`
+and `isInfinityTopos_of_isTopologicalLocalization` for `n = ∞`). -/
+theorem isENatLocalic_of_isTopologicalLocalization (n : ENat)
+    {X X' : SSet.{max (u + 1) v}} (hX : IsENatLocalic.{u, v} n X) (L : X ⟶ X')
+    (hL : let : X.Quasicategory := hX.isInfinityTopos.quasicategory
+      IsTopologicalLocalization.{max (u + 1) v, u} L) :
+    IsENatLocalic.{u, v} n X' := by
+  cases n with
+  | top => exact isInfinityTopos_of_isTopologicalLocalization hX L hL
+  | coe m => exact localicStableUnderTopologicalLocalization.{u, v} m X X' hX L hL
 
 end
 

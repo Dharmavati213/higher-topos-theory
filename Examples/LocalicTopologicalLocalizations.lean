@@ -22,6 +22,11 @@ import Mathlib.CategoryTheory.Limits.Lattice
 3. For any small ordinary category `E` with finite limits and any Grothendieck topology `J` on
    `nerve E`, `Shv(nerve E, J)` is `1`-localic, and every topological localization of it is again
    `1`-localic (in any ambient universe).
+4. The `n = ∞` case (`isInfinityTopos_of_isTopologicalLocalization` /
+   `isENatLocalic_of_isTopologicalLocalization ⊤`): for any ∞-topos `X : SSet.{u + 1}` and any
+   object `U : X _⦋0⦌`, the closed complement `closedComplement U` is unconditionally an
+   `∞`-localic ∞-topos (i.e., an ∞-topos), and concretely every topological localization of
+   `𝒫(nerve (Set (Fin 2)))` is an ∞-topos via `n = ⊤`.
 -/
 
 open CategoryTheory Limits HigherToposTheory Opposite SSet
@@ -107,6 +112,24 @@ theorem isLocalic_one_topologicalLocalization_nerveCategory {E : Type u} [SmallC
     isLocalic_siteSheaves (isNCategory_one_nerve E)
       (FunctorFilteredColimits.admitsFiniteColimits_op_nerve (A := E)) J
   exact localicStableUnderTopologicalLocalization.{u, u + 1} 1 _ X' hLoc L hL
+
+/-- The `n = ∞` case of HTT Proposition 6.4.5.9 applied to closed complements: for every ∞-topos
+`X : SSet.{u + 1}` (not assumed `n`-localic for any finite `n`) and every object `U : X _⦋0⦌`,
+the closed complement subtopos `closedComplement U` is unconditionally `∞`-localic (an ∞-topos). -/
+theorem closedComplement_isENatLocalic_top {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) (U : X _⦋0⦌) :
+    IsENatLocalic.{u, u + 1} ⊤ (closedComplement U : SSet.{u + 1}) := by
+  obtain ⟨L, -, hL⟩ := hX.exists_isTopologicalLocalization_closedComplement U
+  exact isENatLocalic_of_isTopologicalLocalization.{u, u + 1} ⊤ hX L hL
+
+/-- Concrete `n = ∞` instance on `Shv(nerve (Set (Fin 2)), J)`: for any vertex `U` of
+`Shv(nerve (Set (Fin 2)), J)`, `closedComplement U` is an ∞-topos via the `n = ∞` case of
+Proposition 6.4.5.9. -/
+theorem setFin2_sheaves_closedComplement_isInfinityTopos
+    (J : InfinityGrothendieckTopology (nerve (Set (Fin 2))))
+    (U : (siteSheaves J : SSet.{1}) _⦋0⦌) :
+    IsInfinityTopos.{0, 1} (closedComplement U : SSet.{1}) :=
+  closedComplement_isENatLocalic_top (isLocalic_siteSheaves_completeLattice J 0).isInfinityTopos U
 
 end
 
