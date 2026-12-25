@@ -6,13 +6,34 @@ public import HigherToposTheory.Chapter3.UniversalRightFibrationAmbient
 public import HigherToposTheory.Chapter3.LeftConeClassifierReduction
 public import HigherToposTheory.Chapter1.QuillenAdjunctionMates
 public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
+public import HigherToposTheory.Chapter4.BifibrantDiagramNerves
+public import HigherToposTheory.Chapter4.CatInfinityMarkedModel
 public import Mathlib.CategoryTheory.Join.Basic
+import HigherToposTheory.Chapter3.CartesianModelFibrationDistinction
 import HigherToposTheory.Chapter3.MarkedModelTransport
 import HigherToposTheory.Chapter3.OrdinaryOppositeMarkedPresheaf
 import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
 import HigherToposTheory.Chapter2.JoyalBergnerComparison
+import HigherToposTheory.Chapter1.EnrichedFinality
+import HigherToposTheory.Chapter1.ProjectiveDiagramModel
+import HigherToposTheory.Chapter2.InitialFinalObjects
+import HigherToposTheory.Chapter4.InfinityColimitComparison
+import HigherToposTheory.Chapter4.MarkedProjectiveColimitRecognition
+import HigherToposTheory.Chapter4.OppositeLimitDiagrams
+import HigherToposTheory.Chapter4.OrdinaryNerveUniverse
+import HigherToposTheory.Chapter4.OriginalModelSmallColimits
+import HigherToposTheory.Chapter4.PushoutPasting
+import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter3.MarkedCartesianBaseChangeQuillen
+import all HigherToposTheory.Chapter3.MarkedPresentability
+import all HigherToposTheory.Chapter4.CatInfinityMarkedModel
+import all HigherToposTheory.Chapter4.BifibrantDiagramNerves
+import all HigherToposTheory.Chapter4.OrdinaryNerveCocones
 import all HigherToposTheory.Chapter4.StrictDiagramConeNerves
+import all HigherToposTheory.Chapter4.WeakExponentialLimit.BifibrantRealization
+import all HigherToposTheory.Chapter4.WeakExponentialLimit.InjectiveLimitReflection
+import all HigherToposTheory.Chapter4.WeakExponentialLimit.ModelPresentation
 import all LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 import Mathlib.CategoryTheory.Adjunction.Mates
 import Mathlib.CategoryTheory.Localization.DerivabilityStructure.Derives
@@ -334,7 +355,7 @@ theorem projectiveWeakEquivalences_extendTranspose_iff_isCartesianEquivalence_un
         e ∈ (F.value d).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct)
     (Q : MarkedSimplicialPresheafDiagram B)
     (hQ : ∀ {I₀ : MarkedSimplicialPresheafDiagram B} (hI₀ : IsInitial I₀),
-      projectiveCofibrations B (hI₀.to Q))
+      MarkedSimplicialPresheafDiagram.projectiveCofibrations B (hI₀.to Q))
     (q : Q ⟶ (restrict i).obj F) (hq : projectiveWeakEquivalences B q) :
     projectiveWeakEquivalences D (((extendAdjunction i).homEquiv Q F).symm q) ↔
       IsCartesianEquivalence
@@ -523,10 +544,13 @@ private theorem discreteArrowAction_app (D : MarkedSimplicialPresheafDiagram (di
 
 /-- The ordinary contravariant marked diagram underlying a marked simplicial
 presheaf on a discrete simplicial category. -/
-def ordinaryOfDiscreteMarkedPresheaf (D : MarkedSimplicialPresheafDiagram (discreteCat C)) :
+@[expose] def ordinaryOfDiscreteMarkedPresheaf (D : MarkedSimplicialPresheafDiagram (discreteCat C)) :
     Cᵒᵖ ⥤ MarkedSSet.{u} where
   obj c := D.value c.unop
-  map {a b} f := discreteArrowAction D f.unop
+  map {a b} f :=
+    lift ((MarkedSSet.sharpHomEquiv (D.value a.unop) _).symm
+        (SSet.const (show (@EnrichedCategory.Hom SSet.{u} _ _ (discreteCat C) _ b.unop a.unop) _⦋0⦌ from f.unop)))
+      (𝟙 _) ≫ D.action b.unop a.unop
   map_id a := by
     apply MarkedSSet.hom_ext; apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro z
     exact (discreteArrowAction_app D (𝟙 a.unop) d z).trans
@@ -746,7 +770,8 @@ theorem projectiveCofibrations_discreteMarkedPresheaf_of_functorCategory
     {I₀ Q : Cᵒᵖ ⥤ MarkedSSet.{u}} (hI₀ : IsInitial I₀)
     (hQ : ((MarkedSSet.cofibrations.rlp).functorCategory Cᵒᵖ).llp (hI₀.to Q))
     {J₀ : MarkedSimplicialPresheafDiagram (discreteCat C)} (hJ₀ : IsInitial J₀) :
-    projectiveCofibrations (discreteCat C) (hJ₀.to ((discreteMarkedPresheafFunctor C).obj Q)) := by
+    MarkedSimplicialPresheafDiagram.projectiveCofibrations (discreteCat C)
+      (hJ₀.to ((discreteMarkedPresheafFunctor C).obj Q)) := by
   let E := discreteMarkedPresheafFunctor C
   have hInit : IsInitial (E.obj I₀) := hI₀.isInitialObj E
   let iso : J₀ ≅ E.obj I₀ := hJ₀.uniqueUpToIso hInit
@@ -827,7 +852,7 @@ abbrev leftConeIncl (I : Type u) [SmallCategory I] : I ⥤ LeftConeCat I :=
 
 /-- A contravariant functor `F : (LeftConeCat I)ᵒᵖ ⥤ A` restricts to a cocone on
 `F|_{Iᵒᵖ}` with apex `F(cone)`. -/
-def leftConeCocone {I : Type u} [SmallCategory I] {A : Type*} [Category A]
+@[expose] def leftConeCocone {I : Type u} [SmallCategory I] {A : Type*} [Category A]
     (F : (LeftConeCat I)ᵒᵖ ⥤ A) : Cocone ((leftConeIncl I).op ⋙ F) where
   pt := F.obj (op (leftConeCatApex I))
   ι :=
@@ -1280,7 +1305,7 @@ private theorem rlp_markedAnodyne_leftConeUnstraightening {I : Type u} [SmallCat
   let D := discreteCat (LeftConeCat I)
   let : ModelCategory (MarkedSimplicialPresheafDiagram D) := projective D
   let G := (discreteMarkedPresheafFunctor (LeftConeCat I)).obj F
-  have hproj : projectiveFibrations D (terminal.from G) := by
+  have hproj : MarkedSimplicialPresheafDiagram.projectiveFibrations D (terminal.from G) := by
     obtain ⟨MA, _, _, hAF, hAFib, _⟩ := exists_absoluteMarkedModelCategory.{u}
     intro d
     let : ModelCategory MarkedSSet.{u} := MA
@@ -1431,6 +1456,950 @@ theorem absoluteCartesianEquivalences_colimitDesc_iff_isCartesianEquivalence_lef
   exact h1.symm.trans (h2.trans h3)
 
 end LeftConeLabelsAndCounit
+
+/-! ### Section 3: HTT Theorem 4.2.4.1 full equivalence and ambient nerve comparison -/
+
+section BifibrantCoconeReflection
+
+set_option backward.isDefEq.respectTransparency false
+
+open scoped CategoryTheory.Join CategoryTheory.Prod
+
+private theorem isInitial_homotopyCategory_of_isHInitial {X : SSet.{u}} {y : X _⦋0⦌}
+    (h : SimplicialMap.IsHInitial y) :
+    Nonempty (IsInitial (HomotopyCategory.mk y)) := by
+  rw [SimplicialMap.isHInitial_iff toSimplicialGeometricHomotopyCategory] at h
+  have u (x : X _⦋0⦌) : Unique (HomotopyCategory.mk y ⟶ HomotopyCategory.mk x) := by
+    let : Unique (toSimplicialGeometricHomotopyCategory.obj Δ[0] ⟶ _) :=
+      isTerminalEquivUnique _ _ (h x).some _
+    exact (localizedCoherentHomEquiv toSimplicialGeometricHomotopyCategory y x).symm.unique
+  have hom (a : X.HomotopyCategory) : Nonempty (HomotopyCategory.mk y ⟶ a) := by
+    induction a using HomotopyCategory.rec with
+    | mk x => exact ⟨(u x).default⟩
+  have sub (a : X.HomotopyCategory) (f g : HomotopyCategory.mk y ⟶ a) : f = g := by
+    induction a using HomotopyCategory.rec with
+    | mk x => exact (u x).uniq f |>.trans ((u x).uniq g).symm
+  exact ⟨IsInitial.ofUniqueHom (fun a ↦ Classical.choice (hom a)) fun a f ↦ sub a _ _⟩
+
+/-- Dual of `WeakExponentialLimit.isIso_limit_apex_edge`: a cocone edge whose
+endpoints are both colimit diagrams projects to an invertible edge at the apex. -/
+private theorem isIso_colimit_apex_edge {K C : SSet.{u}} [C.Quasicategory]
+    (q : simplicialJoin K Δ[1] ⟶ C)
+    (h : ∀ i : Fin 2, IsColimitDiagram
+      (simplicialJoinBifunctor.map (𝟙 K ×ₘ stdSimplex.δ i) ≫ q)) :
+    IsIso (HomotopyCategory.homMk (Edge.mk'
+      (SSet.yonedaEquiv (simplicialJoinInr K Δ[1] ≫ q)))) := by
+  let b := simplicialJoinInl K Δ[1] ≫ q
+  let a := (simplicialUndercategoryHomEquiv b Δ[1]).symm ⟨q, rfl⟩
+  have ha : (simplicialUndercategoryHomEquiv b Δ[1] a).val = q := by
+    rw [show a = _ from rfl, Equiv.apply_symm_apply]
+  have initial {p : K ⟶ C} (v : (simplicialUndercategory p) _⦋0⦌)
+      (hv : IsColimitDiagram (simplicialUndercategoryVertexEquiv p v).val) :
+      SimplicialMap.IsHInitial v := by
+    obtain ⟨⟨c, rfl⟩, rfl⟩ := (simplicialUndercategoryVertexEquiv p).symm.surjective v
+    rw [Equiv.apply_symm_apply] at hv
+    exact (isColimitDiagram_iff_isHInitial c).1 hv
+  have hi (i : Fin 2) : Nonempty (IsInitial (HomotopyCategory.mk
+      ((simplicialUndercategory b).δ i (SSet.yonedaEquiv a)))) := by
+    apply isInitial_homotopyCategory_of_isHInitial
+    apply initial
+    rw [simplicialUndercategoryVertexEquiv_apply_val, ← stdSimplex.δ_comp_yonedaEquiv_symm,
+      Equiv.symm_apply_apply, simplicialUndercategoryHomEquiv_naturality, ha]
+    exact h i
+  obtain ⟨hs⟩ := hi 1
+  obtain ⟨ht⟩ := hi 0
+  let e := Edge.mk' (SSet.yonedaEquiv a)
+  let : IsIso (HomotopyCategory.homMk e) :=
+    ⟨ht.to _, hs.hom_ext _ _, ht.hom_ext _ _⟩
+  rw [← ha, ← simplicialUndercategoryProjection_homEquiv, SSet.yonedaEquiv_comp]
+  have aux {x y : C _⦋0⦌} (d : Edge x y) : IsIso (HomotopyCategory.homMk d) →
+      IsIso (HomotopyCategory.homMk (Edge.mk' d.edge)) := by
+    obtain ⟨s, rfl, rfl⟩ := d
+    exact id
+  apply aux (e.map (simplicialUndercategoryProjection b))
+  exact (SSet.mapHomotopyCategory (simplicialUndercategoryProjection b)).map_isIso
+    (HomotopyCategory.homMk e)
+
+private theorem nerve_hom_ext {A B : Type (u + 1)} [SmallCategory A] [SmallCategory B]
+    {f g : nerve A ⟶ nerve B}
+    (h : ∀ {x y : A} (α : x ⟶ y),
+      f.app (op ⦋1⦌) (ComposableArrows.mk₁ α) = g.app (op ⦋1⦌) (ComposableArrows.mk₁ α)) :
+    f = g := by
+  let E := (Functor.equivCatHom A B).trans nerveFunctor.fullyfaithful.homEquiv
+  obtain ⟨F, rfl⟩ := E.surjective f
+  obtain ⟨G, rfl⟩ := E.surjective g
+  change nerveMap F = nerveMap G
+  have hobj : ∀ x : A, F.obj x = G.obj x := fun x ↦
+    congrArg (fun c : ComposableArrows B 1 ↦ c.obj 0) (h (𝟙 x))
+  have hFG : F = G := by
+    refine CategoryTheory.Functor.ext hobj (fun x y α ↦ ?_)
+    have hα : (nerveMap F).app (op ⦋1⦌) (ComposableArrows.mk₁ α) =
+        (nerveMap G).app (op ⦋1⦌) (ComposableArrows.mk₁ α) := h α
+    rw [nerveMap_app_mk₁, nerveMap_app_mk₁] at hα
+    exact CategoryTheory.Functor.congr_hom hα (homOfLE (show (0 : Fin 2) ≤ 1 by decide))
+  rw [hFG]
+
+private def lowerRightConeAsSmall (I : Type u) [SmallCategory I] :
+    OrdinaryRightCone (AsSmall.{u + 1} I) ⥤ OrdinaryRightCone I :=
+  Join.mapPair AsSmall.down ((Functor.const _).obj (ULift.up 0))
+
+private def lowerRightConeAsSmallNerve (I : Type u) [SmallCategory I] :
+    nerve (OrdinaryRightCone (AsSmall.{u + 1} I)) ⟶
+      (SSet.uliftFunctor.{u + 1, u}).obj (nerve (OrdinaryRightCone I)) where
+  app _ := ↾fun σ ↦ ULift.up (σ ⋙ lowerRightConeAsSmall I)
+  naturality _ _ _ := rfl
+
+private theorem liftedRightConeIso_apex_general (I : Type u) [SmallCategory I] :
+    simplicialRightConePoint.app ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I)) ≫
+        (liftedRightConeIso.{u, u + 1} I).inv =
+      (uliftStdIso.{u, u + 1} ⦋0⦌).inv ≫ (SSet.uliftFunctor.{u + 1, u}).map
+        (SSet.const (nerveEquiv.symm (OrdinaryRightCone.apex I)) : Δ[0] ⟶ _) := by
+  rw [Iso.comp_inv_eq, Category.assoc, liftedRightConeIso, Iso.trans_hom, Functor.mapIso_hom,
+    ← Category.assoc ((SSet.uliftFunctor.{u + 1, u}).map _), ← Functor.map_comp,
+    OrdinaryRightCone.nerveIso_hom_apex]
+  change _ = _ ≫ (SSet.uliftFunctor.{u + 1, u}).map
+    (LeanFormalizations.Quasicategories.simplicialJoinInr (nerve I) Δ[0]) ≫ _
+  rw [uliftJoinStdIso, Iso.trans_hom, ← Category.assoc ((SSet.uliftFunctor.{u + 1, u}).map _),
+    uliftJoinIso_inr, Iso.eq_inv_comp]
+  exact (LeanFormalizations.Quasicategories.simplicialJoinInr_naturality
+    (𝟙 ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I))) (uliftStdIso.{u, u + 1} ⦋0⦌).hom).symm
+
+/-- Compatibility of the raised and `AsSmall`-indexed right-cone charts for any
+small category `I` (removing the poset assumption of `BifibrantCoconeComparison`). -/
+private theorem rightConeChartAsSmall_eq (I : Type u) [SmallCategory I] :
+    WeakExponentialLimit.coconeChart (AsSmall.{u + 1} I) ≫ lowerRightConeAsSmallNerve I =
+      simplicialRightConeFunctor.map (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+        (liftedRightConeIso.{u, u + 1} I).inv := by
+  change (OrdinaryRightCone.nerveIso (AsSmall.{u + 1} I)).inv ≫ lowerRightConeAsSmallNerve I = _
+  apply (cancel_epi (OrdinaryRightCone.nerveIso (AsSmall.{u + 1} I)).hom).1
+  apply (cancel_mono (nerveAsSmallIso.{u, u, u + 1} (OrdinaryRightCone I)).hom).1
+  rw [Iso.hom_inv_id_assoc]
+  let lhs : nerve (OrdinaryRightCone (AsSmall.{u + 1} I)) ⟶
+      nerve (AsSmall.{u + 1} (OrdinaryRightCone I)) :=
+    lowerRightConeAsSmallNerve I ≫ (nerveAsSmallIso.{u, u, u + 1} (OrdinaryRightCone I)).hom
+  let rhs : nerve (OrdinaryRightCone (AsSmall.{u + 1} I)) ⟶
+      nerve (AsSmall.{u + 1} (OrdinaryRightCone I)) :=
+    (OrdinaryRightCone.nerveIso (AsSmall.{u + 1} I)).hom ≫
+      simplicialRightConeFunctor.map (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+        (liftedRightConeIso.{u, u + 1} I).inv ≫
+          (nerveAsSmallIso.{u, u, u + 1} (OrdinaryRightCone I)).hom
+  have hbase : nerveMap (OrdinaryRightCone.incl (AsSmall.{u + 1} I)) ≫ lhs =
+      nerveMap (OrdinaryRightCone.incl (AsSmall.{u + 1} I)) ≫ rhs := by
+    have hrhs : nerveMap (OrdinaryRightCone.incl (AsSmall.{u + 1} I)) ≫ rhs =
+        (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+          (SSet.uliftFunctor.{u + 1, u}).map (nerveMap (OrdinaryRightCone.incl I)) ≫
+            (nerveAsSmallIso.{u, u, u + 1} (OrdinaryRightCone I)).hom := by
+      dsimp only [rhs]
+      rw [← Category.assoc, OrdinaryRightCone.nerveIso_hom_base, ← Category.assoc,
+        ← simplicialRightConeDiagram.naturality, Category.assoc, ← liftedRightConeIso_base,
+        Category.assoc, Iso.hom_inv_id_assoc]
+      rfl
+    rw [hrhs]
+    ext n σ
+    rfl
+  have hapex : (SSet.const (nerveEquiv.symm (OrdinaryRightCone.apex (AsSmall.{u + 1} I))) :
+        Δ[0] ⟶ _) ≫ lhs =
+      (SSet.const (nerveEquiv.symm (OrdinaryRightCone.apex (AsSmall.{u + 1} I))) :
+        Δ[0] ⟶ _) ≫ rhs := by
+    have hrhs : (SSet.const (nerveEquiv.symm (OrdinaryRightCone.apex (AsSmall.{u + 1} I))) :
+          Δ[0] ⟶ _) ≫ rhs =
+        (uliftStdIso.{u, u + 1} ⦋0⦌).inv ≫
+          (SSet.uliftFunctor.{u + 1, u}).map
+            (SSet.const (nerveEquiv.symm (OrdinaryRightCone.apex I)) : Δ[0] ⟶ _) ≫
+            (nerveAsSmallIso.{u, u, u + 1} (OrdinaryRightCone I)).hom := by
+      dsimp only [rhs]
+      rw [← Category.assoc, OrdinaryRightCone.nerveIso_hom_apex, ← Category.assoc,
+        ← simplicialRightConePoint.naturality]
+      change (𝟙 Δ[0] ≫ simplicialRightConePoint.app _) ≫ _ = _
+      rw [Category.id_comp, ← Category.assoc _ (liftedRightConeIso.{u, u + 1} I).inv,
+        liftedRightConeIso_apex_general, Category.assoc]
+    rw [hrhs]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp]
+    apply ComposableArrows.ext₀
+    rfl
+  have hobj (Z : OrdinaryRightCone (AsSmall.{u + 1} I)) :
+      lhs.app (op ⦋0⦌) (nerveEquiv.symm Z) = rhs.app (op ⦋0⦌) (nerveEquiv.symm Z) := by
+    cases Z with
+    | left x =>
+      exact ConcreteCategory.congr_hom (NatTrans.congr_app hbase (op ⦋0⦌)) (nerveEquiv.symm x)
+    | right a =>
+      have ha : a = ULift.up 0 := Subsingleton.elim a _
+      subst ha
+      have h0 := congrArg SSet.yonedaEquiv hapex
+      rwa [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const,
+        SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] at h0
+  change lhs = rhs
+  apply nerve_hom_ext
+  intro X Y α
+  cases X with
+  | left x =>
+    cases Y with
+    | left y =>
+      cases α with
+      | left _ _ f =>
+        simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply, nerveMap_app_mk₁] using
+          ConcreteCategory.congr_hom (NatTrans.congr_app hbase (op ⦋1⦌)) (ComposableArrows.mk₁ f)
+    | right a =>
+      have h0L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 =
+          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 := by
+        have hL := ConcreteCategory.congr_hom
+          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
+        have hR := ConcreteCategory.congr_hom
+          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
+        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
+          (hL.symm.trans ((hobj _).trans hR))
+      have h1L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 =
+          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 := by
+        have hL := ConcreteCategory.congr_hom
+          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
+        have hR := ConcreteCategory.congr_hom
+          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
+        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
+          (hL.symm.trans ((hobj _).trans hR))
+      refine ComposableArrows.ext₁ h0L h1L ?_
+      have hsub : ∀ u v : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left ⟶
+          (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right, u = v := by
+        change ∀ u v : AsSmall.up.{u, u, u + 1}.obj (Join.left (AsSmall.down.obj x)) ⟶
+            AsSmall.up.{u, u, u + 1}.obj (OrdinaryRightCone.apex I), u = v
+        intro u v
+        apply ULift.ext
+        change (show PUnit from u.down) = (show PUnit from v.down)
+        rfl
+      exact hsub _ _
+  | right a =>
+    cases Y with
+    | left y => exact PEmpty.elim α
+    | right b =>
+      have h0L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 =
+          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 0 := by
+        have hL := ConcreteCategory.congr_hom
+          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
+        have hR := ConcreteCategory.congr_hom
+          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 0).op) (ComposableArrows.mk₁ α)
+        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
+          (hL.symm.trans ((hobj _).trans hR))
+      have h1L : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 =
+          (rhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).obj 1 := by
+        have hL := ConcreteCategory.congr_hom
+          (lhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
+        have hR := ConcreteCategory.congr_hom
+          (rhs.naturality (SimplexCategory.const ⦋0⦌ ⦋1⦌ 1).op) (ComposableArrows.mk₁ α)
+        exact congrArg (fun c : ComposableArrows _ 0 ↦ c.obj 0)
+          (hL.symm.trans ((hobj _).trans hR))
+      refine ComposableArrows.ext₁ h0L h1L ?_
+      have hsub : ∀ u v : (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).left ⟶
+          (lhs.app (op ⦋1⦌) (ComposableArrows.mk₁ α)).right, u = v := by
+        change ∀ u v : AsSmall.up.{u, u, u + 1}.obj (OrdinaryRightCone.apex I) ⟶
+            AsSmall.up.{u, u, u + 1}.obj (OrdinaryRightCone.apex I), u = v
+        intro u v
+        apply ULift.ext
+        apply ULift.ext
+        exact Subsingleton.elim _ _
+      exact hsub _ _
+
+/-- Identify `bifibrantCoconeNerve c` with the ordinary `nerveCoconeDiagram`
+indexed by `AsSmall.{u + 1} I` composed with `ordinaryToSimplicialNerve`. -/
+private theorem bifibrantCoconeNerve_eq_asSmall {I : Type u} [SmallCategory I]
+    {A : Type (u + 1)} [Category.{u} A] [ModelCategory A] [EnrichedOrdinaryCategory SSet.{u} A]
+    {F : I ⥤ BifibrantObject A} (c : Cocone F) :
+    nerveCoconeDiagram (((liftedBifibrantOrdinary A).mapCocone c).whisker AsSmall.down) ≫
+        ordinaryToSimplicialNerve (WeakExponentialLimit.BifibrantOrdinary A) =
+      simplicialRightConeFunctor.map (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+        bifibrantCoconeNerve c := by
+  let d := (liftedBifibrantOrdinary A).mapCocone c
+  have eq : coconeJoinExtension ((Functor.const (ULift.{u + 1} (Fin 1))).obj (d.whisker AsSmall.down)) =
+      lowerRightConeAsSmall I ⋙ ordinaryRightConeExtension.{u, u + 1} d := by
+    refine CategoryTheory.Functor.ext (fun x ↦ by cases x <;> rfl) (fun x y f ↦ ?_)
+    cases f <;> simp only [eqToHom_refl, Category.id_comp, Category.comp_id] <;> rfl
+  rw [WeakExponentialLimit.nerveCoconeDiagram_eq_coconeChart, eq, bifibrantCoconeNerve,
+    strictCoconeNerve, ← Category.assoc (simplicialRightConeFunctor.map _),
+    ← rightConeChartAsSmall_eq, Category.assoc, Category.assoc]
+  congr 1
+
+/-- Objectwise and apex weak equivalences between bifibrant cocones on any small
+category `I` preserve and reflect `IsColimitDiagram` of their bifibrant cocone
+nerves. -/
+theorem isColimitDiagram_bifibrantCoconeNerve_iff_of_weakEquivalences
+    {I : Type u} [SmallCategory I]
+    {A : Type (u + 1)} [Category.{u} A] [ModelCategory A] [EnrichedOrdinaryCategory SSet.{u} A]
+    (hA : IsSimplicialModelCategory.{u} A)
+    {F F' : I ⥤ BifibrantObject A} {c : Cocone F} {c' : Cocone F'}
+    (p : F ⟶ F') (a : c.pt ⟶ c'.pt)
+    (w : ∀ j, c.ι.app j ≫ a = p.app j ≫ c'.ι.app j)
+    (hp : ∀ j, WeakEquivalence (p.app j).hom) (ha : WeakEquivalence a.hom) :
+    IsColimitDiagram (bifibrantCoconeNerve c) ↔ IsColimitDiagram (bifibrantCoconeNerve c') := by
+  let : (modelBifibrantNerve.{u, u + 1, u} A).Quasicategory :=
+    bifibrantNerve_quasicategory.{u, u + 1, u, 0} A hA
+  rw [isColimitDiagram_iff_of_iso (nerveAsSmallIso.{u, u, u + 1} I).symm (bifibrantCoconeNerve c),
+    isColimitDiagram_iff_of_iso (nerveAsSmallIso.{u, u, u + 1} I).symm (bifibrantCoconeNerve c')]
+  change IsColimitDiagram (simplicialRightConeFunctor.map (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+      bifibrantCoconeNerve c) ↔
+    IsColimitDiagram (simplicialRightConeFunctor.map (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+      bifibrantCoconeNerve c')
+  have heq : functionSpaceIsoClass
+      (simplicialRightConeFunctor.map (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+        bifibrantCoconeNerve c) =
+      functionSpaceIsoClass
+      (simplicialRightConeFunctor.map (nerveAsSmallIso.{u, u, u + 1} I).inv ≫
+        bifibrantCoconeNerve c') := by
+    rw [← bifibrantCoconeNerve_eq_asSmall c, ← bifibrantCoconeNerve_eq_asSmall c']
+    let L := liftedBifibrantOrdinary A
+    refine WeakExponentialLimit.functionSpaceIsoClass_nerveCoconeDiagram_eq
+      (Functor.whiskerLeft AsSmall.down.{u, u, u + 1} (Functor.whiskerRight p L)) (L.map a)
+      ?_ _ ?_ ?_
+    · intro j
+      exact (L.map_comp _ _).symm.trans ((congrArg L.map (w (AsSmall.down.obj j))).trans (L.map_comp _ _))
+    · intro j
+      let := hp (AsSmall.down.obj j)
+      exact WeakExponentialLimit.isIso_bifibrantEdge hA (p.app (AsSmall.down.obj j))
+    · let := ha
+      exact WeakExponentialLimit.isIso_bifibrantEdge hA a
+  exact ⟨WeakExponentialLimit.isColimitDiagram_of_functionSpaceIsoClass_eq heq,
+    WeakExponentialLimit.isColimitDiagram_of_functionSpaceIsoClass_eq heq.symm⟩
+
+/-- A morphism between two bifibrant cocones on the same small diagram whose
+bifibrant cocone nerves are both colimit diagrams is a weak equivalence on apexes. -/
+theorem weakEquivalence_of_bifibrantCoconeNerve_colimits
+    {I : Type u} [SmallCategory I]
+    {A : Type (u + 1)} [Category.{u} A] [ModelCategory A] [EnrichedOrdinaryCategory SSet.{u} A]
+    (hA : IsSimplicialModelCategory.{u} A)
+    {F : I ⥤ BifibrantObject A} {c d : Cocone F} (a : c ⟶ d)
+    (hc : IsColimitDiagram (bifibrantCoconeNerve c))
+    (hd : IsColimitDiagram (bifibrantCoconeNerve d)) :
+    WeakEquivalence a.hom.hom := by
+  let : (modelBifibrantNerve.{u, u + 1, u} A).Quasicategory :=
+    bifibrantNerve_quasicategory.{u, u + 1, u, 0} A hA
+  let D := WeakExponentialLimit.BifibrantOrdinary A
+  let L := liftedBifibrantOrdinary A
+  let F' : AsSmall.{u + 1} I ⥤ D := AsSmall.down ⋙ F ⋙ L
+  let c' : Cocone F' := (L.mapCocone c).whisker AsSmall.down
+  let d' : Cocone F' := (L.mapCocone d).whisker AsSmall.down
+  let a' : c' ⟶ d' :=
+    { hom := L.map a.hom
+      w := fun j ↦ (L.map_comp _ _).symm.trans (congrArg L.map (a.w (AsSmall.down.obj j))) }
+  let r : nerve D ⟶ modelBifibrantNerve.{u, u + 1, u} A := ordinaryToSimplicialNerve D
+  let e : (simplicialUndercategory (nerveMap F')) _⦋1⦌ :=
+    (nerveCoconeComparison F').app (op ⦋1⦌) (ComposableArrows.mk₁ a')
+  let q : simplicialJoin (nerve (AsSmall.{u + 1} I)) Δ[1] ⟶ nerve D :=
+    (simplicialUndercategoryHomEquiv (nerveMap F') Δ[1] (SSet.yonedaEquiv.symm e)).val
+  have hend : ∀ i : Fin 2, IsColimitDiagram
+      (simplicialJoinBifunctor.map (𝟙 (nerve (AsSmall.{u + 1} I)) ×ₘ stdSimplex.δ i) ≫ q ≫ r) := by
+    intro i
+    rw [← Category.assoc]
+    have hstep : simplicialJoinBifunctor.map (𝟙 (nerve (AsSmall.{u + 1} I)) ×ₘ stdSimplex.δ i) ≫ q =
+        (simplicialUndercategoryHomEquiv (nerveMap F') Δ[0]
+          (SSet.yonedaEquiv.symm ((simplicialUndercategory (nerveMap F')).δ i e))).val := by
+      rw [← stdSimplex.δ_comp_yonedaEquiv_symm, simplicialUndercategoryHomEquiv_naturality]
+    have hδ : (simplicialUndercategory (nerveMap F')).δ i e =
+        (nerveCoconeComparison F').app (op ⦋0⦌) ((nerve (Cocone F')).δ i (ComposableArrows.mk₁ a')) :=
+      (ConcreteCategory.congr_hom ((nerveCoconeComparison F').naturality (SimplexCategory.δ i).op)
+        (ComposableArrows.mk₁ a')).symm
+    rw [hstep, hδ]
+    fin_cases i
+    · have h0 : (nerve (Cocone F')).δ (0 : Fin 2) (ComposableArrows.mk₁ a') = nerveEquiv.symm d' :=
+        ComposableArrows.ext₀ rfl
+      have h0' : (simplicialUndercategoryHomEquiv (nerveMap F') Δ[0]
+          (SSet.yonedaEquiv.symm ((nerveCoconeComparison F').app (op ⦋0⦌)
+            ((nerve (Cocone F')).δ (0 : Fin 2) (ComposableArrows.mk₁ a'))))).val =
+          nerveCoconeDiagram d' := by
+        rw [h0, ← nerveCoconeDiagram_homEquiv d']
+      change IsColimitDiagram ((simplicialUndercategoryHomEquiv (nerveMap F') Δ[0]
+        (SSet.yonedaEquiv.symm ((nerveCoconeComparison F').app (op ⦋0⦌)
+          ((nerve (Cocone F')).δ (0 : Fin 2) (ComposableArrows.mk₁ a'))))).val ≫ r)
+      rw [h0', bifibrantCoconeNerve_eq_asSmall d]
+      exact (isColimitDiagram_iff_of_iso (nerveAsSmallIso.{u, u, u + 1} I).symm _).1 hd
+    · have h1 : (nerve (Cocone F')).δ (1 : Fin 2) (ComposableArrows.mk₁ a') = nerveEquiv.symm c' :=
+        ComposableArrows.ext₀ rfl
+      have h1' : (simplicialUndercategoryHomEquiv (nerveMap F') Δ[0]
+          (SSet.yonedaEquiv.symm ((nerveCoconeComparison F').app (op ⦋0⦌)
+            ((nerve (Cocone F')).δ (1 : Fin 2) (ComposableArrows.mk₁ a'))))).val =
+          nerveCoconeDiagram c' := by
+        rw [h1, ← nerveCoconeDiagram_homEquiv c']
+      change IsColimitDiagram ((simplicialUndercategoryHomEquiv (nerveMap F') Δ[0]
+        (SSet.yonedaEquiv.symm ((nerveCoconeComparison F').app (op ⦋0⦌)
+          ((nerve (Cocone F')).δ (1 : Fin 2) (ComposableArrows.mk₁ a'))))).val ≫ r)
+      rw [h1', bifibrantCoconeNerve_eq_asSmall c]
+      exact (isColimitDiagram_iff_of_iso (nerveAsSmallIso.{u, u, u + 1} I).symm _).1 hc
+  have hiso := isIso_colimit_apex_edge (q ≫ r) hend
+  have hapex : SSet.yonedaEquiv (simplicialJoinInr (nerve (AsSmall.{u + 1} I)) Δ[1] ≫ q ≫ r) =
+      WeakExponentialLimit.bifibrantEdge a.hom := by
+    rw [← Category.assoc, SSet.yonedaEquiv_comp]
+    have hproj : simplicialJoinInr (nerve (AsSmall.{u + 1} I)) Δ[1] ≫ q =
+        SSet.yonedaEquiv.symm e ≫ simplicialUndercategoryProjection (nerveMap F') :=
+      (simplicialUndercategoryProjection_homEquiv (nerveMap F') (SSet.yonedaEquiv.symm e)).symm
+    rw [hproj, ← SSet.yonedaEquiv_symm_comp (X := nerve (Cocone F')) (n := ⦋1⦌)
+        (ComposableArrows.mk₁ a') (nerveCoconeComparison F'),
+      Category.assoc, nerveCoconeComparison_projection, SSet.yonedaEquiv_comp,
+      Equiv.apply_symm_apply, nerveMap_app_mk₁]
+    rfl
+  rw [hapex] at hiso
+  exact WeakExponentialLimit.weakEquivalence_of_isIso_bifibrantEdge hA a.hom hiso
+
+end BifibrantCoconeReflection
+
+section AbsoluteMarkedColimitComparison
+
+set_option backward.isDefEq.respectTransparency false
+
+open MarkedSSet CatInfinityMarkedModel
+
+/-- Canonical choice of the absolute marked model structure on `MarkedSSet.{u}`
+from `exists_absoluteMarkedModelCategory`. -/
+@[instance_reducible] def canonicalAbsoluteMarkedModel : ModelCategory MarkedSSet.{u} :=
+  (exists_absoluteMarkedModelCategory.{u}).choose
+
+theorem canonicalAbsoluteMarkedModel_cof :
+    letI : ModelCategory MarkedSSet.{u} := canonicalAbsoluteMarkedModel.{u}
+    HomotopicalAlgebra.cofibrations MarkedSSet.{u} = MarkedSSet.cofibrations :=
+  (exists_absoluteMarkedModelCategory.{u}).choose_spec.1
+
+theorem canonicalAbsoluteMarkedModel_weq :
+    letI : ModelCategory MarkedSSet.{u} := canonicalAbsoluteMarkedModel.{u}
+    HomotopicalAlgebra.weakEquivalences MarkedSSet.{u} =
+      MarkedSSet.absoluteCartesianEquivalences :=
+  (exists_absoluteMarkedModelCategory.{u}).choose_spec.2.1
+
+theorem canonicalAbsoluteMarkedModel_fib :
+    letI : ModelCategory MarkedSSet.{u} := canonicalAbsoluteMarkedModel.{u}
+    ∀ X : MarkedSSet.{u},
+      HomotopicalAlgebra.IsFibrant X ↔
+        X.obj.Quasicategory ∧ ∀ e : (Δ[1] : SSet.{u}) ⟶ X.obj,
+          e ∈ X.marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct :=
+  (exists_absoluteMarkedModelCategory.{u}).choose_spec.2.2.2.1
+
+/-- **HTT Theorem 4.2.4.1 (full equivalence)** for `MarkedSSet.{u}` with the
+absolute marked model structure and sharp enrichment on any small category `I`. -/
+theorem isColimitDiagram_bifibrantCoconeNerve_iff_weakEquivalence_colimitDesc
+    [ModelCategory MarkedSSet.{u}]
+    (hC : HomotopicalAlgebra.cofibrations MarkedSSet.{u} = MarkedSSet.cofibrations)
+    (hW : weakEquivalences MarkedSSet.{u} = MarkedSSet.absoluteCartesianEquivalences)
+    {I : Type u} [SmallCategory I]
+    (Q : I ⥤ MarkedSSet.{u})
+    (hProj : projectiveCofibrations I MarkedSSet.{u}
+      ((Functor.isInitialConst I initialIsInitial).to Q))
+    (hQ : ∀ j, IsCofibrant (Q.obj j) ∧ IsFibrant (Q.obj j))
+    (c : Cocone Q) (hc : IsCofibrant c.pt ∧ IsFibrant c.pt) :
+    letI : ModelCategory SharpEnrichment.{u} := inferInstanceAs (ModelCategory MarkedSSet.{u})
+    letI : EnrichedOrdinaryCategory SSet.{u} SharpEnrichment.{u} := sharpEnrichedOrdinaryCategory
+    IsColimitDiagram (bifibrantCoconeNerve (A := SharpEnrichment.{u})
+      (pointwiseBifibrantCocone (A := SharpEnrichment.{u}) (F := Q) hQ c hc)) ↔
+      MarkedSSet.absoluteCartesianEquivalences (colimit.desc Q c) := by
+  let : ModelCategory SharpEnrichment.{u} := inferInstanceAs (ModelCategory MarkedSSet.{u})
+  let : EnrichedOrdinaryCategory SSet.{u} SharpEnrichment.{u} := sharpEnrichedOrdinaryCategory
+  let : HasColimitsOfShape I SharpEnrichment.{u} := inferInstanceAs (HasColimitsOfShape I MarkedSSet.{u})
+  have hSimp : IsSimplicialModelCategory.{u} SharpEnrichment.{u} :=
+    absoluteMarked_isSimplicialModelCategory hC hW
+  have hTest := OriginalModelSmallColimits.projectiveColimitNerveTest_sharp hC hW
+  constructor
+  · intro hcolim
+    let fac := factorizationData (trivialCofibrations MarkedSSet.{u})
+      (fibrations MarkedSSet.{u}) (terminal.from (colimit Q))
+    let R : MarkedSSet.{u} := fac.Z
+    let r : colimit Q ⟶ R := fac.i
+    have hrTriv : trivialCofibrations MarkedSSet.{u} r := fac.hi
+    have hrWeq : WeakEquivalence r := (weakEquivalence_iff r).2 hrTriv.2
+    have hRFib : IsFibrant R :=
+      (isFibrant_iff_of_isTerminal fac.p terminalIsTerminal).2 ((fibration_iff _).2 fac.hp)
+    have hR : IsCofibrant R ∧ IsFibrant R := ⟨allCofibrant hC R, hRFib⟩
+    let c₀ : Cocone Q :=
+      { pt := R
+        ι :=
+          { app := fun j ↦ colimit.ι Q j ≫ r
+            naturality := fun {i j} f ↦ by
+              change Q.map f ≫ colimit.ι Q j ≫ r = (colimit.ι Q i ≫ r) ≫ 𝟙 R
+              rw [Category.comp_id, colimit.w_assoc] } }
+    have hdesc₀ : colimit.desc Q c₀ = r := by
+      apply colimit.hom_ext; intro j
+      exact colimit.ι_desc c₀ j
+    have hc₀Weq : WeakEquivalence (colimit.desc Q c₀) := hdesc₀.symm ▸ hrWeq
+    have hc₀Colim : IsColimitDiagram (bifibrantCoconeNerve (A := SharpEnrichment.{u})
+        (pointwiseBifibrantCocone (A := SharpEnrichment.{u}) (F := Q) hQ c₀ hR)) :=
+      hTest I Q hProj hQ c₀ hR hc₀Weq
+    have : IsFibrant c.pt := hc.2
+    have hsq : CommSq (colimit.desc Q c) r (terminal.from c.pt) (terminal.from R) :=
+      ⟨terminalIsTerminal.hom_ext _ _⟩
+    have hllp : HasLiftingProperty r (terminal.from c.pt) :=
+      hasLiftingProperty_of_wfs r (terminal.from c.pt) hrTriv (mem_fibrations _)
+    let : hsq.HasLift := hllp.sq_hasLift hsq
+    let f : R ⟶ c.pt := hsq.lift
+    have hrf : r ≫ f = colimit.desc Q c := hsq.fac_left
+    let a : pointwiseBifibrantCocone (A := SharpEnrichment.{u}) (F := Q) hQ c₀ hR ⟶
+        pointwiseBifibrantCocone (A := SharpEnrichment.{u}) (F := Q) hQ c hc :=
+      { hom := ObjectProperty.homMk f
+        w := fun j ↦ by
+          apply ObjectProperty.hom_ext
+          change (colimit.ι Q j ≫ r) ≫ f = c.ι.app j
+          rw [Category.assoc, hrf, colimit.ι_desc] }
+    have hfWeq : WeakEquivalence f :=
+      weakEquivalence_of_bifibrantCoconeNerve_colimits hSimp a hc₀Colim hcolim
+    rw [← hW, ← hrf]
+    exact (weakEquivalences MarkedSSet.{u}).comp_mem r f
+      ((weakEquivalence_iff r).1 hrWeq) ((weakEquivalence_iff f).1 hfWeq)
+  · intro hw
+    have : WeakEquivalence (colimit.desc Q c) := (weakEquivalence_iff _).2 (hW.symm ▸ hw)
+    exact hTest I Q hProj hQ c hc this
+
+/-- Canonical classifying nerve `(N(I)◁)↑ ⟶ ambientOppositeCatInfinity.{u}`
+associated to a pointwise-fibrant diagram `F : (LeftConeCat I)ᵒᵖ ⥤ MarkedSSet.{u}`. -/
+def leftConeAmbientNerve {I : Type u} [SmallCategory I]
+    (F : (LeftConeCat I)ᵒᵖ ⥤ MarkedSSet.{u})
+    (hF : ∀ z : (LeftConeCat I)ᵒᵖ, (F.obj z).obj.Quasicategory ∧
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ (F.obj z).obj,
+        e ∈ (F.obj z).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct) :
+    (SSet.uliftFunctor.{u + 1, u}).obj (simplicialLeftCone (nerve I)) ⟶
+      ambientOppositeCatInfinity.{u} :=
+  letI : ModelCategory MarkedSSet.{u} := canonicalAbsoluteMarkedModel.{u}
+  letI : ModelCategory SharpEnrichment.{u} := inferInstanceAs (ModelCategory MarkedSSet.{u})
+  letI : EnrichedOrdinaryCategory SSet.{u} SharpEnrichment.{u} := sharpEnrichedOrdinaryCategory
+  let hC := canonicalAbsoluteMarkedModel_cof.{u}
+  let hFib := canonicalAbsoluteMarkedModel_fib.{u}
+  let hObj : ∀ x : Iᵒᵖ, IsCofibrant (((leftConeIncl I).op ⋙ F).obj x) ∧
+      IsFibrant (((leftConeIncl I).op ⋙ F).obj x) :=
+    fun _ ↦ ⟨allCofibrant hC _, (hFib _).2 (hF _)⟩
+  let hApex : IsCofibrant (leftConeCocone F).pt ∧ IsFibrant (leftConeCocone F).pt :=
+    ⟨allCofibrant hC _, (hFib _).2 (hF _)⟩
+  let cNerve : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve Iᵒᵖ)) ⟶
+      catInfinity.{u} :=
+    bifibrantCoconeNerve (A := SharpEnrichment.{u})
+      (pointwiseBifibrantCocone (A := SharpEnrichment.{u}) hObj (leftConeCocone F) hApex) ≫
+      (CatInfinityMarkedModel.nerveIso hC hFib).inv
+  let baseOpIso : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I)).op ≅
+      (SSet.uliftFunctor.{u + 1, u}).obj (nerve Iᵒᵖ) :=
+    uliftOpIso.{u, u + 1} (nerve I) ≪≫
+      (SSet.uliftFunctor.{u + 1, u}).mapIso (nerveOpIso I).symm
+  let cNerve' : simplicialRightCone (((SSet.uliftFunctor.{u + 1, u}).obj (nerve I)).op) ⟶
+      catInfinity.{u} :=
+    simplicialRightConeFunctor.map baseOpIso.hom ≫ cNerve
+  (uliftLeftConeIso.{u, u + 1} (nerve I)).hom ≫
+    opFunctorCompOpFunctorIso.inv.app (simplicialLeftCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I))) ≫
+      opFunctor.map (simplicialLeftConeOpIso ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I))).hom ≫
+        opFunctor.map cNerve' ≫ catInfinity.oppositeIso.hom
+
+/-- `leftConeAmbientNerve F hF` satisfies condition `(1)` (`ClassifierLeftConeIsLimit`)
+if and only if the bifibrant cocone nerve of `leftConeCocone F` is a colimit
+diagram in the bifibrant nerve of `MarkedSSet.{u}`. -/
+theorem classifierLeftConeIsLimit_leftConeAmbientNerve_iff_isColimitDiagram
+    {I : Type u} [SmallCategory I]
+    (F : (LeftConeCat I)ᵒᵖ ⥤ MarkedSSet.{u})
+    (hF : ∀ z : (LeftConeCat I)ᵒᵖ, (F.obj z).obj.Quasicategory ∧
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ (F.obj z).obj,
+        e ∈ (F.obj z).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct) :
+    letI : ModelCategory MarkedSSet.{u} := canonicalAbsoluteMarkedModel.{u}
+    letI : ModelCategory SharpEnrichment.{u} := inferInstanceAs (ModelCategory MarkedSSet.{u})
+    letI : EnrichedOrdinaryCategory SSet.{u} SharpEnrichment.{u} := sharpEnrichedOrdinaryCategory
+    ClassifierLeftConeIsLimit (leftConeAmbientNerve F hF) ↔
+      IsColimitDiagram (bifibrantCoconeNerve (A := SharpEnrichment.{u})
+        (pointwiseBifibrantCocone (A := SharpEnrichment.{u})
+          (fun _ : Iᵒᵖ ↦ ⟨allCofibrant canonicalAbsoluteMarkedModel_cof _,
+            (canonicalAbsoluteMarkedModel_fib _).2 (hF _)⟩)
+          (leftConeCocone F)
+          ⟨allCofibrant canonicalAbsoluteMarkedModel_cof _,
+            (canonicalAbsoluteMarkedModel_fib _).2 (hF _)⟩)) := by
+  let : ModelCategory MarkedSSet.{u} := canonicalAbsoluteMarkedModel.{u}
+  let : ModelCategory SharpEnrichment.{u} := inferInstanceAs (ModelCategory MarkedSSet.{u})
+  let : EnrichedOrdinaryCategory SSet.{u} SharpEnrichment.{u} := sharpEnrichedOrdinaryCategory
+  let hC := canonicalAbsoluteMarkedModel_cof.{u}
+  let hW := canonicalAbsoluteMarkedModel_weq.{u}
+  let hFib := canonicalAbsoluteMarkedModel_fib.{u}
+  let hObj : ∀ x : Iᵒᵖ, IsCofibrant (((leftConeIncl I).op ⋙ F).obj x) ∧
+      IsFibrant (((leftConeIncl I).op ⋙ F).obj x) :=
+    fun _ ↦ ⟨allCofibrant hC _, (hFib _).2 (hF _)⟩
+  let hApex : IsCofibrant (leftConeCocone F).pt ∧ IsFibrant (leftConeCocone F).pt :=
+    ⟨allCofibrant hC _, (hFib _).2 (hF _)⟩
+  let bNerve := bifibrantCoconeNerve (A := SharpEnrichment.{u})
+    (pointwiseBifibrantCocone (A := SharpEnrichment.{u}) hObj (leftConeCocone F) hApex)
+  let cNerve : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve Iᵒᵖ)) ⟶
+      catInfinity.{u} :=
+    bNerve ≫ (CatInfinityMarkedModel.nerveIso hC hFib).inv
+  let baseOpIso : ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I)).op ≅
+      (SSet.uliftFunctor.{u + 1, u}).obj (nerve Iᵒᵖ) :=
+    uliftOpIso.{u, u + 1} (nerve I) ≪≫
+      (SSet.uliftFunctor.{u + 1, u}).mapIso (nerveOpIso I).symm
+  let cNerve' : simplicialRightCone (((SSet.uliftFunctor.{u + 1, u}).obj (nerve I)).op) ⟶
+      catInfinity.{u} :=
+    simplicialRightConeFunctor.map baseOpIso.hom ≫ cNerve
+  let L := simplicialLeftCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I))
+  let sIso := simplicialLeftConeOpIso ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I))
+  let q : L ⟶ ambientOppositeCatInfinity.{u} :=
+    opFunctorCompOpFunctorIso.inv.app L ≫
+      opFunctor.map sIso.hom ≫ opFunctor.map cNerve' ≫ catInfinity.oppositeIso.hom
+  have hq : (uliftLeftConeIso.{u, u + 1} (nerve I)).inv ≫ leftConeAmbientNerve F hF = q := by
+    unfold leftConeAmbientNerve
+    simp only [Iso.inv_hom_id_assoc]
+    rfl
+  change IsLimitDiagram ((uliftLeftConeIso.{u, u + 1} (nerve I)).inv ≫ leftConeAmbientNerve F hF) ↔
+    IsColimitDiagram bNerve
+  rw [hq, isLimitDiagram_iff_isColimitDiagram_opposite]
+  have hop : oppositeLimitConeDiagram q =
+      cNerve' ≫ (opFunctorCompOpFunctorIso.inv.app catInfinity.{u} ≫
+        opFunctor.map catInfinity.oppositeIso.hom) := by
+    unfold oppositeLimitConeDiagram
+    dsimp only [q]
+    simp only [Functor.map_comp]
+    let R := simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I)).op
+    have hnat : opFunctor.map (opFunctor.map cNerve') =
+        opFunctorCompOpFunctorIso.hom.app R ≫ cNerve' ≫
+          opFunctorCompOpFunctorIso.inv.app catInfinity.{u} := by
+      have hn : opFunctor.map (opFunctor.map cNerve') ≫
+          opFunctorCompOpFunctorIso.hom.app catInfinity.{u} =
+          opFunctorCompOpFunctorIso.hom.app R ≫ cNerve' :=
+        opFunctorCompOpFunctorIso.hom.naturality cNerve'
+      calc
+        opFunctor.map (opFunctor.map cNerve')
+            = opFunctor.map (opFunctor.map cNerve') ≫
+                (opFunctorCompOpFunctorIso.hom.app catInfinity.{u} ≫
+                  opFunctorCompOpFunctorIso.inv.app catInfinity.{u}) := by
+              rw [Iso.hom_inv_id_app]
+              exact (Category.comp_id _).symm
+        _ = (opFunctor.map (opFunctor.map cNerve') ≫
+              opFunctorCompOpFunctorIso.hom.app catInfinity.{u}) ≫
+              opFunctorCompOpFunctorIso.inv.app catInfinity.{u} := by
+              rw [Category.assoc]
+        _ = (opFunctorCompOpFunctorIso.hom.app R ≫ cNerve') ≫
+              opFunctorCompOpFunctorIso.inv.app catInfinity.{u} := by rw [hn]
+        _ = opFunctorCompOpFunctorIso.hom.app R ≫ cNerve' ≫
+              opFunctorCompOpFunctorIso.inv.app catInfinity.{u} := by rw [Category.assoc]
+    have hnatS : opFunctor.map (opFunctor.map sIso.hom) =
+        opFunctorCompOpFunctorIso.hom.app L.op ≫ sIso.hom ≫
+          opFunctorCompOpFunctorIso.inv.app R := by
+      have hn : opFunctor.map (opFunctor.map sIso.hom) ≫
+          opFunctorCompOpFunctorIso.hom.app R =
+          opFunctorCompOpFunctorIso.hom.app L.op ≫ sIso.hom :=
+        opFunctorCompOpFunctorIso.hom.naturality sIso.hom
+      calc
+        opFunctor.map (opFunctor.map sIso.hom)
+            = opFunctor.map (opFunctor.map sIso.hom) ≫
+                (opFunctorCompOpFunctorIso.hom.app R ≫
+                  opFunctorCompOpFunctorIso.inv.app R) := by
+              rw [Iso.hom_inv_id_app]
+              exact (Category.comp_id _).symm
+        _ = (opFunctor.map (opFunctor.map sIso.hom) ≫
+              opFunctorCompOpFunctorIso.hom.app R) ≫
+              opFunctorCompOpFunctorIso.inv.app R := by
+              rw [Category.assoc]
+        _ = (opFunctorCompOpFunctorIso.hom.app L.op ≫ sIso.hom) ≫
+              opFunctorCompOpFunctorIso.inv.app R := by rw [hn]
+        _ = opFunctorCompOpFunctorIso.hom.app L.op ≫ sIso.hom ≫
+              opFunctorCompOpFunctorIso.inv.app R := by rw [Category.assoc]
+    have hcancel : opFunctor.map (opFunctorCompOpFunctorIso.inv.app L) ≫
+        opFunctorCompOpFunctorIso.hom.app L.op = 𝟙 L.op := by
+      ext d x
+      rfl
+    have hcancelR : opFunctorCompOpFunctorIso.inv.app R ≫
+        opFunctorCompOpFunctorIso.hom.app R = 𝟙 R :=
+      Iso.inv_hom_id_app opFunctorCompOpFunctorIso R
+    calc
+      sIso.inv ≫ opFunctor.map (opFunctorCompOpFunctorIso.inv.app L) ≫
+          opFunctor.map (opFunctor.map sIso.hom) ≫
+          opFunctor.map (opFunctor.map cNerve') ≫ opFunctor.map catInfinity.oppositeIso.hom
+          = sIso.inv ≫ (opFunctor.map (opFunctorCompOpFunctorIso.inv.app L) ≫
+              opFunctorCompOpFunctorIso.hom.app L.op) ≫ sIso.hom ≫
+              (opFunctorCompOpFunctorIso.inv.app R ≫ opFunctorCompOpFunctorIso.hom.app R) ≫
+              cNerve' ≫ (opFunctorCompOpFunctorIso.inv.app catInfinity.{u} ≫
+                opFunctor.map catInfinity.oppositeIso.hom) := by
+            rw [hnat, hnatS]; simp only [Category.assoc]
+      _ = sIso.inv ≫ sIso.hom ≫ cNerve' ≫ (opFunctorCompOpFunctorIso.inv.app catInfinity.{u} ≫
+            opFunctor.map catInfinity.oppositeIso.hom) := by
+            rw [hcancel, hcancelR, Category.id_comp, Category.id_comp]
+      _ = cNerve' ≫ (opFunctorCompOpFunctorIso.inv.app catInfinity.{u} ≫
+            opFunctor.map catInfinity.oppositeIso.hom) := by
+            rw [Iso.inv_hom_id_assoc]
+  rw [hop]
+  have : (modelBifibrantNerve.{u, u + 1, u} SharpEnrichment.{u}).Quasicategory :=
+    bifibrantNerve_quasicategory.{u, u + 1, u, 0} SharpEnrichment.{u}
+      (absoluteMarked_isSimplicialModelCategory hC hW)
+  have : ambientOppositeCatInfinity.{u}.op.Quasicategory := quasicategory_op
+  rw [isColimitDiagram_comp_iff_of_categoricalEquivalences
+      (SSet.categoricalEquivalences.of_isIso _)]
+  have h1 : IsColimitDiagram cNerve' ↔ IsColimitDiagram cNerve :=
+    (isColimitDiagram_iff_of_iso baseOpIso cNerve).symm
+  rw [h1]
+  exact isColimitDiagram_comp_iff_of_categoricalEquivalences
+    (SSet.categoricalEquivalences.of_isIso _) bNerve
+
+end AbsoluteMarkedColimitComparison
+
+/-! ### Section 4: Main Part (b) comparison theorems for HTT Proposition 3.3.4.2 -/
+
+section MainComparison
+
+set_option backward.isDefEq.respectTransparency false
+
+open MarkedSSet CatInfinityMarkedModel
+
+/-- **HTT Proposition 3.3.4.2, Part (b) (strict diagram form).**
+For any small category `I` and any pointwise-fibrant contravariant marked
+diagram `F : (LeftConeCat I)ᵒᵖ ⥤ MarkedSSet`, the canonical classifying nerve
+`leftConeAmbientNerve F hF : (N(I)◁)↑ ⟶ Cat∞ᵒᵖ` satisfies condition `(1)`
+(`ClassifierLeftConeIsLimit`) if and only if the unstraightened Cartesian
+fibration `Un⁺(F) ⟶ N(I)◁` satisfies condition `(2)`
+(`MarkedSSet.IsCartesianEquivalence (MarkedSSet.leftConeRestrictionInclusion ...)`). -/
+theorem classifierLeftConeIsLimit_leftConeAmbientNerve_iff_isCartesianEquivalence_leftConeRestrictionInclusion
+    {I : Type u} [SmallCategory I]
+    (F : (LeftConeCat I)ᵒᵖ ⥤ MarkedSSet.{u})
+    (hF : ∀ z : (LeftConeCat I)ᵒᵖ, (F.obj z).obj.Quasicategory ∧
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ (F.obj z).obj,
+        e ∈ (F.obj z).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct) :
+    ClassifierLeftConeIsLimit (leftConeAmbientNerve F hF) ↔
+      MarkedSSet.IsCartesianEquivalence
+        (MarkedSSet.leftConeRestrictionInclusion
+          (leftConeUnstraighteningProjection F)
+          (isCartesianFibration_leftConeUnstraighteningProjection F hF)) := by
+  let : ModelCategory MarkedSSet.{u} := canonicalAbsoluteMarkedModel.{u}
+  let : ModelCategory SharpEnrichment.{u} := inferInstanceAs (ModelCategory MarkedSSet.{u})
+  let : EnrichedOrdinaryCategory SSet.{u} SharpEnrichment.{u} := sharpEnrichedOrdinaryCategory
+  let : IsLocallyPresentable.{u} MarkedSSet.{u} := MarkedSSet.isLocallyPresentable
+  have hC := canonicalAbsoluteMarkedModel_cof.{u}
+  have hW := canonicalAbsoluteMarkedModel_weq.{u}
+  have hFib := canonicalAbsoluteMarkedModel_fib.{u}
+  have hSimp : IsSimplicialModelCategory.{u} SharpEnrichment.{u} :=
+    absoluteMarked_isSimplicialModelCategory hC hW
+  obtain ⟨I₀, J₀, _, _, hI₀, hJ₀⟩ :=
+    OriginalModelSmallColimits.exists_absoluteModel_generators hC hW
+  let P := projectiveDiagramModelCategory (J := Iᵒᵖ) (A := MarkedSSet.{u}) I₀ J₀ hI₀ hJ₀
+  let : ModelCategory (Iᵒᵖ ⥤ MarkedSSet.{u}) := P
+  obtain ⟨hPF, hPW, hPC⟩ := projectiveDiagramModelCategory_classes (J := Iᵒᵖ) I₀ J₀ hI₀ hJ₀
+  let Fbase : Iᵒᵖ ⥤ MarkedSSet.{u} := (leftConeIncl I).op ⋙ F
+  let fac := factorizationData (cofibrations (Iᵒᵖ ⥤ MarkedSSet.{u}))
+    (trivialFibrations (Iᵒᵖ ⥤ MarkedSSet.{u})) (initial.to Fbase)
+  let Q : Iᵒᵖ ⥤ MarkedSSet.{u} := fac.Z
+  let q : Q ⟶ Fbase := fac.p
+  have hQCof : IsCofibrant Q :=
+    (isCofibrant_iff _).2 ((cofibration_iff _).2 (by
+      rw [initialIsInitial.hom_ext (initial.to Q) fac.i]
+      exact fac.hi))
+  have hQProj : projectiveCofibrations Iᵒᵖ MarkedSSet.{u}
+      ((Functor.isInitialConst Iᵒᵖ initialIsInitial).to Q) :=
+    OriginalModelSmallColimits.projectiveCofibrations_of_isCofibrant hPF hPW Q
+  have hQLLP : ∀ {I₁ : Iᵒᵖ ⥤ MarkedSSet.{u}} (hI₁ : IsInitial I₁),
+      ((MarkedSSet.cofibrations.rlp).functorCategory Iᵒᵖ).llp (hI₁.to Q) := by
+    intro I₁ hI₁
+    have htriv : trivialFibrations MarkedSSet.{u} = MarkedSSet.cofibrations.rlp := by
+      rw [← hC, cofibrations_rlp]
+    have h1 : (cofibrations (Iᵒᵖ ⥤ MarkedSSet.{u})) (hI₁.to Q) :=
+      (cofibration_iff _).1 ((isCofibrant_iff_of_isInitial (hI₁.to Q) hI₁).1 hQCof)
+    rw [hPC] at h1
+    have hpf : projectiveFibrations Iᵒᵖ MarkedSSet.{u} ⊓ diagramWeakEquivalences Iᵒᵖ MarkedSSet.{u} =
+        (MarkedSSet.cofibrations.rlp).functorCategory Iᵒᵖ := by
+      ext X Y f
+      change (∀ j, fibrations MarkedSSet.{u} (f.app j)) ∧
+          (∀ j, weakEquivalences MarkedSSet.{u} (f.app j)) ↔
+        (∀ j, MarkedSSet.cofibrations.rlp (f.app j))
+      simp only [← htriv, trivialFibrations, ← forall_and]
+      rfl
+    rwa [projectiveCofibrations, hpf] at h1
+  have hqTrivFib : ∀ x : Iᵒᵖ, trivialFibrations MarkedSSet.{u} (q.app x) := by
+    intro x
+    have h := fac.hp
+    have h1 : fibrations (Iᵒᵖ ⥤ MarkedSSet.{u}) q := h.1
+    have h2 : weakEquivalences (Iᵒᵖ ⥤ MarkedSSet.{u}) q := h.2
+    rw [hPF] at h1
+    rw [hPW] at h2
+    exact ⟨h1 x, h2 x⟩
+  have hqWeq : ∀ x : Iᵒᵖ, MarkedSSet.absoluteCartesianEquivalences (q.app x) := by
+    intro x
+    rw [← hW]
+    exact (hqTrivFib x).2
+  have hQFib : ∀ x : Iᵒᵖ, IsFibrant (Q.obj x) := by
+    intro x
+    have hFx : IsFibrant (Fbase.obj x) := (hFib _).2 (hF _)
+    have hcomp : fibrations MarkedSSet.{u} (q.app x ≫ terminal.from (Fbase.obj x)) :=
+      (fibrations MarkedSSet.{u}).comp_mem _ _ (hqTrivFib x).1 (mem_fibrations _)
+    rw [show q.app x ≫ terminal.from (Fbase.obj x) = terminal.from (Q.obj x) from
+      terminalIsTerminal.hom_ext _ _] at hcomp
+    exact (isFibrant_iff _).2 ((fibration_iff _).2 hcomp)
+  let hObjF : ∀ x : Iᵒᵖ, IsCofibrant (Fbase.obj x) ∧ IsFibrant (Fbase.obj x) :=
+    fun x ↦ ⟨allCofibrant hC _, (hFib _).2 (hF _)⟩
+  let hObjQ : ∀ x : Iᵒᵖ, IsCofibrant (Q.obj x) ∧ IsFibrant (Q.obj x) :=
+    fun x ↦ ⟨allCofibrant hC _, hQFib x⟩
+  let hApex : IsCofibrant (leftConeCocone F).pt ∧ IsFibrant (leftConeCocone F).pt :=
+    ⟨allCofibrant hC _, (hFib _).2 (hF _)⟩
+  let cF := leftConeCocone F
+  let cQ := (Cocone.precompose q).obj cF
+  let qBif : pointwiseBifibrantDiagram (A := SharpEnrichment.{u}) Q hObjQ ⟶
+      pointwiseBifibrantDiagram (A := SharpEnrichment.{u}) Fbase hObjF :=
+    { app := fun x ↦ ObjectProperty.homMk (q.app x)
+      naturality := fun _ _ f ↦ ObjectProperty.hom_ext _ (q.naturality f) }
+  have hStep1 := classifierLeftConeIsLimit_leftConeAmbientNerve_iff_isColimitDiagram F hF
+  have hStep2 : IsColimitDiagram (bifibrantCoconeNerve (A := SharpEnrichment.{u})
+        (pointwiseBifibrantCocone (A := SharpEnrichment.{u}) hObjQ cQ hApex)) ↔
+      IsColimitDiagram (bifibrantCoconeNerve (A := SharpEnrichment.{u})
+        (pointwiseBifibrantCocone (A := SharpEnrichment.{u}) hObjF cF hApex)) :=
+    isColimitDiagram_bifibrantCoconeNerve_iff_of_weakEquivalences hSimp qBif (𝟙 _)
+      (fun j ↦ ObjectProperty.hom_ext _ (Category.comp_id _))
+      (fun j ↦ (weakEquivalence_iff _).2 (hqTrivFib j).2)
+      inferInstance
+  have hStep3 := isColimitDiagram_bifibrantCoconeNerve_iff_weakEquivalence_colimitDesc
+    hC hW Q hQProj hObjQ cQ hApex
+  have hStep4 := absoluteCartesianEquivalences_colimitDesc_iff_isCartesianEquivalence_leftConeRestrictionInclusion
+    F hF Q (fun hI₁ ↦ hQLLP hI₁) q hqWeq
+  exact hStep1.trans (hStep2.symm.trans (hStep3.trans hStep4))
+
+/-- Cartesian equivalences between fibrant objects over `K◁` preserve and reflect
+condition `(2)` (`IsCartesianEquivalence` of the base-change counit). -/
+theorem isCartesianEquivalence_leftConeRestrictionInclusion_iff_of_cartesianEquivalence
+    {K : SSet.{u}} {Xb Yb : SSet.{u}}
+    {p : Xb ⟶ simplicialLeftCone K} (hp : IsCartesianFibration p)
+    {q : Yb ⟶ simplicialLeftCone K} (hq : IsCartesianFibration q)
+    (f : MarkedSSetOver.mk (natural p hp) p ⟶ MarkedSSetOver.mk (natural q hq) q)
+    (hf : IsCartesianEquivalence f) :
+    IsCartesianEquivalence (leftConeRestrictionInclusion p hp) ↔
+      IsCartesianEquivalence (leftConeRestrictionInclusion q hq) := by
+  let S := simplicialLeftCone K
+  let ι := simplicialLeftConeDiagram.app K
+  let X := MarkedSSetOver.mk (natural p hp) p
+  let Y := MarkedSSetOver.mk (natural q hq) q
+  have hX : markedAnodyne.rlp X.hom := (rlp_markedAnodyne_toSharp_iff_eq_natural _ _).2 ⟨hp, rfl⟩
+  have hY : markedAnodyne.rlp Y.hom := (rlp_markedAnodyne_toSharp_iff_eq_natural _ _).2 ⟨hq, rfl⟩
+  have hEquivX := isCartesianEquivalence_counit_leftCone_iff_leftConeRestrictionInclusion X hX hp
+  have hEquivY := isCartesianEquivalence_counit_leftCone_iff_leftConeRestrictionInclusion Y hY hq
+  obtain ⟨cartesian, _, _, hC, hW, hFib, _, _, _, _, _⟩ :=
+    exists_originalMarkedStraighteningQuillenEquivalence.{u}
+  let : ModelCategory (MarkedSSetOver K) := cartesian K
+  let : ModelCategory (MarkedSSetOver S) := cartesian S
+  let adj := Over.mapPullbackAdj (MarkedSSet.sharp.map ι)
+  have hQ : IsQuillenAdjunction adj :=
+    markedCartesianBaseChange_isQuillenAdjunction ι (hC K) (hC S) (hW K) (hW S)
+  have hFX : IsFibrant X :=
+    (CartesianModelFibrationDistinction.isFibrant_iff_exists_iso_natural_cartesianModel (hFib S) X).2
+      ⟨Xb, p, hp, ⟨Iso.refl _⟩⟩
+  have hFY : IsFibrant Y :=
+    (CartesianModelFibrationDistinction.isFibrant_iff_exists_iso_natural_cartesianModel (hFib S) Y).2
+      ⟨Yb, q, hq, ⟨Iso.refl _⟩⟩
+  have hfW : WeakEquivalence f := (weakEquivalence_iff f).2 (by rw [hW S]; exact hf)
+  have hRfW : WeakEquivalence ((Over.pullback (MarkedSSet.sharp.map ι)).map f) :=
+    hQ.map_fibrant_weakEquivalence f
+  have hCX : IsCofibrant ((Over.pullback (MarkedSSet.sharp.map ι)).obj X) :=
+    isCofibrant_markedSlice (hC K) _
+  have hCY : IsCofibrant ((Over.pullback (MarkedSSet.sharp.map ι)).obj Y) :=
+    isCofibrant_markedSlice (hC K) _
+  have hLRfW : WeakEquivalence ((Over.map (MarkedSSet.sharp.map ι)).map
+      ((Over.pullback (MarkedSSet.sharp.map ι)).map f)) :=
+    hQ.map_cofibrant_weakEquivalence _
+  have hLRf : IsCartesianEquivalence ((Over.map (MarkedSSet.sharp.map ι)).map
+      ((Over.pullback (MarkedSSet.sharp.map ι)).map f)) := by
+    have hw := (weakEquivalence_iff _).1 hLRfW
+    rwa [hW S] at hw
+  have hnat : (Over.map (MarkedSSet.sharp.map ι)).map
+        ((Over.pullback (MarkedSSet.sharp.map ι)).map f) ≫ adj.counit.app Y =
+      adj.counit.app X ≫ f := by
+    simpa only [Functor.comp_map, Functor.id_map] using adj.counit.naturality f
+  have hMid : IsCartesianEquivalence (adj.counit.app X) ↔ IsCartesianEquivalence (adj.counit.app Y) := by
+    constructor
+    · intro h
+      exact (cartesianEquivalences S).of_precomp _ _ hLRf
+        (hnat.symm ▸ (cartesianEquivalences S).comp_mem _ _ h hf)
+    · intro h
+      exact (cartesianEquivalences S).of_postcomp _ _ hf
+        (hnat ▸ (cartesianEquivalences S).comp_mem _ _ hLRf h)
+  exact hEquivX.symm.trans (hMid.trans hEquivY)
+
+private def isoNaturalOfRlp {S : SSet.{u}} (X : MarkedSSetOver S)
+    (hX : markedAnodyne.rlp X.hom) (hp : IsCartesianFibration X.hom.hom) :
+    X ≅ MarkedSSetOver.mk (natural X.hom.hom hp) X.hom.hom :=
+  have hm : X.left = natural X.hom.hom hp :=
+    ((rlp_markedAnodyne_toSharp_iff_eq_natural X.left X.hom.hom).1 hX).2
+  Over.isoMk (eqToIso hm) (by
+    apply MarkedSSet.hom_ext
+    have hid : (eqToHom hm).hom = 𝟙 X.left.obj := by
+      change MarkedSSet.forget.map (eqToHom hm) = _
+      rw [eqToHom_map]
+      rfl
+    exact (congrArg (· ≫ X.hom.hom) hid).trans (Category.id_comp _))
+
+/-- **HTT Proposition 3.3.4.2, Part (b) (integration form for Part (a)).**
+Given a Cartesian fibration `p : Xb ⟶ N(I)◁`, a classifying diagram
+`χ : (N(I)◁)↑ ⟶ Cat∞ᵒᵖ`, and a pointwise-fibrant strict model
+`F : (LeftConeCat I)ᵒᵖ ⥤ MarkedSSet` whose classifying nerve `leftConeAmbientNerve F hF`
+is homotopic to `χ` and whose unstraightening `leftConeUnstraightening F` is
+connected to `X̄♮` by a Cartesian equivalence over `N(I)◁` (in either direction),
+condition `(1)` for `χ` holds if and only if condition `(2)` holds for `p`. -/
+theorem classifierLeftConeIsLimit_iff_isCartesianEquivalence_leftConeRestrictionInclusion_of_strictModel
+    {I : Type u} [SmallCategory I] {Xb : SSet.{u}}
+    (p : Xb ⟶ simplicialLeftCone (nerve I)) (hp : IsCartesianFibration p)
+    (χ : (SSet.uliftFunctor.{u + 1, u}).obj (simplicialLeftCone (nerve I)) ⟶
+      ambientOppositeCatInfinity.{u})
+    (F : (LeftConeCat I)ᵒᵖ ⥤ MarkedSSet.{u})
+    (hF : ∀ z : (LeftConeCat I)ᵒᵖ, (F.obj z).obj.Quasicategory ∧
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ (F.obj z).obj,
+        e ∈ (F.obj z).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct)
+    (hχ : AreHomotopic χ (leftConeAmbientNerve F hF))
+    (hpF : (∃ f : MarkedSSetOver.mk (natural p hp) p ⟶ leftConeUnstraightening F,
+        IsCartesianEquivalence f) ∨
+      (∃ f : leftConeUnstraightening F ⟶ MarkedSSetOver.mk (natural p hp) p,
+        IsCartesianEquivalence f)) :
+    ClassifierLeftConeIsLimit χ ↔
+      MarkedSSet.IsCartesianEquivalence (MarkedSSet.leftConeRestrictionInclusion p hp) := by
+  have h1 : ClassifierLeftConeIsLimit χ ↔ ClassifierLeftConeIsLimit (leftConeAmbientNerve F hF) :=
+    isLimitDiagram_iff_of_areHomotopic (hχ.comp_left (uliftLeftConeIso.{u, u + 1} (nerve I)).inv)
+  let eUn := isoNaturalOfRlp (leftConeUnstraightening F)
+    (rlp_markedAnodyne_leftConeUnstraightening F hF)
+    (isCartesianFibration_leftConeUnstraighteningProjection F hF)
+  have h2 : MarkedSSet.IsCartesianEquivalence (MarkedSSet.leftConeRestrictionInclusion p hp) ↔
+      MarkedSSet.IsCartesianEquivalence
+        (MarkedSSet.leftConeRestrictionInclusion
+          (leftConeUnstraighteningProjection F)
+          (isCartesianFibration_leftConeUnstraighteningProjection F hF)) := by
+    rcases hpF with ⟨f, hf⟩ | ⟨f, hf⟩
+    · exact isCartesianEquivalence_leftConeRestrictionInclusion_iff_of_cartesianEquivalence
+        hp (isCartesianFibration_leftConeUnstraighteningProjection F hF) (f ≫ eUn.hom)
+        ((cartesianEquivalences _).comp_mem _ _ hf (isCartesianEquivalence_of_isIso _))
+    · exact (isCartesianEquivalence_leftConeRestrictionInclusion_iff_of_cartesianEquivalence
+        (isCartesianFibration_leftConeUnstraighteningProjection F hF) hp (eUn.inv ≫ f)
+        ((cartesianEquivalences _).comp_mem _ _ (isCartesianEquivalence_of_isIso _) hf)).symm
+  exact h1.trans ((classifierLeftConeIsLimit_leftConeAmbientNerve_iff_isCartesianEquivalence_leftConeRestrictionInclusion F hF).trans h2.symm)
+
+/-- **HTT Proposition 3.3.4.2, Part (b) (marked simplicial presheaf form).**
+For any projectively fibrant `D : MarkedSimplicialPresheafDiagram (discreteCat (LeftConeCat I))`,
+condition `(1)` for `leftConeAmbientNerve (ordinaryOfDiscreteMarkedPresheaf D)` holds
+if and only if condition `(2)` holds for the unstraightening `Un⁺(D) ⟶ N(I)◁`. -/
+theorem classifierLeftConeIsLimit_discretePresheaf_iff_isCartesianEquivalence_leftConeRestrictionInclusion
+    {I : Type u} [SmallCategory I]
+    (D : MarkedSimplicialPresheafDiagram (discreteCat (LeftConeCat I)))
+    (hD : ∀ d : discreteCat (LeftConeCat I), (D.value d).obj.Quasicategory ∧
+      ∀ e : (Δ[1] : SSet.{u}) ⟶ (D.value d).obj,
+        e ∈ (D.value d).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct) :
+    let F := ordinaryOfDiscreteMarkedPresheaf D
+    let hF : ∀ z : (LeftConeCat I)ᵒᵖ, (F.obj z).obj.Quasicategory ∧
+        ∀ e : (Δ[1] : SSet.{u}) ⟶ (F.obj z).obj,
+          e ∈ (F.obj z).marked ↔ Nonempty (Edge.mk' (SSet.yonedaEquiv e)).InvStruct :=
+      fun z ↦ hD z.unop
+    let pD := ((coherentMarkedUnstraighteningFunctor (leftConeDiscreteLabel I)).obj D).hom.hom
+    have hpD : IsCartesianFibration pD := by
+      have hiso := (coherentMarkedUnstraighteningFunctor (leftConeDiscreteLabel I)).mapIso
+        (discreteOrdinaryIso D)
+      have hrlp : markedAnodyne.rlp
+          ((coherentMarkedUnstraighteningFunctor (leftConeDiscreteLabel I)).obj D).hom := by
+        have hcomp : hiso.hom.left ≫ ((coherentMarkedUnstraighteningFunctor
+            (leftConeDiscreteLabel I)).obj D).hom = (leftConeUnstraightening F).hom :=
+          Over.w hiso.hom
+        have h1 := rlp_markedAnodyne_leftConeUnstraightening F hF
+        rw [← hcomp] at h1
+        exact (markedAnodyne.rlp.cancel_left_of_respectsIso hiso.hom.left _).1 h1
+      exact ((rlp_markedAnodyne_toSharp_iff_eq_natural _ _).1 hrlp).1
+    ClassifierLeftConeIsLimit (leftConeAmbientNerve F hF) ↔
+      MarkedSSet.IsCartesianEquivalence (MarkedSSet.leftConeRestrictionInclusion pD hpD) := by
+  intro F hF pD hpD
+  have hiso := (coherentMarkedUnstraighteningFunctor (leftConeDiscreteLabel I)).mapIso
+    (discreteOrdinaryIso D)
+  have hrlp : markedAnodyne.rlp
+      ((coherentMarkedUnstraighteningFunctor (leftConeDiscreteLabel I)).obj D).hom := by
+    have hcomp : hiso.hom.left ≫ ((coherentMarkedUnstraighteningFunctor
+        (leftConeDiscreteLabel I)).obj D).hom = (leftConeUnstraightening F).hom :=
+      Over.w hiso.hom
+    have h1 := rlp_markedAnodyne_leftConeUnstraightening F hF
+    rw [← hcomp] at h1
+    exact (markedAnodyne.rlp.cancel_left_of_respectsIso hiso.hom.left _).1 h1
+  let eD := isoNaturalOfRlp ((coherentMarkedUnstraighteningFunctor (leftConeDiscreteLabel I)).obj D)
+    hrlp hpD
+  exact classifierLeftConeIsLimit_iff_isCartesianEquivalence_leftConeRestrictionInclusion_of_strictModel
+    pD hpD (leftConeAmbientNerve F hF) F hF (AreHomotopic.refl _)
+    (Or.inr ⟨hiso.hom ≫ eD.hom,
+      (cartesianEquivalences _).comp_mem _ _ (isCartesianEquivalence_of_isIso _)
+        (isCartesianEquivalence_of_isIso _)⟩)
+
+end MainComparison
 
 end
 
