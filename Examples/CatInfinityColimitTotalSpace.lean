@@ -14,9 +14,10 @@ colimit diagram in `Cat∞` (HTT Proposition 3.3.4.2). The restriction `X = X̄ 
 with one point over `true` and nothing over `false`, is classified by the restriction `χ₀` of
 `χ`, so Corollary 3.3.4.3 applies: the colimit `colim(χ₀)♮` and `X♮` are isomorphic in the
 homotopy category of `Set⁺_Δ`, and they map by Cartesian equivalences into a common object.
-We also check that the cone-point value is the nonempty quasicategory `Δ⁰`, while the fiber
-of `X` over `false` is empty: the hypotheses of the corollary are met by a genuinely
-nonconstant diagram. -/
+The canonical isomorphism `classifiedColimitApexIso` is built from the explicit data and its
+cospan and naturality equations are checked. We also check that the underlying diagram
+`posQuasi` is nonempty over `true` and empty over `false`: the hypotheses of the corollary are
+met by a genuinely nonconstant diagram. -/
 
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory HigherToposTheory.MarkedSSet
@@ -161,6 +162,41 @@ example :
     hχ.of_isPullback (IsPullback.of_hasPullback q ι)
   exact ⟨hX, hlim, nonempty_iso_classifiedColimitApex hX χ hlim (AreHomotopic.refl _),
     exists_cospan_classifiedColimitApex hX χ hlim (AreHomotopic.refl _)⟩
+
+-- The canonical isomorphism of HTT Corollary 3.3.4.3 for the moving diagram, taking `X̄ = X̄`
+-- (classified by `χ` itself), a fiber equivalence `colim(χ₀) ⟶ X̄_v`, and `m = 𝟙` on
+-- `X♮ = (X̄ ×_{K◁} K)♮`: its cospan legs are the two inclusions into `X̄♮`, and it is natural in
+-- `X` (here along the identity of `X♮`).
+example :
+    let R := discreteNaturalMarkedPresheaf posQuasi posQuasi_quasicategory
+    let φ := leftConeOrdinaryAugmentation (Discrete Bool)
+    let q := unstraighteningProjection φ R
+    let χ := leftConeStrictNerve posQuasi posQuasi_quasicategory
+    let ι := simplicialLeftConeDiagram.app (nerve (Discrete Bool))
+    let v := simplicialLeftConePoint.app (nerve (Discrete Bool))
+    ∃ (hχ : ClassifiesCartesianFibration q χ) (hlim : ClassifierLeftConeIsLimit χ)
+      (hX : IsCartesianFibration (pullback.snd q ι))
+      (f : (classifierLeftConeApex χ).1 ⟶ pullback q v)
+      (hf : SimplicialMap.IsCategoricalEquivalence f)
+      (hm : absoluteCartesianEquivalences (𝟙 (natural (pullback.snd q ι) hX))),
+      (classifiedColimitApexIso hX χ hlim q hχ f hf (𝟙 _) hm).hom ≫
+          (MorphismProperty.Q absoluteCartesianEquivalences.{0}).map
+            (𝟙 _ ≫ naturalBaseChangeMap (IsPullback.of_hasPullback q ι) hχ.1) =
+        (MorphismProperty.Q absoluteCartesianEquivalences.{0}).map
+          (classifierLeftConeApexToFiber χ q hχ.1 f ≫
+            naturalBaseChangeMap (IsPullback.of_hasPullback q v) hχ.1) ∧
+      (classifiedColimitApexIso hX χ hlim q hχ f hf (𝟙 _) hm).hom ≫
+          (MorphismProperty.Q absoluteCartesianEquivalences.{0}).map (𝟙 _) =
+        (classifiedColimitApexIso hX χ hlim q hχ f hf (𝟙 _) hm).hom := by
+  intro R φ q χ ι v
+  obtain ⟨hχ, hlim, -, -⟩ := pos_classified_limit
+  have hX : IsCartesianFibration (pullback.snd q ι) :=
+    isCartesianFibration_of_isPullback (IsPullback.of_hasPullback q ι) hχ.1
+  obtain ⟨f, hf⟩ := hχ.exists_fiber_equivalence_vertex v
+  have hm : absoluteCartesianEquivalences (𝟙 (natural (pullback.snd q ι) hX)) :=
+    isCartesianEquivalence_of_isIso (overPointFunctor.map (𝟙 _))
+  exact ⟨hχ, hlim, hX, f, hf, hm, classifiedColimitApexIso_hom_comp hX χ hlim q hχ f hf (𝟙 _) hm,
+    classifiedColimitApexIso_naturality hX hX χ hlim q hχ f hf hm hm (𝟙 _) (Category.id_comp _)⟩
 
 end
 
