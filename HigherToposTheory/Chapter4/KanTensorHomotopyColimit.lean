@@ -33,10 +33,11 @@ noncomputable section
 
 attribute [local instance] enrichedCategory kanQuillenModelCategory isMonoidal_weakEquivalences_kan
 
-local instance : ModelCategory SmallSimplicialCategory.{s} :=
+local instance kanTensorHomotopyColimit_enrichedModel : ModelCategory SmallSimplicialCategory.{s} :=
   isExcellentModelCategory_kan.{s}.enrichedModel
 
-local instance : HasColimitsOfSize.{s, s} SmallSimplicialCategory.{s} :=
+local instance kanTensorHomotopyColimit_hasColimitsOfSize :
+    HasColimitsOfSize.{s, s} SmallSimplicialCategory.{s} :=
   isExcellentModelCategory_kan.{s}.hasColimitsOfSize_enrichedCat
 
 /-- **HTT Theorem A.3.5.15, for `S = sSet` with the Kan model structure.** Let `A` be a partially

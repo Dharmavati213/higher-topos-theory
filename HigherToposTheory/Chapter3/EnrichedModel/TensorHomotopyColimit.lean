@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.EnrichedModel.GrothendieckHomotopyColimit
-public import HigherToposTheory.Chapter3.EnrichedModel.TensorLocalization
+public import HigherToposTheory.Chapter3.EnrichedModel.TensorLocalizationProof
 public import HigherToposTheory.Chapter1.HomotopyLeftKanExtension
 
 /-!
@@ -38,11 +38,12 @@ Its stages are the `Groth(p)≤a ⊗ D` (`EnrichedFiltration.tensorStageMap`), a
 
 The comparison map of the homotopy colimit is the composite of these maps.
 
-`IsExcellentModelCategory.isHomotopyColimit_tensorRight_of_tensorLocalizationLemma` proves the
+`IsExcellentModelCategory.isHomotopyColimit_tensorRight_of_tensorLocalizationLemma` derives the
 theorem for every excellent `S` from the statement of Lemma A.3.5.14 (`TensorLocalizationLemma`)
-for all attachments. That lemma is proved for `S = sSet` with the Kan model structure in
-`HigherToposTheory.Chapter4.KanTensorLocalization`, which gives the theorem there
-(`HigherToposTheory.Chapter4.KanTensorHomotopyColimit`). For a general excellent `S` it is open.
+for all attachments. That lemma is proved for every excellent `S` (`tensorLocalizationLemma`,
+`Chapter3/EnrichedModel/TensorLocalizationProof`), which gives the theorem with only the printed
+hypotheses (`IsExcellentModelCategory.isHomotopyColimit_tensorRight`). The case `S = sSet` with
+the Kan model structure is `HigherToposTheory.Chapter4.KanTensorHomotopyColimit`.
 -/
 
 @[expose] public section
@@ -499,6 +500,36 @@ theorem IsExcellentModelCategory.isHomotopyColimit_tensorRight_of_tensorLocaliza
     ((weakEquivalences _).comp_mem _ _ h₆.mem h₅.mem))
 
 end Excellent
+
+section Headline
+
+variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [SymmetricCategory V]
+  [ModelCategory V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [(weakEquivalences V).IsMonoidal]
+
+/-- **HTT Theorem A.3.5.15.** Let `S` be an excellent model category, `A` a partially ordered
+set, `p : A ⥤ Cat_S` a projectively cofibrant diagram and `D` an `S`-enriched category. Then the
+cocone with legs `ι_a ⊗ D : p(a) ⊗ D ⟶ colim p ⊗ D` exhibits `colim p ⊗ D` as a homotopy colimit
+of the diagram `p' = (a ↦ p(a) ⊗ D)`.
+
+The instance arguments are those needed to state the theorem (for the model structure of
+Proposition A.3.2.4); they follow from the excellence of `S`. HTT Lemma A.3.5.14 is
+`tensorLocalizationLemma`. -/
+theorem IsExcellentModelCategory.isHomotopyColimit_tensorRight (h : IsExcellentModelCategory V)
+    {A : Type w} [PartialOrder A] (p : A ⥤ EnrichedCat.{w, u, w} V) :
+    letI := h.enrichedModel
+    haveI := h.hasColimitsOfSize_enrichedCat
+    IsProjectivelyCofibrant p → ∀ D : EnrichedCat.{w, u, w} V,
+      IsHomotopyColimit ((enrichedTensorRight D).mapCocone (colimit.cocone p)) := by
+  have := h.isMonoidalModelCategory
+  let : MonoidalClosed V := ((monoidalClosed_iff_tensorLeft_isLeftAdjoint V).2
+    IsMonoidalModelCategory.tensorLeft_isLeftAdjoint).some
+  exact h.isHomotopyColimit_tensorRight_of_tensorLocalizationLemma
+    (fun j ↦ tensorLocalizationLemma h j) p
+
+end Headline
 
 end
 

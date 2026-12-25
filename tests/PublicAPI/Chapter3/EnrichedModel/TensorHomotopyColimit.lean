@@ -22,4 +22,5 @@ example : List Lean.Name :=
     ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.enrichedModel_exists_trivialCofibrationGenerators,
     ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.weakEquivalence_comparison_colimitCocone,
     ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.weakEquivalence_grothLocalizationToColimit,
-    ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.isHomotopyColimit_tensorRight_of_tensorLocalizationLemma]
+    ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.isHomotopyColimit_tensorRight_of_tensorLocalizationLemma,
+    ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.isHomotopyColimit_tensorRight]
