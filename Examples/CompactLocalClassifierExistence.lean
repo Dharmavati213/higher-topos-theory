@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter4.SpacesColimitExistence
 public import HigherToposTheory.Chapter5.PresheafPresentability
 public import HigherToposTheory.Chapter6.LocalMorphismClasses
 public import HigherToposTheory.Chapter6.SpacesUniversalColimits
+public import HigherToposTheory.Chapter6.ToposSectionProperties
 public import HigherToposTheory.Chapter7.InfinityToposPoints
 
 /-!
@@ -22,11 +23,15 @@ presentable with universal small colimits.
   `τ ≥ σ` sharply larger than an accessibility rank.
 * HTT Theorem 6.1.6.8: the classifiers of `spaces.{0}` at the sharp ranks exist, and they give back
   that `spaces.{0}` is an ∞-topos.
+* Printed regular-rank forms (no sharpness hypothesis): for both `spaces.{0}` and the arrow
+  ∞-topos `Fun(Δ[1], spaces.{0})`, HTT Proposition 6.1.6.7 holds for all regular `τ ≥ κ₀` (in
+  particular for `equivalenceArrows`), and HTT Theorem 6.1.6.8 holds in its exact printed form
+  `isInfinityTopos_iff_universal_and_relativelyCompactClassifiers`.
 -/
 
 public section
 
-open CategoryTheory Limits Opposite SSet
+open CategoryTheory Limits MonoidalClosed Opposite SSet
 open HigherToposTheory
 open HigherToposTheory.LocalMorphismClasses (equivalenceArrows isLocalMorphismClass_univ_spaces)
 open scoped Simplicial
@@ -101,6 +106,49 @@ theorem spaces_sharpRelativelyCompactClassifiers :
   have h := isInfinityTopos_spaces.exists_sharpRelativelyCompactClassifiers_of_presentable
   exact ⟨h, (isInfinityTopos_iff_universal_and_sharpRelativelyCompactClassifiers_of_presentable
     presentable_spaces).2 ⟨universal_spaces, h⟩⟩
+
+/-- Printed regular-rank HTT Proposition 6.1.6.7 for `spaces.{0}`: the relatively `τ`-compact
+equivalences form a local class with a classifying object at every regular cardinal `τ ≥ κ₀`,
+without any sharpness hypothesis. -/
+theorem spaces_equivalenceArrows_classified_at_all_regular_ranks :
+    ∃ κ₀ : Cardinal.{0}, ∀ {τ : Cardinal.{0}}, τ.IsRegular → κ₀ ≤ τ →
+      LocalMorphismClasses.IsLocalMorphismClass.{1, 0}
+          (relativelyKappaCompactLocalClass spaces.{0} (equivalenceArrows spaces.{0}) τ) ∧
+        ∃ y : spaces.{0} _⦋0⦌, IsClassifyingObject
+          (relativelyKappaCompactLocalClass spaces.{0} (equivalenceArrows spaces.{0}) τ) y := by
+  obtain ⟨κ₀, hκ₀⟩ :=
+    isInfinityTopos_spaces.{0}.exists_classifyingObject_relativelyKappaCompactLocalClass_threshold
+      local_equivalences
+  exact ⟨κ₀, fun hτ hle ↦ ⟨(hκ₀ hτ hle).2.1, (hκ₀ hτ hle).2.2.2⟩⟩
+
+/-- Printed HTT Theorem 6.1.6.8 for `spaces.{0}`: it has classifying objects for the relatively
+`κ`-compact morphisms at every regular cardinal `κ ≥ κ₀` (including the successor cardinal
+`Order.succ (max ℵ₀ κ₀)`), and these give back that `spaces.{0}` is an ∞-topos. -/
+theorem spaces_printed_relativelyCompactClassifiers :
+    (∃ κ₀ : Cardinal.{0}, ∀ κ : Cardinal.{0}, κ.IsRegular → κ₀ ≤ κ →
+      ∃ y : spaces.{0} _⦋0⦌, IsClassifyingObject (relativelyKappaCompactArrows spaces.{0} κ) y) ∧
+      IsInfinityTopos.{0, 1} spaces.{0} := by
+  have h := isInfinityTopos_spaces.{0}.exists_relativelyCompactClassifiers
+  exact ⟨h, (isInfinityTopos_iff_universal_and_relativelyCompactClassifiers
+    presentable_spaces).2 ⟨universal_spaces, h⟩⟩
+
+/-- Printed HTT Theorem 6.1.6.8 for the nontrivial arrow ∞-topos `Fun(Δ[1], spaces.{0})`: it has
+universal small colimits and classifying objects for the relatively `κ`-compact morphisms at every
+regular cardinal `κ ≥ κ₀` (no sharpness hypothesis), and this recovers that it is an ∞-topos. -/
+theorem arrowSpaces_printed_relativelyCompactClassifiers :
+    HasSmallUniversalColimits.{1, 0} ((ihom (Δ[1] : SSet.{1})).obj spaces.{0}) ∧
+      (∃ κ₀ : Cardinal.{0}, ∀ κ : Cardinal.{0}, κ.IsRegular → κ₀ ≤ κ →
+        ∃ y : ((ihom (Δ[1] : SSet.{1})).obj spaces.{0}) _⦋0⦌,
+          IsClassifyingObject
+            (relativelyKappaCompactArrows ((ihom (Δ[1] : SSet.{1})).obj spaces.{0}) κ) y) ∧
+      IsInfinityTopos.{0, 1} ((ihom (Δ[1] : SSet.{1})).obj spaces.{0}) := by
+  have hTop : IsInfinityTopos.{0, 1} ((ihom (Δ[1] : SSet.{1})).obj spaces.{0}) :=
+    isInfinityTopos_functorSimplicialSet_of_small isInfinityTopos_spaces.{0}
+  have hPres := hTop.isPresentableQuasicategory
+  obtain ⟨hUniv, hCl⟩ :=
+    (isInfinityTopos_iff_universal_and_relativelyCompactClassifiers hPres).1 hTop
+  exact ⟨hUniv, hCl,
+    (isInfinityTopos_iff_universal_and_relativelyCompactClassifiers hPres).2 ⟨hUniv, hCl⟩⟩
 
 end
 
