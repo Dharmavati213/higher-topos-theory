@@ -2748,6 +2748,7 @@ public import HigherToposTheory.Chapter6.GiraudFiniteSite
 public import HigherToposTheory.Chapter6.GiraudFromDescent
 public import HigherToposTheory.Chapter6.GiraudLeftExactness
 public import HigherToposTheory.Chapter6.GiraudRepresentableLimits
+public import HigherToposTheory.Chapter6.GiraudTheorem
 public import HigherToposTheory.Chapter6.GiraudTopos
 public import HigherToposTheory.Chapter6.GroupoidObjectsStronglyReflective
 public import HigherToposTheory.Chapter6.GroupoidResolutionReflectivity
@@ -2760,6 +2761,7 @@ public import HigherToposTheory.Chapter6.HypercompleteProperBaseChangeStageSheav
 public import HigherToposTheory.Chapter6.HypercoveringHypercompletion
 public import HigherToposTheory.Chapter6.InfinityConnectiveFiniteLimits
 public import HigherToposTheory.Chapter6.InfinityToposCountableLimits
+public import HigherToposTheory.Chapter6.InfinityToposGiraudAxioms
 public import HigherToposTheory.Chapter6.InfinityToposSmallSetLocalization
 public import HigherToposTheory.Chapter6.InfinityToposTruncations
 public import HigherToposTheory.Chapter6.KanEilenbergMacLaneDelooping
