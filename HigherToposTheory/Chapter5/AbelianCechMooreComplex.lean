@@ -606,4 +606,3 @@ end Projectivity
 end
 
 end HigherToposTheory.AbelianCechMooreComplex
-
