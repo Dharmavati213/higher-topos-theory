@@ -2603,6 +2603,7 @@ public import HigherToposTheory.Chapter7.PadicCarryCocycle
 public import HigherToposTheory.Chapter7.PadicCochainInflation
 public import HigherToposTheory.Chapter7.PadicCohomologyRefinement
 public import HigherToposTheory.Chapter7.PadicContinuousH2
+public import HigherToposTheory.Chapter7.PadicExactCoinduction
 public import HigherToposTheory.Chapter7.PadicFiniteCochains
 public import HigherToposTheory.Chapter7.PadicFiniteRepresentation
 public import HigherToposTheory.Chapter7.PadicHomogeneousDescent

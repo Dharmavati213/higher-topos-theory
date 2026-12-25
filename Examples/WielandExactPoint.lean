@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandExactPoint
+import HigherToposTheory.Chapter7.PadicExactCoinduction
 import HigherToposTheory.Chapter7.PadicContinuousH2
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 import Mathlib.CategoryTheory.Abelian.Exact
@@ -32,6 +32,20 @@ injective presentation of the integral coefficient to a short exact sequence. -/
 example : (S.map (abelianStalkUnderlyingAbelian 2)).ShortExact := by
   apply abelianStalkUnderlyingAbelian_map_shortExact S
   change (ShortComplex.mk (Injective.ι F) (cokernel.π (Injective.ι F)) (cokernel.condition _)).ShortExact
+  exact { exact := ShortComplex.exact_cokernel (Injective.ι F) }
+
+/-- The reconstructed orbit function of the integral unit is genuinely
+nonzero at the group identity. -/
+example : ((discreteIntegralCoindInvariantEvaluation coefficient).symm (1 : ℤ)).val 1 = (1 : ℤ) :=
+  (discreteIntegralCoindInvariantEvaluation coefficient).apply_symm_apply (1 : ℤ)
+
+/-- Coinduction of the original stalk short exact sequence of the injective
+presentation also gives an actual short exact sequence. -/
+example : (S.map (abelianSheafToDiscreteIntegralRep 2 ⋙ discreteIntegralCoind₁ 2 ⋙
+    discreteIntegralUnderlyingAbelian 2)).ShortExact := by
+  apply abelianStalkCoindUnderlying_map_shortExact S
+  change (ShortComplex.mk (Injective.ι F) (cokernel.π (Injective.ι F))
+    (cokernel.condition _)).ShortExact
   exact { exact := ShortComplex.exact_cokernel (Injective.ι F) }
 
 end HigherToposTheory.Examples.WielandExactPoint
