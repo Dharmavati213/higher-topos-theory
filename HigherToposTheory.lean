@@ -2536,6 +2536,7 @@ public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
 public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.FiniteAlexandrovSheafShape
+public import HigherToposTheory.Chapter7.FiniteInvariantStages
 public import HigherToposTheory.Chapter7.FrameSubterminalTopos
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.GermComparisonInduction
