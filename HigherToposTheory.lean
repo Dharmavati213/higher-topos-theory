@@ -2015,6 +2015,7 @@ public import HigherToposTheory.Chapter1.WeakExponentialInvariance
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
 public import HigherToposTheory.Chapter1.WeakExponentials
 public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
+public import HigherToposTheory.Chapter2.DiagramSliceAdjunction
 public import HigherToposTheory.Chapter2.InftyCorrespondences
 public import HigherToposTheory.Chapter2.InftyCorrespondences.BimoduleCollage
 public import HigherToposTheory.Chapter2.InnerAnodyneSaturation
