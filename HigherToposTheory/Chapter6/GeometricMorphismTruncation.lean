@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.TruncationLeftExactComparison
 import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter7.InfinityToposTruncationAmbient
 import HigherToposTheory.Chapter7.InfinityToposTruncationConnectivity
 
 /-!
@@ -33,7 +34,9 @@ printed p. 602. Let `f_* : X ⟶ Y` be a geometric morphism of ∞-topoi with le
   `τ≤k f^* : τ≤k Y ⟶ τ≤k X` is the restriction of `f^*`.
 - `GeometricMorphism.areHomotopic_truncation_inverseImage_ι`: the same equivalence in `X`.
 - `GeometricMorphism.exists_truncation_inverseImage`: for `k ≥ -2` the truncation reflections
-  exist (HTT Proposition 5.5.6.18 for ∞-topoi), so the comparison needs no hypothesis.
+  exist (HTT Proposition 5.5.6.18 for ∞-topoi, in every ambient universe:
+  `IsInfinityTopos.isReflectiveSubcategory_truncated_anyUniverse`), so the comparison needs no
+  hypothesis.
 - `GeometricMorphism.existsUnique_truncationComparison_inverseImage`: the canonical equivalence.
   For units `uX` and `uY` of the truncation reflections, there is a unique morphism
   `φ : τ≤k^X ∘ f^* ⟶ τ≤k f^* ∘ τ≤k^Y` of `ho Fun(Y, τ≤k X)` compatible with the units, and it is
@@ -43,8 +46,8 @@ printed p. 602. Let `f_* : X ⟶ Y` be a geometric morphism of ∞-topoi with le
 
 ## Scope
 
-The existence of the reflections is available only for ∞-topoi in the universe `u + 1`; the
-comparison for given reflections holds in every universe.
+All statements hold for a geometric morphism `GeometricMorphism.{u, v}` of ∞-topoi in an
+arbitrary ambient universe `max (u + 1) v`, the printed setting being `v = u + 1`.
 -/
 
 public section
@@ -154,26 +157,26 @@ end
 
 /-- **HTT Proposition 6.3.1.9.** For `k ≥ -2` the two ∞-topoi have `k`-truncation reflections
 `RX` and `RY`, and `RX ∘ f^*` is equivalent to `τ≤k f^* ∘ RY`. -/
-theorem exists_truncation_inverseImage {X Y : SSet.{u + 1}} [X.Quasicategory] [Y.Quasicategory]
-    (f : GeometricMorphism.{u, u + 1} X Y) {k : ℤ} (hk : -2 ≤ k) :
-    ∃ (RX : X ⟶ (truncatedObjects k X : SSet.{u + 1}))
-      (RY : Y ⟶ (truncatedObjects k Y : SSet.{u + 1})),
+theorem exists_truncation_inverseImage {X Y : SSet.{max (u + 1) v}} [X.Quasicategory]
+    [Y.Quasicategory] (f : GeometricMorphism.{u, v} X Y) {k : ℤ} (hk : -2 ≤ k) :
+    ∃ (RX : X ⟶ (truncatedObjects k X : SSet.{max (u + 1) v}))
+      (RY : Y ⟶ (truncatedObjects k Y : SSet.{max (u + 1) v})),
       IsQuasicategoryLeftAdjoint RX (truncatedObjects k X).ι ∧
         IsQuasicategoryLeftAdjoint RY (truncatedObjects k Y).ι ∧
           AreHomotopic (f.inverseImage ≫ RX)
             (RY ≫ truncatedObjectsMap f.inverseImage k (f.isTruncatedObject_inverseImage k)) := by
-  obtain ⟨RX, hRX⟩ := f.sourceTopos.isReflectiveSubcategory_truncated hk
-  obtain ⟨RY, hRY⟩ := f.targetTopos.isReflectiveSubcategory_truncated hk
+  obtain ⟨RX, hRX⟩ := f.sourceTopos.isReflectiveSubcategory_truncated_anyUniverse hk
+  obtain ⟨RY, hRY⟩ := f.targetTopos.isReflectiveSubcategory_truncated_anyUniverse hk
   exact ⟨RX, RY, hRX, hRY, f.areHomotopic_truncation_inverseImage hRX hRY⟩
 
 /-- **HTT Proposition 6.3.1.9**, the canonical equivalence. For `k ≥ -2` the two ∞-topoi have
 `k`-truncation reflections `RX` and `RY` with units `uX` and `uY`, and there is a unique
 isomorphism `φ : RX ∘ f^* ⟶ τ≤k f^* ∘ RY` of `ho Fun(Y, τ≤k X)` compatible with the truncation
 units. -/
-theorem exists_truncationComparison_inverseImage {X Y : SSet.{u + 1}} [X.Quasicategory]
-    [Y.Quasicategory] (f : GeometricMorphism.{u, u + 1} X Y) {k : ℤ} (hk : -2 ≤ k) :
-    ∃ (RX : X ⟶ (truncatedObjects k X : SSet.{u + 1}))
-      (RY : Y ⟶ (truncatedObjects k Y : SSet.{u + 1}))
+theorem exists_truncationComparison_inverseImage {X Y : SSet.{max (u + 1) v}} [X.Quasicategory]
+    [Y.Quasicategory] (f : GeometricMorphism.{u, v} X Y) {k : ℤ} (hk : -2 ≤ k) :
+    ∃ (RX : X ⟶ (truncatedObjects k X : SSet.{max (u + 1) v}))
+      (RY : Y ⟶ (truncatedObjects k Y : SSet.{max (u + 1) v}))
       (uX : AdjunctionUnitTransformation RX (truncatedObjects k X).ι)
       (uY : AdjunctionUnitTransformation RY (truncatedObjects k Y).ι),
       uX.IsUnit ∧ uY.IsUnit ∧
@@ -184,10 +187,12 @@ theorem exists_truncationComparison_inverseImage {X Y : SSet.{u + 1}} [X.Quasica
               natTransWhiskerRight (truncatedObjects k X).ι rfl rfl φ =
             natTransWhiskerRight f.inverseImage (Category.id_comp _)
               (truncation_comp_ι_eq f.inverseImage _ RY) (natTransHom uY)) ∧ IsIso φ := by
-  obtain ⟨RX, hRX⟩ := f.sourceTopos.isReflectiveSubcategory_truncated hk
-  obtain ⟨RY, hRY⟩ := f.targetTopos.isReflectiveSubcategory_truncated hk
-  let : (truncatedObjects k X : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
-  let : (truncatedObjects k Y : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨RX, hRX⟩ := f.sourceTopos.isReflectiveSubcategory_truncated_anyUniverse hk
+  obtain ⟨RY, hRY⟩ := f.targetTopos.isReflectiveSubcategory_truncated_anyUniverse hk
+  let : (truncatedObjects k X : SSet.{max (u + 1) v}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  let : (truncatedObjects k Y : SSet.{max (u + 1) v}).Quasicategory :=
+    fullSubcategory_quasicategory _
   obtain ⟨uX, huX⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hRX
   obtain ⟨uY, huY⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hRY
   exact ⟨RX, RY, uX, uY, huX, huY, f.existsUnique_truncationComparison_inverseImage huX huY⟩
