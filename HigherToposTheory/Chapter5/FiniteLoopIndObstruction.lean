@@ -34,6 +34,11 @@ the walking edge. A diagram on this loop is an object with an endomorphism. The
 rational endomorphism dividing by an integer greater than one is not a filtered
 colimit of endomorphisms of finitely generated abelian groups.
 
+Misprint: the printed example is the map `q ↦ nq`, which is a filtered colimit of
+endomorphisms of finitely generated abelian groups: multiplication by `n` preserves
+each subgroup `(1/k!)ℤ`, and `ℚ` is their union. The intended map is `q ↦ q / n`
+(`rationalDivision`), which is used here.
+
 We prove this in three forms.
 * `no_filteredColimit`: in the simplicial function space of diagrams from the finite
   loop to the nerve of abelian groups, the rational division vertex is not the colimit
@@ -47,7 +52,9 @@ We prove this in three forms.
   preserves filtered colimits is essentially surjective. This is the failure of the
   comparison of Proposition 5.3.5.15 for the finite loop.
 
-Filteredness of the index is not needed for the last two forms.
+Filteredness of the index is not needed for the last two forms. The statement for the
+`∞`-categorical comparison of Proposition 5.3.5.15 is in
+`HigherToposTheory.Chapter5.FiniteLoopIndComparison`.
 -/
 public section
 
@@ -132,7 +139,9 @@ theorem loopEdge_endpoints :
       stdSimplex.δ (1 : Fin 2) ≫ loopEdge :=
   coequalizer.condition (stdSimplex.δ.{u} (0 : Fin 2)) (stdSimplex.δ.{u} (1 : Fin 2))
 
-/-- The rational module endomorphism in the printed warning. -/
+/-- The rational module endomorphism `q ↦ q / n` of the warning. The printed `q ↦ nq` is a
+misprint, since multiplication by `n` is a filtered colimit of endomorphisms of finitely generated
+abelian groups. -/
 @[expose]
 def rationalDivision (n : ℕ) : ℚ →ₗ[ℤ] ℚ :=
   ((n : ℚ)⁻¹) • LinearMap.id
