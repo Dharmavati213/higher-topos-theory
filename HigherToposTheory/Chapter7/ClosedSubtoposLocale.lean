@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter6.LocalicTopologicalLocalizations
 public import HigherToposTheory.Chapter7.ClosedSubtoposLocalization
 import all HigherToposTheory.Chapter7.ClosedSubtoposSubterminals
 import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
+import HigherToposTheory.Chapter6.LocalicPresheafCharacterization
 import HigherToposTheory.Chapter6.SliceTopoi
 
 /-!
@@ -32,9 +33,14 @@ The printed proof has two parts.
   (`ClosedSubtoposLocalization.exists_isLeftExact_reflection`,
   `ClosedSubtoposLocalization.invertedArrows_eq_awayClass` and
   `ClosedSubtoposLocalization.isTopological_stronglySaturatedClosure_initialArrowsOver`).
-  Proposition 6.4.5.9 is not proved in the Book, so its exact statement
-  `LocalicStableUnderTopologicalLocalization 0` is a hypothesis. Proposition 7.3.2.3 is stated
-  for `X : SSet.{u + 1}`, so this part is too.
+  It takes the exact statement `LocalicStableUnderTopologicalLocalization 0` of
+  Proposition 6.4.5.9 as a hypothesis. Proposition 7.3.2.3 is stated for `X : SSet.{u + 1}`,
+  so this part is too.
+
+The full corollary is `IsLocalic.closedComplement_zeroLocalic`. It supplies Proposition 6.4.5.9
+through `localicStableUnderTopologicalLocalization 0` and has no further hypotheses: every
+`U ∈ 𝒰` has a `(-1)`-truncated representative, and for every such representative `Ũ` the closed
+subtopos `X/Ũ` is 0-localic with locale `{V ∈ 𝒰 : U ≤ V}`.
 -/
 
 public section
@@ -140,10 +146,10 @@ theorem IsInfinityTopos.exists_isTopologicalLocalization_closedComplement {X : S
 `{V ∈ 𝒰 : U ≤ V}`.
 
 `X/Ũ` is a topological localization of `X` (Proposition 7.3.2.3, through
-`exists_isTopologicalLocalization_closedComplement`). It is 0-localic by Proposition 6.4.5.9, which
-is not proved in the Book: its exact statement `LocalicStableUnderTopologicalLocalization 0` is
-the hypothesis `prop_6_4_5_9`. The locale identification is `closedComplementLocaleOrderIso`
-(Proposition 7.3.2.7). -/
+`exists_isTopologicalLocalization_closedComplement`). It is 0-localic by Proposition 6.4.5.9,
+whose exact statement `LocalicStableUnderTopologicalLocalization 0` is the hypothesis
+`prop_6_4_5_9`. The locale identification is `closedComplementLocaleOrderIso`
+(Proposition 7.3.2.7). `IsLocalic.closedComplement_zeroLocalic` discharges `prop_6_4_5_9`. -/
 theorem IsLocalic.closedComplement_zeroLocalic_locale {X : SSet.{u + 1}}
     (prop_6_4_5_9 : LocalicStableUnderTopologicalLocalization.{u, u + 1} 0)
     (hXloc : IsLocalic.{u, u + 1} 0 X) {𝒰 : Type v} [PartialOrder 𝒰]
@@ -154,6 +160,26 @@ theorem IsLocalic.closedComplement_zeroLocalic_locale {X : SSet.{u + 1}}
   have hX := hXloc.isInfinityTopos
   obtain ⟨L, -, hL⟩ := hX.exists_isTopologicalLocalization_closedComplement Ũ.val
   exact ⟨prop_6_4_5_9 X _ hXloc L hL, (hX.closedComplement_locale e U).2 Ũ hŨ⟩
+
+/-- **HTT Corollary 7.3.2.9.** Let `X` be a 0-localic ∞-topos (`IsLocalic 0`, Definition 6.4.5.8)
+associated to the locale `𝒰`, through an order isomorphism `e : Sub(1_X) ≃o 𝒰`, and let `U ∈ 𝒰`.
+Then `U` is represented by a `(-1)`-truncated object of `X`, and for every such representative
+`Ũ` the closed subtopos `X/Ũ` is a 0-localic ∞-topos associated to the locale
+`{V ∈ 𝒰 : U ≤ V}`.
+
+Following the printed proof, `X/Ũ` is a topological localization of `X` (Proposition 7.3.2.3),
+hence 0-localic by Proposition 6.4.5.9 (`localicStableUnderTopologicalLocalization 0`). The
+locale identification is Proposition 7.3.2.7, through `closedComplementLocaleOrderIso`. -/
+theorem IsLocalic.closedComplement_zeroLocalic {X : SSet.{u + 1}}
+    (hXloc : IsLocalic.{u, u + 1} 0 X) {𝒰 : Type v} [PartialOrder 𝒰]
+    (e : SubterminalClasses X ≃o 𝒰) (U : 𝒰) :
+    (∃ Ũ : SubterminalVertices X, e (subterminalClass Ũ) = U) ∧
+      ∀ Ũ : SubterminalVertices X, e (subterminalClass Ũ) = U →
+        IsLocalic.{u, u + 1} 0 (closedComplement Ũ.val : SSet.{u + 1}) ∧
+          Nonempty (SubterminalClasses (closedComplement Ũ.val : SSet.{u + 1}) ≃o Set.Ici U) :=
+  ⟨(hXloc.isInfinityTopos.closedComplement_locale e U).1, fun Ũ hŨ ↦
+    hXloc.closedComplement_zeroLocalic_locale
+      (localicStableUnderTopologicalLocalization.{u, u + 1} 0) e U Ũ hŨ⟩
 
 end
 
