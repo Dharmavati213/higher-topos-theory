@@ -2607,6 +2607,7 @@ public import HigherToposTheory.Chapter7.PadicContinuousDimension
 public import HigherToposTheory.Chapter7.PadicContinuousH2
 public import HigherToposTheory.Chapter7.PadicExactCoinduction
 public import HigherToposTheory.Chapter7.PadicFiniteCochains
+public import HigherToposTheory.Chapter7.PadicFiniteFixedInjective
 public import HigherToposTheory.Chapter7.PadicFiniteRepresentation
 public import HigherToposTheory.Chapter7.PadicHomogeneousDescent
 public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
