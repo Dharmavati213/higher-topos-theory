@@ -2596,6 +2596,7 @@ public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
 public import HigherToposTheory.Chapter7.OrdinaryTruncatedPresheaves
+public import HigherToposTheory.Chapter7.PadicAbelianSheaves
 public import HigherToposTheory.Chapter7.PadicCarryCocycle
 public import HigherToposTheory.Chapter7.PadicCochainInflation
 public import HigherToposTheory.Chapter7.PadicCohomologyRefinement
