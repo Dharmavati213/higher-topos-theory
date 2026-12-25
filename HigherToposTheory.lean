@@ -2327,6 +2327,7 @@ public import HigherToposTheory.Chapter5.HomotopyPullbackColimits
 public import HigherToposTheory.Chapter5.IndCanonicalRepresentative
 public import HigherToposTheory.Chapter5.IndObjectCharacterizations
 public import HigherToposTheory.Chapter5.KappaRightExactFilteredColimits
+public import HigherToposTheory.Chapter5.LeftAdjointUniqueness
 public import HigherToposTheory.Chapter5.LimitClosedSectionCategories
 public import HigherToposTheory.Chapter5.LiteralAccessibleCoproducts
 public import HigherToposTheory.Chapter5.LiteralAccessibleProducts
