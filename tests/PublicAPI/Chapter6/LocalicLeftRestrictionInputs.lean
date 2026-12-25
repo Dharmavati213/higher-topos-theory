@@ -20,4 +20,10 @@ example : List Lean.Name :=
     ``HigherToposTheory.localicRestrictionEquivalence,
     ``HigherToposTheory.localicRestrictionEquivalence_of_disjointEffective_truncationReflective,
     ``HigherToposTheory.infinityToposTruncationReflective_succ,
-    ``HigherToposTheory.localicRestrictionEquivalence_succ_of_disjointEffective]
+    ``HigherToposTheory.localicRestrictionEquivalence_succ_of_disjointEffective,
+    ``HigherToposTheory.isIso_fullSubcategory_top_inclusion,
+    ``HigherToposTheory.topTruncationRestriction,
+    ``HigherToposTheory.topTruncationRestriction_ι_map,
+    ``HigherToposTheory.categoricalEquivalences_topTruncationRestriction,
+    ``HigherToposTheory.ENatLocalicRestrictionEquivalence,
+    ``HigherToposTheory.eNatLocalicRestrictionEquivalence]
