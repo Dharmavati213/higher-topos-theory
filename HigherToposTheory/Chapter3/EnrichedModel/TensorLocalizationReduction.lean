@@ -31,7 +31,7 @@ This file proves this first step.
   arrow) and with no excellence assumption on the base.
 
 The rest of the printed proof (the reduction to `A = 𝒜°` and the chain of bijections from
-Propositions A.3.4.13 and A.3.5.5) is not formalized here.
+Propositions A.3.4.13 and A.3.5.5) is in `Chapter3/EnrichedModel/TensorLocalizationProof`.
 -/
 
 @[expose] public section
