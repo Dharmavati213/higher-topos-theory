@@ -2523,6 +2523,7 @@ public import HigherToposTheory.Chapter7.CoherentNerveMonomorphisms
 public import HigherToposTheory.Chapter7.CoherentProperGlobalSections
 public import HigherToposTheory.Chapter7.CohomologyProductFunctoriality
 public import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
+public import HigherToposTheory.Chapter7.CompactOrbitTests
 public import HigherToposTheory.Chapter7.ConnectedPointedObjects
 public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
 public import HigherToposTheory.Chapter7.ContractibleFiberSummands
