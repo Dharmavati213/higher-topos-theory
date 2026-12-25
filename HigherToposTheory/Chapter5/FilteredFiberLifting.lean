@@ -22,9 +22,8 @@ point `x`. The printed proof uses Proposition A.2.3.1 to replace `K ⋆ Δ⁰` b
 `K ⋄ Δ⁰`, the cylinder `Δ¹ × K` with its end at `1` collapsed. It lifts the cylinder,
 extends its end in the fiber `Y_x` over a right cone, and fills an inner horn in `Y^K`.
 
-The Book has no Joyal model structure on `SSet / X` in which to apply A.2.3.1, and it
-proves HTT Proposition 3.3.1.7 only over quasicategory bases. We therefore never form the
-fat join. The three printed steps are carried out on `(Δ¹ × K) ⋆ Δ⁰` instead.
+This proof uses neither Proposition A.2.3.1 nor the fat join: it carries out the three
+printed steps directly on `(Δ¹ × K) ⋆ Δ⁰` instead.
 
 * The collapse `coneCylinderCollapse K : Δ¹ × K ⟶ K ⋆ Δ⁰` of the Book extends to a map
   `(Δ¹ × K) ⋆ Δ⁰ ⟶ K ⋆ Δ⁰` (`cylinderConeCollapse`), using the join associator and
