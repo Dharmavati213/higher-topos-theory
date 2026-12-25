@@ -9,11 +9,20 @@ public import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 public import HigherToposTheory.Chapter6.SlicePresentability
 public import HigherToposTheory.Chapter6.SlicePullbackSquares
 
+import HigherToposTheory.Chapter2.HomotopicMorphisms
+import HigherToposTheory.Chapter2.InitialFinalObjects
+import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter4.FixedTargetSliceComparison
 import HigherToposTheory.Chapter4.SmallSubcomplexColimitAssembly
+import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import HigherToposTheory.Chapter6.ColimitTransformations
 import HigherToposTheory.Chapter6.SmallUniversalColimits
+import HigherToposTheory.Chapter6.UniversalColimits
+import all HigherToposTheory.Chapter6.UniversalColimitsLocalization
 import LeanFormalizations.InfinityCosmos.CoherentEndpointPushoutProduct
+import LeanFormalizations.Quasicategories.ArrowHomotopyComparison
+import LeanFormalizations.Quasicategories.CartesianInverseEdges
 import all HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import all HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
 import all HigherToposTheory.Chapter6.RelativelyCompactMonomorphisms
@@ -1474,6 +1483,1500 @@ theorem isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass {X : SSet.
       exact congrArg (fun m : K i ⟶ X ↦ m.app (op ⦋0⦌) k) h1
     rw [hVal]
     exact (hCompGen ((dK i).app (op ⦋0⦌) k)).of_le hτ hκτ
+
+/-! ### Section 3: Essential smallness of restricted slices -/
+
+/-- A simplicial map into `C` lifts to `fullSubcategory C P` iff all of its vertices lie in `P`. -/
+private def lift_fullSubcategory_of_vertices {A C : SSet.{u + 1}}
+    (P : ObjectProperty C.HomotopyCategory) (g : A ⟶ C)
+    (hg : ∀ a : A _⦋0⦌, P (HomotopyCategory.mk (g.app (op ⦋0⦌) a))) :
+    A ⟶ (fullSubcategory C P).toSSet :=
+  SSet.Subcomplex.lift g (by
+    rintro ⟨d⟩ _ ⟨a, rfl⟩
+    rw [mem_fullSubcategory_obj]
+    intro v
+    have hnat : C.map v.op (g.app (op d) a) = g.app (op ⦋0⦌) (A.map v.op a) :=
+      (NatTrans.naturality_apply g v.op a).symm
+    rw [hnat]
+    exact hg (A.map v.op a))
+
+/-- A full subcategory of a locally `u`-small quasicategory is locally `u`-small. -/
+private theorem isLocallySmallQuasicategory_fullSubcategory {C : SSet.{u + 1}} [C.Quasicategory]
+    (hC : IsLocallySmallQuasicategory.{u} C) (P : ObjectProperty C.HomotopyCategory) :
+    IsLocallySmallQuasicategory.{u} (fullSubcategory C P).toSSet := by
+  intro x y
+  let f := (fullSubcategory C P).ι
+  have : IsIso (LeanFormalizations.Quasicategories.rightMappingSpaceMap f x y) :=
+    isIso_rightMappingSpaceMap_fullSubcategory_ι P x y
+  have hNat := rightMappingSpaceIso_naturality f x y
+  have : IsIso (rightMappingSpaceMap f x y ≫ (rightMappingSpaceIso _ _).hom) :=
+    hNat.symm ▸ IsIso.comp_isIso
+  have : IsIso (rightMappingSpaceMap f x y) :=
+    IsIso.of_isIso_comp_right (rightMappingSpaceMap f x y) (rightMappingSpaceIso _ _).hom
+  obtain ⟨K, hKs, hKk, m, hm⟩ := hC x.val y.val
+  exact ⟨K, hKs, hKk, m ≫ (asIso (rightMappingSpaceMap f x y)).inv,
+    simplicialGeometricWeakEquivalences.comp_mem _ _ hm
+      (simplicialGeometricWeakEquivalences.of_isIso (asIso (rightMappingSpaceMap f x y)).inv)⟩
+
+/-- The set of simplicial maps between two degreewise `u`-small simplicial sets is `u`-small. -/
+private theorem small_sset_hom_local {A B : SSet.{u + 1}}
+    (hA : FunctorToTypes.Small.{u} A) (hB : FunctorToTypes.Small.{u} B) :
+    Small.{u} (A ⟶ B) := by
+  let (n : ℕ) : Small.{u} (A _⦋n⦌) := hA (op ⦋n⦌)
+  let (n : ℕ) : Small.{u} (B _⦋n⦌) := hB (op ⦋n⦌)
+  refine small_of_injective (β := ∀ n : ℕ, A _⦋n⦌ → B _⦋n⦌) (f := fun g n ↦ g.app (op ⦋n⦌)) ?_
+  intro g₁ g₂ h
+  ext d a
+  rcases d with ⟨d⟩
+  induction d using SimplexCategory.rec with
+  | _ n => exact congrFun (congrFun h n) a
+
+/-- Internal hom between degreewise `u`-small simplicial sets is degreewise `u`-small. -/
+private theorem small_ihom_local {A B : SSet.{u + 1}}
+    (hA : FunctorToTypes.Small.{u} A) (hB : FunctorToTypes.Small.{u} B) :
+    FunctorToTypes.Small.{u} ((ihom A).obj B) := by
+  intro d
+  rcases d with ⟨d⟩
+  induction d using SimplexCategory.rec with
+  | _ n =>
+    have hTen : FunctorToTypes.Small.{u} (A ⊗ (Δ[n] : SSet.{u + 1})) := by
+      intro m
+      let : Small.{u} (A.obj m) := hA m
+      let : Finite ((Δ[n] : SSet.{u + 1}).obj m) :=
+        Finite.of_injective _ SSet.stdSimplex.objEquiv.injective
+      exact inferInstanceAs (Small.{u} (A.obj m × (Δ[n] : SSet.{u + 1}).obj m))
+    have : Small.{u} (A ⊗ (Δ[n] : SSet.{u + 1}) ⟶ B) := small_sset_hom_local hTen hB
+    exact small_of_injective
+      (f := fun s : ((ihom A).obj B) _⦋n⦌ ↦ uncurry (SSet.yonedaEquiv.symm s))
+      (fun a b h ↦ SSet.yonedaEquiv.symm.injective (uncurry_injective h))
+
+/-- Two maps linked by a coherent-interval cylinder `K ⊗ coherentIso ⟶ C` are homotopic. -/
+private theorem areHomotopic_of_coherentCylinder_local {K C : SSet.{u + 1}} [C.Quasicategory]
+    {f g : K ⟶ C} (H : K ⊗ SSet.coherentIso.{u + 1} ⟶ C)
+    (h₀ : lift (𝟙 K) (SSet.const SSet.coherentIso.x₀) ≫ H = f)
+    (h₁ : lift (𝟙 K) (SSet.const SSet.coherentIso.x₁) ≫ H = g) :
+    AreHomotopic f g :=
+  (areHomotopic_iff_areLeftHomotopic f g).2 ⟨coherentIsoCylinder K, H, h₀, h₁⟩
+
+/-- The 1-simplex of a constant map `const b₀ : Δ[1] ⟶ B` is the degenerate identity edge at `b₀`. -/
+private theorem yonedaEquiv_const_one {B : SSet.{u + 1}} (b₀ : B _⦋0⦌) :
+    SSet.yonedaEquiv (SSet.const b₀ : (Δ[1] : SSet.{u + 1}) ⟶ B) = (Edge.id b₀).edge := by
+  have h : (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 : ⦋1⦌ ⟶ ⦋0⦌) = SimplexCategory.σ 0 := by
+    ext i; fin_cases i <;> rfl
+  exact congrArg (fun f : ⦋1⦌ ⟶ ⦋0⦌ ↦ B.map f.op b₀) h
+
+/-- Two edges with the same underlying 1-simplex have equal homotopy-category morphisms up to
+endpoint `eqToHom` coercions. -/
+private theorem homMk_eq_of_edge_eq {B : SSet.{u + 1}} [B.Quasicategory]
+    {x₁ y₁ x₂ y₂ : B _⦋0⦌} (e₁ : B.Edge x₁ y₁) (e₂ : B.Edge x₂ y₂)
+    (he : e₁.edge = e₂.edge) (hx : x₁ = x₂) (hy : y₁ = y₂) :
+    HomotopyCategory.homMk e₁ =
+      eqToHom (congrArg HomotopyCategory.mk hx) ≫ HomotopyCategory.homMk e₂ ≫
+        eqToHom (congrArg HomotopyCategory.mk hy.symm) := by
+  subst hx; subst hy
+  have : e₁ = e₂ := Edge.ext he
+  subst this; simp
+
+/-- A `π`-Cartesian edge lying strictly in the fiber over `b₀` that is an equivalence in the
+ambient quasicategory `F` admits a left inverse in the strict fiber `pullback π (const b₀)`. -/
+private theorem exists_left_inv_in_strictFiber {F B : SSet.{u + 1}}
+    [F.Quasicategory] [B.Quasicategory] {π : F ⟶ B} (hp : IsCartesianFibration π)
+    (b₀ : B _⦋0⦌) {a b : (pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)) _⦋0⦌}
+    (eFib : (pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)).Edge a b)
+    (hIso : IsIso (HomotopyCategory.homMk
+      (eFib.map (pullback.fst π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B))))) :
+    ∃ gFib : (pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)).Edge b a,
+      HomotopyCategory.homMk gFib ≫ HomotopyCategory.homMk eFib = 𝟙 (HomotopyCategory.mk b) ∧
+      IsIso (HomotopyCategory.homMk
+        (gFib.map (pullback.fst π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)))) := by
+  have : InnerFibration π := hp.innerFibration
+  let fst := pullback.fst π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)
+  let : (pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)).Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B))
+  let eF : (Δ[1] : SSet.{u + 1}) ⟶ F := SSet.yonedaEquiv.symm (eFib.map fst).edge
+  have heFCart : IsCartesianEdge π eF := by
+    rw [isCartesianEdge_iff_shared]
+    apply LeanFormalizations.Quasicategories.isCartesianEdge_of_invStruct π eF
+    obtain ⟨inv⟩ := (isIso_homMk_iff_nonempty_invStruct _).1 hIso
+    exact ⟨inv.ofEq (by simp [eF, fst])⟩
+  have heFBase : eF ≫ π = SSet.const b₀ := by
+    have h1 : eF = SSet.yonedaEquiv.symm eFib.edge ≫ fst := by
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+      rfl
+    rw [h1, Category.assoc, pullback.condition, ← Category.assoc]
+    have hTerm : SSet.yonedaEquiv.symm eFib.edge ≫
+        pullback.snd π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) =
+        stdSimplex.isTerminalObj₀.from _ := stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [hTerm]; rfl
+  let bF : F _⦋0⦌ := fst.app (op ⦋0⦌) b
+  have hbF : stdSimplex.δ (0 : Fin 2) ≫ eF = SSet.const bF := by
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
+    exact (eFib.map fst).tgt_eq
+  have hidBase : (SSet.const bF : (Δ[1] : SSet.{u + 1}) ⟶ F) ≫ π = SSet.const b₀ := by
+    rw [SSet.const_comp]
+    congr 1
+    have h := congrArg (fun m : pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) ⟶ B ↦
+      m.app (op ⦋0⦌) b) pullback.condition
+    simpa [fst, bF] using h
+  obtain ⟨τ, hτ0, hτ1, hτBase⟩ := exists_triangle_of_isCartesianEdge π heFCart
+    (e := SSet.const bF) (by rw [hbF, SSet.comp_const]) (by rw [heFBase, hidBase])
+  have hτBase' : τ ≫ π = stdSimplex.isTerminalObj₀.from _ ≫ (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) := by
+    rw [hτBase, hidBase, SSet.comp_const]; rfl
+  let τFib : (Δ[2] : SSet.{u + 1}) ⟶ pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) :=
+    pullback.lift τ (stdSimplex.isTerminalObj₀.from _) hτBase'
+  have hτFib_fst : τFib ≫ fst = τ := pullback.lift_fst _ _ _
+  have hLiftExt {n : ℕ} {u v : (Δ[n] : SSet.{u + 1}) ⟶ pullback π (SSet.const b₀)}
+      (h : u ≫ fst = v ≫ fst) : u = v := by
+    apply pullback.hom_ext h
+    exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hτFib0 : stdSimplex.δ (0 : Fin 3) ≫ τFib = SSet.yonedaEquiv.symm eFib.edge := by
+    apply hLiftExt
+    rw [Category.assoc, hτFib_fst, hτ0]
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]; rfl
+  have hτFib1 : stdSimplex.δ (1 : Fin 3) ≫ τFib = SSet.const b := by
+    apply hLiftExt
+    rw [Category.assoc, hτFib_fst, hτ1, SSet.const_comp]
+  let gEdge : (pullback π (SSet.const b₀)) _⦋1⦌ := SSet.yonedaEquiv (stdSimplex.δ (2 : Fin 3) ≫ τFib)
+  have hgSrc : (pullback π (SSet.const b₀)).δ 1 gEdge = b := by
+    dsimp only [gEdge]
+    rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+    have hδ : (stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) :
+        (Δ[0] : SSet.{u + 1}) ⟶ Δ[2]) = stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) := by
+      change stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 2) =
+        stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 1)
+      rw [← Functor.map_comp, ← Functor.map_comp]
+      exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
+    rw [hδ, Category.assoc, hτFib1, SSet.comp_const, SSet.yonedaEquiv_const]
+  have hgTgt : (pullback π (SSet.const b₀)).δ 0 gEdge = a := by
+    dsimp only [gEdge]
+    rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+    have hδ : (stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) :
+        (Δ[0] : SSet.{u + 1}) ⟶ Δ[2]) = stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) := by
+      change stdSimplex.map (SimplexCategory.δ 0) ≫ stdSimplex.map (SimplexCategory.δ 2) =
+        stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 0)
+      rw [← Functor.map_comp, ← Functor.map_comp]
+      exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
+    rw [hδ, Category.assoc, hτFib0, stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+    exact eFib.src_eq
+  let gFib : (pullback π (SSet.const b₀)).Edge b a := Edge.mk gEdge hgSrc hgTgt
+  have hComp : HomotopyCategory.homMk gFib ≫ HomotopyCategory.homMk eFib =
+      𝟙 (HomotopyCategory.mk b) := by
+    have hd2 : (pullback π (SSet.const b₀)).δ (2 : Fin 3) (SSet.yonedaEquiv τFib) = gFib.edge := by
+      rw [← stdSimplex.yonedaEquiv_δ_comp]; rfl
+    have hd0 : (pullback π (SSet.const b₀)).δ (0 : Fin 3) (SSet.yonedaEquiv τFib) = eFib.edge := by
+      rw [← stdSimplex.yonedaEquiv_δ_comp, hτFib0, Equiv.apply_symm_apply]
+    have hd1 : (pullback π (SSet.const b₀)).δ (1 : Fin 3) (SSet.yonedaEquiv τFib) =
+        (Edge.id b).edge := by
+      rw [← stdSimplex.yonedaEquiv_δ_comp, hτFib1, yonedaEquiv_const_one]
+    exact (HomotopyCategory.homMk_comp_homMk
+      (Edge.CompStruct.mk (SSet.yonedaEquiv τFib) hd2 hd0 hd1)).trans
+      (HomotopyCategory.homMk_id b)
+  refine ⟨gFib, hComp, ?_⟩
+  have hMapComp : HomotopyCategory.homMk (gFib.map fst) ≫ HomotopyCategory.homMk (eFib.map fst) =
+      𝟙 (HomotopyCategory.mk (fst.app (op ⦋0⦌) b)) := by
+    have h1 := congrArg (mapHomotopyCategory fst).map hComp
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id] at h1
+    exact h1
+  have hEq : HomotopyCategory.homMk (gFib.map fst) =
+      inv (HomotopyCategory.homMk (eFib.map fst)) := by
+    rw [← Category.comp_id (HomotopyCategory.homMk (gFib.map fst)),
+      ← IsIso.hom_inv_id (HomotopyCategory.homMk (eFib.map fst)), ← Category.assoc, hMapComp,
+      Category.id_comp]
+  rw [hEq]; infer_instance
+
+/-- For a Cartesian fibration `π : F ⟶ B` between quasicategories, an isomorphism in
+`F.HomotopyCategory` between two vertices in the strict fiber over `b₀` whose projection to
+`B.HomotopyCategory` is the identity induces an isomorphism in the strict fiber's homotopy
+category. -/
+private theorem exists_strictFiber_iso_of_proj_id {F B : SSet.{u + 1}}
+    [F.Quasicategory] [B.Quasicategory] {π : F ⟶ B} (hp : IsCartesianFibration π)
+    (b₀ : B _⦋0⦌) (a b : (pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)) _⦋0⦌)
+    (u : HomotopyCategory.mk
+        ((pullback.fst π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)).app (op ⦋0⦌) a) ≅
+      HomotopyCategory.mk
+        ((pullback.fst π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)).app (op ⦋0⦌) b))
+    (hu : (mapHomotopyCategory π).map u.hom =
+      eqToHom (congrArg HomotopyCategory.mk (by
+        have ha := congrArg (fun m : pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) ⟶ B ↦
+          m.app (op ⦋0⦌) a) pullback.condition
+        have hb := congrArg (fun m : pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) ⟶ B ↦
+          m.app (op ⦋0⦌) b) pullback.condition
+        exact ha.trans hb.symm))) :
+    Nonempty (HomotopyCategory.mk a ≅ HomotopyCategory.mk b) := by
+  have : InnerFibration π := hp.innerFibration
+  let fst := pullback.fst π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)
+  let : (pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B)).Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B))
+  let aF : F _⦋0⦌ := fst.app (op ⦋0⦌) a
+  let bF : F _⦋0⦌ := fst.app (op ⦋0⦌) b
+  have haπ : π.app (op ⦋0⦌) aF = b₀ := by
+    have h := congrArg (fun m : pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) ⟶ B ↦
+      m.app (op ⦋0⦌) a) pullback.condition
+    simpa [fst, aF] using h
+  have hbπ : π.app (op ⦋0⦌) bF = b₀ := by
+    have h := congrArg (fun m : pullback π (SSet.const b₀ : (Δ[0] : SSet.{u + 1}) ⟶ B) ⟶ B ↦
+      m.app (op ⦋0⦌) b) pullback.condition
+    simpa [fst, bF] using h
+  obtain ⟨e, he⟩ : ∃ e : F.Edge aF bF, HomotopyCategory.homMk e = u.hom :=
+    exists_edge_of_homotopyCategory_hom u.hom
+  let pe : B.Edge b₀ b₀ := Edge.mk ((e.map π).edge)
+    ((e.map π).src_eq.trans haπ) ((e.map π).tgt_eq.trans hbπ)
+  have hpeId : HomotopyCategory.homMk pe = 𝟙 (HomotopyCategory.mk b₀) := by
+    have h1 : HomotopyCategory.homMk (e.map π) =
+        eqToHom (congrArg HomotopyCategory.mk (haπ.trans hbπ.symm)) := by
+      have hmap : HomotopyCategory.homMk (e.map π) = (mapHomotopyCategory π).map u.hom := by
+        rw [← he]; rfl
+      exact hmap.trans hu
+    have h2 : HomotopyCategory.homMk pe =
+        eqToHom (congrArg HomotopyCategory.mk haπ.symm) ≫
+          HomotopyCategory.homMk (e.map π) ≫
+            eqToHom (congrArg HomotopyCategory.mk hbπ) :=
+      homMk_eq_of_edge_eq pe (e.map π) rfl haπ.symm hbπ.symm
+    rw [h2, h1]; simp
+  have hCompId : HomotopyCategory.homMk pe ≫ HomotopyCategory.homMk (Edge.id b₀) =
+      HomotopyCategory.homMk (Edge.id b₀) := by
+    rw [hpeId, Category.id_comp]
+  obtain ⟨cs⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
+    hCompId
+  let σ : (Δ[2] : SSet.{u + 1}) ⟶ B := SSet.yonedaEquiv.symm cs.simplex
+  have hσ2 : stdSimplex.δ (2 : Fin 3) ≫ σ = SSet.yonedaEquiv.symm e.edge ≫ π := by
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_comp,
+      Equiv.apply_symm_apply]
+    exact cs.d₂
+  have hσ0 : stdSimplex.δ (0 : Fin 3) ≫ σ = SSet.const b₀ := by
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, yonedaEquiv_const_one]
+    exact cs.d₀
+  have hσ1 : stdSimplex.δ (1 : Fin 3) ≫ σ = SSet.const b₀ := by
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, yonedaEquiv_const_one]
+    exact cs.d₁
+  let eHat : (Δ[1] : SSet.{u + 1}) ⟶ F := SSet.yonedaEquiv.symm e.edge
+  have hJoin : stdSimplex.δ (0 : Fin 2) ≫ eHat =
+      stdSimplex.δ (1 : Fin 2) ≫ (SSet.const bF : (Δ[1] : SSet.{u + 1}) ⟶ F) := by
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, SSet.comp_const,
+      SSet.yonedaEquiv_const]
+    exact e.tgt_eq
+  let H : (Λ[2, (1 : Fin 3)] : SSet.{u + 1}) ⟶ F :=
+    SSet.horn₂₁.isPushout.desc eHat (SSet.const bF) hJoin
+  have hH₂ : SSet.horn₂₁.ι₀₁ ≫ H = eHat := SSet.horn₂₁.isPushout.inl_desc _ _ _
+  have hH₀ : SSet.horn₂₁.ι₁₂ ≫ H = SSet.const bF := SSet.horn₂₁.isPushout.inr_desc _ _ _
+  have hδ₂ : SSet.horn₂₁.ι₀₁.{u + 1} ≫ (SSet.horn 2 (1 : Fin 3)).ι = stdSimplex.δ (2 : Fin 3) := by
+    simp
+  have hδ₀ : SSet.horn₂₁.ι₁₂.{u + 1} ≫ (SSet.horn 2 (1 : Fin 3)).ι = stdSimplex.δ (0 : Fin 3) := by
+    simp
+  have sq : CommSq H (SSet.horn 2 (1 : Fin 3)).ι π σ := ⟨by
+    apply SSet.horn₂₁.isPushout.hom_ext
+    · rw [← Category.assoc, hH₂, ← Category.assoc, hδ₂, hσ2]
+    · rw [← Category.assoc, hH₀, ← Category.assoc, hδ₀, hσ0, SSet.const_comp, hbπ]⟩
+  have hl := mem_innerFibrations π (SSet.horn 2 (1 : Fin 3)).ι
+    (innerHornInclusions.intro 1 (by decide) (by decide))
+  obtain ⟨l⟩ := (hl.sq_hasLift sq).exists_lift
+  have hl₂ : stdSimplex.δ (2 : Fin 3) ≫ l.l = eHat := by
+    rw [← hδ₂, Category.assoc, l.fac_left, hH₂]
+  have hl₀ : stdSimplex.δ (0 : Fin 3) ≫ l.l = SSet.const bF := by
+    rw [← hδ₀, Category.assoc, l.fac_left, hH₀]
+  let e'Hat : (Δ[1] : SSet.{u + 1}) ⟶ F := stdSimplex.δ (1 : Fin 3) ≫ l.l
+  have he'Base : e'Hat ≫ π = SSet.const b₀ := by
+    dsimp only [e'Hat]; rw [Category.assoc, l.fac_right, hσ1]
+  let eFibHat : (Δ[1] : SSet.{u + 1}) ⟶ pullback π (SSet.const b₀) :=
+    pullback.lift e'Hat (stdSimplex.isTerminalObj₀.from _) (by
+      rw [he'Base]; apply SSet.yonedaEquiv.injective; rfl)
+  have hLiftExt {u v : (Δ[0] : SSet.{u + 1}) ⟶ pullback π (SSet.const b₀)}
+      (h : u ≫ fst = v ≫ fst) : u = v := by
+    apply pullback.hom_ext h
+    exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  have heFibSrc : (pullback π (SSet.const b₀)).δ 1 (SSet.yonedaEquiv eFibHat) = a := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp]
+    apply SSet.yonedaEquiv.symm.injective
+    rw [Equiv.symm_apply_apply]
+    apply hLiftExt
+    rw [Category.assoc, pullback.lift_fst]
+    dsimp only [e'Hat]
+    rw [← Category.assoc]
+    have hδ : (stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) :
+        (Δ[0] : SSet.{u + 1}) ⟶ Δ[2]) = stdSimplex.δ (1 : Fin 2) ≫ stdSimplex.δ (2 : Fin 3) := by
+      change stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 1) =
+        stdSimplex.map (SimplexCategory.δ 1) ≫ stdSimplex.map (SimplexCategory.δ 2)
+      rw [← Functor.map_comp, ← Functor.map_comp]
+      exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
+    rw [hδ, Category.assoc, hl₂]
+    apply SSet.yonedaEquiv.injective
+    rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, SSet.yonedaEquiv_comp,
+      Equiv.apply_symm_apply]
+    exact e.src_eq
+  have heFibTgt : (pullback π (SSet.const b₀)).δ 0 (SSet.yonedaEquiv eFibHat) = b := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp]
+    apply SSet.yonedaEquiv.symm.injective
+    rw [Equiv.symm_apply_apply]
+    apply hLiftExt
+    rw [Category.assoc, pullback.lift_fst]
+    dsimp only [e'Hat]
+    rw [← Category.assoc]
+    have hδ : (stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (1 : Fin 3) :
+        (Δ[0] : SSet.{u + 1}) ⟶ Δ[2]) = stdSimplex.δ (0 : Fin 2) ≫ stdSimplex.δ (0 : Fin 3) := by
+      change stdSimplex.map (SimplexCategory.δ 0) ≫ stdSimplex.map (SimplexCategory.δ 1) =
+        stdSimplex.map (SimplexCategory.δ 0) ≫ stdSimplex.map (SimplexCategory.δ 0)
+      rw [← Functor.map_comp, ← Functor.map_comp]
+      exact congrArg stdSimplex.map (by ext k; fin_cases k; rfl)
+    rw [hδ, Category.assoc, hl₀]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.comp_const, SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  let eFib : (pullback π (SSet.const b₀)).Edge a b :=
+    Edge.mk (SSet.yonedaEquiv eFibHat) heFibSrc heFibTgt
+  have heFibHom : HomotopyCategory.homMk (eFib.map fst) = u.hom := by
+    have hd2 : F.δ (2 : Fin 3) (SSet.yonedaEquiv l.l) = e.edge := by
+      rw [← stdSimplex.yonedaEquiv_δ_comp, hl₂, Equiv.apply_symm_apply]
+    have hd0 : F.δ (0 : Fin 3) (SSet.yonedaEquiv l.l) = (Edge.id bF).edge := by
+      rw [← stdSimplex.yonedaEquiv_δ_comp, hl₀, yonedaEquiv_const_one]
+    have hd1 : F.δ (1 : Fin 3) (SSet.yonedaEquiv l.l) = (eFib.map fst).edge := by
+      rw [← stdSimplex.yonedaEquiv_δ_comp]
+      change SSet.yonedaEquiv e'Hat = fst.app (op ⦋1⦌) (SSet.yonedaEquiv eFibHat)
+      rw [← SSet.yonedaEquiv_comp, pullback.lift_fst]
+    have hEq := HomotopyCategory.homMk_comp_homMk
+      (Edge.CompStruct.mk (SSet.yonedaEquiv l.l) hd2 hd0 hd1)
+    rw [HomotopyCategory.homMk_id, Category.comp_id] at hEq
+    exact hEq.symm.trans he
+  have heFibIso : IsIso (HomotopyCategory.homMk (eFib.map fst)) := by
+    rw [heFibHom]; infer_instance
+  obtain ⟨gFib, hge, hgIso⟩ := exists_left_inv_in_strictFiber hp b₀ eFib heFibIso
+  obtain ⟨hFib, hhg, _⟩ := exists_left_inv_in_strictFiber hp b₀ gFib hgIso
+  have heg : HomotopyCategory.homMk eFib ≫ HomotopyCategory.homMk gFib =
+      𝟙 (HomotopyCategory.mk a) := by
+    have hEh : HomotopyCategory.homMk hFib = HomotopyCategory.homMk eFib := by
+      calc HomotopyCategory.homMk hFib
+          = HomotopyCategory.homMk hFib ≫ 𝟙 _ := (Category.comp_id _).symm
+        _ = HomotopyCategory.homMk hFib ≫ (HomotopyCategory.homMk gFib ≫
+              HomotopyCategory.homMk eFib) := by rw [hge]
+        _ = (HomotopyCategory.homMk hFib ≫ HomotopyCategory.homMk gFib) ≫
+              HomotopyCategory.homMk eFib := (Category.assoc _ _ _).symm
+        _ = 𝟙 _ ≫ HomotopyCategory.homMk eFib := by rw [hhg]
+        _ = HomotopyCategory.homMk eFib := Category.id_comp _
+    rwa [← hEh]
+  exact ⟨⟨HomotopyCategory.homMk eFib, HomotopyCategory.homMk gFib, heg, hge⟩⟩
+
+/-- Every object `x` of a `κ`-accessible quasicategory `X` is the STRICT apex of a `u`-small
+colimit diagram whose base vertices are all `τ`-compact (for any regular `τ ≥ κ`). -/
+private theorem exists_strictColimitCone_compactBase {X : SSet.{u + 1}} [X.Quasicategory]
+    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ) (x : X _⦋0⦌) :
+    ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
+      (q : simplicialRightCone K ⟶ X),
+      IsColimitDiagram q ∧
+      simplicialRightConePoint.app K ≫ q = SSet.const x ∧
+      ∀ k : K _⦋0⦌, IsKappaCompactObject.{u + 1, u, u} τ
+        ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k) := by
+  obtain ⟨_, B, _, _, gGen, _, hCompGen, hGen⟩ := hAcc
+  obtain ⟨K, hKs, _, dK, c, hcBase, hcColim, ⟨eX⟩⟩ := hGen x
+  obtain ⟨Hpt, hHpt0, hHpt1⟩ := exists_coherentIso_of_iso eX
+  have hHpt0' : lift (𝟙 (Δ[0] : SSet.{u + 1})) (SSet.const SSet.coherentIso.x₀) ≫
+      (snd (Δ[0] : SSet.{u + 1}) SSet.coherentIso ≫ Hpt) =
+      simplicialRightConePoint.app K ≫ c := by
+    rw [← Category.assoc, lift_snd, hHpt0]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp]; rfl
+  have : Mono (simplicialRightConePoint.app K) :=
+    LeanFormalizations.Quasicategories.mono_inr K (Δ[0] : SSet.{u + 1})
+  obtain ⟨L, hL0, hLPt, _⟩ := exists_coherentCylinder_lift_over
+    (simplicialRightConePoint.app K) (terminal.from X)
+    ((SSet.quasicategory_iff_categoricalFibrations_terminal_from X).1 inferInstance)
+    c (snd (Δ[0] : SSet.{u + 1}) SSet.coherentIso ≫ Hpt)
+    hHpt0'.symm (terminal.from _)
+    (terminal.hom_ext _ _) (terminal.hom_ext _ _)
+  let q : simplicialRightCone K ⟶ X :=
+    lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₁) ≫ L
+  have hqApex : simplicialRightConePoint.app K ≫ q = SSet.const x := by
+    dsimp only [q]
+    have hComm : simplicialRightConePoint.app K ≫
+        lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₁) =
+        lift (𝟙 (Δ[0] : SSet.{u + 1})) (SSet.const SSet.coherentIso.x₁) ≫
+          (simplicialRightConePoint.app K ▷ SSet.coherentIso) := by
+      apply CartesianMonoidalCategory.hom_ext
+      · simp
+      · simp
+    rw [← Category.assoc, hComm, Category.assoc, hLPt, ← Category.assoc, lift_snd, hHpt1]
+  have hqColim : IsColimitDiagram q :=
+    (isColimitDiagram_iff_of_areHomotopic (areHomotopic_of_coherentCylinder_local L hL0 rfl)).1
+      hcColim
+  refine ⟨K, hKs, q, hqColim, hqApex, fun k ↦ ?_⟩
+  let hk : (Δ[0] : SSet.{u + 1}) ⟶ simplicialRightCone K :=
+    SSet.const k ≫ simplicialRightConeDiagram.app K
+  have hHom : AreHomotopic (hk ≫ c) (hk ≫ q) :=
+    areHomotopic_of_coherentCylinder_local ((hk ▷ SSet.coherentIso) ≫ L)
+      (by
+        have hComm : lift (𝟙 (Δ[0] : SSet.{u + 1})) (SSet.const SSet.coherentIso.x₀) ≫
+            (hk ▷ SSet.coherentIso) =
+            hk ≫ lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₀) := by
+          apply CartesianMonoidalCategory.hom_ext <;> simp
+        rw [← Category.assoc, hComm, Category.assoc, hL0])
+      (by
+        have hComm : lift (𝟙 (Δ[0] : SSet.{u + 1})) (SSet.const SSet.coherentIso.x₁) ≫
+            (hk ▷ SSet.coherentIso) =
+            hk ≫ lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₁) := by
+          apply CartesianMonoidalCategory.hom_ext <;> simp
+        rw [← Category.assoc, hComm, Category.assoc])
+  obtain ⟨eK⟩ := hHom
+  have hIsoK : HomotopyCategory.mk ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k) ≅
+      HomotopyCategory.mk ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k) := by
+    have h1 := (mapHomotopyCategory (evalZeroIso X).hom).mapIso eK
+    have hSrc : (evalZeroIso X).hom.app (op ⦋0⦌)
+        ((functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u + 1}) X).symm (hk ≫ c)) =
+        (simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k := by
+      have : (evalZeroIso X).hom.app (op ⦋0⦌)
+          ((functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u + 1}) X).symm (hk ≫ c)) =
+          SSet.yonedaEquiv (hk ≫ c) := rfl
+      rw [this, Category.assoc, SSet.const_comp, SSet.yonedaEquiv_const]
+    have hTgt : (evalZeroIso X).hom.app (op ⦋0⦌)
+        ((functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u + 1}) X).symm (hk ≫ q)) =
+        (simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k := by
+      have : (evalZeroIso X).hom.app (op ⦋0⦌)
+          ((functorSimplicialSetVertexEquiv (Δ[0] : SSet.{u + 1}) X).symm (hk ≫ q)) =
+          SSet.yonedaEquiv (hk ≫ q) := rfl
+      rw [this, Category.assoc, SSet.const_comp, SSet.yonedaEquiv_const]
+    exact eqToIso (congrArg HomotopyCategory.mk hSrc.symm) ≪≫ h1 ≪≫
+      eqToIso (congrArg HomotopyCategory.mk hTgt)
+  have hBaseComp : IsKappaCompactObject.{u + 1, u, u} τ
+      ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k) := by
+    rw [hcBase]
+    exact (hCompGen (dK.app (op ⦋0⦌) k)).of_le hτ hκτ
+  exact hBaseComp.of_iso hIsoK
+
+/-- Naturality of `functorSimplicialSetVertexEquiv` under postcomposition. -/
+private theorem functorSimplicialSetVertexEquiv_postcomp {K X Y : SSet.{u + 1}} (f : X ⟶ Y)
+    (v : ((ihom K).obj X) _⦋0⦌) :
+    functorSimplicialSetVertexEquiv K Y (((ihom K).map f).app (op ⦋0⦌) v) =
+      functorSimplicialSetVertexEquiv K X v ≫ f := by
+  change lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) ≫
+      uncurry (SSet.yonedaEquiv.symm (((ihom K).map f).app (op ⦋0⦌) v)) =
+    (lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) ≫ uncurry (SSet.yonedaEquiv.symm v)) ≫ f
+  rw [← SSet.yonedaEquiv_symm_comp, uncurry_natural_right, Category.assoc]
+
+private theorem lift_uncurry_const {K Y : SSet.{u + 1}} (v : ((ihom K).obj Y) _⦋0⦌) :
+    lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) ≫ uncurry (SSet.const v) =
+      functorSimplicialSetVertexEquiv K Y v := by
+  have h : (SSet.const v : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj Y) = SSet.yonedaEquiv.symm v :=
+    SSet.yonedaEquiv.injective (by rw [SSet.yonedaEquiv_const, Equiv.apply_symm_apply])
+  rw [h]; rfl
+
+private theorem lift_uncurry_const_arrow {X : SSet.{u + 1}}
+    (v : ((ihom (Δ[1] : SSet.{u + 1})).obj X) _⦋0⦌) :
+    lift (𝟙 (Δ[1] : SSet.{u + 1})) (stdSimplex.isTerminalObj₀.from _) ≫
+      uncurry (SSet.const v) = arrowVertexEquiv X v := by
+  rw [lift_uncurry_const]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Helper: two colimit cones `α₁', α₂ : K▷ ⟶ Fun(Δ[1], X)` with the EXACT same base diagram
+`α₁'|_K = α₂|_K` and the same target colimit cone `q : K▷ ⟶ X` (with apex `x`) have isomorphic
+apex arrows in `fixedTargetArrowFiber (SSet.const x)`. -/
+private theorem exists_strictFiber_iso_of_strict_same_base {X K : SSet.{u + 1}} [X.Quasicategory]
+    (hp : IsCartesianFibration (arrowEndpoint X 1)) {x : X _⦋0⦌}
+    (q : simplicialRightCone K ⟶ X) (hqColim : IsColimitDiagram q)
+    (α₁' α₂ : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+    (hα₁'Colim : IsColimitDiagram α₁') (hα₂Colim : IsColimitDiagram α₂)
+    (hα₁'Base : simplicialRightConeDiagram.app K ≫ α₁' =
+      simplicialRightConeDiagram.app K ≫ α₂)
+    (hα₁'Tgt : α₁' ≫ arrowEndpoint X 1 = q) (hα₂Tgt : α₂ ≫ arrowEndpoint X 1 = q)
+    (v₁' v₂ : (fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)) _⦋0⦌)
+    (hα₁'Apex : (pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₁' =
+      colimitConeApex α₁')
+    (hα₂Apex : simplicialRightConePoint.app K ≫ α₂ =
+      SSet.const ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₂)) :
+    Nonempty (HomotopyCategory.mk v₁' ≅ HomotopyCategory.mk v₂) := by
+  let Fib := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : Fib.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+  let d := simplicialRightConeDiagram.app K ≫ α₂
+  let : (simplicialUndercategory d).Quasicategory := quasicategory_simplicialUndercategory d
+  let c₁' : (simplicialUndercategory d) _⦋0⦌ :=
+    (simplicialUndercategoryVertexEquiv d).symm ⟨α₁', hα₁'Base⟩
+  let c₂ : (simplicialUndercategory d) _⦋0⦌ :=
+    (simplicialUndercategoryVertexEquiv d).symm ⟨α₂, rfl⟩
+  have hc₁'Init : LeanFormalizations.Quasicategories.IsInitial (simplicialUndercategory d) c₁' :=
+    (isInfinityColimit_iff_isColimitDiagram d c₁').2 (by
+      simpa only [c₁', Equiv.apply_symm_apply] using hα₁'Colim)
+  have hInitC₁' := (SimplicialMap.isHInitial_of_isInitial hc₁'Init).isInitial_homotopyCategory.some
+  obtain ⟨eUnder, _⟩ := exists_edge_of_homotopyCategory_hom (hInitC₁'.to (HomotopyCategory.mk c₂))
+  let φCone : simplicialJoin K (Δ[1] : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+    (simplicialUndercategoryHomEquiv d Δ[1] (SSet.yonedaEquiv.symm eUnder.edge)).val
+  have hφCone0 : joinIntervalConeInclusion K 0 ≫ φCone = α₁' := by
+    have h := coneVertex_joinInterval (SSet.yonedaEquiv.symm eUnder.edge) 0
+    have hSrc : SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2).rev ≫ SSet.yonedaEquiv.symm eUnder.edge) =
+        c₁' := by
+      change SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm eUnder.edge) = c₁'
+      rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]; exact eUnder.src_eq
+    rw [hSrc] at h
+    have hVal : (simplicialUndercategoryVertexEquiv d c₁').val = α₁' :=
+      congrArg Subtype.val (Equiv.apply_symm_apply (simplicialUndercategoryVertexEquiv d) _)
+    exact h.symm.trans hVal
+  have hφCone1 : joinIntervalConeInclusion K 1 ≫ φCone = α₂ := by
+    have h := coneVertex_joinInterval (SSet.yonedaEquiv.symm eUnder.edge) 1
+    have hTgt : SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2).rev ≫ SSet.yonedaEquiv.symm eUnder.edge) =
+        c₂ := by
+      change SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm eUnder.edge) = c₂
+      rw [stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]; exact eUnder.tgt_eq
+    rw [hTgt] at h
+    have hVal : (simplicialUndercategoryVertexEquiv d c₂).val = α₂ :=
+      congrArg Subtype.val (Equiv.apply_symm_apply (simplicialUndercategoryVertexEquiv d) _)
+    exact h.symm.trans hVal
+  have hApexIso : IsIso (HomotopyCategory.homMk
+      (Edge.mk' (SSet.yonedaEquiv (simplicialJoinInr K (Δ[1] : SSet.{u + 1}) ≫ φCone)))) :=
+    apexEquivalence_of_colimitCones φCone (hφCone0.symm ▸ hα₁'Colim) (hφCone1.symm ▸ hα₂Colim)
+  let eApex : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Edge
+      ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₁')
+      ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₂) :=
+    Edge.mk (SSet.yonedaEquiv (simplicialJoinInr K (Δ[1] : SSet.{u + 1}) ≫ φCone))
+      (by
+        rw [hα₁'Apex, ← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+        have h1 : (stdSimplex.δ (1 : Fin 2) ≫ simplicialJoinInr K (Δ[1] : SSet.{u + 1})) =
+            simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 0 :=
+          (simplicialJoinInr_naturality (𝟙 K) (stdSimplex.δ (1 : Fin 2))).symm
+        rw [h1, Category.assoc, hφCone0]; rfl)
+      (by
+        rw [← stdSimplex.yonedaEquiv_δ_comp, ← Category.assoc]
+        have h1 : (stdSimplex.δ (0 : Fin 2) ≫ simplicialJoinInr K (Δ[1] : SSet.{u + 1})) =
+            simplicialRightConePoint.app K ≫ joinIntervalConeInclusion K 1 :=
+          (simplicialJoinInr_naturality (𝟙 K) (stdSimplex.δ (0 : Fin 2))).symm
+        rw [h1, Category.assoc, hφCone1, hα₂Apex, SSet.yonedaEquiv_const])
+  have : IsIso (HomotopyCategory.homMk (Edge.mk' eApex.edge)) := hApexIso
+  have heApexIso : IsIso (HomotopyCategory.homMk eApex) := by
+    have hEq := homMk_eq_of_edge_eq eApex (Edge.mk' eApex.edge) rfl eApex.src_eq.symm eApex.tgt_eq.symm
+    rw [hEq]; exact IsIso.comp_isIso
+  let dBase := simplicialRightConeDiagram.app K ≫ q
+  let : (simplicialUndercategory dBase).Quasicategory := quasicategory_simplicialUndercategory dBase
+  have hφBaseInl : simplicialJoinInl K (Δ[1] : SSet.{u + 1}) ≫ φCone ≫ arrowEndpoint X 1 =
+      dBase := by
+    dsimp only [φCone]
+    rw [← Category.assoc]
+    have hProp := (simplicialUndercategoryHomEquiv d Δ[1]
+      (SSet.yonedaEquiv.symm eUnder.edge)).property
+    change (simplicialJoinInl ((𝟭 SSet).obj K) (Δ[1] : SSet.{u + 1}) ≫ _) ≫ arrowEndpoint X 1 =
+      dBase
+    rw [hProp]
+    dsimp only [d, dBase]; rw [Category.assoc, hα₂Tgt]
+  let zBase : (Δ[1] : SSet.{u + 1}) ⟶ simplicialUndercategory dBase :=
+    (simplicialUndercategoryHomEquiv dBase Δ[1]).symm ⟨φCone ≫ arrowEndpoint X 1, hφBaseInl⟩
+  let qUnder : (simplicialUndercategory dBase) _⦋0⦌ :=
+    (simplicialUndercategoryVertexEquiv dBase).symm ⟨q, rfl⟩
+  have hqUnderInit : LeanFormalizations.Quasicategories.IsInitial
+      (simplicialUndercategory dBase) qUnder :=
+    (isInfinityColimit_iff_isColimitDiagram dBase qUnder).2 (by
+      simpa only [qUnder, Equiv.apply_symm_apply] using hqColim)
+  have hInitQ := (SimplicialMap.isHInitial_of_isInitial hqUnderInit).isInitial_homotopyCategory.some
+  have hzSrc : (simplicialUndercategory dBase).δ 1 (SSet.yonedaEquiv zBase) = qUnder := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp]
+    apply (simplicialUndercategoryVertexEquiv dBase).injective
+    apply Subtype.ext
+    have h0 : (simplicialUndercategoryVertexEquiv dBase
+        (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ zBase))).val =
+        joinIntervalConeInclusion K 0 ≫ (simplicialUndercategoryHomEquiv dBase Δ[1] zBase).val :=
+      coneVertex_joinInterval zBase 0
+    rw [h0]
+    have hZ : (simplicialUndercategoryHomEquiv dBase Δ[1] zBase).val = φCone ≫ arrowEndpoint X 1 :=
+      congrArg Subtype.val (Equiv.apply_symm_apply (simplicialUndercategoryHomEquiv dBase Δ[1]) _)
+    have hQ : (simplicialUndercategoryVertexEquiv dBase qUnder).val = q :=
+      congrArg Subtype.val (Equiv.apply_symm_apply (simplicialUndercategoryVertexEquiv dBase) _)
+    rw [hZ, hQ, ← Category.assoc, hφCone0, hα₁'Tgt]
+  have hzTgt : (simplicialUndercategory dBase).δ 0 (SSet.yonedaEquiv zBase) = qUnder := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp]
+    apply (simplicialUndercategoryVertexEquiv dBase).injective
+    apply Subtype.ext
+    have h1 : (simplicialUndercategoryVertexEquiv dBase
+        (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ zBase))).val =
+        joinIntervalConeInclusion K 1 ≫ (simplicialUndercategoryHomEquiv dBase Δ[1] zBase).val :=
+      coneVertex_joinInterval zBase 1
+    rw [h1]
+    have hZ : (simplicialUndercategoryHomEquiv dBase Δ[1] zBase).val = φCone ≫ arrowEndpoint X 1 :=
+      congrArg Subtype.val (Equiv.apply_symm_apply (simplicialUndercategoryHomEquiv dBase Δ[1]) _)
+    have hQ : (simplicialUndercategoryVertexEquiv dBase qUnder).val = q :=
+      congrArg Subtype.val (Equiv.apply_symm_apply (simplicialUndercategoryVertexEquiv dBase) _)
+    rw [hZ, hQ, ← Category.assoc, hφCone1, hα₂Tgt]
+  let eBaseUnder : (simplicialUndercategory dBase).Edge qUnder qUnder :=
+    Edge.mk (SSet.yonedaEquiv zBase) hzSrc hzTgt
+  have heBaseUnderId : HomotopyCategory.homMk eBaseUnder = 𝟙 (HomotopyCategory.mk qUnder) :=
+    hInitQ.hom_ext _ _
+  have heApexProj : (mapHomotopyCategory (arrowEndpoint X 1)).map (HomotopyCategory.homMk eApex) =
+      eqToHom (congrArg HomotopyCategory.mk (by
+        have ha := congrArg (fun m : Fib ⟶ X ↦ m.app (op ⦋0⦌) v₁') pullback.condition
+        have hb := congrArg (fun m : Fib ⟶ X ↦ m.app (op ⦋0⦌) v₂) pullback.condition
+        exact ha.trans hb.symm)) := by
+    have hProj := simplicialUndercategoryProjection_homEquiv dBase zBase
+    rw [Equiv.apply_symm_apply] at hProj
+    have hEdgeEq : (eBaseUnder.map (simplicialUndercategoryProjection dBase)).edge =
+        (eApex.map (arrowEndpoint X 1)).edge := by
+      change (simplicialUndercategoryProjection dBase).app (op ⦋1⦌) (SSet.yonedaEquiv zBase) =
+        (arrowEndpoint X 1).app (op ⦋1⦌)
+          (SSet.yonedaEquiv (simplicialJoinInr K (Δ[1] : SSet.{u + 1}) ≫ φCone))
+      rw [← SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_comp, hProj, Category.assoc]
+      rfl
+    have hMapId : HomotopyCategory.homMk
+        (eBaseUnder.map (simplicialUndercategoryProjection dBase)) =
+        𝟙 (HomotopyCategory.mk ((simplicialUndercategoryProjection dBase).app (op ⦋0⦌) qUnder)) := by
+      have h := congrArg (mapHomotopyCategory (simplicialUndercategoryProjection dBase)).map
+        heBaseUnderId
+      rw [CategoryTheory.Functor.map_id] at h; exact h
+    have hsrc : (arrowEndpoint X 1).app (op ⦋0⦌)
+        ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₁') =
+        (simplicialUndercategoryProjection dBase).app (op ⦋0⦌) qUnder :=
+      ((eApex.map (arrowEndpoint X 1)).src_eq.symm.trans
+        (congrArg (X.δ 1) hEdgeEq.symm)).trans
+        (eBaseUnder.map (simplicialUndercategoryProjection dBase)).src_eq
+    have htgt : (arrowEndpoint X 1).app (op ⦋0⦌)
+        ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₂) =
+        (simplicialUndercategoryProjection dBase).app (op ⦋0⦌) qUnder :=
+      ((eApex.map (arrowEndpoint X 1)).tgt_eq.symm.trans
+        (congrArg (X.δ 0) hEdgeEq.symm)).trans
+        (eBaseUnder.map (simplicialUndercategoryProjection dBase)).tgt_eq
+    have h1 := homMk_eq_of_edge_eq (eApex.map (arrowEndpoint X 1))
+      (eBaseUnder.map (simplicialUndercategoryProjection dBase)) hEdgeEq.symm hsrc htgt
+    change HomotopyCategory.homMk (eApex.map (arrowEndpoint X 1)) = _
+    rw [h1, hMapId, Category.id_comp, eqToHom_trans]
+  exact exists_strictFiber_iso_of_proj_id hp x v₁' v₂
+    (asIso (HomotopyCategory.homMk eApex)) heApexProj
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Helper: two colimit cones `α₁, α₂ : K▷ ⟶ Fun(Δ[1], X)` over the same target colimit cone
+`q : K▷ ⟶ X` (with apex `x`) whose base restrictions `α₁|_K, α₂|_K` are isomorphic in the strict
+fiber of `Fun(K, Fun(Δ[1], X)) ⟶ Fun(K, X)` over `q|_K` have isomorphic apex arrows in
+`fixedTargetArrowFiber (SSet.const x)`. -/
+private theorem exists_strictFiber_iso_of_same_coneBase {X K : SSet.{u + 1}} [X.Quasicategory]
+    (hp : IsCartesianFibration (arrowEndpoint X 1)) {x : X _⦋0⦌}
+    (q : simplicialRightCone K ⟶ X) (hqColim : IsColimitDiagram q)
+    (hqApex : simplicialRightConePoint.app K ≫ q = SSet.const x)
+    (α₁ α₂ : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+    (hα₁Colim : IsColimitDiagram α₁) (hα₂Colim : IsColimitDiagram α₂)
+    (hα₁Tgt : α₁ ≫ arrowEndpoint X 1 = q) (hα₂Tgt : α₂ ≫ arrowEndpoint X 1 = q)
+    (v₁ v₂ : (fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)) _⦋0⦌)
+    (hα₁Apex : simplicialRightConePoint.app K ≫ α₁ =
+      SSet.const ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₁))
+    (hα₂Apex : simplicialRightConePoint.app K ≫ α₂ =
+      SSet.const ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₂))
+    (a₁Fib a₂Fib :
+      (pullback ((ihom K).map (arrowEndpoint X 1))
+        (SSet.const ((functorSimplicialSetVertexEquiv K X).symm
+          (simplicialRightConeDiagram.app K ≫ q)) :
+          (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)) _⦋0⦌)
+    (ha₁ : (pullback.fst ((ihom K).map (arrowEndpoint X 1))
+        (SSet.const ((functorSimplicialSetVertexEquiv K X).symm
+          (simplicialRightConeDiagram.app K ≫ q)) :
+          (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app (op ⦋0⦌) a₁Fib =
+      (functorSimplicialSetVertexEquiv K _).symm (simplicialRightConeDiagram.app K ≫ α₁))
+    (ha₂ : (pullback.fst ((ihom K).map (arrowEndpoint X 1))
+        (SSet.const ((functorSimplicialSetVertexEquiv K X).symm
+          (simplicialRightConeDiagram.app K ≫ q)) :
+          (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app (op ⦋0⦌) a₂Fib =
+      (functorSimplicialSetVertexEquiv K _).symm (simplicialRightConeDiagram.app K ≫ α₂))
+    (uFib : HomotopyCategory.mk a₁Fib ≅ HomotopyCategory.mk a₂Fib) :
+    Nonempty (HomotopyCategory.mk v₁ ≅ HomotopyCategory.mk v₂) := by
+  let Fib := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : Fib.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+  let πX : (ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj X) ⟶ (ihom K).obj X :=
+    (ihom K).map (arrowEndpoint X 1)
+  have hπXCart : IsCartesianFibration πX := isCartesianFibration_ihom_map hp K
+  let : InnerFibration πX := hπXCart.innerFibration
+  let qV : ((ihom K).obj X) _⦋0⦌ :=
+    (functorSimplicialSetVertexEquiv K X).symm (simplicialRightConeDiagram.app K ≫ q)
+  let BaseFib := pullback πX (SSet.const qV : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)
+  let : BaseFib.Quasicategory :=
+    quasicategory_of_innerFibration (pullback.snd πX (SSet.const qV : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X))
+  obtain ⟨H0, hH0_0, hH0_1⟩ := exists_coherentIso_of_iso uFib
+  let H : K ⊗ SSet.coherentIso.{u + 1} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+    uncurry (H0 ≫ pullback.fst πX (SSet.const qV : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X))
+  have hH_end (c : SSet.coherentIso.{u + 1} _⦋0⦌)
+      (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+      (aF : BaseFib _⦋0⦌)
+      (hFst : (pullback.fst πX (SSet.const qV : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app
+        (op ⦋0⦌) aF =
+        (functorSimplicialSetVertexEquiv K _).symm (simplicialRightConeDiagram.app K ≫ α))
+      (hc : (SSet.const c : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫ H0 = SSet.const aF) :
+      lift (𝟙 K) (SSet.const c) ≫ H = simplicialRightConeDiagram.app K ≫ α := by
+    have hLift : lift (𝟙 K) (SSet.const c) =
+        lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) ≫ (K ◁ SSet.const c) := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp
+    dsimp only [H]
+    rw [hLift, Category.assoc, ← uncurry_natural_left, ← Category.assoc, hc,
+      SSet.const_comp, hFst, lift_uncurry_const]
+    exact Equiv.apply_symm_apply (functorSimplicialSetVertexEquiv K _) _
+  have hH_0 : lift (𝟙 K) (SSet.const SSet.coherentIso.x₀) ≫ H =
+      simplicialRightConeDiagram.app K ≫ α₁ := hH_end _ α₁ a₁Fib ha₁ hH0_0
+  have hH_1 : lift (𝟙 K) (SSet.const SSet.coherentIso.x₁) ≫ H =
+      simplicialRightConeDiagram.app K ≫ α₂ := hH_end _ α₂ a₂Fib ha₂ hH0_1
+  have hH_tgt : H ≫ arrowEndpoint X 1 =
+      fst K SSet.coherentIso ≫ simplicialRightConeDiagram.app K ≫ q := by
+    dsimp only [H]
+    rw [← uncurry_natural_right, Category.assoc, pullback.condition]
+    apply curry_injective
+    rw [curry_uncurry]
+    have h1 : curry (fst K SSet.coherentIso ≫ simplicialRightConeDiagram.app K ≫ q) =
+        stdSimplex.isTerminalObj₀.from SSet.coherentIso ≫ SSet.const qV := by
+      apply uncurry_injective
+      rw [uncurry_curry, uncurry_natural_left]
+      have hConst : uncurry (SSet.const qV) =
+          fst K (Δ[0] : SSet.{u + 1}) ≫ simplicialRightConeDiagram.app K ≫ q := by
+        have hInvHom : fst K (Δ[0] : SSet.{u + 1}) ≫ lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) =
+            𝟙 (K ⊗ (Δ[0] : SSet.{u + 1})) := by
+          apply CartesianMonoidalCategory.hom_ext
+          · simp
+          · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+        calc uncurry (SSet.const qV)
+            = (fst K (Δ[0] : SSet.{u + 1}) ≫ lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K)) ≫
+                uncurry (SSet.const qV) := by rw [hInvHom, Category.id_comp]
+          _ = fst K (Δ[0] : SSet.{u + 1}) ≫
+                (lift (𝟙 K) (stdSimplex.isTerminalObj₀.from K) ≫ uncurry (SSet.const qV)) :=
+              Category.assoc _ _ _
+          _ = fst K (Δ[0] : SSet.{u + 1}) ≫ simplicialRightConeDiagram.app K ≫ q := by
+              rw [lift_uncurry_const, Equiv.apply_symm_apply]
+      rw [hConst, ← Category.assoc, CartesianMonoidalCategory.whiskerLeft_fst_assoc, Category.assoc]
+    rw [h1, ← Category.assoc]
+    congr 1; exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  have : Mono (simplicialRightConeDiagram.app K) :=
+    LeanFormalizations.Quasicategories.mono_inl K (Δ[0] : SSet.{u + 1})
+  obtain ⟨L, hL0, hLBase, hLTgt⟩ := exists_coherentCylinder_lift_over
+    (simplicialRightConeDiagram.app K) (arrowEndpoint X 1) hp.categoricalFibrations
+    α₁ H hH_0.symm
+    (fst (simplicialRightCone K) SSet.coherentIso ≫ q)
+    (by rw [← Category.assoc, lift_fst, Category.id_comp, hα₁Tgt])
+    (by
+      rw [hH_tgt, ← Category.assoc, CartesianMonoidalCategory.whiskerRight_fst, Category.assoc]
+      rfl)
+  let α₁' : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+    lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₁) ≫ L
+  have hα₁'Base : simplicialRightConeDiagram.app K ≫ α₁' =
+      simplicialRightConeDiagram.app K ≫ α₂ := by
+    dsimp only [α₁']
+    have hComm : simplicialRightConeDiagram.app K ≫
+        lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₁) =
+        lift (𝟙 K) (SSet.const SSet.coherentIso.x₁) ≫
+          (simplicialRightConeDiagram.app K ▷ SSet.coherentIso) := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp
+    rw [← Category.assoc, hComm, Category.assoc, hLBase, hH_1]
+  have hα₁'Tgt : α₁' ≫ arrowEndpoint X 1 = q := by
+    dsimp only [α₁']
+    rw [Category.assoc, hLTgt, ← Category.assoc, lift_fst, Category.id_comp]
+  have hα₁'Colim : IsColimitDiagram α₁' :=
+    (isColimitDiagram_iff_of_areHomotopic (areHomotopic_of_coherentCylinder_local L hL0 rfl)).1
+      hα₁Colim
+  let v₁'Arr : ((ihom (Δ[1] : SSet.{u + 1})).obj X) _⦋0⦌ := colimitConeApex α₁'
+  have hv₁'Tgt : (arrowEndpoint X 1).app (op ⦋0⦌) v₁'Arr = x := by
+    rw [← colimitConeApex_comp_local, hα₁'Tgt]
+    change SSet.yonedaEquiv (simplicialRightConePoint.app K ≫ q) = x
+    rw [hqApex, SSet.yonedaEquiv_const]
+  let v₁'Fib : Fib _⦋0⦌ := SSet.yonedaEquiv (pullback.lift (SSet.const v₁'Arr)
+    (𝟙 (Δ[0] : SSet.{u + 1})) (by rw [Category.id_comp, SSet.const_comp, hv₁'Tgt]))
+  have hv₁'Fib_fst : (pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₁'Fib =
+      v₁'Arr := by
+    dsimp only [v₁'Fib]; rw [← SSet.yonedaEquiv_comp, pullback.lift_fst, SSet.yonedaEquiv_const]
+  let Lpt : SSet.coherentIso.{u + 1} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+    lift (stdSimplex.isTerminalObj₀.from _ ≫ simplicialRightConePoint.app K) (𝟙 _) ≫ L
+  have hLptTgt : Lpt ≫ arrowEndpoint X 1 =
+      stdSimplex.isTerminalObj₀.from SSet.coherentIso ≫ SSet.const x := by
+    dsimp only [Lpt]
+    rw [Category.assoc, hLTgt, ← Category.assoc, lift_fst, Category.assoc, hqApex]
+  let LptFib : SSet.coherentIso.{u + 1} ⟶ Fib :=
+    pullback.lift Lpt (stdSimplex.isTerminalObj₀.from _) hLptTgt
+  have hLptFib_0 : LptFib.app (op ⦋0⦌) SSet.coherentIso.x₀ = v₁ := by
+    apply SSet.yonedaEquiv.symm.injective
+    apply pullback.hom_ext
+    · have hSymm : SSet.yonedaEquiv.symm (LptFib.app (op ⦋0⦌) SSet.coherentIso.x₀) =
+          SSet.const SSet.coherentIso.x₀ ≫ LptFib :=
+        SSet.yonedaEquiv.injective (by rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp,
+          SSet.yonedaEquiv_const])
+      rw [hSymm, Category.assoc, pullback.lift_fst]
+      have hLift : SSet.const SSet.coherentIso.x₀ ≫
+          lift (stdSimplex.isTerminalObj₀.from _ ≫ simplicialRightConePoint.app K) (𝟙 _) =
+          simplicialRightConePoint.app K ≫
+            lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₀) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · rw [Category.assoc, lift_fst, ← Category.assoc,
+            stdSimplex.isTerminalObj₀.hom_ext
+              ((SSet.const SSet.coherentIso.x₀ : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫
+                stdSimplex.isTerminalObj₀.from _) (𝟙 _)]
+          rw [Category.assoc, lift_fst]
+          change 𝟙 (Δ[0] : SSet.{u + 1}) ≫ simplicialRightConePoint.app K =
+            simplicialRightConePoint.app K ≫ 𝟙 (simplicialRightCone K)
+          rw [Category.id_comp, Category.comp_id]
+        · simp
+      change SSet.const SSet.coherentIso.x₀ ≫ Lpt = _
+      dsimp only [Lpt]
+      rw [← Category.assoc, hLift, Category.assoc, hL0, hα₁Apex]
+      apply SSet.yonedaEquiv.injective
+      rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hLptFib_1 : LptFib.app (op ⦋0⦌) SSet.coherentIso.x₁ = v₁'Fib := by
+    apply SSet.yonedaEquiv.symm.injective
+    apply pullback.hom_ext
+    · have hSymm : SSet.yonedaEquiv.symm (LptFib.app (op ⦋0⦌) SSet.coherentIso.x₁) =
+          SSet.const SSet.coherentIso.x₁ ≫ LptFib :=
+        SSet.yonedaEquiv.injective (by rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp,
+          SSet.yonedaEquiv_const])
+      rw [hSymm, Category.assoc, pullback.lift_fst]
+      have hLift : SSet.const SSet.coherentIso.x₁ ≫
+          lift (stdSimplex.isTerminalObj₀.from _ ≫ simplicialRightConePoint.app K) (𝟙 _) =
+          simplicialRightConePoint.app K ≫
+            lift (𝟙 (simplicialRightCone K)) (SSet.const SSet.coherentIso.x₁) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · rw [Category.assoc, lift_fst, ← Category.assoc,
+            stdSimplex.isTerminalObj₀.hom_ext
+              ((SSet.const SSet.coherentIso.x₁ : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫
+                stdSimplex.isTerminalObj₀.from _) (𝟙 _)]
+          rw [Category.assoc, lift_fst]
+          change 𝟙 (Δ[0] : SSet.{u + 1}) ≫ simplicialRightConePoint.app K =
+            simplicialRightConePoint.app K ≫ 𝟙 (simplicialRightCone K)
+          rw [Category.id_comp, Category.comp_id]
+        · simp
+      change SSet.const SSet.coherentIso.x₁ ≫ Lpt = _
+      dsimp only [Lpt]
+      rw [← Category.assoc, hLift, Category.assoc]
+      apply SSet.yonedaEquiv.injective
+      have hRHS : SSet.yonedaEquiv
+          (SSet.yonedaEquiv.symm v₁'Fib ≫ pullback.fst (arrowEndpoint X 1) (SSet.const x)) =
+          v₁'Arr := by
+        rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, hv₁'Fib_fst]
+      exact hRHS.symm ▸ rfl
+    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  let eCoh : HomotopyCategory.mk SSet.coherentIso.x₀.{u + 1} ≅
+      HomotopyCategory.mk SSet.coherentIso.x₁.{u + 1} :=
+    ⟨HomotopyCategory.homMk SSet.coherentIso.hom, HomotopyCategory.homMk SSet.coherentIso.inv,
+      (HomotopyCategory.homMk_comp_homMk SSet.coherentIso.homInvId).trans
+        (HomotopyCategory.homMk_id _),
+      (HomotopyCategory.homMk_comp_homMk SSet.coherentIso.invHomId).trans
+        (HomotopyCategory.homMk_id _)⟩
+  let iso1 : HomotopyCategory.mk v₁ ≅ HomotopyCategory.mk v₁'Fib :=
+    eqToIso (congrArg HomotopyCategory.mk hLptFib_0.symm) ≪≫
+      (mapHomotopyCategory LptFib).mapIso eCoh ≪≫
+      eqToIso (congrArg HomotopyCategory.mk hLptFib_1)
+  obtain ⟨iso2⟩ := exists_strictFiber_iso_of_strict_same_base hp q hqColim α₁' α₂
+    hα₁'Colim hα₂Colim hα₁'Base hα₁'Tgt hα₂Tgt v₁'Fib v₂ hv₁'Fib_fst hα₂Apex
+  exact ⟨iso1 ≪≫ iso2⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Helper: pulling a relatively `τ`-compact arrow over `x` back along a small colimit cone
+`q : K▷ ⟶ X` with `τ`-compact base produces a Cartesian colimit cone `α` whose base factors
+through `(ihom Δ[1]).obj (kappaCompactObjects X τ)`. -/
+private theorem exists_compactBase_cone_of_rel {X K : SSet.{u + 1}} [X.Quasicategory]
+    [FunctorToTypes.Small.{u} K]
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    {τ : Cardinal.{u}} {x : X _⦋0⦌}
+    (q : simplicialRightCone K ⟶ X) (hqColim : IsColimitDiagram q)
+    (hqApex : simplicialRightConePoint.app K ≫ q = SSet.const x)
+    (hqBaseComp : ∀ k : K _⦋0⦌, IsKappaCompactObject.{u + 1, u, u} τ
+      ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k))
+    (q₀ : K ⟶ (kappaCompactObjects.{u + 1, u, u} X τ).toSSet)
+    (hq₀ : q₀ ≫ (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+      simplicialRightConeDiagram.app K ≫ q)
+    (v : (fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x).toSSet _⦋0⦌) :
+    ∃ (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+      (α₀ : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj (kappaCompactObjects.{u + 1, u, u} X τ).toSSet),
+      IsColimitDiagram α ∧
+      α ≫ arrowEndpoint X 1 = q ∧
+      simplicialRightConePoint.app K ≫ α =
+        SSet.const ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v.val) ∧
+      α₀ ≫ (ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+        simplicialRightConeDiagram.app K ≫ α ∧
+      α₀ ≫ arrowEndpoint (kappaCompactObjects.{u + 1, u, u} X τ).toSSet 1 = q₀ := by
+  let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let Fib := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let Cτ := (kappaCompactObjects.{u + 1, u, u} X τ).toSSet
+  let vArr : ((ihom (Δ[1] : SSet.{u + 1})).obj X) _⦋0⦌ :=
+    (pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v.val
+  have hvTgt : (SSet.const vArr : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫ arrowEndpoint X 1 =
+      simplicialRightConePoint.app K ≫ q := by
+    rw [hqApex, SSet.const_comp]
+    congr 1
+    have h := congrArg (fun m : Fib ⟶ X ↦ m.app (op ⦋0⦌) v.val) pullback.condition
+    simpa [Fib, vArr] using h
+  obtain ⟨α, hαCart, hαTgt, hαApex⟩ :=
+    exists_isCartesianTransformation_of_apex hp q (SSet.const vArr) hvTgt
+  have hαSrcColim : IsColimitDiagram (α ≫ arrowEndpoint X 0) := by
+    have hColimK : ∀ d : K ⟶ X, ∃ c, IsInfinityColimit d c := fun d ↦ by
+      obtain ⟨c, hcb, hcc⟩ := hColim d
+      exact ⟨(simplicialUndercategoryVertexEquiv d).symm ⟨c, hcb⟩,
+        by rwa [isInfinityColimit_iff_isColimitDiagram, Equiv.apply_symm_apply]⟩
+    exact (hasUniversalColimitsOfShape_iff_cartesianTransformation hp hColimK).1
+      (hUniv K) α hαCart (hαTgt.symm ▸ hqColim)
+  have hαColim : IsColimitDiagram α :=
+    (LocalMorphismClasses.isColimitDiagram_arrow_iff hColim α).2 ⟨hαSrcColim, hαTgt.symm ▸ hqColim⟩
+  have hvRel : IsRelativelyKappaCompact.{u + 1, u, u} τ (arrowVertexEquiv X vArr) :=
+    (mem_fullSubcategory_obj_zero _ _).1 v.property
+  have hBaseSrcComp (k : K _⦋0⦌) : IsKappaCompactObject.{u + 1, u, u} τ
+      ((simplicialRightConeDiagram.app K ≫ α ≫ arrowEndpoint X 0).app (op ⦋0⦌) k) := by
+    let eLeg : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+      rightConeLeg k ≫ α
+    have heCart : IsCartesianEdge (arrowEndpoint X 1) eLeg :=
+      (isCartesianTransformation_iff_cartesianEdges α).1 hαCart (rightConeLeg k)
+    have he0 : arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ eLeg)) =
+        arrowVertexEquiv X vArr := by
+      dsimp only [eLeg]
+      rw [← Category.assoc, rightConeLeg_δ_zero]
+      exact congrArg (arrowVertexEquiv X)
+        ((congrArg SSet.yonedaEquiv hαApex).trans (SSet.yonedaEquiv_const vArr))
+    have he1 : arrowVertexEquiv X (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ eLeg)) =
+        arrowVertexEquiv X ((simplicialRightConeDiagram.app K ≫ α).app (op ⦋0⦌) k) := by
+      dsimp only [eLeg]
+      rw [← Category.assoc, rightConeLeg_δ_one, Category.assoc, SSet.const_comp,
+        SSet.yonedaEquiv_const]; rfl
+    have hRelK : IsRelativelyKappaCompact.{u + 1, u, u} τ
+        (arrowVertexEquiv X ((simplicialRightConeDiagram.app K ≫ α).app (op ⦋0⦌) k)) := by
+      have h := isPullbackStableArrowClass_relativelyKappaCompactArrows τ eLeg
+        ((isCartesianEdge_arrowTarget_iff_isLimitDiagram eLeg).1 heCart)
+        (he0.symm ▸ hvRel)
+      rwa [he1] at h
+    have hTgtK : IsKappaCompactObject.{u + 1, u, u} τ
+        ((arrowVertexEquiv X ((simplicialRightConeDiagram.app K ≫ α).app (op ⦋0⦌) k)).app
+          (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) := by
+      rw [arrowVertexEquiv_app_zero]
+      have hEq : (simplicialRightConeDiagram.app K ≫ α ≫ arrowEndpoint X 1).app (op ⦋0⦌) k =
+          (simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k := by rw [hαTgt]
+      exact hEq.symm ▸ hqBaseComp k
+    have hSrcK := isKappaCompactObject_source_of_rel hRelK hTgtK
+    rwa [arrowVertexEquiv_app_zero] at hSrcK
+  let uα : (Δ[1] : SSet.{u + 1}) ⊗ K ⟶ Cτ :=
+    lift_fullSubcategory_of_vertices _ (uncurry (simplicialRightConeDiagram.app K ≫ α))
+      (fun ⟨i, k⟩ ↦ by
+        have hEval : (uncurry (simplicialRightConeDiagram.app K ≫ α)).app (op ⦋0⦌) (i, k) =
+            ((simplicialRightConeDiagram.app K ≫ α) ≫
+              arrowEndpoint X (stdSimplex.obj₀Equiv i)).app (op ⦋0⦌) k := by
+          have hPair : (SSet.yonedaEquiv (X := (Δ[1] : SSet.{u + 1}) ⊗ K)).symm (i, k) =
+              lift (SSet.const i) (SSet.const k) := by
+            apply CartesianMonoidalCategory.hom_ext
+            · apply SSet.yonedaEquiv.injective
+              rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, lift_fst, SSet.yonedaEquiv_const]
+              rfl
+            · apply SSet.yonedaEquiv.injective
+              rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, lift_snd, SSet.yonedaEquiv_const]
+              rfl
+          have h1 : (uncurry (simplicialRightConeDiagram.app K ≫ α)).app (op ⦋0⦌) (i, k) =
+              SSet.yonedaEquiv (lift (SSet.const i) (SSet.const k) ≫
+                uncurry (simplicialRightConeDiagram.app K ≫ α)) := by
+            rw [← hPair, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]; rfl
+          have h2 : lift (SSet.const i : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1])
+                (SSet.const k : (Δ[0] : SSet.{u + 1}) ⟶ K) ≫
+              uncurry (simplicialRightConeDiagram.app K ≫ α) =
+              SSet.const k ≫ (simplicialRightConeDiagram.app K ≫ α) ≫
+                arrowEndpoint X (stdSimplex.obj₀Equiv i) := by
+            let vK := (simplicialRightConeDiagram.app K ≫ α).app (op ⦋0⦌) k
+            have hL : lift (SSet.const i : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1])
+                  (SSet.const k : (Δ[0] : SSet.{u + 1}) ⟶ K) =
+                (SSet.const i : (Δ[0] : SSet.{u + 1}) ⟶ Δ[1]) ≫
+                  lift (𝟙 (Δ[1] : SSet.{u + 1})) (stdSimplex.isTerminalObj₀.from _ ≫ SSet.const k) := by
+              apply CartesianMonoidalCategory.hom_ext <;> simp
+            have hArr : lift (𝟙 (Δ[1] : SSet.{u + 1}))
+                  (stdSimplex.isTerminalObj₀.from _ ≫ SSet.const k) ≫
+                uncurry (simplicialRightConeDiagram.app K ≫ α) = arrowVertexEquiv X vK := by
+              have hLift : lift (𝟙 (Δ[1] : SSet.{u + 1}))
+                    (stdSimplex.isTerminalObj₀.from _ ≫ SSet.const k) =
+                  lift (𝟙 (Δ[1] : SSet.{u + 1})) (stdSimplex.isTerminalObj₀.from _) ≫
+                    ((Δ[1] : SSet.{u + 1}) ◁ SSet.const k) := by
+                apply CartesianMonoidalCategory.hom_ext <;> simp
+              rw [hLift, Category.assoc, ← uncurry_natural_left, SSet.const_comp]
+              exact lift_uncurry_const_arrow vK
+            rw [hL, Category.assoc, hArr]
+            apply SSet.yonedaEquiv.injective
+            rw [SSet.const_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp,
+              SSet.yonedaEquiv_const]
+            have hI : i = stdSimplex.obj₀Equiv.symm (stdSimplex.obj₀Equiv i) :=
+              (Equiv.symm_apply_apply _ i).symm
+            conv_lhs => rw [hI]
+            exact arrowVertexEquiv_app_zero vK (stdSimplex.obj₀Equiv i)
+          rw [h1, h2, SSet.const_comp, SSet.yonedaEquiv_const]; rfl
+        change IsKappaCompactObject.{u + 1, u, u} τ
+          ((uncurry (simplicialRightConeDiagram.app K ≫ α)).app (op ⦋0⦌) (i, k))
+        rw [hEval]
+        generalize stdSimplex.obj₀Equiv i = j
+        fin_cases j
+        · rw [Category.assoc]; exact hBaseSrcComp k
+        · have hEq : ((simplicialRightConeDiagram.app K ≫ α) ≫ arrowEndpoint X 1).app (op ⦋0⦌) k =
+              (simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) k := by
+            rw [Category.assoc, hαTgt]
+          exact hEq.symm ▸ hqBaseComp k)
+  let α₀ : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj Cτ := curry uα
+  have hα₀ : α₀ ≫ (ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+      simplicialRightConeDiagram.app K ≫ α := by
+    apply uncurry_injective
+    rw [uncurry_natural_right, uncurry_curry]
+    exact SSet.Subcomplex.lift_ι _ _
+  have hα₀Tgt : α₀ ≫ arrowEndpoint Cτ 1 = q₀ := by
+    apply (cancel_mono (kappaCompactObjects.{u + 1, u, u} X τ).ι).1
+    rw [Category.assoc, hq₀]
+    have hNat : arrowEndpoint Cτ 1 ≫ (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+        (ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι ≫
+          arrowEndpoint X 1 :=
+      (LeanFormalizations.Quasicategories.arrowEndpoint_postcomp 1
+        (kappaCompactObjects.{u + 1, u, u} X τ).ι).symm
+    rw [hNat, ← Category.assoc, hα₀, Category.assoc, hαTgt]
+  exact ⟨α, α₀, hαColim, hαTgt, hαApex, hα₀, hα₀Tgt⟩
+
+/-- Helper: hom-sets in the homotopy category of a quasicategory receiving a categorical
+equivalence from a degreewise `u`-small quasicategory are `u`-small. -/
+private theorem small_hom_of_categoricalEquivalences_small {B₀ B : SSet.{u + 1}}
+    [B₀.Quasicategory] [B.Quasicategory] (hB₀ : FunctorToTypes.Small.{u} B₀)
+    {Φ₀ : B₀ ⟶ B} (hΦ₀ : categoricalEquivalences Φ₀) (x y : HomotopyCategory B) :
+    Small.{u} (x ⟶ y) := by
+  have hEss₀ := ((SimplicialMap.isGeometricEquivalence_iff Φ₀).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hΦ₀)).2
+  obtain ⟨ff₀⟩ := ((SimplicialMap.isGeometricEquivalence_iff Φ₀).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hΦ₀)).1.ordinary
+  obtain ⟨u_x, ⟨ix⟩⟩ := hEss₀.mem_essImage x
+  obtain ⟨u_x, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective u_x
+  obtain ⟨u_y, ⟨iy⟩⟩ := hEss₀.mem_essImage y
+  obtain ⟨u_y, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective u_y
+  have hSmallB0 : Small.{u} (HomotopyCategory.mk u_x ⟶ HomotopyCategory.mk u_y) := by
+    let : Small.{u} (B₀ _⦋1⦌) := hB₀ (op ⦋1⦌)
+    refine small_of_surjective (α := {e : B₀ _⦋1⦌ // B₀.δ 1 e = u_x ∧ B₀.δ 0 e = u_y})
+      (f := fun e ↦ HomotopyCategory.homMk (Edge.mk e.val e.property.1 e.property.2)) ?_
+    intro g
+    obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom g
+    exact ⟨⟨e.edge, e.src_eq, e.tgt_eq⟩, rfl⟩
+  let eqv : (HomotopyCategory.mk u_x ⟶ HomotopyCategory.mk u_y) ≃ (x ⟶ y) :=
+    (ff₀.homEquiv).trans
+      { toFun := fun g ↦ ix.inv ≫ g ≫ iy.hom
+        invFun := fun g ↦ ix.hom ≫ g ≫ iy.inv
+        left_inv := fun g ↦ by
+          dsimp only
+          rw [← Category.assoc, Iso.hom_inv_id_assoc, Category.assoc, Iso.hom_inv_id,
+            Category.comp_id]
+        right_inv := fun g ↦ by
+          dsimp only
+          rw [← Category.assoc, Iso.inv_hom_id_assoc, Category.assoc, Iso.inv_hom_id,
+            Category.comp_id] }
+  exact small_of_surjective eqv.surjective
+
+/-- Pure categorical helper: if two objects `b₁, b₂` are isomorphic to `f a₁, f a₂` and have the
+same index and projected morphism to `q`, then there is an isomorphism `φ : b₁ ≅ b₂` projecting
+to the identity at `q`. -/
+private lemma exists_iso_proj_eqToHom_of_sigma_eq
+    {C D : Type*} [Category C] [Category D] (F : C ⥤ D)
+    {I : Type*} (f : I → C) {a₁ a₂ : I} {b₁ b₂ : C} {q : D}
+    (i₁ : f a₁ ≅ b₁) (i₂ : f a₂ ≅ b₂)
+    (h₁ : F.obj b₁ = q) (h₂ : F.obj b₂ = q)
+    (hEq : (⟨a₁, F.map i₁.hom ≫ eqToHom h₁⟩ : Σ a : I, F.obj (f a) ⟶ q) =
+      ⟨a₂, F.map i₂.hom ≫ eqToHom h₂⟩) :
+    ∃ φ : b₁ ≅ b₂, F.map φ.hom = eqToHom (h₁.trans h₂.symm) := by
+  have ha : a₁ = a₂ := congrArg Sigma.fst hEq
+  subst ha
+  have hψ : F.map i₁.hom ≫ eqToHom h₁ = F.map i₂.hom ≫ eqToHom h₂ :=
+    eq_of_heq (Sigma.mk.inj hEq).2
+  refine ⟨i₁.symm ≪≫ i₂, ?_⟩
+  simp only [Iso.trans_hom, Iso.symm_hom, CategoryTheory.Functor.map_comp]
+  have h₂' : F.map i₂.hom = F.map i₁.hom ≫ eqToHom (h₁.trans h₂.symm) := by
+    calc F.map i₂.hom
+        = (F.map i₂.hom ≫ eqToHom h₂) ≫ eqToHom h₂.symm := by simp
+      _ = (F.map i₁.hom ≫ eqToHom h₁) ≫ eqToHom h₂.symm := by rw [← hψ]
+      _ = F.map i₁.hom ≫ eqToHom (h₁.trans h₂.symm) := by simp
+  rw [h₂', ← Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Helper: given two relatively `τ`-compact arrows over `x` whose compact-base colimit cones
+`α₁, α₂` over `q` have isomorphic compact-base lifts `α₀₁, α₀₂` projecting to the identity over
+`q₀`, the two arrows are isomorphic in `fixedTargetArrowClassFiber`. -/
+private theorem nonempty_iso_fixedTargetArrowClassFiber_of_baseIso
+    {X K : SSet.{u + 1}} [X.Quasicategory]
+    (hp : IsCartesianFibration (arrowEndpoint X 1)) {τ : Cardinal.{u}} {x : X _⦋0⦌}
+    (q : simplicialRightCone K ⟶ X) (hqColim : IsColimitDiagram q)
+    (hqApex : simplicialRightConePoint.app K ≫ q = SSet.const x)
+    (v₁ v₂ : (fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x).toSSet _⦋0⦌)
+    (α₁ α₂ : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+    (α₀₁ α₀₂ : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj (kappaCompactObjects.{u + 1, u, u} X τ).toSSet)
+    (hα₁Colim : IsColimitDiagram α₁) (hα₂Colim : IsColimitDiagram α₂)
+    (hα₁Tgt : α₁ ≫ arrowEndpoint X 1 = q) (hα₂Tgt : α₂ ≫ arrowEndpoint X 1 = q)
+    (hα₁Apex : simplicialRightConePoint.app K ≫ α₁ =
+      SSet.const ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₁.val))
+    (hα₂Apex : simplicialRightConePoint.app K ≫ α₂ =
+      SSet.const ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v₂.val))
+    (hα₀₁ : α₀₁ ≫ (ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+      simplicialRightConeDiagram.app K ≫ α₁)
+    (hα₀₂ : α₀₂ ≫ (ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+      simplicialRightConeDiagram.app K ≫ α₂)
+    (φ : HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀₁) ≅
+      HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀₂))
+    (hEqBase :
+      (mapHomotopyCategory ((ihom K).map
+        (arrowEndpoint (kappaCompactObjects.{u + 1, u, u} X τ).toSSet 1))).obj
+          (HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀₁)) =
+      (mapHomotopyCategory ((ihom K).map
+        (arrowEndpoint (kappaCompactObjects.{u + 1, u, u} X τ).toSSet 1))).obj
+          (HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀₂)))
+    (hφProj :
+      (mapHomotopyCategory ((ihom K).map
+        (arrowEndpoint (kappaCompactObjects.{u + 1, u, u} X τ).toSSet 1))).map φ.hom =
+      eqToHom hEqBase) :
+    let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+    let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+      functorSimplicialSet_quasicategory _ _
+    let : (fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+    Nonempty (HomotopyCategory.mk v₁ ≅ HomotopyCategory.mk v₂) := by
+  let Fib := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let Cτ := (kappaCompactObjects.{u + 1, u, u} X τ).toSSet
+  let : Cτ.Quasicategory := fullSubcategory_quasicategory _
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : Fib.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+  let ιK : (ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj Cτ) ⟶
+      (ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj X) :=
+    (ihom K).map ((ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι)
+  let πCτ : (ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj Cτ) ⟶ (ihom K).obj Cτ :=
+    (ihom K).map (arrowEndpoint Cτ 1)
+  let πX : (ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj X) ⟶ (ihom K).obj X :=
+    (ihom K).map (arrowEndpoint X 1)
+  have hπXCart : IsCartesianFibration πX := isCartesianFibration_ihom_map hp K
+  let : InnerFibration πX := hπXCart.innerFibration
+  let : ((ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj X)).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : ((ihom K).obj X).Quasicategory := functorSimplicialSet_quasicategory _ _
+  let qV : ((ihom K).obj X) _⦋0⦌ :=
+    (functorSimplicialSetVertexEquiv K X).symm (simplicialRightConeDiagram.app K ≫ q)
+  let BaseFib := pullback πX (SSet.const qV : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)
+  let : BaseFib.Quasicategory :=
+    quasicategory_of_innerFibration
+      (pullback.snd πX (SSet.const qV : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X))
+  have hιK_eq (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+      (α₀ : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj Cτ)
+      (h : α₀ ≫ (ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+        simplicialRightConeDiagram.app K ≫ α) :
+      ιK.app (op ⦋0⦌) ((functorSimplicialSetVertexEquiv K _).symm α₀) =
+        (functorSimplicialSetVertexEquiv K _).symm (simplicialRightConeDiagram.app K ≫ α) := by
+    apply (functorSimplicialSetVertexEquiv K _).injective
+    rw [Equiv.apply_symm_apply]
+    dsimp only [ιK]
+    rw [functorSimplicialSetVertexEquiv_postcomp, Equiv.apply_symm_apply]
+    exact h
+  have hπX_eq (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+      (hTgt : α ≫ arrowEndpoint X 1 = q) :
+      πX.app (op ⦋0⦌) ((functorSimplicialSetVertexEquiv K _).symm
+        (simplicialRightConeDiagram.app K ≫ α)) = qV := by
+    apply (functorSimplicialSetVertexEquiv K X).injective
+    rw [Equiv.apply_symm_apply]
+    dsimp only [πX]
+    rw [functorSimplicialSetVertexEquiv_postcomp, Equiv.apply_symm_apply, Category.assoc, hTgt]
+  let mkF (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+      (hTgt : α ≫ arrowEndpoint X 1 = q) : BaseFib _⦋0⦌ :=
+    SSet.yonedaEquiv (pullback.lift
+      (SSet.const ((functorSimplicialSetVertexEquiv K _).symm
+        (simplicialRightConeDiagram.app K ≫ α)))
+      (𝟙 (Δ[0] : SSet.{u + 1}))
+      (by rw [Category.id_comp, SSet.const_comp, hπX_eq α hTgt]))
+  have hmkF_fst (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+      (hTgt : α ≫ arrowEndpoint X 1 = q) :
+      (pullback.fst πX (SSet.const qV : (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app (op ⦋0⦌)
+        (mkF α hTgt) =
+        (functorSimplicialSetVertexEquiv K _).symm (simplicialRightConeDiagram.app K ≫ α) := by
+    dsimp only [mkF]
+    rw [← SSet.yonedaEquiv_comp, pullback.lift_fst, SSet.yonedaEquiv_const]
+  let a₁Fib := mkF α₁ hα₁Tgt
+  let a₂Fib := mkF α₂ hα₂Tgt
+  have huX1 : HomotopyCategory.mk ((pullback.fst πX (SSet.const qV :
+        (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app (op ⦋0⦌) a₁Fib) =
+      (mapHomotopyCategory ιK).obj
+        (HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀₁)) :=
+    congrArg HomotopyCategory.mk ((hmkF_fst α₁ hα₁Tgt).trans (hιK_eq α₁ α₀₁ hα₀₁).symm)
+  have huX2 : (mapHomotopyCategory ιK).obj
+        (HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀₂)) =
+      HomotopyCategory.mk ((pullback.fst πX (SSet.const qV :
+        (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app (op ⦋0⦌) a₂Fib) :=
+    congrArg HomotopyCategory.mk ((hιK_eq α₂ α₀₂ hα₀₂).trans (hmkF_fst α₂ hα₂Tgt).symm)
+  let uX : HomotopyCategory.mk ((pullback.fst πX (SSet.const qV :
+        (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app (op ⦋0⦌) a₁Fib) ≅
+      HomotopyCategory.mk ((pullback.fst πX (SSet.const qV :
+        (Δ[0] : SSet.{u + 1}) ⟶ (ihom K).obj X)).app (op ⦋0⦌) a₂Fib) :=
+    eqToIso huX1 ≪≫ (mapHomotopyCategory ιK).mapIso φ ≪≫ eqToIso huX2
+  have hιK_πX : ιK ≫ πX = πCτ ≫ (ihom K).map (kappaCompactObjects.{u + 1, u, u} X τ).ι := by
+    dsimp only [ιK, πX, πCτ]
+    rw [← Functor.map_comp, ← Functor.map_comp]
+    exact congrArg (ihom K).map (LeanFormalizations.Quasicategories.arrowEndpoint_postcomp 1
+      (kappaCompactObjects.{u + 1, u, u} X τ).ι)
+  have huXProj : (mapHomotopyCategory πX).map uX.hom =
+      eqToHom (congrArg HomotopyCategory.mk (by
+        have ha := congrArg (fun m : BaseFib ⟶ (ihom K).obj X ↦ m.app (op ⦋0⦌) a₁Fib)
+          pullback.condition
+        have hb := congrArg (fun m : BaseFib ⟶ (ihom K).obj X ↦ m.app (op ⦋0⦌) a₂Fib)
+          pullback.condition
+        exact ha.trans hb.symm)) := by
+    have hFun : mapHomotopyCategory ιK ⋙ mapHomotopyCategory πX =
+        mapHomotopyCategory πCτ ⋙
+          mapHomotopyCategory ((ihom K).map (kappaCompactObjects.{u + 1, u, u} X τ).ι) := by
+      rw [← mapHomotopyCategory_comp, hιK_πX, mapHomotopyCategory_comp]
+    have hStep : (mapHomotopyCategory πX).map ((mapHomotopyCategory ιK).map φ.hom) =
+        eqToHom (Functor.congr_obj hFun _) ≫
+          (mapHomotopyCategory ((ihom K).map (kappaCompactObjects.{u + 1, u, u} X τ).ι)).map
+            ((mapHomotopyCategory πCτ).map φ.hom) ≫
+          eqToHom (Functor.congr_obj hFun _).symm :=
+      Functor.congr_hom hFun φ.hom
+    change (mapHomotopyCategory πX).map
+      (eqToHom huX1 ≫ (mapHomotopyCategory ιK).map φ.hom ≫ eqToHom huX2) = _
+    rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_comp, hStep, hφProj,
+      eqToHom_map, eqToHom_map, eqToHom_map]
+    simp only [eqToHom_trans]
+  obtain ⟨uFib⟩ := exists_strictFiber_iso_of_proj_id hπXCart qV a₁Fib a₂Fib uX huXProj
+  obtain ⟨isoFib⟩ := exists_strictFiber_iso_of_same_coneBase hp q hqColim hqApex
+    α₁ α₂ hα₁Colim hα₂Colim hα₁Tgt hα₂Tgt v₁.val v₂.val hα₁Apex hα₂Apex a₁Fib a₂Fib
+    (hmkF_fst α₁ hα₁Tgt) (hmkF_fst α₂ hα₂Tgt) uFib
+  obtain ⟨ffSub⟩ := (isFullyFaithful_fullSubcategory_ι (C := Fib) _).ordinary
+  exact ⟨ffSub.preimageIso isoFib⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Isomorphism classes of relatively `τ`-compact arrows over any fixed target `x` form a
+`u`-small set. -/
+private theorem small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKappaCompact
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    (hLoc : IsLocallySmallQuasicategory.{u} X)
+    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ) (x : X _⦋0⦌) :
+    Small.{u} ((hoFunctor ⋙ isomorphismClasses).obj
+      (fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x).toSSet) := by
+  let R := relativelyKappaCompactArrows X τ
+  let Fib := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let Sub := fixedTargetArrowClassFiber R x
+  let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : Fib.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+  let : Sub.toSSet.Quasicategory := fullSubcategory_quasicategory _
+  obtain ⟨K, hKs, q, hqColim, hqApex, hqBaseComp⟩ :=
+    exists_strictColimitCone_compactBase hAcc hτ hκτ x
+  let Cτ := (kappaCompactObjects.{u + 1, u, u} X τ).toSSet
+  let : Cτ.Quasicategory := fullSubcategory_quasicategory _
+  let hAccAll : IsAccessibleQuasicategory.{u} X := ⟨hLoc, κ, hAcc⟩
+  obtain ⟨M, hMq, eM, heM⟩ := hAccAll.exists_smallModel_kappaCompactObjects τ
+  let uM := (SSet.uliftFunctor.{u + 1, u}).obj M
+  let : uM.Quasicategory := (quasicategory_ulift_iff M).2 hMq
+  have huMSmall : FunctorToTypes.Small.{u} uM := fun _ ↦
+    small_of_injective (f := ULift.down) ULift.down_injective
+  let D := (ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj uM)
+  let : D.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let E := (ihom K).obj ((ihom (Δ[1] : SSet.{u + 1})).obj Cτ)
+  let : E.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let B0 := (ihom K).obj uM
+  let : B0.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let BCτ := (ihom K).obj Cτ
+  let : BCτ.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let Φ : D ⟶ E := (ihom K).map ((ihom (Δ[1] : SSet.{u + 1})).map eM)
+  have hΦ : categoricalEquivalences Φ := (heM.ihom_map _).ihom_map K
+  let Φ₀ : B0 ⟶ BCτ := (ihom K).map eM
+  have hΦ₀ : categoricalEquivalences Φ₀ := heM.ihom_map K
+  let πCτ : E ⟶ BCτ := (ihom K).map (arrowEndpoint Cτ 1)
+  let q₀ : K ⟶ Cτ := lift_fullSubcategory_of_vertices _ (simplicialRightConeDiagram.app K ≫ q)
+    hqBaseComp
+  have hq₀ : q₀ ≫ (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+      simplicialRightConeDiagram.app K ≫ q := SSet.Subcomplex.lift_ι _ _
+  let q₀V : BCτ _⦋0⦌ := (functorSimplicialSetVertexEquiv K Cτ).symm q₀
+  have hD0Small : Small.{u} (D _⦋0⦌) :=
+    (small_ihom_local hKs (small_ihom_local (fun d ↦ by
+      rcases d with ⟨d⟩
+      let : Finite ((Δ[1] : SSet.{u + 1}).obj (op d)) :=
+        Finite.of_injective _ SSet.stdSimplex.objEquiv.injective
+      infer_instance) huMSmall)) (op ⦋0⦌)
+  have hB0Small : FunctorToTypes.Small.{u} B0 := small_ihom_local hKs huMSmall
+  let fObj : D _⦋0⦌ → HomotopyCategory E := fun a ↦ HomotopyCategory.mk (Φ.app (op ⦋0⦌) a)
+  have hHomSmall (a : D _⦋0⦌) :
+      Small.{u} ((mapHomotopyCategory πCτ).obj (fObj a) ⟶ HomotopyCategory.mk q₀V) :=
+    small_hom_of_categoricalEquivalences_small hB0Small hΦ₀ _ _
+  let Idx := Σ a : D _⦋0⦌, (mapHomotopyCategory πCτ).obj (fObj a) ⟶ HomotopyCategory.mk q₀V
+  have hIdxSmall : Small.{u} Idx := inferInstance
+  have hEssΦ := ((SimplicialMap.isGeometricEquivalence_iff Φ).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hΦ)).2
+  -- For each vertex `v` of `Sub`, pull `v` back along `q` to a Cartesian colimit cone `α`
+  -- whose base lands in `Cτ`, then choose a representative `⟨a_v, ψ_v⟩ : Idx`.
+  have hConeData (v : Sub.toSSet _⦋0⦌) :
+      ∃ (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
+        (α₀ : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj Cτ)
+        (a : D _⦋0⦌)
+        (φ : fObj a ≅
+          HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀)),
+        IsColimitDiagram α ∧
+        α ≫ arrowEndpoint X 1 = q ∧
+        simplicialRightConePoint.app K ≫ α =
+          SSet.const ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌) v.val) ∧
+        α₀ ≫ (ihom (Δ[1] : SSet.{u + 1})).map (kappaCompactObjects.{u + 1, u, u} X τ).ι =
+          simplicialRightConeDiagram.app K ≫ α ∧
+        α₀ ≫ arrowEndpoint Cτ 1 = q₀ := by
+    obtain ⟨α, α₀, hαColim, hαTgt, hαApex, hα₀, hα₀Tgt⟩ :=
+      exists_compactBase_cone_of_rel hColim hUniv q hqColim hqApex hqBaseComp q₀ hq₀ v
+    obtain ⟨aObj, ⟨φ⟩⟩ := hEssΦ.mem_essImage
+      (HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm α₀))
+    obtain ⟨a, rfl⟩ := HomotopyCategory.objEquiv.symm.surjective aObj
+    exact ⟨α, α₀, a, φ, hαColim, hαTgt, hαApex, hα₀, hα₀Tgt⟩
+  -- Build the map from isomorphism classes of `Sub` into `Idx` by choosing one vertex per class.
+  let chooseV (c : (hoFunctor ⋙ isomorphismClasses).obj Sub.toSSet) : Sub.toSSet _⦋0⦌ :=
+    HomotopyCategory.objEquiv (Quotient.out c)
+  let coneOf : Sub.toSSet _⦋0⦌ → (simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X) :=
+    fun v ↦ (hConeData v).choose
+  let baseOf : Sub.toSSet _⦋0⦌ → (K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj Cτ) :=
+    fun v ↦ (hConeData v).choose_spec.choose
+  let repOf : Sub.toSSet _⦋0⦌ → D _⦋0⦌ :=
+    fun v ↦ (hConeData v).choose_spec.choose_spec.choose
+  let isoOf : ∀ v : Sub.toSSet _⦋0⦌,
+      fObj (repOf v) ≅
+        HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm (baseOf v)) :=
+    fun v ↦ (hConeData v).choose_spec.choose_spec.choose_spec.choose
+  have hSpec (v : Sub.toSSet _⦋0⦌) := (hConeData v).choose_spec.choose_spec.choose_spec.choose_spec
+  have hπw (v : Sub.toSSet _⦋0⦌) :
+      (mapHomotopyCategory πCτ).obj
+        (HomotopyCategory.mk ((functorSimplicialSetVertexEquiv K _).symm (baseOf v))) =
+      HomotopyCategory.mk q₀V := by
+    apply HomotopyCategory.objEquiv.injective
+    change πCτ.app (op ⦋0⦌) ((functorSimplicialSetVertexEquiv K _).symm (baseOf v)) = q₀V
+    apply (functorSimplicialSetVertexEquiv K Cτ).injective
+    rw [Equiv.apply_symm_apply]
+    dsimp only [πCτ]
+    rw [functorSimplicialSetVertexEquiv_postcomp, Equiv.apply_symm_apply]
+    exact (hSpec v).2.2.2.2
+  let toIdx (v : Sub.toSSet _⦋0⦌) : Idx :=
+    ⟨repOf v, (mapHomotopyCategory πCτ).map (isoOf v).hom ≫ eqToHom (hπw v)⟩
+  refine small_of_injective (f := fun c ↦ toIdx (chooseV c)) ?_
+  intro c₁ c₂ hEq
+  let v₁ := chooseV c₁
+  let v₂ := chooseV c₂
+  have hv₁ : Quotient.mk (isIsomorphicSetoid _) (HomotopyCategory.mk v₁) = c₁ := by
+    change Quotient.mk _ (HomotopyCategory.objEquiv.symm (HomotopyCategory.objEquiv (Quotient.out c₁))) = c₁
+    rw [Equiv.symm_apply_apply, Quotient.out_eq]
+  have hv₂ : Quotient.mk (isIsomorphicSetoid _) (HomotopyCategory.mk v₂) = c₂ := by
+    change Quotient.mk _ (HomotopyCategory.objEquiv.symm (HomotopyCategory.objEquiv (Quotient.out c₂))) = c₂
+    rw [Equiv.symm_apply_apply, Quotient.out_eq]
+  rw [← hv₁, ← hv₂]
+  apply Quotient.sound
+  obtain ⟨φ, hφProj⟩ := exists_iso_proj_eqToHom_of_sigma_eq (mapHomotopyCategory πCτ) fObj
+    (isoOf v₁) (isoOf v₂) (hπw v₁) (hπw v₂) hEq
+  exact nonempty_iso_fixedTargetArrowClassFiber_of_baseIso hp q hqColim hqApex
+    v₁ v₂ (coneOf v₁) (coneOf v₂) (baseOf v₁) (baseOf v₂)
+    (hSpec v₁).1 (hSpec v₂).1 (hSpec v₁).2.1 (hSpec v₂).2.1
+    (hSpec v₁).2.2.1 (hSpec v₂).2.2.1 (hSpec v₁).2.2.2.1 (hSpec v₂).2.2.2.1
+    φ ((hπw v₁).trans (hπw v₂).symm) hφProj
+
+/-- **Essential smallness of restricted slices `X_{/x}^{S'}`** (used in HTT Proposition 6.1.6.7):
+in any presentable quasicategory `X` with universal small colimits that is `κ`-accessible, for
+every regular cardinal `τ ≥ κ`, every class `S' ⊆ relativelyKappaCompactArrows X τ`, and every
+object `x : X _⦋0⦌`, the full subcategory `arrowClassSlice S' x ⊆ X_{/x}` is essentially
+`u`-small. -/
+theorem isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    (hLoc : IsLocallySmallQuasicategory.{u} X)
+    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
+    {S' : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
+    (hS' : S' ⊆ relativelyKappaCompactArrows X τ) (x : X _⦋0⦌) :
+    IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S' x).toSSet := by
+  let : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  refine IsEssentiallySmallQuasicategory.fullSubcategory_mono
+    (Q := fun v ↦ arrowVertexEquiv X
+      ((overcategoryArrow (SSet.const x)).app (op ⦋0⦌) (HomotopyCategory.objEquiv v)) ∈
+      relativelyKappaCompactArrows X τ)
+    (fun _ hv ↦ hS' hv) ?_
+  let OverX := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let FibX := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let SubOver := arrowClassSlice (relativelyKappaCompactArrows X τ) x
+  let SubFib := fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x
+  let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let : FibX.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+  let : SubOver.toSSet.Quasicategory := fullSubcategory_quasicategory _
+  let : SubFib.toSSet.Quasicategory := fullSubcategory_quasicategory _
+  rw [isEssentiallySmallQuasicategory_iff_small_isomorphismClasses]
+  refine ⟨?_, isLocallySmallQuasicategory_fullSubcategory
+    (isLocallySmallQuasicategory_simplicialOvercategory hLoc (SSet.const x)) _⟩
+  have hSmallFib : Small.{u} ((hoFunctor ⋙ isomorphismClasses).obj SubFib.toSSet) :=
+    small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKappaCompact
+      hLoc hAcc hColim hUniv hτ hκτ x
+  let e := overcategoryToFixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  have he : categoricalEquivalences e :=
+    categoricalEquivalences_overcategoryToFixedTargetArrowFiber (SSet.const x)
+  obtain ⟨ffE⟩ := ((SimplicialMap.isGeometricEquivalence_iff e).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ he)).1.ordinary
+  let eSub : SubOver.toSSet ⟶ SubFib.toSSet :=
+    lift_fullSubcategory_of_vertices _ (SubOver.ι ≫ e) (fun v ↦ (mem_fullSubcategory_obj_zero _ _).1 v.property)
+  let F := mapHomotopyCategory eSub
+  let q : (hoFunctor ⋙ isomorphismClasses).obj SubOver.toSSet →
+      (hoFunctor ⋙ isomorphismClasses).obj SubFib.toSSet :=
+    Quotient.map F.obj fun _ _ ⟨i⟩ ↦ ⟨F.mapIso i⟩
+  refine small_of_injective (f := q) ?_
+  refine Quotient.ind fun a ↦ Quotient.ind fun b hab ↦ ?_
+  obtain ⟨i⟩ := Quotient.exact hab
+  obtain ⟨ffOver⟩ := (isFullyFaithful_fullSubcategory_ι (C := OverX) _).ordinary
+  have hComm : SubOver.ι ≫ e = eSub ≫ SubFib.ι := (SSet.Subcomplex.lift_ι _ _).symm
+  have hMapIso : (mapHomotopyCategory e).obj ((mapHomotopyCategory SubOver.ι).obj a) ≅
+      (mapHomotopyCategory e).obj ((mapHomotopyCategory SubOver.ι).obj b) := by
+    have hEq (z : SubOver.toSSet.HomotopyCategory) :
+        (mapHomotopyCategory e).obj ((mapHomotopyCategory SubOver.ι).obj z) =
+          (mapHomotopyCategory SubFib.ι).obj (F.obj z) := by
+      have h := congrArg (fun m : SubOver.toSSet ⟶ FibX ↦ (mapHomotopyCategory m).obj z) hComm
+      dsimp only [FibX, F] at h ⊢
+      simpa only [mapHomotopyCategory_comp, Functor.comp_obj] using h
+    exact eqToIso (hEq a) ≪≫ (mapHomotopyCategory SubFib.ι).mapIso i ≪≫ eqToIso (hEq b).symm
+  exact Quotient.sound ⟨ffOver.preimageIso (ffE.preimageIso hMapIso)⟩
+
+/-- **Essential smallness of restricted strict arrow fibers `fixedTargetArrowClassFiber S' x`**:
+same bound as `isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact` for the
+strict target fiber `pullback (arrowEndpoint X 1) (SSet.const x)`. -/
+theorem isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKappaCompact
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    (hLoc : IsLocallySmallQuasicategory.{u} X)
+    {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
+    (hColim : PresheafUniversalProperty.AdmitsSmallColimits.{u} X)
+    (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
+    (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
+    {S' : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
+    (hS' : S' ⊆ relativelyKappaCompactArrows X τ) (x : X _⦋0⦌) :
+    IsEssentiallySmallQuasicategory.{u} (fixedTargetArrowClassFiber S' x).toSSet := by
+  let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
+  let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
+  let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  let FibX := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let : FibX.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
+  let OverX := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let : OverX.Quasicategory := quasicategory_simplicialOvercategory _
+  let SubFib := fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x
+  let : SubFib.toSSet.Quasicategory := fullSubcategory_quasicategory _
+  refine IsEssentiallySmallQuasicategory.fullSubcategory_mono
+    (Q := fun v ↦ arrowVertexEquiv X
+      ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌)
+        (HomotopyCategory.objEquiv v)) ∈ relativelyKappaCompactArrows X τ)
+    (fun _ hv ↦ hS' hv) ?_
+  rw [isEssentiallySmallQuasicategory_iff_small_isomorphismClasses]
+  refine ⟨small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKappaCompact
+    hLoc hAcc hColim hUniv hτ hκτ x,
+    isLocallySmallQuasicategory_fullSubcategory ?_ _⟩
+  -- `FibX` is locally `u`-small since `overcategoryToFixedTargetArrowFiber` is a categorical
+  -- equivalence from the locally `u`-small quasicategory `OverX`.
+  let e := overcategoryToFixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  have he : categoricalEquivalences e :=
+    categoricalEquivalences_overcategoryToFixedTargetArrowFiber (SSet.const x)
+  obtain ⟨g, h₁, h₂⟩ := (categoricalEquivalences_iff_exists_inverse e).1 he
+  have hg : categoricalEquivalences g := (categoricalEquivalences_iff_exists_inverse g).2 ⟨e, h₂, h₁⟩
+  have hOverLoc := isLocallySmallQuasicategory_simplicialOvercategory hLoc (SSet.const x)
+  intro y z
+  have hg' := ((categoricalEquivalences_iff_essSurj_and_hasSimplicialHomotopyInverse g).1 hg).2 y z
+  let : (rightMappingSpace y z).KanComplex := rightMappingSpace_kanComplex _ _
+  let : (rightMappingSpace (g.app (op ⦋0⦌) y) (g.app (op ⦋0⦌) z)).KanComplex :=
+    rightMappingSpace_kanComplex _ _
+  obtain ⟨r, hr₁, hr₂⟩ := (rightMappingInverse_iff_shared g y z).2 hg'
+  obtain ⟨K, hKs, hKk, m, hm⟩ := hOverLoc (g.app (op ⦋0⦌) y) (g.app (op ⦋0⦌) z)
+  exact ⟨K, hKs, hKk, m ≫ r, simplicialGeometricWeakEquivalences.comp_mem _ _ hm
+    ((geometricEquivalence_iff_homotopyInverse r).2 ⟨rightMappingSpaceMap g y z, hr₂, hr₁⟩)⟩
 
 end
 
