@@ -74,8 +74,10 @@ Scope boundary: HTT Proposition 5.3.6.2 is proved on `origin/main`
 producing `P` in `SSet.{u + 1}` for `u`-small lifted inputs/relations or in `SSet.{v + 2}` in
 general. Because a fixed-universe adjunction `Cat_∞^{𝒦} ⇄ Cat_∞^{𝒦'}` requires `P` in the same
 universe `SSet.{u}` as `C` for every `C ∈ Cat_∞^{𝒦}`, `exists_leftAdjoint_catInfinityColimitInclusion`
-takes an explicit same-universe family `hFree`, and `docs/ledger.csv` row `5.3.6.10` remains
-`planned` with a `Partial:` note recording this fixed-universe family boundary.
+takes an explicit same-universe family `hFree`.
+`HigherToposTheory.Chapter5.LargeCocompletionInclusionAdjoint` supplies this family for large
+∞-categories `C : SSet.{u + 1}` and classes of `u`-small shapes, and proves the corollary as
+`exists_leftAdjoint_catInfinityColimitInclusion_of_small`.
 -/
 
 public section
