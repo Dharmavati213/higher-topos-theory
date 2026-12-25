@@ -9,6 +9,7 @@ public import HigherToposTheory.Chapter1.EnrichedQuillenAdjunctions
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedYonedaEmbedding
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkEnlargement
+public import HigherToposTheory.Chapter3.EnrichedModel.AmbientChunk
 import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
 import Mathlib.CategoryTheory.Monad.Limits
 import Mathlib.CategoryTheory.Presentable.Dense
@@ -36,8 +37,7 @@ fibrant values are projectively bifibrant.
 `ChunkEnlargement` states Lemma A.3.4.15 for the single unit category `[0]_S`,
 for which a `[0]_S`-chunk is a chunk in the sense of Definition A.3.4.1. It is
 proved as `chunkEnlargement` from the printed proof (`exists_smallChunk`), whose
-input, Example A.3.4.4 (`A` is a chunk of itself), enters as the named
-proposition `AmbientChunk`.
+input is Example A.3.4.4 (`A` is a chunk of itself, `isChunk_top`).
 
 The monoidal model structure on `S` and its limits indexed by `Type` are derived
 from excellence: presentability gives completeness and, by the adjoint functor
@@ -195,13 +195,13 @@ def RepresentableEmbedding : Prop :=
       ∃ Y : EnrichedFunctor S C A, (∀ x, IsCofibrant (Y.obj x) ∧ IsFibrant (Y.obj x)) ∧
         ∀ x y, IsIso (Y.map x y)
 
-omit [SymmetricCategory S] in
-/-- **HTT Lemma A.3.4.15** for the unit category `[0]_S` follows from Example A.3.4.4
-(`AmbientChunk`) by the printed proof (`EnrichedChunk.exists_smallChunk`). -/
-theorem chunkEnlargement (h44 : AmbientChunk.{w, u, max u w} S) : ChunkEnlargement S := by
+/-- **HTT Lemma A.3.4.15** for the unit category `[0]_S` holds for every excellent `S`. It
+follows from Example A.3.4.4 (`isChunk_top`) by the printed proof
+(`EnrichedChunk.exists_smallChunk`). -/
+theorem chunkEnlargement (hS : IsExcellentModelCategory S) : ChunkEnlargement S := by
   intro A _ _ _ hA hAe ι X
   obtain ⟨V, hUV, -, hV, hVU⟩ :=
-    EnrichedChunk.exists_smallChunk (h44 A hA hAe) (ObjectProperty.ofObj X)
+    EnrichedChunk.exists_smallChunk (isChunk_top hS hA hAe) (ObjectProperty.ofObj X)
   refine ⟨V, fun i ↦ hUV _ (ObjectProperty.ofObj_apply X i), hV, fun Y hY ↦ ?_⟩
   obtain ⟨_, ⟨i⟩, e⟩ := hVU Y hY
   exact ⟨i, e⟩
@@ -258,11 +258,8 @@ def toBifibrantPart {C : Type w} [EnrichedCategory S C] {A : Type (max u w)}
 small `S`-enriched category. There is a weak equivalence of `S`-enriched
 categories `C → U°`, where `U` is a chunk of a combinatorial `S`-enriched model
 category `A` and `U°` is its full subcategory of fibrant-cofibrant objects.
-Example A.3.4.4, used through Lemma A.3.4.15, enters as the named hypothesis
-`AmbientChunk`. -/
+Example A.3.4.4 (`isChunk_top`) is used through Lemma A.3.4.15 (`chunkEnlargement`). -/
 theorem exists_enrichedWeakEquivalence_bifibrantChunk (hS : IsExcellentModelCategory S)
-    (h44 : letI := hS.isMonoidalModelCategory; letI := hS.hasLimitsOfSize₀
-      AmbientChunk.{w, u, max u w} S)
     (C : Type w) [EnrichedCategory S C] :
     letI := hS.isMonoidalModelCategory; letI := hS.hasLimitsOfSize₀
     ∃ (A : Type (max u w)) (_ : Category.{w} A) (_ : EnrichedOrdinaryCategory S A)
@@ -275,7 +272,7 @@ theorem exists_enrichedWeakEquivalence_bifibrantChunk (hS : IsExcellentModelCate
   let := hS.isMonoidalModelCategory
   let := hS.hasLimitsOfSize₀
   let := hS.weakEquivalences_isMonoidal
-  have hChunk := chunkEnlargement S h44
+  have hChunk := chunkEnlargement S hS
   have : ∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorLeft X) := fun X ↦
     have := hS.preservesColimits_tensorLeft X
     have := preservesColimitsOfSize_shrink.{0, w, 0, w} (tensorLeft X)

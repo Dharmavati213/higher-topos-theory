@@ -2052,6 +2052,7 @@ public import HigherToposTheory.Chapter3.CatInfinityOppositeInvolution
 public import HigherToposTheory.Chapter3.ColorFiberMarkedAnodyne
 public import HigherToposTheory.Chapter3.CylinderLifting
 public import HigherToposTheory.Chapter3.EnrichedKanProbeCounterexample
+public import HigherToposTheory.Chapter3.EnrichedModel.AmbientChunk
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathObject
@@ -2064,9 +2065,11 @@ public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramClasses
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedArrows
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedGrothendieck
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedObjectLabelRectification
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedSmallObject
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedTensorProduct
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedYonedaEmbedding
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredCofibrantResolution

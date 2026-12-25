@@ -10,5 +10,4 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedChunk.FanFactorization.restrictOfMem,
   ``HigherToposTheory.EnrichedChunk.CofanFactorization.restrictOfMem,
   ``HigherToposTheory.EnrichedChunk.exists_simultaneousChunk,
-  ``HigherToposTheory.EnrichedChunk.exists_smallChunk,
-  ``HigherToposTheory.EnrichedModel.AmbientChunk]
+  ``HigherToposTheory.EnrichedChunk.exists_smallChunk]

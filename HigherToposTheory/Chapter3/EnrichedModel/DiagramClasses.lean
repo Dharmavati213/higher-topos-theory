@@ -41,8 +41,8 @@ restriction along `p` is an equivalence of homotopy categories
 (`restrictionLocalization_isEquivalence_of_isCombinatorial`), so it is bijective on weak
 equivalence classes (`nonempty_iso_restriction_iff`, `exists_iso_restriction`).
 
-As in Corollary A.3.4.11, Lemma A.3.4.15 is used as `diagramChunkEnlargement`, and its input,
-Example A.3.4.4, enters as the named hypothesis `AmbientChunk`.
+As in Corollary A.3.4.11, Lemma A.3.4.15 is used as `diagramChunkEnlargement`, with its input
+Example A.3.4.4 (`isChunk_top`).
 -/
 
 @[expose] public section
@@ -191,8 +191,7 @@ include hA hAe hP in
 /-- Two `S`-enriched functors `f : C → U°` and `f' : C → U'°` which are weakly equivalent as
 objects of `A^C` give the same map `C → A°`: by Lemma A.3.4.15 both chunks lie in a `C`-chunk
 `W`, and Lemma A.3.4.10 applies in `W`. -/
-theorem rel_ofFunctor_of_diagram_iso (h44 : AmbientChunk.{w, u, a} S)
-    (h44' : AmbientChunk.{w, u, max w a} S)
+theorem rel_ofFunctor_of_diagram_iso
     (hC : letI := hS.enrichedModel; IsCofibrant C)
     {U U' : ObjectProperty A} [Small.{w} U.FullSubcategory] [Small.{w} U'.FullSubcategory]
     (hU : IsChunk S U) (hU' : IsChunk S U')
@@ -202,7 +201,7 @@ theorem rel_ofFunctor_of_diagram_iso (h44 : AmbientChunk.{w, u, a} S)
       Q[EnrichedFunctorCategory S C A].obj (underlyingDiagram S f')) :
     (ChunkHom.ofFunctor hS U hU f).Rel (ChunkHom.ofFunctor hS U' hU' f') := by
   let := hS.enrichedModel
-  have h15 := diagramChunkEnlargement hS h44 h44'
+  have h15 := diagramChunkEnlargement hS
   obtain ⟨W, hWs, hWX, hW, -⟩ := h15 A hA hAe C hC hP
     (Shrink.{w} U.FullSubcategory ⊕ Shrink.{w} U'.FullSubcategory)
     (Sum.elim (fun y ↦ ((equivShrink _).symm y).obj) (fun y ↦ ((equivShrink _).symm y).obj))
@@ -322,17 +321,16 @@ The map `φ : π₀ A^C → Hom_{hCat_S}(C, A°)`, which sends the class of an `
 well defined and bijective. Here `Hom_{hCat_S}(C, A°)` is `BifibrantHom`, the colimit of the
 sets `Hom_{hCat_S}(C, U°)` over the chunks `U ⊆ A` with a small set of objects.
 
-Lemma A.3.4.15 is used as `diagramChunkEnlargement`; its input, Example A.3.4.4, enters as the
-named hypothesis `AmbientChunk` (for `A` and for `A^C`). -/
-theorem exists_diagramClasses_equiv_of_isCofibrant (h44 : AmbientChunk.{w, u, a} S)
-    (h44' : AmbientChunk.{w, u, max w a} S)
+Lemma A.3.4.15 is used as `diagramChunkEnlargement`, with its input Example A.3.4.4
+(`isChunk_top`) for `A` and for `A^C`. -/
+theorem exists_diagramClasses_equiv_of_isCofibrant
     (hC : letI := hS.enrichedModel; IsCofibrant C) :
     ∃ φ : DiagramClasses S C A ≃ BifibrantHom S hS C A,
       ∀ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
         (f : EnrichedFunctor S C (bifibrantPart U).FullSubcategory),
         φ (Quotient.mk _ (underlyingDiagram S f)) = Quot.mk _ (ChunkHom.ofFunctor hS U hU f) := by
   let := hS.enrichedModel
-  have h15 := diagramChunkEnlargement hS h44 h44'
+  have h15 := diagramChunkEnlargement hS
   have hrep (x : ChunkHom S hS C A) : ∃ f : EnrichedFunctor S C (bifibrantPart x.U).FullSubcategory,
       (toHoEnrichedCat S).map (shrinkTarget f) = x.hom :=
     exists_shrinkTarget_eq hS hAe x.U C hC x.hom
@@ -356,7 +354,7 @@ theorem exists_diagramClasses_equiv_of_isCofibrant (h44 : AmbientChunk.{w, u, a}
     intro h
     obtain ⟨e⟩ := Quotient.exact h
     rw [← hx x, ← hx y]
-    exact Quot.sound (rel_ofFunctor_of_diagram_iso hS hA hAe C hP h44 h44' hC x.isChunk y.isChunk
+    exact Quot.sound (rel_ofFunctor_of_diagram_iso hS hA hAe C hP hC x.isChunk y.isChunk
       (rep x) (rep y) e)
   have hsurj : Function.Surjective ψ := by
     intro q
@@ -376,7 +374,6 @@ along `p` is bijective on weak equivalence classes, and precomposition with `[p]
 on maps to `A°`. Then the conclusion of `exists_diagramClasses_equiv_of_isCofibrant` for `C'`
 gives it for `C`. -/
 theorem exists_diagramClasses_equiv_of_restriction
-    (h44 : AmbientChunk.{w, u, a} S) (h44' : AmbientChunk.{w, u, max w a} S)
     {C' : EnrichedCat.{w, u, w} S} [ModelCategory (EnrichedFunctorCategory S C' A)]
     (hP' : IsProjectiveModel S C' A) (hC' : letI := hS.enrichedModel; IsCofibrant C')
     (p : C' ⟶ C) (hp : letI := hS.enrichedModel; weakEquivalences _ p) :
@@ -386,7 +383,7 @@ theorem exists_diagramClasses_equiv_of_restriction
         φ (Quotient.mk _ (underlyingDiagram S f)) = Quot.mk _ (ChunkHom.ofFunctor hS U hU f) := by
   let := hS.enrichedModel
   let L := toHoEnrichedCat S
-  obtain ⟨φ', hφ'⟩ := exists_diagramClasses_equiv_of_isCofibrant hS hA hAe C' hP' h44 h44' hC'
+  obtain ⟨φ', hφ'⟩ := exists_diagramClasses_equiv_of_isCofibrant hS hA hAe C' hP' hC'
   have hres := nonempty_iso_restriction_iff hS hA hAe C hP hP' p hp
   have hres' := exists_iso_restriction hS hA hAe C hP hP' p hp
   -- Restriction along `p` on weak equivalence classes.
@@ -439,10 +436,9 @@ of `f`, is well defined and bijective. Here `Hom_{hCat_S}(C, A°)` is `Bifibrant
 
 As in the printed proof, `C` is replaced by a cofibrant `C'` with a weak equivalence `C' → C`,
 and Proposition A.3.3.8 identifies the weak equivalence classes of `A^C` and `A^{C'}`. Lemma
-A.3.4.15 is used as `diagramChunkEnlargement`; its input, Example A.3.4.4, enters as the named
-hypothesis `AmbientChunk` (for `A` and for `A^{C'}`). -/
-theorem exists_diagramClasses_equiv (h44 : AmbientChunk.{w, u, a} S)
-    (h44' : AmbientChunk.{w, u, max w a} S) :
+A.3.4.15 is used as `diagramChunkEnlargement`, with its input Example A.3.4.4 (`isChunk_top`)
+for `A` and for `A^{C'}`. There are no further hypotheses. -/
+theorem exists_diagramClasses_equiv :
     ∃ φ : DiagramClasses S C A ≃ BifibrantHom S hS C A,
       ∀ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
         (f : EnrichedFunctor S C (bifibrantPart U).FullSubcategory),
@@ -464,7 +460,7 @@ theorem exists_diagramClasses_equiv (h44 : AmbientChunk.{w, u, a} S)
   obtain ⟨P, -, -, -, -, -, -, ⟨hc, hw, hfib, -, -, -⟩, -⟩ :=
     exists_compatibleEnrichedDiagramModelStructures (C := h.Z) T R hS.allCofibrant hT I J hI hJ
   let := P
-  exact exists_diagramClasses_equiv_of_restriction hS hA hAe C hP h44 h44' ⟨hc, hw, hfib⟩ hZ
+  exact exists_diagramClasses_equiv_of_restriction hS hA hAe C hP ⟨hc, hw, hfib⟩ hZ
     h.p h.hp.2
 
 end Proposition

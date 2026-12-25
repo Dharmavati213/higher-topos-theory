@@ -13,8 +13,9 @@ itself by its internal hom. The collection consists of the simplicial walking ar
 forward mapping space is `Δ[1]` (two distinct objects, empty reverse mapping space), and `U` is
 the full subcategory on `Δ[1]`. The general theorem gives a small full subcategory `V ∋ Δ[1]`
 which is a chunk of `sSet` and a chunk for the walking arrow, for the projective model structure
-on `sSet^{[1]}` of Proposition A.3.3.2, and all of whose objects are weakly contractible. The
-only input is Example A.3.4.4 for simplicial sets (`AmbientChunk`).
+on `sSet^{[1]}` of Proposition A.3.3.2, and all of whose objects are weakly contractible. Its
+input, Example A.3.4.4 (`isChunk_top`), is proved by the enriched small object argument; it is
+shown here for `sSet` and for the projective model structure on `sSet^{[1]}`.
 
 The transfinite closure of the printed proof is unconditional; it is shown on the successor
 operation on `ℕ`, whose closure of `{0}` contains every natural number.
@@ -61,12 +62,12 @@ local instance (X : SSet.{0}) : PreservesColimit (Functor.empty.{0} SSet.{0}) (t
 local instance : HasLimitsOfSize.{0, 0} SSet.{0} :=
   isExcellentModelCategory_kan.{0}.hasLimitsOfSize₀
 
-/-- Lemma A.3.4.15 for `[0]_S` over Kan complexes, from Example A.3.4.4. -/
-example (h44 : AmbientChunk.{0, 1, 1} SSet.{0}) : ChunkEnlargement SSet.{0} :=
-  chunkEnlargement SSet.{0} h44
+/-- Lemma A.3.4.15 for `[0]_S` over Kan complexes. -/
+example : ChunkEnlargement SSet.{0} :=
+  chunkEnlargement SSet.{0} isExcellentModelCategory_kan
 
-/-- Lemma A.3.4.6 over Kan complexes, from Example A.3.4.4. -/
-example (h44 : AmbientChunk.{0, 1, 1} SSet.{0}) (C : Type) [EnrichedCategory SSet.{0} C] :
+/-- Lemma A.3.4.6 over Kan complexes. -/
+example (C : Type) [EnrichedCategory SSet.{0} C] :
     ∃ (A : Type 1) (_ : Category.{0} A) (_ : EnrichedOrdinaryCategory SSet.{0} A)
       (_ : ModelCategory A),
       IsCombinatorialModelCategory.{0} A ∧ IsEnrichedModelCategory SSet.{0} A ∧
@@ -74,7 +75,7 @@ example (h44 : AmbientChunk.{0, 1, 1} SSet.{0}) (C : Type) [EnrichedCategory SSe
         ∃ F : EnrichedFunctor SSet.{0} C (bifibrantPart U).FullSubcategory,
           letI := isExcellentModelCategory_kan.{0}.weakEquivalences_isMonoidal
           IsEnrichedWeakEquivalence (homotopyBase SSet.{0}) (weakEquivalences SSet.{0}) F :=
-  exists_enrichedWeakEquivalence_bifibrantChunk isExcellentModelCategory_kan h44 C
+  exists_enrichedWeakEquivalence_bifibrantChunk isExcellentModelCategory_kan C
 
 -- `sSet` is enriched over itself by its internal hom here, not by Mathlib's simplicial
 -- structure `[n] ↦ Hom(X ⊗ Δ[n], Y)`; the `attribute [-instance]` ends with the section.
@@ -82,6 +83,14 @@ attribute [-instance] SimplicialObject.instSimplicialCategorySSet
   SimplicialObject.instSimplicialCategory SimplicialObject.instEnrichedCategorySSet
   Enriched.Functor.instEnrichedCategoryFunctorType
 attribute [local instance] MonoidalClosed.enrichedOrdinaryCategorySelf
+
+/-- **Example A.3.4.4** for `sSet` (Kan–Quillen, self-enriched): `sSet` is a chunk of itself. -/
+example : EnrichedChunk.IsChunk SSet.{0} (⊤ : ObjectProperty SSet.{0}) :=
+  isChunk_top isExcellentModelCategory_kan
+    ⟨isExcellentModelCategory_kan.isLocallyPresentable,
+      isExcellentModelCategory_kan.exists_cofibrationGenerators,
+      isExcellentModelCategory_kan.exists_trivialCofibrationGenerators⟩
+    isEnrichedModelCategory_self
 
 /-- The simplicial walking arrow on `Δ[1]`. -/
 abbrev Arrow₁ : Type := WalkingArrow.Obj.{0} (Δ[1] : SSet.{0})
@@ -96,11 +105,14 @@ example : ((WalkingArrow.Obj.source : Arrow₁) ⟶[SSet.{0}] (WalkingArrow.Obj.
 
 /-- **Lemma A.3.4.15** for `sSet` (Kan–Quillen, self-enriched), the walking arrow on `Δ[1]` and
 `U = {Δ[1]}`: from Example A.3.4.4 for simplicial sets, there are the projective model structure
-on `sSet^{[1]}` and a small full subcategory `V ∋ Δ[1]` which is a chunk and a `[1]`-chunk, all
-of whose objects are isomorphic to `Δ[1]` in the homotopy category. -/
-example (h44 : AmbientChunk.{0, 1, 1} SSet.{0}) :
+on `sSet^{[1]}`, for which `sSet^{[1]}` is a chunk of itself (Example A.3.4.4), and a small full
+subcategory `V ∋ Δ[1]` which is a chunk and a `[1]`-chunk, all of whose objects are isomorphic to
+`Δ[1]` in the homotopy category. -/
+example :
     ∃ P : ModelCategory (EnrichedFunctorCategory SSet.{0} Arrow₁ SSet.{0}),
       (letI := P; IsProjectiveModel SSet.{0} Arrow₁ SSet.{0}) ∧
+      (letI := P; EnrichedChunk.IsChunk SSet.{0}
+        (⊤ : ObjectProperty (EnrichedFunctorCategory SSet.{0} Arrow₁ SSet.{0}))) ∧
       ∃ V : ObjectProperty SSet.{0}, V Δ[1] ∧ ObjectProperty.Small.{0} V ∧
         (letI := P; IsDiagramChunk SSet.{0} Arrow₁ V) ∧
         ∀ Y, V Y → Nonempty ((weakEquivalences SSet.{0}).Q.obj Y ≅
@@ -120,10 +132,10 @@ example (h44 : AmbientChunk.{0, 1, 1} SSet.{0}) :
       hS.allCofibrant hT I J hI hJ
   let := P
   have hP : IsProjectiveModel SSet.{0} Arrow₁ SSet.{0} := ⟨hc, hw, hf⟩
-  obtain ⟨V, hUV, hVs, -, hV, hess⟩ := exists_diagramChunks hS h44 h44 hA hAe (ι := PUnit.{1})
+  obtain ⟨V, hUV, hVs, -, hV, hess⟩ := exists_diagramChunks hS hA hAe (ι := PUnit.{1})
     (fun _ ↦ Arrow₁) (fun _ ↦ hP) (ObjectProperty.ofObj fun _ : PUnit.{1} ↦ (Δ[1] : SSet.{0}))
-  refine ⟨P, hP, V, hUV _ (ObjectProperty.ofObj_apply _ PUnit.unit), hVs, hV PUnit.unit,
-    fun Y hY ↦ ?_⟩
+  refine ⟨P, hP, isChunk_top_of_isProjectiveModel hS hA hAe Arrow₁ hP, V,
+    hUV _ (ObjectProperty.ofObj_apply _ PUnit.unit), hVs, hV PUnit.unit, fun Y hY ↦ ?_⟩
   have h : ((ObjectProperty.ofObj fun _ : PUnit.{1} ↦ (Δ[1] : SSet.{0})).ι ⋙
       (weakEquivalences SSet.{0}).Q).essImage ((weakEquivalences SSet.{0}).Q.obj Y) :=
     hess ▸ ⟨⟨Y, hY⟩, ⟨Iso.refl _⟩⟩

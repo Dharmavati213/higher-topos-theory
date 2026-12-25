@@ -21,8 +21,8 @@ The printed proof chooses enriched functorial factorizations on `A^{C α}` (for 
 model structure, and with `[0]_S` among the `C α`), and closes `U` under them by a
 transfinite sequence `U_β`, `β < κ`, where `κ` is a regular cardinal such that each `C α` is
 `κ`-small. The factorizations are the content of Example A.3.4.4 (`A` is a chunk of itself, by
-the small object argument), applied to `A` and to each `A^{C α}`. That example enters as the
-named statement `AmbientChunk`.
+the small object argument), applied to `A` and to each `A^{C α}`. That example is
+`EnrichedModel.isChunk_top`.
 
 * `exists_small_closure`: a small set closed under a monotone operation of arity `< κ` which
   preserves small sets; the transfinite sequence of the printed proof, indexed by `κ.ord`.
@@ -34,7 +34,6 @@ named statement `AmbientChunk`.
   `A^{C α}` (Example A.3.4.4 for these categories). The objects produced are weakly equivalent
   to objects of `U`, since the factorizations have a weak equivalence to or from the source.
   `exists_smallChunk` is the case of `[0]_S` alone.
-* `AmbientChunk`: the statement of Example A.3.4.4.
 
 The version with the projective model structures on the `A^{C α}` is
 `EnrichedModel.exists_diagramChunks`.
@@ -360,22 +359,3 @@ end Simultaneous
 end
 
 end HigherToposTheory.EnrichedChunk
-
-/-! ### Example A.3.4.4 -/
-
-namespace HigherToposTheory.EnrichedModel
-
-variable (S : Type u) [Category.{w} S] [MonoidalCategory S] [ModelCategory S]
-  [IsMonoidalModelCategory S] [HasLimitsOfSize.{0, 0} S]
-
-/-- **HTT Example A.3.4.4** (the statement). Every combinatorial `S`-enriched model category
-`A` is a chunk of itself: the product maps and the coproduct maps of finite families have
-enriched functorial factorizations (Definition A.3.4.1). The printed justification is the small
-object argument. The printed example takes `S` excellent; the definition does not require it,
-and the results that use it assume it. -/
-def AmbientChunk : Prop :=
-  ∀ (A : Type a) [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A],
-    IsCombinatorialModelCategory.{w} A → IsEnrichedModelCategory S A →
-      EnrichedChunk.IsChunk S (⊤ : ObjectProperty A)
-
-end HigherToposTheory.EnrichedModel

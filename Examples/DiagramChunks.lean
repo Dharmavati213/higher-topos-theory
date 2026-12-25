@@ -16,11 +16,11 @@ of maps commuting with both legs. Shifting every object by two is such a map, an
 three projections recover it. Shifting only the apex is not.
 
 Theorem A.3.4.8, Lemma A.3.4.10, Corollary A.3.4.11 and Proposition A.3.4.12 are then
-instantiated for the Kan–Quillen model structure on simplicial sets, with Example A.3.4.4 (the
-input of Lemma A.3.4.15) as the remaining named hypothesis of the general statements. Theorem A.3.4.8 is applied to the full
-subcategory `{*}` of `sSet` on the terminal simplicial set, with the self-enrichment, whose
-enriched factorizations of pairs are isomorphisms followed by the diagonal, and whose path
-category `P(U)` is nonempty.
+instantiated for the Kan–Quillen model structure on simplicial sets, with no further
+hypotheses: Example A.3.4.4, the input of Lemma A.3.4.15, is `isChunk_top`. Theorem A.3.4.8 is
+applied to the full subcategory `{*}` of `sSet` on the terminal simplicial set, with the
+self-enrichment, whose enriched factorizations of pairs are isomorphisms followed by the
+diagonal, and whose path category `P(U)` is nonempty.
 Corollary A.3.4.11 is applied to the inclusion `V° → U°` of nested full subcategories, which is
 the identity on mapping spaces but in general not surjective on objects.
 -/
@@ -124,8 +124,7 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
   localized_eq_iff_diagram_iso isExcellentModelCategory_kan hA hAe C hP hC U hU f f'
 
 /-- Corollary A.3.4.11 for simplicially enriched categories over Kan complexes. -/
-example (h44 : AmbientChunk.{0, 1, 1} SSet.{0})
-    {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
+example {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
     (hf : ∀ x y, WeakEquivalence (f.map x y)) (D : EnrichedCat.{0, 1, 0} SSet.{0})
     (g : letI := isExcellentModelCategory_kan.{0}.enrichedModel
       (toHoEnrichedCat SSet.{0}).obj D ⟶ (toHoEnrichedCat SSet.{0}).obj C') :
@@ -133,31 +132,29 @@ example (h44 : AmbientChunk.{0, 1, 1} SSet.{0})
     (∃ φ, φ ≫ (toHoEnrichedCat SSet.{0}).map f = g) ↔
       (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
         g).essImage ≤ (forgetHo f).essImage :=
-  (fullyFaithful_classes isExcellentModelCategory_kan h44 f hf D).2 g
+  (fullyFaithful_classes isExcellentModelCategory_kan f hf D).2 g
 
 /-- The inclusion `V° → U°` of nested full subcategories is the identity on mapping spaces, so
 by Corollary A.3.4.11 composition with it is injective on maps out of any `D` in `hCat_Δ`. -/
-example (h44 : AmbientChunk.{0, 1, 1} SSet.{0})
-    {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     {U V : ObjectProperty A} [Small.{0} U.FullSubcategory] [Small.{0} V.FullSubcategory]
     (h : V ≤ U) (D : EnrichedCat.{0, 1, 0} SSet.{0}) :
     letI := isExcellentModelCategory_kan.{0}.enrichedModel
     Function.Injective (fun φ : (toHoEnrichedCat SSet.{0}).obj D ⟶
         (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
       φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
-  (fullyFaithful_classes isExcellentModelCategory_kan h44 _
+  (fullyFaithful_classes isExcellentModelCategory_kan _
     (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
 
-/-- Proposition A.3.4.12 for simplicial categories over Kan complexes, with the named input
-Example A.3.4.4: `π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)`. -/
-example (h44 : AmbientChunk.{0, 1, 1} SSet.{0})
-    {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+/-- Proposition A.3.4.12 for simplicial categories over Kan complexes:
+`π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)`. -/
+example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0})
     [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A) :
     Nonempty (DiagramClasses SSet.{0} C A ≃
       BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) :=
-  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP h44 h44).choose⟩
+  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP).choose⟩
 
 /-- Theorem A.3.4.8 for simplicially enriched categories over Kan complexes. -/
 example : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan :=

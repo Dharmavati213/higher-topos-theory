@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 public import HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
+public import HigherToposTheory.Chapter3.EnrichedModel.AmbientChunk
 
 /-!
 # Simultaneous `C`-chunks
@@ -15,10 +16,10 @@ image as `U` in `hA` (`exists_diagramChunks`).
 
 The printed proof (`EnrichedChunk.exists_simultaneousChunk`) uses enriched functorial
 factorizations on `A` and on each `A^{C α}` with its projective model structure. They come from
-Example A.3.4.4, which enters as the named statement `AmbientChunk`, applied to `A` and to the
-`A^{C α}`. The latter are combinatorial `S`-enriched model categories by Proposition A.3.3.2 and
-Remark A.3.3.4 (`isChunk_top_of_isProjectiveModel`). The printed hypothesis that the `C α` are
-cofibrant is not used.
+Example A.3.4.4 (`isChunk_top`), applied to `A` and to the `A^{C α}`. The latter are
+combinatorial `S`-enriched model categories by Proposition A.3.3.2 and Remark A.3.3.4
+(`isChunk_top_of_isProjectiveModel`). The printed hypothesis that the `C α` are cofibrant is not
+used.
 
 `DiagramChunkEnlargement`, the case of one category `D` used in Corollary A.3.4.11 and
 Proposition A.3.4.12, follows (`diagramChunkEnlargement`).
@@ -66,10 +67,10 @@ variable {S : Type u} [Category.{w} S] [MonoidalCategory S] [SymmetricCategory S
 /-- Example A.3.4.4 for `A^C` with its projective model structure, which is a combinatorial
 `S`-enriched model category by Proposition A.3.3.2 and Remark A.3.3.4: `A^C` is a chunk of
 itself. -/
-theorem isChunk_top_of_isProjectiveModel (hS : IsExcellentModelCategory S)
-    (h44 : AmbientChunk.{w, u, max w a} S) {A : Type a} [Category.{w} A]
-    [EnrichedOrdinaryCategory S A] [ModelCategory A] (hA : IsCombinatorialModelCategory.{w} A)
-    (hAe : IsEnrichedModelCategory S A) (C : Type w) [EnrichedCategory S C]
+theorem isChunk_top_of_isProjectiveModel (hS : IsExcellentModelCategory S) {A : Type a}
+    [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A]
+    (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A) (C : Type w)
+    [EnrichedCategory S C]
     [MC : ModelCategory (EnrichedFunctorCategory S C A)] (hP : IsProjectiveModel S C A) :
     IsChunk S (⊤ : ObjectProperty (EnrichedFunctorCategory S C A)) := by
   have hPf := hP.fibrations_eq
@@ -83,17 +84,16 @@ theorem isChunk_top_of_isProjectiveModel (hS : IsExcellentModelCategory S)
     exists_compatibleEnrichedDiagramModelStructures (C := C) T R hS.allCofibrant hT I J hI hJ
   have hM : P = MC := modelCategory_eq_of_classes (hfib.trans hPf.symm) (hw.trans hPw.symm)
   subst hM
-  exact h44 _ ⟨hD, ⟨_, inferInstance, hcg⟩, ⟨_, inferInstance, htg⟩⟩ hPe
+  exact isChunk_top hS ⟨hD, ⟨_, inferInstance, hcg⟩, ⟨_, inferInstance, htg⟩⟩ hPe
 
 /-- **HTT Lemma A.3.4.15.** Let `S` be an excellent model category, `A` a combinatorial
 `S`-enriched model category, `{C α}` a small collection of small `S`-enriched categories, each
 `A^{C α}` with its projective model structure, and `U` a small full subcategory of `A`. Then
 there is a small full subcategory `V ⊇ U` of `A` which is a chunk and a `C α`-chunk for each
 `α` (Definition A.3.4.9), and `U` and `V` have the same essential image in `hA`. Example
-A.3.4.4 enters as the named hypothesis `AmbientChunk`, for `A` and for the `A^{C α}`. The
-printed hypothesis that the `C α` are cofibrant is not needed. -/
+A.3.4.4 (`isChunk_top`) is used for `A` and for the `A^{C α}`. The printed hypothesis that the
+`C α` are cofibrant is not needed. -/
 theorem exists_diagramChunks (hS : IsExcellentModelCategory S)
-    (h44 : AmbientChunk.{w, u, a} S) (h44' : AmbientChunk.{w, u, max w a} S)
     {A : Type a} [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A)
     {ι : Type i} [Small.{w} ι] (C : ι → Type w) [∀ α, EnrichedCategory S (C α)]
@@ -102,8 +102,8 @@ theorem exists_diagramChunks (hS : IsExcellentModelCategory S)
     ∃ V : ObjectProperty A, U ≤ V ∧ ObjectProperty.Small.{w} V ∧ IsChunk S V ∧
       (∀ α, IsDiagramChunk S (C α) V) ∧
       (V.ι ⋙ (weakEquivalences A).Q).essImage = (U.ι ⋙ (weakEquivalences A).Q).essImage := by
-  obtain ⟨V, hUV, hVs, hV, hVC, hVU⟩ := exists_simultaneousChunk (h44 A hA hAe) C
-    (fun α ↦ isChunk_top_of_isProjectiveModel hS h44' hA hAe (C α) (hP α))
+  obtain ⟨V, hUV, hVs, hV, hVC, hVU⟩ := exists_simultaneousChunk (isChunk_top hS hA hAe) C
+    (fun α ↦ isChunk_top_of_isProjectiveModel hS hA hAe (C α) (hP α))
     (fun α ↦ (hP α).weakEquivalences_eq.le) U
   refine ⟨V, hUV, hVs, hV, fun α ↦ ⟨hV, hVC α⟩, le_antisymm ?_ ?_⟩
   · rintro Y ⟨⟨Z, hZ⟩, ⟨e⟩⟩
@@ -142,13 +142,11 @@ def DiagramChunkEnlargement (hS : IsExcellentModelCategory S) [MonoidalClosed S]
       (∀ i, U (X i)) ∧ IsDiagramChunk S D U ∧
       ∀ Y, U Y → ∃ i, Nonempty ((weakEquivalences A).Q.obj Y ≅ (weakEquivalences A).Q.obj (X i))
 
-/-- **HTT Lemma A.3.4.15** for one `S`-enriched category `D` holds for every excellent `S`,
-given Example A.3.4.4 (`AmbientChunk`) for `A` and for `A^D`. -/
-theorem diagramChunkEnlargement (hS : IsExcellentModelCategory S) [MonoidalClosed S]
-    (h44 : AmbientChunk.{w, u, a} S) (h44' : AmbientChunk.{w, u, max w a} S) :
+/-- **HTT Lemma A.3.4.15** for one `S`-enriched category `D` holds for every excellent `S`. -/
+theorem diagramChunkEnlargement (hS : IsExcellentModelCategory S) [MonoidalClosed S] :
     DiagramChunkEnlargement.{w, u, a} S hS := by
   intro A _ _ _ hA hAe D _ _ hP ι X
-  obtain ⟨V, hUV, hVs, -, hV, hess⟩ := exists_diagramChunks hS h44 h44' hA hAe
+  obtain ⟨V, hUV, hVs, -, hV, hess⟩ := exists_diagramChunks hS hA hAe
     (ι := PUnit.{1}) (fun _ ↦ D) (fun _ ↦ hP) (ObjectProperty.ofObj X)
   refine ⟨V, inferInstance, fun i ↦ hUV _ (ObjectProperty.ofObj_apply X i), hV PUnit.unit,
     fun Y hY ↦ ?_⟩
