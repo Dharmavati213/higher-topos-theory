@@ -27,8 +27,13 @@ April 9, 2017, printed p. 257, for the simplicial category of Kan complexes and 
 category. The colimit form is in `HigherToposTheory.Chapter4.StrictKanHomotopyColimits`.
 
 The printed theorem uses homotopy colimits, and dually homotopy limits, which are tested on mapping
-spaces (HTT Remark A.3.3.13). The comparison of that notion with the one of §A.2.8 used here is not
-proved.
+spaces (HTT Remark A.3.3.13). For a cone of Kan complexes with Kan vertex, the two notions agree:
+the cone is a homotopy limit in the sense of §A.2.8 exactly when its mapping complexes out of every
+Kan complex form a homotopy limit cone (HTT Remark A.3.3.14,
+`isHomotopyLimit_iff_forall_covariantHom`). The theorem is also derived from the limit form of the
+general recognition theorem, `StrictEnrichedCone.isLimitDiagram_nerve_iff_exhibitsHomotopyLimit`,
+as `isLimitDiagram_strictKanConeNerve_iff_isHomotopyLimit_of_recognition`. Both are in
+`HigherToposTheory.Chapter4.StrictKanLimitRecognition`.
 
 The proof does not follow the printed one. Extend `c` to a diagram on the left cone of `C` and
 replace that diagram by an injectively fibrant one, `G`. The cone in `spaces` is a limit exactly
