@@ -43,7 +43,7 @@ gerbe, and slice-homotopy-group setting of the printed lemma:
    `0`-truncated Kan complex (`rlp_monomorphisms_componentSubcomplex_of_isHomotopyTruncated_zero`),
    `0`-truncation of `leftMappingSpace` in `nerve G`, and naturality of
    `leftMappingSpaceComponentsEquiv`.
-2. **Section 2 (`UndercategoryToEM`)** — unconditional on `main`:
+2. **Section 2 (`UndercategoryToEM`)**:
    connects `X_{1/}` to `X_*` via HTT Lemma 7.2.2.8 (`arrowUndercategoryToPointed`), embeds
    `EM_n(X) ⊆ X_*` fully faithfully, deduces from any categorical equivalence
    `F : EM_n(X) ⟶ N(G)` that every undercategory mapping space `Map_{X_{1/}}(u, g)` is
@@ -51,14 +51,15 @@ gerbe, and slice-homotopy-group setting of the printed lemma:
    with target evaluation (`precompositionFiberIso_inv_terminalComparison_eq_leftMappingSpaceMap`),
    and discharges the homotopy-theoretic criterion of `ContractibleFiberSummands`
    (`rlp_monomorphisms_summandPrecompositionMap_of_emEquiv`).
-3. **Section 3 (`ConnectivityRigidity`)** — unconditional on `main` for all `n = m + 1 ≥ 1`:
+3. **Section 3 (`ConnectivityRigidity`)** — for all `n = m + 1 ≥ 1`:
    every `(m + 1)`-gerbe `K` is `1`-connective (`isNConnectiveObject_one_of_isGerbe_succ`), so
    `π₂ : K × A ⟶ A` is `1`-connective (`isNConnective_one_snd_of_isNConnectiveObject_one`) and
    induces a canonical bijection `Hom_{h(X_{/K})}(K × A, K × B) ≃ Hom_{hX}(A, B)`
    (`constantSliceHomEquiv`), yielding endomorphism rigidity
    `α = 𝟙 (K × A) ↔ constantSliceHomEquiv α = 𝟙 A` (`constantSliceEnd_eq_id_iff`) even for `n = 1`.
-4. **Section 4 (`BandedGerbeLemma`)** — full HTT Lemma 7.2.2.24 relative to Proposition 7.2.2.12
-   (`BandedGerbeEMInput`), with specializations to `Grp(Disc(X))` (`n = 1`) and
+4. **Section 4 (`BandedGerbeLemma`)** — HTT Lemma 7.2.2.24 relative to Proposition 7.2.2.12 plus
+   an unformalized banding compatibility (`classifyingIso_g`, `inducedSliceEnd`, `pullback_compat`)
+   packaged in `BandedGerbeEMInput`, with specializations to `Grp(Disc(X))` (`n = 1`) and
    `CommGrp(Disc(X))` (`n = m + 2 ≥ 2`).
 -/
 
@@ -1418,11 +1419,13 @@ private theorem isEquivalence_mapHomotopyCategory_of_isCategoricalEquivalence
       | mk b =>
         exact (hbij a b).1 hfg
 
-/-- **HTT Lemma 7.2.2.24 (trivial Kan fibration), relative to Proposition 7.2.2.12.**
+/-- **HTT Lemma 7.2.2.24 (trivial Kan fibration, conditional).**
 Let `X` be an `∞`-topos, `n = m + 1 ≥ 1`, `A` a discrete object of `X` with binary product `K × A`,
-`u : 1_X ⟶ K` an Eilenberg–MacLane object of degree `n`, and `x` an `n`-gerbe. Given
-Proposition 7.2.2.12 (`BandedGerbeEMInput`), precomposition with `u` restricted to the
-identity-band summand `Map^φ_X(K, x)` is a trivial Kan fibration onto `Map_X(1_X, x)`. -/
+`u : 1_X ⟶ K` an Eilenberg–MacLane object of degree `n`, and `x` an `n`-gerbe. Relative to
+Proposition 7.2.2.12 plus an unformalized banding compatibility (`classifyingIso_g`,
+`inducedSliceEnd`, `pullback_compat`, packaged in `BandedGerbeEMInput`), precomposition with `u`
+restricted to the identity-band summand `Map^φ_X(K, x)` is a trivial Kan fibration onto
+`Map_X(1_X, x)`. -/
 theorem rlp_monomorphisms_bandedGerbePrecomposition (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ)
     (u : ArrowShape.{u + 1} ⟶ X) (x : X _⦋0⦌)
     (ht : IsFinal X (SSet.yonedaEquiv (sourcePoint ≫ u)))
@@ -1505,7 +1508,9 @@ theorem rlp_monomorphisms_bandedGerbePrecomposition (hX : IsInfinityTopos.{u, u 
   obtain ⟨α₀, hα₀⟩ := Φ.map_surjective targetHom
   exact ⟨α₀, (hchar α₀).2 hα₀, fun α hα ↦ Φ.map_injective (((hchar α).1 hα).trans hα₀.symm)⟩
 
-/-- **HTT Lemma 7.2.2.24 (homotopy equivalence), relative to Proposition 7.2.2.12.** -/
+/-- **HTT Lemma 7.2.2.24 (homotopy equivalence, conditional), relative to Proposition 7.2.2.12 plus
+an unformalized banding compatibility (`classifyingIso_g`, `inducedSliceEnd`, `pullback_compat`,
+packaged in `BandedGerbeEMInput`).** -/
 theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition
     (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ)
     (u : ArrowShape.{u + 1} ⟶ X) (x : X _⦋0⦌)
@@ -1533,10 +1538,12 @@ theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition
   LeanFormalizations.Quasicategories.hasSimplicialHomotopyInverse_of_rlp_monomorphisms _
     (rlp_monomorphisms_bandedGerbePrecomposition hX m u x ht hu hx A hqA hlimA hA₁ hA₂ 𝒢 U inp)
 
-/-- **HTT Lemma 7.2.2.24 for `n = 1` with `𝒢 = Grp(Disc(X))`.**
+/-- **HTT Lemma 7.2.2.24 for `n = 1` with `𝒢 = Grp(Disc(X))` (conditional).**
 Specializes `hasSimplicialHomotopyInverse_bandedGerbePrecomposition` to degree `1` and the
 ordinary category `Grp (discreteObjectsCategory X)` of group objects of `Disc(X)` from
-Proposition 7.2.2.12(2). -/
+Proposition 7.2.2.12(2), relative to `BandedGerbeEMInput` (Proposition 7.2.2.12 plus the
+unformalized banding compatibility fields `classifyingIso_g`, `inducedSliceEnd`, and
+`pullback_compat`). -/
 theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition_grp
     (hX : IsInfinityTopos.{u, u + 1} X)
     [CartesianMonoidalCategory (discreteObjectsCategory X)]
@@ -1564,10 +1571,12 @@ theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition_grp
   hasSimplicialHomotopyInverse_bandedGerbePrecomposition hX 0 u x ht hu hx A hqA hlimA hA₁ hA₂
     (Grp (discreteObjectsCategory X)) (Grp.forget (discreteObjectsCategory X)) inp
 
-/-- **HTT Lemma 7.2.2.24 for `n = m + 2 ≥ 2` with `𝒢 = CommGrp(Disc(X))`.**
+/-- **HTT Lemma 7.2.2.24 for `n = m + 2 ≥ 2` with `𝒢 = CommGrp(Disc(X))` (conditional).**
 Specializes `hasSimplicialHomotopyInverse_bandedGerbePrecomposition` to degree `m + 2 ≥ 2` and the
 ordinary category `CommGrp (discreteObjectsCategory X)` of abelian group objects of `Disc(X)` from
-Proposition 7.2.2.12(3). -/
+Proposition 7.2.2.12(3), relative to `BandedGerbeEMInput` (Proposition 7.2.2.12 plus the
+unformalized banding compatibility fields `classifyingIso_g`, `inducedSliceEnd`, and
+`pullback_compat`). -/
 theorem hasSimplicialHomotopyInverse_bandedGerbePrecomposition_commGrp
     (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ)
     [CartesianMonoidalCategory (discreteObjectsCategory X)]
