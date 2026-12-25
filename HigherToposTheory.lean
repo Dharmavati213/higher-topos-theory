@@ -2534,6 +2534,7 @@ public import HigherToposTheory.Chapter7.CosetDescent
 public import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
 public import HigherToposTheory.Chapter7.CyclicPeriodicInflation
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
+public import HigherToposTheory.Chapter7.DenseOrderProjection
 public import HigherToposTheory.Chapter7.DiscreteCohomologyNaturality
 public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
 public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects
@@ -2582,6 +2583,7 @@ public import HigherToposTheory.Chapter7.OpenExtensionByZero
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
 public import HigherToposTheory.Chapter7.OrderComparisonFrontiers
+public import HigherToposTheory.Chapter7.OrderComparisonProjection
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
