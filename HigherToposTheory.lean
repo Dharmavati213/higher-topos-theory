@@ -2817,6 +2817,7 @@ public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
 public import HigherToposTheory.Chapter7.ToposSpaceTensoring
 public import HigherToposTheory.Chapter7.UnaryOMinimalTransfer
 public import HigherToposTheory.Chapter7.UnaryOMinimalTypeSpace
+public import HigherToposTheory.Chapter7.VariableCosetDescent
 public import HigherToposTheory.Chapter7.WeakOrderPatterns
 public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
