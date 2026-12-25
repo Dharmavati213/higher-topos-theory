@@ -5,7 +5,7 @@ import all HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.IndAmbientCones
 import all HigherToposTheory.Chapter5.IndAmbientCones
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
-import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
+import all HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import all HigherToposTheory.Chapter6.SquareShapeComparison
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
 import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
