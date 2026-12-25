@@ -46,15 +46,16 @@ adjointable squares can be pasted.
 
 ## Comparison with the printed statement
 
-Definition 7.3.1.4 of proper geometric morphisms quantifies over Cartesian rectangles in `RTop`. The
-Book has `RTop` and Definition 7.3.1.4 (`ProperGeometricMorphisms.rTop`,
-`ProperGeometricMorphisms.IsProperGeometricMorphism`), but not the fibre products in `RTop`
-(Proposition 6.3.4.6) or their identification with `Shv(X; 𝒴)` (Theorem 7.3.3.9). So properness is
-not derived here. The general geometric morphism form
-`GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections` assumes the limits used in Theorem
-7.3.5.2 in `𝒴'` and `𝒴''`. For ∞-topoi in the universe `u + 1` and a space with a small set of
-compact open subsets these limits exist, since an ∞-topos has small limits (Corollary 5.5.2.4), and
-`GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections_of_small` has no further hypotheses.
+Definition 7.3.1.4 of proper geometric morphisms quantifies over Cartesian rectangles in `RTop`.
+Properness itself is derived from the square statement in
+`HigherToposTheory.Chapter7.CoherentSpaceProperGlobalSections`
+(`CoherentSpaceProperGlobalSections.isProperGeometricMorphism_sheafGlobalSections`), through the
+reduction of the proof of Corollary 7.3.4.11 and Theorem 7.3.3.9. The general geometric morphism
+form `GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections` assumes the limits used in
+Theorem 7.3.5.2 in `𝒴'` and `𝒴''`. For ∞-topoi in the universe `u + 1` and a space with a small set
+of compact open subsets these limits exist, since an ∞-topos has small limits (Corollary 5.5.2.4),
+and `GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections_of_small` has no further
+hypotheses.
 
 ## Main results
 
