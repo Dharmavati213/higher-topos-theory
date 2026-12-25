@@ -5,6 +5,7 @@ import all HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter5.IndAmbientCones
 import all HigherToposTheory.Chapter5.IndAmbientCones
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
+import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import all HigherToposTheory.Chapter6.SquareShapeComparison
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
 import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
@@ -331,7 +332,7 @@ theorem hasDisjointCoproducts_ulift {C : SSet.{u}} [C.Quasicategory]
       r ≫ horn22LeftConeIsoSquare.hom ≫ σ
     rw [← Category.assoc (V.map horn22LeftConeIsoSquare.hom), ← h]
     simp only [Category.assoc, Iso.inv_hom_id_assoc]
-  have hlim := isLimitDiagram_uliftLeftCone (horn22LeftConeIsoSquare.hom ≫ s) hPull
+  have hlim := (isLimitDiagram_ulift_iff (horn22LeftConeIsoSquare.hom ≫ s)).2 hPull
   change IsLimitDiagram ((uliftLeftConeIso.{u,w} (Λ[2,2] : SSet.{u})).inv ≫
     V.map (horn22LeftConeIsoSquare.hom ≫ s)) at hlim
   rw [hLeft] at hlim
