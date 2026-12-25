@@ -2409,6 +2409,7 @@ public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedCommaC
 public import HigherToposTheory.Chapter5.PresheafRestrictionYoneda.PrintedYonedaFamilyComparison
 public import HigherToposTheory.Chapter5.PresheafSmallLimits
 public import HigherToposTheory.Chapter5.ProductPreservingCompactGeneration
+public import HigherToposTheory.Chapter5.ReflectiveAccessibility
 public import HigherToposTheory.Chapter5.RelativeAssociatedCylinder
 public import HigherToposTheory.Chapter5.RelativeJoyalHomotopyMinimality
 public import HigherToposTheory.Chapter5.RelativeNerveClassifyingFunctors
@@ -2442,6 +2443,7 @@ public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
 public import HigherToposTheory.Chapter6.CategoryValuedSheaves
 public import HigherToposTheory.Chapter6.CechNerveFunctor
 public import HigherToposTheory.Chapter6.ColimitPreservingFunctorAccessibility
+public import HigherToposTheory.Chapter6.CompactlyGeneratedSheaves
 public import HigherToposTheory.Chapter6.ConstantConeMappingSets
 public import HigherToposTheory.Chapter6.ConstantHypercoverings
 public import HigherToposTheory.Chapter6.CoproductDiagramLegs
