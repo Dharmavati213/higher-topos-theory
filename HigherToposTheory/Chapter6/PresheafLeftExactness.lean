@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 public import HigherToposTheory.Chapter5.PresheafSlices
 public import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 import HigherToposTheory.Chapter5.RightExactUniverse
 import HigherToposTheory.Chapter6.GiraudLeftExactness
@@ -48,15 +49,6 @@ noncomputable section
 set_option backward.isDefEq.respectTransparency false
 
 /-! ### Universe-lift and opposite bookkeeping -/
-
-/-- Natural isomorphism `((ulift X).op) ≅ ulift (X.op)`. -/
-private def uliftOpIso (X : SSet.{u}) :
-    ((SSet.uliftFunctor.{v, u}).obj X).op ≅ (SSet.uliftFunctor.{v, u}).obj X.op :=
-  NatIso.ofComponents (fun _ ↦ Equiv.toIso
-    { toFun := fun x ↦ ULift.up (SSet.opObjEquiv.symm (SSet.opObjEquiv x).down)
-      invFun := fun x ↦ SSet.opObjEquiv.symm (ULift.up (SSet.opObjEquiv x.down))
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }) (fun _ ↦ rfl)
 
 private theorem uliftOpIso_naturality {X Y : SSet.{u}} (f : X ⟶ Y) :
     (uliftOpIso.{u, v} X).hom ≫ (SSet.uliftFunctor.{v, u}).map (SSet.opFunctor.map f) ≫

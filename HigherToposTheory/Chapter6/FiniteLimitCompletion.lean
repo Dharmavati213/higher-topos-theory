@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.DiscreteSheafT
 public import HigherToposTheory.Chapter5.OppositeYonedaColimitEnlargement
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
+import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import LeanFormalizations.Quasicategories.RightExactColimits
 import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import LeanFormalizations.Quasicategories.OppositeCoconeFibers
@@ -523,15 +524,6 @@ private def isInitial_of_isEmpty {K : SSet.{u}} (h : ∀ n, IsEmpty (K.obj n)) :
       { app := fun n ↦ TypeCat.ofHom fun x ↦ (h n).elim x
         naturality := fun _ _ _ ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (h _).elim x })
     (fun _ _ ↦ SSet.hom_ext fun n ↦ ConcreteCategory.hom_ext _ _ fun x ↦ (h n).elim x)
-
-/-- Natural isomorphism `(U X)ᵒᵖ ≅ U (Xᵒᵖ)` for the universe lift `U`. -/
-def uliftOpIso (X : SSet.{u}) :
-    ((SSet.uliftFunctor.{w, u}).obj X).op ≅ (SSet.uliftFunctor.{w, u}).obj X.op :=
-  NatIso.ofComponents (fun _ ↦ Equiv.toIso
-    { toFun := fun x ↦ ULift.up (SSet.opObjEquiv.symm (SSet.opObjEquiv x).down)
-      invFun := fun x ↦ SSet.opObjEquiv.symm (ULift.up (SSet.opObjEquiv x.down))
-      left_inv := fun _ ↦ rfl
-      right_inv := fun _ ↦ rfl }) (fun _ ↦ rfl)
 
 private def isInitial_emptyShape : Limits.IsInitial (emptyShape.{u}) :=
   isInitial_of_isEmpty fun _ ↦ ⟨fun x ↦ x.property⟩
