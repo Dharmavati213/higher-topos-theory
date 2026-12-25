@@ -33,13 +33,13 @@ The printed proof uses the characterization obtained in the proof of Proposition
 `n`-localic if and only if it is equivalent to a topological localization of `𝒫(C)` for a small
 `n`-category `C` which admits finite limits. It then observes that a topological localization of a
 topological localization of `𝒫(C)` is again one. This file formalizes that argument relative to
-two explicit, named inputs:
+two explicit, named inputs, both of which are proved in the Book:
 
 - `LocalicPresheafCharacterization n`: the characterization above, with the equivalence absorbed
-  into the localization functor `𝒫(C) ⟶ X`. Its proof needs Lemma 6.4.5.5, Lemma 6.4.5.6, the
-  remaining implications of Theorem 6.4.1.5, and Corollary 6.2.1.6 (a topological localization of
-  an ∞-topos is an ∞-topos). The Book has these results only in part (Corollary 6.2.1.6 in a
-  conditional form) or not at all.
+  into the localization functor `𝒫(C) ⟶ X`. It is proved downstream, as
+  `localicPresheafCharacterization` in
+  `HigherToposTheory.Chapter6.LocalicPresheafCharacterization`, using Lemma 6.4.5.5,
+  Lemma 6.4.5.6, the implication (2) ⇒ (1) of Theorem 6.4.1.5, and Corollary 6.2.1.6.
 - `PresheafTopologicalInvertedArrowsCompose`: for topological localizations
   `L₀ : 𝒫(C) ⟶ X` and `L : X ⟶ X'`, the class of morphisms inverted by `L₀ ≫ L` is a topological
   strongly saturated class. This is the remaining part of "it is clear that any topological
@@ -51,6 +51,10 @@ topological localizations to the inverted-arrow condition.
 
 `localicStableUnderTopologicalLocalization_of_characterization` derives
 `LocalicStableUnderTopologicalLocalization n` from these two inputs.
+`localicStableUnderTopologicalLocalization` in
+`HigherToposTheory.Chapter6.LocalicPresheafCharacterization` is the resulting unconditional
+Proposition 6.4.5.9 for finite `n`; `isInfinityTopos_of_isTopologicalLocalization` there is the
+case `n = ∞`.
 
 Two of the three conditions in `PresheafTopologicalInvertedArrowsCompose` are proved here: the
 morphisms inverted by `L₀ ≫ L` form a strongly saturated class
