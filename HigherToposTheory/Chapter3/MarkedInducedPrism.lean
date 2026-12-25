@@ -132,9 +132,7 @@ private theorem lastHornOne_eq_terminalEndpoint :
     rintro ⟨k, hk⟩
     exact (by decide : (1 : Fin 2) ≠ 0) ((h k).symm.trans hk)
 
-/-- The inclusion `{1}♯ ⊆ (Δ¹)♯` is marked anodyne. It is the generator of type (2) of
-HTT Definition 3.1.1.1 for `Λ¹₁ ⊆ Δ¹`. -/
-theorem markedAnodyne_terminalEndpoint :
+private theorem markedAnodyne_terminalEndpoint :
     markedAnodyne terminalEndpointInclusion.{u} := by
   let e := Subcomplex.eqToIso lastHornOne_eq_terminalEndpoint.{u}
   let left : (stdSimplexFinalEdgeMarked.{u} 0).comap Λ[1, Fin.last 1].ι ≅

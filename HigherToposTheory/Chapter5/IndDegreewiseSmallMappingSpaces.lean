@@ -4,22 +4,29 @@ public import HigherToposTheory.Chapter5.CompactPresheaves
 public import HigherToposTheory.Chapter5.IndEquivalenceCriterion
 public import HigherToposTheory.Chapter5.LocallySmallQuasicategories
 
+import LeanFormalizations.Quasicategories.KanHomotopyCategory
+import HigherToposTheory.Chapter5.IndDensityClassifierComparison
 import all HigherToposTheory.Chapter5.PrintedPresheafSmallSlices
 
 /-!
-# Small mapping spaces of Ind-objects
+# Degreewise small mapping spaces of printed presheaves and Ind-objects
 
-Helpers for the accessibility comparisons of HTT §5.4.2:
+Two helpers used by the accessibility and presentability modules:
 
-* compactness of a vertex, stated through constant diagrams, agrees with
-  `IsKappaCompactVertex`;
-* right mapping spaces between printed presheaves, and hence between Ind-objects,
-  are degreewise small in the universe of the original base.
+* `isSmallKappaCompact_const_iff_isKappaCompactVertex`: a vertex is `κ`-compact exactly when the
+  constant diagram at it is small `κ`-compact.
+* `small_rightMappingSpace_printedPresheaves` and `small_rightMappingSpace_indObjects`: right
+  mapping spaces of the printed presheaf quasicategory and of the original Ind-category are small
+  in every simplicial degree in the presheaf value universe.
+
+The compact Ind-objects themselves and HTT Lemma 5.4.2.4 are in
+`HigherToposTheory.Chapter5.CompactIndIdempotentCompletion`.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open LeanFormalizations.Quasicategories (quasicategory_ulift_iff Idem KanHomotopyCategory)
 open scoped Simplicial
 
 universe u v w
@@ -28,7 +35,7 @@ namespace HigherToposTheory
 
 noncomputable section
 
-private theorem isSmallKappaCompact_const_iff_isKappaCompactVertex {D : SSet.{w}}
+theorem isSmallKappaCompact_const_iff_isKappaCompactVertex {D : SSet.{w}}
     [D.Quasicategory] (x : D _⦋0⦌) (κ : Cardinal.{v}) :
     IsSmallKappaCompact.{w, v, u} (SSet.const x) κ ↔ IsKappaCompactVertex.{u, v, w} κ x := by
   constructor
@@ -44,7 +51,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The maps in each simplicial degree between two printed presheaves are
 small in the universe of the original base. Their two restrictions fix all
 vertices of the uncurried diagram. -/
-private theorem small_rightMappingSpace_printedPresheaves {A : SSet.{u}}
+theorem small_rightMappingSpace_printedPresheaves {A : SSet.{u}}
     (x y : (printedPresheaves A) _⦋0⦌) :
     FunctorToTypes.Small.{u} (LeanFormalizations.Quasicategories.rightMappingSpace x y) := by
   rintro ⟨⟨n⟩⟩
@@ -94,7 +101,6 @@ theorem small_rightMappingSpace_indObjects (κ : Cardinal.{v})
   intro d
   let := h d
   exact small_of_injective ((((rightMappingSpaceIso x y) ≪≫ asIso b).app d).toEquiv.injective)
-
 
 end
 
