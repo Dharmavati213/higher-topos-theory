@@ -84,9 +84,9 @@ def uncurryTransformation {F G : IteratedDiagrams} (g : F ⟶ G) :
     apply ConcreteCategory.hom_ext
     rintro ⟨α, u⟩
     have h₁ := congr($(component_naturality (component g q.2) p.1 q.1).app n α)
-    have h₂ := congrArg (fun f ↦ f ≫ diagramEnrichedHomProjection
-      (F.toEnrichedFunctor.obj p.2).toEnrichedFunctor
-      (G.toEnrichedFunctor.obj q.2).toEnrichedFunctor p.1) (component_naturality g p.2 q.2)
+    have h₂ := congrArg (fun f ↦ f ≫ diagramEnrichedHomProjection (F.toEnrichedFunctor.obj
+        p.2).toEnrichedFunctor (G.toEnrichedFunctor.obj q.2).toEnrichedFunctor p.1)
+        (component_naturality g p.2 q.2)
     simp only [Category.assoc, diagram_whiskerLeft_π, diagram_whiskerRight_π] at h₂
     rw [← Category.assoc, ← Category.assoc] at h₂
     have hh := congrArg (fun f ↦ f.app n u) h₂
@@ -160,12 +160,12 @@ theorem diagramSlice_uncurryEnriched (F : EnrichedFunctor SSet.{s} D Diagram) (d
   intro f
   change ((uncurryEnriched F).map (x, d) (y, d)).app n (f, idAt n d) = _
   rw [uncurryEnriched_map_app]
-  have hi := congrArg (fun m ↦ (m ≫ diagramEnrichedHomProjection
-      (F.obj d).toEnrichedFunctor (F.obj d).toEnrichedFunctor x).app n PUnit.unit)
+  have hi := congrArg (fun m ↦ (m ≫ diagramEnrichedHomProjection (F.obj d).toEnrichedFunctor (F.obj
+      d).toEnrichedFunctor x).app n PUnit.unit)
     (F.map_id d)
   rw [Category.assoc, diagram_eId_π] at hi
-  change (F.map d d ≫ diagramEnrichedHomProjection
-      (F.obj d).toEnrichedFunctor (F.obj d).toEnrichedFunctor x).app n (idAt n d) =
+  change (F.map d d ≫ diagramEnrichedHomProjection (F.obj d).toEnrichedFunctor (F.obj
+      d).toEnrichedFunctor x).app n (idAt n d) =
     idAt n ((F.obj d).toEnrichedFunctor.obj x) at hi
   rw [hi]
   exact congr($(e_id_comp SSet.{s} ((F.obj d).toEnrichedFunctor.obj x)
@@ -175,8 +175,8 @@ private theorem transport_diagramHomπ {F G F' G' : Diagram} (hF : F = F') (hG :
     (x : C) :
     eqToHom (show (F ⟶[SSet.{s}] G) = (F' ⟶[SSet.{s}] G') by rw [hF, hG]) ≫
         diagramEnrichedHomProjection F'.toEnrichedFunctor G'.toEnrichedFunctor x =
-      diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x ≫
-        eqToHom (by rw [hF, hG]) := by
+      diagramEnrichedHomProjection F.toEnrichedFunctor G.toEnrichedFunctor x ≫ eqToHom (by rw [hF,
+          hG]) := by
   subst F' G'
   simp
 
@@ -201,16 +201,16 @@ theorem curryEnriched_uncurryEnriched (F : EnrichedFunctor SSet.{s} D Diagram) :
   intro n
   apply ConcreteCategory.hom_ext
   intro v
-  change (((curryEnriched (uncurryEnriched F)).map d e ≫
-    diagramEnrichedHomProjection _ _ x).app n v) = _
+  change (((curryEnriched (uncurryEnriched F)).map d e ≫ diagramEnrichedHomProjection _ _ x).app n
+      v) = _
   rw [curryEnriched_map_component, uncurryEnriched_map_app]
   have hi := congr($( (F.obj e).toEnrichedFunctor.map_id x ).app n PUnit.unit)
   change ((F.obj e).toEnrichedFunctor.map x x).app n (idAt n x) =
     idAt n ((F.obj e).toEnrichedFunctor.obj x) at hi
   rw [hi]
   exact congr($(e_comp_id SSet.{s} ((F.obj d).toEnrichedFunctor.obj x)
-    ((F.obj e).toEnrichedFunctor.obj x)).app n
-      ((F.map d e ≫ diagramEnrichedHomProjection _ _ x).app n v))
+    ((F.obj e).toEnrichedFunctor.obj x)).app n ((F.map d e ≫ diagramEnrichedHomProjection _ _
+        x).app n v))
 
 end
 
