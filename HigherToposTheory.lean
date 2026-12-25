@@ -2686,6 +2686,8 @@ public import HigherToposTheory.Chapter7.WielandHomogeneousAction
 public import HigherToposTheory.Chapter7.WielandHomotopyFixedPoints
 public import HigherToposTheory.Chapter7.WielandLoopMappingComparison
 public import HigherToposTheory.Chapter7.WielandLoopSpacePresheaf
+public import HigherToposTheory.Chapter7.WielandLoopSpaceSheaf
+public import HigherToposTheory.Chapter7.WielandNativeCoverComparison
 public import HigherToposTheory.Chapter7.WielandNaturalCohomology
 public import HigherToposTheory.Chapter7.WielandSingularCircleCover
 public import HigherToposTheory.Chapter7.WielandSingularHomotopyQuotient
