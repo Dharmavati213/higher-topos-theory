@@ -15,4 +15,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.TopologicalCategory.pathHomComparison_singular_isIso,
   ``HigherToposTheory.TopologicalCategory.pathInclMap_isWeakHomotopyEquivalence,
   ``HigherToposTheory.TopologicalCategory.pathIncl_isGeometricEquivalence,
-  ``HigherToposTheory.TopologicalCategory.pathEnd_mem_quillenTrivialFibrations]
+  ``HigherToposTheory.TopologicalCategory.topologicalTrivialFibrations,
+  ``HigherToposTheory.TopologicalCategory.quillenTrivialFibrations_eq_topologicalTrivialFibrations,
+  ``HigherToposTheory.TopologicalCategory.pathHomComparison_injective,
+  ``HigherToposTheory.TopologicalCategory.pathEnd_mem_topologicalTrivialFibrations]

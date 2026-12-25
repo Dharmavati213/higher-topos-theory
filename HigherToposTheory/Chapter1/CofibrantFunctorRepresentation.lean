@@ -25,12 +25,14 @@ g when N(F) and g are homotopic, that is, equivalent as objects of the ∞-categ
 Fun(N(C), N(C')) (`AreHomotopic`, HTT §2.2.5). `TopologicalCategory.RepresentsFunctors C` says
 that every map N(C) ⟶ N(C') into the nerve of every topological category C' is represented.
 
-Cofibrancy is the left lifting property of the functor from the empty topological category
-against the right lifting class of the generating cofibrations
-`{∅ ⟶ *, [1](|∂Δ[n]|) ⟶ [1](|Δ[n]|)}` of `TopologicalCategory.{0, 0}`, as in
-`TopologicalIntervalResolution`. That right lifting class consists of the functors that are
-surjective on objects and whose hom maps become trivial Kan fibrations after taking singular
-complexes (`quillenTrivialFibrations_eq_rlp`).
+`TopologicalCategory.IsCofibrant C` is the left lifting property of the functor from the empty
+topological category against the trivial fibrations `topologicalTrivialFibrations`: functors that
+are surjective on objects and whose hom maps become trivial Kan fibrations after taking singular
+complexes. Everything is stated in `TopologicalCategory.{u, u}` for an arbitrary universe `u`. In
+`TopologicalCategory.{0, 0}` the trivial fibrations are the right lifting class of the generating
+cofibrations `{∅ ⟶ *, [1](|∂Δ[n]|) ⟶ [1](|Δ[n]|)}` (`quillenTrivialFibrations_eq_rlp`), so
+cofibrancy agrees with the generator form of `TopologicalIntervalResolution`
+(`isCofibrant_iff_generators`).
 
 ## Main statements
 
@@ -59,12 +61,13 @@ end-point functor P(ε) ⟶ C is a trivial fibration, so C is a retract of P(ε)
 and is a weak equivalence, so its nerve is a categorical equivalence, and P(ε) inherits
 representation from |C[N(C)]| (`RepresentsFunctors.of_section`).
 
-## Scope
+## Universes
 
-The cofibrancy notion of `TopologicalIntervalResolution` is stated in
-`TopologicalCategory.{0, 0}`, so the cofibrant clause and the cofibrancy of |C[S]| are stated
-there. The other statements hold in `TopologicalCategory.{u, u}`, the scope of
-`topologicalCoherentRealizationAdjunction`.
+All statements are universe-polymorphic, with C and C' in a common universe `u`. The remark
+quantifies over arbitrary topological categories C and C' without size conditions, and HTT
+§1.2.15 works relative to Grothendieck universes: any two topological categories lie in a common
+universe, in which the remark is read. A small C and a large C' are therefore both treated as
+objects of `TopologicalCategory.{u, u}` for a universe `u` containing both.
 -/
 
 public section
@@ -134,20 +137,33 @@ theorem RepresentsFunctors.of_retract {C P : TopologicalCategory.{u, u}}
   exact h
 
 
-/-- The cofibrancy step of HTT Remark 1.2.7.1. Let `C` be a cofibrant topological category:
-the functor from the empty topological category has the left lifting property against every
-functor in the right lifting class of the generating cofibrations of `TopologicalCategory.{0, 0}`.
-If `p : P ⟶ C` is such a trivial fibration and `P` represents all functors, then so does `C`. -/
-theorem representsFunctors_of_cofibrant_of_trivialFibration {C P : TopologicalCategory.{0, 0}}
-    (hC : ∀ {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y),
-      topologicalCofibrationGenerators.rlp F → HasLiftingProperty (emptyCategoryIsInitial.to C) F)
-    (p : P ⟶ C) (hp : topologicalCofibrationGenerators.rlp p) (hP : RepresentsFunctors P) :
-    RepresentsFunctors C := by
-  rw [← quillenTrivialFibrations_eq_rlp] at hp
-  have hC' : ObjectLLP quillenTrivialFibrations C := by
-    rw [objectLLP_iff_initial emptyCategoryIsInitial, quillenTrivialFibrations_eq_rlp]
-    exact hC
-  obtain ⟨s, hs⟩ := hC' p hp (𝟙 C)
+/-- A topological category `C` is cofibrant if every functor `C ⟶ Y` lifts along every trivial
+fibration `X ⟶ Y` (`topologicalTrivialFibrations`: surjective on objects, with hom maps that
+become trivial Kan fibrations after taking singular complexes). This is the left lifting property
+of the functor from the empty topological category against the trivial fibrations, stated in
+every universe. In `TopologicalCategory.{0, 0}` the trivial fibrations are the right lifting class
+of the generating cofibrations `{∅ ⟶ *, [1](|∂Δ[n]|) ⟶ [1](|Δ[n]|)}`, and cofibrancy agrees with
+the generator form used in `TopologicalIntervalResolution` (`isCofibrant_iff_generators`). -/
+@[expose]
+def IsCofibrant (C : TopologicalCategory.{u, u}) : Prop :=
+  ∀ {X Y : TopologicalCategory.{u, u}} (F : X ⟶ Y), topologicalTrivialFibrations F →
+    ∀ g : C ⟶ Y, ∃ l : C ⟶ X, l ≫ F = g
+
+/-- In `TopologicalCategory.{0, 0}`, cofibrancy is the left lifting property of the functor from
+the empty topological category against the right lifting class of the generating cofibrations. -/
+theorem isCofibrant_iff_generators (C : TopologicalCategory.{0, 0}) :
+    IsCofibrant C ↔ ∀ {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y),
+      topologicalCofibrationGenerators.rlp F →
+        HasLiftingProperty (emptyCategoryIsInitial.to C) F := by
+  change ObjectLLP quillenTrivialFibrations C ↔ _
+  rw [objectLLP_iff_initial emptyCategoryIsInitial, quillenTrivialFibrations_eq_rlp]
+
+/-- The cofibrancy step of HTT Remark 1.2.7.1. If `C` is cofibrant, `p : P ⟶ C` is a trivial
+fibration and `P` represents all functors, then so does `C`: `C` is a retract of `P`. -/
+theorem representsFunctors_of_cofibrant_of_trivialFibration {C P : TopologicalCategory.{u, u}}
+    (hC : IsCofibrant C) (p : P ⟶ C) (hp : topologicalTrivialFibrations p)
+    (hP : RepresentsFunctors P) : RepresentsFunctors C := by
+  obtain ⟨s, hs⟩ := hC p hp (𝟙 C)
   exact hP.of_retract s p hs
 
 /-- Let `i : A ⟶ P` be a functor with a retraction `r`, such that N(i) is a categorical
@@ -168,64 +184,54 @@ that is surjective on objects, with `A` representing all functors. If `C` is cof
 represents all functors. The trivial fibration onto `C` is the end-point evaluation of the
 mapping-path category P(ε), and `A` is a retract of P(ε) through a weak equivalence. -/
 theorem representsFunctors_of_cofibrant_of_isGeometricEquivalence
-    {A C : TopologicalCategory.{0, 0}}
-    (hC : ∀ {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y),
-      topologicalCofibrationGenerators.rlp F → HasLiftingProperty (emptyCategoryIsInitial.to C) F)
+    {A C : TopologicalCategory.{u, u}} (hC : IsCofibrant C)
     (ε : A ⟶ C) (hε : IsGeometricEquivalence ε) (hobj : Function.Surjective ε.obj)
     (hA : RepresentsFunctors A) : RepresentsFunctors C := by
   have hmap := ((isGeometricEquivalence_iff_weakHomotopyEquivalence ε).1 hε).1
   have hP : RepresentsFunctors (pathCategory ε) :=
     hA.of_section (pathIncl ε) (pathRetract ε) (pathIncl_comp_pathRetract ε)
       ((isGeometricEquivalence_iff_topologicalNerve _).1 (pathIncl_isGeometricEquivalence ε))
-  refine representsFunctors_of_cofibrant_of_trivialFibration hC (pathEnd ε) ?_ hP
-  rw [← quillenTrivialFibrations_eq_rlp]
-  exact pathEnd_mem_quillenTrivialFibrations ε hobj hmap
+  exact representsFunctors_of_cofibrant_of_trivialFibration hC (pathEnd ε)
+    (pathEnd_mem_topologicalTrivialFibrations ε hobj hmap) hP
 
 section CoherentRealizationCofibrant
 
 open Limits MorphismProperty HomotopicalAlgebra JoyalBergner
 
-local instance : ModelCategory SSet.{0} := kanQuillenModelCategory
+local instance : ModelCategory SSet.{u} := kanQuillenModelCategory
 
 /-- The example of HTT Remark 1.2.7.1: for every simplicial set `S`, the topological category
-|C[S]| is cofibrant. The functor from the empty topological category lifts against every functor
-in the right lifting class of the generating cofibrations of `TopologicalCategory.{0, 0}`: such a
-functor becomes a trivial fibration of simplicial sets after taking topological nerves, and maps
-|C[S]| ⟶ D correspond to maps S ⟶ N(D). -/
-theorem topologicalCoherentRealization_cofibrant (S : SSet.{0})
-    {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y) (hF : topologicalCofibrationGenerators.rlp F) :
-    HasLiftingProperty (emptyCategoryIsInitial.to (topologicalCoherentRealization.obj S)) F := by
-  rw [← quillenTrivialFibrations_eq_rlp] at hF
+|C[S]| is cofibrant. A trivial fibration of topological categories becomes a trivial fibration of
+simplicial sets after taking topological nerves, and functors |C[S]| ⟶ D correspond to maps
+S ⟶ N(D). -/
+theorem topologicalCoherentRealization_cofibrant (S : SSet.{u}) :
+    IsCofibrant (topologicalCoherentRealization.obj S) := by
+  intro X Y F hF g
   have hB : bergnerGenerators.rlp (cgSingularEnrichmentFunctor.map F) := by
     rw [bergnerGenerators_rlp_iff]
     refine ⟨hF.1, fun x y ↦ ?_⟩
     have h := hF.2 x y
     rw [← cofibrations_rlp, SSet.modelCategoryQuillen.cofibrations_eq] at h
     exact h
-  have hN : (monomorphisms SSet.{0}).rlp (topologicalNerveFunctor.map F) :=
+  have hN : (monomorphisms SSet.{u}).rlp (topologicalNerveFunctor.map F) :=
     nerve_rlp_monomorphisms _ hB
-  let hI : IsInitial ((⊥ : S.Subcomplex) : SSet.{0}) := Subcomplex.isInitialBot
-  constructor
-  intro f g _
-  let adj := topologicalCoherentRealizationAdjunction.{0}
+  let hI : IsInitial ((⊥ : S.Subcomplex) : SSet.{u}) := Subcomplex.isInitialBot
+  let adj := topologicalCoherentRealizationAdjunction.{u}
   have hl := hN (⊥ : S.Subcomplex).ι (monomorphisms.infer_property _)
   have sq : CommSq (hI.to _) (⊥ : S.Subcomplex).ι (topologicalNerveFunctor.map F)
       (adj.homEquiv _ _ g) :=
     ⟨hI.hom_ext _ _⟩
   obtain ⟨l⟩ := (hl.sq_hasLift sq).exists_lift
-  refine ⟨⟨⟨(adj.homEquiv _ _).symm l.l, emptyCategoryIsInitial.hom_ext _ _, ?_⟩⟩⟩
+  refine ⟨(adj.homEquiv _ _).symm l.l, ?_⟩
   rw [← adj.homEquiv_naturality_right_symm, l.fac_right, Equiv.symm_apply_apply]
 
 end CoherentRealizationCofibrant
 
-/-- **HTT Remark 1.2.7.1.** Let `C` be a cofibrant topological category: the functor from the
-empty topological category has the left lifting property against every functor in the right
-lifting class of the generating cofibrations of `TopologicalCategory.{0, 0}`. Then for every
-topological category `D`, every map of topological nerves N(C) ⟶ N(D) is homotopic, as an object
-of Fun(N(C), N(D)), to the nerve of a topological functor C ⟶ D. -/
-theorem representsFunctors_of_cofibrant {C : TopologicalCategory.{0, 0}}
-    (hC : ∀ {X Y : TopologicalCategory.{0, 0}} (F : X ⟶ Y),
-      topologicalCofibrationGenerators.rlp F → HasLiftingProperty (emptyCategoryIsInitial.to C) F) :
+/-- **HTT Remark 1.2.7.1.** Let `C` be a cofibrant topological category, in any universe. Then
+for every topological category `D` in the same universe, every map of topological nerves
+N(C) ⟶ N(D) is homotopic, as an object of Fun(N(C), N(D)), to the nerve of a topological functor
+C ⟶ D. -/
+theorem representsFunctors_of_cofibrant {C : TopologicalCategory.{u, u}} (hC : IsCofibrant C) :
     RepresentsFunctors C :=
   representsFunctors_of_cofibrant_of_isGeometricEquivalence hC
     (topologicalCoherentRealizationAdjunction.counit.app C)
