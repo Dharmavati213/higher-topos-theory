@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.FiniteLimitCompletionOpposite
 public import HigherToposTheory.Chapter6.ColimitCompletion
-import all HigherToposTheory.Chapter6.FiniteLimitCompletion
+import all HigherToposTheory.Chapter6.FiniteLimitCompletionRestriction
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.Presheaves
 

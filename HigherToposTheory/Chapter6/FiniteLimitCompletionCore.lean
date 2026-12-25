@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter6.FiniteLimitCompletion
+public import HigherToposTheory.Chapter6.FiniteLimitCompletionRestriction
 public import HigherToposTheory.Chapter3.CatInfinity
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import all HigherToposTheory.Chapter4.GeometricUniverseLift

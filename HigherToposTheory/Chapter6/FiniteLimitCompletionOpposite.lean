@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter6.FiniteLimitCompletion
+public import HigherToposTheory.Chapter6.FiniteLimitCompletionRestriction
 import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 import all HigherToposTheory.Chapter6.FiniteLimitColimitRelations
 import all HigherToposTheory.Chapter3.MarkedCartesianMappingSimplexEquivalence

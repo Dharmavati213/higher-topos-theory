@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.CatInfinityLexCocone
-public import HigherToposTheory.Chapter6.FiniteLimitCompletion
+public import HigherToposTheory.Chapter6.FiniteLimitCompletionRestriction
 
 /-!
 # The cocone constructed in HTT Lemma 6.3.4.4

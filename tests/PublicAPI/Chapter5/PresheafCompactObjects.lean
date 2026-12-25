@@ -5,7 +5,7 @@ import HigherToposTheory
 -- PresheafCompactObjects (HTT Propositions 5.3.4.17 and 5.3.4.18)
 example : List Lean.Name := [
   ``HigherToposTheory.presheafKappaCompactObjects,
-  ``HigherToposTheory.hasSmallKappaFilteredColimits_printedPresheaves,
+  ``HigherToposTheory.hasSmallKappaFilteredColimits_printedPresheaves_of_regular,
   ``HigherToposTheory.isKappaCompactObject_printedYonedaVertex,
   ``HigherToposTheory.printedYonedaToKappaCompact,
   ``HigherToposTheory.printedYonedaToKappaCompact_ι,
