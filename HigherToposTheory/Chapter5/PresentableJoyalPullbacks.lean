@@ -12,6 +12,7 @@ public import HigherToposTheory.Chapter5.HomotopyPullbackColimits
 public import HigherToposTheory.Chapter5.JoyalHomotopyPullbacks
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 import HigherToposTheory.Chapter4.GeometricUniverseLift
+import HigherToposTheory.Chapter6.ColimitPreservingFunctorAccessibility
 import Mathlib.CategoryTheory.Limits.Preserves.Ulift
 import Mathlib.SetTheory.Cardinal.Regular
 
@@ -98,17 +99,6 @@ theorem hasSmallKappaFilteredColimits_of_admitsSmallColimits {C : SSet.{v}} [C.Q
   quasicategory := inferInstance
   isRegular := hκ
   exists_colimit _ d := hC d
-
-/-- A functor between quasicategories that preserves all `u`-small colimits is `κ`-continuous for
-every `u`-small regular cardinal `κ`, provided its domain admits all `u`-small colimits. -/
-theorem isSmallKappaContinuous_of_preservesSmallColimits {C D : SSet.{v}}
-    [C.Quasicategory] [D.Quasicategory]
-    (hC : AdmitsSmallColimits.{u, v} C) {f : C ⟶ D} (hf : PreservesSmallColimits.{u, v} f)
-    {κ : Cardinal.{u}} (hκ : κ.IsRegular) :
-    IsSmallKappaContinuous.{v, u, u} f κ where
-  domain := hasSmallKappaFilteredColimits_of_admitsSmallColimits hC hκ
-  codomain := inferInstance
-  preserves_colimit _ c hc := hf c hc
 
 /-- A functor between quasicategories that preserves all `u`-small colimits is accessible (in fact
 `ℵ₀`-continuous), provided its domain admits all `u`-small colimits. -/

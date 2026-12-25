@@ -5,7 +5,6 @@ import HigherToposTheory
 -- HTT Proposition 5.5.3.12: presentability under Joyal homotopy pullbacks (Hub #3053 corrected)
 example : List Lean.Name :=
   [ ``HigherToposTheory.hasSmallKappaFilteredColimits_of_admitsSmallColimits,
-    ``HigherToposTheory.isSmallKappaContinuous_of_preservesSmallColimits,
     ``HigherToposTheory.isAccessibleFunctor_of_preservesSmallColimits,
     ``HigherToposTheory.isAccessibleFunctorInAmbient_of_preservesSmallColimits,
     ``HigherToposTheory.AccessibleFunctorsDefinition.isAccessibleFunctor_of_preservesSmallColimits,
