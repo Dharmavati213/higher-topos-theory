@@ -2523,6 +2523,7 @@ public import HigherToposTheory.Chapter7.HilbertCubeNonHypercomplete
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.HypercompletionInverseImages
 public import HigherToposTheory.Chapter7.HypercoverFiniteRefinement
+public import HigherToposTheory.Chapter7.InductiveDimensionOne
 public import HigherToposTheory.Chapter7.KSpaceDependentProduct
 public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
