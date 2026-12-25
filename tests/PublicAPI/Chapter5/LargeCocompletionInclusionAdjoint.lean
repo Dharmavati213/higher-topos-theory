@@ -13,5 +13,7 @@ example : List Lean.Name := [
   ``IsColimitGenerated.isEssentiallySmallQuasicategory,
   ``IsFreeCocompletion.exists_universeDescent,
   ``exists_isFreeCocompletion_colimitDiagramsIndexedBy,
+  ``exists_isFreeCocompletion_colimitDiagramsIndexedBy_of_small,
   ``CocompletionInclusionAdjoint.exists_isFreeCocompletion_colimitQuasicategory,
+  ``CocompletionInclusionAdjoint.exists_leftAdjoint_catInfinityColimitInclusion_of_bounded,
   ``CocompletionInclusionAdjoint.exists_leftAdjoint_catInfinityColimitInclusion_of_small]

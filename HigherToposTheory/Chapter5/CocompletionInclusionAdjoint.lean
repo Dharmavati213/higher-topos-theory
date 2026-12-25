@@ -76,8 +76,8 @@ general. Because a fixed-universe adjunction `Cat_∞^{𝒦} ⇄ Cat_∞^{𝒦'}
 universe `SSet.{u}` as `C` for every `C ∈ Cat_∞^{𝒦}`, `exists_leftAdjoint_catInfinityColimitInclusion`
 takes an explicit same-universe family `hFree`.
 `HigherToposTheory.Chapter5.LargeCocompletionInclusionAdjoint` supplies this family for large
-∞-categories `C : SSet.{u + 1}` and classes of `u`-small shapes, and proves the corollary as
-`exists_leftAdjoint_catInfinityColimitInclusion_of_small`.
+∞-categories `C : SSet.{u + 1}` and classes of shapes bounded by a cardinal, and proves the
+corollary for them as `exists_leftAdjoint_catInfinityColimitInclusion_of_bounded`.
 -/
 
 public section

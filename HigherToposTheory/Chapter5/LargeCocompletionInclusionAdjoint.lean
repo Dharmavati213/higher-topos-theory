@@ -31,28 +31,30 @@ printed p. 416): for classes `𝒦 ⊆ 𝒦'` of simplicial sets, the inclusion
 proves this for `Cat_∞^{𝒦}` in any universe, given a free cocompletion `P_𝒦^{𝒦'}(C)` in the
 universe of `C` for every `C`. This file constructs these free cocompletions.
 
-## Universes
+## Universes and scope
 
 Following [HTT §1.2.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=69), "small" means
 `u`-small and a not necessarily small ∞-category is a quasicategory `C : SSet.{u + 1}`. The
 ∞-category `Ĉat_∞^{𝒦}` is `catInfinityColimit 𝒦` for a class `𝒦 : ObjectProperty SSet.{u + 1}`.
-The classes of simplicial sets of the corollary are classes of small simplicial sets, the shapes of
-the colimits that a large ∞-category is asked to have: every member of `𝒦'` is degreewise
-`u`-small. This assumption is used: if `𝒦'` contains all of `SSet.{u + 1}`, the quasicategories in
-`SSet.{u + 1}` with these colimits are essentially preorders, and the free cocompletion of
-Proposition 5.3.6.2, built from presheaves, does not lie in `SSet.{u + 1}`.
+This file proves the corollary for every class `𝒦'` whose members have fewer than `κ` simplices in
+each degree, for some cardinal `κ : Cardinal.{u + 1}`; the bound passes to `𝒦` through `𝒦 ≤ 𝒦'`.
+Every set-sized class of shapes in `SSet.{u + 1}` is bounded in this sense, and so is the class of
+all degreewise `u`-small simplicial sets (with `κ = univ.{u, u + 1}`). The bound is used to find a
+`(u + 1)`-small set of representative relations and to bound the length of a transfinite
+construction. Classes `𝒦'` with no such bound, for example the class of all of `SSet.{u + 1}`, are
+not treated here.
 
 ## The construction
 
 Let `C : SSet.{u + 1}` and let `R` be the `𝒦`-indexed colimit diagrams in `C`.
 
-1. A `(u + 1)`-small subcollection `R₀ ⊆ R` (one shape in each isomorphism class) imposes the
-   same relations.
+1. A `(u + 1)`-small subcollection `R₀ ⊆ R` (one shape in each isomorphism class, realized with
+   simplices in a fixed type of cardinality `κ`) imposes the same relations.
 2. HTT Proposition 5.3.6.2 (`PresentsRelations.isFreeCocompletion`) gives a free cocompletion `P`
    of the lift of `C` to `SSet.{u + 2}`, as a full subcategory of presheaves on `C`. Hence `P` is
    locally `(u + 1)`-small.
-3. `P` is generated under colimits of `u`-small shapes by the `(u + 1)`-small set of objects coming
-   from `C`. A transfinite induction of length `univ.{u, u + 1}` (a regular cardinal) shows that
+3. `P` is generated under colimits of shapes in `𝒦'` by the `(u + 1)`-small set of objects coming
+   from `C`. A transfinite induction of length `succ (max κ ℵ₀)` (a regular cardinal) shows that
    `P` has a `(u + 1)`-small set of equivalence classes of objects
    (`IsColimitGenerated.isEssentiallySmallQuasicategory`). So `P` is essentially `(u + 1)`-small
    (HTT Proposition 5.4.1.7) and equivalent to the lift of a quasicategory `P₀ : SSet.{u + 1}`.
@@ -67,9 +69,12 @@ Let `C : SSet.{u + 1}` and let `R` be the `𝒦`-indexed colimit diagrams in `C`
   boundedly small shapes by a small set of objects, with small mapping spaces, is essentially
   small.
 * `exists_isFreeCocompletion_colimitDiagramsIndexedBy`: `P_𝒦^{𝒦'}(C)` exists in the universe of
-  the large ∞-category `C`.
-* `CocompletionInclusionAdjoint.exists_leftAdjoint_catInfinityColimitInclusion_of_small`:
-  **HTT Corollary 5.3.6.10** without the family of free cocompletions as a hypothesis.
+  the large ∞-category `C` when the shapes in `𝒦'` are bounded by a cardinal.
+* `CocompletionInclusionAdjoint.exists_leftAdjoint_catInfinityColimitInclusion_of_bounded`:
+  **HTT Corollary 5.3.6.10** for classes of shapes bounded by a cardinal, without the family of
+  free cocompletions as a hypothesis.
+* `CocompletionInclusionAdjoint.exists_leftAdjoint_catInfinityColimitInclusion_of_small`: the
+  special case of degreewise `u`-small shapes.
 -/
 
 public section
@@ -497,12 +502,64 @@ private theorem isLocallySmall_fullSubcategory {X : SSet.{w}} [X.Quasicategory]
     IsLocallySmallQuasicategory.{v} (fullSubcategory X Φ : SSet.{w}) :=
   IsLocallySmallQuasicategory.of_isFullyFaithful (isFullyFaithful_fullSubcategory_ι Φ) hX
 
+/-! ### Representatives of simplicial sets of bounded size -/
+
+/-- A simplicial set whose sets of simplices are subsets of a fixed type `Z`. -/
+private structure ShapeData (Z : Type w) where
+  simplices : SimplexCategoryᵒᵖ → Set Z
+  map : ∀ {a b : SimplexCategoryᵒᵖ}, (a ⟶ b) → simplices a → simplices b
+  map_id : ∀ a x, map (𝟙 a) x = x
+  map_comp : ∀ {a b c : SimplexCategoryᵒᵖ} (f : a ⟶ b) (g : b ⟶ c) x,
+    map (f ≫ g) x = map g (map f x)
+
+/-- The simplicial set described by `ShapeData`. -/
+private def ShapeData.toSSet {Z : Type w} (d : ShapeData Z) : SSet.{w} where
+  obj a := d.simplices a
+  map f := TypeCat.ofHom (d.map f)
+  map_id a := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    exact d.map_id a x
+  map_comp f g := by
+    apply ConcreteCategory.hom_ext
+    intro x
+    exact d.map_comp f g x
+
+/-- A simplicial set with fewer than `κ` simplices in each degree is isomorphic to one whose
+simplices are subsets of a fixed type of cardinality `κ`. -/
+private theorem exists_iso_shapeData {K : SSet.{w}} {κ : Cardinal.{w}}
+    (hK : ∀ a, HasCardinalLT (K.obj a) κ) : ∃ d : ShapeData κ.out, Nonempty (K ≅ d.toSSet) := by
+  have he : ∀ a, Nonempty (K.obj a ↪ κ.out) := fun a ↦ by
+    rw [← Cardinal.le_def, Cardinal.mk_out]
+    have h := hK a
+    simp only [HasCardinalLT, Cardinal.lift_id] at h
+    exact h.le
+  let E : ∀ a, K.obj a ≃ Set.range (he a).some := fun a ↦
+    Equiv.ofInjective _ (he a).some.injective
+  let d : ShapeData κ.out :=
+    { simplices := fun a ↦ Set.range (he a).some
+      map := fun f x ↦ E _ (K.map f ((E _).symm x))
+      map_id := fun a x ↦ by simp
+      map_comp := fun f g x ↦ by simp }
+  refine ⟨d, ⟨NatIso.ofComponents (fun a ↦ (E a).toIso) fun {a b} f ↦ ?_⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro y
+  change E b (K.map f y) = E b (K.map f ((E a).symm (E a y)))
+  rw [Equiv.symm_apply_apply]
+
+/-- A `u`-small type has cardinality less than `univ.{u, u + 1}`. -/
+private theorem hasCardinalLT_univ_of_small (X : Type (u + 1)) [Small.{u} X] :
+    HasCardinalLT X Cardinal.univ.{u, u + 1} := by
+  have h := Cardinal.small_iff_lift_mk_lt_univ.{u + 1, u}.1 (inferInstance : Small.{u} X)
+  simpa only [HasCardinalLT, Cardinal.lift_id] using h
+
 /-- **Free cocompletions descend to the universe of `C`.** Let `C : SSet.{u + 1}`, let the shapes
-in `𝒦` be `u`-small and let `R` consist of diagrams with shapes in `𝒦`. A locally `(u + 1)`-small
-free cocompletion of the lift of `C` to `SSet.{u + 2}` yields a free cocompletion of `C` in
-`SSet.{u + 1}`. -/
+in `𝒦` have fewer than `κ` simplices in each degree and let `R` consist of diagrams with shapes in
+`𝒦`. A locally `(u + 1)`-small free cocompletion of the lift of `C` to `SSet.{u + 2}` yields a free
+cocompletion of `C` in `SSet.{u + 1}`. -/
 theorem IsFreeCocompletion.exists_universeDescent {C : SSet.{u + 1}}
-    {𝒦 : ObjectProperty SSet.{u + 1}} (h𝒦 : ∀ K, 𝒦 K → FunctorToTypes.Small.{u} K)
+    {𝒦 : ObjectProperty SSet.{u + 1}} {κ : Cardinal.{u + 1}}
+    (h𝒦 : ∀ K, 𝒦 K → ∀ n, HasCardinalLT (K.obj n) κ)
     {R : DiagramCollection C} (hR : ∀ x ∈ R, 𝒦 x.1) {P : SSet.{u + 2}}
     {j : lift.{u + 1, u + 2}.obj C ⟶ P}
     (h : IsFreeCocompletion (universeLiftShapes.{u + 1, u + 2} 𝒦)
@@ -512,20 +569,22 @@ theorem IsFreeCocompletion.exists_universeDescent {C : SSet.{u + 1}}
   let : P.Quasicategory := h.quasicategory
   have hess : IsEssentiallySmallQuasicategory.{u + 1} P := by
     have : Small.{u + 1} ((lift.{u + 1, u + 2}.obj C) _⦋0⦌) := Small.mk' Equiv.ulift
+    have hκ : Cardinal.aleph0 ≤ max κ Cardinal.aleph0 := le_max_right _ _
     refine h.isColimitGenerated.isEssentiallySmallQuasicategory h.admits hLoc
-      (I := {K₀ : SSet.{u} // universeLiftShapes.{u + 1, u + 2} 𝒦
-        (lift.{u + 1, u + 2}.obj (lift.{u, u + 1}.obj K₀))})
-      (fun i ↦ lift.{u + 1, u + 2}.obj (lift.{u, u + 1}.obj i.1)) (fun i ↦ i.2)
-      (fun i n ↦ inferInstanceAs (Small.{u + 1} (ULift.{u + 2} (ULift.{u + 1} (i.1.obj n)))))
-      (Cardinal.IsInaccessible.univ.{u, u + 1}).isRegular (fun i ↦ ?_) ?_
-    · refine (hasCardinalLT_iff_of_equiv (Equiv.ulift.trans Equiv.ulift) _).2 ?_
-      rw [HasCardinalLT, Cardinal.lift_univ]
-      exact Cardinal.lift_lt_univ _
+      (I := {d : ShapeData κ.out // universeLiftShapes.{u + 1, u + 2} 𝒦
+        (lift.{u + 1, u + 2}.obj d.toSSet)})
+      (fun i ↦ lift.{u + 1, u + 2}.obj i.1.toSSet) (fun i ↦ i.2)
+      (fun i n ↦ inferInstanceAs (Small.{u + 1} (ULift.{u + 2} (i.1.simplices n))))
+      (Cardinal.isRegular_succ hκ) (fun i ↦ ?_) ?_
+    · refine (hasCardinalLT_iff_of_equiv Equiv.ulift _).2 ?_
+      change HasCardinalLT (i.1.simplices (op ⦋0⦌)) _
+      simp only [HasCardinalLT, Cardinal.lift_id]
+      refine lt_of_le_of_lt ?_ (Order.lt_succ_of_not_isMax (not_isMax _))
+      exact ((Cardinal.mk_subtype_le _).trans (Cardinal.mk_out κ).le).trans (le_max_left _ _)
     · rintro K ⟨K₁, hK₁, ⟨e⟩⟩
-      have := h𝒦 K₁ hK₁
-      let e₁ := simplicialShrinkLiftIso K₁
-      exact ⟨⟨FunctorToTypes.shrink.{u} K₁, K₁, hK₁, ⟨lift.{u + 1, u + 2}.mapIso e₁⟩⟩,
-        ⟨e ≪≫ lift.{u + 1, u + 2}.mapIso e₁.symm⟩⟩
+      obtain ⟨d, ⟨e₁⟩⟩ := exists_iso_shapeData (h𝒦 K₁ hK₁)
+      exact ⟨⟨d, K₁, hK₁, ⟨lift.{u + 1, u + 2}.mapIso e₁.symm⟩⟩,
+        ⟨e ≪≫ lift.{u + 1, u + 2}.mapIso e₁⟩⟩
   obtain ⟨Q, f, hf⟩ := (isEssentiallySmallQuasicategory_iff_exists_ulift P).1 hess
   let : ((SSet.uliftFunctor.{u + 2, u + 1}).obj Q.1).Quasicategory :=
     (quasicategory_ulift_iff _).2 Q.2
@@ -543,43 +602,41 @@ theorem IsFreeCocompletion.exists_universeDescent {C : SSet.{u + 1}}
     exact h.comp_categoricalEquivalences hg
   exact ⟨Q.1, j₀, IsFreeCocompletion.of_universeLift hR h'⟩
 
-/-- A chosen shape of `𝒦` in the isomorphism class of the lift of `K₀`, if there is one. -/
-private def shapeRep (𝒦 : ObjectProperty SSet.{u + 1}) (K₀ : SSet.{u}) : SSet.{u + 1} := by
+/-- A chosen shape of `𝒦` isomorphic to the simplicial set described by `d`, if there is one. -/
+private def shapeRep {Z : Type w} (𝒦 : ObjectProperty SSet.{w}) (d : ShapeData Z) : SSet.{w} := by
   classical
-  exact if h : ∃ K, 𝒦 K ∧ Nonempty (K ≅ (SSet.uliftFunctor.{u + 1, u}).obj K₀) then h.choose
-    else (SSet.uliftFunctor.{u + 1, u}).obj K₀
+  exact if h : ∃ K, 𝒦 K ∧ Nonempty (K ≅ d.toSSet) then h.choose else d.toSSet
 
-private theorem exists_shapeRep {𝒦 : ObjectProperty SSet.{u + 1}} {K : SSet.{u + 1}} (hK : 𝒦 K)
-    [FunctorToTypes.Small.{u} K] :
-    ∃ K₀ : SSet.{u}, 𝒦 (shapeRep 𝒦 K₀) ∧ Nonempty (shapeRep 𝒦 K₀ ≅ K) := by
-  let e := simplicialShrinkLiftIso K
-  have h : ∃ K', 𝒦 K' ∧
-      Nonempty (K' ≅ (SSet.uliftFunctor.{u + 1, u}).obj (FunctorToTypes.shrink.{u} K)) :=
-    ⟨K, hK, ⟨e.symm⟩⟩
-  refine ⟨FunctorToTypes.shrink.{u} K, ?_, ?_⟩
+private theorem exists_shapeRep {𝒦 : ObjectProperty SSet.{w}} {K : SSet.{w}} (hK : 𝒦 K)
+    {κ : Cardinal.{w}} (hb : ∀ n, HasCardinalLT (K.obj n) κ) :
+    ∃ d : ShapeData κ.out, 𝒦 (shapeRep 𝒦 d) ∧ Nonempty (shapeRep 𝒦 d ≅ K) := by
+  obtain ⟨d, ⟨e⟩⟩ := exists_iso_shapeData hb
+  have h : ∃ K', 𝒦 K' ∧ Nonempty (K' ≅ d.toSSet) := ⟨K, hK, ⟨e⟩⟩
+  refine ⟨d, ?_, ?_⟩
   · unfold shapeRep
     split
     · next h' => exact h'.choose_spec.1
     · next h' => exact absurd h h'
   · unfold shapeRep
     split
-    · next h' => exact ⟨h'.choose_spec.2.some ≪≫ e⟩
+    · next h' => exact ⟨h'.choose_spec.2.some ≪≫ e.symm⟩
     · next h' => exact absurd h h'
 
 /-- **HTT Proposition 5.3.6.2 for large ∞-categories and Definition 5.3.6.5.** Let `𝒦 ≤ 𝒦'` be
-classes of `u`-small simplicial sets and let `C : SSet.{u + 1}` be a not necessarily small
-∞-category. Then the colimits indexed by `𝒦'` can be adjoined freely to `C`, subject to the
-relation that the `𝒦`-indexed colimit diagrams of `C` stay colimit diagrams, without leaving the
-universe of `C`. This is `C ↦ P_𝒦^{𝒦'}(C)` of HTT Definition 5.3.6.5. -/
+classes of simplicial sets with fewer than `κ` simplices in each degree, for some cardinal `κ`, and
+let `C : SSet.{u + 1}` be a not necessarily small ∞-category. Then the colimits indexed by `𝒦'`
+can be adjoined freely to `C`, subject to the relation that the `𝒦`-indexed colimit diagrams of
+`C` stay colimit diagrams, without leaving the universe of `C`. This is `C ↦ P_𝒦^{𝒦'}(C)` of
+HTT Definition 5.3.6.5. -/
 theorem exists_isFreeCocompletion_colimitDiagramsIndexedBy {𝒦 𝒦' : ObjectProperty SSet.{u + 1}}
-    (hK : 𝒦 ≤ 𝒦') (h𝒦' : ∀ K, 𝒦' K → FunctorToTypes.Small.{u} K) (C : SSet.{u + 1})
-    [C.Quasicategory] :
+    (hK : 𝒦 ≤ 𝒦') {κ : Cardinal.{u + 1}} (h𝒦' : ∀ K, 𝒦' K → ∀ n, HasCardinalLT (K.obj n) κ)
+    (C : SSet.{u + 1}) [C.Quasicategory] :
     ∃ (P : SSet.{u + 1}) (j : C ⟶ P), IsFreeCocompletion 𝒦' (colimitDiagramsIndexedBy 𝒦 C) j := by
   let R := colimitDiagramsIndexedBy 𝒦 C
-  let R₀ : DiagramCollection C := {x | x ∈ R ∧ ∃ K₀ : SSet.{u}, x.1 = shapeRep 𝒦 K₀}
+  let R₀ : DiagramCollection C := {x | x ∈ R ∧ ∃ d : ShapeData κ.out, x.1 = shapeRep 𝒦 d}
   have hR₀ : ∀ x ∈ R₀, 𝒦' x.1 := fun x hx ↦ hK _ hx.1.1
   have hsmall : Small.{u + 1} R₀ := by
-    let F : (Σ K₀ : SSet.{u}, simplicialRightCone (shapeRep 𝒦 K₀) ⟶ C) →
+    let F : (Σ d : ShapeData κ.out, simplicialRightCone (shapeRep 𝒦 d) ⟶ C) →
         Σ K : SSet.{u + 1}, simplicialRightCone K ⟶ C := fun y ↦ ⟨shapeRep 𝒦 y.1, y.2⟩
     have : Small.{u + 1} (Set.range F) := small_range.{u + 1} F
     refine small_subset (s := Set.range F) ?_
@@ -591,8 +648,7 @@ theorem exists_isFreeCocompletion_colimitDiagramsIndexedBy {𝒦 𝒦' : ObjectP
       CarriesToColimits R₀ f ↔ CarriesToColimits R f := by
     intro D _ f
     refine ⟨fun h K p hp ↦ ?_, fun h K p hp ↦ h p hp.1⟩
-    have : FunctorToTypes.Small.{u} K := h𝒦' K (hK K hp.1)
-    obtain ⟨K₀, hK₀, ⟨e⟩⟩ := exists_shapeRep (𝒦 := 𝒦) hp.1
+    obtain ⟨K₀, hK₀, ⟨e⟩⟩ := exists_shapeRep (𝒦 := 𝒦) hp.1 (h𝒦' K (hK K hp.1))
     have hp' : IsColimitDiagram (simplicialRightConeFunctor.map e.hom ≫ p) :=
       (isColimitDiagram_restrict_iff (isCofinal_of_isIso e.hom) p).1 hp.2
     have h' := h (simplicialRightConeFunctor.map e.hom ≫ p) ⟨⟨hK₀, hp'⟩, K₀, rfl⟩
@@ -624,6 +680,15 @@ theorem exists_isFreeCocompletion_colimitDiagramsIndexedBy {𝒦 𝒦' : ObjectP
       (isLocallySmall_fullSubcategory (fun x y ↦ locallySmall_printedPresheaves C x y) _) _)
   exact ⟨P, j, hj.of_carriesToColimits_iff hcarry⟩
 
+/-- `exists_isFreeCocompletion_colimitDiagramsIndexedBy` for classes of degreewise `u`-small
+simplicial sets. -/
+theorem exists_isFreeCocompletion_colimitDiagramsIndexedBy_of_small
+    {𝒦 𝒦' : ObjectProperty SSet.{u + 1}} (hK : 𝒦 ≤ 𝒦')
+    (h𝒦' : ∀ K, 𝒦' K → FunctorToTypes.Small.{u} K) (C : SSet.{u + 1}) [C.Quasicategory] :
+    ∃ (P : SSet.{u + 1}) (j : C ⟶ P), IsFreeCocompletion 𝒦' (colimitDiagramsIndexedBy 𝒦 C) j :=
+  exists_isFreeCocompletion_colimitDiagramsIndexedBy hK
+    (fun K hK' n ↦ @hasCardinalLT_univ_of_small (K.obj n) (h𝒦' K hK' n)) C
+
 end
 
 namespace CocompletionInclusionAdjoint
@@ -631,21 +696,43 @@ namespace CocompletionInclusionAdjoint
 noncomputable section
 
 /-- Every `C ∈ Ĉat_∞^{𝒦}` has a free cocompletion `P_𝒦^{𝒦'}(C) ∈ Ĉat_∞^{𝒦'}` in the same
-universe, when the shapes in `𝒦'` are small. -/
+universe, when the sizes of the shapes in `𝒦'` are bounded by a cardinal. -/
 theorem exists_isFreeCocompletion_colimitQuasicategory {𝒦 𝒦' : ObjectProperty SSet.{u + 1}}
-    (hK : 𝒦 ≤ 𝒦') (h𝒦' : ∀ K, 𝒦' K → FunctorToTypes.Small.{u} K)
+    (hK : 𝒦 ≤ 𝒦') (h𝒦' : ∃ κ : Cardinal.{u + 1}, ∀ K, 𝒦' K → ∀ n, HasCardinalLT (K.obj n) κ)
     (C : ColimitQuasicategory 𝒦) :
     ∃ (P : ColimitQuasicategory 𝒦') (j : C.1.1 ⟶ P.1.1),
       IsFreeCocompletion 𝒦' (colimitDiagramsIndexedBy 𝒦 C.1.1) j := by
   let : C.1.1.Quasicategory := C.1.2
-  obtain ⟨P, j, hj⟩ := exists_isFreeCocompletion_colimitDiagramsIndexedBy hK h𝒦' C.1.1
+  obtain ⟨κ, hκ⟩ := h𝒦'
+  obtain ⟨P, j, hj⟩ := exists_isFreeCocompletion_colimitDiagramsIndexedBy hK hκ C.1.1
   exact ⟨⟨⟨P, hj.quasicategory⟩, hj.admits⟩, j, hj⟩
 
-/-- **HTT Corollary 5.3.6.10.** Let `𝒦 ≤ 𝒦'` be classes of small simplicial sets. The inclusion
+/-- **HTT Corollary 5.3.6.10 for classes of shapes of bounded size.** Let `𝒦 ≤ 𝒦'` be classes of
+simplicial sets such that, for some cardinal `κ`, every member of `𝒦'` (hence, through `hK`,
+every member of `𝒦`) has fewer than `κ` simplices in each degree. The inclusion
 `Ĉat_∞^{𝒦'} ⊆ Ĉat_∞^{𝒦}` of not necessarily small ∞-categories admits a left adjoint `L`, which
 carries each `C ∈ Ĉat_∞^{𝒦}` to an object equivalent to every free cocompletion
-`P_𝒦^{𝒦'}(C)` of `C`. Here "small" means `u`-small and the not necessarily small ∞-categories are
-the quasicategories in `SSet.{u + 1}`, as in HTT §1.2.15. -/
+`P_𝒦^{𝒦'}(C)` of `C`. The not necessarily small ∞-categories are the quasicategories in
+`SSet.{u + 1}`, as in HTT §1.2.15. -/
+theorem exists_leftAdjoint_catInfinityColimitInclusion_of_bounded
+    {𝒦 𝒦' : ObjectProperty SSet.{u + 1}} (hK : 𝒦 ≤ 𝒦')
+    (h𝒦' : ∃ κ : Cardinal.{u + 1}, ∀ K, 𝒦' K → ∀ n, HasCardinalLT (K.obj n) κ) :
+    ∃ L : catInfinityColimit 𝒦 ⟶ catInfinityColimit 𝒦',
+      IsQuasicategoryLeftAdjoint L (catInfinityColimitInclusion hK) ∧
+      ∀ (C : ColimitQuasicategory 𝒦) (P : ColimitQuasicategory 𝒦') (j : C.1.1 ⟶ P.1.1),
+        IsFreeCocompletion 𝒦' (colimitDiagramsIndexedBy 𝒦 C.1.1) j →
+          Nonempty
+            (SSet.HomotopyCategory.mk
+                (L.app (op ⦋0⦌)
+                  ((coherentNerveVertexEquiv (catInfinityColimitSimplicial 𝒦)).symm C)) ≅
+              SSet.HomotopyCategory.mk
+                ((coherentNerveVertexEquiv (catInfinityColimitSimplicial 𝒦')).symm P)) :=
+  exists_leftAdjoint_catInfinityColimitInclusion hK
+    (exists_isFreeCocompletion_colimitQuasicategory hK h𝒦')
+
+/-- **HTT Corollary 5.3.6.10 for classes of small shapes.** The special case of
+`exists_leftAdjoint_catInfinityColimitInclusion_of_bounded` where every member of `𝒦'` (hence,
+through `hK`, every member of `𝒦`) is degreewise `u`-small; the bound is `univ.{u, u + 1}`. -/
 theorem exists_leftAdjoint_catInfinityColimitInclusion_of_small
     {𝒦 𝒦' : ObjectProperty SSet.{u + 1}} (hK : 𝒦 ≤ 𝒦')
     (h𝒦' : ∀ K, 𝒦' K → FunctorToTypes.Small.{u} K) :
@@ -659,8 +746,9 @@ theorem exists_leftAdjoint_catInfinityColimitInclusion_of_small
                   ((coherentNerveVertexEquiv (catInfinityColimitSimplicial 𝒦)).symm C)) ≅
               SSet.HomotopyCategory.mk
                 ((coherentNerveVertexEquiv (catInfinityColimitSimplicial 𝒦')).symm P)) :=
-  exists_leftAdjoint_catInfinityColimitInclusion hK
-    (exists_isFreeCocompletion_colimitQuasicategory hK h𝒦')
+  exists_leftAdjoint_catInfinityColimitInclusion_of_bounded hK
+    ⟨Cardinal.univ.{u, u + 1}, fun K hK' n ↦
+      @hasCardinalLT_univ_of_small (K.obj n) (h𝒦' K hK' n)⟩
 
 end
 
