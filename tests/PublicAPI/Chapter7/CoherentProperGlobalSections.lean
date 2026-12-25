@@ -13,4 +13,5 @@ example : List Lean.Name := [
   ``isLeftAdjointableSquare_sheafGlobalSections,
   ``GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections,
   ``exists_compactOpenLimit_of_small,
-  ``isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor]
+  ``isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor,
+  ``GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections_of_small]
