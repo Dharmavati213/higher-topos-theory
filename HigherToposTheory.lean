@@ -2428,6 +2428,7 @@ public import HigherToposTheory.Chapter6.ColimitPreservingFunctorAccessibility
 public import HigherToposTheory.Chapter6.ConstantConeMappingSets
 public import HigherToposTheory.Chapter6.ConstantHypercoverings
 public import HigherToposTheory.Chapter6.CoproductDiagramLegs
+public import HigherToposTheory.Chapter6.CoproductSubobjects
 public import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.Assembly
 public import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.CechExistence
 public import HigherToposTheory.Chapter6.CoskeletalHypercoverEffectivity.CechInduction
