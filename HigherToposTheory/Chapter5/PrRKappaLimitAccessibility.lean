@@ -47,7 +47,7 @@ objects (Proposition 5.5.7.2). Hence `C` is generated under colimits by its `κ`
   evaluations on generators of the fibers.
 * `isKappaAccessibleQuasicategory_cartesianSections_of_leftAdjoints`: the accessibility step, for
   given left adjoints of `κ`-continuous evaluation functors.
-* `isKappaAccessibleQuasicategory_cartesianSections`: the accessibility step with the left
+* `isKappaCompactlyGeneratedQuasicategory_cartesianSections`: the accessibility step with the left
   adjoints supplied by the adjoint functor theorem (HTT Corollary 5.5.2.9 (2)): the Cartesian
   sections of a Cartesian fibration over a small simplicial set, with `κ`-accessible presentable
   fibers and a presentable ∞-category of Cartesian sections whose evaluation functors are
@@ -368,7 +368,7 @@ theorem largePrRKappa_hasSmallLimits_and_preserves_of_cartesianSectionModel
       ∃ c : simplicialJoin (Δ[0] : SSet.{u + 2}) K ⟶ (largePrRKappa.{u} κ : SSet.{u + 2}),
         simplicialJoinInr _ K ≫ c = p ∧ IsLimitDiagram c) ∧
       PreservesSmallLimitDiagrams.{u} (largePrRKappa.{u} κ).ι :=
-  largePrRKappa_hasSmallLimits_and_preserves (fun p ↦ largeCatInfinity_hasSmallLimits p) hPrR hFilt
+  largePrRKappa_hasSmallLimits_and_preserves hPrR hFilt
     (limitOfPrRKappaIsKappaAccessible hκ hPrR hFilt hModel)
 
 end
