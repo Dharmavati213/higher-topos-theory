@@ -19,6 +19,7 @@ ref,reason
 5.5.4.17,the right adjoint f* is supplied as a hypothesis; its existence for a colimit-preserving f is Corollary 5.5.2.9 (planned)
 5.5.6.22,assumes a truncation functor or an infinity-topos; its existence for presentable C (Proposition 5.5.6.18) is not proved
 5.5.7.7,"defines the notation, but the restricted equivalence between Pr^L_kappa and (Pr^R_kappa)^op that it asserts is not formalized"
+6.2.1.6,accessibility is proved only when small colimits are universal (the hypothesis of 6.2.1.5 used by the printed proof); left exactness and the infinity-topos case are proved
 6.2.2.11,"partial: left exactness of the plus construction is proved; the Cartesian fibration, cofinality and colimit formula are not stated"
 6.3.3.3,partial: accessibility of the ambient section category is not yet proved
 6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
