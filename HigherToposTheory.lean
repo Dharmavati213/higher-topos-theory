@@ -2597,6 +2597,7 @@ public import HigherToposTheory.Chapter7.OrdinarySieveComparison
 public import HigherToposTheory.Chapter7.OrdinaryTruncatedPresheaves
 public import HigherToposTheory.Chapter7.PadicCarryCocycle
 public import HigherToposTheory.Chapter7.PadicCochainInflation
+public import HigherToposTheory.Chapter7.PadicCohomologyRefinement
 public import HigherToposTheory.Chapter7.PadicContinuousH2
 public import HigherToposTheory.Chapter7.PadicFiniteCochains
 public import HigherToposTheory.Chapter7.PadicFiniteRepresentation
