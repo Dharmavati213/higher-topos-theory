@@ -16,6 +16,7 @@ import all HigherToposTheory.Chapter1.SimplicialNerve
 import all HigherToposTheory.Chapter2.CartesianEdges
 import HigherToposTheory.Chapter2.MinimalInnerFibrations
 import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
+import HigherToposTheory.Chapter5.AccKappaSubcategory
 import HigherToposTheory.Chapter2.EnrichedCartesianSquares
 import HigherToposTheory.Chapter5.SimplicialModelUniverseTransport
 import HigherToposTheory.Chapter2.OvercategoryRightFibration
@@ -145,17 +146,6 @@ theorem p1_point {S : SSet.{u}} [S.KanComplex] (hS : IsCofibrant S ∧ IsFibrant
       KanCat.of S := rfl
   rw [h]
   with_unfolding_all exact simplicialNerveEnrichmentULiftIso_ofObjects.{u, u+1} KanCat.{u} (KanCat.of S)
-
-theorem nonempty_iso_app_of_areHomotopic {A B : SSet.{u}} [B.Quasicategory] {F G : A ⟶ B}
-    (h : AreHomotopic F G) (x : A _⦋0⦌) :
-    Nonempty (SSet.HomotopyCategory.mk (F.app (op ⦋0⦌) x) ≅
-      SSet.HomotopyCategory.mk (G.app (op ⦋0⦌) x)) := by
-  obtain ⟨H, h₀, h₁, hH⟩ := exists_equivalenceCylinder_of_homotopic h
-  have hi := (EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff H).1 hH x
-  have hs : B.δ 1 (cylinderEdge H x) = F.app _ x := by rw [cylinderEdge_src, h₀]
-  have ht : B.δ 0 (cylinderEdge H x) = G.app _ x := by rw [cylinderEdge_tgt, h₁]
-  exact ⟨eqToIso (congrArg _ hs.symm) ≪≫
-    asIso (SSet.HomotopyCategory.homMk (Edge.mk' (cylinderEdge H x))) ≪≫ eqToIso (congrArg _ ht)⟩
 
 
 theorem comparison_vertex_coneDiagram {S : SSet.{u}} (hS : IsCofibrant S ∧ IsFibrant S)
