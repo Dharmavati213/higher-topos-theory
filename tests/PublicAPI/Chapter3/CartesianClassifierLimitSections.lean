@@ -38,3 +38,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.limitValueSectionsIso,
     ``HigherToposTheory.limitValueSectionsIso_hom,
     ``HigherToposTheory.limitCartesianSectionsIso]
+
+-- Used for HTT 6.3.3.6 over an arbitrary simplicial set
+example : List Lean.Name :=
+  [``HigherToposTheory.markedAnodyne_rightConePointSection]

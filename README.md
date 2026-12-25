@@ -20,6 +20,24 @@ reviewing their subsections. The repository uses original notes and Lean
 code with references by number and page. Keep copies of the book, its prose,
 and screenshots out of the repository.
 
+## Review and integration
+
+For a stacked PR, list its parents and the exact Book base. Record the
+[review](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/adversarial-review.md)
+on the Hub work unit with the full head SHA. Describe the review context,
+local correctness and source applicability separately. A fresh-context
+subagent in the same thread can give an independent judgment. A separate
+account, device or model is optional. Recheck changes after a push and
+respect required GitHub approvals.
+
+Before restacking, check the current
+[Staging handoff](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/staging.md).
+Use the [batch preflight](docs/batch-preflight.md) to prepare the integration
+notice, the [ledger report](docs/ledger-handoffs.md) to find partial or stale
+entries, and the [maintenance report](docs/maintenance.md) to investigate
+import candidates. These reports are advisory. Confirm findings before
+changing credit, removing imports or clearing a batch.
+
 ## Generated Book root
 
 For module changes use Python 3.10+ in a clean worktree. Run these commands
@@ -148,7 +166,12 @@ machine with little memory, limit Lean's worker pool, for example
 
 Run the Python checks only when their inputs change. Run the source ledger check
 below when `docs/ledger.csv` changes, and `python3 -m unittest
-tests.test_source_index` when `tools/` changes.
+tests.test_source_index tests.test_ledger_drift` when `tools/` changes.
+
+Run `python3 tools/check_ledger_drift.py` when `docs/ledger.csv` or a headline
+docstring such as `/-- **HTT Lemma 1.2.3.4.**` changes. It fails when a headlined
+item is not `proved` in the ledger: update the row, or record the reason in
+`tools/ledger_drift_allowlist.csv`.
 
 To reproduce the source ledger check, use Python 3 and
 Poppler's `pdftotext`. The check validates the source checksum and reads its PDF

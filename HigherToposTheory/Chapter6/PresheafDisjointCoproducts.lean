@@ -1,9 +1,7 @@
 module
 
-public import HigherToposTheory.Chapter6.SmallUniversalColimits
 public import HigherToposTheory.Chapter5.PrintedPresheafDensity
 public import HigherToposTheory.Chapter6.DisjointCoproductPullback
-import HigherToposTheory.Chapter6.UniversalColimitsLocalization
 import all HigherToposTheory.Chapter6.SubterminalPresheaves
 import all HigherToposTheory.Chapter6.DisjointCoproductPullback
 import all HigherToposTheory.Chapter5.PrintedYonedaLimits
@@ -12,19 +10,17 @@ import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 /-!
 # Disjoint coproducts in space-valued presheaves
 
-The original space-valued functor quasicategory inherits disjoint coproducts
-from spaces: initial objects, pushouts and pullbacks are tested by evaluation
-at every original vertex.
-
-Universality of small colimits in presheaves is
-`printedPresheaves_hasSmallUniversalColimits`
-(`HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafUniversalColimits`).
+Disjointness of coproducts is tested by evaluation at every original vertex:
+initial objects and pushouts in the original space-valued functor
+quasicategory are pointwise, and so are pullbacks. Universality of small
+colimits in the same functor quasicategory is
+`functorSpaces_hasSmallUniversalColimits` on Book main.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
-open LeanFormalizations.Quasicategories (arrowEndpoint arrowEndpoint_postcomp IsInitial)
+open LeanFormalizations.Quasicategories (IsInitial)
 open scoped Simplicial
 
 universe u
