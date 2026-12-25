@@ -61,7 +61,7 @@ noncomputable section
 
 /-! ### Direct images of hypercomplete objects -/
 
-\1private theorem mem_infinityConnectiveEdges {C : SSet.{u}} {a b : C _⦋0⦌} {e : Edge a b}
+private theorem mem_infinityConnectiveEdges {C : SSet.{u}} {a b : C _⦋0⦌} {e : Edge a b}
     (he : IsNConnective ⊤ e) :
     SSet.yonedaEquiv.symm e.edge ∈ infinityConnectiveEdges C := by
   change IsNConnective ⊤ (Edge.mk' (SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge)))
