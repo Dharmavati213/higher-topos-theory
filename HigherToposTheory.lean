@@ -2444,6 +2444,7 @@ public import HigherToposTheory.Chapter6.NToposSheafEquivalence
 public import HigherToposTheory.Chapter6.NToposValueTruncation
 public import HigherToposTheory.Chapter6.OneToposClassifier
 public import HigherToposTheory.Chapter6.OrdinaryPresheafDensityCone
+public import HigherToposTheory.Chapter6.OrdinaryPresheafDensityNaturality
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
 public import HigherToposTheory.Chapter6.OrdinaryToposClassifier
 public import HigherToposTheory.Chapter6.OvercategoryAccessibility
