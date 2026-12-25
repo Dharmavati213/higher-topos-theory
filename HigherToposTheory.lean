@@ -2447,6 +2447,7 @@ public import HigherToposTheory.Chapter6.OrdinaryPresheafDensityCone
 public import HigherToposTheory.Chapter6.OrdinaryPresheafDensityNaturality
 public import HigherToposTheory.Chapter6.OrdinaryPrintedYonedaDensity
 public import HigherToposTheory.Chapter6.OrdinarySheafCardinalFilteredColimits
+public import HigherToposTheory.Chapter6.OrdinarySieveDensity
 public import HigherToposTheory.Chapter6.OrdinaryToposClassifier
 public import HigherToposTheory.Chapter6.OvercategoryAccessibility
 public import HigherToposTheory.Chapter6.PointedCotensorMaps
