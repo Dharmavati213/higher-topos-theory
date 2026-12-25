@@ -2784,6 +2784,7 @@ public import HigherToposTheory.Chapter6.LTopEdges
 public import HigherToposTheory.Chapter6.LTopLimits
 public import HigherToposTheory.Chapter6.LTopProducts
 public import HigherToposTheory.Chapter6.LTopPushouts
+public import HigherToposTheory.Chapter6.LTopRTopDuality
 public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
 public import HigherToposTheory.Chapter6.LTopSubcategory
