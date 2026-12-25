@@ -2014,6 +2014,7 @@ public import HigherToposTheory.Chapter1.StrictRightMappingComposition
 public import HigherToposTheory.Chapter1.StrictSimplicialDiagrams
 public import HigherToposTheory.Chapter1.TensoredEnrichedRepresentable
 public import HigherToposTheory.Chapter1.TopologicalEquivalenceCore
+public import HigherToposTheory.Chapter1.TopologicalMonoidComponents
 public import HigherToposTheory.Chapter1.TwoObjectNormalization
 public import HigherToposTheory.Chapter1.WeakExponentialInvariance
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
