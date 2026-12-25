@@ -5669,3 +5669,30 @@ example : List Lean.Name :=
     ``HigherToposTheory.PureOrderFormulaLoci.bounded_locus,
     ``HigherToposTheory.PureOrderFormulaLoci.formula_locus,
     ``HigherToposTheory.PureOrderTypeSpaceBound.pureOrder_typeSpace_dimLE]
+
+-- PadicCarryCocycle
+example : List Lean.Name :=
+  [``WielandProfiniteSite.residue,
+    ``WielandProfiniteSite.residue_zero,
+    ``WielandProfiniteSite.residue_one,
+    ``WielandProfiniteSite.residue_add,
+    ``WielandProfiniteSite.continuous_residue,
+    ``WielandProfiniteSite.carry,
+    ``WielandProfiniteSite.mul_carry,
+    ``WielandProfiniteSite.continuous_carry,
+    ``WielandProfiniteSite.carryCochain,
+    ``WielandProfiniteSite.carry_zero_left,
+    ``WielandProfiniteSite.carry_zero_right,
+    ``WielandProfiniteSite.carry_cocycle,
+    ``WielandProfiniteSite.addHom_int_eq_zero_of_compact,
+    ``WielandProfiniteSite.carry_not_coboundary]
+
+-- PadicHomogeneousDescent
+example : List Lean.Name :=
+  [``WielandProfiniteSite.evalPadicResolution,
+    ``WielandProfiniteSite.continuous_evalPadicResolution,
+    ``WielandProfiniteSite.evalPadicResolution_injective,
+    ``WielandProfiniteSite.evalPadicResolution_action,
+    ``WielandProfiniteSite.evalHomogeneous_translate,
+    ``WielandProfiniteSite.representationContinuousZpSet,
+    ``WielandProfiniteSite.exists_finiteLevel_homogeneous]
