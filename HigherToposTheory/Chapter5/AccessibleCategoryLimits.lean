@@ -82,7 +82,7 @@ set_option backward.isDefEq.respectTransparency false
 /-- For an accessible source, the Book's accessible functors (`κ`-continuous for some small
 regular `κ`) are the functors preserving small `κ`-filtered colimits for some small regular `κ`
 (`IsAccessibleFunctorInAmbient`, the predicate of Proposition 5.4.6.6). -/
-theorem isAccessibleFunctor_iff_isAccessibleFunctorInAmbient {C D : SSet.{u + 1}}
+theorem isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ {C D : SSet.{u + 1}}
     [D.Quasicategory] (hC : IsAccessibleQuasicategory.{u, u + 1} C) (f : C ⟶ D) :
     IsAccessibleFunctor.{u, u + 1} f ↔ IsAccessibleFunctorInAmbient.{u, 0} f := by
   constructor
@@ -156,15 +156,15 @@ theorem accessibility_pullback_of_categoricalFibration {X B Y : SSet.{u + 1}}
   obtain ⟨hP, hDetect, hfst, hsnd⟩ :=
     (isJoyalHomotopyCartesian_pullback_of_categoricalFibration p q hp).accessibility.{u, 0}
       ((hInd X).1 hX) ((hInd B).1 hB) ((hInd Y).1 hY)
-      ((isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hX p).1 hpA)
-      ((isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hB q).1 hqA)
+      ((isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ hX p).1 hpA)
+      ((isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ hB q).1 hqA)
   have hPA : IsAccessibleQuasicategory.{u, u + 1} (pullback p q) := (hInd _).2 hP
-  refine ⟨hPA, (isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hPA _).2 hfst,
-    (isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hPA _).2 hsnd, ?_⟩
+  refine ⟨hPA, (isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ hPA _).2 hfst,
+    (isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ hPA _).2 hsnd, ?_⟩
   intro Z _ hZ f
-  rw [isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hZ,
-    isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hZ,
-    isAccessibleFunctor_iff_isAccessibleFunctorInAmbient hZ]
+  rw [isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ hZ,
+    isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ hZ,
+    isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ hZ]
   exact hDetect ((hInd Z).1 hZ) f
 
 /-! ### `Acc` as a vertex-edge-determined subcomplex -/

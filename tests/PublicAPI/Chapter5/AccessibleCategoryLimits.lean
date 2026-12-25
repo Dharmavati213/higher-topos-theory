@@ -6,7 +6,7 @@ open HigherToposTheory
 
 -- HTT Proposition 5.4.7.3: small limits in `Acc` and their preservation by `Acc ⊆ Cat̂∞`
 example : List Lean.Name := [
-  ``isAccessibleFunctor_iff_isAccessibleFunctorInAmbient,
+  ``isAccessibleFunctor_iff_isAccessibleFunctorInAmbient_succ,
   ``isAccessibleFunctor_of_categoricalEquivalence,
   ``isAccessibleFunctor_comp_iff_of_categoricalEquivalence_left,
   ``accessibility_pullback_of_categoricalFibration,
