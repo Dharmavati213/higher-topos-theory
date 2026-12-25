@@ -51,7 +51,7 @@ include hκ
 
 theorem hasSmallKappaFilteredColimits_presheaves :
     HasSmallKappaFilteredColimits.{u + 1, u, u} (presheaves C) κ :=
-  hasSmallKappaFilteredColimits_printedPresheaves C hκ
+  hasSmallKappaFilteredColimits_printedPresheaves_of_regular C hκ
 
 /-- Representable presheaves are `κ`-compact. -/
 theorem isKappaCompactObject_yonedaVertex (c : C _⦋0⦌) :

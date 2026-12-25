@@ -74,7 +74,7 @@ abbrev presheafKappaCompactObjects (C : SSet.{u}) (κ : Cardinal.{u}) :
 
 /-- For every small simplicial set `C : SSet.{u}` and `u`-small regular cardinal `κ`,
 `printedPresheaves C` has all `u`-small `κ`-filtered colimits. -/
-theorem hasSmallKappaFilteredColimits_printedPresheaves (C : SSet.{u}) {κ : Cardinal.{u}}
+theorem hasSmallKappaFilteredColimits_printedPresheaves_of_regular (C : SSet.{u}) {κ : Cardinal.{u}}
     (hκ : κ.IsRegular) :
     HasSmallKappaFilteredColimits.{u + 1, u, u} (printedPresheaves C) κ :=
   ⟨inferInstance, hκ, fun {_} _ _ d ↦ admitsSmallColimits_printedPresheaves C d⟩
@@ -293,7 +293,7 @@ theorem isKappaCompactObject_printedPresheaves_iff (C : SSet.{u}) {κ : Cardinal
             (SSet.HomotopyCategory.mk (colimitConeApex q))) := by
   let P := printedPresheaves C
   have hCol : HasSmallKappaFilteredColimits.{u + 1, u, u} P κ :=
-    hasSmallKappaFilteredColimits_printedPresheaves C hκ
+    hasSmallKappaFilteredColimits_printedPresheaves_of_regular C hκ
   constructor
   · intro hX
     let K := printedYonedaDensityIndex C X
@@ -421,7 +421,7 @@ theorem isKappaCompactObject_printedPresheaves_iff_lifted (C : SSet.{u}) {κ : C
       (SSet.uliftFunctor.{u + 1, u}).map p, q, hqBase, hqCol, hRet⟩
   · rintro ⟨K, hK, p, q, hqBase, hqCol, ⟨hRet⟩⟩
     have hCol : HasSmallKappaFilteredColimits.{u + 1, u, u} (printedPresheaves C) κ :=
-      hasSmallKappaFilteredColimits_printedPresheaves C hκ
+      hasSmallKappaFilteredColimits_printedPresheaves_of_regular C hκ
     have hApexComp : IsKappaCompactObject.{u + 1, u, u} κ (colimitConeApex q) := by
       refine hqCol.isKappaCompactObject_of_vertexwise hCol hK fun l ↦ ?_
       rw [hqBase]
@@ -460,7 +460,7 @@ theorem isKappaClosed_of_exists_leftAdjoint_printedYonedaToKappaCompact
   have hjFF : SimplicialMap.IsFullyFaithful (printedYonedaToKappaCompact C hκ) :=
     printedYonedaToKappaCompact_isFullyFaithful C hκ
   have hColP : HasSmallKappaFilteredColimits.{u + 1, u, u} (printedPresheaves C) κ :=
-    hasSmallKappaFilteredColimits_printedPresheaves C hκ
+    hasSmallKappaFilteredColimits_printedPresheaves_of_regular C hκ
   refine ⟨inferInstance, hκ, fun {K} hK p ↦ ?_⟩
   let : FunctorToTypes.Small.{u} (U.obj K) := fun _ ↦ small_of_injective ULift.down_injective
   obtain ⟨q, hqBase, hqCol⟩ :=

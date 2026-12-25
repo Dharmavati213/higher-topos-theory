@@ -47,7 +47,7 @@ example (C : SSet.{u}) [C.Quasicategory] (hIdem : IsIdempotentComplete C)
 
 def exportedDeclarations : List Lean.Name := [
   ``HigherToposTheory.presheafKappaCompactObjects,
-  ``HigherToposTheory.hasSmallKappaFilteredColimits_printedPresheaves,
+  ``HigherToposTheory.hasSmallKappaFilteredColimits_printedPresheaves_of_regular,
   ``HigherToposTheory.isKappaCompactObject_printedYonedaVertex,
   ``HigherToposTheory.printedYonedaToKappaCompact,
   ``HigherToposTheory.printedYonedaToKappaCompact_ι,

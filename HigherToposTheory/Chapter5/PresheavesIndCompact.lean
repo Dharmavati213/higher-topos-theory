@@ -151,7 +151,7 @@ theorem categoricalEquivalences_of_areHomotopic (C : SSet.{u}) {κ : Cardinal.{u
         HomotopyCategory.mk ((i ≫ Q.ι).app (op ⦋0⦌) d)) :=
     nonempty_iso_app_of_areHomotopic hFi d
   refine (IndEquivalenceCriterion.categoricalEquivalences_iff_of_kappaContinuous D hκ
-    (hasSmallKappaFilteredColimits_printedPresheaves C hκ) hF).2 ⟨?_, ?_, ?_⟩
+    (hasSmallKappaFilteredColimits_printedPresheaves_of_regular C hκ) hF).2 ⟨?_, ?_, ?_⟩
   · -- (i) `j ≫ F` is fully faithful.
     exact isFullyFaithful_of_areHomotopic hFi.symm
       (hiff.comp (isFullyFaithful_kappaCompactObjects_ι C κ))
@@ -199,7 +199,7 @@ theorem presheaves_ind_compact (C : SSet.{u}) {κ : Cardinal.{u}} (hκ : κ.IsRe
   obtain ⟨D, hD, i, hi⟩ := exists_small_categoricalEquivalence_kappaCompactObjects C hκ
   exact ⟨D, hD, i, hi,
     IndEquivalenceCriterion.exists_kappaContinuous_extension D hκ
-      (hasSmallKappaFilteredColimits_printedPresheaves C hκ) _,
+      (hasSmallKappaFilteredColimits_printedPresheaves_of_regular C hκ) _,
     fun _ hF hFi ↦ categoricalEquivalences_of_areHomotopic C hκ hi hF hFi⟩
 
 end
