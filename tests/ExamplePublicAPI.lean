@@ -5831,3 +5831,33 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.exists_mem_kernelFixedSubmodule,
     ``WielandProfiniteSite.discreteIntegralToAbelianSheaf_faithful,
     ``WielandProfiniteSite.discreteIntegralToAbelianSheaf_full]
+
+-- PadicFiniteCochains
+example : List Lean.Name :=
+  [``WielandProfiniteSite.reduceTuple,
+    ``WielandProfiniteSite.reduceTuple_surjective,
+    ``WielandProfiniteSite.reduction_eq_of_le,
+    ``WielandProfiniteSite.continuous_padicReduction,
+    ``WielandProfiniteSite.continuous_reduceTuple,
+    ``WielandProfiniteSite.exists_level_const_on_fibers,
+    ``WielandProfiniteSite.factorAtLevel,
+    ``WielandProfiniteSite.continuous_iff_factorsThroughReduction,
+    ``WielandProfiniteSite.exists_common_level_fixed,
+    ``WielandProfiniteSite.exists_factorization_fixed_values]
+
+-- PadicOrdinaryFiniteCohomology
+example : List Lean.Name :=
+  [``WielandProfiniteSite.ordinaryFiniteRep,
+    ``WielandProfiniteSite.ordinaryFiniteClassMap,
+    ``WielandProfiniteSite.finiteStageComparison,
+    ``WielandProfiniteSite.finiteStageComparison_natural,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyDiagram,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyDiagram_map,
+    ``WielandProfiniteSite.finiteCohomologyDiagramComparison,
+    ``WielandProfiniteSite.ordinaryFiniteInflation,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyCocone,
+    ``WielandProfiniteSite.ordinaryFiniteCohomologyCocone_ι_app,
+    ``WielandProfiniteSite.isColimit_ordinaryFiniteCohomology,
+    ``WielandProfiniteSite.exists_ordinaryFiniteInflation_class,
+    ``WielandProfiniteSite.ordinaryFiniteInflation_eq_zero_iff,
+    ``WielandProfiniteSite.continuousCohomology_subsingleton_iff_eventualOrdinary]
