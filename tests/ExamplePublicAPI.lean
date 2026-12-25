@@ -5532,7 +5532,11 @@ example : List Lean.Name :=
 
 -- PrRKappaLimits
 example : List Lean.Name :=
-  [``HigherToposTheory.catKappaFiltered,
+  [``HigherToposTheory.prRSubcategory,
+    ``HigherToposTheory.largePrR,
+    ``HigherToposTheory.prLSubcategory,
+    ``HigherToposTheory.largePrL,
+    ``HigherToposTheory.catKappaFiltered,
     ``HigherToposTheory.catInfinitySubcategory_mono,
     ``HigherToposTheory.prRKappa_le_prR,
     ``HigherToposTheory.range_le_prRKappa,

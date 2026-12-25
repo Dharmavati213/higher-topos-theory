@@ -12,8 +12,13 @@ p. 503). Proposition 5.5.7.6 says that `Pr^R_κ` admits small limits and that th
 
 ## Definition 5.5.3.1
 
-`Pr^R` is `prRAt` (large form `prR`) from `Chapter5.PresentableSubcategories`: presentable
-quasicategories with the accessible limit-preserving functors between them.
+`prRSubcategory` and `prLSubcategory` are the subcategories of `catInfinity.{max u v}` on the presentable
+quasicategories whose morphisms are the accessible limit-preserving functors, respectively the
+colimit-preserving functors. Accessibility of a functor (HTT Definition 5.4.2.5) is
+`κ`-continuity for some `u`-small regular cardinal `κ`, written out in place. `prLOp` in
+`Chapter6.UniversalColimitsClassification` is the opposite form of `prLSubcategory`.
+The statements below use `prRAt` (large form `prR`) from
+`Chapter5.PresentableSubcategories` for `Pr^R`.
 
 ## The cited inputs
 
@@ -60,6 +65,34 @@ universe u v
 namespace HigherToposTheory
 
 noncomputable section
+
+/-! ### Definition 5.5.3.1 -/
+
+set_option linter.checkUnivs false in
+/-- **HTT Definition 5.5.3.1 (`Pr^R`).** The subcategory of `catInfinity.{max u v}` whose
+objects are the presentable quasicategories and whose morphisms are the accessible functors
+(`κ`-continuous for some `u`-small regular `κ`, HTT Definition 5.4.2.5) preserving `u`-small
+limits. At `v = u + 1` it is `Pr^R ⊆ \widehat{Cat}_∞` (`largePrR`). -/
+@[expose] def prRSubcategory : (catInfinity.{max u v}).Subcomplex :=
+  catInfinitySubcategory.{max u v}
+    (fun C ↦ IsPresentableQuasicategory.{u, max u v} C.1)
+    (fun _ _ G ↦ (∃ κ : Cardinal.{u}, IsSmallKappaContinuous.{max u v, u, u} G κ) ∧
+      PreservesSmallLimitDiagrams.{u} G)
+
+/-- **HTT Definition 5.5.3.1** `Pr^R ⊆ \widehat{Cat}_∞`. -/
+abbrev largePrR : (largeCatInfinity.{u}).Subcomplex := prRSubcategory.{u, u + 1}
+
+set_option linter.checkUnivs false in
+/-- **HTT Definition 5.5.3.1 (`Pr^L`).** The subcategory of `catInfinity.{max u v}` whose
+objects are the presentable quasicategories and whose morphisms are the functors preserving
+`u`-small colimits. -/
+@[expose] def prLSubcategory : (catInfinity.{max u v}).Subcomplex :=
+  catInfinitySubcategory.{max u v}
+    (fun C ↦ IsPresentableQuasicategory.{u, max u v} C.1)
+    (fun _ _ F ↦ PresheafAmbient.PreservesSmallColimits.{u} F)
+
+/-- **HTT Definition 5.5.3.1** `Pr^L ⊆ \widehat{Cat}_∞`. -/
+abbrev largePrL : (largeCatInfinity.{u}).Subcomplex := prLSubcategory.{u, u + 1}
 
 /-- The subcategory of `catInfinity.{max u v}` of quasicategories admitting `u`-small
 `κ`-filtered colimits and `κ`-continuous functors (HTT Remark 5.4.7.13, first case, for the
