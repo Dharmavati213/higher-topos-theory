@@ -261,7 +261,7 @@ theorem isSieveLimit_sieveLimitPresheaf (J : InfinityGrothendieckTopology C) {c 
     (S : ObjectSieve c) (hS : S ∈ J.sieves c) (F : (presheaves C) _⦋0⦌)
     (v : (simplicialOvercategory (SSet.const c : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌) :
     IsSieveLimit (ObjectSieve.pullback (overVertexEdge c v)
-        ((overVertexEdge_target c v).symm ▸ S)) F 
+        ((overVertexEdge_target c v).symm ▸ S)) F
       ((presheaves.vertexEquiv _ (sieveLimitPresheaf J S hS F)).app (op ⦋0⦌) (ULift.up (opObjEquiv.symm v))) := by
   let y := (sievePullbackSection J S hS).app (op ⦋0⦌) v
   obtain ⟨κ, hκ, hpt, hlim⟩ :=
@@ -296,7 +296,7 @@ theorem isSieveLimit_sieveLimitPresheafOfSieve {c : C _⦋0⦌} (S : ObjectSieve
     (F : (presheaves C) _⦋0⦌)
     (v : (simplicialOvercategory (SSet.const c : (Δ[0] : SSet.{u}) ⟶ C)) _⦋0⦌) :
     IsSieveLimit (ObjectSieve.pullback (overVertexEdge c v)
-        ((overVertexEdge_target c v).symm ▸ S)) F 
+        ((overVertexEdge_target c v).symm ▸ S)) F
       ((presheaves.vertexEquiv _ (sieveLimitPresheafOfSieve S F)).app (op ⦋0⦌)
         (ULift.up (opObjEquiv.symm v))) :=
   isSieveLimit_sieveLimitPresheaf _ S trivial F v
