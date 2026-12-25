@@ -2530,6 +2530,7 @@ public import HigherToposTheory.Chapter7.KSpaceDependentProduct
 public import HigherToposTheory.Chapter7.LowDegreeNonabelianCohomologyDim
 public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.NisnevichEtalePointHeight
+public import HigherToposTheory.Chapter7.NisnevichSplittingFiltration
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.PointSheaves
