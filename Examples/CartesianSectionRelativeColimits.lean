@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter6.CartesianSectionRelativeColimits
 import HigherToposTheory.Chapter6.CartesianSectionColimitComparison
+import HigherToposTheory.Chapter6.CartesianSectionColimitBaseChange
 import HigherToposTheory.Chapter1.SimplicialJoinStructure
 import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter3.CartesianEquivalenceClosure
