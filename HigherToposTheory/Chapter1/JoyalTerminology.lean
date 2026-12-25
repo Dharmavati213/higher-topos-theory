@@ -37,7 +37,7 @@ def evalAt {X Y : SSet.{u}} (x : X _⦋0⦌) : (ihom X).obj Y ⟶ Y :=
 theorem eval_vertex {X Y : SSet.{u}} (x : X _⦋0⦌) (f : X ⟶ Y) :
     (evalAt x).app _ (vertex f) = f.app _ x := by
   let p : X ⊗ (Δ[0] : SSet.{u}) ⟶ Y := fst _ _ ≫ f
-  
+
   have hu := MonoidalClosed.uncurry_curry (A := X) (X := (Δ[0] : SSet.{u})) p
   rw [MonoidalClosed.uncurry_eq] at hu
   have hp := ConcreteCategory.congr_hom (C := Type u) (NatTrans.congr_app hu (op ⦋0⦌))
