@@ -2706,6 +2706,7 @@ public import HigherToposTheory.Chapter6.EtaleToposSubcategory
 public import HigherToposTheory.Chapter6.FactorizationFamilies
 public import HigherToposTheory.Chapter6.FiberwiseEquivalences
 public import HigherToposTheory.Chapter6.FibrewiseComponents
+public import HigherToposTheory.Chapter6.FilteredCompactRetract
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.CofinalRightKan
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.CofinalRightKanAccessibility
