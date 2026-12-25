@@ -2385,6 +2385,7 @@ public import HigherToposTheory.Chapter5.AdjunctionUnitComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitExchange
 public import HigherToposTheory.Chapter5.AdjunctionUnitInitial
 public import HigherToposTheory.Chapter5.CatInfinityEdgeFunctors
+public import HigherToposTheory.Chapter5.CatInfinityRexKappaFilteredColimits
 public import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
 public import HigherToposTheory.Chapter5.CocartesianSectionTriangleEvaluation
 public import HigherToposTheory.Chapter5.CocompletionInclusionAdjoint
