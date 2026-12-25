@@ -42,9 +42,11 @@ used in the hypercover description of the shape in
 ## Boundary
 
 The construction of a split representable hypercover mapping to a given strict local acyclic
-fibration over `yX` (DHI §5, the cell-by-cell resolution in steps 2–3 of Hub #4070) is **not**
-proved here. It is the explicit hypothesis `HasSplitResolutions J X` of
-`exists_split_refinement`. Everything else in the refinement lemma is proved, at full
+fibration over `yX` (DHI §5, the cell-by-cell resolution in steps 2–3 of Hub #4070) is not
+proved in this module. It is the explicit hypothesis `HasSplitResolutions J X` of
+`exists_split_refinement`, discharged for every small site in
+`HigherToposTheory/Chapter7/SplitHypercoverResolution.lean`
+(`SplitHypercoverResolution.hasSplitResolutions`). Everything else in the refinement lemma is proved, at full
 generality: arbitrary small site, arbitrary `U`, `F`, `G`, finite monomorphism `K ⟶ L`.
 
 This follows the sketch on Hub #4070.
@@ -390,8 +392,8 @@ def IsSplitHypercover {X : C} {W : Cᵒᵖ ⥤ SSet.{u}} (p : W ⟶ representabl
 
 /-- **Split resolutions over `X`** (DHI §5): every strict local acyclic fibration `E ⟶ yX`
 receives a map over `yX` from a split hypercover. This is the cell-by-cell construction of
-steps 2–3 of Hub #4070; it is not proved here and enters `exists_split_refinement` as a
-hypothesis. -/
+steps 2–3 of Hub #4070; it enters `exists_split_refinement` as a hypothesis and is proved for
+every small site by `SplitHypercoverResolution.hasSplitResolutions`. -/
 def HasSplitResolutions (X : C) : Prop :=
   ∀ (E : Cᵒᵖ ⥤ SSet.{u}) (q : E ⟶ representableSSet X), StrictLocalAcyclic J q →
     ∃ (W : Cᵒᵖ ⥤ SSet.{u}) (p : W ⟶ representableSSet X) (r : W ⟶ E),
