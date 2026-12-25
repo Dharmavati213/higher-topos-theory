@@ -10,7 +10,7 @@ ref,reason
 5.4.1.8,"ledger status is refuted: the printed essential-smallness conclusion fails, and the corrected conclusion is proved"
 5.4.7.4,headline uses compact-generation accessibility; row not re-reviewed since 5.4.2.2 (1) <=> (3) landed
 5.4.7.10,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved unconditionally"
-5.4.7.11,"corrected form only: assumes repleteness and a strict-limit encoding of (a), which are not in the printed statement"
+5.4.7.11,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved"
 5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
 5.4.7.17,"conditional on planned inputs, coCartesian case only"
 5.5.4.17,the right adjoint f* is supplied as a hypothesis; its existence for a colimit-preserving f is Corollary 5.5.2.9 (planned)
