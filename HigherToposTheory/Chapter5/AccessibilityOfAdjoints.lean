@@ -9,7 +9,7 @@ import HigherToposTheory.Chapter5.AccessibilityRankRecognition
 import all HigherToposTheory.Chapter5.CompactDiagramObjectsRelative
 import HigherToposTheory.Chapter5.CompactYonedaInInd
 import all HigherToposTheory.Chapter5.FilteredSections
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
 import all HigherToposTheory.Chapter5.IndUniversalPropertyFixedAmbient
 import all HigherToposTheory.Chapter5.PrintedPresheafEvaluation
