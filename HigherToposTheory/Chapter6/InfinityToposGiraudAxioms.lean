@@ -13,6 +13,11 @@ import HigherToposTheory.Chapter6.SliceTopoi
 * `presentableHasPullbacks`: the hypothesis `PresentableHasPullbacks` of `htt61319` holds, by
   [HTT Corollary 5.5.2.4](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=482)
   (`PresentableTruncatedMorphisms.presentableHasPullbacks`).
+* `SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_hasColimitDescent`: the descent
+  condition of `SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_descent` is
+  `HasColimitDescent`. It lives here rather than in `SmallColimitDescent` so that that module does
+  not import `GiraudAxiomsFromDescent`, whose public declarations clash with private helpers in
+  modules downstream of `SmallColimitDescent`.
 * `IsPresentableQuasicategory.universal_and_cartesianArrowPushouts_iff_hasColimitDescent`: the
   equivalence (1) ⇔ (4) of
   [HTT Theorem 6.1.3.9](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=566) for a presentable
@@ -36,7 +41,7 @@ open CategoryTheory Limits MonoidalClosed SSet
 open LeanFormalizations.Quasicategories (arrowEndpoint)
 open scoped Simplicial
 
-universe u v
+universe u v w
 
 namespace HigherToposTheory
 
@@ -45,6 +50,16 @@ evaluation on its arrows is a Cartesian fibration. This discharges the hypothesi
 `PresentableHasPullbacks` of HTT Proposition 6.1.3.19 (`htt61319`) in every ambient universe. -/
 theorem presentableHasPullbacks : PresentableHasPullbacks.{u, max (u + 1) v} :=
   PresentableTruncatedMorphisms.presentableHasPullbacks
+
+/-- The descent condition of `SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_descent`
+is `HasColimitDescent`, condition (4) of HTT Theorem 6.1.3.9. -/
+theorem SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_hasColimitDescent
+    {X : SSet.{w}} [X.Quasicategory]
+    (hp : IsCartesianFibration (arrowEndpoint X 1))
+    (hColim : PresheafAmbient.AdmitsSmallColimits.{u} X) :
+    HasSmallUniversalColimits.{w, u} X ∧ HasCartesianArrowPushouts X ↔
+      HasColimitDescent.{u, w} X :=
+  (SmallColimitDescent.universal_and_cartesianArrowPushouts_iff_descent hp hColim).trans Iff.rfl
 
 variable {X : SSet.{max (u + 1) v}}
 
