@@ -589,6 +589,9 @@ theorem preservesShapes_iff_lifts (P : AddCommGrpCat.{u}) :
     exact congrArg (fun g => TypeCat.Hom.hom g (AddCommGrpCat.ofHom h)) he
 
 
+/-- HTT Example 5.5.8.21 for ordinary abelian groups: projectivity is equivalent to
+preservation of simplicial colimits by the actual Set-valued covariant Hom functor.
+This does not assert the subsequent Spaces-valued or derived-category comparison. -/
 theorem projective_iff_simplicialRealizations (P : AddCommGrpCat.{u}) :
     CategoryTheory.Projective P ↔ PreservesColimitsOfShape SimplexCategoryᵒᵖ (coyoneda.obj (op P)) := by
   rw [preservesShapes_iff_lifts]
@@ -603,5 +606,43 @@ theorem projective_iff_simplicialRealizations (P : AddCommGrpCat.{u}) :
     obtain ⟨g,hg⟩ := h p.hom ((AddCommGrpCat.epi_iff_surjective p).1 he) f.hom
     exact ⟨AddCommGrpCat.ofHom g, AddCommGrpCat.hom_ext hg⟩
 
+
+/-- The free cyclic abelian group is a positive test of the bundled realization theorem. -/
+theorem int_preserves_simplicialRealizations :
+    PreservesColimitsOfShape SimplexCategoryᵒᵖ
+      (coyoneda.obj (op (AddCommGrpCat.of ℤ))) := by
+  apply (projective_iff_simplicialRealizations (AddCommGrpCat.of ℤ)).mp
+  constructor
+  intro E X f p he
+  obtain ⟨b, hb⟩ := ((AddCommGrpCat.epi_iff_surjective p).1 he) (f.hom 1)
+  let g : ℤ →+ E := AddMonoidHom.mk' (fun n ↦ n • b) (fun a c ↦ add_zsmul _ a c)
+  refine ⟨AddCommGrpCat.ofHom g, AddCommGrpCat.hom_ext ?_⟩
+  apply AddMonoidHom.ext
+  intro n
+  change p.hom (n • b) = f.hom n
+  calc
+    p.hom (n • b) = n • p.hom b := map_zsmul p.hom n b
+    _ = n • f.hom 1 := by rw [hb]
+    _ = f.hom (n • (1 : ℤ)) := (map_zsmul f.hom n 1).symm
+    _ = f.hom n := by simp
+
+/-- The cyclic group of order two fails the bundled preservation theorem:
+the identity cannot lift through the original surjection from the integers. -/
+theorem mod2_not_preserves_simplicialRealizations :
+    ¬ PreservesColimitsOfShape SimplexCategoryᵒᵖ
+      (coyoneda.obj (op (AddCommGrpCat.of (Fin 2)))) := by
+  intro h
+  let _ : CategoryTheory.Projective (AddCommGrpCat.of (Fin 2)) :=
+    (projective_iff_simplicialRealizations (AddCommGrpCat.of (Fin 2))).mpr h
+  let _ : Epi (AddCommGrpCat.ofHom HCF.HTT55821.mod2) :=
+    (AddCommGrpCat.epi_iff_surjective _).2 HCF.HTT55821.mod2_surj
+  obtain ⟨f, hf⟩ := CategoryTheory.Projective.factors (P := AddCommGrpCat.of (Fin 2))
+    (AddCommGrpCat.ofHom (AddMonoidHom.id (Fin 2))) (AddCommGrpCat.ofHom HCF.HTT55821.mod2)
+  have h1 := congrArg (fun k : Fin 2 →+ Fin 2 ↦ k 1)
+    (congrArg AddCommGrpCat.Hom.hom hf)
+  change HCF.HTT55821.mod2 (f.hom 1) = (1 : Fin 2) at h1
+  rw [HCF.HTT55821.zero_int_hom f.hom] at h1
+  exact (by decide : (0 : Fin 2) ≠ 1)
+    (by simpa only [AddMonoidHom.zero_apply, map_zero] using h1)
 
 end HCF.AbelianRealization
