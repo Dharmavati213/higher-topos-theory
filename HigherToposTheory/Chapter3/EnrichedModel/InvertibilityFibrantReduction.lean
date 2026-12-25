@@ -10,14 +10,21 @@ public import Mathlib.AlgebraicTopology.ModelCategory.Over
 # The invertibility hypothesis can be tested on fibrant categories
 
 [HTT Remark A.3.2.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=880),
-April 2017, printed p. 862. Let `i : [1]_S → C` be a cofibration classifying an equivalence
-and let `F : C → C'` be a trivial cofibration. The induced map `C⟨f⁻¹⟩ → C'⟨F(f)⁻¹⟩` is a
-pushout of `F`, hence a trivial cofibration; so condition (∗) of Definition A.3.2.12 holds
-for `(C, f)` exactly when it holds for `(C', F(f))`. Choosing `C'` fibrant, the
-invertibility hypothesis only needs to be checked on fibrant enriched categories.
+April 2017, printed p. 862. Let `i : [1]_S → C` classify a morphism `f` and let
+`F : C → C'` be a trivial cofibration. The induced map `C⟨f⁻¹⟩ → C'⟨F(f)⁻¹⟩` of strict
+pushouts along `[1]_S → [1]^~_S` is a pushout of `F`, hence a trivial cofibration and in
+particular a weak equivalence. So condition (∗) of Definition A.3.2.12 holds for `(C, f)`
+exactly when it holds for `(C', F(f))`. Factoring `C → ∗` as a trivial cofibration followed
+by a fibration gives a fibrant `C'`, so the invertibility hypothesis only needs to be checked
+on fibrant enriched categories.
 
-The source deduces the first step from left properness; the cobase change of a trivial
-cofibration is used here instead, so no properness hypothesis is needed.
+The source deduces that the comparison is a weak equivalence from left properness of `Cat_S`.
+The cobase change of a trivial cofibration is used here instead, so these statements hold for
+every model structure on enriched categories, with no properness hypothesis.
+
+The second part of the file treats HTT Remark A.3.2.15: the factorization of
+Remark A.3.2.14 gives a cylinder through which the two ends of an equivalence in a fibrant
+enriched category are homotopic.
 -/
 
 @[expose] public section
@@ -41,22 +48,50 @@ variable {V : Type u} [Category.{w} V] [MonoidalCategory V] [ModelCategory V]
 local notation "w₁" => walkingArrowToIsomorphism V
 
 omit [ModelCategory V] [(weakEquivalences V).IsMonoidal] in
-/-- The comparison `C⟨f⁻¹⟩ → C'⟨F(f)⁻¹⟩` is a pushout of `F`. -/
+/-- HTT Remark A.3.2.13. The comparison `C⟨f⁻¹⟩ → C'⟨F(f)⁻¹⟩` of the strict pushouts along
+`[1]_S → [1]^~_S` is a pushout of `F`. -/
 theorem isPushout_derivedInversionMap {C C' : EnrichedCat.{w,u,w} V}
     (f : walkingArrow (𝟙_ V) ⟶ C) (F : C ⟶ C') :
     IsPushout F (pushout.inr w₁ f) (pushout.inr w₁ (f ≫ F)) (derivedInversionMap w₁ f F) :=
   ((IsPushout.of_hasPushout w₁ (f ≫ F)).flip).of_left' ((IsPushout.of_hasPushout w₁ f).flip)
 
 omit [ModelCategory V] [(weakEquivalences V).IsMonoidal] in
-/-- HTT Remark A.3.2.13. Along a trivial cofibration `F : C → C'`, condition (∗) holds for
-`f` exactly when it holds for `F(f)`. -/
+/-- HTT Remark A.3.2.13. Along a trivial cofibration `F : C → C'`, the comparison
+`C⟨f⁻¹⟩ → C'⟨F(f)⁻¹⟩` is a trivial cofibration. -/
+theorem trivialCofibrations_derivedInversionMap {C C' : EnrichedCat.{w,u,w} V}
+    (f : walkingArrow (𝟙_ V) ⟶ C) (F : C ⟶ C') [Cofibration F] [WeakEquivalence F] :
+    trivialCofibrations _ (derivedInversionMap w₁ f F) :=
+  (trivialCofibrations _).of_isPushout (isPushout_derivedInversionMap f F).flip
+    (mem_trivialCofibrations F)
+
+omit [ModelCategory V] [(weakEquivalences V).IsMonoidal] in
+/-- HTT Remark A.3.2.13. Along a trivial cofibration `F : C → C'`, the comparison
+`C⟨f⁻¹⟩ → C'⟨F(f)⁻¹⟩` is a weak equivalence. -/
+theorem weakEquivalence_derivedInversionMap_of_trivialCofibration
+    {C C' : EnrichedCat.{w,u,w} V}
+    (f : walkingArrow (𝟙_ V) ⟶ C) (F : C ⟶ C') [Cofibration F] [WeakEquivalence F] :
+    WeakEquivalence (derivedInversionMap w₁ f F) :=
+  ((mem_trivialCofibrations_iff _).1 (trivialCofibrations_derivedInversionMap f F)).2
+
+/-- HTT Remark A.3.2.13, for the weak equivalences of A.3.2.1: along a trivial cofibration
+`F : C → C'`, the comparison `C⟨f⁻¹⟩ → C'⟨F(f)⁻¹⟩` is an equivalence of enriched
+categories. -/
+theorem enrichedWeakEquivalences_derivedInversionMap
+    (hW : weakEquivalences (EnrichedCat.{w,u,w} V) = enrichedWeakEquivalences V)
+    {C C' : EnrichedCat.{w,u,w} V}
+    (f : walkingArrow (𝟙_ V) ⟶ C) (F : C ⟶ C') [Cofibration F] [WeakEquivalence F] :
+    enrichedWeakEquivalences V (derivedInversionMap w₁ f F) := by
+  rw [← hW, ← weakEquivalence_iff]
+  exact weakEquivalence_derivedInversionMap_of_trivialCofibration f F
+
+omit [ModelCategory V] [(weakEquivalences V).IsMonoidal] in
+/-- HTT Remark A.3.2.13. Along a trivial cofibration `F : C → C'`, the conclusion of
+condition (∗) holds for `f` exactly when it holds for `F(f)`. -/
 theorem weakEquivalence_inr_iff_of_trivialCofibration {C C' : EnrichedCat.{w,u,w} V}
     (f : walkingArrow (𝟙_ V) ⟶ C) (F : C ⟶ C') [Cofibration F] [WeakEquivalence F] :
     WeakEquivalence (pushout.inr w₁ f) ↔ WeakEquivalence (pushout.inr w₁ (f ≫ F)) := by
-  have hG := (trivialCofibrations _).of_isPushout (isPushout_derivedInversionMap f F).flip
-    (mem_trivialCofibrations F)
   let : WeakEquivalence (derivedInversionMap w₁ f F) :=
-    ((mem_trivialCofibrations_iff _).1 hG).2
+    weakEquivalence_derivedInversionMap_of_trivialCofibration f F
   have fac := inr_derivedInversionMap w₁ f F
   constructor
   · intro _
@@ -68,8 +103,26 @@ theorem weakEquivalence_inr_iff_of_trivialCofibration {C C' : EnrichedCat.{w,u,w
     rw [← fac] at this
     exact weakEquivalence_of_postcomp_of_fac (g := derivedInversionMap w₁ f F) rfl
 
+/-- HTT Remark A.3.2.13. Let `f` be a cofibration classifying a morphism and `F : C → C'` a
+trivial cofibration. Then `F(f)` is again a cofibration, it is invertible in the homotopy
+category exactly when `f` is, and assertion (∗) holds for `(C, f)` if and only if it holds for
+`(C', F(f))`. -/
+theorem invertibilityCondition_iff_of_trivialCofibration
+    (hW : weakEquivalences (EnrichedCat.{w,u,w} V) = enrichedWeakEquivalences V)
+    {C C' : EnrichedCat.{w,u,w} V} (f : walkingArrow (𝟙_ V) ⟶ C) [Cofibration f]
+    (F : C ⟶ C') [Cofibration F] [WeakEquivalence F] :
+    Cofibration (f ≫ F) ∧
+      (IsIso (localizedClassifiedEdge (f ≫ F)) ↔ IsIso (localizedClassifiedEdge f)) ∧
+      ((IsIso (localizedClassifiedEdge f) → WeakEquivalence (pushout.inr w₁ f)) ↔
+        (IsIso (localizedClassifiedEdge (f ≫ F)) →
+          WeakEquivalence (pushout.inr w₁ (f ≫ F)))) := by
+  have hiso := isIso_localizedClassifiedEdge_iff_of_weakEquivalence hW f F
+  refine ⟨inferInstance, hiso, ?_⟩
+  rw [hiso, weakEquivalence_inr_iff_of_trivialCofibration f F]
+
 /-- HTT Remark A.3.2.13: the strict invertibility condition holds as soon as it holds for
-fibrant enriched categories. -/
+fibrant enriched categories. The fibrant category is obtained from the model factorization
+of `C → ∗` into a trivial cofibration and a fibration. -/
 theorem enrichedInvertibility_iff_fibrant
     (hW : weakEquivalences (EnrichedCat.{w,u,w} V) = enrichedWeakEquivalences V) :
     EnrichedInvertibility (V := V) ↔
@@ -101,7 +154,8 @@ theorem invertibilityHypothesis_iff_fibrant
           (f.map WalkingArrow.Obj.source WalkingArrow.Obj.target) →
         ∀ ⦃P : EnrichedCat.{w,u,w} V⦄ (h : walkingIsomorphism V ⟶ P) (j : C ⟶ P),
           IsPushout (walkingArrowToIsomorphism V) f h j → enrichedWeakEquivalences V j := by
-  rw [← enrichedInvertibility_iff_invertibilityHypothesis hC hW, enrichedInvertibility_iff_fibrant hW]
+  rw [← enrichedInvertibility_iff_invertibilityHypothesis hC hW,
+    enrichedInvertibility_iff_fibrant hW]
   constructor
   · intro H C _ f hf he P h j sq
     have : Cofibration f := (cofibration_iff f).2 (hC ▸ hf)
