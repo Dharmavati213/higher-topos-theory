@@ -9,6 +9,8 @@ import HigherToposTheory.Chapter5.PresentableSectionLocalization
 
 * Limit diagrams of every shape `Δ⁰ ⋆ Δ[n]` in the presentable quasicategory of spaces form a
   strongly reflective subcategory (HTT Lemma 5.5.4.19).
+* HTT Lemma 5.5.4.19 for the inner horn `K = Λ[2, 1]`, which is not the nerve of a category, and
+  for the boundaries `K = ∂Δ[n]`, in presheaves on any small simplicial set.
 * A small family of single arrows in presheaves on any small simplicial set gives a strongly
   reflective intersection of local subcategories (HTT Lemma 5.5.4.18).
 * HTT Lemma 5.5.4.17 along a reflector `L : C ⟶ C₀ = S⁻¹C`: the objects of `C₀` whose image in
@@ -38,6 +40,21 @@ noncomputable section
 example (n : ℕ) :
     IsStronglyReflectiveSubcategory.{u, u + 1} (limitConeObjects (Δ[n] : SSet.{u + 1}) spaces.{u}) :=
   isStronglyReflectiveSubcategory_limitConeObjects_stdSimplex isPresentableQuasicategory_spaces n
+
+/-- HTT Lemma 5.5.4.19 for the inner horn `Λ[2, 1]`, which is not a quasicategory: limit diagrams
+`Δ⁰ ⋆ Λ[2, 1] ⟶ spaces` form a strongly reflective subcategory. -/
+example :
+    IsStronglyReflectiveSubcategory.{u, u + 1}
+      (limitConeObjects (Λ[2, 1] : SSet.{u + 1}) spaces.{u}) :=
+  let : FunctorToTypes.Small.{u} (Λ[2, 1] : SSet.{u + 1}) := fun _ ↦ inferInstance
+  isStronglyReflectiveSubcategory_limitConeObjects isPresentableQuasicategory_spaces
+
+/-- HTT Lemma 5.5.4.19 for the boundary `∂Δ[n]` in presheaves on a small simplicial set `A`. -/
+example (A : SSet.{u}) (n : ℕ) :
+    IsStronglyReflectiveSubcategory.{u, u + 1}
+      (limitConeObjects (∂Δ[n] : SSet.{u + 1}) (printedPresheaves A)) :=
+  let : FunctorToTypes.Small.{u} (∂Δ[n] : SSet.{u + 1}) := fun _ ↦ inferInstance
+  isStronglyReflectiveSubcategory_limitConeObjects (isPresentableQuasicategory_printedPresheaves A)
 
 /-- HTT Lemma 5.5.4.18 for the family of single arrows `{f i}` of presheaves on `A`, indexed by a
 small type. Each `{f i}`-local subcategory is strongly reflective by HTT Proposition 5.5.4.15,

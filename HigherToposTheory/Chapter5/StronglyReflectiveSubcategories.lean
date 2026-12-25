@@ -5,6 +5,8 @@ public import HigherToposTheory.Chapter5.LiteralPresentableSections
 public import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
 public import HigherToposTheory.Chapter6.AccessibleDiagramCategories
 import HigherToposTheory.Chapter6.StronglySaturatedPreimageSmallGeneration
+import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
+import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 
 /-!
 # Strongly reflective subcategories (HTT Lemmas 5.5.4.17–5.5.4.19)
@@ -30,10 +32,10 @@ printed p. 483).
 * **HTT Lemma 5.5.4.18** (`IsStronglyReflectiveSubcategory.iInf`): a small intersection of strongly
   reflective subcategories is strongly reflective.
 * **HTT Lemma 5.5.4.19** (`isStronglyReflectiveSubcategory_limitConeObjects`): the limit diagrams
-  form a strongly reflective subcategory of `Fun(K◁, C)`. The presentability of `Fun(K◁, C)`
-  (HTT Proposition 5.5.3.6, not on `main`) is an explicit hypothesis. It is discharged when `K◁` is
-  the nerve of a finite poset (`isStronglyReflectiveSubcategory_limitConeObjects_of_finitePoset`),
-  for instance for every `K = Δ[n]` (`isStronglyReflectiveSubcategory_limitConeObjects_stdSimplex`).
+  form a strongly reflective subcategory of `Fun(K◁, C)`, for every small simplicial set `K`. The
+  presentability of `Fun(K◁, C)` is HTT Proposition 5.5.3.6
+  (`IsPresentableQuasicategory.functorQuasicategory`). The case `K = Δ[n]` is
+  `isStronglyReflectiveSubcategory_limitConeObjects_stdSimplex`.
 
 Presentability is `IsPresentableQuasicategory`, accessibility in the compact-generation form of
 HTT Proposition 5.4.2.2 (3). In Lemma 5.5.4.17 the right adjoint is supplied: its existence is HTT
@@ -137,29 +139,21 @@ theorem PresentableSectionLocalization.IsStronglyReflectiveSubcategory.iInf
   exact isStronglyReflectiveSubcategory_of_eq_localObjects.{u, u} hC hS h
 
 /-- **HTT Lemma 5.5.4.19.** Let `C` be a presentable quasicategory and `K` a small simplicial set.
-The limit diagrams `K◁ ⟶ C` form a strongly reflective subcategory of `Fun(K◁, C)`, provided that
-`Fun(K◁, C)` is presentable. The latter is HTT Proposition 5.5.3.6, which is not on `main`. The
-limit diagrams are the `S`-local objects for a small set `S`. -/
+The limit diagrams `K◁ ⟶ C` form a strongly reflective subcategory of `Fun(K◁, C)`. The limit
+diagrams are the `S`-local objects for a small set `S`, and `Fun(K◁, C)` is presentable by HTT
+Proposition 5.5.3.6, so HTT Proposition 5.5.4.15 applies. -/
 theorem isStronglyReflectiveSubcategory_limitConeObjects {K C : SSet.{u + 1}}
-    [FunctorToTypes.Small.{u} K] [C.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
-    (hFun : IsPresentableQuasicategory.{u, u + 1}
-      ((ihom (simplicialJoin (Δ[0] : SSet.{u + 1}) K)).obj C)) :
+    [hK : FunctorToTypes.Small.{u} K] [C.Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, u + 1} C) :
     IsStronglyReflectiveSubcategory.{u, u + 1} (limitConeObjects K C) := by
   let := functorSimplicialSet_quasicategory (simplicialJoin (Δ[0] : SSet.{u + 1}) K) C
+  have : FunctorToTypes.Small.{u} (simplicialJoin (Δ[0] : SSet.{u + 1}) K) :=
+    smallJoin (smallStdSimplex 0) hK
+  have hFun := hC.functorQuasicategory (K := simplicialJoin (Δ[0] : SSet.{u + 1}) K)
   obtain ⟨-, κ, hκ⟩ := hC.1
   obtain ⟨S, hS, h⟩ := SmallSetLocality.limitConeObjects_eq_isLocal.{u + 1, u} (K := K) hC.2
     (SmallSetLocality.HasSmallColimitGenerators.of_isKappaAccessibleQuasicategory hκ)
   exact isStronglyReflectiveSubcategory_of_eq_localObjects.{u, u} hFun hS h
-
-/-- **HTT Lemma 5.5.4.19 when `K◁` is the nerve of a finite poset.** Here `Fun(K◁, C)` is
-presentable, so the limit diagrams form a strongly reflective subcategory with no further
-hypothesis. -/
-theorem isStronglyReflectiveSubcategory_limitConeObjects_of_finitePoset {K C : SSet.{u + 1}}
-    [FunctorToTypes.Small.{u} K] [C.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
-    (A : Type u) [PartialOrder A] [Finite A]
-    (e : simplicialJoin (Δ[0] : SSet.{u + 1}) K ≅ (SSet.uliftFunctor.{u + 1, u}).obj (nerve A)) :
-    IsStronglyReflectiveSubcategory.{u, u + 1} (limitConeObjects K C) :=
-  isStronglyReflectiveSubcategory_limitConeObjects hC (hC.finitePosetDiagrams A e)
 
 /-- **HTT Lemma 5.5.4.19 for `K = Δ[n]`.** For a presentable quasicategory `C`, the limit diagrams
 `Δ⁰ ⋆ Δ[n] ⟶ C` form a strongly reflective subcategory of `Fun(Δ⁰ ⋆ Δ[n], C)`. -/
@@ -170,8 +164,7 @@ theorem isStronglyReflectiveSubcategory_limitConeObjects_stdSimplex {C : SSet.{u
     have : Finite ((Δ[n] : SSet.{u + 1}).obj d) :=
       Finite.of_injective _ SSet.stdSimplex.objEquiv.injective
     inferInstance
-  exact isStronglyReflectiveSubcategory_limitConeObjects_of_finitePoset hC (ULift.{u} (Fin (n + 2)))
-    (prefixPointJoinStdIso n ≪≫ stdSimplexIsoULiftNerve (n + 1))
+  exact isStronglyReflectiveSubcategory_limitConeObjects hC
 
 end
 

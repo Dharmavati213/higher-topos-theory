@@ -13,5 +13,4 @@ example : List Lean.Name := [
   ``PresentableSectionLocalization.IsStronglyReflectiveSubcategory.inverseImage_rightAdjoint,
   ``PresentableSectionLocalization.IsStronglyReflectiveSubcategory.iInf,
   ``isStronglyReflectiveSubcategory_limitConeObjects,
-  ``isStronglyReflectiveSubcategory_limitConeObjects_of_finitePoset,
   ``isStronglyReflectiveSubcategory_limitConeObjects_stdSimplex]
