@@ -2095,8 +2095,10 @@ public import HigherToposTheory.Chapter4.EnrichedChunkInclusion
 public import HigherToposTheory.Chapter4.EnrichedChunkLocalizedClasses
 public import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 public import HigherToposTheory.Chapter4.EnrichedChunkReplacement
+public import HigherToposTheory.Chapter4.FiniteDominationCancellation
 public import HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
 public import HigherToposTheory.Chapter4.HomComplexConeFiber
+public import HigherToposTheory.Chapter4.HomotopyIdempotentTelescope
 public import HigherToposTheory.Chapter4.InjectiveFibrancyUniverseLift
 public import HigherToposTheory.Chapter4.JoinMappingBridge
 public import HigherToposTheory.Chapter4.JoinMappingBridgeCylinder
