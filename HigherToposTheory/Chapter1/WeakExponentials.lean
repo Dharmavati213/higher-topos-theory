@@ -157,8 +157,7 @@ theorem ExhibitsWeakExponential.presentsHomotopyProduct {P X Y Z : C} {p : P ⟶
 homotopy colimits when condition (∗) (`MultiplicationPreservesHomotopyColimits`)
 holds for every fibrant object. -/
 def MultiplicationPreservesHomotopyColimitsForAll (C : Type u) [Category.{v} C]
-    [ModelCategory C] [EnrichedOrdinaryCategory SSet.{s} C] [IsLocallyPresentable.{s} C] :
-    Prop :=
+    [ModelCategory C] [IsLocallyPresentable.{s} C] : Prop :=
   ∀ Y : C, IsFibrant Y → MultiplicationPreservesHomotopyColimits.{s} Y
 
 namespace StandardWeakExponentialSpan
