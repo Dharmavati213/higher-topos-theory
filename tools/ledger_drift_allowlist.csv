@@ -16,7 +16,6 @@ ref,reason
 5.4.7.10,assumes Lemma 5.4.7.2 and Proposition 5.4.6.6 as hypotheses and requires subcategories closed under equivalence
 5.4.7.11,"corrected form only: assumes repleteness and a strict-limit encoding of (a), which are not in the printed statement"
 5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
-5.4.7.17,"conditional on planned inputs, coCartesian case only"
 5.5.2.4,proved only for presentable quasicategories in SSet.{u + 1}; the statement for an arbitrary ambient universe is open
 5.5.3.7,partial: the first assertion and a fixed-target equivalence are proved; the left adjointness of S ↦ P(S) is missing
 5.5.4.17,the right adjoint f* is supplied as a hypothesis; its existence for a colimit-preserving f is Corollary 5.5.2.9 (planned)
