@@ -2,12 +2,13 @@ module
 
 import HigherToposTheory.Chapter5.IndAmbientArrowsPlacement
 public import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+public import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 public import HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
+public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
 public import Mathlib.Data.List.TFAE
-import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
 import all HigherToposTheory.Chapter5.FilteredSections
 import all HigherToposTheory.Chapter5.IndAmbientUniversalProperty
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import LeanFormalizations.Quasicategories.CategoricalInverses
 import Mathlib.Tactic.TFAE
@@ -34,12 +35,6 @@ noncomputable section
 
 open IndAmbient
 
-/-- HTT Definition 5.4.2.1, with the small generator and the literal
-printed Ind-category in its mapping-space universe. -/
-@[expose] def IsKappaAccessibleQuasicategoryOfInd (C : SSet.{u + 1}) (κ : Cardinal.{v}) : Prop :=
-  ∃ (A : SSet.{u}) (_ : A.Quasicategory) (e : (indObjects A κ : SSet.{u + 1}) ⟶ C),
-    categoricalEquivalences e
-
 set_option linter.checkUnivs false in
 /-- Accessibility in a common ambient universe containing the original Ind-category. -/
 @[expose] def IsKappaAccessibleQuasicategoryInAmbient
@@ -49,7 +44,8 @@ set_option linter.checkUnivs false in
 
 /-- At the original ambient universe the two accessibility predicates agree. -/
 theorem isKappaAccessibleQuasicategoryInAmbient_iff {C : SSet.{u + 1}} {κ : Cardinal.{v}} :
-    IsKappaAccessibleQuasicategoryInAmbient.{u, v, 0} C κ ↔ IsKappaAccessibleQuasicategoryOfInd C κ := by
+    IsKappaAccessibleQuasicategoryInAmbient.{u, v, 0} C κ ↔
+      AccessibleCompactEmbedding.IsIndKappaAccessible C κ := by
   let e (A : SSet.{u}) : ambientInd.{u, v, 0} A κ ≅ (indObjects A κ : SSet.{u + 1}) :=
     NatIso.ofComponents (fun _ ↦ Equiv.ulift.toIso) (by intros; rfl)
   constructor
@@ -75,9 +71,9 @@ private theorem exists_small_mapping_model {B C : SSet.{b}} [B.Quasicategory] [C
 
 /-- The actual right mapping space of an accessible category has a model
 in the presheaf value universe. -/
-theorem IsKappaAccessibleQuasicategoryOfInd.exists_small_rightMappingSpace
+theorem AccessibleCompactEmbedding.IsIndKappaAccessible.exists_small_rightMappingSpace
     {C : SSet.{u + 1}} [C.Quasicategory] {κ : Cardinal.{v}}
-    (h : IsKappaAccessibleQuasicategoryOfInd C κ) (x y : C _⦋0⦌) :
+    (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ) (x y : C _⦋0⦌) :
     ∃ (M : SSet.{u}) (f : rightMappingSpace x y ⟶ (SSet.uliftFunctor.{u + 1, u}).obj M),
       simplicialGeometricWeakEquivalences f := by
   obtain ⟨A, _, e, he⟩ := h
@@ -124,7 +120,8 @@ private def liftFullSubcategoryIso {D : SSet.{b}} (P : ObjectProperty D.Homotopy
 set_option backward.isDefEq.respectTransparency false in
 /-- The lift of the compact Ind-objects is the actual full subcategory of
 objects compact at the original indexing bound in the ambient Ind-category. -/
-def IndAmbient.liftCompactIndObjectsIso {A : SSet.{u}} [A.Quasicategory] (κ : Cardinal.{v}) :
+def IndAmbient.liftCompactIndObjectsIso {A : SSet.{u}} [A.Quasicategory] {κ : Cardinal.{v}}
+    (hκ : κ.IsRegular) :
     lift.{u + 1, w}.obj (compactIndObjects A κ : SSet.{u + 1}) ≅
       (smallKappaCompactObjects.{max (u + 1) w, v, u} (ambientInd.{u, v, w} A κ) κ :
         SSet.{max (u + 1) w}) := by
@@ -132,19 +129,24 @@ def IndAmbient.liftCompactIndObjectsIso {A : SSet.{u}} [A.Quasicategory] (κ : C
   let E := ambientInd.{u, v, w} A κ
   let : E.Quasicategory := (quasicategory_ulift_iff D).2 inferInstance
   let P : ObjectProperty D.HomotopyCategory := fun x ↦
-    IsKappaCompactVertex.{u, v, u + 1} κ (HomotopyCategory.objEquiv x)
+    IsKappaCompactObject.{u + 1, v, u} κ (HomotopyCategory.objEquiv x)
   let Q : ObjectProperty E.HomotopyCategory := fun x ↦
     IsSmallKappaCompact.{max (u + 1) w, v, u} (SSet.const (HomotopyCategory.objEquiv x)) κ
   refine liftFullSubcategoryIso P Q (fun a ↦ ?_)
-  exact ((isKappaCompactVertex_lift_iff.{u, v, w} (B := D) κ a).symm.trans
+  have hP : IsKappaCompactObject.{u + 1, v, u} κ a ↔ IsKappaCompactVertex.{u, v, u + 1} κ a := by
+    have h := isSmallKappaCompact_iff_isKappaCompactObject
+      (hasSmallKappaFilteredColimits_indObjects A hκ) (SSet.const a)
+    rw [SSet.yonedaEquiv_const] at h
+    exact h.symm.trans (isSmallKappaCompact_const_iff_isKappaCompactVertex a κ)
+  exact hP.trans ((isKappaCompactVertex_lift_iff.{u, v, w} (B := D) κ a).symm.trans
     (isSmallKappaCompact_const_iff_isKappaCompactVertex.{u, v, max (u + 1) w}
       (D := E) (ULift.up a) κ).symm)
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 theorem IndAmbient.liftCompactIndObjectsIso_inclusion {A : SSet.{u}} [A.Quasicategory]
-    (κ : Cardinal.{v}) :
-    (liftCompactIndObjectsIso.{u, v, w} (A := A) κ).hom ≫
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) :
+    (liftCompactIndObjectsIso.{u, v, w} (A := A) hκ).hom ≫
         (smallKappaCompactObjects.{max (u + 1) w, v, u} (ambientInd.{u, v, w} A κ) κ).ι =
       lift.{u + 1, w}.map (compactIndObjects A κ).ι := by
   apply SSet.hom_ext
@@ -158,7 +160,7 @@ private theorem ambientCompactIndObjects_essentiallySmall {A : SSet.{u}} [A.Quas
         SSet.{max (u + 1) w}) := by
   obtain ⟨M, hM, hq, f, hf⟩ := compactIndObjects_essentiallySmall A hκ
   let : FunctorToTypes.Small.{u} M := hM
-  let e := liftCompactIndObjectsIso.{u, v, w} (A := A) κ
+  let e := liftCompactIndObjectsIso.{u, v, w} (A := A) hκ
   exact ⟨_, small_lift M, (quasicategory_ulift_iff M).2 hq, lift.map f ≫ e.hom,
     categoricalEquivalences.comp_mem _ _ (categoricalEquivalences_uliftFunctor_map hf)
       (categoricalEquivalences.of_isIso e.hom)⟩
