@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.LocalizationUnitCriterion
 public import HigherToposTheory.Chapter5.PresheafAmbient
+public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
 public import HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
 public import HigherToposTheory.Chapter5.WellOrderedDiagrams
 
@@ -24,8 +25,8 @@ import LeanFormalizations.Quasicategories.SubdivisionRightCone
 Let `P` be a property of the objects of a quasicategory `C`. An arrow is inverted by `P` if
 composition with it is an equivalence on the mapping spaces into the objects with the property `P`.
 A `P`-localization is an arrow inverted by `P` whose target has the property `P`. The arrows
-inverted by `P` form a strongly saturated class, and such classes are closed under transfinite
-composites.
+inverted by `P` form a strongly saturated class. Saturated classes, in particular strongly saturated
+ones, are closed under transfinite composites.
 -/
 
 public section
@@ -73,6 +74,28 @@ theorem isIso_nativePrecomposition_iff_isIso_eHomWhiskerRight [C.Quasicategory]
     (simplicialOvercategoryIsoShared _) hw f (stdSimplex.δ (1 : Fin 2))
   have h₅ := h₂.trans (h₄.symm.trans h₃.symm)
   exact h₅.trans h₁.symm
+
+set_option backward.isDefEq.respectTransparency false in
+open LocalEquivalences in
+/-- Invertibility of the represented edge is invertibility of precomposition on the
+actual enriched Hom of the quasicategory. -/
+theorem isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompose {C : SSet.{u}} [C.Quasicategory]
+    {a b : C _⦋0⦌} (e : Edge a b) (z : C _⦋0⦌) :
+    IsEquivalenceEdge (representedEdge z (SSet.yonedaEquiv.symm e.edge)) ↔
+      IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge e)
+        (SimplicialMap.homotopyEnrichmentVertex C z)) := by
+  let f := SSet.yonedaEquiv.symm e.edge
+  have step {a' b' : C _⦋0⦌} (e' : Edge a' b')
+      (ha : f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = a')
+      (hb : f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = b')
+      (he' : (edgeOfSimplicialMap f).edge = e'.edge) :
+      IsEquivalenceEdge (representedEdge z f) ↔ IsIso (homotopyHomPrecompose
+        (homotopyEnrichmentEdge e') (SimplicialMap.homotopyEnrichmentVertex C z)) := by
+    subst a' b'
+    rw [← Edge.ext he', homotopyEnrichmentEdge_raw,
+      ← isIso_nativePrecomposition_iff_representedEdge]
+    exact isIso_nativePrecomposition_iff_isIso_eHomWhiskerRight z f
+  exact step e (edgeMap_source e) (edgeMap_target e) (Equiv.apply_symm_apply _ _)
 
 open LocalEquivalences in
 /-- The arrows of a quasicategory `C` that are inverted by all the objects with the property `P`:
@@ -182,13 +205,14 @@ private theorem uncurry_edgeOfArrowVertex {X : SSet.{u}} (T : (Δ[1] : SSet.{u})
     rw [← SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero], uncurry_natural_left,
     uncurry_curry, ← Category.assoc, CartesianMonoidalCategory.lift_whiskerLeft, SSet.comp_const]
 
-open LocalEquivalences in
-/-- **Transfinite composites.** Let `S` be a strongly saturated class of arrows of a quasicategory
-`C`, let `A` be a linearly ordered set with least element `⊥`, and let `G` be a colimit cone on a
-diagram indexed by `A`. If all the arrows of the diagram out of `⊥` belong to `S`, then so does the
-arrow from the value at `⊥` to the colimit. -/
-theorem LocalEquivalences.IsStronglySaturated.nerveLEEdge_bot_top_mem [C.Quasicategory]
-    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)} (hS : IsStronglySaturated.{u, w} S)
+/-- Closure under transfinite composites uses only closure under small colimits of arrows. -/
+private theorem nerveLEEdge_bot_top_mem_of_colimit [C.Quasicategory]
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)}
+    (hS : ∀ {K : SSet.{u}} {q : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u})).obj C},
+      FunctorToTypes.Small.{w} K → IsColimitDiagram q →
+      (∀ x : K _⦋0⦌,
+        edgeOfArrowVertex ((simplicialRightConeDiagram.app K ≫ q).app (op ⦋0⦌) x) ∈ S) →
+      edgeOfArrowVertex (q.app (op ⦋0⦌) (simplicialRightConeVertex K)) ∈ S)
     {A : Type u} [LinearOrder A] [OrderBot A] [FunctorToTypes.Small.{w} (nerve A)]
     (G : nerve (WithTop A) ⟶ C) (hG : IsColimitDiagram ((nerveWithTopIso A).hom ≫ G))
     (h : ∀ a : A, nerveLEEdge (WithTop.coe_le_coe.2 (bot_le : ⊥ ≤ a)) ≫ G ∈ S) :
@@ -240,7 +264,7 @@ theorem LocalEquivalences.IsStronglySaturated.nerveLEEdge_bot_top_mem [C.Quasica
   have hq : IsColimitDiagram q :=
     (isColimitDiagram_functorSimplicialSet_iff q fun v ↦
       ⟨_, (Category.assoc _ _ _).symm, hval v⟩).2 hval
-  have key := hS.colimit (K := nerve A) ‹_› hq fun x ↦ ?_
+  have key := hS (K := nerve A) ‹_› hq fun x ↦ ?_
   · have e := harrow ⊤ ((nerveWithTopIso A).hom.app (op ⦋0⦌) (simplicialRightConeVertex _)) (by
       rw [← SSet.yonedaEquiv_symm_comp, simplicialRightConeVertex, Equiv.symm_apply_apply,
         inr_nerveWithTopIso])
@@ -255,6 +279,29 @@ theorem LocalEquivalences.IsStronglySaturated.nerveLEEdge_bot_top_mem [C.Quasica
       rw [← SSet.yonedaEquiv_symm_comp, hx, inl_nerveWithTopIso, nerveLEVertex_nerveMap]
       rfl)
     exact (show edgeOfArrowVertex _ = _ from e) ▸ h a
+
+/-- **Transfinite composites.** Let `S` be a saturated class of arrows of a quasicategory `C`, let
+`A` be a linearly ordered set with least element `⊥`, and let `G` be a colimit cone on a diagram
+indexed by `A`. If all the arrows of the diagram out of `⊥` belong to `S`, then so does the arrow
+from the value at `⊥` to the colimit. -/
+theorem IsSaturated.nerveLEEdge_bot_top_mem [C.Quasicategory]
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)} (hS : IsSaturated.{u, w} S)
+    {A : Type u} [LinearOrder A] [OrderBot A] [FunctorToTypes.Small.{w} (nerve A)]
+    (G : nerve (WithTop A) ⟶ C) (hG : IsColimitDiagram ((nerveWithTopIso A).hom ≫ G))
+    (h : ∀ a : A, nerveLEEdge (WithTop.coe_le_coe.2 (bot_le : ⊥ ≤ a)) ≫ G ∈ S) :
+    nerveLEEdge (le_top : ((⊥ : A) : WithTop A) ≤ ⊤) ≫ G ∈ S :=
+  nerveLEEdge_bot_top_mem_of_colimit hS.colimit G hG h
+
+open LocalEquivalences in
+/-- Strongly saturated classes of arrows are closed under transfinite composites; see
+`IsSaturated.nerveLEEdge_bot_top_mem`. -/
+theorem LocalEquivalences.IsStronglySaturated.nerveLEEdge_bot_top_mem [C.Quasicategory]
+    {S : Set ((Δ[1] : SSet.{u}) ⟶ C)} (hS : IsStronglySaturated.{u, w} S)
+    {A : Type u} [LinearOrder A] [OrderBot A] [FunctorToTypes.Small.{w} (nerve A)]
+    (G : nerve (WithTop A) ⟶ C) (hG : IsColimitDiagram ((nerveWithTopIso A).hom ≫ G))
+    (h : ∀ a : A, nerveLEEdge (WithTop.coe_le_coe.2 (bot_le : ⊥ ≤ a)) ≫ G ∈ S) :
+    nerveLEEdge (le_top : ((⊥ : A) : WithTop A) ≤ ⊤) ≫ G ∈ S :=
+  nerveLEEdge_bot_top_mem_of_colimit hS.colimit G hG h
 
 end Transfinite
 
