@@ -2584,6 +2584,7 @@ public import HigherToposTheory.Chapter6.SimplicialObjectDegrees
 public import HigherToposTheory.Chapter6.SliceEssentialImageReduction
 public import HigherToposTheory.Chapter6.SlicePullbackCocones
 public import HigherToposTheory.Chapter6.SmallLimitReduction
+public import HigherToposTheory.Chapter6.SmallSheavesOnTopos
 public import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
 public import HigherToposTheory.Chapter6.SpacesEdgeHomotopy
 public import HigherToposTheory.Chapter6.SpacesHomotopyGroupsZero
