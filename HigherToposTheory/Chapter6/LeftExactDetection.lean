@@ -9,11 +9,11 @@ import HigherToposTheory.Chapter6.ConnectiveMorphisms
 # Connective and truncated morphisms under left exact functors
 
 Let `p : w ⟶ y` be a morphism with self-product `Q = w ×_y w` and diagonal `δ : w ⟶ Q`. For
-`m ≥ 0`, `p` is `(m + 1)`-connective if and only if `p` is an effective epimorphism and `δ` is
+`m ≥ -1` (including `∞`), `p` is `(m + 1)`-connective if and only if `p` is an effective epimorphism and `δ` is
 `m`-connective ([HTT Proposition
 6.5.1.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=682)). We state this for an arbitrary
 pullback square, and we allow every section of the first projection `Q ⟶ w` in place of the diagonal
-(`ConnectivityAmbient.isNConnective_succ_iff_of_isPullbackSquare`). For `k ≥ -1`, `p` is
+(`ConnectivityAmbient.isNConnective_iff_of_relativeDiagonal`). For `k ≥ -1`, `p` is
 `k`-truncated if and only if `δ` is `(k - 1)`-truncated ([HTT Lemma
 5.5.6.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=514)).
 
@@ -68,6 +68,37 @@ theorem ConnectivityAmbient.isNConnective_succ_iff_of_isPullbackSquare
   · rintro ⟨hp, hδm⟩
     exact (hC.isNConnective_iff_of_isPullbackSquare hs h hp).1
       (hC.isNConnective_succ_of_comp hδ' hδm (hid _))
+
+/-- **HTT Proposition 6.5.1.18** (all degrees). For a self-pullback of `p`, the diagonal
+`δ` is a section of the first projection. In fact any such section works. Writing the degree as
+`Order.succ m` includes degree zero (`m = ⊥`) and infinity (`m = ⊤`). -/
+theorem ConnectivityAmbient.isNConnective_iff_of_relativeDiagonal
+    (hC : ConnectivityAmbient C) (hs : IsPullbackSquare s) (h : IsSquareWithSides s q₁ q₂ p p)
+    (hδ : homMk δ ≫ homMk q₁ = 𝟙 _) (m : WithBot (WithTop ℕ)) :
+    IsNConnective (Order.succ m) p ↔ IsEffectiveEpimorphism p ∧ IsNConnective m δ := by
+  have section_iff := hC.isNConnective_iff_of_section hδ m
+  constructor
+  · intro hp
+    refine ⟨?_, section_iff.mp (hC.isNConnective_of_isPullbackSquare hs h hp)⟩
+    cases m with
+    | bot =>
+      rw [WithBot.orderSucc_bot] at hp
+      exact (isNConnective_zero_iff p).mp hp
+    | coe k =>
+      rw [WithBot.orderSucc_coe] at hp
+      exact ((isNConnective_coe_iff p _).mp hp).1
+  · rintro ⟨hepi, hd⟩
+    exact (hC.isNConnective_iff_of_isPullbackSquare hs h hepi).mp (section_iff.mpr hd)
+
+/-- **HTT Proposition 6.5.1.18** for an ∞-topos, including the infinite degree. -/
+theorem IsInfinityTopos.isNConnective_iff_of_relativeDiagonal
+    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {square : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ X} {a b t : X _⦋0⦌}
+    {r₁ r₂ : Edge t a} {f : Edge a b} {d : Edge a t}
+    (hs : IsPullbackSquare square) (h : IsSquareWithSides square r₁ r₂ f f)
+    (hd : homMk d ≫ homMk r₁ = 𝟙 _) (m : WithBot (WithTop ℕ)) :
+    IsNConnective (Order.succ m) f ↔ IsEffectiveEpimorphism f ∧ IsNConnective m d :=
+  hX.connectivityAmbient.isNConnective_iff_of_relativeDiagonal hs h hd m
 
 /-- Every morphism has a self-product square and a diagonal. -/
 private theorem ConnectivityAmbient.exists_selfProduct (hC : ConnectivityAmbient C)
