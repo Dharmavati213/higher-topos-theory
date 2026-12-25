@@ -36,12 +36,15 @@ objects (Proposition 5.5.7.2). Hence `C` is generated under colimits by its `κ`
 
 ## Main declarations
 
+* `HasKappaCompactRepresentatives`, `hasKappaCompactRepresentatives_of_isAccessible`: a small set
+  of representatives of the `κ`-compact objects, which an accessible ∞-category in `SSet.{u + 1}`
+  has (HTT Remark 5.4.2.11).
 * `isKappaAccessibleQuasicategory_of_generatesUnderSmallColimits`: a presentable ∞-category
-  which is generated under small colimits by a small set of `κ`-compact objects is
-  `κ`-accessible. The `κ`-compact objects have a small model (HTT Remark 5.4.2.11), the
-  `κ`-filtered colimits of `κ`-compact objects are stable under small colimits (HTT Corollary
-  5.3.4.15 with `isStableUnderSmallColimits_kappaFilteredColimitObjects`), and they contain the
-  generators.
+  with a small set of representatives of its `κ`-compact objects, which is generated under small
+  colimits by a small set of `κ`-compact objects, is `κ`-accessible. The `κ`-filtered colimits of
+  `κ`-compact objects are stable under small colimits (HTT Corollary 5.3.4.15 with
+  `isStableUnderSmallColimits_kappaFilteredColimitObjects`), and they contain the generators.
+  This and the following steps are stated in any ambient universe `SSet.{max (u + 1) w}`.
 * `generatesUnderSmallColimits_cartesianSections`: Lemma 6.3.3.7 in the form used: the Cartesian
   sections are generated under small colimits by the values of the left adjoints `L s` of the
   evaluations on generators of the fibers.
@@ -59,7 +62,7 @@ public section
 open CategoryTheory Limits Opposite SSet
 open scoped Simplicial
 
-universe u
+universe u v w
 
 namespace HigherToposTheory
 
@@ -67,13 +70,18 @@ noncomputable section
 
 /-! ### Generation by a small set of compact objects -/
 
-/-- A small family of representatives of the `κ`-compact objects of an accessible quasicategory,
-up to equivalence (HTT Remark 5.4.2.11). -/
-private theorem exists_kappaCompact_representatives {C : SSet.{u + 1}} [C.Quasicategory]
+/-- A quasicategory has a small family of representatives of its `κ`-compact objects, up to
+equivalence (for accessible quasicategories, HTT Remark 5.4.2.11). -/
+@[expose] def HasKappaCompactRepresentatives (C : SSet.{v}) (κ : Cardinal.{u}) : Prop :=
+  ∃ (P : Type u) (r : P → C _⦋0⦌), (∀ p, IsKappaCompactObject.{v, u, u} κ (r p)) ∧
+    ∀ x, IsKappaCompactObject.{v, u, u} κ x →
+      ∃ p, Nonempty (HomotopyCategory.mk (r p) ≅ HomotopyCategory.mk x)
+
+/-- The `κ`-compact objects of an accessible quasicategory have a small family of
+representatives up to equivalence (HTT Remark 5.4.2.11). -/
+theorem hasKappaCompactRepresentatives_of_isAccessible {C : SSet.{u + 1}} [C.Quasicategory]
     (hC : IsAccessibleQuasicategory.{u, u + 1} C) (κ : Cardinal.{u}) :
-    ∃ (P : Type u) (r : P → C _⦋0⦌), (∀ p, IsKappaCompactObject.{u + 1, u, u} κ (r p)) ∧
-      ∀ x, IsKappaCompactObject.{u + 1, u, u} κ x →
-        ∃ p, Nonempty (HomotopyCategory.mk (r p) ≅ HomotopyCategory.mk x) := by
+    HasKappaCompactRepresentatives.{u, u + 1} C κ := by
   obtain ⟨D, _, f, hf⟩ := hC.exists_smallModel_kappaCompactObjects κ
   have : (kappaCompactObjects.{u + 1, u, u} C κ).toSSet.Quasicategory :=
     fullSubcategory_quasicategory _
@@ -87,25 +95,29 @@ private theorem exists_kappaCompact_representatives {C : SSet.{u + 1}} [C.Quasic
   exact ⟨d.down, ⟨(mapHomotopyCategory (kappaCompactObjects.{u + 1, u, u} C κ).ι).mapIso i⟩⟩
 
 /-- **Compact generators give accessibility.** Let `C` be a presentable quasicategory and `κ` a
-regular cardinal. If `C` is generated under small colimits by a set of `κ`-compact objects, then
+regular cardinal, and suppose that the `κ`-compact objects of `C` have a small family of
+representatives (`hasKappaCompactRepresentatives_of_isAccessible` provides it when `C` lies in
+`SSet.{u + 1}`). If `C` is generated under small colimits by a set of `κ`-compact objects, then
 `C` is `κ`-accessible: every object is the colimit of a small `κ`-filtered diagram of
 `κ`-compact objects. -/
 theorem isKappaAccessibleQuasicategory_of_generatesUnderSmallColimits
-    {C : SSet.{u + 1}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
+    {C : SSet.{max (u + 1) w}} [C.Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w} C)
     {κ : Cardinal.{u}} (hκ : κ.IsRegular) {A : Set (C _⦋0⦌)}
-    (hA : ∀ a ∈ A, IsKappaCompactObject.{u + 1, u, u} κ a)
-    (hgen : GeneratesUnderSmallColimits.{u} A) :
-    IsKappaAccessibleQuasicategory.{u + 1, u, u} C κ := by
+    (hA : ∀ a ∈ A, IsKappaCompactObject.{max (u + 1) w, u, u} κ a)
+    (hgen : GeneratesUnderSmallColimits.{u} A)
+    (hrep : HasKappaCompactRepresentatives.{u, max (u + 1) w} C κ) :
+    IsKappaAccessibleQuasicategory.{max (u + 1) w, u, u} C κ := by
   obtain ⟨hAcc, hCol⟩ := hC
-  have hFilt : HasSmallKappaFilteredColimits.{u + 1, u, u} C κ :=
+  have hFilt : HasSmallKappaFilteredColimits.{max (u + 1) w, u, u} C κ :=
     ⟨inferInstance, hκ, fun {_} _ _ d ↦ hCol d⟩
-  obtain ⟨P, r, hr, hrall⟩ := exists_kappaCompact_representatives hAcc κ
+  obtain ⟨P, r, hr, hrall⟩ := hrep
   have : Small.{u} (Set.range r) := small_range r
   obtain ⟨B, _, hB, g, hg, hgess⟩ := hAcc.1.exists_isFullyFaithful_essentialImageProperty
     (Set.range r)
   -- The essential image of `g` consists of the `κ`-compact objects.
   have hess (x : C _⦋0⦌) : essentialImageProperty g (HomotopyCategory.mk x) ↔
-      IsKappaCompactObject.{u + 1, u, u} κ x := by
+      IsKappaCompactObject.{max (u + 1) w, u, u} κ x := by
     rw [hgess x]
     constructor
     · rintro ⟨_, ⟨p, rfl⟩, ⟨i⟩⟩
@@ -113,10 +125,10 @@ theorem isKappaAccessibleQuasicategory_of_generatesUnderSmallColimits
     · intro hx
       obtain ⟨p, hp⟩ := hrall x hx
       exact ⟨r p, ⟨p, rfl⟩, hp⟩
-  have hgc (b : B _⦋0⦌) : IsKappaCompactObject.{u + 1, u, u} κ (g.app (op ⦋0⦌) b) :=
+  have hgc (b : B _⦋0⦌) : IsKappaCompactObject.{max (u + 1) w, u, u} κ (g.app (op ⦋0⦌) b) :=
     (hess _).1 ⟨HomotopyCategory.mk b, ⟨Iso.refl _⟩⟩
   -- The essential image is closed under `κ`-small colimits (HTT Corollary 5.3.4.15).
-  have hsmall : ∀ ⦃V : SSet.{u + 1}⦄, LeanFormalizations.Quasicategories.IsKappaSmall V κ →
+  have hsmall : ∀ ⦃V : SSet.{max (u + 1) w}⦄, LeanFormalizations.Quasicategories.IsKappaSmall V κ →
       ∀ c : simplicialRightCone V ⟶ C, IsColimitDiagram c →
         (∀ k : V _⦋0⦌, essentialImageProperty g (HomotopyCategory.mk
           ((simplicialRightConeDiagram.app V ≫ c).app (op ⦋0⦌) k))) →
@@ -124,7 +136,7 @@ theorem isKappaAccessibleQuasicategory_of_generatesUnderSmallColimits
     intro V hV c hc hk
     exact (hess _).2 (hc.isKappaCompactObject_of_vertexwise hFilt hV fun k ↦ (hess _).1 (hk k))
   have hstable : IsStableUnderSmallColimits.{u} (kappaFilteredColimitObjects.{u} g κ) :=
-    @isStableUnderSmallColimits_kappaFilteredColimitObjects.{u, 0, u} B C _ hB _ κ g hCol hκ hg hgc
+    @isStableUnderSmallColimits_kappaFilteredColimitObjects.{u, w, u} B C _ hB _ κ g hCol hκ hg hgc
       hsmall
   -- The generators are `κ`-filtered colimits of values of `g`.
   have hAP : ∀ a ∈ A, kappaFilteredColimitObjects.{u} g κ (HomotopyCategory.mk a) := by
@@ -145,22 +157,24 @@ theorem isKappaAccessibleQuasicategory_of_generatesUnderSmallColimits
 
 section CartesianSections
 
-variable {X S : SSet.{u + 1}} (p : X ⟶ S)
+variable {X S : SSet.{max (u + 1) w}} (p : X ⟶ S)
 
 /-- **HTT Lemma 6.3.3.7, generation form.** Let `p : X ⟶ S` be a Cartesian fibration over a small
 simplicial set, and let `L s` be left adjoint to the evaluation of Cartesian sections at `s`. If
 every object of each fiber `X_s` is a small colimit of values of `f s`, then the Cartesian
 sections of `p` are generated under small colimits by the objects `L s (f s b)`. -/
 theorem generatesUnderSmallColimits_cartesianSections (hp : IsCartesianFibration p)
-    [FunctorToTypes.Small.{u} S] [(cartesianSections p : SSet.{u + 1}).Quasicategory]
+    [FunctorToTypes.Small.{u} S] [(cartesianSections p : SSet.{max (u + 1) w}).Quasicategory]
     (L : ∀ s : S _⦋0⦌,
-      pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s) ⟶ (cartesianSections p : SSet.{u + 1}))
+      pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s) ⟶
+        (cartesianSections p : SSet.{max (u + 1) w}))
     (hL : ∀ s, IsQuasicategoryLeftAdjoint (L s) (cartesianSectionsEvaluation p s))
-    (B : S _⦋0⦌ → SSet.{u + 1})
-    (f : ∀ s, B s ⟶ pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s))
-    (hf : ∀ s (y : (pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s)) _⦋0⦌),
-      ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K) (d : K ⟶ B s)
-        (c : simplicialRightCone K ⟶ pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s)),
+    (B : S _⦋0⦌ → SSet.{max (u + 1) w})
+    (f : ∀ s, B s ⟶ pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s))
+    (hf : ∀ s (y : (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s)) _⦋0⦌),
+      ∃ (K : SSet.{max (u + 1) w}) (_ : FunctorToTypes.Small.{u} K) (d : K ⟶ B s)
+        (c : simplicialRightCone K ⟶
+          pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s)),
         simplicialRightConeDiagram.app K ≫ c = d ≫ f s ∧ IsColimitDiagram c ∧
           Nonempty (HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) ≅
             HomotopyCategory.mk y)) :
@@ -169,12 +183,13 @@ theorem generatesUnderSmallColimits_cartesianSections (hp : IsCartesianFibration
   intro P hPA hP
   -- The values of each `L s` lie in `P`: `L s` preserves the colimits presenting the objects of
   -- the fiber.
-  have hLval (s : S _⦋0⦌) (y : (pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s)) _⦋0⦌) :
+  have hLval (s : S _⦋0⦌)
+      (y : (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s)) _⦋0⦌) :
       P (HomotopyCategory.mk ((L s).app (op ⦋0⦌) y)) := by
     obtain ⟨K, hK, d, c, hcd, hc, ⟨i⟩⟩ := hf s y
     have hq (k : K _⦋0⦌) : P (HomotopyCategory.mk ((d ≫ f s ≫ L s).app (op ⦋0⦌) k)) :=
       hPA _ ⟨s, d.app _ k, rfl⟩
-    let q : K ⟶ (fullSubcategory _ P : SSet.{u + 1}) :=
+    let q : K ⟶ (fullSubcategory _ P : SSet.{max (u + 1) w}) :=
       Subcomplex.lift _ (range_le_fullSubcategory_of_vertices P _ hq)
     have hapex := hP.mem_apex q (c ≫ L s)
       (by rw [Subcomplex.lift_ι, ← Category.assoc, hcd, Category.assoc])
@@ -187,7 +202,7 @@ theorem generatesUnderSmallColimits_cartesianSections (hp : IsCartesianFibration
   have hq (s : S _⦋0⦌) :
       P (HomotopyCategory.mk ((simplicialJoinInl S Δ[0] ≫ c).app (op ⦋0⦌) s)) :=
     hP.mem_of_iso (hcs s).some.symm (hLval s _)
-  let q : S ⟶ (fullSubcategory _ P : SSet.{u + 1}) :=
+  let q : S ⟶ (fullSubcategory _ P : SSet.{max (u + 1) w}) :=
     Subcomplex.lift _ (range_le_fullSubcategory_of_vertices P _ hq)
   have hapex := hP.mem_apex q c (Subcomplex.lift_ι _ _).symm hc
   rw [← hcx, SSet.yonedaEquiv_comp]
@@ -202,20 +217,25 @@ Lemma 6.3.3.7 their values on the `κ`-compact generators of the fibers generate
 colimits. -/
 theorem isKappaAccessibleQuasicategory_cartesianSections_of_leftAdjoints
     (hp : IsCartesianFibration p) [FunctorToTypes.Small.{u} S]
-    [(cartesianSections p : SSet.{u + 1}).Quasicategory]
-    (hC : IsPresentableQuasicategory.{u, u + 1} (cartesianSections p : SSet.{u + 1}))
+    [(cartesianSections p : SSet.{max (u + 1) w}).Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w}
+      (cartesianSections p : SSet.{max (u + 1) w}))
     {κ : Cardinal.{u}} (hκ : κ.IsRegular)
-    (hX : ∀ s : S _⦋0⦌, IsKappaAccessibleQuasicategory.{u + 1, u, u}
-      (pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s)) κ)
+    (hX : ∀ s : S _⦋0⦌, IsKappaAccessibleQuasicategory.{max (u + 1) w, u, u}
+      (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s)) κ)
     (L : ∀ s : S _⦋0⦌,
-      pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s) ⟶ (cartesianSections p : SSet.{u + 1}))
+      pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s) ⟶
+        (cartesianSections p : SSet.{max (u + 1) w}))
     (hL : ∀ s, IsQuasicategoryLeftAdjoint (L s) (cartesianSectionsEvaluation p s))
-    (hev : ∀ s, IsSmallKappaContinuous.{u + 1, u, u} (cartesianSectionsEvaluation p s) κ) :
-    IsKappaAccessibleQuasicategory.{u + 1, u, u} (cartesianSections p : SSet.{u + 1}) κ := by
+    (hev : ∀ s, IsSmallKappaContinuous.{max (u + 1) w, u, u} (cartesianSectionsEvaluation p s) κ)
+    (hrep : HasKappaCompactRepresentatives.{u, max (u + 1) w}
+      (cartesianSections p : SSet.{max (u + 1) w}) κ) :
+    IsKappaAccessibleQuasicategory.{max (u + 1) w, u, u}
+      (cartesianSections p : SSet.{max (u + 1) w}) κ := by
   choose _hFilt B _hBq _hBs f _hff hfc hgen using hX
   refine isKappaAccessibleQuasicategory_of_generatesUnderSmallColimits hC hκ
     (A := {x | ∃ (s : S _⦋0⦌) (b : (B s) _⦋0⦌), (L s).app (op ⦋0⦌) ((f s).app (op ⦋0⦌) b) = x})
-    ?_ (generatesUnderSmallColimits_cartesianSections p hp L hL B f fun s y ↦ ?_)
+    ?_ (generatesUnderSmallColimits_cartesianSections p hp L hL B f fun s y ↦ ?_) hrep
   · rintro _ ⟨s, b, rfl⟩
     obtain ⟨M, -, -⟩ := id (hL s)
     have := M.sourceQuasicategory
@@ -232,20 +252,25 @@ of the `ev_s` exist by the adjoint functor theorem (HTT Corollary 5.5.2.9 (2)); 
 and Proposition 5.5.7.2. -/
 theorem isKappaCompactlyGeneratedQuasicategory_cartesianSections
     (hp : IsCartesianFibration p) [FunctorToTypes.Small.{u} S]
-    [(cartesianSections p : SSet.{u + 1}).Quasicategory]
-    [∀ s : S _⦋0⦌, (pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s)).Quasicategory]
-    (hC : IsPresentableQuasicategory.{u, u + 1} (cartesianSections p : SSet.{u + 1}))
+    [(cartesianSections p : SSet.{max (u + 1) w}).Quasicategory]
+    [∀ s : S _⦋0⦌, (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s)).Quasicategory]
+    (hC : IsPresentableQuasicategory.{u, max (u + 1) w}
+      (cartesianSections p : SSet.{max (u + 1) w}))
     {κ : Cardinal.{u}} (hκ : κ.IsRegular)
-    (hX : ∀ s : S _⦋0⦌, IsKappaCompactlyGeneratedQuasicategory.{u, u + 1}
-      (pullback p (SSet.const (X := (Δ[0] : SSet.{u + 1})) s)) κ)
-    (hev : ∀ s, IsSmallKappaContinuous.{u + 1, u, u} (cartesianSectionsEvaluation p s) κ)
-    (hlim : ∀ s, PreservesSmallLimits.{u} (cartesianSectionsEvaluation p s)) :
-    IsKappaCompactlyGeneratedQuasicategory.{u, u + 1} (cartesianSections p : SSet.{u + 1}) κ := by
-  have hL (s : S _⦋0⦌) := (PresentableAdjointFunctor.exists_leftAdjoint_iff_accessible_and_preservesSmallLimits_inAmbient.{u, 0}
-    (cartesianSectionsEvaluation p s) hC (hX s).1).2 ⟨⟨κ, hev s⟩, hlim s⟩
+    (hX : ∀ s : S _⦋0⦌, IsKappaCompactlyGeneratedQuasicategory.{u, max (u + 1) w}
+      (pullback p (SSet.const (X := (Δ[0] : SSet.{max (u + 1) w})) s)) κ)
+    (hev : ∀ s, IsSmallKappaContinuous.{max (u + 1) w, u, u} (cartesianSectionsEvaluation p s) κ)
+    (hlim : ∀ s, PreservesSmallLimits.{u} (cartesianSectionsEvaluation p s))
+    (hrep : HasKappaCompactRepresentatives.{u, max (u + 1) w}
+      (cartesianSections p : SSet.{max (u + 1) w}) κ) :
+    IsKappaCompactlyGeneratedQuasicategory.{u, max (u + 1) w}
+      (cartesianSections p : SSet.{max (u + 1) w}) κ := by
+  have hL (s : S _⦋0⦌) :=
+    (PresentableAdjointFunctor.exists_leftAdjoint_iff_accessible_and_preservesSmallLimits_inAmbient.{u, w}
+      (cartesianSectionsEvaluation p s) hC (hX s).1).2 ⟨⟨κ, hev s⟩, hlim s⟩
   choose L hL using hL
   exact ⟨hC, isKappaAccessibleQuasicategory_cartesianSections_of_leftAdjoints p hp hC hκ
-    (fun s ↦ (hX s).2) L hL hev⟩
+    (fun s ↦ (hX s).2) L hL hev hrep⟩
 
 end CartesianSections
 
@@ -347,8 +372,9 @@ theorem limitOfPrRKappaIsKappaAccessible {κ : Cardinal.{u}} (hκ : κ.IsRegular
         (PreservesSmallLimits.comp (PreservesSmallLimits.of_categoricalEquivalences he)
           (PreservesSmallLimits.comp hmem.2.2.2
             (PreservesSmallLimits.of_categoricalEquivalences hφ)))⟩
-  have hacc := (isKappaCompactlyGeneratedQuasicategory_cartesianSections p hpC hSec hκ
-    (fun s ↦ (hdata s).1) (fun s ↦ (hdata s).2.1) (fun s ↦ (hdata s).2.2)).2
+  have hacc := (isKappaCompactlyGeneratedQuasicategory_cartesianSections.{u, 0} p hpC hSec hκ
+    (fun s ↦ (hdata s).1) (fun s ↦ (hdata s).2.1) (fun s ↦ (hdata s).2.2)
+    (hasKappaCompactRepresentatives_of_isAccessible hSec.1 κ)).2
   exact isKappaAccessibleQuasicategory_of_categoricalEquivalences he hacc
 
 /-- **HTT Proposition 5.5.7.6, with the accessibility step discharged.** Let `κ` be a regular
