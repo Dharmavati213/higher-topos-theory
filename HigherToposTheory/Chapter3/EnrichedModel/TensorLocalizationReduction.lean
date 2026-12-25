@@ -22,11 +22,13 @@ This file proves this first step.
   composition with `C ⊗ D ⟶ C[W⁻¹] ⊗ D` is an injection
   `Hom_{hCat_S}(C[W⁻¹] ⊗ D, A) → Hom_{hCat_S}(C ⊗ D, A)` whose image is the set of maps inverting
   `W'` (`TensorLocalizationTest`).
-* `tensorLocalizationTest_iff_of_isIso`: this condition only depends on the isomorphism class of
-  `A` in `hCat_S`.
+* `tensorLocalizationTest_iff_of_weakEquivalence`: this condition only depends on `A` up to weak
+  equivalence.
 * `weakEquivalence_tensorLocalizationMap_iff_fibrant`: it suffices to test fibrant `A`.
-* `tensorLocalizationLemma_iff`: HTT Lemma A.3.5.14 (`TensorLocalizationLemma`) for an excellent
-  base is equivalent to `TensorLocalizationTest` for all fibrant `A`.
+* `tensorLocalizationLemma_iff`: HTT Lemma A.3.5.14 (`TensorLocalizationLemma`) for the attachment
+  `i` is equivalent to `TensorLocalizationTest` for all fibrant `A`, under the hypotheses of
+  Proposition A.3.5.5 (left properness, the invertibility hypothesis and a cofibrant walking
+  arrow) and with no excellence assumption on the base.
 
 The rest of the printed proof (the reduction to `A = 𝒜°` and the chain of bijections from
 Propositions A.3.4.13 and A.3.5.5) is not formalized here.
