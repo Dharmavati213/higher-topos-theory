@@ -398,26 +398,6 @@ private theorem isIso_homMk_iff_of_edge_eq {X : SSet.{u}} {a b a' b' : X _⦋0�
   obtain rfl : b = b' := e.tgt_eq.symm.trans ((congrArg _ h).trans e'.tgt_eq)
   rw [Edge.ext h]
 
-set_option backward.isDefEq.respectTransparency false in
-open LocalEquivalences in
-private theorem isEquivalenceEdge_representedEdge_iff {X : SSet.{u}} [X.Quasicategory]
-    {a b : X _⦋0⦌} (e : Edge a b) (z : X _⦋0⦌) :
-    IsEquivalenceEdge (representedEdge z (SSet.yonedaEquiv.symm e.edge)) ↔
-      IsIso (homotopyHomPrecompose (homotopyEnrichmentEdge e)
-        (SimplicialMap.homotopyEnrichmentVertex X z)) := by
-  let f := SSet.yonedaEquiv.symm e.edge
-  have step {a' b' : X _⦋0⦌} (e' : Edge a' b')
-      (ha : f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = a')
-      (hb : f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = b')
-      (he' : (edgeOfSimplicialMap f).edge = e'.edge) :
-      IsEquivalenceEdge (representedEdge z f) ↔ IsIso (homotopyHomPrecompose
-        (homotopyEnrichmentEdge e') (SimplicialMap.homotopyEnrichmentVertex X z)) := by
-    subst a' b'
-    rw [← Edge.ext he', homotopyEnrichmentEdge_raw,
-      ← isIso_nativePrecomposition_iff_representedEdge]
-    exact isIso_nativePrecomposition_iff_isIso_eHomWhiskerRight z f
-  exact step e (edgeMap_source e) (edgeMap_target e) (Equiv.apply_symm_apply _ _)
-
 open LocalEquivalences in
 /-- Let `F` be left adjoint to `G`. All objects `G(y)` are local for a class `W` of morphisms
 exactly when `F` inverts the morphisms of `W`. -/
@@ -429,7 +409,7 @@ theorem forall_isLocal_iff {X Y : SSet.{u}} [X.Quasicategory] [Y.Quasicategory] 
       ∀ y : Y _⦋0⦌, IsEquivalenceEdge (representedEdge (G.app (op ⦋0⦌) y) w) := by
     refine (LocalizationLeftAdjoints.isIso_map_edge_iff_preHom_rightAdjoint adj
       (edgeOfMap w)).trans (forall_congr' fun y ↦ ?_)
-    refine (isEquivalenceEdge_representedEdge_iff (edgeOfMap w) _).symm.trans ?_
+    refine (isEquivalenceEdge_representedEdge_iff_isIso_homotopyHomPrecompose (edgeOfMap w) _).symm.trans ?_
     exact iff_of_eq (congrArg (fun w ↦ IsEquivalenceEdge (representedEdge _ w))
       (Equiv.symm_apply_apply SSet.yonedaEquiv w))
   simp only [key]

@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter5.IndDensityClassifierComparison
 import HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import all HigherToposTheory.Chapter5.IndUniversalPropertyFixedAmbient
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.FilteredSections
 import HigherToposTheory.Chapter5.RightExactInvariance
 import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories
@@ -36,20 +36,64 @@ namespace HigherToposTheory.FunctorAccessibility
 open IndUniversalProperty (toRepresentables
   toRepresentables_ι categoricalEquivalences_toRepresentables)
 
+/-- Relative small filtered colimits in the original functor category are
+formed pointwise. -/
+private theorem hasSmallKappaFilteredColimits_functor {C : SSet.{u + 1}} [C.Quasicategory]
+    (K : SSet.{u + 1}) {τ : Cardinal.{v}} (hC :
+      CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} C τ) :
+    CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u}
+      ((ihom K).obj C) τ := by
+  intro L _ hL d
+  exact exists_colimitDiagram_functorSimplicialSet d (fun x ↦
+    hC hL (d ≫ evalAtVertex x C))
+
+/-- Once small filtered colimits exist, the space-valued compact objects are
+the native compact objects of `main`. -/
+private theorem smallKappaCompactObjects_eq_kappaCompactObjectSubcategory
+    {C : SSet.{u + 1}} {τ : Cardinal.{v}}
+    (hC : HasSmallKappaFilteredColimits.{u + 1, v, u} C τ) :
+    smallKappaCompactObjects.{u + 1, v, u} C τ =
+      kappaCompactObjectSubcategory.{u + 1, v, u} C τ := by
+  refine congrArg (fullSubcategory C) (funext fun x ↦ propext ?_)
+  rw [isSmallKappaCompact_iff_isKappaCompactObject hC, SSet.yonedaEquiv_const]
+
+/-- The larger-rank compact model of `sharpRank_compactModel_and_generates`,
+stated with `main`'s compact objects and filtered-colimit predicate. -/
+private theorem sharpRank_kappaCompactModel_and_generates
+    {C : SSet.{u + 1}} [C.Quasicategory] {κ τ : Cardinal.{u}}
+    (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ) (hκ : κ.IsRegular) (hτ : τ.IsRegular)
+    (hlt : κ < τ) (hsharp : HasSharpCardinalBound κ τ) :
+    HasSmallKappaFilteredColimits.{u + 1, u, u} C τ ∧
+    (∀ x : C _⦋0⦌, ∃ (J : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} J)
+      (d : J ⟶ (kappaCompactObjectSubcategory.{u + 1, u, u} C τ : SSet.{u + 1}))
+      (c : simplicialRightCone J ⟶ C),
+      IsKappaFiltered J τ ∧ IsColimitDiagram c ∧
+      simplicialRightConeDiagram.app J ≫ c =
+        d ≫ (kappaCompactObjectSubcategory.{u + 1, u, u} C τ).ι ∧
+      simplicialRightConePoint.app J ≫ c = SSet.const x) ∧
+    ∃ (B : SSet.{u}) (_ : B.Quasicategory)
+      (g : (SSet.uliftFunctor.{u + 1, u}).obj B ⟶
+        (kappaCompactObjectSubcategory.{u + 1, u, u} C τ : SSet.{u + 1})),
+      categoricalEquivalences g := by
+  obtain ⟨hC, hgen, B, hB, g, hg⟩ := h.sharpRank_compactModel_and_generates hκ hτ hlt hsharp
+  have hC' := (CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hτ).2 hC
+  rw [← smallKappaCompactObjects_eq_kappaCompactObjectSubcategory hC']
+  exact ⟨hC', hgen, B, hB, g, hg⟩
+
 /-- The generator category of the original functors with compact values
 has a small model at the enlarged rank. -/
 theorem exists_sharpRank_smallModel_compactGeneratorFunctors
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
-    {κ τ : Cardinal.{u}} (h : IsKappaAccessibleQuasicategoryOfInd C κ)
+    {κ τ : Cardinal.{u}} (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ)
     (hκ : κ.IsRegular) (hτ : τ.IsRegular) (hlt : κ < τ) (hsharp : HasSharpCardinalBound κ τ)
     (hDensity : ∀ (A : SSet.{u}) [A.Quasicategory] (x : (printedPresheaves A) _⦋0⦌),
       IsIndObject A κ x → IsKappaFiltered (printedYonedaDensityIndex A x) κ) :
     ∃ (B : SSet.{u}) (_ : B.Quasicategory)
       (b : (SSet.uliftFunctor.{u + 1, u}).obj B ⟶
-        (ihom K).obj (smallKappaCompactObjects.{u + 1, u, u} C τ : SSet.{u + 1})),
+        (ihom K).obj (kappaCompactObjectSubcategory.{u + 1, u, u} C τ : SSet.{u + 1})),
       categoricalEquivalences b := by
   let _ := hDensity
-  obtain ⟨_, _, A, hA, a, ha⟩ := h.sharpRank_compactModel_and_generates hκ hτ hlt hsharp
+  obtain ⟨_, _, A, hA, a, ha⟩ := sharpRank_kappaCompactModel_and_generates h hκ hτ hlt hsharp
   let : A.Quasicategory := hA
   exact exists_smallModel_compactGeneratorFunctors a ha
 
@@ -60,21 +104,21 @@ through the original generator inclusion by a categorical equivalence. -/
 theorem exists_indExtension_of_smallModel_compactGeneratorFunctors
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
     {A : SSet.{u}} [A.Quasicategory] {τ : Cardinal.{v}} (hτ : τ.IsRegular)
-    (hC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, v, u} C τ)
+    (hC : HasSmallKappaFilteredColimits.{u + 1, v, u} C τ)
     (hDensity : ∀ (B : SSet.{u}) [B.Quasicategory] (x : (printedPresheaves B) _⦋0⦌),
       IsIndObject B τ x → IsKappaFiltered (printedYonedaDensityIndex B x) τ)
     (g : (SSet.uliftFunctor.{u + 1, u}).obj A ⟶
-      (smallKappaCompactObjects.{u + 1, v, u} C τ : SSet.{u + 1}))
+      (kappaCompactObjectSubcategory.{u + 1, v, u} C τ : SSet.{u + 1}))
     (hg : categoricalEquivalences g) :
-    let i := (smallKappaCompactObjects.{u + 1, v, u} C τ).ι
+    let i := (kappaCompactObjectSubcategory.{u + 1, v, u} C τ).ι
     ∃ (B : SSet.{u}) (_ : B.Quasicategory)
       (E : (indObjects B τ : SSet.{u + 1}) ⟶ (ihom K).obj C)
       (q : (SSet.uliftFunctor.{u + 1, u}).obj B ⟶
-        (ihom K).obj (smallKappaCompactObjects.{u + 1, v, u} C τ : SSet.{u + 1})),
+        (ihom K).obj (kappaCompactObjectSubcategory.{u + 1, v, u} C τ : SSet.{u + 1})),
       PreservesSmallKappaFilteredColimits.{u + 1, v, u} E τ ∧
         categoricalEquivalences q ∧ printedIndYoneda B hτ ≫ E = q ≫ (ihom K).map i := by
   let _ := hDensity
-  let i := (smallKappaCompactObjects.{u + 1, v, u} C τ).ι
+  let i := (kappaCompactObjectSubcategory.{u + 1, v, u} C τ).ι
   obtain ⟨B, hB, b, hb⟩ := exists_smallModel_compactGeneratorFunctors (K := K) g hg
   let : B.Quasicategory := hB
   let L := (SSet.uliftFunctor.{u + 1, u}).obj B
@@ -88,7 +132,8 @@ theorem exists_indExtension_of_smallModel_compactGeneratorFunctors
   let q := y ≫ y' ≫ b
   let f := y' ≫ b ≫ (ihom K).map i
   obtain ⟨E, hE, hKan⟩ := IndUniversalProperty.exists_isPointwiseLeftKan
-    hτ (hasSmallKappaFilteredColimits_functor K hC) f
+    hτ (hasSmallKappaFilteredColimits_functor K
+      ((CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hτ).1 hC)) f
   refine ⟨B, hB, E, q, ?_, categoricalEquivalences.comp_mem _ _ hy
     (categoricalEquivalences.comp_mem _ _ hy' hb), ?_⟩
   · intro J _ hJ c hc
@@ -103,12 +148,12 @@ filteredness of the original Ind-Yoneda comma indices. The chosen regular
 rank is sharply above the input rank in the universe of the small shapes. -/
 theorem exists_sharpRank_indEquivalence_functor_of_densityFiltered
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
-    {κ : Cardinal.{u}} (hκ : κ.IsRegular) (h : IsKappaAccessibleQuasicategoryOfInd C κ)
+    {κ : Cardinal.{u}} (hκ : κ.IsRegular) (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ)
     (hDensity : ∀ {τ : Cardinal.{u}}, τ.IsRegular →
       ∀ (B : SSet.{u}) [B.Quasicategory] (x : (printedPresheaves B) _⦋0⦌),
         IsIndObject B τ x → IsKappaFiltered (printedYonedaDensityIndex B x) τ) :
     ∃ τ : Cardinal.{u}, τ.IsRegular ∧ κ < τ ∧ HasSharpCardinalBound κ τ ∧ IsKappaSmall K τ ∧
-      IsKappaAccessibleQuasicategoryOfInd ((ihom K).obj C) τ := by
+      AccessibleCompactEmbedding.IsIndKappaAccessible ((ihom K).obj C) τ := by
   obtain ⟨τ, hτ, hlt, hsharp, hK⟩ := exists_sharpCardinalForSmallShape K hκ
   obtain ⟨A, hA, a, ha⟩ := h
   let : A.Quasicategory := hA
@@ -118,15 +163,14 @@ theorem exists_sharpRank_indEquivalence_functor_of_densityFiltered
   let : FunctorToTypes.Small.{u} O := fun d ↦ inferInstanceAs (Small.{u} (ULift.{u + 1} (A.op.obj d)))
   obtain ⟨e, hae, hea⟩ := (categoricalEquivalences_iff_exists_inverse a).1 ha
   have he : categoricalEquivalences e := (categoricalEquivalences_iff_exists_inverse e).2 ⟨a, hea, hae⟩
-  have hκC : CompactObjectsHomotopyPullbacks.HasSmallKappaFilteredColimits.{u + 1, u, u} C κ := by
-    intro J _ hJ d
-    exact exists_colimitDiagram_of_categoricalEquivalences ha
-      (hasSmallKappaFilteredColimits_indObjects A κ hJ) d
-  have hC := (show IsKappaAccessibleQuasicategoryOfInd C κ from ⟨A, hA, a, ha⟩)
-  obtain ⟨hτC, hgen, G, hG, g, hg⟩ := hC.sharpRank_compactModel_and_generates hκ hτ hlt hsharp
+  have hκC : HasSmallKappaFilteredColimits.{u + 1, u, u} C κ :=
+    ⟨inferInstance, hκ, fun hJ d ↦ exists_colimitDiagram_of_categoricalEquivalences ha
+      ((hasSmallKappaFilteredColimits_indObjects A hκ).exists_colimit hJ) d⟩
+  have hC := (show AccessibleCompactEmbedding.IsIndKappaAccessible C κ from ⟨A, hA, a, ha⟩)
+  obtain ⟨hτC, hgen, G, hG, g, hg⟩ := sharpRank_kappaCompactModel_and_generates hC hκ hτ hlt hsharp
   let : G.Quasicategory := hG
   let P : ObjectProperty C.HomotopyCategory := fun y ↦
-    IsSmallKappaCompact.{u + 1, u, u} (SSet.const (SSet.HomotopyCategory.objEquiv y)) τ
+    IsKappaCompactObject.{u + 1, u, u} τ (SSet.HomotopyCategory.objEquiv y)
   let D := (fullSubcategory C P : SSet.{u + 1})
   let i := (fullSubcategory C P).ι
   let i' := (ihom K).map i
@@ -160,8 +204,10 @@ theorem exists_sharpRank_indEquivalence_functor_of_densityFiltered
       rw [← functionSpaceVertexEquiv_post, show functionSpaceVertexEquiv K D diagram = z from
         Equiv.apply_symm_apply _ _]
     have hc : IsSmallKappaCompact.{u + 1, u, u} (SSet.const ((q ≫ i').app (op ⦋0⦌) x)) τ := by
-      rw [hz]
-      exact isSmallKappaCompact_compactGeneratorDiagram hτ hK hτC diagram
+      have hd := isKappaCompactObject_compactGeneratorDiagram hK hτC diagram
+      rw [hz, diagramPoint_eq_functionSpaceDiagramPoint,
+        isSmallKappaCompact_iff_isKappaCompactObject hd.1]
+      exact hd
     intro J _ hJ c hc'
     let : J.Quasicategory := hJ.1
     exact (isColimitDiagram_corepresentingSpaces_iff _ _).1 (hc hJ c hc')
@@ -195,7 +241,8 @@ theorem exists_sharpRank_indEquivalence_functor_of_densityFiltered
     hasIndYonedaPresentation_of_filteredDensity hτ z ((hDensity hτ B) z.val
       ((mem_indObjects_obj_zero _ _ _).1 z.property))
   have hEq := (printedInd_equivalenceCriterion_of_presentations hτ F
-    (hasSmallKappaFilteredColimits_functor K hτC) hF hPres).2.2
+    (hasSmallKappaFilteredColimits_functor K
+      ((CompactObjectsHomotopyPullbacks.hasSmallKappaFilteredColimits_iff hτ).1 hτC)) hF hPres).2.2
     ⟨hff, fun x ↦ hcompact (ULift.up x), hgenerate⟩
   exact ⟨τ, hτ, hlt, hsharp, hK, B, hB, F, hEq.categoricalEquivalences⟩
 
@@ -204,12 +251,12 @@ and the original pointed classifier suffices for the printed functor
 category proposition. -/
 theorem exists_sharpRank_indEquivalence_functor_of_classifierComparison
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
-    {κ : Cardinal.{u}} (hκ : κ.IsRegular) (h : IsKappaAccessibleQuasicategoryOfInd C κ)
+    {κ : Cardinal.{u}} (hκ : κ.IsRegular) (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ)
     (compare : ∀ (A : SSet.{u}) [A.Quasicategory] (X : (printedPresheaves A) _⦋0⦌),
       LeftFibrationCovariantZigzag (Over.mk (SSet.opFunctor.map (printedYonedaDensityProjection A X)))
         (Over.mk (pullback.snd pointedSpacesProjection (printedPresheafMap A X)))) :
     ∃ τ : Cardinal.{u}, τ.IsRegular ∧ κ < τ ∧ HasSharpCardinalBound κ τ ∧ IsKappaSmall K τ ∧
-      IsKappaAccessibleQuasicategoryOfInd ((ihom K).obj C) τ :=
+      AccessibleCompactEmbedding.IsIndKappaAccessible ((ihom K).obj C) τ :=
   exists_sharpRank_indEquivalence_functor_of_densityFiltered hκ h
     (fun _ A _ x hx ↦ (isKappaFiltered_densityIndex_iff_of_classifierComparison (compare A x)).2 hx)
 
@@ -218,9 +265,9 @@ The equivalence witnessing accessibility has codomain the original
 function space on `K` and `C`. -/
 theorem exists_sharpRank_indEquivalence_functor
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
-    {κ : Cardinal.{u}} (hκ : κ.IsRegular) (h : IsKappaAccessibleQuasicategoryOfInd C κ) :
+    {κ : Cardinal.{u}} (hκ : κ.IsRegular) (h : AccessibleCompactEmbedding.IsIndKappaAccessible C κ) :
     ∃ τ : Cardinal.{u}, τ.IsRegular ∧ κ < τ ∧ HasSharpCardinalBound κ τ ∧ IsKappaSmall K τ ∧
-      IsKappaAccessibleQuasicategoryOfInd ((ihom K).obj C) τ :=
+      AccessibleCompactEmbedding.IsIndKappaAccessible ((ihom K).obj C) τ :=
   exists_sharpRank_indEquivalence_functor_of_classifierComparison hκ h
     (fun _ _ x ↦ IndDensityClassifierComparison.printedYonedaDensity_classifierComparison x)
 
@@ -228,8 +275,8 @@ theorem exists_sharpRank_indEquivalence_functor
 quasicategory is accessible (HTT Proposition 5.4.4.3, printed p. 434). -/
 theorem isAccessibleQuasicategory_functor
     {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory]
-    (h : ∃ κ : Cardinal.{u}, κ.IsRegular ∧ IsKappaAccessibleQuasicategoryOfInd C κ) :
-    ∃ τ : Cardinal.{u}, τ.IsRegular ∧ IsKappaAccessibleQuasicategoryOfInd ((ihom K).obj C) τ := by
+    (h : ∃ κ : Cardinal.{u}, κ.IsRegular ∧ AccessibleCompactEmbedding.IsIndKappaAccessible C κ) :
+    ∃ τ : Cardinal.{u}, τ.IsRegular ∧ AccessibleCompactEmbedding.IsIndKappaAccessible ((ihom K).obj C) τ := by
   obtain ⟨κ, hκ, h⟩ := h
   obtain ⟨τ, hτ, _, _, _, hFun⟩ :=
     exists_sharpRank_indEquivalence_functor (K := K) hκ h
@@ -263,7 +310,7 @@ private theorem exists_liftedIndEquivalence_functor
   let : FunctorToTypes.Small.{u} K₀ := fun d ↦
     inferInstanceAs (Small.{u} (ULift.{u + 1} (S.obj d)))
   let shape : U.obj K₀ ≅ K := liftedSmallShapeIso K
-  have h : IsKappaAccessibleQuasicategoryOfInd D κ :=
+  have h : AccessibleCompactEmbedding.IsIndKappaAccessible D κ :=
     ⟨A, inferInstance, 𝟙 D, categoricalEquivalences.id_mem D⟩
   obtain ⟨τ, hτ, _, _, _, B, hB, q, hq⟩ :=
     exists_sharpRank_indEquivalence_functor (K := K₀) (C := D) hκ h

@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.CompactPresheaves
-public import HigherToposTheory.Chapter5.IndEquivalenceCriterion
+public import HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import HigherToposTheory.Chapter5.IndDensityClassifierComparison
 import all HigherToposTheory.Chapter5.PrintedPresheafSmallSlices
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
