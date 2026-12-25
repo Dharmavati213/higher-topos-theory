@@ -13,4 +13,8 @@ example : List Lean.Name :=
     ``exists_classifyingObject_relativelyKappaCompactLocalClass_above_of_presentable,
     ``exists_threshold_for_all_sharp_relativelyKappaCompactLocalClass_of_presentable,
     ``IsInfinityTopos.exists_sharpRelativelyCompactClassifiers_of_presentable,
-    ``isInfinityTopos_iff_universal_and_sharpRelativelyCompactClassifiers_of_presentable]
+    ``isInfinityTopos_iff_universal_and_sharpRelativelyCompactClassifiers_of_presentable,
+    ``IsInfinityTopos.exists_isPullbackClosedCompactObjects_threshold,
+    ``IsInfinityTopos.exists_classifyingObject_relativelyKappaCompactLocalClass_threshold,
+    ``IsInfinityTopos.exists_relativelyCompactClassifiers,
+    ``isInfinityTopos_iff_universal_and_relativelyCompactClassifiers]

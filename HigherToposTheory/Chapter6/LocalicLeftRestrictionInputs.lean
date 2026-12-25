@@ -59,7 +59,11 @@ HTT Lemma 6.4.5.5 unconditionally in all universes `{u, v}`.
   `infinityToposTruncationReflective_succ`.
 - `localicTruncatedYonedaFullyFaithful_of`, `localicTruncatedYonedaFullyFaithful`.
 - `localicLeftRestrictionEquivalence`, `localicRestrictionEquivalence`: unconditional
-  HTT Lemma 6.4.5.5.
+  HTT Lemma 6.4.5.5 for finite `n`.
+- `topTruncationRestriction`, `categoricalEquivalences_topTruncationRestriction`: the case `n = ∞`,
+  where `τ≤∞` consists of all objects and restriction is an isomorphism.
+- `ENatLocalicRestrictionEquivalence`, `eNatLocalicRestrictionEquivalence`: HTT Lemma 6.4.5.5 for
+  every `0 ≤ n ≤ ∞`.
 -/
 
 public section
@@ -69,7 +73,7 @@ open LeanFormalizations.Quasicategories
 open HigherToposTheory.AdjointFunctorCategories HigherToposTheory.LocalizationLeftAdjoints
 open scoped Simplicial
 
-universe u v
+universe u v w
 
 namespace HigherToposTheory
 
@@ -336,6 +340,99 @@ theorem localicRestrictionEquivalence_succ_of_disjointEffective {n : ℕ}
     LocalicRestrictionEquivalence.{u, u + 1} n :=
   localicRestrictionEquivalence_of_disjointEffective_truncationReflective h
     infinityToposTruncationReflective_succ
+
+
+/-! ### The case `n = ∞` and the statement for every `0 ≤ n ≤ ∞` -/
+
+/-- The full subcategory of an ∞-category `X` on all of its objects is all of `X`: its inclusion
+is an isomorphism. -/
+theorem isIso_fullSubcategory_top_inclusion (X : SSet.{w}) :
+    IsIso (fullSubcategory X (⊤ : ObjectProperty X.HomotopyCategory)).ι := by
+  have htop : fullSubcategory X (⊤ : ObjectProperty X.HomotopyCategory) = ⊤ :=
+    le_antisymm le_top (fun _ _ _ _ ↦ trivial)
+  have key : ∀ S : X.Subcomplex, S = ⊤ → IsIso S.ι := by
+    rintro S rfl
+    exact (inferInstance : IsIso (Subcomplex.topIso X).hom)
+  exact key _ htop
+
+/-- **The restriction map of HTT Lemma 6.4.5.5 for `n = ∞`.** For `n = ∞` the subcategories
+`τ≤n-1 Y ⊆ Y` and `𝒫≤n-1(C) ⊆ 𝒫(C)` consist of all objects. This is the restriction
+`Fun_*(Y, P) ⟶ Fun_*(τ≤∞ Y, τ≤∞ P)`, for `τ≤∞ Y` and `τ≤∞ P` the full subcategories on all objects:
+precomposition with the inclusion `τ≤∞ Y ⟶ Y` followed by corestriction along the isomorphism
+`τ≤∞ P ⟶ P` (`topTruncationRestriction_ι_map`). -/
+@[expose] def topTruncationRestriction (Y P : SSet.{w}) [Y.Quasicategory] [P.Quasicategory] :
+    (geometricMorphisms Y P : SSet.{w}) ⟶
+      (geometricMorphisms (fullSubcategory Y (⊤ : ObjectProperty Y.HomotopyCategory) : SSet.{w})
+        (fullSubcategory P (⊤ : ObjectProperty P.HomotopyCategory) : SSet.{w}) : SSet.{w}) :=
+  letI : (fullSubcategory Y (⊤ : ObjectProperty Y.HomotopyCategory) : SSet.{w}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  letI : (fullSubcategory P (⊤ : ObjectProperty P.HomotopyCategory) : SSet.{w}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  haveI := isIso_fullSubcategory_top_inclusion Y
+  haveI := isIso_fullSubcategory_top_inclusion P
+  geometricPrecomp (fullSubcategory Y ⊤).ι (categoricalEquivalences.of_isIso _) ≫
+    geometricPostcomp (inv (fullSubcategory P ⊤).ι) (categoricalEquivalences.of_isIso _)
+
+/-- On ambient function spaces, `topTruncationRestriction` is restriction along `τ≤∞ Y ⊆ Y`
+followed by the corestriction to `τ≤∞ P ⊆ P`, exactly as `truncationRestriction_ι_map` for finite
+truncation levels. -/
+theorem topTruncationRestriction_ι_map (Y P : SSet.{w}) [Y.Quasicategory] [P.Quasicategory] :
+    topTruncationRestriction Y P ≫ (geometricMorphisms _ _).ι ≫
+        (ihom _).map (fullSubcategory P (⊤ : ObjectProperty P.HomotopyCategory)).ι =
+      (geometricMorphisms Y P).ι ≫
+        (pre (fullSubcategory Y (⊤ : ObjectProperty Y.HomotopyCategory)).ι).app P := by
+  have := isIso_fullSubcategory_top_inclusion P
+  unfold topTruncationRestriction
+  simp only [Category.assoc, geometricPostcomp_ι_assoc, ← Functor.map_comp, IsIso.inv_hom_id,
+    CategoryTheory.Functor.map_id, Category.comp_id, geometricPrecomp_ι]
+
+/-- **HTT Lemma 6.4.5.5 for `n = ∞`**: restriction `Fun_*(Y, P) ⟶ Fun_*(τ≤∞ Y, τ≤∞ P)` is an
+isomorphism, hence a categorical equivalence, for any ∞-categories `Y` and `P`. -/
+theorem categoricalEquivalences_topTruncationRestriction (Y P : SSet.{w}) [Y.Quasicategory]
+    [P.Quasicategory] : categoricalEquivalences (topTruncationRestriction Y P) := by
+  let : (fullSubcategory Y (⊤ : ObjectProperty Y.HomotopyCategory) : SSet.{w}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  let : (fullSubcategory P (⊤ : ObjectProperty P.HomotopyCategory) : SSet.{w}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  have := isIso_fullSubcategory_top_inclusion Y
+  have := isIso_fullSubcategory_top_inclusion P
+  have := isIso_geometricPrecomp (X := P) (fullSubcategory Y ⊤).ι
+    (categoricalEquivalences.of_isIso _)
+  have := isIso_geometricPostcomp
+    (A := (fullSubcategory Y (⊤ : ObjectProperty Y.HomotopyCategory) : SSet.{w}))
+    (inv (fullSubcategory P ⊤).ι) (categoricalEquivalences.of_isIso _)
+  unfold topTruncationRestriction
+  exact categoricalEquivalences.of_isIso _
+
+set_option linter.checkUnivs false in
+/-- **The statement of HTT Lemma 6.4.5.5 for every `0 ≤ n ≤ ∞`** (`n : ENat`). Let `C` be a small
+`n`-category which admits finite limits and let `Y` be an ∞-topos. Then restriction
+`Fun_*(Y, 𝒫(C)) ⟶ Fun_*(τ≤n-1 Y, 𝒫≤n-1(C))` is an equivalence of ∞-categories.
+
+For finite `n` this is `LocalicRestrictionEquivalence n`. For `n = ∞` a small `∞`-category is any
+small ∞-category, `τ≤∞ Y` and `𝒫≤∞(C)` are the full subcategories on all objects, and the
+restriction map is `topTruncationRestriction`. -/
+@[expose] def ENatLocalicRestrictionEquivalence (n : ENat) : Prop :=
+  match n with
+  | (m : ℕ) => LocalicRestrictionEquivalence.{u, v} m
+  | ⊤ => ∀ (C : SSet.{u}) [C.Quasicategory], AdmitsFiniteColimits C.op →
+      ∀ (Y : SSet.{max (u + 1) v}) (hY : IsInfinityTopos.{u, v} Y),
+        letI : Y.Quasicategory := hY.quasicategory
+        categoricalEquivalences (topTruncationRestriction Y (PresheafAmbient.presheaves.{u, v} C))
+
+/-- **HTT Lemma 6.4.5.5**, for every `0 ≤ n ≤ ∞` and arbitrary ambient universe
+`max (u + 1) v`: for a small `n`-category `C` which admits finite limits and an ∞-topos `Y`,
+restriction `Fun_*(Y, 𝒫(C)) ⟶ Fun_*(τ≤n-1 Y, 𝒫≤n-1(C))` is an equivalence of ∞-categories.
+For finite `n` this is `localicRestrictionEquivalence n`; for `n = ∞` the restriction map is an
+isomorphism (`categoricalEquivalences_topTruncationRestriction`). -/
+theorem eNatLocalicRestrictionEquivalence (n : ENat) :
+    ENatLocalicRestrictionEquivalence.{u, v} n := by
+  cases n with
+  | top =>
+    intro C _ _ Y hY
+    let : Y.Quasicategory := hY.quasicategory
+    exact categoricalEquivalences_topTruncationRestriction _ _
+  | coe m => exact localicRestrictionEquivalence.{u, v} m
 
 end
 
