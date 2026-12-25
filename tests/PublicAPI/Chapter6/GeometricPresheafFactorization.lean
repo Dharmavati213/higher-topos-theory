@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory
 
-open HigherToposTheory
+open CategoryTheory HigherToposTheory
 
 -- Factorization of a geometric morphism into presheaves (HTT 6.3.4.5)
 example : List Lean.Name :=
