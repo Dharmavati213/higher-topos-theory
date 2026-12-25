@@ -51,6 +51,8 @@ This is the map of [HTT Lemma 6.4.5.5](https://www.math.ias.edu/~lurie/papers/HT
 - `LocalicRestrictionEquivalence` and `HasLocalicEnvelope`: the statements of Lemma 6.4.5.5 and
   Proposition 6.4.5.7.
 - `IsNTopos.hasLocalicEnvelope_self`: Proposition 6.4.5.7 in the case `m = n`.
+- `IsLocalic`: `m`-localic ∞-topoi, for finite `m`
+  ([HTT Definition 6.4.5.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=674)).
 -/
 
 public section
@@ -465,6 +467,22 @@ theorem IsNTopos.hasLocalicEnvelope_self {n : ℕ} {Y : SSet.{max (u + 1) v}}
   rw [hθ]
   have := isIso_geometricPrecomp (X := Y) _ he
   exact categoricalEquivalences.of_isIso _
+
+/-! ### `m`-localic topoi (HTT Definition 6.4.5.8) -/
+
+set_option linter.checkUnivs false in
+/-- **HTT Definition 6.4.5.8** for `n = ∞` and finite `m`. An ∞-topos `X` is *`m`-localic* if,
+for every ∞-topos `Y`, restriction to `(m-1)`-truncated objects
+`Fun_*(Y, X) ⟶ Fun_*(τ≤m-1 Y, τ≤m-1 X)` is an equivalence of ∞-categories. -/
+@[expose] def IsLocalic (m : ℕ) (X : SSet.{max (u + 1) v}) : Prop :=
+  ∃ hX : IsInfinityTopos.{u, v} X, ∀ (Y : SSet.{max (u + 1) v}) (hY : IsInfinityTopos.{u, v} Y),
+    categoricalEquivalences (truncationRestriction hY.admitsFiniteColimits_op
+      hX.admitsFiniteColimits_op ((m : ℤ) - 1))
+
+/-- An `m`-localic ∞-topos is an ∞-topos. -/
+theorem IsLocalic.isInfinityTopos {m : ℕ} {X : SSet.{max (u + 1) v}}
+    (h : IsLocalic.{u, v} m X) : IsInfinityTopos.{u, v} X :=
+  h.1
 
 end
 

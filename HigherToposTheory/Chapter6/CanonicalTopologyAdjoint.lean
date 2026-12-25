@@ -37,7 +37,8 @@ The Book has no definition of a semitopos. The properties of `X` used here are t
 exist (`hColim`) and are universal (`hUniv`). Universality includes the existence of pullbacks.
 Effectiveness of groupoids and presentability are not used. Of `C` only pullbacks are used, and of
 `f` only that it preserves them. The sheafification functor is any left adjoint `L` of the inclusion
-of sheaves. Its existence is HTT Proposition 6.2.2.7, which is not proved here.
+of sheaves. It exists by HTT Proposition 6.2.2.7
+(`isTopologicalReflectiveSubcategory_siteSheaves`), which this file does not use.
 
 ## Route
 

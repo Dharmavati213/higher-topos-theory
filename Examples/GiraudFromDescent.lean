@@ -36,13 +36,15 @@ example : IsPullbackSquare (snd (Δ[1] : SSet.{0}) Δ[1]) := by
 
 /-- Consumer form of HTT Proposition 6.1.3.19: under colimit descent, a pushout
 square with initial upper-left corner in a presentable quasicategory is a
-pullback, and groupoid objects are effective. -/
-example (h5524 : PresentableHasPullbacks.{0, 1}) {X : SSet.{1}} [X.Quasicategory]
+pullback, and groupoid objects are effective. At universes `{0, 1}` no extra input is
+needed. -/
+example {X : SSet.{1}} [X.Quasicategory]
     (hX : IsPresentableQuasicategory.{0, 1} X) (hDesc : HasColimitDescent.{0, 1} X)
     (σ : (Δ[1] : SSet.{1}) ⊗ Δ[1] ⟶ X)
     (h0 : LeanFormalizations.Quasicategories.IsInitial X (upperLeftCorner σ))
     (hσ : IsPushoutSquare σ) (U : SimplicialObjectIn X) (hU : IsGroupoidObject U) :
     IsPullbackSquare σ ∧ IsEffectiveGroupoid U :=
-  ⟨(htt61319 h5524 hX hDesc).2.2.1 σ h0 hσ, (htt61319 h5524 hX hDesc).2.2.2 U hU⟩
+  ⟨(htt61319_of_isPresentable hX hDesc).2.2.1 σ h0 hσ,
+    (htt61319_of_isPresentable hX hDesc).2.2.2 U hU⟩
 
 end GiraudFromDescentExamples

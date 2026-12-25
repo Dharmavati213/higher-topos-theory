@@ -679,7 +679,7 @@ theorem isEquivalenceEdge_representedEdge_iff_bijective_precomp {D : SSet.{v}} [
 /-! ### Section 4: The discrete sheaf `Ω_J` and HTT Lemma 6.2.2.16 -/
 
 private theorem closedSieveULFunctor_eval_obj_idx {C : SSet.{u}} (d : C _⦋0⦌) :
-    (opHomotopyToOp C).obj ((uliftHomotopyCategoryFunctorInv C.op).obj
+    (opHomotopyToOp C).obj ((uliftHomotopyFunctorInv C.op).obj
         (HomotopyCategory.mk (printedYonedaEvaluationVertex d))) =
       op (HomotopyCategory.mk d) := by
   change op (HomotopyCategory.mk (SSet.opObjEquiv (SSet.opObjEquiv.symm d))) = _
@@ -697,7 +697,7 @@ private theorem exists_edge_homMk {X : SSet.{v}} [X.Quasicategory] {x y : X _⦋
 /-- The functor `(UL(Cᵒᵖ)).HomotopyCategory ⥤ Type u` of `J`-closed sieves. -/
 def closedSieveULFunctor (J : InfinityGrothendieckTopology C) :
     (SSet.uliftFunctor.{u + 1, u}.obj C.op).HomotopyCategory ⥤ Type u :=
-  uliftHomotopyCategoryFunctorInv C.op ⋙ opHomotopyToOp C ⋙
+  uliftHomotopyFunctorInv C.op ⋙ opHomotopyToOp C ⋙
     closedSievePresheaf (infinityGrothendieckTopologyEquivHomotopy C J)
 
 /-- The diagram `UL(Cᵒᵖ) ⟶ spaces.{u}` of discrete spaces of `J`-closed sieves. -/
@@ -759,7 +759,7 @@ private theorem closedSieveULFunctor_eval_map (J : InfinityGrothendieckTopology 
     (closedSievePresheaf (infinityGrothendieckTopologyEquivHomotopy C J)).map (homMk g).op T := by
   let e_down : C.op.Edge (SSet.opObjEquiv.symm d₂) (SSet.opObjEquiv.symm d₁) :=
     edgeToOpFlip g
-  have he_inv : (uliftHomotopyCategoryFunctorInv C.op).map (homMk e) = homMk e_down :=
+  have he_inv : (uliftHomotopyFunctorInv C.op).map (homMk e) = homMk e_down :=
     congrArg homMk (Edge.ext (congrArg ULift.down he))
   have hop : (opHomotopyToOp C).map (homMk e_down) =
       eqToHom (closedSieveULFunctor_eval_obj_idx d₂) ≫
@@ -788,7 +788,7 @@ private theorem closedSieveULFunctor_eval_map (J : InfinityGrothendieckTopology 
     rintro _ _ rfl _; simp
   change Equiv.cast (congrArg (closedSievePresheaf _).obj (closedSieveULFunctor_eval_obj_idx d₁))
       ((closedSievePresheaf _).map ((opHomotopyToOp C).map
-        ((uliftHomotopyCategoryFunctorInv C.op).map (homMk e)))
+        ((uliftHomotopyFunctorInv C.op).map (homMk e)))
         ((Equiv.cast (congrArg (closedSievePresheaf _).obj (closedSieveULFunctor_eval_obj_idx d₂))).symm T)) = _
   rw [he_inv, hop, hcast (closedSieveULFunctor_eval_obj_idx d₁),
     hcast_symm (closedSieveULFunctor_eval_obj_idx d₂)]
