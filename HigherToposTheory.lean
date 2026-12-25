@@ -2588,6 +2588,7 @@ public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
 public import HigherToposTheory.Chapter7.OrderComparisonFrontiers
 public import HigherToposTheory.Chapter7.OrderComparisonProjection
 public import HigherToposTheory.Chapter7.OrderFormulaBinders
+public import HigherToposTheory.Chapter7.OrderPatternTypes
 public import HigherToposTheory.Chapter7.OrderedFormulaLoci
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
@@ -2598,6 +2599,7 @@ public import HigherToposTheory.Chapter7.PadicContinuousH2
 public import HigherToposTheory.Chapter7.PadicFiniteCochains
 public import HigherToposTheory.Chapter7.PadicFiniteRepresentation
 public import HigherToposTheory.Chapter7.PadicHomogeneousDescent
+public import HigherToposTheory.Chapter7.ParameterFreeOrderTypes
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.ProOpenSheafRestriction
 public import HigherToposTheory.Chapter7.ProSpaceShapeCounitFailure
@@ -2648,6 +2650,7 @@ public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
 public import HigherToposTheory.Chapter7.ToposSpaceTensoring
 public import HigherToposTheory.Chapter7.UnaryOMinimalTransfer
 public import HigherToposTheory.Chapter7.UnaryOMinimalTypeSpace
+public import HigherToposTheory.Chapter7.WeakOrderPatterns
 public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandContinuousActions
