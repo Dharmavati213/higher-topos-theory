@@ -7,14 +7,16 @@ public import HigherToposTheory.Chapter6.LiteralAccessibility
 /-!
 # Literal `Ind_κ` accessibility for products and accessible subcategories (HTT 5.4.7.2 & 5.4.7.8)
 
-This module promotes [HTT Lemma 5.4.7.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=467)
-(April 9, 2017, printed p. 449) and
-[HTT Definition 5.4.7.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=469)
+This module promotes [HTT Definition 5.4.7.8](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=469)
 (April 9, 2017, printed p. 451) from the compact-generation predicate `IsAccessibleQuasicategory`
 (HTT Proposition 5.4.2.2(3)) to the literal `Ind_κ`-presentation definitions of
 HTT Definitions 5.4.2.1 (`IsIndKappaAccessible`, `IsIndAccessible`) and 5.4.2.5
-(`AccessibleFunctorsDefinition.IsAccessibleFunctor`), using the equivalence established in
-`HigherToposTheory/Chapter6/LiteralAccessibility.lean`.
+(`AccessibleFunctorsDefinition.IsAccessibleFunctor`), and complements
+`HigherToposTheory/Chapter5/AccessibleSectionCategories.lean` (`literalAccessibleProductsStatement`,
+[HTT Lemma 5.4.7.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=467), April 9, 2017,
+printed p. 449) with direct `IsIndAccessible`/`IsIndKappaAccessible` (fixed-`κ` with
+`HasCardinalLT`), literal `A : Type u`-indexed, projection-accessibility, and
+`AccessibleProductsStatement.{u, u + 1}` forms, using `HigherToposTheory/Chapter6/LiteralAccessibility.lean`.
 
 ## Main statements
 
