@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import re
 import subprocess
+import sys
 import tarfile
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -43,7 +44,7 @@ def scan(path, text):
 
 def read(ref):
     sha = subprocess.check_output(["git", "rev-parse", "--verify", "--end-of-options",
-                                   ref + "^{commit}"], cwd=ROOT, text=True).strip()
+                                   ref + "^{commit}"], cwd=ROOT, encoding="utf-8").strip()
     with subprocess.Popen(["git", "archive", sha, "HigherToposTheory"], cwd=ROOT,
                           stdout=subprocess.PIPE) as proc:
         with tarfile.open(fileobj=proc.stdout, mode="r|") as files:
@@ -102,6 +103,8 @@ def report(current, previous=None):
 
 
 if __name__ == "__main__":
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ref", default="HEAD")
     parser.add_argument("--before")

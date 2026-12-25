@@ -8,6 +8,7 @@ import json
 from pathlib import Path
 import re
 import subprocess
+import sys
 
 REPO = "higher-category-formalization/higher-topos-theory"
 ROOT = Path(__file__).resolve().parents[1]
@@ -19,7 +20,7 @@ DECL = re.compile(
 
 
 def git(*args, lines=None, raw=False):
-    result = subprocess.check_output(["git", *args], cwd=ROOT, text=True, input=lines)
+    result = subprocess.check_output(["git", *args], cwd=ROOT, encoding="utf-8", input=lines)
     return result if raw else result.strip()
 
 
@@ -361,4 +362,6 @@ def main():
 
 
 if __name__ == "__main__":
+    if not sys.stdout.isatty():
+        sys.stdout.reconfigure(encoding="utf-8")
     main()
