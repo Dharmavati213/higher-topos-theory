@@ -7,6 +7,7 @@ import HigherToposTheory.Chapter6.FiniteLimitStableSubcategories
 import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter7.CellLikeSliceShapeEquivalence
+import HigherToposTheory.Chapter7.CompactHausdorffProperGlobalSections
 import HigherToposTheory.Chapter7.ContractibleSpaceShape
 import HigherToposTheory.Chapter7.CoveringDimensionSpheres
 import HigherToposTheory.Chapter7.EnoughPointsSheaves
@@ -46,6 +47,12 @@ exercising the exported theorems of `HigherToposTheory.Chapter7.CellLikeSliceSha
 5. **Non-locally-compact `T1Space` base (`Shv(ℚ)`)**: instantiates the unconditional
    `isToposCellLike_iff_forall_isShapeEquivalence_slice_of_t1Space` (no point-pullback or
    terminal-morphism hypotheses) for any proper `p : X ⟶ Shv(ℚ)` and any generating family `A`.
+6. **The remark with no auxiliary hypotheses**: for the proper global sections morphism
+   `Shv(K) ⟶ 𝒮` of any compact Hausdorff space `K`, cell-like iff all slices are shape
+   equivalences; `Shv({0, 1}) ⟶ 𝒮` is proper and some slice is not a shape equivalence; and the
+   colimit-generator reduction for `Shv(ℚ)` without a geometric morphism to `𝒮`.
+7. **Base change**: the pullback of the cell-like `Shv(I) ⟶ 𝒮` along `Shv(ℚ) ⟶ 𝒮` in `RTop` is
+   a cell-like morphism onto `Shv(ℚ)`, all of whose slice morphisms are shape equivalences.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.CellLikeFiberVsToposComparison
@@ -245,6 +252,76 @@ theorem isToposCellLike_rat_iff {X : SSet.{1}}
     (hasEnoughPoints_sheavesOfSpace_iff.2
       (hasCoveringDimLE_zero_of_zeroDimensionalSpace ℚ).hypercompletion_eq_top_of_paracompactSpace)
     hA
+
+/-! ### 6. The remark with no auxiliary hypotheses -/
+
+/-- **HTT Remark 7.3.6.7 for `Shv(K) ⟶ 𝒮`, `K` compact Hausdorff.** The global sections morphism
+is proper, and it is cell-like if and only if every slice morphism `Shv(K)_{/q^* U} ⟶ 𝒮_{/U}` is a
+shape equivalence. -/
+theorem isToposCellLike_compactSpace_iff_slice (K : Type 1) [TopologicalSpace K] [T2Space K]
+    [CompactSpace K] [Small.{0} K] :
+    IsToposCellLike IsProperGeometricMorphism (sheafGlobalSectionsGeometricMorphism K) ↔
+      ∀ (U : spaces.{0} _⦋0⦌) (q_U : GeometricMorphism.{0, 1} (sliceOver U) spaces.{0}),
+        ToposShape.IsShapeEquivalence
+          (sliceGeometricMorphism (sheafGlobalSectionsGeometricMorphism K) U) q_U :=
+  isToposCellLike_iff_forall_isShapeEquivalence_slice
+    (CompactHausdorffProperGlobalSections.isProperGeometricMorphism_cellLikeSheafGlobalSections K)
+    hasEnoughPoints_spaces
+
+/-- The global sections morphism `Shv(I) ⟶ 𝒮` of the unit interval is cell-like. -/
+theorem isToposCellLike_unitInterval_globalSections :
+    IsToposCellLike IsProperGeometricMorphism
+      (sheafGlobalSectionsGeometricMorphism (ULift.{1} I)) :=
+  (isToposCellLike_compactSpace_iff_slice (ULift.{1} I)).2
+    isShapeEquivalence_slice_unitInterval_globalSections
+
+/-- The proper morphism `Shv({0, 1}) ⟶ 𝒮` has a slice morphism that is not a shape equivalence,
+by the remark with no auxiliary hypotheses. -/
+theorem exists_not_isShapeEquivalence_slice_bool :
+    ∃ (U : spaces.{0} _⦋0⦌) (q_U : GeometricMorphism.{0, 1} (sliceOver U) spaces.{0}),
+      ¬ ToposShape.IsShapeEquivalence
+        (sliceGeometricMorphism (sheafGlobalSectionsGeometricMorphism (ULift.{1} Bool)) U) q_U := by
+  by_contra h
+  push Not at h
+  exact not_isToposCellLike_bool ((isToposCellLike_compactSpace_iff_slice (ULift.{1} Bool)).2 h)
+
+/-- The colimit-generator reduction on `Shv(ℚ)` for any geometric morphism into it, with no
+auxiliary geometric morphism to `𝒮`. -/
+theorem forall_isShapeEquivalence_slice_rat_iff {X : SSet.{1}}
+    (p : GeometricMorphism.{0, 1} X (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}))
+    {A : Set ((sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}) _⦋0⦌)}
+    (hA : GeneratesUnderSmallColimits.{0} A) :
+    (∀ U ∈ A, ∀ q_U : GeometricMorphism.{0, 1} (sliceOver U) spaces.{0},
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U) ↔
+      ∀ (U : (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}) _⦋0⦌)
+        (q_U : GeometricMorphism.{0, 1} (sliceOver U) spaces.{0}),
+        ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U :=
+  forall_isShapeEquivalence_slice_iff_of_generatesUnderSmallColimits p hA
+
+/-! ### 7. Base change of `Shv(I) ⟶ 𝒮` along `Shv(ℚ) ⟶ 𝒮` -/
+
+/-- The pullback of the cell-like morphism `Shv(I) ⟶ 𝒮` along `Shv(ℚ) ⟶ 𝒮` in `RTop` is a
+cell-like morphism `X' ⟶ Shv(ℚ)`, and every slice morphism of it is a shape equivalence. -/
+theorem exists_isToposCellLike_pullback_unitInterval_rat :
+    ∃ (X' : SSet.{1})
+      (g' : GeometricMorphism.{0, 1} X' (sheavesOfSpace (ULift.{1} I) spaces.{0} : SSet.{1}))
+      (p' : GeometricMorphism.{0, 1} X' (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1})),
+      IsToposFiberProduct g' p' (sheafGlobalSectionsGeometricMorphism (ULift.{1} I))
+          (sheafGlobalSectionsGeometricMorphism (ULift.{1} ℚ)) ∧
+        IsToposCellLike IsProperGeometricMorphism p' ∧
+        ∀ (V : (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}) _⦋0⦌)
+          (q_V : GeometricMorphism.{0, 1} (sliceOver V) spaces.{0}),
+          ToposShape.IsShapeEquivalence (sliceGeometricMorphism p' V) q_V := by
+  obtain ⟨X', g', p', hpb⟩ := exists_isToposFiberProduct
+    (sheafGlobalSectionsGeometricMorphism (ULift.{1} I))
+    (sheafGlobalSectionsGeometricMorphism (ULift.{1} ℚ))
+  have hrat : HasEnoughPoints (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}) :=
+    hasEnoughPoints_sheavesOfSpace_iff.2
+      (hasCoveringDimLE_zero_of_zeroDimensionalSpace ℚ).hypercompletion_eq_top_of_paracompactSpace
+  have hcl := isToposCellLike_of_isToposFiberProduct_of_hasEnoughPoints
+    isToposCellLike_unitInterval_globalSections hpb hrat
+  exact ⟨X', g', p', hpb, hcl,
+    (isToposCellLike_iff_forall_isShapeEquivalence_slice hcl.1 hrat).1 hcl⟩
 
 end
 
