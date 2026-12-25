@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter6.TopologicalLocalizations.PresheafCompactness
 public import HigherToposTheory.Chapter5.CompactObjectRetracts
 public import HigherToposTheory.Chapter5.CompactSmallColimits
 public import HigherToposTheory.Chapter5.IdempotentCompleteness
@@ -77,15 +78,6 @@ theorem hasSmallKappaFilteredColimits_printedPresheaves (C : SSet.{u}) {κ : Car
     (hκ : κ.IsRegular) :
     HasSmallKappaFilteredColimits.{u + 1, u, u} (printedPresheaves C) κ :=
   ⟨inferInstance, hκ, fun {_} _ _ d ↦ admitsSmallColimits_printedPresheaves C d⟩
-
-/-- Every representable presheaf `printedYonedaVertex a` is `κ`-compact for every `u`-small
-regular cardinal `κ`. -/
-theorem isKappaCompactObject_printedYonedaVertex {C : SSet.{u}} {κ : Cardinal.{u}}
-    (hκ : κ.IsRegular) (a : C _⦋0⦌) :
-    IsKappaCompactObject.{u + 1, u, u} κ (printedYonedaVertex a) :=
-  IsCompletelyCompact.isKappaCompactObject
-    (hasSmallKappaFilteredColimits_printedPresheaves C hκ)
-    (isCompletelyCompact_printedYonedaVertex a)
 
 /-- The Yoneda embedding `L.obj C ⟶ P_κ(C)` corestricted to the full subcategory of
 `κ`-compact presheaves. -/
