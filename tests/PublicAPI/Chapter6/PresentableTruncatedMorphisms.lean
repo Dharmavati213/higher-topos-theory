@@ -7,7 +7,7 @@ open HigherToposTheory
 -- PresentableTruncatedMorphisms (HTT Lemma 6.5.2.6)
 example : List Lean.Name :=
   [``HigherToposTheory.IsPresentableQuasicategory.isCartesianFibration_arrowTarget,
-    ``HigherToposTheory.presentableHasPullbacks,
+    ``HigherToposTheory.PresentableTruncatedMorphisms.presentableHasPullbacks,
     ``HigherToposTheory.presentableTruncationReflective,
     ``HigherToposTheory.IsPresentableQuasicategory.isReflectiveSubcategory_truncatedMorphismProperty,
     ``HigherToposTheory.isClosedUnderIsomorphisms_truncatedMorphismProperty,

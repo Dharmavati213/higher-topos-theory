@@ -53,8 +53,8 @@ The proof follows the printed argument verbatim:
 
 ## Main results
 
-* `presentableHasPullbacks` and `presentableTruncationReflective`: discharge the two named inputs
-  of `Chapter6/TruncatedMorphismReflection`.
+* `PresentableTruncatedMorphisms.presentableHasPullbacks` and `presentableTruncationReflective`:
+  discharge the two named inputs of `Chapter6/TruncatedMorphismReflection`.
 * `IsPresentableQuasicategory.isReflectiveSubcategory_truncatedMorphismProperty`: reflectivity of
   `truncatedMorphismProperty n X` in `Fun(Δ¹, X)` at any ambient universe `max (u + 1) w` and any
   `n : ℤ`.
@@ -107,7 +107,8 @@ theorem IsPresentableQuasicategory.isCartesianFibration_arrowTarget
   exact (isInfinityLimit_iff_isLimitDiagram p _).2 (by simpa [Equiv.apply_symm_apply] using hlim)
 
 /-- Discharges `PresentableHasPullbacks` from HTT Corollary 5.5.2.4. -/
-theorem presentableHasPullbacks : PresentableHasPullbacks.{u, max (u + 1) w} :=
+theorem PresentableTruncatedMorphisms.presentableHasPullbacks :
+    PresentableHasPullbacks.{u, max (u + 1) w} :=
   fun _ _ hX ↦ hX.isCartesianFibration_arrowTarget
 
 /-- Discharges `PresentableTruncationReflective` from HTT Proposition 5.5.6.18. -/
@@ -127,7 +128,8 @@ theorem IsPresentableQuasicategory.isReflectiveSubcategory_truncatedMorphismProp
     IsReflectiveSubcategory (truncatedMorphismProperty n X) := by
   by_cases hn : -2 ≤ n
   · exact isReflectiveSubcategory_truncatedMorphismProperty_of_isPresentable
-      presentableHasPullbacks.{u, w} presentableTruncationReflective.{u, w} hX hn
+      PresentableTruncatedMorphisms.presentableHasPullbacks.{u, w}
+      presentableTruncationReflective.{u, w} hX hn
   · have hle : n ≤ -2 := by omega
     have hEq : truncatedMorphismProperty n X = truncatedMorphismProperty (-2) X := by
       funext v
