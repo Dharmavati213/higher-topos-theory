@@ -1,11 +1,6 @@
 module
 
 import all HigherToposTheory.Chapter4.OriginalConeReplay.NativeModelHom
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
-
-/-!
-Ported from Book PR #1343 (box A), adapted to `main`.
--/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits MorphismProperty
 open HigherToposTheory

@@ -6,10 +6,6 @@ import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter1.EnrichedDiagramTensors
 import all HigherToposTheory.Chapter2.CoherentStraighteningAdjunction
 
-/-!
-Ported from Book PR #1343 (box A), adapted to `main`.
--/
-
 open CategoryTheory HomotopicalAlgebra Limits MorphismProperty EnrichedCategory EnrichedOrdinaryCategory MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.EnrichedFunctorCategory
 open scoped Simplicial
@@ -55,21 +51,26 @@ private theorem representable_action_at (a x y : B) (d : SimplexCategoryᵒᵖ)
   rfl
 
 private abbrev componentEvaluation (P Q : Psh B) (x : B) :
-    (asPresheaf P).value x ⊗ diagramEnrichedHom P.toEnrichedFunctor Q.toEnrichedFunctor ⟶ (asPresheaf Q).value x :=
+    (asPresheaf P).value x ⊗ diagramEnrichedHom P.toEnrichedFunctor Q.toEnrichedFunctor ⟶
+        (asPresheaf Q).value x :=
   uncurry (diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor (op x))
 
 private theorem componentEvaluation_naturality (P Q : Psh B) (x y : B)
     (d : SimplexCategoryᵒᵖ) (f : (x ⟶[SSet.{u}] y).obj d)
-    (v : ((asPresheaf P).value y).obj d) (g : (diagramEnrichedHom P.toEnrichedFunctor Q.toEnrichedFunctor).obj d) :
+    (v : ((asPresheaf P).value y).obj d) (g : (diagramEnrichedHom P.toEnrichedFunctor
+        Q.toEnrichedFunctor).obj d) :
     (componentEvaluation P Q x).app d (((asPresheaf P).action x y).app d (f, v), g) =
       ((asPresheaf Q).action x y).app d (f, (componentEvaluation P Q y).app d (v, g)) := by
-  have h := (diagramEnrichedHomGraded P.toEnrichedFunctor Q.toEnrichedFunctor).naturality (op y) (op x)
-  change (β_ _ _).hom ≫ (((asPresheaf P).map (op y) (op x) ⊗ₘ diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor (op x)) ≫
+  have h := (diagramHomGraded P.toEnrichedFunctor Q.toEnrichedFunctor).naturality (op y) (op x)
+  change (β_ _ _).hom ≫ (((asPresheaf P).map (op y) (op x) ⊗ₘ diagramEnrichedHomProjection
+      P.toEnrichedFunctor Q.toEnrichedFunctor (op x)) ≫
       MonoidalClosed.comp _ _ _) =
-    (diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor (op y) ⊗ₘ (asPresheaf Q).map (op y) (op x)) ≫ MonoidalClosed.comp _ _ _ at h
+    (diagramEnrichedHomProjection P.toEnrichedFunctor Q.toEnrichedFunctor (op y) ⊗ₘ (asPresheaf
+        Q).map (op y) (op x)) ≫ MonoidalClosed.comp _ _ _ at h
   have hu := congrArg (fun m ↦ uncurry m) h
   simp only [uncurry_natural_left, MonoidalClosed.comp_eq, uncurry_curry] at hu
-  let t : ((asPresheaf P).value y ⊗ (diagramEnrichedHom P.toEnrichedFunctor Q.toEnrichedFunctor ⊗ (x ⟶[SSet.{u}] y))).obj d := (v, g, f)
+  let t : ((asPresheaf P).value y ⊗ (diagramEnrichedHom P.toEnrichedFunctor Q.toEnrichedFunctor ⊗
+      (x ⟶[SSet.{u}] y))).obj d := (v, g, f)
   have ht := ConcreteCategory.congr_hom (congr_app hu d) t
   exact ht
 
@@ -80,8 +81,8 @@ def nativeYonedaEval (a : B) (P : Psh B) :
   (λ_ _).inv ≫ eId SSet.{u} a ▷ _ ≫ componentEvaluation (rep a) P a
 
 private def nativeYonedaGrade (a : B) (P : Psh B) :
-    GradedNatTrans ((Center.ofBraided SSet.{u}).obj ((asPresheaf P).value a))
-      (rep a).toEnrichedFunctor P.toEnrichedFunctor where
+    GradedNatTrans ((Center.ofBraided SSet.{u}).obj ((asPresheaf P).value a)) (rep
+        a).toEnrichedFunctor P.toEnrichedFunctor where
   app x := curry ((asPresheaf P).action x.unop a)
   naturality x y := by
     apply uncurry_injective
@@ -123,7 +124,8 @@ def nativeYonedaLift (a : B) (P : Psh B) :
   (diagramEnrichedHomEquiv _ _ _).symm (nativeYonedaGrade a P)
 
 private theorem nativeYonedaLift_component (a : B) (P : Psh B) (x : B) :
-    uncurry (nativeYonedaLift a P ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor P.toEnrichedFunctor (op x)) = (asPresheaf P).action x a := by
+    uncurry (nativeYonedaLift a P ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor
+        P.toEnrichedFunctor (op x)) = (asPresheaf P).action x a := by
   rw [nativeYonedaLift, diagramEnrichedHomEquiv_symm_projection]
   exact uncurry_curry _
 
@@ -188,10 +190,14 @@ def nativeYoneda (B : SmallSimplicialCategory.{u}) :
     change ((asPresheaf (rep c)).action x.unop a).app d (f, (eComp SSet.{u} a b c).app d (g, h)) =
       ((ihom.ev ((asPresheaf (rep b)).value x.unop)).app ((asPresheaf (rep c)).value x.unop)).app d
         (((ihom.ev ((asPresheaf (rep a)).value x.unop)).app ((asPresheaf (rep b)).value x.unop)).app d
-          (f, (nativeYonedaLift a (rep b) ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor (rep b).toEnrichedFunctor x).app d g),
-          (nativeYonedaLift b (rep c) ≫ diagramEnrichedHomProjection (rep b).toEnrichedFunctor (rep c).toEnrichedFunctor x).app d h)
-    change _ = (uncurry (nativeYonedaLift b (rep c) ≫ diagramEnrichedHomProjection (rep b).toEnrichedFunctor (rep c).toEnrichedFunctor (op x.unop))).app d
-      ((uncurry (nativeYonedaLift a (rep b) ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor (rep b).toEnrichedFunctor (op x.unop))).app d (f, g), h)
+          (f, (nativeYonedaLift a (rep b) ≫ diagramEnrichedHomProjection (rep a).toEnrichedFunctor
+              (rep b).toEnrichedFunctor x).app d g),
+          (nativeYonedaLift b (rep c) ≫ diagramEnrichedHomProjection (rep b).toEnrichedFunctor (rep
+              c).toEnrichedFunctor x).app d h)
+    change _ = (uncurry (nativeYonedaLift b (rep c) ≫ diagramEnrichedHomProjection (rep
+        b).toEnrichedFunctor (rep c).toEnrichedFunctor (op x.unop))).app d
+      ((uncurry (nativeYonedaLift a (rep b) ≫ diagramEnrichedHomProjection (rep
+          a).toEnrichedFunctor (rep b).toEnrichedFunctor (op x.unop))).app d (f, g), h)
     rw [nativeYonedaLift_component, nativeYonedaLift_component, representable_action,
       representable_action, representable_action]
     let t : ((x.unop ⟶[SSet.{u}] a) ⊗

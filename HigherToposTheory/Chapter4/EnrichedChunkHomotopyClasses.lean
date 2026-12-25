@@ -3,15 +3,12 @@ module
 public import HigherToposTheory.Chapter4.SimplicialChunkPathFactorization
 public import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
 import HigherToposTheory.Chapter1.SimplicialCategoryCoproducts
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Localized classes of enriched diagrams in a simplicial chunk
 
 The weak-equivalence spans of the original full bifibrant subcategory give
 the comparison in HTT A.3.4.10 (April 2017, printed pp. 888–889).
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

@@ -4,7 +4,6 @@ public import HigherToposTheory.Chapter4.StrictEnrichedChunkFamilies
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkPresentations
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramUncurrying
 public import HigherToposTheory.Chapter4.EnrichedChunkLocalizedClasses
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-!
 # Localized evaluation of strict representatives
@@ -13,8 +12,6 @@ An original strict product representative can be lifted to a family of
 projectively bifibrant diagrams. The enriched replacement is carried out
 inside the given diagram chunk, and the good path compares the two
 evaluations in the original ambient chunk.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 public section

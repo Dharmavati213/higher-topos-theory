@@ -10,8 +10,6 @@ import HigherToposTheory.Chapter4.CoherentNerveCounitEquivalence
 A nonconstant strict diagram on the simplicial walking arrow with two parallel
 labels. Restriction along the supplied coherent nerve counit preserves both
 endpoints and distinguishes the labels in degree one of the coherent nerve.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
 -/
 
 open CategoryTheory HomotopicalAlgebra EnrichedCategory HigherToposTheory Limits MonoidalCategory MonoidalClosed
@@ -141,10 +139,12 @@ private theorem restricted_eq (b : Bool) :
   rw [evaluate_map_app]
   have hc := congr($(EnrichedFunctorCategory.diagram_eId_π
     diagram.obj ((labelSimplex b).obj x)).app n PUnit.unit)
-  change (EnrichedFunctorCategory.diagramEnrichedHomProjection diagram.obj.toEnrichedFunctor diagram.obj.toEnrichedFunctor ((labelSimplex b).obj x)).app n
+  change (EnrichedFunctorCategory.diagramEnrichedHomProjection diagram.obj.toEnrichedFunctor
+      diagram.obj.toEnrichedFunctor ((labelSimplex b).obj x)).app n
       (idAt n diagram.obj) = idAt n ((labelSimplex b).obj x) at hc
   change compAt
-    ((EnrichedFunctorCategory.diagramEnrichedHomProjection diagram.obj.toEnrichedFunctor diagram.obj.toEnrichedFunctor ((labelSimplex b).obj x)).app n
+    ((EnrichedFunctorCategory.diagramEnrichedHomProjection diagram.obj.toEnrichedFunctor
+        diagram.obj.toEnrichedFunctor ((labelSimplex b).obj x)).app n
       (idAt n diagram.obj))
     (((labelSimplex b).map x y).app n f) = ((labelSimplex b).map x y).app n f
   rw [hc]

@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
-public import HigherToposTheory.Chapter5.PresentableSubcategoryComparison
+public import HigherToposTheory.Chapter5.PresentableSubcategories
 import HigherToposTheory.Chapter4.CombinatorialModelNerveLimits
 
 /-!
@@ -13,14 +13,13 @@ p. 503). Proposition 5.5.7.6 says that `Pr^R_κ` admits small limits and that th
 
 ## Definition 5.5.3.1
 
-`Pr^R` and `Pr^L` are `prRAt` and `prLAt` of `Chapter5.PresentableSubcategories`: the
-subcategories of `catInfinity.{max u v}` on the presentable quasicategories whose morphisms are
-the accessible limit-preserving functors, respectively the colimit-preserving functors.
-`largePrR` and `largePrL` are their large forms in `\widehat{Cat}_∞`, that is `prR` and `prL`.
-`prRAt_eq_catInfinitySubcategory` describes `prRAt` as a `catInfinitySubcategory`, with the
-accessibility of a functor (HTT Definition 5.4.2.5, `κ`-continuity for some `u`-small regular
-cardinal `κ`) written out in place. `prLOp` in `Chapter6.UniversalColimitsClassification` is the
-opposite form of `prL`.
+`prRSubcategory` and `prLSubcategory` are the subcategories of `catInfinity.{max u v}` on the presentable
+quasicategories whose morphisms are the accessible limit-preserving functors, respectively the
+colimit-preserving functors. Accessibility of a functor (HTT Definition 5.4.2.5) is
+`κ`-continuity for some `u`-small regular cardinal `κ`, written out in place. `prLOp` in
+`Chapter6.UniversalColimitsClassification` is the opposite form of `prLSubcategory`.
+The statements below use `prRAt` (large form `prR`) from
+`Chapter5.PresentableSubcategories` for `Pr^R`.
 
 ## The cited inputs
 
@@ -34,7 +33,7 @@ The printed proof reduces Proposition 5.5.7.6 to results for subcategories of
 The other three are not proved in this module. They enter as explicit hypotheses, each stating
 a printed result or a step of the printed proof:
 
-* `IsClosedUnderSmallLimitDiagrams largePrR`: Theorem 5.5.3.18 in the form its printed proof
+* `IsClosedUnderSmallLimitDiagrams prR`: Theorem 5.5.3.18 in the form its printed proof
   establishes. A limit diagram in `\widehat{Cat}_∞` of a small diagram in `Pr^R` lies in
   `Pr^R`, and a functor from a presentable ∞-category into the limit whose composites with the
   projections are in `Pr^R` is in `Pr^R`. `prR_isClosedUnderSmallLimitDiagrams` in
@@ -77,11 +76,31 @@ noncomputable section
 
 /-! ### Definition 5.5.3.1 -/
 
-/-- **HTT Definition 5.5.3.1** `Pr^R ⊆ \widehat{Cat}_∞`, that is `prR`. -/
-abbrev largePrR : (largeCatInfinity.{u}).Subcomplex := prRAt.{u, u + 1}
+set_option linter.checkUnivs false in
+/-- **HTT Definition 5.5.3.1 (`Pr^R`).** The subcategory of `catInfinity.{max u v}` whose
+objects are the presentable quasicategories and whose morphisms are the accessible functors
+(`κ`-continuous for some `u`-small regular `κ`, HTT Definition 5.4.2.5) preserving `u`-small
+limits. At `v = u + 1` it is `Pr^R ⊆ \widehat{Cat}_∞` (`largePrR`). -/
+@[expose] def prRSubcategory : (catInfinity.{max u v}).Subcomplex :=
+  catInfinitySubcategory.{max u v}
+    (fun C ↦ IsPresentableQuasicategory.{u, max u v} C.1)
+    (fun _ _ G ↦ (∃ κ : Cardinal.{u}, IsSmallKappaContinuous.{max u v, u, u} G κ) ∧
+      PreservesSmallLimitDiagrams.{u} G)
 
-/-- **HTT Definition 5.5.3.1** `Pr^L ⊆ \widehat{Cat}_∞`, that is `prL`. -/
-abbrev largePrL : (largeCatInfinity.{u}).Subcomplex := prLAt.{u, u + 1}
+/-- **HTT Definition 5.5.3.1** `Pr^R ⊆ \widehat{Cat}_∞`. -/
+abbrev largePrR : (largeCatInfinity.{u}).Subcomplex := prRSubcategory.{u, u + 1}
+
+set_option linter.checkUnivs false in
+/-- **HTT Definition 5.5.3.1 (`Pr^L`).** The subcategory of `catInfinity.{max u v}` whose
+objects are the presentable quasicategories and whose morphisms are the functors preserving
+`u`-small colimits. -/
+@[expose] def prLSubcategory : (catInfinity.{max u v}).Subcomplex :=
+  catInfinitySubcategory.{max u v}
+    (fun C ↦ IsPresentableQuasicategory.{u, max u v} C.1)
+    (fun _ _ F ↦ PresheafAmbient.PreservesSmallColimits.{u} F)
+
+/-- **HTT Definition 5.5.3.1** `Pr^L ⊆ \widehat{Cat}_∞`. -/
+abbrev largePrL : (largeCatInfinity.{u}).Subcomplex := prLSubcategory.{u, u + 1}
 
 /-- The subcategory of `catInfinity.{max u v}` of quasicategories admitting `u`-small
 `κ`-filtered colimits and `κ`-continuous functors (HTT Remark 5.4.7.13, first case, for the
@@ -103,9 +122,55 @@ theorem catInfinitySubcategory_mono {P P' : SmallQuasicategory.{u} → Prop}
     catInfinitySubcategory P R ≤ catInfinitySubcategory P' R' :=
   fun _ _ hσ ↦ ⟨fun i ↦ hP _ (hσ.1 i), fun θ C D f hf ↦ hR _ _ _ (hσ.2 θ C D f hf)⟩
 
+private theorem mem_prRAt_of_mem_prRKappa {κ : Cardinal.{u}}
+    (f : (Δ[1] : SSet.{max u v + 1}) ⟶ catInfinity.{max u v})
+    (hf : SSet.yonedaEquiv f ∈ (prRKappa.{u, v} κ).obj (op ⦋1⦌)) :
+    SSet.yonedaEquiv f ∈ (prRAt.{u, v}).obj (op ⦋1⦌) := by
+  let g : CoherentNerveEdge (C := catInfinitySimplicial.{max u v})
+      (catInfinityEdgeSource f) (catInfinityEdgeTarget f) :=
+    ⟨f, by
+      constructor
+      · change catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ f)) = _
+        rw [← edgeEndpointPoint_zero f]
+      · change catInfinity.vertexEquiv (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ f)) = _
+        rw [← edgeEndpointPoint_one f]⟩
+  have hC := hf.1 (SimplexCategory.δ (1 : Fin 2))
+  have hD := hf.1 (SimplexCategory.δ (0 : Fin 2))
+  rw [SSet.yonedaEquiv_naturality] at hC hD
+  change IsKappaCompactlyGeneratedQuasicategory.{u, max u v}
+    (catInfinityVertex (stdSimplex.δ (1 : Fin 2) ≫ f)).1 κ at hC
+  change IsKappaCompactlyGeneratedQuasicategory.{u, max u v}
+    (catInfinityVertex (stdSimplex.δ (0 : Fin 2) ≫ f)).1 κ at hD
+  rw [← edgeEndpointPoint_zero] at hC
+  rw [← edgeEndpointPoint_one] at hD
+  have h := hf.2 (𝟙 _)
+  rw [op_id, CategoryTheory.Functor.map_id] at h
+  change catInfinity.EdgeSatisfies _ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv f)) at h
+  rw [Equiv.symm_apply_apply] at h
+  have hR := (catInfinity.edgeSatisfies_iff g).1 h
+  change SSet.yonedaEquiv g.val ∈ (prRAt.{u, v}).obj (op ⦋1⦌)
+  rw [← (catInfinity.edgeEquiv _ _).symm_apply_apply g, mem_prRAt_edgeEquiv_symm_iff]
+  exact ⟨hC.1, hD.1, ⟨κ, hR.1⟩, fun {K} _ q hq ↦ hR.2 (K := K) q hq⟩
+
 theorem prRKappa_le_prR (κ : Cardinal.{u}) : prRKappa.{u, v} κ ≤ prRAt.{u, v} := by
-  rw [prRAt_eq_catInfinitySubcategory]
-  exact catInfinitySubcategory_mono (fun _ h ↦ h.1) (fun _ _ _ h ↦ ⟨⟨κ, h.1⟩, h.2⟩)
+  intro n σ hσ
+  refine ⟨fun i ↦ ?_, fun θ ↦ ?_⟩
+  · change IsPresentableQuasicategory.{u, max u v}
+      (catInfinity.vertexEquiv (SSet.yonedaEquiv
+        (stdSimplex.map i ≫ SSet.yonedaEquiv.symm σ))).1
+    rw [← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
+    exact (hσ.1 i).1
+  · have hθ : stdSimplex.map θ ≫ SSet.yonedaEquiv.symm σ =
+        SSet.yonedaEquiv.symm (catInfinity.{max u v}.map θ.op σ) := by
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, ← SSet.yonedaEquiv_naturality, Equiv.apply_symm_apply]
+    have he := mem_prRAt_of_mem_prRKappa.{u, v} (κ := κ)
+      (SSet.yonedaEquiv.symm (catInfinity.{max u v}.map θ.op σ))
+      (by rw [Equiv.apply_symm_apply]; exact (prRKappa.{u, v} κ).map θ.op hσ)
+    have h := he.2 (𝟙 _)
+    rw [CategoryTheory.Functor.map_id, Category.id_comp, Equiv.symm_apply_apply] at h
+    rw [hθ]
+    exact h
 
 theorem prRKappa_le_catKappaFiltered (κ : Cardinal.{u}) :
     prRKappa.{u, v} κ ≤ catKappaFiltered.{u, v} κ :=
@@ -120,10 +185,21 @@ theorem range_le_prRKappa {T : SSet.{max u v + 1}} {κ : Cardinal.{u}}
     (hacc : ∀ x : T _⦋0⦌, IsKappaAccessibleQuasicategory.{max u v, u, u}
       (catInfinity.vertexEquiv (χ.app _ x)).1 κ) :
     Subcomplex.range χ ≤ prRKappa.{u, v} κ := by
-  rw [prRAt_eq_catInfinitySubcategory, range_le_catInfinitySubcategory_iff] at hR
+  have hRobj (x : T _⦋0⦌) : IsPresentableQuasicategory.{u, max u v}
+      (catInfinity.vertexEquiv (χ.app _ x)).1 :=
+    (mem_prRAt_obj_zero_iff.{u, v} _).1 (hR _ ⟨x, rfl⟩)
+  have hRedge (e : (Δ[1] : SSet.{max u v + 1}) ⟶ T) (C D : SmallQuasicategory.{max u v})
+      (f : CoherentNerveEdge (show catInfinitySimplicial.{max u v} from C) D)
+      (hf : f.val = e ≫ χ) :
+      PreservesSmallLimitDiagrams.{u} (catInfinity.edgeEquiv C D f) := by
+    have hmem : SSet.yonedaEquiv f.val ∈ (prRAt.{u, v}).obj (op ⦋1⦌) := by
+      rw [hf]
+      exact hR _ ⟨SSet.yonedaEquiv e, (SSet.yonedaEquiv_comp e χ).symm⟩
+    rw [← (catInfinity.edgeEquiv C D).symm_apply_apply f, mem_prRAt_edgeEquiv_symm_iff] at hmem
+    exact fun {K} _ q hq ↦ hmem.2.2.2 (K := K) q hq
   rw [catKappaFiltered, range_le_catInfinitySubcategory_iff] at hK
   rw [prRKappa, range_le_catInfinitySubcategory_iff]
-  exact ⟨fun x ↦ ⟨hR.1 x, hacc x⟩, fun e C D f hf ↦ ⟨hK.2 e C D f hf, (hR.2 e C D f hf).2⟩⟩
+  exact ⟨fun x ↦ ⟨hRobj x, hacc x⟩, fun e C D f hf ↦ ⟨hK.2 e C D f hf, hRedge e C D f hf⟩⟩
 
 private theorem isKappaAccessible_of_mem {κ : Cardinal.{u}} {x : catInfinity.{max u v} _⦋0⦌}
     (hx : x ∈ (prRKappa.{u, v} κ).obj (op ⦋0⦌)) :
@@ -179,7 +255,7 @@ Proposition 5.5.7.2: the limit in `\widehat{Cat}_∞` of a small diagram in `Pr^
 and Remark 5.4.7.13 in closure form and the step deduced from Lemma 6.3.3.7 and
 Proposition 5.5.7.2, `Pr^R_κ` is closed under small limit diagrams in `\widehat{Cat}_∞`. -/
 theorem prRKappa_isClosedUnderSmallLimitDiagrams {κ : Cardinal.{u}}
-    (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u})
+    (hPrR : IsClosedUnderSmallLimitDiagrams prR.{u})
     (hFilt : IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered.{u} κ))
     (hAcc : LimitOfPrRKappaIsKappaAccessible.{u} κ) :
     IsClosedUnderSmallLimitDiagrams (largePrRKappa.{u} κ) := by
@@ -205,7 +281,7 @@ diagram. The limit in `\widehat{Cat}_∞` comes from `largeCatInfinityHasSmallLi
 are Theorem 5.5.3.18 and Remark 5.4.7.13 in closure form, and the step deduced from
 Lemma 6.3.3.7 and Proposition 5.5.7.2. -/
 theorem exists_isLimitDiagram_largePrRKappa {κ : Cardinal.{u}}
-    (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u})
+    (hPrR : IsClosedUnderSmallLimitDiagrams prR.{u})
     (hFilt : IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered.{u} κ))
     (hAcc : LimitOfPrRKappaIsKappaAccessible.{u} κ)
     {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K]
@@ -237,7 +313,7 @@ A limit `q` of a diagram in `Pr^R_κ` and the limit `c` of `exists_isLimitDiagra
 are both final in the overcategory of `Pr^R_κ`; the image of `c` in `\widehat{Cat}_∞` is a limit,
 hence so is the image of `q` (`isLimitDiagram_comp_ι_of_isLimitDiagram`). -/
 theorem preservesSmallLimitDiagrams_largePrRKappa_ι {κ : Cardinal.{u}}
-    (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u})
+    (hPrR : IsClosedUnderSmallLimitDiagrams prR.{u})
     (hFilt : IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered.{u} κ))
     (hAcc : LimitOfPrRKappaIsKappaAccessible.{u} κ) :
     PreservesSmallLimitDiagrams.{u} (largePrRKappa.{u} κ).ι := by
@@ -253,7 +329,7 @@ small limits. The small limits of `\widehat{Cat}_∞` (HTT §3.3.3 with Corollar
 closure form, and the step of the printed proof deduced from Lemma 6.3.3.7 and
 Proposition 5.5.7.2. -/
 theorem largePrRKappa_hasSmallLimits_and_preserves {κ : Cardinal.{u}}
-    (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u})
+    (hPrR : IsClosedUnderSmallLimitDiagrams prR.{u})
     (hFilt : IsClosedUnderSmallLimitDiagrams (largeCatKappaFiltered.{u} κ))
     (hAcc : LimitOfPrRKappaIsKappaAccessible.{u} κ) :
     (∀ {K : SSet.{u + 2}} [FunctorToTypes.Small.{u} K]

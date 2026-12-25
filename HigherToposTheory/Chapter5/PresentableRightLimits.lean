@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter1.SimplicialJoinEdges
 public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresentableSubcategories
+public import HigherToposTheory.Chapter5.PresentableSubcategoryComparison
 public import Mathlib.AlgebraicTopology.SimplicialSet.SubcomplexOp
 public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 public import HigherToposTheory.Chapter5.SpacesCotensorPoints
@@ -564,7 +565,7 @@ small limits (`largeCatInfinityHasSmallLimits`), `Pr^R` admits small limits and 
 limit is transferred to `Pr^R` by `isLimitDiagram_of_isEdgeDeterminedSubcomplex`, and every
 other limit in `Pr^R` is carried to a limit by `isLimitDiagram_comp_ι_of_isLimitDiagram`. -/
 theorem prR_admitsSmallLimits_and_preservesSmallLimits_of_cones
-    (hPrR : IsClosedUnderSmallLimitDiagrams largePrR.{u}) :
+    (hPrR : IsClosedUnderSmallLimitDiagrams prR.{u}) :
     PresentableSectionLocalization.AdmitsSmallLimits.{u, u + 2} (prR.{u} : SSet.{u + 2}) ∧
       PreservesSmallLimits.{u, u + 2} prR.{u}.ι := by
   -- Every small diagram in `Pr^R` has a limit cone in `Pr^R` which is a limit cone in `Ĉat∞`.
@@ -835,11 +836,11 @@ cone in `Ĉat∞` over a diagram in `Pr^R` lies in `Pr^R` (its cone point is pre
 legs are accessible and preserve small limits), and a functor into the cone point whose
 composites with the legs are morphisms of `Pr^R` is a morphism of `Pr^R`. The hypotheses are
 HTT Proposition 5.5.3.3(1) and HTT Proposition 5.5.3.17. This is the input
-`IsClosedUnderSmallLimitDiagrams largePrR` of `largePrRKappa_hasSmallLimits_and_preserves`
+`IsClosedUnderSmallLimitDiagrams prR` of `largePrRKappa_hasSmallLimits_and_preserves`
 (HTT Proposition 5.5.7.6). -/
 theorem prR_isClosedUnderSmallLimitDiagrams
     (h3 : PresentableFibrationClassification.{u}) (h17 : SectionPresentability.{u}) :
-    IsClosedUnderSmallLimitDiagrams largePrR.{u} := by
+    IsClosedUnderSmallLimitDiagrams prR.{u} := by
   intro K _ c hp hq
   obtain ⟨q, rfl⟩ : ∃ q : simplicialLeftCone K ⟶ largeCatInfinity.{u}, q = c := ⟨c, rfl⟩
   let d : K ⟶ (prR.{u} : SSet.{u + 2}) := Subcomplex.lift _ hp

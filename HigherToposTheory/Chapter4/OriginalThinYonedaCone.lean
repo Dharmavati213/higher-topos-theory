@@ -14,8 +14,6 @@ import all HigherToposTheory.Chapter4.OriginalConeReplay.LiteralDiagramEvaluatio
 Take the opposite of the supplied coherent nerve cocone, lift its shape,
 and apply the native covariant representables in the literal coefficient
 support. The apex and the restriction are computed on that cone map.
-
-Ported from Book PR #1343 (box A).
 -/
 
 open CategoryTheory EnrichedCategory EnrichedOrdinaryCategory HomotopicalAlgebra Limits

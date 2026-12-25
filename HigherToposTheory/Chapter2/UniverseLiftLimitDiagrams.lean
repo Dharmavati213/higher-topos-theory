@@ -20,8 +20,6 @@ colimit diagrams (HTT Definition 1.2.13.4).
 
 * `isFinal_ulift_iff`, `isInitial_ulift_iff`
 * `isLimitDiagram_ulift_iff`, `isColimitDiagram_ulift_iff`
-
-Ported from Book PR #1343 (box A).
 -/
 
 public section

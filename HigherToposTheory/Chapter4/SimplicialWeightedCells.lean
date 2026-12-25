@@ -2,13 +2,9 @@ module
 
 public import HigherToposTheory.Chapter4.SimplicialArrowFactorization
 public import HigherToposTheory.Chapter1.TensoredEnrichedRepresentable
-import HigherToposTheory.Chapter1.EnrichedDiagramModels
 
 /-! A generator can be tensored by the actual simplicial set of its
-commutative squares against the input arrow.
-
-Ported from Book PR #1343 (box A), adapted to `main`.
--/
+commutative squares against the input arrow. -/
 
 @[expose] public section
 
@@ -30,12 +26,14 @@ abbrev squareWeight {A B : D} (i : A ⟶ B) (f : Arrows D) : SSet.{s} :=
 /-- The universal top edge of the tensor square. -/
 def cellTop (T : EnrichedTensors SSet.{s} D) {A B : D} (i : A ⟶ B) (f : Arrows D) :
     T.tensor A (squareWeight i f) ⟶ f.toEnrichedFunctor.obj .source :=
-  (T.homEquiv A _ _).symm (diagramEnrichedHomProjection (arrowDiagram i).toEnrichedFunctor f.toEnrichedFunctor .source)
+  (T.homEquiv A _ _).symm (diagramEnrichedHomProjection (arrowDiagram i).toEnrichedFunctor
+      f.toEnrichedFunctor .source)
 
 /-- The universal bottom edge of the tensor square. -/
 def cellBottom (T : EnrichedTensors SSet.{s} D) {A B : D} (i : A ⟶ B) (f : Arrows D) :
     T.tensor B (squareWeight i f) ⟶ f.toEnrichedFunctor.obj .target :=
-  (T.homEquiv B _ _).symm (diagramEnrichedHomProjection (arrowDiagram i).toEnrichedFunctor f.toEnrichedFunctor .target)
+  (T.homEquiv B _ _).symm (diagramEnrichedHomProjection (arrowDiagram i).toEnrichedFunctor
+      f.toEnrichedFunctor .target)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Tensor the two boundaries of the universal simplicial square. -/

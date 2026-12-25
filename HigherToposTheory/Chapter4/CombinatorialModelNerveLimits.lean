@@ -9,6 +9,8 @@ import all HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
 import all HigherToposTheory.Chapter1.DiscreteSpaces
 import all HigherToposTheory.Chapter4.OriginalOrdinaryStrictModelComparison
 import all HigherToposTheory.Chapter4.CatInfinityMarkedModel
+import HigherToposTheory.Chapter4.MarkedProjectiveColimitRecognition
+import HigherToposTheory.Chapter4.OriginalModelSmallLimits
 
 /-!
 # Small limits and colimits in `N(A°)` from HTT Theorem 4.2.4.1
@@ -28,16 +30,16 @@ comparison `OriginalOrdinaryStrictModelComparison`. The other steps are in
 two Theorem 4.2.4.1 tests `ProjectiveColimitNerveTest A` and
 `InjectiveLimitNerveTest A`.
 
-This file obtains both tests from `homotopyColimitRecognition`, Theorem 4.2.4.1,
-at the universe of the morphisms of `A`. The theorem is applied only to small
-full simplicial subcategories of `A°`:
-
-* colimits: the strict cocone, lifted to the full subcategory spanned by its
-  vertices and finitely many more objects (`isColimitDiagram_bifibrantSmallFullCocone_iff`);
-* limits: the opposite of the analogous lifted strict cone
-  (`injectiveLimitNerveTest_of_forwardCoconeRecognition`).
-
-Both uses need only the implication (1) ⇒ (2).
+Both tests are proved on `main` from Theorem 4.2.4.1
+(`StrictEnrichedCocone.isColimitDiagram_nerve_iff_exhibitsHomotopyColimit`, the
+proof of `homotopyColimitRecognition`), at the universe of the morphisms of `A`:
+`OriginalModelSmallColimits.projectiveColimitNerveTest` for colimits and
+`OriginalModelSmallColimits.injectiveLimitNerveTest`, which applies the theorem to
+the opposites of lifted strict cones in small full simplicial subcategories, for
+limits. Both uses need only the implication (1) ⇒ (2). This file combines them.
+`isColimitDiagram_bifibrantSmallFullCocone_iff` identifies the colimit property of a
+corestricted cocone with that of the strict cocone lifted to the full subcategory
+spanned by its vertices and finitely many more objects.
 
 ## Main results
 
@@ -98,44 +100,6 @@ theorem isColimitDiagram_bifibrantSmallFullCocone_iff {F : I ⥤ BifibrantObject
 
 end SmallFull
 
-namespace OriginalModelSmallColimits
-
-variable {A : Type (u + 1)} [Category.{u} A] [ModelCategory A]
-  [EnrichedOrdinaryCategory SSet.{u} A]
-
-/-- The colimit test of Corollary 4.2.4.8 from Theorem 4.2.4.1, applied to the
-lifted strict cocones in all small full subcategories containing their vertices. -/
-theorem projectiveColimitNerveTest_of_simplicialModel [IsLocallyPresentable.{u} A]
-    (hA : IsSimplicialModelCategory.{u} A)
-    (I₀ J₀ : MorphismProperty A) [IsSmall.{u} I₀] [IsSmall.{u} J₀]
-    (hI₀ : I₀.rlp = trivialFibrations A) (hJ₀ : J₀.rlp = fibrations A) :
-    ProjectiveColimitNerveTest A := by
-  apply projectiveColimitNerveTest_of_smallFull
-  intro I _ _ F hF h c hc hw S hS q' hq'
-  let b := pointwiseBifibrantCocone h c hc
-  let V := Set.range ((bifibrantCoconeNerve b).app (op ⦋0⦌))
-  let := small_vertices_of_uliftIso (uliftRightConeIso.{u, u + 1} (nerve I))
-  let : Small.{u} V := small_range _
-  let : Finite S := hS
-  let : Small.{u} (V ∪ S : Set _) := small_union V S
-  apply (isColimitDiagram_bifibrantSmallFullCocone_iff b (V ∪ S) Set.subset_union_left q' hq').2
-  apply (homotopyColimitRecognition _ kanComplex_discreteSimplicialIndex
-    (kanComplex_bifibrantSmallFull hA)).1
-  exact bifibrantSmallFullCocone_exhibitsHomotopyColimit h (V ∪ S) hA I₀ J₀ hI₀ hJ₀ hF c hc hw
-    Set.subset_union_left
-
-/-- The limit test of Corollary 4.2.4.8 from Theorem 4.2.4.1, applied to the
-opposites of the lifted strict cones in small full subcategories. -/
-theorem injectiveLimitNerveTest_of_simplicialModel [IsLocallyPresentable.{u} A]
-    (hA : IsSimplicialModelCategory.{u} A)
-    (I₀ J₀ : MorphismProperty A) [IsSmall.{u} I₀] [IsSmall.{u} J₀]
-    (hI₀ : I₀.rlp = trivialFibrations A) (hJ₀ : J₀.rlp = fibrations A) :
-    InjectiveLimitNerveTest A :=
-  injectiveLimitNerveTest_of_forwardCoconeRecognition
-    (fun hK d hI ↦ (homotopyColimitRecognition d hI hK).1) hA I₀ J₀ hI₀ hJ₀
-
-end OriginalModelSmallColimits
-
 open OriginalModelSmallColimits
 
 section Model
@@ -157,9 +121,9 @@ theorem exists_small_limit_and_colimitDiagrams
   let := hcomb.isLocallyPresentable
   obtain ⟨I₀, J₀, _, _, -, -, hI₀, hJ₀⟩ := hcomb.exists_generators
   exact ⟨exists_small_limitDiagram_of_injectiveLimitNerveTest hA I₀ J₀ hI₀ hJ₀
-      (injectiveLimitNerveTest_of_simplicialModel hA I₀ J₀ hI₀ hJ₀) p,
+      (injectiveLimitNerveTest hA I₀ J₀ hI₀ hJ₀) p,
     exists_small_colimitDiagram_of_projectiveColimitNerveTest hA I₀ J₀ hI₀ hJ₀
-      (projectiveColimitNerveTest_of_simplicialModel hA I₀ J₀ hI₀ hJ₀) p⟩
+      (projectiveColimitNerveTest hA I₀ J₀ hI₀ hJ₀) p⟩
 
 end Model
 
@@ -181,17 +145,16 @@ theorem exists_small_colimitDiagram_catInfinity
   let : IsLocallyPresentable.{u} SharpEnrichment.{u} := MarkedSSet.isLocallyPresentable
   obtain ⟨I₀, J₀, hI, hJ, hI₀, hJ₀⟩ := exists_absoluteModel_generators hC hW
   exact exists_small_colimitDiagram_catInfinity_of_projectiveColimitNerveTest hC hW hF
-    (projectiveColimitNerveTest_of_simplicialModel (absoluteMarked_isSimplicialModelCategory hC hW)
-      I₀ J₀ hI₀ hJ₀) p
+    (projectiveColimitNerveTest (absoluteMarked_isSimplicialModelCategory hC hW) I₀ J₀ hI₀ hJ₀) p
 
 /-- Small limits in `Cat∞`: Corollary 4.2.4.8 for the absolute marked simplicial
-model. -/
+model. This is `OriginalModelSmallColimits.exists_small_limitDiagram_catInfinity`,
+stated next to its colimit counterpart. -/
 theorem exists_small_limitDiagram_catInfinity
     {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] (p : K ⟶ catInfinity.{u}) :
     ∃ q : simplicialLeftCone K ⟶ catInfinity.{u},
       simplicialLeftConeDiagram.app K ≫ q = p ∧ IsLimitDiagram q :=
-  exists_small_limitDiagram_catInfinity_of_forwardCoconeRecognition
-    (fun hK d hI ↦ (homotopyColimitRecognition d hI hK).1) p
+  OriginalModelSmallColimits.exists_small_limitDiagram_catInfinity p
 
 /-- `\widehat{Cat}_∞ = Cat∞.{u + 1}` admits limits of `u`-small diagrams. The
 statement is the body of the hypothesis `LargeCatInfinityHasSmallLimits` used for
@@ -201,7 +164,7 @@ theorem largeCatInfinity_hasSmallLimits
     ∃ c : simplicialJoin (Δ[0] : SSet.{u + 2}) K ⟶ largeCatInfinity.{u},
       simplicialJoinInr _ K ≫ c = p ∧ IsLimitDiagram c := by
   let : FunctorToTypes.Small.{u + 1} K := fun d ↦ small_lift.{u + 2, u + 1, u} (K.obj d)
-  exact exists_small_limitDiagram_catInfinity p
+  exact OriginalModelSmallColimits.exists_small_limitDiagram_catInfinity p
 
 end CatInfinity
 
