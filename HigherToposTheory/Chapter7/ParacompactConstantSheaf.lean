@@ -14,7 +14,9 @@ public import HigherToposTheory.Chapter7.RelativeSingularBasisSheaf
 public import HigherToposTheory.Chapter7.StrictPresheafMappingComparison
 public import Mathlib.Topology.Homotopy.Basic
 
+import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter2.CocartesianEdges
+import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.SpacesLimitExistence
 import HigherToposTheory.Chapter5.AdjunctionComposition
@@ -23,6 +25,7 @@ import HigherToposTheory.Chapter5.AdjunctionIntervalMappingProjection
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
 import HigherToposTheory.Chapter5.AdjunctionOppositeInterval
 import HigherToposTheory.Chapter5.AdjunctionUnitCriterion
+import HigherToposTheory.Chapter5.CorrespondenceHomotopyCategories
 import HigherToposTheory.Chapter5.CartesianCorrespondenceMapping
 import HigherToposTheory.Chapter5.ConsecutiveCocartesianLifts
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
@@ -61,12 +64,27 @@ homotopy classes of continuous maps from `X` to the geometric realization of `K`
   `p^* = Γ_* ≫ constantSheafFunctor (ULift X)` is left
   adjoint to `p_* = sheafDirectImage p 𝒮`.
 * `homotopyClassesEquivPi0RelativeSingular`: `[X, |K|] ≃ π₀ (Sing_X(X × |K|)(X))`.
-* `paracompact_constantSheaf_bijection`: the theorem, for every left adjoint `p^*` of `p_*` and
-  every `K_* ∈ Shv(*; 𝒮)` whose global sections are equivalent to `K`.
+* `paracompactConstantSheafIso`: for a specified adjunction `adj : p^* ⊣ p_*` on homotopy
+  categories and a specified identification `i : K_*(⊤) ≅ K`, the equivalence
+  `p^* K_* ≅ Sing_X(X × |K|)`, characterized (`paracompactConstantSheafIso_spec`,
+  `eq_paracompactConstantSheafIso_hom`) as adjoint to `i` followed by the constant sections
+  `σ ↦ ((x, t) ↦ (x, |σ|(t)))`.
+* `paracompact_constantSheaf_equiv`: the theorem, the bijection
+  `φ : [X, |K|] ≃ π₀((p_* p^* K_*)(⊤))` induced by that comparison. It depends only on `adj` and
+  `i`; no choice is made.
+* `paracompact_constantSheaf_bijection`: the existence form, for every left adjoint `p^*` of `p_*`
+  and every `K_*` whose value is equivalent to `K`.
 
-The comparison rests on `homotopyIso_leftAdjoint_sheafGlobalSections_of_kan`
-(`ParacompactConstantSheafFunctor`), i.e. on the
-mapping-space form of HTT Theorem 7.1.4.3 and the constant case of HTT Proposition 7.1.5.1.
+The comparison rests on `isUniversalArrow_constantSectionsSheafEdge`
+(`ParacompactConstantSheafFunctor`): the constant sections `K ⟶ Γ(Sing_X(X × |K|))` form a
+universal arrow for `Γ`, by the mapping-space form of HTT Theorem 7.1.4.3 and the constant case
+of HTT Proposition 7.1.5.1. Naturality of `φ` in `X` and `K`, and its comparison with the map of
+HTT Remark 7.1.0.2 for non-paracompact `X`, are not formalized.
+
+The identification of the comparison through the constant sections (`constantSections`,
+`homotopyClassesEquivOfIso`, `exists_iso_homEquiv_eq_of_universalArrow`) follows windshower's
+offered repair on the review of this result; the construction for an arbitrary `p^*` follows the
+adapter outlined by Yonoha.
 -/
 
 public section
@@ -460,7 +478,7 @@ def homotopyClassesEquivPi0RelativeSingular (X : Type u) [TopologicalSpace X] (K
         exact congrArg (fun v : (relativeSingularSet pK ⊤) _⦋0⦌ ↦ (v.1 (⟨x, trivial⟩, default)).2)
           e.tgt_eq }⟩
 
-private theorem sheafSections_relativeSingularSheaf_top (X : Type u) [TopologicalSpace X]
+theorem sheafSections_relativeSingularSheaf_top (X : Type u) [TopologicalSpace X]
     [T2Space X] [ParacompactSpace X] (K : SSet.{u}) :
     sheafSections (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)) ⊤ =
       relativeSingularSet (trivialRealizationOver (TopCat.of X) K) ⊤ := by
@@ -472,69 +490,261 @@ private theorem sheafSections_relativeSingularSheaf_top (X : Type u) [Topologica
   simpa only [map_top] using
     sheafSections_relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K) hTop
 
-/-- **HTT Theorem 7.1.0.1 (global-sections form).** For a paracompact Hausdorff space `X` and a
-Kan complex `K`, homotopy classes of continuous maps `X ⟶ |K|` are in canonical bijection with
-`π₀(Γ(c(K)))`, where `c = constantSheafFunctor (ULift.{u + 1} X) ⊣ Γ`. -/
-def paracompact_homotopyClasses_equiv_pi0_globalSections (X : Type u) [TopologicalSpace X]
-    [T2Space X] [ParacompactSpace X] (K : SSet.{u}) [K.KanComplex] :
-    ContinuousMapHomotopyClasses X |K| ≃
-      π₀ (sheafSections
-        ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
-            (spaces.ofKan (KanCat.of K))) ⊤) := by
-  have hIso := homotopyIso_leftAdjoint_sheafGlobalSections_of_kan X
-    (constantSheafFunctor_isLeftAdjoint (ULift.{u + 1} X)) (KanCat.of K)
+/-- The bijection `[X, |K|] ≃ π₀ Γ(F)` induced by an equivalence `e` in `Shv(X; 𝒮)` from `F` to the
+sheaf of sections of `X × |K| ⟶ X`: the bijection `homotopyClassesEquivPi0RelativeSingular`
+followed by `π₀ Γ(e⁻¹)`. -/
+@[expose] def homotopyClassesEquivOfIso (X : Type u) [TopologicalSpace X] [T2Space X] [ParacompactSpace X]
+    (K : SSet.{u}) {F : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌}
+    (e : HomotopyCategory.mk F ≅
+      HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K))) :
+    ContinuousMapHomotopyClasses X |K| ≃ π₀ (sheafSections F ⊤) := by
   let Γ := sheafGlobalSections (ULift.{u + 1} X) spaces.{u}
-  let isoSp := (SSet.mapHomotopyCategory Γ).mapIso hIso.some
+  let isoSp := (SSet.mapHomotopyCategory Γ).mapIso e
   have hobj : ∀ F, spacesπ₀.obj ((SSet.mapHomotopyCategory Γ).obj (HomotopyCategory.mk F)) =
       π₀ (sheafSections F ⊤) := by
     intro F
     rw [SSet.mapHomotopyCategory_obj_mk, spacesπ₀_obj, sheafGlobalSections_app_vertex]
   let eqPi0 : π₀ (sheafSections (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)) ⊤) ≃
-      π₀ (sheafSections ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
-          (spaces.ofKan (KanCat.of K))) ⊤) :=
+      π₀ (sheafSections F ⊤) :=
     (Equiv.cast (hobj _).symm).trans ((spacesπ₀.mapIso isoSp.symm).toEquiv.trans (Equiv.cast (hobj _)))
   exact (homotopyClassesEquivPi0RelativeSingular X K).trans
     ((Equiv.cast (congrArg π₀ (sheafSections_relativeSingularSheaf_top X K).symm)).trans eqPi0)
 
-/-- **HTT Theorem 7.1.0.1 (geometric-morphism form).** For a paracompact Hausdorff space `X`,
-projection `p : ULift X ⟶ ULift *`, and Kan complex `K`, homotopy classes of continuous maps
-`X ⟶ |K|` are in canonical bijection with `π₀((p_* (p^* K))(⊤))`, where
-`p^* = constantSheafPullback X ⊣ sheafDirectImage p 𝒮 = p_*`. -/
-def paracompact_constantSheaf_equiv (X : Type u) [TopologicalSpace X]
-    [T2Space X] [ParacompactSpace X] (K : SSet.{u}) [K.KanComplex] :
+/-- **HTT Theorem 7.1.0.1 (global-sections form).** Let `X` be a paracompact Hausdorff space, `K` a
+Kan complex, and `adj : c ⊣ Γ` a specified adjunction on homotopy categories for
+`c = constantSheafFunctor (ULift.{u + 1} X)`. The bijection `[X, |K|] ≃ π₀(Γ(c(K)))` induced by
+`leftAdjointConstantSectionsIso X adj K`, the equivalence `c(K) ≅ Sing_X(X × |K|)` adjoint to the
+constant sections `σ ↦ ((x, t) ↦ (x, |σ|(t)))`. -/
+@[expose] def paracompact_homotopyClasses_equiv_pi0_globalSections (X : Type u) [TopologicalSpace X]
+    [T2Space X] [ParacompactSpace X]
+    (adj : SSet.mapHomotopyCategory (constantSheafFunctor (ULift.{u + 1} X)) ⊣
+      SSet.mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex] :
+    ContinuousMapHomotopyClasses X |K| ≃
+      π₀ (sheafSections
+        ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
+            (spaces.ofKan (KanCat.of K))) ⊤) :=
+  homotopyClassesEquivOfIso X K (leftAdjointConstantSectionsIso X adj (KanCat.of K))
+
+/-- `ho(Γ_*) : ho(Shv(*; 𝒮)) ⥤ ho(𝒮)` is an equivalence of categories. -/
+theorem isEquivalence_mapHomotopyCategory_sheafGlobalSections_punit :
+    (SSet.mapHomotopyCategory
+      (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).IsEquivalence := by
+  have htriv := trivialKanFibrations_sheafGlobalSections_punit.{u}
+  have hce : categoricalEquivalences
+      (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u}) := by
+    rw [trivialKanFibrations_eq_rlp_monomorphisms,
+      ← categoricalFibrations_inf_categoricalEquivalences] at htriv
+    exact htriv.2
+  exact ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+    hce).isEquivalence_mapHomotopyCategory
+
+/-- The direct image `p_*` along `X ⟶ *` followed by global sections on `*` is global sections on
+`X`, strictly. -/
+theorem sheafDirectImage_comp_sheafGlobalSections_punit (X : Type u) [TopologicalSpace X] :
+    sheafDirectImage (projectionToPoint X) spaces.{u} ≫
+        sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} =
+      sheafGlobalSections (ULift.{u + 1} X) spaces.{u} := by
+  dsimp only [sheafGlobalSections]
+  rw [sheafDirectImage_sheafEvaluation]
+  rfl
+
+/-- The global sections of `p_* F` are the global sections of `F`. -/
+theorem sheafSections_sheafDirectImage_projectionToPoint_top (X : Type u) [TopologicalSpace X]
+    (F : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+    sheafSections ((sheafDirectImage (projectionToPoint X) spaces.{u}).app (Opposite.op ⦋0⦌) F) ⊤ =
+      sheafSections F ⊤ := by
+  change (spaces.vertexEquiv (sheafValue _ ⊤)).obj = (spaces.vertexEquiv (sheafValue F ⊤)).obj
+  rw [sheafValue_sheafDirectImage]
+  rfl
+
+/-- The constant sections `K ⟶ Γ_*(p_* Sing_X(X × |K|))` as a morphism of `ho(𝒮)`: the class of
+`constantSectionsSheafEdge`, with its target written through `Γ_X = Γ_* ∘ p_*`. -/
+@[expose] def constantSectionsDirectImageHom (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X] (K : SSet.{u}) [K.KanComplex] :
+    HomotopyCategory.mk (spaces.ofKan (KanCat.of K)) ⟶
+      (SSet.mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).obj
+        ((SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u})).obj
+          (HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)))) :=
+  HomotopyCategory.homMk (constantSectionsSheafEdge (TopCat.of X) (KanCat.of K)) ≫
+    eqToHom (by rw [← sheafDirectImage_comp_sheafGlobalSections_punit X]; rfl)
+
+private theorem mapHomotopyCategory_comp_map' {B C D : SSet.{u + 1}} (r : D ⟶ B) (g : B ⟶ C)
+    {y z : D.HomotopyCategory} (α : y ⟶ z) :
+    (SSet.mapHomotopyCategory (r ≫ g)).map α =
+      (SSet.mapHomotopyCategory g).map ((SSet.mapHomotopyCategory r).map α) := by
+  obtain ⟨y₀, rfl⟩ := SSet.HomotopyCategory.objEquiv.symm.surjective y
+  obtain ⟨z₀, rfl⟩ := SSet.HomotopyCategory.objEquiv.symm.surjective z
+  exact (Category.comp_id _).symm.trans
+    (((IntervalCorrespondence.mapHomotopyCategoryCompIso r g).hom.naturality α).trans
+      (Category.id_comp _))
+
+private theorem bijective_comp_map_of_eq {B C D : SSet.{u + 1}} {Q : D ⟶ C} {r : D ⟶ B}
+    {g : B ⟶ C} (h : Q = r ≫ g) {x : C.HomotopyCategory} {y : D.HomotopyCategory}
+    (f : x ⟶ (SSet.mapHomotopyCategory Q).obj y)
+    (hf : ∀ z, Function.Bijective (fun α : y ⟶ z ↦ f ≫ (SSet.mapHomotopyCategory Q).map α))
+    (z : D.HomotopyCategory) :
+    Function.Bijective (fun α : y ⟶ z ↦ (f ≫ eqToHom (by rw [h]; rfl)) ≫
+      (SSet.mapHomotopyCategory g).map ((SSet.mapHomotopyCategory r).map α)) := by
+  subst h
+  simp only [eqToHom_refl, Category.comp_id, ← mapHomotopyCategory_comp_map']
+  exact hf z
+
+/-- The identification `Γ_*(K_*) ≅ K` of a point sheaf `K_*` with a Kan complex `K`, from an
+identification of the value `K_*(⊤)` with `K`. -/
+@[expose] def pointSheafGlobalSectionsIso (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K))) :
+    (SSet.mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).obj
+        (HomotopyCategory.mk K_pt) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K)) :=
+  eqToIso (by rw [SSet.mapHomotopyCategory_obj_mk, sheafGlobalSections_app_vertex]) ≪≫ i
+
+/-- **The comparison `p^* K_* ⟶ Sing_X(X × |K|)` of HTT Theorem 7.1.0.1.** Let `adj : p^* ⊣ p_*` be a
+specified adjunction on homotopy categories, and `i : K_*(⊤) ≅ K` a specified identification of a
+point sheaf `K_*` with a Kan complex `K`. This is the morphism which corresponds under `adj` to the
+unique `w : K_* ⟶ p_* Sing_X(X × |K|)` with `Γ_*(w) = i ≫ (constant sections)`; `Γ_*` is fully
+faithful on homotopy categories. -/
+@[expose] def paracompactConstantSheafComparison (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X]
+    {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
+    (adj : SSet.mapHomotopyCategory pStar ⊣
+      SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K))) :
+    HomotopyCategory.mk (pStar.app (Opposite.op ⦋0⦌) K_pt) ⟶
+      HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)) :=
+  haveI := isEquivalence_mapHomotopyCategory_sheafGlobalSections_punit.{u}
+  (adj.homEquiv (HomotopyCategory.mk K_pt)
+      (HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)))).symm
+    ((SSet.mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).preimage
+      ((pointSheafGlobalSectionsIso K K_pt i).hom ≫ constantSectionsDirectImageHom X K))
+
+/-- `paracompactConstantSheafComparison` is an isomorphism in `ho(Shv(X; 𝒮))`. -/
+theorem isIso_paracompactConstantSheafComparison (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X]
+    {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
+    (adj : SSet.mapHomotopyCategory pStar ⊣
+      SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K))) :
+    IsIso (paracompactConstantSheafComparison X adj K K_pt i) := by
+  have := isEquivalence_mapHomotopyCategory_sheafGlobalSections_punit.{u}
+  exact isIso_homEquiv_symm_preimage_of_bijective adj _ _ _
+    (bijective_comp_map_of_eq (sheafDirectImage_comp_sheafGlobalSections_punit X).symm _
+      (bijective_homMk_comp_map_of_universalArrow _ _
+        (isUniversalArrow_constantSectionsSheafEdge (TopCat.of X) (KanCat.of K))))
+
+/-- The comparison `p^* K_* ≅ Sing_X(X × |K|)` of HTT Theorem 7.1.0.1 as an isomorphism. -/
+@[expose] def paracompactConstantSheafIso (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X]
+    {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
+    (adj : SSet.mapHomotopyCategory pStar ⊣
+      SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K))) :
+    HomotopyCategory.mk (pStar.app (Opposite.op ⦋0⦌) K_pt) ≅
+      HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)) :=
+  haveI := isIso_paracompactConstantSheafComparison X adj K K_pt i
+  asIso (paracompactConstantSheafComparison X adj K K_pt i)
+
+/-- **Characterizing equation of the comparison.** Under `adj` and `Γ_*`, the comparison
+`p^* K_* ≅ Sing_X(X × |K|)` becomes `i` followed by the constant sections
+`K ⟶ Γ(Sing_X(X × |K|))`: `Γ_*(adj.homEquiv e) = i ≫ (constant sections)`, where
+`adj.homEquiv e = η ≫ p_*(e)` for the unit `η` of `adj`. -/
+theorem paracompactConstantSheafIso_spec (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X]
+    {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
+    (adj : SSet.mapHomotopyCategory pStar ⊣
+      SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K))) :
+    (SSet.mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).map
+        (adj.homEquiv (HomotopyCategory.mk K_pt) (HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)))
+          (paracompactConstantSheafIso X adj K K_pt i).hom) =
+      (pointSheafGlobalSectionsIso K K_pt i).hom ≫ constantSectionsDirectImageHom X K := by
+  have := isEquivalence_mapHomotopyCategory_sheafGlobalSections_punit.{u}
+  change (SSet.mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).map
+    (adj.homEquiv (HomotopyCategory.mk K_pt) (HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)))
+      (paracompactConstantSheafComparison X adj K K_pt i)) = _
+  rw [paracompactConstantSheafComparison, Equiv.apply_symm_apply, Functor.map_preimage]
+
+/-- **Uniqueness of the comparison.** A morphism `p^* K_* ⟶ Sing_X(X × |K|)` satisfying the
+characterizing equation of `paracompactConstantSheafIso_spec` is the comparison. -/
+theorem eq_paracompactConstantSheafIso_hom (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X]
+    {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
+    (adj : SSet.mapHomotopyCategory pStar ⊣
+      SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K)))
+    (e : HomotopyCategory.mk (pStar.app (Opposite.op ⦋0⦌) K_pt) ⟶
+      HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)))
+    (he : (SSet.mapHomotopyCategory (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).map
+        (adj.homEquiv (HomotopyCategory.mk K_pt) (HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K))) e) =
+      (pointSheafGlobalSectionsIso K K_pt i).hom ≫ constantSectionsDirectImageHom X K) :
+    e = (paracompactConstantSheafIso X adj K K_pt i).hom := by
+  have := isEquivalence_mapHomotopyCategory_sheafGlobalSections_punit.{u}
+  apply (adj.homEquiv (HomotopyCategory.mk K_pt) (HomotopyCategory.mk (relativeSingularSheaf (trivialRealizationOver (TopCat.of X) K)))).injective
+  apply (SSet.mapHomotopyCategory
+    (sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u})).map_injective
+  rw [he, paracompactConstantSheafIso_spec]
+
+/-- **HTT Theorem 7.1.0.1.** Let `X` be a paracompact Hausdorff space, `p : X ⟶ *`,
+`adj : p^* ⊣ p_*` a specified adjunction on homotopy categories for a left adjoint `p^*` of
+`p_* = sheafDirectImage p 𝒮`, `K` a Kan complex, and `K_*` a point sheaf with a specified
+identification `i : K_*(⊤) ≅ K`. Then `φ : [X, |K|] ≃ π₀((p_* p^* K_*)(⊤))` is the bijection
+`homotopyClassesEquivPi0RelativeSingular` followed by `π₀ Γ` of the inverse of the comparison
+`paracompactConstantSheafIso X adj K K_pt i`, which is characterized by
+`paracompactConstantSheafIso_spec` (adjoint to `i` followed by the constant sections
+`σ ↦ ((x, t) ↦ (x, |σ|(t)))`). -/
+@[expose] def paracompact_constantSheaf_equiv (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X]
+    {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
+    (adj : SSet.mapHomotopyCategory pStar ⊣
+      SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K))) :
     ContinuousMapHomotopyClasses X |K| ≃
       π₀ (sheafSections
         ((sheafDirectImage (projectionToPoint X) spaces.{u}).app (Opposite.op ⦋0⦌)
-          ((constantSheafPullback X).app (Opposite.op ⦋0⦌)
-            (pointSheafFunctor.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))))) ⊤) := by
-  have hval : sheafSections
-        ((sheafDirectImage (projectionToPoint X) spaces.{u}).app (Opposite.op ⦋0⦌)
-          ((constantSheafPullback X).app (Opposite.op ⦋0⦌)
-            (pointSheafFunctor.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))))) ⊤ =
-      sheafSections ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
-          (spaces.ofKan (KanCat.of K))) ⊤ := by
-    change (spaces.vertexEquiv (sheafValue _ ⊤)).obj = _
-    rw [sheafValue_sheafDirectImage]
-    have hpt : (constantSheafPullback X).app (Opposite.op ⦋0⦌)
-        (pointSheafFunctor.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K))) =
-        (constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
-            (spaces.ofKan (KanCat.of K)) := by
-      have hcomp : pointSheafFunctor.{u} ≫ constantSheafPullback X =
-          constantSheafFunctor (ULift.{u + 1} X) := by
-        dsimp only [constantSheafPullback]
-        rw [pointSheafFunctor_comp_sheafGlobalSections_assoc]
-      exact congrArg (fun f : spaces.{u} ⟶ _ ↦ f.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K)))
-        hcomp
-    change (spaces.vertexEquiv (sheafValue ((constantSheafPullback X).app (Opposite.op ⦋0⦌)
-        (pointSheafFunctor.app (Opposite.op ⦋0⦌) (spaces.ofKan (KanCat.of K)))) ⊤)).obj = _
-    rw [hpt]
-  exact (paracompact_homotopyClasses_equiv_pi0_globalSections X K).trans
-    (Equiv.cast (congrArg π₀ hval.symm))
+          (pStar.app (Opposite.op ⦋0⦌) K_pt)) ⊤) :=
+  (homotopyClassesEquivOfIso X K (paracompactConstantSheafIso X adj K K_pt i)).trans
+    (Equiv.cast (congrArg π₀
+      (sheafSections_sheafDirectImage_projectionToPoint_top X _).symm))
 
-/-- **HTT Theorem 7.1.0.1 (model-independent statement).** For a paracompact Hausdorff space `X`,
-projection `p : ULift X ⟶ ULift *`, ANY left adjoint `p^*` to `p_* = sheafDirectImage p 𝒮`,
-any Kan complex `K`, and any object `K_*` of `Shv(*; 𝒮)` with global sections equivalent to `K`,
-there is a canonical bijection between `[X, |K|]` and `π₀((p_* (p^* K_*))(⊤))`. -/
+/-- `paracompact_constantSheaf_equiv` unfolds to `homotopyClassesEquivOfIso` at the comparison. -/
+theorem paracompact_constantSheaf_equiv_eq (X : Type u) [TopologicalSpace X] [T2Space X]
+    [ParacompactSpace X]
+    {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
+      (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
+    (adj : SSet.mapHomotopyCategory pStar ⊣
+      SSet.mapHomotopyCategory (sheafDirectImage (projectionToPoint X) spaces.{u}))
+    (K : SSet.{u}) [K.KanComplex]
+    (K_pt : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (i : HomotopyCategory.mk (sheafValue K_pt ⊤) ≅ HomotopyCategory.mk (spaces.ofKan (KanCat.of K))) :
+    paracompact_constantSheaf_equiv X adj K K_pt i =
+      (homotopyClassesEquivOfIso X K (paracompactConstantSheafIso X adj K K_pt i)).trans
+        (Equiv.cast (congrArg π₀
+          (sheafSections_sheafDirectImage_projectionToPoint_top X _).symm)) :=
+  rfl
+
+/-- **HTT Theorem 7.1.0.1, existence form.** For a paracompact Hausdorff space `X`, any left
+adjoint `p^*` of `p_*`, any Kan complex `K` and any point sheaf `K_*` whose value is equivalent to
+`K`, the sets `[X, |K|]` and `π₀((p_* p^* K_*)(⊤))` are in bijection. This forgets the specified
+bijection `paracompact_constantSheaf_equiv`, which depends on the chosen adjunction and
+identification. -/
 theorem paracompact_constantSheaf_bijection (X : Type u) [TopologicalSpace X]
     [T2Space X] [ParacompactSpace X]
     {pStar : (sheavesOfSpace (ULift.{u + 1} PUnit.{u + 1}) spaces.{u} : SSet.{u + 1}) ⟶
@@ -549,56 +759,9 @@ theorem paracompact_constantSheaf_bijection (X : Type u) [TopologicalSpace X]
       π₀ (sheafSections
         ((sheafDirectImage (projectionToPoint X) spaces.{u}).app (Opposite.op ⦋0⦌)
           (pStar.app (Opposite.op ⦋0⦌) K_pt)) ⊤)) := by
-  -- Compare `pStar` with `constantSheafPullback X` using uniqueness of left adjoints on `Ho`.
-  obtain ⟨adj1⟩ := hpStar.nonempty_adjunction
-  obtain ⟨adj2⟩ := (isQuasicategoryLeftAdjoint_constantSheafPullback X).nonempty_adjunction
-  let isoL : SSet.mapHomotopyCategory pStar ≅ SSet.mapHomotopyCategory (constantSheafPullback X) :=
-    adj1.leftAdjointUniq adj2
-  obtain ⟨isoK⟩ := hK
-  let Γpt := sheafGlobalSections (ULift.{u + 1} PUnit.{u + 1}) spaces.{u}
-  let ΓX := sheafGlobalSections (ULift.{u + 1} X) spaces.{u}
-  let p := projectionToPoint X
-  have hDir : sheafDirectImage p spaces.{u} ≫ Γpt = ΓX := by
-    dsimp only [Γpt, ΓX, sheafGlobalSections]
-    rw [sheafDirectImage_sheafEvaluation]; rfl
-  let isoVal : HomotopyCategory.mk (sheafValue ((sheafDirectImage p spaces.{u}).app (Opposite.op ⦋0⦌)
-        (pStar.app (Opposite.op ⦋0⦌) K_pt)) ⊤) ≅
-      HomotopyCategory.mk (sheafValue
-          ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
-        (spaces.ofKan (KanCat.of K))) ⊤) := by
-    have h1 : HomotopyCategory.mk (sheafValue ((sheafDirectImage p spaces.{u}).app (Opposite.op ⦋0⦌)
-          (pStar.app (Opposite.op ⦋0⦌) K_pt)) ⊤) =
-        (SSet.mapHomotopyCategory ΓX).obj ((SSet.mapHomotopyCategory pStar).obj
-          (HomotopyCategory.mk K_pt)) := by
-      rw [SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk, ← hDir]
-      congr 1
-      exact (sheafGlobalSections_app_vertex _).symm
-    have h2 : (SSet.mapHomotopyCategory ΓX).obj
-        ((SSet.mapHomotopyCategory (constantSheafPullback X)).obj
-          (HomotopyCategory.mk K_pt)) =
-        (SSet.mapHomotopyCategory ΓX).obj
-            ((SSet.mapHomotopyCategory (constantSheafFunctor (ULift.{u + 1} X))).obj
-          (HomotopyCategory.mk (sheafValue K_pt ⊤))) := by
-      rw [SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk,
-        SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk,
-        ← sheafGlobalSections_app_vertex]
-      rfl
-    have h3 : (SSet.mapHomotopyCategory ΓX).obj
-        ((SSet.mapHomotopyCategory (constantSheafFunctor (ULift.{u + 1} X))).obj
-          (HomotopyCategory.mk (spaces.ofKan (KanCat.of K)))) =
-        HomotopyCategory.mk (sheafValue
-            ((constantSheafFunctor (ULift.{u + 1} X)).app (Opposite.op ⦋0⦌)
-          (spaces.ofKan (KanCat.of K))) ⊤) := by
-      rw [SSet.mapHomotopyCategory_obj_mk, SSet.mapHomotopyCategory_obj_mk,
-        sheafGlobalSections_app_vertex]
-    exact eqToIso h1 ≪≫
-      (SSet.mapHomotopyCategory ΓX).mapIso (isoL.app (HomotopyCategory.mk K_pt)) ≪≫
-      eqToIso h2 ≪≫
-      (SSet.mapHomotopyCategory ΓX).mapIso
-          ((SSet.mapHomotopyCategory (constantSheafFunctor (ULift.{u + 1} X))).mapIso isoK) ≪≫
-      eqToIso h3
-  exact ⟨(paracompact_homotopyClasses_equiv_pi0_globalSections X K).trans
-    (spacesπ₀.mapIso isoVal.symm).toEquiv⟩
+  obtain ⟨adj⟩ := hpStar.nonempty_adjunction
+  obtain ⟨i⟩ := hK
+  exact ⟨paracompact_constantSheaf_equiv X adj K K_pt i⟩
 
 end MainTheorem
 

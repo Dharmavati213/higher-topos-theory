@@ -151,6 +151,19 @@ private theorem isIso_universalMappingMap_iff_geometric {C D : SSet.{u}}
       rw [heq]; infer_instance
     exact (isIso_comp_right_iff _ iR).1 this
 
+/-- The universal-arrow condition for `u` depends only on the class of `u` in the homotopy
+category. -/
+theorem isIso_universalMappingMap_iff_of_homMk_eq {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] (g : D ⟶ C) (x : C _⦋0⦌) (y z : D _⦋0⦌)
+    {u v : Edge x (g.app (op ⦋0⦌) y)} (h : HomotopyCategory.homMk u = HomotopyCategory.homMk v) :
+    letI : C.op.Quasicategory := quasicategory_op
+    IsIso (toKanHomotopyCategory.map (UniversalMappingMap g x y z u)) ↔
+      IsIso (toKanHomotopyCategory.map (UniversalMappingMap g x y z v)) := by
+  have he : homotopyEnrichmentEdge u = homotopyEnrichmentEdge v := by
+    change eEdge u = eEdge v
+    rw [eEdge_eq u, eEdge_eq v, h]
+  rw [isIso_universalMappingMap_iff_geometric, isIso_universalMappingMap_iff_geometric, he]
+
 private theorem isIso_eHomWhiskerLeft_of_isIso {V : Type*} [Category V] [MonoidalCategory V]
     {E : Type*} [Category E] [EnrichedOrdinaryCategory V E] (X : E) {Y Y' : E} (f : Y ⟶ Y')
     [IsIso f] : IsIso (eHomWhiskerLeft V X f) :=
@@ -474,89 +487,96 @@ private def forgetEnrichmentHomEquiv (W : Type*) [Category W] [MonoidalCategory 
   left_inv f := ForgetEnrichment.homOf_homTo W f
   right_inv f := ForgetEnrichment.homTo_homOf W f
 
-/-- **Uniqueness of the value of a left adjoint at a universal arrow.** For ANY left adjoint `L`
-to `g : D ⟶ C` and any universal arrow `(y, u : x ⟶ g(y))`, `L(x)` is isomorphic to `y` in the
-homotopy category of `D`. -/
-theorem homotopyIso_leftAdjoint_of_universalArrow {C D : SSet.{u}}
-    [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {g : D ⟶ C}
-    (hL : IsQuasicategoryLeftAdjoint L g) {x : C _⦋0⦌} {y : D _⦋0⦌}
-    (u : Edge x (g.app (op ⦋0⦌) y)) (hu : IsUniversalArrow g x y u) :
-    Nonempty (HomotopyCategory.mk (L.app (op ⦋0⦌) x) ≅ HomotopyCategory.mk y) := by
+/-- **Universal arrows on homotopy categories.** If `(y, u : x ⟶ g(y))` is a universal arrow for
+`g : D ⟶ C`, then for every object `z` of `ho(D)` the map `α ↦ [u] ≫ g(α)` from `ho(D)(y, z)` to
+`ho(C)(x, g(z))` is bijective. -/
+theorem bijective_homMk_comp_map_of_universalArrow {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] (g : D ⟶ C) {x : C _⦋0⦌} {y : D _⦋0⦌}
+    (u : Edge x (g.app (op ⦋0⦌) y)) (hu : IsUniversalArrow g x y u) (z : D.HomotopyCategory) :
+    Function.Bijective (fun α : HomotopyCategory.mk y ⟶ z ↦
+      HomotopyCategory.homMk u ≫ (SSet.mapHomotopyCategory g).map α) := by
   let H := SimplicialGeometricHomotopyCategory.{u}
-  obtain ⟨adj⟩ := hL.nonempty_adjunction
-  -- For every `z`, `α ↦ homMk u ≫ (mapHomotopyCategory g).map α` is bijective.
-  have hBij (z : D.HomotopyCategory) :
-      Function.Bijective (fun α : HomotopyCategory.mk y ⟶ z ↦
-        HomotopyCategory.homMk u ≫ (SSet.mapHomotopyCategory g).map α) := by
-    obtain ⟨z₀, rfl⟩ := SSet.HomotopyCategory.objEquiv.symm.surjective z
-    have hIso : IsIso (homotopyHomMap g (x := y) (y := z₀) rfl rfl ≫
-        homotopyHomPrecompose (homotopyEnrichmentEdge u)
-          (SimplicialMap.homotopyEnrichmentVertex C (g.app (op ⦋0⦌) z₀))) :=
-      (isIso_universalMappingMap_iff_geometric g x y z₀ u).1 (hu z₀)
-    let fEnr := homotopyHomMap g (x := y) (y := z₀) rfl rfl ≫
+  obtain ⟨z₀, rfl⟩ := SSet.HomotopyCategory.objEquiv.symm.surjective z
+  have hIso : IsIso (homotopyHomMap g (x := y) (y := z₀) rfl rfl ≫
       homotopyHomPrecompose (homotopyEnrichmentEdge u)
-        (SimplicialMap.homotopyEnrichmentVertex C (g.app (op ⦋0⦌) z₀))
-    let eqD : (HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀) ≃
-        (𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex D y ⟶[H]
-          SimplicialMap.homotopyEnrichmentVertex D z₀)) :=
-      (hoToForgetEnrichmentFF D).homEquiv.trans
-        ((Iso.homCongr (eqToIso (hoToForgetEnrichment_obj y))
-          (eqToIso (hoToForgetEnrichment_obj z₀))).trans
-          (forgetEnrichmentHomEquiv H _ _))
-    let eqC : (HomotopyCategory.mk x ⟶ HomotopyCategory.mk (g.app (Opposite.op ⦋0⦌) z₀)) ≃
-        (𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex C x ⟶[H]
-          SimplicialMap.homotopyEnrichmentVertex C (g.app (Opposite.op ⦋0⦌) z₀))) :=
-      (hoToForgetEnrichmentFF C).homEquiv.trans
-        ((Iso.homCongr (eqToIso (hoToForgetEnrichment_obj x))
-          (eqToIso (hoToForgetEnrichment_obj (g.app (Opposite.op ⦋0⦌) z₀)))).trans
-          (forgetEnrichmentHomEquiv H _ _))
-    have hcomm (α : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀) :
-        eqC (HomotopyCategory.homMk u ≫ (SSet.mapHomotopyCategory g).map α) =
-          eqD α ≫ fEnr := by
-      obtain ⟨e, rfl⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom α
-      have hD : eqD (HomotopyCategory.homMk e) = homotopyEnrichmentEdge e := by
-        dsimp only [eqD]
-        change forgetEnrichmentHomEquiv H _ _ (eqToHom (hoToForgetEnrichment_obj y).symm ≫
-          (hoToForgetEnrichment D).map (HomotopyCategory.homMk e) ≫
-            eqToHom (hoToForgetEnrichment_obj z₀)) = _
-        rw [← eEdge_eq e]
-        rfl
-      have hC : eqC (HomotopyCategory.homMk u ≫
-            (SSet.mapHomotopyCategory g).map (HomotopyCategory.homMk e)) =
-          forgetEnrichmentHomEquiv H _ _ (eEdge u ≫ eEdge (e.map g)) := by
-        rw [SSet.mapHomotopyCategory_map_homMk]
-        dsimp only [eqC]
-        change forgetEnrichmentHomEquiv H _ _ (eqToHom (hoToForgetEnrichment_obj x).symm ≫
-          (hoToForgetEnrichment C).map (HomotopyCategory.homMk u ≫
-            HomotopyCategory.homMk (e.map g)) ≫
-            eqToHom (hoToForgetEnrichment_obj (g.app (Opposite.op ⦋0⦌) z₀))) = _
-        rw [Functor.map_comp, eEdge_eq u, eEdge_eq (e.map g)]
-        simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-        rfl
-      rw [hD, hC]
-      dsimp only [fEnr, homotopyHomPrecompose]
-      have hmap : homotopyEnrichmentEdge e ≫ homotopyHomMap g (x := y) (y := z₀) rfl rfl =
-          homotopyEnrichmentEdge (e.map g) := by
-        rw [homotopyEnrichmentEdge_formula, homotopyEnrichmentEdge_formula]
-        exact geometricIntervalEdgePoint_comp (SSet.yonedaEquiv.symm e.edge) g
-          (SSet.yonedaEquiv.symm (e.map g).edge) (by rw [Edge.map_edge, SSet.yonedaEquiv_symm_comp])
-          (edgeYoneda_source e) (edgeYoneda_target e) rfl rfl
-          (edgeYoneda_source (e.map g)) (edgeYoneda_target (e.map g))
-      rw [← Category.assoc, hmap]
-      change eHomEquiv H (eEdge u ≫ eEdge (e.map g)) =
-        eHomEquiv H (eEdge (e.map g)) ≫
-          eHomWhiskerRight H (eEdge u)
-            (ForgetEnrichment.of H (SimplicialMap.homotopyEnrichmentVertex C (g.app (Opposite.op ⦋0⦌) z₀)))
-      rw [eHomWhiskerRight, eHomEquiv_comp, leftUnitor_inv_comp_tensorHom_assoc]
+        (SimplicialMap.homotopyEnrichmentVertex C (g.app (op ⦋0⦌) z₀))) :=
+    (isIso_universalMappingMap_iff_geometric g x y z₀ u).1 (hu z₀)
+  let fEnr := homotopyHomMap g (x := y) (y := z₀) rfl rfl ≫
+    homotopyHomPrecompose (homotopyEnrichmentEdge u)
+      (SimplicialMap.homotopyEnrichmentVertex C (g.app (op ⦋0⦌) z₀))
+  let eqD : (HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀) ≃
+      (𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex D y ⟶[H]
+        SimplicialMap.homotopyEnrichmentVertex D z₀)) :=
+    (hoToForgetEnrichmentFF D).homEquiv.trans
+      ((Iso.homCongr (eqToIso (hoToForgetEnrichment_obj y))
+        (eqToIso (hoToForgetEnrichment_obj z₀))).trans
+        (forgetEnrichmentHomEquiv H _ _))
+  let eqC : (HomotopyCategory.mk x ⟶ HomotopyCategory.mk (g.app (Opposite.op ⦋0⦌) z₀)) ≃
+      (𝟙_ H ⟶ (SimplicialMap.homotopyEnrichmentVertex C x ⟶[H]
+        SimplicialMap.homotopyEnrichmentVertex C (g.app (Opposite.op ⦋0⦌) z₀))) :=
+    (hoToForgetEnrichmentFF C).homEquiv.trans
+      ((Iso.homCongr (eqToIso (hoToForgetEnrichment_obj x))
+        (eqToIso (hoToForgetEnrichment_obj (g.app (Opposite.op ⦋0⦌) z₀)))).trans
+        (forgetEnrichmentHomEquiv H _ _))
+  have hcomm (α : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀) :
+      eqC (HomotopyCategory.homMk u ≫ (SSet.mapHomotopyCategory g).map α) =
+        eqD α ≫ fEnr := by
+    obtain ⟨e, rfl⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom α
+    have hD : eqD (HomotopyCategory.homMk e) = homotopyEnrichmentEdge e := by
+      dsimp only [eqD]
+      change forgetEnrichmentHomEquiv H _ _ (eqToHom (hoToForgetEnrichment_obj y).symm ≫
+        (hoToForgetEnrichment D).map (HomotopyCategory.homMk e) ≫
+          eqToHom (hoToForgetEnrichment_obj z₀)) = _
+      rw [← eEdge_eq e]
       rfl
-    have hPostBij : Function.Bijective (fun p : 𝟙_ H ⟶ _ ↦ p ≫ fEnr) :=
-      ⟨fun _ _ h ↦ (cancel_mono fEnr).1 h, fun q ↦ ⟨q ≫ inv fEnr, by
-        change (q ≫ inv fEnr) ≫ fEnr = q
-        rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]⟩⟩
-    refine Function.Bijective.of_comp_iff' eqC.bijective _ |>.1 ?_
-    have hfun : (fun α : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀ ↦ eqC (HomotopyCategory.homMk u ≫ (SSet.mapHomotopyCategory g).map α)) =
-        (fun α : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀ ↦ eqD α ≫ fEnr) := funext hcomm
-    exact (congrArg Function.Bijective hfun).mpr (hPostBij.comp eqD.bijective)
+    have hC : eqC (HomotopyCategory.homMk u ≫
+          (SSet.mapHomotopyCategory g).map (HomotopyCategory.homMk e)) =
+        forgetEnrichmentHomEquiv H _ _ (eEdge u ≫ eEdge (e.map g)) := by
+      rw [SSet.mapHomotopyCategory_map_homMk]
+      dsimp only [eqC]
+      change forgetEnrichmentHomEquiv H _ _ (eqToHom (hoToForgetEnrichment_obj x).symm ≫
+        (hoToForgetEnrichment C).map (HomotopyCategory.homMk u ≫
+          HomotopyCategory.homMk (e.map g)) ≫
+          eqToHom (hoToForgetEnrichment_obj (g.app (Opposite.op ⦋0⦌) z₀))) = _
+      rw [Functor.map_comp, eEdge_eq u, eEdge_eq (e.map g)]
+      simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+      rfl
+    rw [hD, hC]
+    dsimp only [fEnr, homotopyHomPrecompose]
+    have hmap : homotopyEnrichmentEdge e ≫ homotopyHomMap g (x := y) (y := z₀) rfl rfl =
+        homotopyEnrichmentEdge (e.map g) := by
+      rw [homotopyEnrichmentEdge_formula, homotopyEnrichmentEdge_formula]
+      exact geometricIntervalEdgePoint_comp (SSet.yonedaEquiv.symm e.edge) g
+        (SSet.yonedaEquiv.symm (e.map g).edge) (by rw [Edge.map_edge, SSet.yonedaEquiv_symm_comp])
+        (edgeYoneda_source e) (edgeYoneda_target e) rfl rfl
+        (edgeYoneda_source (e.map g)) (edgeYoneda_target (e.map g))
+    rw [← Category.assoc, hmap]
+    change eHomEquiv H (eEdge u ≫ eEdge (e.map g)) =
+      eHomEquiv H (eEdge (e.map g)) ≫
+        eHomWhiskerRight H (eEdge u)
+          (ForgetEnrichment.of H (SimplicialMap.homotopyEnrichmentVertex C (g.app (Opposite.op ⦋0⦌) z₀)))
+    rw [eHomWhiskerRight, eHomEquiv_comp, leftUnitor_inv_comp_tensorHom_assoc]
+    rfl
+  have hPostBij : Function.Bijective (fun p : 𝟙_ H ⟶ _ ↦ p ≫ fEnr) :=
+    ⟨fun _ _ h ↦ (cancel_mono fEnr).1 h, fun q ↦ ⟨q ≫ inv fEnr, by
+      change (q ≫ inv fEnr) ≫ fEnr = q
+      rw [Category.assoc, IsIso.inv_hom_id, Category.comp_id]⟩⟩
+  refine Function.Bijective.of_comp_iff' eqC.bijective _ |>.1 ?_
+  have hfun : (fun α : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀ ↦ eqC (HomotopyCategory.homMk u ≫ (SSet.mapHomotopyCategory g).map α)) =
+      (fun α : HomotopyCategory.mk y ⟶ HomotopyCategory.mk z₀ ↦ eqD α ≫ fEnr) := funext hcomm
+  exact (congrArg Function.Bijective hfun).mpr (hPostBij.comp eqD.bijective)
+
+/-- **Uniqueness of the value of a left adjoint at a universal arrow.** Let `L` be left adjoint
+to `g : D ⟶ C` on homotopy categories and `(y, u : x ⟶ g(y))` a universal arrow. The morphism
+`L(x) ⟶ y` which corresponds to `u` under the adjunction is an isomorphism. -/
+theorem exists_iso_homEquiv_eq_of_universalArrow {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {g : D ⟶ C}
+    (adj : SSet.mapHomotopyCategory L ⊣ SSet.mapHomotopyCategory g) {x : C _⦋0⦌} {y : D _⦋0⦌}
+    (u : Edge x (g.app (op ⦋0⦌) y)) (hu : IsUniversalArrow g x y u) :
+    ∃ e : HomotopyCategory.mk (L.app (op ⦋0⦌) x) ≅ HomotopyCategory.mk y,
+      adj.homEquiv (HomotopyCategory.mk x) (HomotopyCategory.mk y) e.hom =
+        HomotopyCategory.homMk u := by
+  have hBij (z : D.HomotopyCategory) := bijective_homMk_comp_map_of_universalArrow g u hu z
   let φ (z : D.HomotopyCategory) :
       (HomotopyCategory.mk y ⟶ z) ≃ (HomotopyCategory.mk x ⟶ (SSet.mapHomotopyCategory g).obj z) :=
     Equiv.ofBijective _ (hBij z)
@@ -564,7 +584,7 @@ theorem homotopyIso_leftAdjoint_of_universalArrow {C D : SSet.{u}}
     (adj.homEquiv (HomotopyCategory.mk x) (HomotopyCategory.mk y)).symm (HomotopyCategory.homMk u)
   let k : HomotopyCategory.mk y ⟶ HomotopyCategory.mk (L.app (Opposite.op ⦋0⦌) x) :=
     (φ (HomotopyCategory.mk (L.app (Opposite.op ⦋0⦌) x))).symm (adj.unit.app (HomotopyCategory.mk x))
-  refine ⟨⟨h, k, ?_, ?_⟩⟩
+  refine ⟨⟨h, k, ?_, ?_⟩, Equiv.apply_symm_apply _ _⟩
   · apply (adj.homEquiv (HomotopyCategory.mk x) (HomotopyCategory.mk (L.app (Opposite.op ⦋0⦌) x))).injective
     rw [adj.homEquiv_naturality_right, Equiv.apply_symm_apply]
     change φ (HomotopyCategory.mk (L.app (Opposite.op ⦋0⦌) x)) k =
@@ -582,6 +602,59 @@ theorem homotopyIso_leftAdjoint_of_universalArrow {C D : SSet.{u}}
       (φ (HomotopyCategory.mk (L.app (Opposite.op ⦋0⦌) x))).apply_symm_apply _
     rw [hk, ← adj.homEquiv_unit, Equiv.apply_symm_apply, CategoryTheory.Functor.map_id]
     exact (Category.comp_id _).symm
+
+/-- **Uniqueness of the value of a left adjoint at a universal arrow.** For ANY left adjoint `L`
+to `g : D ⟶ C` and any universal arrow `(y, u : x ⟶ g(y))`, `L(x)` is isomorphic to `y` in the
+homotopy category of `D`. -/
+theorem homotopyIso_leftAdjoint_of_universalArrow {C D : SSet.{u}}
+    [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {g : D ⟶ C}
+    (hL : IsQuasicategoryLeftAdjoint L g) {x : C _⦋0⦌} {y : D _⦋0⦌}
+    (u : Edge x (g.app (op ⦋0⦌) y)) (hu : IsUniversalArrow g x y u) :
+    Nonempty (HomotopyCategory.mk (L.app (op ⦋0⦌) x) ≅ HomotopyCategory.mk y) := by
+  obtain ⟨adj⟩ := hL.nonempty_adjunction
+  exact ⟨(exists_iso_homEquiv_eq_of_universalArrow adj u hu).choose⟩
+
+/-- **The comparison map at a universal arrow, for a specified adjunction.** Let `adj : l ⊣ r` be
+an adjunction of ordinary categories, `g` a fully faithful functor out of the target of `r`,
+`i : g(a) ≅ c` an isomorphism, and `u : c ⟶ g(r(y))` such that `β ↦ u ≫ g(r(β))` is bijective on
+every `B(y, z)`. Then the morphism `l(a) ⟶ y` which corresponds under `adj` to the unique lift of
+`i ≫ u` along `g` is an isomorphism. -/
+theorem isIso_homEquiv_symm_preimage_of_bijective {A B E : Type*} [Category A] [Category B]
+    [Category E] {l : A ⥤ B} {r : B ⥤ A} (adj : l ⊣ r) (g : A ⥤ E) [g.Full] [g.Faithful]
+    {a : A} {c : E} (i : g.obj a ≅ c) {y : B} (u : c ⟶ g.obj (r.obj y))
+    (hu : ∀ z : B, Function.Bijective (fun β : y ⟶ z ↦ u ≫ g.map (r.map β))) :
+    IsIso ((adj.homEquiv a y).symm (g.preimage (i.hom ≫ u))) := by
+  set e := (adj.homEquiv a y).symm (g.preimage (i.hom ≫ u)) with he
+  have key {z : B} (β : y ⟶ z) :
+      g.map (adj.homEquiv a z (e ≫ β)) = i.hom ≫ u ≫ g.map (r.map β) := by
+    rw [adj.homEquiv_naturality_right, he, Equiv.apply_symm_apply, g.map_comp, g.map_preimage,
+      Category.assoc]
+  have hinj {z : B} (β β' : y ⟶ z) (h : e ≫ β = e ≫ β') : β = β' := by
+    apply (hu z).1
+    have h' := congrArg (fun t ↦ g.map (adj.homEquiv a z t)) h
+    simp only [key] at h'
+    exact (cancel_epi i.hom).1 h'
+  obtain ⟨β, hβ⟩ := (hu (l.obj a)).2 (i.inv ≫ g.map (adj.homEquiv a (l.obj a) (𝟙 _)))
+  have h1 : e ≫ β = 𝟙 _ := by
+    apply (adj.homEquiv a _).injective
+    apply g.map_injective
+    rw [key]
+    simp only at hβ
+    rw [hβ, Iso.hom_inv_id_assoc]
+  refine ⟨β, h1, hinj _ _ ?_⟩
+  rw [← Category.assoc, h1, Category.id_comp, Category.comp_id]
+
+/-- The special case of `isIso_homEquiv_symm_preimage_of_bijective` without `g`: if
+`β ↦ u ≫ r(β)` is bijective on every `B(y, z)`, the morphism `l(a) ⟶ y` adjoint to
+`u : a ⟶ r(y)` is an isomorphism. -/
+theorem isIso_homEquiv_symm_of_bijective {A B : Type*} [Category A] [Category B]
+    {l : A ⥤ B} {r : B ⥤ A} (adj : l ⊣ r) {a : A} {y : B} (u : a ⟶ r.obj y)
+    (hu : ∀ z : B, Function.Bijective (fun β : y ⟶ z ↦ u ≫ r.map β)) :
+    IsIso ((adj.homEquiv a y).symm u) := by
+  have h := isIso_homEquiv_symm_preimage_of_bijective adj (𝟭 A) (Iso.refl a) u hu
+  have hpre : (𝟭 A).preimage ((Iso.refl a).hom ≫ u) = u :=
+    (𝟭 A).map_injective (((𝟭 A).map_preimage _).trans (by simp))
+  rwa [hpre] at h
 
 end PointwiseLeftAdjoint
 
