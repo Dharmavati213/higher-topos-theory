@@ -2438,6 +2438,7 @@ public import HigherToposTheory.Chapter6.CartesianClassifierUniqueness
 public import HigherToposTheory.Chapter6.CartesianConeTransport
 public import HigherToposTheory.Chapter6.CartesianSectionColimitBaseChange
 public import HigherToposTheory.Chapter6.CartesianSectionColimitComparison
+public import HigherToposTheory.Chapter6.CartesianSectionDescent
 public import HigherToposTheory.Chapter6.CartesianSectionRelativeColimits
 public import HigherToposTheory.Chapter6.CartesianSectionsColimitFormula
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
@@ -2644,6 +2645,8 @@ public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
 public import HigherToposTheory.Chapter6.TruncatedObjectLocality
 public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
 public import HigherToposTheory.Chapter6.TruncationConnectivityDescent
+public import HigherToposTheory.Chapter6.UniversalColimitsClassifier
+public import HigherToposTheory.Chapter6.UniversalColimitsLocalClass
 public import HigherToposTheory.Chapter6.UnstraighteningCorrespondences
 public import HigherToposTheory.Chapter6.ZeroToposDisjointCoproducts
 public import HigherToposTheory.Chapter7.ArrowsOverEdge
