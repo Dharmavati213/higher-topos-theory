@@ -2529,6 +2529,7 @@ public import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
 public import HigherToposTheory.Chapter7.BandedGroupoidEvaluation
 public import HigherToposTheory.Chapter7.BarCohomologyInflation
 public import HigherToposTheory.Chapter7.BaseChangeRealization
+public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
 public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
@@ -2645,6 +2646,7 @@ public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RationalFractionRelations
 public import HigherToposTheory.Chapter7.RationalFractionSpectrum
 public import HigherToposTheory.Chapter7.RationalSpectrumComparison
+public import HigherToposTheory.Chapter7.RealValuationWeight
 public import HigherToposTheory.Chapter7.RelativeFrontierRank
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
 public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
@@ -2672,6 +2674,7 @@ public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.StrictLocalLifting
 public import HigherToposTheory.Chapter7.SubterminalOpenSheaves
 public import HigherToposTheory.Chapter7.SubterminalTowerDescent
+public import HigherToposTheory.Chapter7.TopologicalValuationCoarsening
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.HypercompletionTruncatedTests
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
