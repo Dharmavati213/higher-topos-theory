@@ -19,7 +19,9 @@ example : List Lean.Name :=
     ``truncationRestriction_ι_map, ``truncationRestriction_vertex,
     ``LocalicRestrictionEquivalence, ``localicComparison, ``HasLocalicEnvelope,
     ``IsNTopos.isIso_truncatedObjects_ι, ``IsNTopos.hasLocalicEnvelope_self,
-    ``IsLocalic, ``IsLocalic.isInfinityTopos]
+    ``geometricPostcomp_comp, ``geometricPostcomp_id, ``isIso_geometricPostcomp,
+    ``IsNLocalic, ``IsLocalic, ``IsLocalic.isInfinityTopos, ``IsNLocalic.isNTopos,
+    ``IsNTopos.categoricalEquivalences_truncationRestriction, ``IsNTopos.isNLocalic_self]
 
 -- `geometricMorphisms` is an alias of `ClosedComplementSubtopos.geometricMorphisms`, so opening
 -- both namespaces is not ambiguous.
