@@ -2423,6 +2423,7 @@ public import HigherToposTheory.Chapter5.TruncatedDiagonal
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
 public import HigherToposTheory.Chapter5.TruncationLeftAdjoints
 public import HigherToposTheory.Chapter5.TruncationLeftExactComparison
+public import HigherToposTheory.Chapter5.UniversalArrowLeftAdjoint
 public import HigherToposTheory.Chapter6.AccessibleBousfieldLocalizations
 public import HigherToposTheory.Chapter6.AccessibleInvertedObjects
 public import HigherToposTheory.Chapter6.AccessibleLimitConeFunctors
@@ -2661,6 +2662,7 @@ public import HigherToposTheory.Chapter7.CompactGlobalSectionsMate
 public import HigherToposTheory.Chapter7.CompactOrbitTests
 public import HigherToposTheory.Chapter7.ConnectedPointedObjects
 public import HigherToposTheory.Chapter7.ConnectiveMorphismsAccessible
+public import HigherToposTheory.Chapter7.ConstantRealizationProduct
 public import HigherToposTheory.Chapter7.ContractibleFiberSummands
 public import HigherToposTheory.Chapter7.CoproductHomotopyDimension
 public import HigherToposTheory.Chapter7.CosetDescent
@@ -2749,8 +2751,12 @@ public import HigherToposTheory.Chapter7.PadicInjectiveStalkAcyclicity
 public import HigherToposTheory.Chapter7.PadicOrdinaryFiniteCohomology
 public import HigherToposTheory.Chapter7.PadicSheafContinuousCohomology
 public import HigherToposTheory.Chapter7.PadicSheafInvariantResolution
+public import HigherToposTheory.Chapter7.ParacompactBasisUniversalArrow
+public import HigherToposTheory.Chapter7.ParacompactConstantSheaf
+public import HigherToposTheory.Chapter7.ParacompactConstantSheafFunctor
 public import HigherToposTheory.Chapter7.ParameterFreeOrderTypes
 public import HigherToposTheory.Chapter7.PointSheaves
+public import HigherToposTheory.Chapter7.PosetPresheafMappingSections
 public import HigherToposTheory.Chapter7.ProOpenSheafRestriction
 public import HigherToposTheory.Chapter7.ProSpaceShapeCounitFailure
 public import HigherToposTheory.Chapter7.ProductBoundaryRestriction
@@ -2774,6 +2780,7 @@ public import HigherToposTheory.Chapter7.RationalValuationTopology
 public import HigherToposTheory.Chapter7.RealValuationWeight
 public import HigherToposTheory.Chapter7.RelativeFrontierRank
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
+public import HigherToposTheory.Chapter7.RelativeSheafificationMappingSpace
 public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
@@ -2797,6 +2804,7 @@ public import HigherToposTheory.Chapter7.SpectralQuotientSheafDescent
 public import HigherToposTheory.Chapter7.SphereComultiplication
 public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.StrictLocalLifting
+public import HigherToposTheory.Chapter7.StrictPresheafMappingComparison
 public import HigherToposTheory.Chapter7.SubterminalOpenSheaves
 public import HigherToposTheory.Chapter7.SubterminalTowerDescent
 public import HigherToposTheory.Chapter7.TopologicalValuationCoarsening
