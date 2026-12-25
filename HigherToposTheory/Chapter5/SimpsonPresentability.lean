@@ -14,7 +14,7 @@ import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 import HigherToposTheory.Chapter5.AdjointCompactObjects
 public import HigherToposTheory.Chapter5.CompactPresheafInd
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
 import HigherToposTheory.Chapter4.RelativeColimitInvariance
 
