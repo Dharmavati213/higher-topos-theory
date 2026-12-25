@@ -2067,6 +2067,7 @@ public import HigherToposTheory.Chapter3.CartesianClassifierSectionLimit
 public import HigherToposTheory.Chapter3.CatInfinityColimitTotalSpace
 public import HigherToposTheory.Chapter3.CatInfinityLimitDetection
 public import HigherToposTheory.Chapter3.CatInfinityMappingSpaces
+public import HigherToposTheory.Chapter3.CatInfinityObjectwiseOpposite
 public import HigherToposTheory.Chapter3.CatInfinityOpposite
 public import HigherToposTheory.Chapter3.CatInfinityOppositeInvolution
 public import HigherToposTheory.Chapter3.ColorFiberMarkedAnodyne
@@ -3133,6 +3134,8 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizationsPresentable
 public import HigherToposTheory.Chapter6.ToposCompactPullbackClosure
 public import HigherToposTheory.Chapter6.ToposCotensorExistence
 public import HigherToposTheory.Chapter6.ToposCotensors
+public import HigherToposTheory.Chapter6.ToposFibrationClassification
+public import HigherToposTheory.Chapter6.ToposFibrationClassification.Complete
 public import HigherToposTheory.Chapter6.ToposHomotopyPullbacks
 public import HigherToposTheory.Chapter6.ToposRepresentability
 public import HigherToposTheory.Chapter6.ToposSectionLimits
