@@ -17,6 +17,8 @@ of HTT Proposition 5.4.1.2 (with (5) ⇒ (2) and (5) ⇒ (4) as corollaries).
 * **Countably many equivalence classes.** An `ℵ₁`-compact object of `Cat∞` has only countably
   many equivalence classes of objects. This is a consequence of (5) ⇒ (3); it is only the
   first half of the `π₀` part of condition (1).
+* **A strict filtered colimit.** The constant `ℕ`-indexed diagram at `Δ¹` gives a colimit
+  diagram in `Cat∞` through `exists_strictColimitCone_catInfinity`.
 * **Finite simplicial sets, `Δ⁰` and `Δ²`.** For a finite quasicategory `C` the stage poset of
   the union cocone at `κ = ℵ₁` has `C` itself as top stage. (For such `C`, conditions (2)–(4)
   hold for every infinite `κ` without any compactness hypothesis, by
@@ -76,5 +78,18 @@ example : ∃ B : CompactEssentiallySmall.Stage (Δ[0] : SSet.{0}) (ℵ₁ : Car
 
 example : ∃ B : CompactEssentiallySmall.Stage (Δ[2] : SSet.{0}) (ℵ₁ : Cardinal.{0}), B.1 = ⊤ :=
   exists_top_stage_of_finite _
+
+/-- The constant `ℕ`-indexed diagram at the quasicategory `Δ¹`, with its constant colimit cocone,
+meets the hypotheses of `exists_strictColimitCone_catInfinity`: its nerve cocone is a colimit
+diagram in `Cat∞` on the lifted nerve of `ℕ`, with apex `Δ¹`. -/
+example : ∃ q : simplicialRightCone ((SSet.uliftFunctor.{1, 0}).obj (nerve ℕ)) ⟶ catInfinity.{0},
+    IsColimitDiagram q ∧ ∀ n : ℕ, catInfinity.vertexEquiv
+      ((simplicialRightConeDiagram.app _ ≫ q).app (op ⦋0⦌) (ULift.up (nerveEquiv.symm n))) =
+        ⟨Δ[1], inferInstance⟩ := by
+  obtain ⟨-, q, hq, -, hv⟩ := CompactEssentiallySmall.exists_strictColimitCone_catInfinity
+    ((Functor.const ℕ).obj (Δ[1] : SSet.{0}))
+    (fun _ ↦ inferInstanceAs (Δ[1] : SSet.{0}).Quasicategory)
+    (isColimitConstCocone ℕ (Δ[1] : SSet.{0}))
+  exact ⟨q, hq, hv⟩
 
 end HigherToposTheory.Examples.CompactEssentiallySmall
