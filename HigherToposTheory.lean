@@ -2362,6 +2362,7 @@ public import HigherToposTheory.Chapter5.SaturatedUndercategories
 public import HigherToposTheory.Chapter5.SmallProjectiveObjects
 public import HigherToposTheory.Chapter5.SmallSetLocalizationUniversalProperty
 public import HigherToposTheory.Chapter5.SpacesFunctionCotensor
+public import HigherToposTheory.Chapter5.StronglySaturatedPresentability
 public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 public import HigherToposTheory.Chapter5.TruncatedDiagonal
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
