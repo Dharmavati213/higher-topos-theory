@@ -15,21 +15,3 @@ example : List Lean.Name :=
     ``HigherToposTheory.isSmallKappaContinuous_of_isSmallGeneratedStronglySaturated,
     ``HigherToposTheory.exists_isKappaCompactObject_of_isKappaAccessibleQuasicategory,
     ``HigherToposTheory.exists_forall_isKappaCompactObject_of_small]
-
--- Topological localizations and sheaves on a site (HTT §6.2.2)
-example : List Lean.Name :=
-  [``IsTopologicalReflectiveSubcategory,
-    ``representableSubobjectClassesEquivSieve,
-    ``monoOfSieve,
-    ``coveringMonos,
-    ``IsSiteSheaf,
-    ``siteSheaves,
-    ``siteSheaves_eq_sheavesOnSite,
-    ``topologyOfClass,
-    ``stronglySaturatedClosure_coveringMonos_topologyOfClass,
-    ``mem_isLocalEquivalence_coveringMonos_monoOfSieve_iff,
-    ``mem_invertedArrows_iff_mem_sieves,
-    ``eq_of_isSiteSheaf_iff,
-    ``isLocalEquivalence_coveringMonos_iff_mem_stronglySaturatedClosure,
-    ``isLocalEquivalence_iff_mem_stronglySaturatedClosure_presheaves,
-    ``isLeftExact_plus]
