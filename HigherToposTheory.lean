@@ -2348,6 +2348,7 @@ public import HigherToposTheory.Chapter5.PostnikovTowerLimits
 public import HigherToposTheory.Chapter5.PrRKappaLimits
 public import HigherToposTheory.Chapter5.PresentableFibrationClassifiers
 public import HigherToposTheory.Chapter5.PresentableFunctorQuasicategories
+public import HigherToposTheory.Chapter5.PresentableProducts
 public import HigherToposTheory.Chapter5.PresentableSectionLocalization
 public import HigherToposTheory.Chapter5.PresentableSpaceCotensors
 public import HigherToposTheory.Chapter5.PresentableUndercategories
