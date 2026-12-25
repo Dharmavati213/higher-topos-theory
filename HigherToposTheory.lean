@@ -2535,6 +2535,7 @@ public import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
 public import HigherToposTheory.Chapter7.CyclicPeriodicInflation
 public import HigherToposTheory.Chapter7.CyclicPeriodicRefinement
 public import HigherToposTheory.Chapter7.DenseOrderProjection
+public import HigherToposTheory.Chapter7.DiscreteActionFiniteStages
 public import HigherToposTheory.Chapter7.DiscreteCohomologyNaturality
 public import HigherToposTheory.Chapter7.DiscreteGroupContinuousCohomology
 public import HigherToposTheory.Chapter7.EilenbergMacLaneGroupObjects

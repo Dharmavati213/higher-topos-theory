@@ -5631,3 +5631,25 @@ example : List Lean.Name :=
     ``CyclicPeriodicInflation.periodicModuleMap_homology_odd_eq_zero,
     ``CyclicPeriodicInflation.groupCohomology_map_even_eq_zero,
     ``CyclicPeriodicInflation.groupCohomology_map_odd_eq_zero]
+
+-- DiscreteActionFiniteStages
+example : List Lean.Name :=
+  [``FiniteInvariantStages.mathlibTopAction,
+    ``FiniteInvariantStages.mathlibActionObj,
+    ``FiniteInvariantStages.mathlibAction,
+    ``FiniteInvariantStages.mathlibActionFunctor,
+    ``FiniteInvariantStages.fromMathlibActionObj,
+    ``FiniteInvariantStages.fromMathlibAction,
+    ``FiniteInvariantStages.mathlibActionUnit,
+    ``FiniteInvariantStages.mathlibActionCounit,
+    ``FiniteInvariantStages.equivMathlibAction,
+    ``FiniteInvariantStages.mathlibAction_apply,
+    ``FiniteInvariantStages.fromMathlibAction_apply,
+    ``FiniteInvariantStages.mathlibAction_map_apply,
+    ``FiniteInvariantStages.fromMathlibAction_map_apply,
+    ``FiniteInvariantStages.mathlibFiniteStages,
+    ``FiniteInvariantStages.mathlibFiniteCocone,
+    ``FiniteInvariantStages.mathlibFiniteCocone_ι_apply,
+    ``FiniteInvariantStages.finite_mathlibFiniteStages,
+    ``FiniteInvariantStages.isColimit_mathlibFiniteCocone,
+    ``WielandProfiniteSite.wielandSheafEquivFiniteStageAction]
