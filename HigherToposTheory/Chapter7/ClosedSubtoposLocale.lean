@@ -32,9 +32,12 @@ The printed proof has two parts.
   (`ClosedSubtoposLocalization.exists_isLeftExact_reflection`,
   `ClosedSubtoposLocalization.invertedArrows_eq_awayClass` and
   `ClosedSubtoposLocalization.isTopological_stronglySaturatedClosure_initialArrowsOver`).
-  Proposition 6.4.5.9 is not proved in the Book, so its exact statement
-  `LocalicStableUnderTopologicalLocalization 0` is a hypothesis. Proposition 7.3.2.3 is stated
-  for `X : SSet.{u + 1}`, so this part is too.
+  The theorem takes the statement `LocalicStableUnderTopologicalLocalization 0` of
+  Proposition 6.4.5.9 as a hypothesis. The proposition is proved in the Book, as
+  `localicStableUnderTopologicalLocalization` in
+  `HigherToposTheory.Chapter6.LocalicPresheafCharacterization`, which this file does not import,
+  so `localicStableUnderTopologicalLocalization 0` discharges the hypothesis. Proposition 7.3.2.3
+  is stated for `X : SSet.{u + 1}`, so this part is too.
 -/
 
 public section
@@ -140,10 +143,10 @@ theorem IsInfinityTopos.exists_isTopologicalLocalization_closedComplement {X : S
 `{V ∈ 𝒰 : U ≤ V}`.
 
 `X/Ũ` is a topological localization of `X` (Proposition 7.3.2.3, through
-`exists_isTopologicalLocalization_closedComplement`). It is 0-localic by Proposition 6.4.5.9, which
-is not proved in the Book: its exact statement `LocalicStableUnderTopologicalLocalization 0` is
-the hypothesis `prop_6_4_5_9`. The locale identification is `closedComplementLocaleOrderIso`
-(Proposition 7.3.2.7). -/
+`exists_isTopologicalLocalization_closedComplement`). It is 0-localic by Proposition 6.4.5.9, whose
+statement `LocalicStableUnderTopologicalLocalization 0` is the hypothesis `prop_6_4_5_9`; it is
+discharged by `localicStableUnderTopologicalLocalization 0`. The locale identification is
+`closedComplementLocaleOrderIso` (Proposition 7.3.2.7). -/
 theorem IsLocalic.closedComplement_zeroLocalic_locale {X : SSet.{u + 1}}
     (prop_6_4_5_9 : LocalicStableUnderTopologicalLocalization.{u, u + 1} 0)
     (hXloc : IsLocalic.{u, u + 1} 0 X) {𝒰 : Type v} [PartialOrder 𝒰]
