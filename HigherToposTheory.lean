@@ -2662,6 +2662,7 @@ public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandCircleRealization
 public import HigherToposTheory.Chapter7.WielandContinuousActions
+public import HigherToposTheory.Chapter7.WielandCoveringSieveCofinality
 public import HigherToposTheory.Chapter7.WielandHomogeneousAction
 public import HigherToposTheory.Chapter7.WielandHomotopyFixedPoints
 public import HigherToposTheory.Chapter7.WielandLoopMappingComparison
