@@ -23,8 +23,9 @@ of `p`. Then `s` is a `p`-colimit diagram.
 This module proves the parts of the printed proof other than one step, and states 6.3.3.6 for a
 quasicategory `K` with that step as an explicit hypothesis. The step itself is proved in
 `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`
-(`cartesianSectionMappingComparison` and `cartesianSectionMappingComparisonAt`), which also
-states 6.3.3.6 without the hypothesis (`isPRelativeColimitDiagram_of_isCartesianSection`).
+(`cartesianSectionMappingComparison` and `cartesianSectionMappingComparisonAt`), and
+`HigherToposTheory.Chapter6.CartesianSectionColimitBaseChange` states 6.3.3.6 for an arbitrary
+simplicial set `K` without the hypothesis (`isPRelativeColimitDiagram_of_isCartesianSection`).
 
 * **The base fibers.** Over the cone point, restriction of strict fibers from the undercategory
   of the identity of `K ⋆ Δ⁰` to that of the cone inclusion `K ⟶ K ⋆ Δ⁰` is a trivial Kan
@@ -42,7 +43,9 @@ states 6.3.3.6 without the hypothesis (`isPRelativeColimitDiagram_of_isCartesian
   over the cone point is the value at the cone point of a Cartesian section `g`, since evaluation
   at the cone point is a trivial Kan fibration on Cartesian sections.
 * **HTT Lemma 6.3.3.6 given the comparison step**
-  (`isPRelativeColimitDiagram_of_isCartesianSection_of_comparison`). HTT Proposition 3.3.3.1
+  (`isPRelativeColimitDiagram_of_isCartesianSection_of_comparison`, and
+  `isPRelativeColimitDiagram_of_isCartesianSection_of_comparison_of_restriction` with the
+  restriction of Cartesian sections as the hypothesis). HTT Proposition 3.3.3.1
   makes the restriction `C̄ ⟶ C` from Cartesian sections over `K ⋆ Δ⁰` to Cartesian sections over
   `K` a categorical equivalence, hence fully faithful on right mapping spaces. The remaining step
   of the printed proof is isolated as `CartesianSectionMappingComparison`, stated for any
@@ -54,7 +57,8 @@ states 6.3.3.6 without the hypothesis (`isPRelativeColimitDiagram_of_isCartesian
   `HigherToposTheory.Chapter6.CartesianSectionColimitComparison`.
 
 The printed statement allows `K` to be an arbitrary simplicial set and reduces to a
-quasicategory by HTT Corollary 3.3.1.2. Only the quasicategory case is stated here.
+quasicategory by HTT Corollary 3.3.1.2. Only the quasicategory case is stated here; the
+reduction is carried out in `HigherToposTheory.Chapter6.CartesianSectionColimitBaseChange`.
 -/
 
 public section
@@ -486,24 +490,54 @@ theorem cartesianSectionMappingComparisonAt_of_comparison
   obtain ⟨g, hg⟩ := exists_cartesianConeSection_value p hp x hx
   exact ⟨g, hg, H p hp s hs hcart x hx g hg⟩
 
+/-- **The reduction step of HTT Lemma 6.3.3.6, for a quasicategory `K`.** Let
+`p : X ⟶ K ⋆ Δ⁰` be a Cartesian fibration whose restriction `C̄ ⟶ C` of Cartesian sections
+(`cartesianConeSectionRestriction`) is a categorical equivalence, and let `s` be a Cartesian
+section of `p`. Assuming `CartesianSectionMappingComparisonAt`, `s` is a `p`-colimit diagram.
+
+The proof follows the printed proof. The restriction `C̄ ⟶ C` is fully faithful, so `θ₀` is an
+equivalence for every pair of Cartesian sections. For each vertex `x` over the cone point,
+the comparison step supplies a Cartesian section `g` with value `x` at the cone point
+(`exists_cartesianConeSection_value` is the transport) and makes `θ` an equivalence, and
+`isPRelativeColimitDiagram_coneSection_iff` concludes. -/
+theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison_of_restriction
+    (H : CartesianSectionMappingComparisonAt.{u}) {K X : SSet.{u}} [K.Quasicategory]
+    (p : X ⟶ simplicialRightCone K) (hp : IsCartesianFibration p)
+    (he : SSet.categoricalEquivalences (cartesianConeSectionRestriction p hp))
+    (s : simplicialRightCone K ⟶ X) (hs : s ≫ p = 𝟙 _)
+    (hcart : ∀ e : (Δ[1] : SSet.{u}) ⟶ simplicialRightCone K, IsCartesianEdge p (e ≫ s)) :
+    IsRelativeColimitDiagram p s := by
+  let : SSet.InnerFibration p := hp.1
+  let : (Δ[0] : SSet.{u}).Quasicategory := quasicategory_stdSimplex 0
+  let : (simplicialRightCone K).Quasicategory := quasicategory_simplicialJoin K P
+  let : X.Quasicategory := SSet.quasicategory_of_innerFibration p
+  let Z := coneNaturalFibration p hp
+  have hZ : MarkedSSet.markedAnodyne.rlp Z.hom := MarkedSSet.rlp_markedAnodyne_naturalHom hp
+  have hff := ((SimplicialMap.isGeometricEquivalence_iff _).1
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ he)).1
+  let : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K))) Z :
+    SSet.{u}).Quasicategory := MarkedSSet.quasicategory_flatMapOver _ hZ
+  let : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram
+      (simplicialRightConeDiagram.app K ≫ 𝟙 (simplicialRightCone K))) Z :
+    SSet.{u}).Quasicategory := MarkedSSet.quasicategory_flatMapOver _ hZ
+  have hmap :=
+    (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap _).1 hff
+  refine (@isPRelativeColimitDiagram_coneSection_iff K X _ _ p hp.1 s hs).2 fun x hx ↦ ?_
+  obtain ⟨g, -, hθ⟩ := H p hp s hs hcart x hx
+  exact hθ (hmap _ g)
+
 /-- **HTT Lemma 6.3.3.6, for a quasicategory `K`, given the comparison step.** Let
 `p : X ⟶ K ⋆ Δ⁰` be a Cartesian fibration classified by a colimit diagram
 `p̄ : K ⋆ Δ⁰ ⟶ Cat∞ᵒᵖ`, and let `s` be a Cartesian section of `p`. Assuming
 `CartesianSectionMappingComparisonAt` (implied by `CartesianSectionMappingComparison`, see
 `cartesianSectionMappingComparisonAt_of_comparison`), `s` is a `p`-colimit diagram. Both
 hypotheses are proved (`cartesianSectionMappingComparison`,
-`cartesianSectionMappingComparisonAt`), and the unconditional statement is
-`isPRelativeColimitDiagram_of_isCartesianSection`.
+`cartesianSectionMappingComparisonAt`), and the unconditional statement for an arbitrary
+simplicial set `K` is `isPRelativeColimitDiagram_of_isCartesianSection`.
 
-The proof follows the printed proof. HTT Proposition 3.3.3.1
-(`isColimitDiagram_iff_cartesianSectionRestriction`) makes the restriction `C̄ ⟶ C` of Cartesian
-sections a categorical equivalence, hence fully faithful, so `θ₀` is an equivalence for every
-pair of Cartesian sections. For each vertex `x` over the cone point,
-the comparison step supplies a Cartesian section `g` with value `x` at the cone point
-(`exists_cartesianConeSection_value` is the transport) and makes `θ` an equivalence, and
-`isPRelativeColimitDiagram_coneSection_iff` concludes. The printed statement
-allows `K` to be any simplicial set and reduces to this case by HTT Corollary 3.3.1.2; that
-reduction is not carried out here. -/
+HTT Proposition 3.3.3.1 (`isColimitDiagram_iff_cartesianSectionRestriction`) makes the
+restriction `C̄ ⟶ C` of Cartesian sections a categorical equivalence, and
+`isPRelativeColimitDiagram_of_isCartesianSection_of_comparison_of_restriction` concludes. -/
 theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison
     (H : CartesianSectionMappingComparisonAt.{u + 1}) {K X : SSet.{u + 1}} [K.Quasicategory]
     (pbar : simplicialRightCone K ⟶ catInfinity.{u}.op) (hpbar : IsColimitDiagram pbar)
@@ -511,26 +545,10 @@ theorem isPRelativeColimitDiagram_of_isCartesianSection_of_comparison
     (hcl : CartesianFibrationClassifiedBy (coneNaturalFibration p hp) pbar)
     (s : simplicialRightCone K ⟶ X) (hs : s ≫ p = 𝟙 _)
     (hcart : ∀ e : (Δ[1] : SSet.{u + 1}) ⟶ simplicialRightCone K, IsCartesianEdge p (e ≫ s)) :
-    IsRelativeColimitDiagram p s := by
-  let : SSet.InnerFibration p := hp.1
-  let : (Δ[0] : SSet.{u + 1}).Quasicategory := quasicategory_stdSimplex 0
-  let : (simplicialRightCone K).Quasicategory := quasicategory_simplicialJoin K P
-  let : X.Quasicategory := SSet.quasicategory_of_innerFibration p
-  let Z := coneNaturalFibration p hp
-  have hZ : MarkedSSet.markedAnodyne.rlp Z.hom := MarkedSSet.rlp_markedAnodyne_naturalHom hp
-  have he := (isColimitDiagram_iff_cartesianSectionRestriction pbar Z hZ hcl).1 hpbar
-  have hff := ((SimplicialMap.isGeometricEquivalence_iff _).1
-    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ he)).1
-  let : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram (𝟙 (simplicialRightCone K))) Z :
-    SSet.{u + 1}).Quasicategory := MarkedSSet.quasicategory_flatMapOver _ hZ
-  let : (MarkedSSet.flatMapOver (MarkedSSet.sharpDiagram
-      (simplicialRightConeDiagram.app K ≫ 𝟙 (simplicialRightCone K))) Z :
-    SSet.{u + 1}).Quasicategory := MarkedSSet.quasicategory_flatMapOver _ hZ
-  have hmap :=
-    (SimplicialMap.isFullyFaithful_iff_hasSimplicialHomotopyInverse_rightMappingSpaceMap _).1 hff
-  refine (@isPRelativeColimitDiagram_coneSection_iff K X _ _ p hp.1 s hs).2 fun x hx ↦ ?_
-  obtain ⟨g, -, hθ⟩ := H p hp s hs hcart x hx
-  exact hθ (hmap _ g)
+    IsRelativeColimitDiagram p s :=
+  isPRelativeColimitDiagram_of_isCartesianSection_of_comparison_of_restriction H p hp
+    ((isColimitDiagram_iff_cartesianSectionRestriction pbar _
+      (MarkedSSet.rlp_markedAnodyne_naturalHom hp) hcl).1 hpbar) s hs hcart
 
 end Printed
 
