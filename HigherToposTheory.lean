@@ -2707,6 +2707,7 @@ public import HigherToposTheory.Chapter7.HypercompletionInverseImages
 public import HigherToposTheory.Chapter7.HypercoverFiniteRefinement
 public import HigherToposTheory.Chapter7.InductiveDimensionComparison
 public import HigherToposTheory.Chapter7.InductiveDimensionOne
+public import HigherToposTheory.Chapter7.InfinityToposLimits
 public import HigherToposTheory.Chapter7.InjectiveResolutionHomology
 public import HigherToposTheory.Chapter7.InjectiveResolutionHomologyNaturality
 public import HigherToposTheory.Chapter7.KSpaceDependentProduct
@@ -2768,6 +2769,14 @@ public import HigherToposTheory.Chapter7.ParacompactConstantSheafFunctor
 public import HigherToposTheory.Chapter7.ParameterFreeOrderTypes
 public import HigherToposTheory.Chapter7.PointSheaves
 public import HigherToposTheory.Chapter7.PosetPresheafMappingSections
+public import HigherToposTheory.Chapter7.PostnikovConvergenceCriterion
+public import HigherToposTheory.Chapter7.PostnikovDiagonalConnectivity
+public import HigherToposTheory.Chapter7.PostnikovDiagonalSteps
+public import HigherToposTheory.Chapter7.PostnikovDiagonalTower
+public import HigherToposTheory.Chapter7.PostnikovTowerConvergence
+public import HigherToposTheory.Chapter7.PostnikovTowerLifts
+public import HigherToposTheory.Chapter7.PostnikovTowerLimits
+public import HigherToposTheory.Chapter7.PostnikovTowerShift
 public import HigherToposTheory.Chapter7.ProOpenSheafRestriction
 public import HigherToposTheory.Chapter7.ProSpaceShapeCounitFailure
 public import HigherToposTheory.Chapter7.ProductBoundaryRestriction
