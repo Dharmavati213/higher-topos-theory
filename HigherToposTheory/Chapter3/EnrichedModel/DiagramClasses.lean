@@ -33,9 +33,8 @@ inclusions `U° → W°` (`BifibrantHom`). An element is represented by a chunk 
 These values determine `φ`, since every weak equivalence class contains such an `f`
 (`exists_diagram_iso_underlyingDiagram`).
 
-As in Corollary A.3.4.11, Theorem A.3.4.8, Theorem A.3.2.24 (1) ("if") and Lemma A.3.4.15 enter
-as the named hypotheses `PathObjectTheorem`, `LocallyFibrantIsFibrant` and
-`DiagramChunkEnlargement`. The printed proof reduces a general `C` to a cofibrant one by
+As in Corollary A.3.4.11, Theorem A.3.4.8 and Lemma A.3.4.15 enter as the named hypotheses
+`PathObjectTheorem` and `DiagramChunkEnlargement`. The printed proof reduces a general `C` to a cofibrant one by
 Proposition A.3.3.8; that reduction is not part of this file.
 -/
 
@@ -215,7 +214,7 @@ omit [HasLimitsOfSize.{w, w} S] [MonoidalClosed S] in
 /-- Two representatives of the same map `C → A°`, represented by `S`-enriched functors, are
 weakly equivalent as objects of `A^C` (Lemma A.3.4.10 in the common chunk). -/
 theorem diagram_iso_of_rel (h8 : PathObjectTheorem.{w, u, a} S hS)
-    (h24 : LocallyFibrantIsFibrant S hS) (hC : letI := hS.enrichedModel; IsCofibrant C)
+    (hC : letI := hS.enrichedModel; IsCofibrant C)
     {x y : ChunkHom S hS C A} (h : x.Rel y)
     (f : EnrichedFunctor S C (bifibrantPart x.U).FullSubcategory)
     (hf : letI := hS.enrichedModel; (toHoEnrichedCat S).map (shrinkTarget f) = x.hom)
@@ -227,7 +226,7 @@ theorem diagram_iso_of_rel (h8 : PathObjectTheorem.{w, u, a} S hS)
   obtain ⟨W, hWs, hx, hy, hW, he⟩ := h
   rw [← hf, ← hg, ← Functor.map_comp, ← Functor.map_comp, shrinkTarget_comp_smallMap,
     shrinkTarget_comp_smallMap] at he
-  have := diagram_iso_of_localized_eq hS h8 h24 hA hAe C hP hC W hW _ _ he
+  have := diagram_iso_of_localized_eq hS h8 hA hAe C hP hC W hW _ _ he
   rwa [underlyingDiagram_comp_bifibrantInclusion,
     underlyingDiagram_comp_bifibrantInclusion] at this
 
@@ -239,10 +238,10 @@ The map `φ : π₀ A^C → Hom_{hCat_S}(C, A°)`, which sends the class of an `
 well defined and bijective. Here `Hom_{hCat_S}(C, A°)` is `BifibrantHom`, the colimit of the
 sets `Hom_{hCat_S}(C, U°)` over the chunks `U ⊆ A` with a small set of objects.
 
-Theorem A.3.4.8, Theorem A.3.2.24 (1) ("if") and Lemma A.3.4.15 enter as the named hypotheses
-`PathObjectTheorem`, `LocallyFibrantIsFibrant` and `DiagramChunkEnlargement`. -/
+Theorem A.3.4.8 and Lemma A.3.4.15 enter as the named hypotheses `PathObjectTheorem` and
+`DiagramChunkEnlargement`. -/
 theorem exists_diagramClasses_equiv (h8 : PathObjectTheorem.{w, u, a} S hS)
-    (h24 : LocallyFibrantIsFibrant S hS) (h15 : DiagramChunkEnlargement.{w, u, a} S hS)
+    (h15 : DiagramChunkEnlargement.{w, u, a} S hS)
     (hC : letI := hS.enrichedModel; IsCofibrant C) :
     ∃ φ : DiagramClasses S C A ≃ BifibrantHom S hS C A,
       ∀ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
@@ -251,17 +250,17 @@ theorem exists_diagramClasses_equiv (h8 : PathObjectTheorem.{w, u, a} S hS)
   let := hS.enrichedModel
   have hrep (x : ChunkHom S hS C A) : ∃ f : EnrichedFunctor S C (bifibrantPart x.U).FullSubcategory,
       (toHoEnrichedCat S).map (shrinkTarget f) = x.hom :=
-    exists_shrinkTarget_eq hS h24 hAe x.U C hC x.hom
+    exists_shrinkTarget_eq hS hAe x.U C hC x.hom
   choose rep hrep using hrep
   let ψ₀ (x : ChunkHom S hS C A) : DiagramClasses S C A :=
     Quotient.mk _ (underlyingDiagram S (rep x))
   have hψ₀ (x y : ChunkHom S hS C A) (h : x.Rel y) : ψ₀ x = ψ₀ y :=
-    Quotient.sound (diagram_iso_of_rel hS hA hAe C hP h8 h24 hC h _ (hrep x) _ (hrep y))
+    Quotient.sound (diagram_iso_of_rel hS hA hAe C hP h8 hC h _ (hrep x) _ (hrep y))
   let ψ : BifibrantHom S hS C A → DiagramClasses S C A := Quot.lift ψ₀ hψ₀
   have hψ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
       (f : EnrichedFunctor S C (bifibrantPart U).FullSubcategory) :
       ψ (Quot.mk _ (ChunkHom.ofFunctor hS U hU f)) = Quotient.mk _ (underlyingDiagram S f) :=
-    Quotient.sound (diagram_iso_of_localized_eq hS h8 h24 hA hAe C hP hC U hU _ _ (hrep _))
+    Quotient.sound (diagram_iso_of_localized_eq hS h8 hA hAe C hP hC U hU _ _ (hrep _))
   have hx (x : ChunkHom S hS C A) : ChunkHom.ofFunctor hS x.U x.isChunk (rep x) = x := by
     obtain ⟨U, hU, hom⟩ := x
     exact congrArg (ChunkHom.mk U hU) (hrep _)
@@ -291,7 +290,7 @@ preserves and reflects weak equivalence classes and reaches every class of `A^{C
 consequence of Proposition A.3.3.8 used by the printed proof). Then the conclusion of
 `exists_diagramClasses_equiv` holds for `C`. -/
 theorem exists_diagramClasses_equiv_of_restriction (h8 : PathObjectTheorem.{w, u, a} S hS)
-    (h24 : LocallyFibrantIsFibrant S hS) (h15 : DiagramChunkEnlargement.{w, u, a} S hS)
+    (h15 : DiagramChunkEnlargement.{w, u, a} S hS)
     (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A)
     (C : EnrichedCat.{w, u, w} S) [ModelCategory (EnrichedFunctorCategory S C A)]
     {C' : EnrichedCat.{w, u, w} S} [ModelCategory (EnrichedFunctorCategory S C' A)]
@@ -310,7 +309,7 @@ theorem exists_diagramClasses_equiv_of_restriction (h8 : PathObjectTheorem.{w, u
         φ (Quotient.mk _ (underlyingDiagram S f)) = Quot.mk _ (ChunkHom.ofFunctor hS U hU f) := by
   let := hS.enrichedModel
   let L := toHoEnrichedCat S
-  obtain ⟨φ', hφ'⟩ := exists_diagramClasses_equiv hS hA hAe C' hP' h8 h24 h15 hC'
+  obtain ⟨φ', hφ'⟩ := exists_diagramClasses_equiv hS hA hAe C' hP' h8 h15 hC'
   -- Restriction along `p` on weak equivalence classes.
   let α₀ : DiagramClasses S C A → DiagramClasses S C' A :=
     Quotient.map (restriction A p).obj (fun F G h ↦ (hres F G).2 h)

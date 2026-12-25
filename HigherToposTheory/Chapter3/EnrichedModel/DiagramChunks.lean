@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathCategory
 public import Mathlib.AlgebraicTopology.ModelCategory.FundamentalLemma
 public import HigherToposTheory.Chapter1.EnrichedDiagramCofibrationGeneration
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedFibrations
 
 /-!
 # Chunks of diagram categories and homotopy classes of maps to `U°`
@@ -17,13 +18,11 @@ chunk of `A^C` with its projective model structure. For a cofibrant `C`, two map
 `f, f' : C → U°` have the same class in the homotopy category `hCat_S` exactly when they
 are weakly equivalent as objects of `A^C`.
 
-The printed proof uses two results that are not formalized here. They enter as named
-hypotheses, each stating the printed result (or a part of it):
-
-* `PathObjectTheorem`: HTT Theorem A.3.4.8, that `π, π' : P(U) → U°` and `τ : U° → P(U)`
-  make `P(U)` a path object for `U°` in `Cat_S` (for chunks with a small set of objects).
-* `LocallyFibrantIsFibrant`: the "if" direction of HTT Theorem A.3.2.24 (1), that a
-  locally fibrant `S`-enriched category is fibrant in `Cat_S`.
+The printed proof uses HTT Theorem A.3.4.8, which enters as the named hypothesis
+`PathObjectTheorem`: `π, π' : P(U) → U°` and `τ : U° → P(U)` make `P(U)` a path object for
+`U°` in `Cat_S` (for chunks with a small set of objects). The "if" direction of HTT Theorem
+A.3.2.24 (1), that a locally fibrant `S`-enriched category is fibrant in `Cat_S`, is used
+through `IsExcellentModelCategory.isFibrant_of_isLocallyFibrant`.
 -/
 
 @[expose] public section
@@ -261,13 +260,6 @@ def PathObjectTheorem (hS : IsExcellentModelCategory S) : Prop :=
       WeakEquivalence (smallMap (pathSection S U K)) ∧
         Fibration (prod.lift (smallMap (pathLeft S U)) (smallMap (pathRight S U)))
 
-variable (S) in
-/-- **HTT Theorem A.3.2.24 (1)**, the "if" direction (as an explicit hypothesis): a
-locally fibrant `S`-enriched category is a fibrant object of `Cat_S`. -/
-def LocallyFibrantIsFibrant (hS : IsExcellentModelCategory S) : Prop :=
-  letI := hS.enrichedModel
-  ∀ C : EnrichedCat.{w, u, w} S, IsLocallyFibrant S C → IsFibrant C
-
 /-- The path object of `U°` in `Cat_S` given by Theorem A.3.4.8. -/
 def chunkPathObject (hS : IsExcellentModelCategory S) {A : Type a} [Category.{w} A]
     [EnrichedOrdinaryCategory S A] [ModelCategory A] (U : ObjectProperty A)
@@ -314,7 +306,7 @@ omit [HasLimitsOfSize.{w, w} S] in
 /-- **HTT Lemma A.3.4.10**, (1) ⇒ (2). If two maps `f, f' : C → U°` from a cofibrant `C`
 have the same class in `hCat_S`, then they are weakly equivalent as objects of `A^C`. -/
 theorem diagram_iso_of_localized_eq (hS : IsExcellentModelCategory S)
-    (h8 : PathObjectTheorem.{w, u, a} S hS) (h24 : LocallyFibrantIsFibrant S hS)
+    (h8 : PathObjectTheorem.{w, u, a} S hS)
     {A : Type a} [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A)
     (C : EnrichedCat.{w, u, w} S) [ModelCategory (EnrichedFunctorCategory S C A)]
@@ -332,7 +324,7 @@ theorem diagram_iso_of_localized_eq (hS : IsExcellentModelCategory S)
   let B := smallModel S (bifibrantPart U).FullSubcategory
   let PO : PathObject B := chunkPathObject hS U K hτ
   have : PO.IsGood := ⟨hp⟩
-  have : IsFibrant B := h24 B (isLocallyFibrant_smallModel hAe U)
+  have : IsFibrant B := hS.isFibrant_of_isLocallyFibrant B (isLocallyFibrant_smallModel hAe U)
   have := hC
   have hr := (RightHomotopyRel.iff_map_eq (weakEquivalences (EnrichedCat.{w, u, w} S)).Q
     C B).2 he
@@ -484,10 +476,9 @@ theorem localized_eq_of_diagram_iso (hS : IsExcellentModelCategory S)
 1. the classes of `f` and `f'` in `Hom_{hCat_S}(C, U°)` coincide;
 2. `f` and `f'` are weakly equivalent as objects of `A^C`.
 
-Theorem A.3.4.8 and one direction of Theorem A.3.2.24 (1) enter as the named hypotheses
-`PathObjectTheorem` and `LocallyFibrantIsFibrant`. -/
+Theorem A.3.4.8 enters as the named hypothesis `PathObjectTheorem`. -/
 theorem localized_eq_iff_diagram_iso (hS : IsExcellentModelCategory S)
-    (h8 : PathObjectTheorem.{w, u, a} S hS) (h24 : LocallyFibrantIsFibrant S hS)
+    (h8 : PathObjectTheorem.{w, u, a} S hS)
     {A : Type a} [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A)
     [MonoidalClosed S] (C : EnrichedCat.{w, u, w} S)
@@ -500,7 +491,7 @@ theorem localized_eq_iff_diagram_iso (hS : IsExcellentModelCategory S)
         (weakEquivalences (EnrichedCat.{w, u, w} S)).Q.map (shrinkTarget f') ↔
       Nonempty ((weakEquivalences (EnrichedFunctorCategory S C A)).Q.obj (underlyingDiagram S f) ≅
         (weakEquivalences (EnrichedFunctorCategory S C A)).Q.obj (underlyingDiagram S f')) :=
-  ⟨diagram_iso_of_localized_eq hS h8 h24 hA hAe C hP hC U hU.1 f f',
+  ⟨diagram_iso_of_localized_eq hS h8 hA hAe C hP hC U hU.1 f f',
     fun ⟨e⟩ ↦ localized_eq_of_diagram_iso hS h8 hA hAe C hP U hU f f' e⟩
 
 end Lemma

@@ -105,7 +105,6 @@ local instance : HasLimitsOfSize.{0, 0} SSet.{0} :=
 
 /-- Lemma A.3.4.10 for simplicially enriched categories over Kan complexes. -/
 example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
     {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0}) [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)]
@@ -120,11 +119,10 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
           (underlyingDiagram SSet.{0} f) ≅
         (weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
           (underlyingDiagram SSet.{0} f')) :=
-  localized_eq_iff_diagram_iso isExcellentModelCategory_kan h8 h24 hA hAe C hP hC U hU f f'
+  localized_eq_iff_diagram_iso isExcellentModelCategory_kan h8 hA hAe C hP hC U hU f f'
 
 /-- Corollary A.3.4.11 for simplicially enriched categories over Kan complexes. -/
 example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
     (hChunk : ChunkEnlargement SSet.{0})
     (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
@@ -135,12 +133,11 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     (∃ φ, φ ≫ (toHoEnrichedCat SSet.{0}).map f = g) ↔
       (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
         g).essImage ≤ (forgetHo f).essImage :=
-  (fullyFaithful_classes isExcellentModelCategory_kan h8 h24 hChunk h15 f hf D).2 g
+  (fullyFaithful_classes isExcellentModelCategory_kan h8 hChunk h15 f hf D).2 g
 
 /-- The inclusion `V° → U°` of nested full subcategories is the identity on mapping spaces, so
 by Corollary A.3.4.11 composition with it is injective on maps out of any `D` in `hCat_Δ`. -/
 example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
     (hChunk : ChunkEnlargement SSet.{0})
     (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
@@ -150,13 +147,12 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     Function.Injective (fun φ : (toHoEnrichedCat SSet.{0}).obj D ⟶
         (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
       φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
-  (fullyFaithful_classes isExcellentModelCategory_kan h8 h24 hChunk h15 _
+  (fullyFaithful_classes isExcellentModelCategory_kan h8 hChunk h15 _
     (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
 
 /-- Proposition A.3.4.12 for cofibrant simplicial categories over Kan complexes, with the named
 inputs of Lemma A.3.4.10 and Lemma A.3.4.15: `π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)`. -/
 example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    (h24 : LocallyFibrantIsFibrant SSet.{0} isExcellentModelCategory_kan)
     (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
@@ -165,7 +161,7 @@ example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
     (hC : letI := isExcellentModelCategory_kan.{0}.enrichedModel; IsCofibrant C) :
     Nonempty (DiagramClasses SSet.{0} C A ≃
       BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) :=
-  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP h8 h24 h15 hC).choose⟩
+  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP h8 h15 hC).choose⟩
 
 end Kan
 
