@@ -1,0 +1,80 @@
+module
+
+import HigherToposTheory.Chapter5.CompactEssentiallySmall
+import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
+
+/-!
+# Examples: `κ`-compact objects of `Cat∞` are essentially `κ`-small
+
+Examples for `HigherToposTheory.Chapter5.CompactEssentiallySmall`, the implication (5) ⇒ (3)
+of HTT Proposition 5.4.1.2 (with (5) ⇒ (2) and (5) ⇒ (4) as corollaries).
+
+* **A non-compact object at `ℵ₁`.** The discrete quasicategory on `ℵ₁` points is not
+  `ℵ₁`-compact in `Cat∞`: otherwise it would be essentially `ℵ₁`-small, but it has `ℵ₁`
+  pairwise non-equivalent objects.
+* **The same for every uncountable regular `κ`.** The discrete quasicategory on `κ` points is
+  never `κ`-compact.
+* **Countably many equivalence classes.** An `ℵ₁`-compact object of `Cat∞` has only countably
+  many equivalence classes of objects. This is a consequence of (5) ⇒ (3); it is only the
+  first half of the `π₀` part of condition (1).
+* **Finite simplicial sets, `Δ⁰` and `Δ²`.** For a finite quasicategory `C` the stage poset of
+  the union cocone at `κ = ℵ₁` has `C` itself as top stage. (For such `C`, conditions (2)–(4)
+  hold for every infinite `κ` without any compactness hypothesis, by
+  `isEssentiallyKappaSmall_of_finite`; the new theorem matters for infinite quasicategories.)
+* **`κ = ℵ₀` is excluded.** The theorem assumes `ℵ₀ < κ`, as in the printed statement.
+  At `κ = ℵ₀` conditions (3) and (4) already differ: the nerve of the free monoid on one
+  endomorphism has a finite simplicial presentation but is not essentially `ℵ₀`-small.
+-/
+
+open CategoryTheory Limits Opposite SSet
+open HigherToposTheory HigherToposTheory.EssentiallySmallInfinityCategories
+open LeanFormalizations.Quasicategories (IsKappaSmall)
+open scoped Simplicial Cardinal
+
+universe u
+
+namespace HigherToposTheory.Examples.CompactEssentiallySmall
+
+/-- For every uncountable regular cardinal `κ`, the discrete quasicategory on `κ` points is not
+a `κ`-compact object of `Cat∞`. -/
+theorem not_isKappaCompactObject_nerve_discrete_out {κ : Cardinal.{u}} (hκ : κ.IsRegular)
+    (hκ₀ : ℵ₀ < κ) :
+    ¬ IsKappaCompactObject.{u + 1, u, u} κ
+      (catInfinity.vertexEquiv.symm ⟨nerve (Discrete κ.out), inferInstance⟩) := fun h ↦
+  not_isEssentiallyKappaSmall_nerve_discrete_out κ
+    (isEssentiallyKappaSmall_of_isKappaCompactObject hκ hκ₀ h)
+
+/-- The discrete quasicategory on `ℵ₁` points is not an `ℵ₁`-compact object of `Cat∞`. -/
+example :
+    ¬ IsKappaCompactObject.{1, 0, 0} (ℵ₁ : Cardinal.{0})
+      (catInfinity.vertexEquiv.symm ⟨nerve (Discrete (ℵ₁ : Cardinal.{0}).out), inferInstance⟩) :=
+  not_isKappaCompactObject_nerve_discrete_out Cardinal.isRegular_aleph_one
+    Cardinal.aleph0_lt_aleph_one
+
+/-- An `ℵ₁`-compact object of `Cat∞` has countably many equivalence classes of objects. -/
+example {C : SSet.{0}} [C.Quasicategory]
+    (h : IsKappaCompactObject.{1, 0, 0} (ℵ₁ : Cardinal.{0})
+      (catInfinity.vertexEquiv.symm ⟨C, inferInstance⟩)) :
+    HasCardinalLT (isomorphismClasses.obj (Cat.of C.HomotopyCategory)) (ℵ₁ : Cardinal.{0}) :=
+  hasCardinalLT_isomorphismClasses_of_isEssentiallyKappaSmall
+    (isEssentiallyKappaSmall_of_isKappaCompactObject Cardinal.isRegular_aleph_one
+      Cardinal.aleph0_lt_aleph_one h)
+
+/-- For a finite quasicategory `C`, such as `Δ⁰` or `Δ[n]`, `C` itself is the top stage of the
+union cocone at `κ = ℵ₁`. So the stage poset is nonempty and the colimit is attained. -/
+theorem exists_top_stage_of_finite (C : SSet.{0}) [C.Quasicategory] [C.Finite] :
+    ∃ B : CompactEssentiallySmall.Stage C (ℵ₁ : Cardinal.{0}), B.1 = ⊤ := by
+  have hA : IsKappaSmall (⊤ : C.Subcomplex).toSSet (ℵ₁ : Cardinal.{0}) :=
+    LeanFormalizations.Quasicategories.IsKappaSmall.subcomplex
+      (hasCardinalLT_of_finite C.N _ Cardinal.aleph0_lt_aleph_one.le) ⊤
+  obtain ⟨B, hB, hs, hq⟩ := exists_isKappaSmall_quasicategory_subcomplex
+    Cardinal.isRegular_aleph_one Cardinal.aleph0_lt_aleph_one ⊤ hA
+  exact ⟨⟨B, hs, hq⟩, top_le_iff.1 hB⟩
+
+example : ∃ B : CompactEssentiallySmall.Stage (Δ[0] : SSet.{0}) (ℵ₁ : Cardinal.{0}), B.1 = ⊤ :=
+  exists_top_stage_of_finite _
+
+example : ∃ B : CompactEssentiallySmall.Stage (Δ[2] : SSet.{0}) (ℵ₁ : Cardinal.{0}), B.1 = ⊤ :=
+  exists_top_stage_of_finite _
+
+end HigherToposTheory.Examples.CompactEssentiallySmall
