@@ -2409,6 +2409,7 @@ public import HigherToposTheory.Chapter6.CartesianSectionColimitComparison
 public import HigherToposTheory.Chapter6.CartesianSectionRelativeColimits
 public import HigherToposTheory.Chapter6.CartesianSectionsColimitFormula
 public import HigherToposTheory.Chapter6.CatInfinityStrictLimits
+public import HigherToposTheory.Chapter6.CategoryValuedSheaves
 public import HigherToposTheory.Chapter6.CechNerveFunctor
 public import HigherToposTheory.Chapter6.ColimitPreservingFunctorAccessibility
 public import HigherToposTheory.Chapter6.ConstantConeMappingSets
@@ -2460,6 +2461,7 @@ public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.EssentialImageClosure
 public import HigherToposTheory.Chapter6.EtaleToposSubcategory
 public import HigherToposTheory.Chapter6.FactorizationFamilies
+public import HigherToposTheory.Chapter6.FiberwiseEquivalences
 public import HigherToposTheory.Chapter6.FibrewiseComponents
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.CofinalRightKan
@@ -2495,6 +2497,7 @@ public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.LargeSheafTopoi
 public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
 public import HigherToposTheory.Chapter6.LeftExactInfinityCategories
+public import HigherToposTheory.Chapter6.LeftFibrationUniqueness
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.LiteralPresentability
 public import HigherToposTheory.Chapter6.LiteralPresentableSubcategories
@@ -2553,6 +2556,7 @@ public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
 public import HigherToposTheory.Chapter6.SpacesHomotopyGroupsZero
 public import HigherToposTheory.Chapter6.SpacesRelativeZeroTruncation
+public import HigherToposTheory.Chapter6.SpacesUniverseEmbedding
 public import HigherToposTheory.Chapter6.SpacesZeroTruncation
 public import HigherToposTheory.Chapter6.SphereCotensorGroupObjects
 public import HigherToposTheory.Chapter6.SphereFamilyEvaluation
@@ -2590,6 +2594,7 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.TransfiniteDia
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.TransfinitePlus
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.TransfinitePlusExtension
 public import HigherToposTheory.Chapter6.TopologicalLocalizations.TransfinitePlusSheaf
+public import HigherToposTheory.Chapter6.ToposRepresentability
 public import HigherToposTheory.Chapter6.ToposSectionLimits
 public import HigherToposTheory.Chapter6.ToposSectionProperties
 public import HigherToposTheory.Chapter6.ToposSectionSpaces
@@ -2721,6 +2726,7 @@ public import HigherToposTheory.Chapter7.PureOrderFormulaLoci
 public import HigherToposTheory.Chapter7.PureOrderTypeSpaceBound
 public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
+public import HigherToposTheory.Chapter7.RTopMembership
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RankOneAdditiveValuation
 public import HigherToposTheory.Chapter7.RankOneRationalTopology
