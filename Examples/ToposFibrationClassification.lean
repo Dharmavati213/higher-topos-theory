@@ -140,7 +140,7 @@ private theorem terminalIdentityCartesianClassifier (B A : SSet.{2}) [A.Quasicat
       K.hom.hom ≫ ambientLabelOfCartesianClassifier χ
     rw [hLabel, SSet.comp_const, SSet.const_comp, hy]
   let f : K ⟶ R := Over.homMk (pullback.lift c K.hom hc) (pullback.lift_snd _ _ _)
-  have hK := MarkedSSet.rlp_markedAnodyne_naturalHom (isCartesianFibration_ulift (𝟙 B) hp)
+  have hK := MarkedSSet.rlp_markedAnodyne_naturalHom (isCartesianFibration_ulift hp)
   have hR := markedCartesianClassifierPullback_rlp χ
   refine ⟨_, f, (MarkedSSet.cartesianEquivalence_iff_underlying_vertexFibers hK hR f).2 ?_⟩
   let N := cartesianClassifierComparison f

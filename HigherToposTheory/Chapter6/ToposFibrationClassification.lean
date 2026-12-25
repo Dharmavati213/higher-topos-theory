@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter3.CartesianClassifierSectionLimit
 public import HigherToposTheory.Chapter3.CatInfinity
 import HigherToposTheory.Chapter3.CatInfinityTriangles
 public import HigherToposTheory.Chapter3.CatInfinityObjectwiseOpposite
@@ -2066,29 +2067,6 @@ private theorem uliftStdMapEquiv_post (d : SimplexCategory) {X Y : SSet.{u}}
     uliftStdMapEquiv.{u,v} d Y (e ≫ p) = uliftStdMapEquiv.{u,v} d X e ≫ U.map p := by
   rw [uliftStdMapEquiv_apply, uliftStdMapEquiv_apply, Functor.map_comp, Category.assoc]
 
-set_option backward.isDefEq.respectTransparency false in
-/-- The simplicial universe lift preserves Cartesian fibrations and lifts
-the original Cartesian edge witnesses. -/
-theorem isCartesianFibration_ulift {X Y : SSet.{u}} (p : X ⟶ Y) (hp : IsCartesianFibration p) :
-    IsCartesianFibration ((SSet.uliftFunctor.{v,u}).map p) := by
-  refine ⟨innerFibration_ulift _ hp.1, fun f y hy ↦ ?_⟩
-  obtain ⟨f₀, rfl⟩ := (uliftStdMapEquiv.{u,v} ⦋1⦌ Y).surjective f
-  obtain ⟨y₀, rfl⟩ := (uliftStdMapEquiv.{u,v} ⦋0⦌ X).surjective y
-  have h₀ : y₀ ≫ p = stdSimplex.δ (0 : Fin 2) ≫ f₀ := by
-    apply (uliftStdMapEquiv.{u,v} ⦋0⦌ Y).injective
-    change uliftStdMapEquiv.{u,v} ⦋0⦌ Y (y₀ ≫ p) =
-      uliftStdMapEquiv.{u,v} ⦋0⦌ Y (stdSimplex.map (SimplexCategory.δ (0 : Fin 2)) ≫ f₀)
-    rw [uliftStdMapEquiv_post, uliftStdMapEquiv_pre]
-    exact hy
-  obtain ⟨g, hg, hg', hCart⟩ := hp.2 f₀ y₀ h₀
-  refine ⟨uliftStdMapEquiv.{u,v} ⦋1⦌ X g, ?_, ?_, ?_⟩
-  · change stdSimplex.map (SimplexCategory.δ (0 : Fin 2)) ≫ _ = _
-    rw [← uliftStdMapEquiv_pre]
-    exact congrArg (uliftStdMapEquiv.{u,v} ⦋0⦌ X) hg
-  · rw [← uliftStdMapEquiv_post, hg']
-  · rw [uliftStdMapEquiv_apply]
-    exact isCartesianEdge_ulift _ _ hCart
-
 private theorem uliftStdPullback {X S : SSet.{u}} (p : X ⟶ S)
     {d : SimplexCategory} (a : stdSimplex.obj d ⟶ S) :
     IsPullback (U.{u,v}.map (pullback.fst p a))
@@ -2531,7 +2509,7 @@ abbrev ambientLabelOfCartesianClassifier {S : SSet.{u+1}}
 abbrev originalMarkedCartesianFibration {X S : SSet.{u+1}} {p : X ⟶ S}
     (hp : IsCartesianFibration p) : MarkedSSetOver (largeClassifierBase S) :=
   let p' := SSet.uliftFunctor.{u+2,u+1}.map p
-  MarkedSSetOver.mk (MarkedSSet.natural p' (isCartesianFibration_ulift p hp)) p'
+  MarkedSSetOver.mk (MarkedSSet.natural p' (isCartesianFibration_ulift hp)) p'
 
 abbrev markedCartesianClassifierPullback {S : SSet.{u+1}}
     (χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}) : MarkedSSetOver (largeClassifierBase S) :=
@@ -2547,13 +2525,13 @@ def IsCartesianClassifiedByCatInfinity {X S : SSet.{u+1}} {p : X ⟶ S} (_hp : I
     (χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}) : Prop :=
   IsCartesianClassifiedBy (SSet.uliftFunctor.{u+2,u+1}.map p) (ambientLabelOfCartesianClassifier χ)
 
-private abbrev cartesianClassifierPullback {S : SSet.{u+1}}
+private abbrev ambientCartesianClassifierPullback {S : SSet.{u+1}}
     (χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}) : Over (largeClassifierBase S) :=
   (Over.pullback (ambientLabelOfCartesianClassifier χ)).obj ambientUniversalProjection.{u+1}
 
 private theorem isCartesianFibration_cartesianClassifierPullback {S : SSet.{u+1}}
     (χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}) :
-    IsCartesianFibration (cartesianClassifierPullback χ).hom :=
+    IsCartesianFibration (ambientCartesianClassifierPullback χ).hom :=
   isCartesianFibration_of_isPullback (IsPullback.of_hasPullback ambientUniversalProjection.{u+1}.hom _)
     isCartesianFibration_ambientUniversalProjection
 
@@ -2566,7 +2544,7 @@ private theorem markedCartesianClassifierPullback_rlp {S : SSet.{u+1}}
 private def cartesianClassifierComparison {X S : SSet.{u+1}} {p : X ⟶ S}
     {hp : IsCartesianFibration p} {χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}}
     (f : originalMarkedCartesianFibration hp ⟶ markedCartesianClassifierPullback χ) :
-    Over.mk (SSet.uliftFunctor.{u+2,u+1}.map p) ⟶ cartesianClassifierPullback χ :=
+    Over.mk (SSet.uliftFunctor.{u+2,u+1}.map p) ⟶ ambientCartesianClassifierPullback χ :=
   (MarkedSSet.forgetOver _).map f ≫
     ((MarkedSSet.forgetBaseChangeIso (ambientLabelOfCartesianClassifier χ)).app
       ambientMarkedUniversalProjection.{u+1}).hom
@@ -2576,7 +2554,7 @@ private theorem cartesianClassifierComparison_fibreEquivalences {X S : SSet.{u+1
     {hp : IsCartesianFibration p} {χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}}
     {f : originalMarkedCartesianFibration hp ⟶ markedCartesianClassifierPullback χ}
     (hf : MarkedSSet.IsCartesianEquivalence f) : fibreEquivalences _ (cartesianClassifierComparison f) := by
-  have h₀ := MarkedSSet.rlp_markedAnodyne_naturalHom (isCartesianFibration_ulift p hp)
+  have h₀ := MarkedSSet.rlp_markedAnodyne_naturalHom (isCartesianFibration_ulift hp)
   have h₁ := markedCartesianClassifierPullback_rlp χ
   let i := (MarkedSSet.forgetBaseChangeIso (ambientLabelOfCartesianClassifier χ)).app
     ambientMarkedUniversalProjection.{u+1}
@@ -2589,7 +2567,7 @@ private theorem cartesianClassifierComparison_cartesianEdgePreserving {X S : SSe
     {hp : IsCartesianFibration p} {χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}}
     (f : originalMarkedCartesianFibration hp ⟶ markedCartesianClassifierPullback χ) :
     cartesianEdgePreserving (cartesianClassifierComparison f) := by
-  have h₀ := MarkedSSet.rlp_markedAnodyne_naturalHom (isCartesianFibration_ulift p hp)
+  have h₀ := MarkedSSet.rlp_markedAnodyne_naturalHom (isCartesianFibration_ulift hp)
   have h₁ := markedCartesianClassifierPullback_rlp χ
   let i := (MarkedSSet.forgetBaseChangeIso (ambientLabelOfCartesianClassifier χ)).app
     ambientMarkedUniversalProjection.{u+1}
@@ -2616,7 +2594,7 @@ private theorem ambientLabelOfCartesianClassifier_vertex {S : SSet.{u+1}}
 private def cartesianClassifierRestrictionIso {S : SSet.{u+1}} {T : SSet.{u+2}}
     (χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}) (a : T ⟶ largeClassifierBase S)
     {b : T ⟶ ambientOppositeCatInfinity.{u+1}} (w : a ≫ ambientLabelOfCartesianClassifier χ = b) :
-    (Over.pullback a).obj (cartesianClassifierPullback χ) ≅
+    (Over.pullback a).obj (ambientCartesianClassifierPullback χ) ≅
       (Over.pullback b).obj ambientUniversalProjection.{u+1} :=
   (Over.pullbackComp a (ambientLabelOfCartesianClassifier χ)).symm.app ambientUniversalProjection.{u+1} ≪≫
     (eqToIso (congrArg (fun g : T ⟶ ambientOppositeCatInfinity.{u+1} ↦ Over.pullback g) w)).app
@@ -2688,7 +2666,7 @@ private theorem cartesianClassifierEdgeComparison_cartesianEdgePreserving {X S :
     {hp : IsCartesianFibration p} {χ : (largeClassifierBase S).op ⟶ largeCatInfinity.{u}}
     (f : originalMarkedCartesianFibration hp ⟶ markedCartesianClassifierPullback χ)
     (e : (Δ[1] : SSet.{u+1}) ⟶ S) : cartesianEdgePreserving (cartesianClassifierEdgeComparison f e) := by
-  have hP : IsCartesianFibration (SSet.uliftFunctor.{u+2,u+1}.map p) := isCartesianFibration_ulift p hp
+  have hP : IsCartesianFibration (SSet.uliftFunctor.{u+2,u+1}.map p) := isCartesianFibration_ulift hp
   change cartesianEdgePreservingProp _ (cartesianClassifierEdgeComparison f e)
   unfold cartesianClassifierEdgeComparison
   refine MorphismProperty.comp_mem _ _ _ ?_ (MorphismProperty.comp_mem _ _ _ ?_
@@ -3687,9 +3665,9 @@ private theorem yonedaEquiv_mem_LTop_iff (e : (Δ[1] : SSet.{u+2}) ⟶ largeCatI
       PresheafAmbient.PreservesSmallColimits.{u} (toposCatEdgeFunctor e) ∧
         PreservesFiniteLimits (toposCatEdgeFunctor e) := by
   rw [mem_LTop_edge_iff]
-  have key : IsLTopMorphism.{u} (catInfinitySimplexEdgeFunctor (SSet.yonedaEquiv e)) ↔
+  have key : IsLTopMorphism.{u} (catInfinityOneSimplexFunctor (SSet.yonedaEquiv e)) ↔
       IsLTopMorphism.{u} (toposCatEdgeFunctor e) := by
-    unfold catInfinitySimplexEdgeFunctor toposCatEdgeFunctor
+    unfold catInfinityOneSimplexFunctor toposCatEdgeFunctor
     exact catInfinityEdge_transport (toposCatSource_eq e) (toposCatTarget_eq e) _ _
       (by exact Equiv.symm_apply_apply _ _)
       (fun {X Y} G ↦ IsLTopMorphism.{u} (X := X.1) (Y := Y.1) G)
