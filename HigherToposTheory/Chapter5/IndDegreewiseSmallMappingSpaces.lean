@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter5.CompactPresheaves
-public import HigherToposTheory.Chapter5.IndEquivalenceCriterion
+public import HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 public import HigherToposTheory.Chapter5.LocallySmallQuasicategories
 
 import LeanFormalizations.Quasicategories.KanHomotopyCategory

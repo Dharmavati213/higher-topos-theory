@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter5.IndDensityClassifierComparison
 import HigherToposTheory.Chapter4.GeometricUniverseLift
 import HigherToposTheory.Chapter4.PointedMappingFiberComparison
 import all HigherToposTheory.Chapter5.IndUniversalPropertyFixedAmbient
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.FilteredSections
 import HigherToposTheory.Chapter5.RightExactInvariance
 import LeanFormalizations.InfinityCosmos.QuasicategoryHomotopyCategories

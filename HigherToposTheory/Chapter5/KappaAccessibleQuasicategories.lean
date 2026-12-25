@@ -8,7 +8,7 @@ public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
 public import Mathlib.Data.List.TFAE
 import all HigherToposTheory.Chapter5.FilteredSections
 import all HigherToposTheory.Chapter5.IndAmbientUniversalProperty
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import LeanFormalizations.Quasicategories.CategoricalInverses
 import Mathlib.Tactic.TFAE
