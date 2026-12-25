@@ -2011,6 +2011,7 @@ public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
 public import HigherToposTheory.Chapter1.SimplicialEnrichedEquivalenceCore
+public import HigherToposTheory.Chapter1.StrictArrowFiber
 public import HigherToposTheory.Chapter1.StrictCompositeObstruction
 public import HigherToposTheory.Chapter1.StrictNerveSimplices
 public import HigherToposTheory.Chapter1.StrictRightMappingComposition
