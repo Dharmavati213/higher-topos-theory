@@ -19,8 +19,7 @@ the inclusion `V° → U°` gives
    homotopy category `hA`, to an object of `V`.
 
 Every element of `Hom_{hCat_S}(D, U°)` is the class of an actual enriched functor, since `D` is
-cofibrant and `U°` is fibrant by Theorem A.3.2.24 (1) (`exists_shrinkTarget_eq`). Lemma
-A.3.4.10 enters with its named hypothesis `PathObjectTheorem`.
+cofibrant and `U°` is fibrant (`exists_shrinkTarget_eq`). Lemma A.3.4.10 is used for `D`.
 
 For (2), the values of `g` lie in the full subcategory `W ⊆ U` of objects isomorphic in `hA` to
 objects of `V`. The inclusion `V° → W°` is a weak equivalence of `S`-enriched categories
@@ -210,10 +209,9 @@ theorem _root_.HigherToposTheory.EnrichedChunk.IsChunk.exists_fibrantReplacement
 
 omit [HasLimitsOfSize.{w, w} S] [HasLimitsOfSize.{0, 0} S] in
 /-- Every map in `hCat_S` from a cofibrant `D` to the small model of `U°` is the class of an
-enriched functor `D → U°`, since `U°` is locally fibrant, hence fibrant by HTT Theorem
-A.3.2.24 (1). -/
-theorem exists_shrinkTarget_eq (hS : IsExcellentModelCategory S)
-    {A : Type a} [Category.{w} A]
+enriched functor `D → U°`, since `U°` is fibrant (by the "if" direction of Theorem
+A.3.2.24 (1)). -/
+theorem exists_shrinkTarget_eq (hS : IsExcellentModelCategory S) {A : Type a} [Category.{w} A]
     [EnrichedOrdinaryCategory S A] [ModelCategory A] (hAe : IsEnrichedModelCategory S A)
     (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (D : EnrichedCat.{w, u, w} S)
     (hD : letI := hS.enrichedModel; IsCofibrant D)
@@ -261,7 +259,6 @@ theorem nonempty_values_iso {C : Type w} [EnrichedCategory S C] {A : Type a} [Ca
 `D`-chunks with small sets of objects. Composition with the inclusion `V° → U°` is injective
 on maps out of `D` in `hCat_S`. -/
 theorem comp_bifibrantInclusion_injective (hS : IsExcellentModelCategory S)
-    (h8 : PathObjectTheorem.{w, u, a} S hS)
     {A : Type a} [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A)
     [MonoidalClosed S] (D : EnrichedCat.{w, u, w} S)
@@ -284,9 +281,9 @@ theorem comp_bifibrantInclusion_injective (hS : IsExcellentModelCategory S)
       (weakEquivalences (EnrichedCat.{w, u, w} S)).Q.map (shrinkTarget g) = ψ :=
     exists_shrinkTarget_eq hS hAe V D hD ψ
   simp only [← Functor.map_comp, shrinkTarget_comp_smallMap] at hφψ
-  obtain ⟨e⟩ := diagram_iso_of_localized_eq hS h8 hA hAe D hP hD U hU _ _ hφψ
+  obtain ⟨e⟩ := diagram_iso_of_localized_eq hS hAe D hP hD U hU _ _ hφψ
   rw [underlyingDiagram_comp_bifibrantInclusion, underlyingDiagram_comp_bifibrantInclusion] at e
-  exact localized_eq_of_diagram_iso hS h8 hA hAe D hP V hV f g e
+  exact localized_eq_of_diagram_iso hS hA hAe D hP V hV f g e
 
 omit [HasLimitsOfSize.{w, w} S] in
 /-- A map `g : D → U°` whose values are all isomorphic in `hA` to objects of the chunk `V ⊆ U`
@@ -346,9 +343,8 @@ be chunks with small sets of objects. A map `g : D → U°` lies, in `hCat_S`, i
 composition with the inclusion `V° → U°` exactly when every value of `g` is isomorphic in `hA`
 to an object of `V`. -/
 theorem exists_comp_bifibrantInclusion_eq_iff (hS : IsExcellentModelCategory S)
-    (h8 : PathObjectTheorem.{w, u, a} S hS)
     {A : Type a} [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A]
-    (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A)
+    (hAe : IsEnrichedModelCategory S A)
     (D : EnrichedCat.{w, u, w} S)
     [ModelCategory (EnrichedFunctorCategory S D A)] (hP : IsProjectiveModel S D A)
     (hD : letI := hS.enrichedModel; IsCofibrant D)
@@ -368,7 +364,7 @@ theorem exists_comp_bifibrantInclusion_eq_iff (hS : IsExcellentModelCategory S)
       (weakEquivalences (EnrichedCat.{w, u, w} S)).Q.map (shrinkTarget f) = φ :=
     exists_shrinkTarget_eq hS hAe V D hD φ
   rw [← Functor.map_comp, shrinkTarget_comp_smallMap] at hφ
-  obtain ⟨e⟩ := diagram_iso_of_localized_eq hS h8 hA hAe D hP hD U hU _ _ hφ
+  obtain ⟨e⟩ := diagram_iso_of_localized_eq hS hAe D hP hD U hU _ _ hφ
   rw [underlyingDiagram_comp_bifibrantInclusion] at e
   obtain ⟨e'⟩ := nonempty_values_iso hP e x
   exact ⟨(f.obj x).obj, (f.obj x).property.1, ⟨e'.symm⟩⟩

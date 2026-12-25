@@ -11,4 +11,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.isMonoidalModelCategory,
   ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.hasLimitsOfSize,
   ``HigherToposTheory.EnrichedModel.IsExcellentModelCategory.hasLimitsOfSize₀,
-  ``HigherToposTheory.EnrichedModel.representableEmbedding]
+  ``HigherToposTheory.EnrichedModel.representableEmbedding,
+  ``HigherToposTheory.EnrichedModel.chunkEnlargement]

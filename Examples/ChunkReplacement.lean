@@ -59,7 +59,7 @@ example : RepresentableEmbedding SSet.{0} :=
   representableEmbedding SSet.{0} isExcellentModelCategory_kan.{0}
 
 /-- Lemma A.3.4.6 applied to the simplicial walking arrow on `Δ[1]`. -/
-example (hChunk : ChunkEnlargement SSet.{0}) :
+example :
     ∃ (A : Type 1) (_ : Category.{0} A) (_ : EnrichedOrdinaryCategory SSet.{0} A)
       (_ : ModelCategory A),
       IsCombinatorialModelCategory.{0} A ∧ IsEnrichedModelCategory SSet.{0} A ∧
@@ -67,7 +67,7 @@ example (hChunk : ChunkEnlargement SSet.{0}) :
         ∃ F : EnrichedFunctor SSet.{0} Arrow₁ (bifibrantPart U).FullSubcategory,
           letI := isExcellentModelCategory_kan.{0}.weakEquivalences_isMonoidal
           IsEnrichedWeakEquivalence (homotopyBase SSet.{0}) (weakEquivalences SSet.{0}) F :=
-  exists_enrichedWeakEquivalence_bifibrantChunk isExcellentModelCategory_kan hChunk Arrow₁
+  exists_enrichedWeakEquivalence_bifibrantChunk isExcellentModelCategory_kan Arrow₁
 
 /-- The functor into the bifibrant part acts on the forward mapping space by
 the original map. -/

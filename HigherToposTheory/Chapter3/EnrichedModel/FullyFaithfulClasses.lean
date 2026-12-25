@@ -1,7 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
-public import HigherToposTheory.Chapter3.EnrichedModel.ChunkReplacement
+public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.HomotopyCategoryFunctor
 public import HigherToposTheory.Chapter1.EnrichedDiagramModelCompatibility
 
@@ -24,12 +24,10 @@ objects weakly equivalent to the image of `f` give `V ⊆ U`, and Lemma A.3.4.15
 statement then follows from the nested-chunk case (`comp_bifibrantInclusion_injective`,
 `exists_comp_bifibrantInclusion_eq`), that is, from Lemma A.3.4.10.
 
-The inputs that are not formalized enter as named hypotheses:
-
-* `PathObjectTheorem`, as in Lemma A.3.4.10 (Theorem A.3.4.8);
-* `ChunkEnlargement`, as in Lemma A.3.4.6 (Lemma A.3.4.15 for `[0]_S`);
-* `DiagramChunkEnlargement`: Lemma A.3.4.15 for the collection consisting of one cofibrant
-  `D` (together with `[0]_S`, since a `D`-chunk is in particular a chunk).
+Lemma A.3.4.15 is used as `chunkEnlargement` (for `[0]_S`, through Lemma A.3.4.6) and
+`diagramChunkEnlargement` (for the collection consisting of one cofibrant `D`, together with
+`[0]_S`, since a `D`-chunk is in particular a chunk). Their input is Example A.3.4.4 (`A` is a
+chunk of itself, `isChunk_top`).
 
 An isomorphism in the homotopy category of `U°` between bifibrant objects comes from an
 isomorphism in `hA` (`nonempty_localizedIso_of_iso`); this is the converse of
@@ -62,80 +60,6 @@ variable {S : Type u} [Category.{w} S] [MonoidalCategory S] [ModelCategory S]
 
 local notation "Q[" C "]" => MorphismProperty.Q (weakEquivalences C)
 local notation "L" => homotopyBase S
-
-variable (S) in
-/-- The class in the homotopy category of `P°` of a map between bifibrant objects. -/
-private def classOf {P : ObjectProperty A} {X Y : (bifibrantPart P).FullSubcategory}
-    (f : X.obj ⟶ Y.obj) : localizedBifibrantObject S P X ⟶ localizedBifibrantObject S P Y :=
-  ForgetEnrichment.homOf (localizedBase S)
-    (Functor.LaxMonoidal.ε (L) ≫ (L).map (eHomEquiv S (C := A) f))
-
-private theorem classOf_id {P : ObjectProperty A} (X : (bifibrantPart P).FullSubcategory) :
-    classOf S (𝟙 X.obj) = 𝟙 (localizedBifibrantObject S P X) := by
-  rw [classOf, eHomEquiv_id]
-  exact ForgetEnrichment.homOf_eId (localizedBase S)
-    (C := TransportEnrichment (L) ((bifibrantPart P).FullSubcategory)) X
-
-private theorem classOf_comp {P : ObjectProperty A} {X Y Z : (bifibrantPart P).FullSubcategory}
-    (f : X.obj ⟶ Y.obj) (g : Y.obj ⟶ Z.obj) :
-    classOf S (f ≫ g) = classOf S (P := P) f ≫ classOf S (P := P) g := by
-  let F := L
-  let ε := Functor.LaxMonoidal.ε F
-  change ε ≫ F.map (eHomEquiv S (f ≫ g)) =
-    ((λ_ (𝟙_ (localizedBase S))).inv ≫
-      ((ε ≫ F.map (eHomEquiv S f)) ⊗ₘ (ε ≫ F.map (eHomEquiv S g)))) ≫
-      (Functor.LaxMonoidal.μ F _ _ ≫ F.map (eComp S X.obj Y.obj Z.obj))
-  rw [eHomEquiv_comp, F.map_comp, F.map_comp, ← Category.assoc]
-  rw [← Functor.LaxMonoidal.left_unitality_inv, Category.assoc, Category.assoc, Category.assoc,
-    Category.assoc, ← Functor.LaxMonoidal.μ_natural_assoc,
-    leftUnitor_inv_naturality_assoc, ← tensorHom_def'_assoc, tensorHom_comp_tensorHom_assoc]
-
-private theorem classOf_surjective (M : EnrichedModelTensors S A) [IsCofibrant (𝟙_ S)]
-    {P : ObjectProperty A} (X Y : (bifibrantPart P).FullSubcategory)
-    (k : localizedBifibrantObject S P X ⟶ localizedBifibrantObject S P Y) :
-    ∃ f : X.obj ⟶ Y.obj, classOf S f = k := by
-  let : IsCofibrant X.obj := X.property.2.1
-  let : IsFibrant Y.obj := Y.property.2.2
-  let ε := Functor.Monoidal.εIso (L)
-  let k' : (Q[S]).obj (𝟙_ S) ⟶ (Q[S]).obj (X.obj ⟶[S] Y.obj) :=
-    ε.inv ≫ ForgetEnrichment.homTo (localizedBase S) k
-  obtain ⟨f, hf⟩ := map_surjective_of_isLocalization (Q[A]) X.obj Y.obj
-    ((M.unitLocalizedHomEquiv X.obj Y.obj).symm k')
-  refine ⟨f, ?_⟩
-  have h₁ : (Q[S]).map (eHomEquiv S f) = k' := by
-    rw [← M.unitLocalizedHomEquiv_map, hf, Equiv.apply_symm_apply]
-  change ForgetEnrichment.homOf (localizedBase S) (ε.hom ≫ (Q[S]).map (eHomEquiv S f)) = k
-  rw [h₁]
-  change ForgetEnrichment.homOf (localizedBase S)
-    (ε.hom ≫ ε.inv ≫ ForgetEnrichment.homTo (localizedBase S) k) = k
-  rw [Iso.hom_inv_id_assoc]
-  exact ForgetEnrichment.homOf_homTo (localizedBase S) k
-
-private theorem map_eq_of_classOf_eq (M : EnrichedModelTensors S A) [IsCofibrant (𝟙_ S)]
-    {P : ObjectProperty A} {X Y : (bifibrantPart P).FullSubcategory} {f g : X.obj ⟶ Y.obj}
-    (h : classOf S (P := P) f = classOf S g) : (Q[A]).map f = (Q[A]).map g := by
-  let : IsCofibrant X.obj := X.property.2.1
-  let : IsFibrant Y.obj := Y.property.2.2
-  have h' := congrArg (ForgetEnrichment.homTo (localizedBase S)) h
-  simp only [classOf, ForgetEnrichment.homTo_homOf] at h'
-  have h'' := (Iso.cancel_iso_hom_left (Functor.Monoidal.εIso (L)) _ _).1 h'
-  apply (M.unitLocalizedHomEquiv X.obj Y.obj).injective
-  rw [M.unitLocalizedHomEquiv_map, M.unitLocalizedHomEquiv_map]
-  exact h''
-
-/-- Two bifibrant objects of `P` which are isomorphic in the homotopy category of `P°` are
-isomorphic in `hA`. -/
-theorem nonempty_localizedIso_of_iso (M : EnrichedModelTensors S A) [IsCofibrant (𝟙_ S)]
-    {P : ObjectProperty A} {X Y : (bifibrantPart P).FullSubcategory}
-    (e : localizedBifibrantObject S P X ≅ localizedBifibrantObject S P Y) :
-    Nonempty ((Q[A]).obj X.obj ≅ (Q[A]).obj Y.obj) := by
-  obtain ⟨f, hf⟩ := classOf_surjective M X Y e.hom
-  obtain ⟨g, hg⟩ := classOf_surjective M Y X e.inv
-  refine ⟨⟨(Q[A]).map f, (Q[A]).map g, ?_, ?_⟩⟩
-  · rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_id]
-    exact map_eq_of_classOf_eq M (by rw [classOf_comp, classOf_id, hf, hg, e.hom_inv_id])
-  · rw [← CategoryTheory.Functor.map_comp, ← CategoryTheory.Functor.map_id]
-    exact map_eq_of_classOf_eq M (by rw [classOf_comp, classOf_id, hf, hg, e.inv_hom_id])
 
 /-- An enriched functor `G : C → U°` which induces weak equivalences on mapping objects, and
 whose values meet every isomorphism class of `hA` represented in `U°`, is a weak equivalence
@@ -199,28 +123,8 @@ variable {S : Type u} [Category.{w} S] [MonoidalCategory S] [SymmetricCategory S
   [∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorRight X)]
   [(weakEquivalences S).IsMonoidal]
 
-variable (S) in
-/-- **HTT Lemma A.3.4.15**, for the collection consisting of one cofibrant small `S`-enriched
-category `D` (as an explicit hypothesis). Every small family of objects of a combinatorial
-`S`-enriched model category `A` is contained in a `D`-chunk with a small set of objects and the
-same essential image in `hA`. Here `A^D` carries its projective model structure (supplied as an
-instance, see `IsProjectiveModel`). Since a `D`-chunk is a chunk, this covers the collection
-`{D, [0]_S}`. -/
-def DiagramChunkEnlargement (hS : IsExcellentModelCategory S) [MonoidalClosed S] : Prop :=
-  letI := hS.enrichedModel
-  ∀ (A : Type a) [Category.{w} A] [EnrichedOrdinaryCategory S A] [ModelCategory A],
-    IsCombinatorialModelCategory.{w} A → IsEnrichedModelCategory S A →
-    ∀ D : EnrichedCat.{w, u, w} S, IsCofibrant D →
-    ∀ [ModelCategory (EnrichedFunctorCategory S D A)], IsProjectiveModel S D A →
-    ∀ (ι : Type w) (X : ι → A), ∃ U : ObjectProperty A, Small.{w} U.FullSubcategory ∧
-      (∀ i, U (X i)) ∧ IsDiagramChunk S D U ∧
-      ∀ Y, U Y → ∃ i, Nonempty ((weakEquivalences A).Q.obj Y ≅ (weakEquivalences A).Q.obj (X i))
-
 /-- **HTT Corollary A.3.4.11** for a cofibrant `D`. -/
-theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S)
-    [MonoidalClosed S]
-    (h8 : PathObjectTheorem.{w, u, max u w} S hS)
-    (hChunk : ChunkEnlargement S) (h15 : DiagramChunkEnlargement.{w, u, max u w} S hS)
+theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S) [MonoidalClosed S]
     {C C' : EnrichedCat.{w, u, w} S} (f : C ⟶ C') (hf : ∀ x y, WeakEquivalence (f.map x y))
     (D : EnrichedCat.{w, u, w} S) (hD : letI := hS.enrichedModel; IsCofibrant D) :
     letI := hS.enrichedModel
@@ -234,9 +138,10 @@ theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S)
   have hW := hS.enrichedModel_weakEquivalences
   let L := toHoEnrichedCat S
   have : IsCofibrant (𝟙_ S) := hS.allCofibrant _
+  have h15 := diagramChunkEnlargement.{w, u, max u w} hS
   -- Lemma A.3.4.6: `C'` is weakly equivalent to the bifibrant part of a chunk.
   obtain ⟨A, _, _, _, hA, hAe, U₀, -, F, hF⟩ :=
-    exists_enrichedWeakEquivalence_bifibrantChunk hS hChunk C'
+    exists_enrichedWeakEquivalence_bifibrantChunk hS C'
   -- The projective model structure on `A^D` (Proposition A.3.3.2).
   obtain ⟨T⟩ := hAe.tensored
   obtain ⟨R⟩ := hAe.cotensored
@@ -291,7 +196,7 @@ theorem fullyFaithful_classes_of_isCofibrant (hS : IsExcellentModelCategory S)
   have hsqL : L.map (shrinkTarget fV) ≫ L.map (smallMap (bifibrantInclusion S hVU)) =
       L.map f ≫ L.map (shrinkTarget F') := by
     rw [← L.map_comp, ← L.map_comp, hsq]
-  have hinj := comp_bifibrantInclusion_injective hS h8 hA hAe D hP hD hU.1 hV hVU
+  have hinj := comp_bifibrantInclusion_injective hS hA hAe D hP hD hU.1 hV hVU
   refine ⟨fun φ ψ h ↦ ?_, fun g ↦ ⟨?_, fun hg ↦ ?_⟩⟩
   · -- (1)
     have h' : φ ≫ L.map f = ψ ≫ L.map f := h
@@ -351,11 +256,8 @@ category. Then
 2. its image consists of the maps `g : D → C'` in `hCat_S` such that the essential image of the
    induced functor `hD → hC'` is contained in the essential image of `hf : hC → hC'`.
 
-Theorem A.3.4.8 and Lemma A.3.4.15 enter as the named hypotheses `PathObjectTheorem`,
-`ChunkEnlargement` and `DiagramChunkEnlargement`. -/
+Example A.3.4.4 (`isChunk_top`) is used through Lemma A.3.4.15. -/
 theorem fullyFaithful_classes (hS : IsExcellentModelCategory S) [MonoidalClosed S]
-    (h8 : PathObjectTheorem.{w, u, max u w} S hS)
-    (hChunk : ChunkEnlargement S) (h15 : DiagramChunkEnlargement.{w, u, max u w} S hS)
     {C C' : EnrichedCat.{w, u, w} S} (f : C ⟶ C') (hf : ∀ x y, WeakEquivalence (f.map x y))
     (D : EnrichedCat.{w, u, w} S) :
     letI := hS.enrichedModel
@@ -375,7 +277,7 @@ theorem fullyFaithful_classes (hS : IsExcellentModelCategory S) [MonoidalClosed 
     rw [isCofibrant_iff, Subsingleton.elim (initial.to h.Z) h.i, cofibration_iff]
     exact h.hi
   have hp : weakEquivalences _ h.p := h.hp.2
-  obtain ⟨h₁, h₂⟩ := fullyFaithful_classes_of_isCofibrant hS h8 hChunk h15 f hf h.Z hZ
+  obtain ⟨h₁, h₂⟩ := fullyFaithful_classes_of_isCofibrant hS f hf h.Z hZ
   have : IsIso (L.map h.p) := Localization.inverts L _ _ hp
   refine ⟨fun φ ψ hφψ ↦ ?_, fun g ↦ ?_⟩
   · have e : φ ≫ L.map f = ψ ≫ L.map f := hφψ

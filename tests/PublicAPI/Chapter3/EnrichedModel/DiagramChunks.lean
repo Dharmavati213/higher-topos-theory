@@ -14,7 +14,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.EnrichedModel.IsDiagramChunk,
   ``HigherToposTheory.EnrichedModel.PathObjectTheorem,
   ``HigherToposTheory.EnrichedModel.chunkPathObject,
-  ``HigherToposTheory.EnrichedModel.isLocallyFibrant_smallModel,
   ``HigherToposTheory.EnrichedModel.diagram_iso_of_localized_eq,
   ``HigherToposTheory.EnrichedModel.localized_eq_of_diagram_iso,
-  ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso]
+  ``HigherToposTheory.EnrichedModel.localized_eq_iff_diagram_iso,
+  ``HigherToposTheory.EnrichedModel.pathObjectTheorem]

@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter7.InfinityToposConnectivity
 public import HigherToposTheory.Chapter7.LocalHomotopyDimensionHypercomplete
 public import HigherToposTheory.Chapter7.PullbackSquareFibres
 
+import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 import HigherToposTheory.Chapter1.SimplicialMappingPathComparison
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.Cofinality
@@ -2035,6 +2036,11 @@ private theorem diagFunctor_kanComplex (F : SSet.{u}) [F.KanComplex] (x : DiagPo
   | right c =>
     exact strictSquareDiagram_kanComplex (fst F F) (snd F F) (toOnePoint F) (toOnePoint F)
       (toOnePoint_ext _ _) ⟨c.down.val⟩
+
+private theorem inl_joinAssoc (X Y Z : SSet.{u}) :
+    simplicialJoinInl (simplicialJoin X Y) Z ≫ (joinAssoc X Y Z).hom =
+      simplicialJoinBifunctor.map (𝟙 X ×ₘ simplicialJoinInl Y Z) :=
+  inl_simplicialJoinAssocIso_hom X Y Z
 
 private theorem joinAssoc_naturality_left {X X' : SSet.{u}} (f : X ⟶ X') (Y Z : SSet.{u}) :
     simplicialJoinBifunctor.map (simplicialJoinBifunctor.map (f ×ₘ 𝟙 Y) ×ₘ 𝟙 Z) ≫

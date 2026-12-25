@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
 public import HigherToposTheory.Chapter1.EnrichedDiagramQuillenRestriction
+public import HigherToposTheory.Chapter3.EnrichedModel.RestrictionQuillenEquivalence
 
 /-!
 # Weak equivalence classes of diagrams and maps to `A°` in `hCat_S`
@@ -27,15 +28,21 @@ inclusions `U° → W°` (`BifibrantHom`). An element is represented by a chunk 
 
 ## Main statement
 
-`exists_diagramClasses_equiv`: for a cofibrant `C`, there is a bijection
+`exists_diagramClasses_equiv`: for every small `C`, there is a bijection
 `φ : π₀ A^C ≃ Hom_{hCat_S}(C, A°)` sending the class of `f : C → U°`, viewed as an object of
 `A^C`, to the class of `f` itself, for every chunk `U` and every `S`-enriched functor `f`.
 These values determine `φ`, since every weak equivalence class contains such an `f`
 (`exists_diagram_iso_underlyingDiagram`).
 
-As in Corollary A.3.4.11, Theorem A.3.4.8 and Lemma A.3.4.15 enter as the named hypotheses
-`PathObjectTheorem` and `DiagramChunkEnlargement`. The printed proof reduces a general `C` to a cofibrant one by
-Proposition A.3.3.8; that reduction is not part of this file.
+The proof is the printed one. For a cofibrant `C` (`exists_diagramClasses_equiv_of_isCofibrant`)
+it uses Lemma A.3.4.10 in a common `C`-chunk. A general `C` is reduced to a cofibrant
+replacement `p : C' → C` (`exists_diagramClasses_equiv_of_restriction`): by Proposition A.3.3.8
+restriction along `p` is an equivalence of homotopy categories
+(`restrictionLocalization_isEquivalence_of_isCombinatorial`), so it is bijective on weak
+equivalence classes (`nonempty_iso_restriction_iff`, `exists_iso_restriction`).
+
+As in Corollary A.3.4.11, Lemma A.3.4.15 is used as `diagramChunkEnlargement`, with its input
+Example A.3.4.4 (`isChunk_top`).
 -/
 
 @[expose] public section
@@ -184,8 +191,7 @@ include hA hAe hP in
 /-- Two `S`-enriched functors `f : C → U°` and `f' : C → U'°` which are weakly equivalent as
 objects of `A^C` give the same map `C → A°`: by Lemma A.3.4.15 both chunks lie in a `C`-chunk
 `W`, and Lemma A.3.4.10 applies in `W`. -/
-theorem rel_ofFunctor_of_diagram_iso (h8 : PathObjectTheorem.{w, u, a} S hS)
-    (h15 : DiagramChunkEnlargement.{w, u, a} S hS)
+theorem rel_ofFunctor_of_diagram_iso
     (hC : letI := hS.enrichedModel; IsCofibrant C)
     {U U' : ObjectProperty A} [Small.{w} U.FullSubcategory] [Small.{w} U'.FullSubcategory]
     (hU : IsChunk S U) (hU' : IsChunk S U')
@@ -195,6 +201,7 @@ theorem rel_ofFunctor_of_diagram_iso (h8 : PathObjectTheorem.{w, u, a} S hS)
       Q[EnrichedFunctorCategory S C A].obj (underlyingDiagram S f')) :
     (ChunkHom.ofFunctor hS U hU f).Rel (ChunkHom.ofFunctor hS U' hU' f') := by
   let := hS.enrichedModel
+  have h15 := diagramChunkEnlargement hS
   obtain ⟨W, hWs, hWX, hW, -⟩ := h15 A hA hAe C hC hP
     (Shrink.{w} U.FullSubcategory ⊕ Shrink.{w} U'.FullSubcategory)
     (Sum.elim (fun y ↦ ((equivShrink _).symm y).obj) (fun y ↦ ((equivShrink _).symm y).obj))
@@ -205,16 +212,15 @@ theorem rel_ofFunctor_of_diagram_iso (h8 : PathObjectTheorem.{w, u, a} S hS)
     (toHoEnrichedCat S).map (shrinkTarget f') ≫ _
   rw [← Functor.map_comp, ← Functor.map_comp, shrinkTarget_comp_smallMap,
     shrinkTarget_comp_smallMap]
-  apply localized_eq_of_diagram_iso hS h8 hA hAe C hP W hW
+  apply localized_eq_of_diagram_iso hS hA hAe C hP W hW
   rw [underlyingDiagram_comp_bifibrantInclusion, underlyingDiagram_comp_bifibrantInclusion]
   exact e
 
-include hA hAe hP in
+include hAe hP in
 omit [HasLimitsOfSize.{w, w} S] [MonoidalClosed S] in
 /-- Two representatives of the same map `C → A°`, represented by `S`-enriched functors, are
 weakly equivalent as objects of `A^C` (Lemma A.3.4.10 in the common chunk). -/
-theorem diagram_iso_of_rel (h8 : PathObjectTheorem.{w, u, a} S hS)
-    (hC : letI := hS.enrichedModel; IsCofibrant C)
+theorem diagram_iso_of_rel (hC : letI := hS.enrichedModel; IsCofibrant C)
     {x y : ChunkHom S hS C A} (h : x.Rel y)
     (f : EnrichedFunctor S C (bifibrantPart x.U).FullSubcategory)
     (hf : letI := hS.enrichedModel; (toHoEnrichedCat S).map (shrinkTarget f) = x.hom)
@@ -226,9 +232,86 @@ theorem diagram_iso_of_rel (h8 : PathObjectTheorem.{w, u, a} S hS)
   obtain ⟨W, hWs, hx, hy, hW, he⟩ := h
   rw [← hf, ← hg, ← Functor.map_comp, ← Functor.map_comp, shrinkTarget_comp_smallMap,
     shrinkTarget_comp_smallMap] at he
-  have := diagram_iso_of_localized_eq hS h8 hA hAe C hP hC W hW _ _ he
+  have := diagram_iso_of_localized_eq hS hAe C hP hC W hW _ _ he
   rwa [underlyingDiagram_comp_bifibrantInclusion,
     underlyingDiagram_comp_bifibrantInclusion] at this
+
+omit [HasLimitsOfSize.{w, w} S] [HasLimitsOfSize.{0, 0} S] [MonoidalClosed S] in
+include hA hAe hP in
+/-- **HTT Proposition A.3.3.8**, for a combinatorial `S`-enriched model category `A` and the
+projective model structures: restriction along a weak equivalence `p : C' → C` of small
+`S`-enriched categories induces an equivalence of the localizations of `A^C` and `A^{C'}` at the
+componentwise weak equivalences. It is deduced from the Quillen equivalence
+`RestrictionEquivalence.isQuillenEquivalence_projective_of_isCombinatorial`, since restriction
+preserves all weak equivalences. -/
+theorem restrictionLocalization_isEquivalence_of_isCombinatorial
+    {C' : EnrichedCat.{w, u, w} S} [ModelCategory (EnrichedFunctorCategory S C' A)]
+    (hP' : IsProjectiveModel S C' A) (p : C' ⟶ C)
+    (hp : letI := hS.enrichedModel; weakEquivalences _ p) :
+    (RestrictionEquivalence.restrictionLocalization (A := A) p).IsEquivalence := by
+  obtain ⟨T⟩ := hAe.tensored
+  obtain ⟨R⟩ := hAe.cotensored
+  have := hA.isLocallyPresentable
+  have hq := (RestrictionEquivalence.isQuillenEquivalence_projective_of_isCombinatorial T R hS
+    hAe hA p (hS.enrichedModel_weakEquivalences ▸ hp) hP'.cofibrations_eq hP.cofibrations_eq
+    hP'.fibrations_eq hP.fibrations_eq hP'.weakEquivalences_eq hP.weakEquivalences_eq).2
+  let W := EnrichedFunctorCategory.diagramWeakEquivalences (V := S) (C := C) (A := A)
+  let W' := EnrichedFunctorCategory.diagramWeakEquivalences (V := S) (C := C') (A := A)
+  have : W'.Q.IsLocalization (weakEquivalences (EnrichedFunctorCategory S C' A)) :=
+    hP'.weakEquivalences_eq ▸ inferInstance
+  have : W.Q.IsLocalization (weakEquivalences (EnrichedFunctorCategory S C A)) :=
+    hP.weakEquivalences_eq ▸ inferInstance
+  refine (RestrictionEquivalence.rightDerived_isEquivalence_iff _ (fun _ _ g hg ↦ ?_) _ _ _
+    (Localization.fac _ (RestrictionEquivalence.restriction_inverts p) _)).1 hq
+  rw [hP'.weakEquivalences_eq]
+  rw [hP.weakEquivalences_eq] at hg
+  exact fun x ↦ by rw [restriction_map_component]; exact hg _
+
+omit [HasLimitsOfSize.{w, w} S] [HasLimitsOfSize.{0, 0} S] [MonoidalClosed S] in
+include hA hAe hP in
+/-- Restriction along a weak equivalence `p : C' → C` of small `S`-enriched categories preserves
+and reflects weak equivalence classes of objects of `A^C` (HTT Proposition A.3.3.8). -/
+theorem nonempty_iso_restriction_iff
+    {C' : EnrichedCat.{w, u, w} S} [ModelCategory (EnrichedFunctorCategory S C' A)]
+    (hP' : IsProjectiveModel S C' A) (p : C' ⟶ C)
+    (hp : letI := hS.enrichedModel; weakEquivalences _ p) (F G : EnrichedFunctorCategory S C A) :
+    Nonempty (Q[EnrichedFunctorCategory S C' A].obj ((restriction A p).obj F) ≅
+        Q[EnrichedFunctorCategory S C' A].obj ((restriction A p).obj G)) ↔
+      Nonempty (Q[EnrichedFunctorCategory S C A].obj F ≅
+        Q[EnrichedFunctorCategory S C A].obj G) := by
+  have := restrictionLocalization_isEquivalence_of_isCombinatorial hS hA hAe C hP hP' p hp
+  rw [hP.weakEquivalences_eq, hP'.weakEquivalences_eq]
+  let W := EnrichedFunctorCategory.diagramWeakEquivalences (V := S) (C := C) (A := A)
+  let W' := EnrichedFunctorCategory.diagramWeakEquivalences (V := S) (C := C') (A := A)
+  let L := RestrictionEquivalence.restrictionLocalization (A := A) p
+  let e : restriction A p ⋙ W'.Q ≅ W.Q ⋙ L :=
+    (Localization.fac _ (RestrictionEquivalence.restriction_inverts p) _).symm
+  exact ⟨fun ⟨i⟩ ↦ ⟨L.preimageIso ((e.app F).symm ≪≫ i ≪≫ e.app G)⟩,
+    fun ⟨i⟩ ↦ ⟨e.app F ≪≫ L.mapIso i ≪≫ (e.app G).symm⟩⟩
+
+omit [HasLimitsOfSize.{w, w} S] [HasLimitsOfSize.{0, 0} S] [MonoidalClosed S] in
+include hA hAe hP in
+/-- Along a weak equivalence `p : C' → C` of small `S`-enriched categories, every object of
+`A^{C'}` is weakly equivalent to the restriction of an object of `A^C` (HTT Proposition
+A.3.3.8). -/
+theorem exists_iso_restriction
+    {C' : EnrichedCat.{w, u, w} S} [ModelCategory (EnrichedFunctorCategory S C' A)]
+    (hP' : IsProjectiveModel S C' A) (p : C' ⟶ C)
+    (hp : letI := hS.enrichedModel; weakEquivalences _ p) (G : EnrichedFunctorCategory S C' A) :
+    ∃ F : EnrichedFunctorCategory S C A,
+      Nonempty (Q[EnrichedFunctorCategory S C' A].obj ((restriction A p).obj F) ≅
+        Q[EnrichedFunctorCategory S C' A].obj G) := by
+  have := restrictionLocalization_isEquivalence_of_isCombinatorial hS hA hAe C hP hP' p hp
+  rw [hP'.weakEquivalences_eq]
+  let W := EnrichedFunctorCategory.diagramWeakEquivalences (V := S) (C := C) (A := A)
+  let W' := EnrichedFunctorCategory.diagramWeakEquivalences (V := S) (C := C') (A := A)
+  let L := RestrictionEquivalence.restrictionLocalization (A := A) p
+  let e : restriction A p ⋙ W'.Q ≅ W.Q ⋙ L :=
+    (Localization.fac _ (RestrictionEquivalence.restriction_inverts p) _).symm
+  have : W.Q.EssSurj := Localization.essSurj W.Q W
+  let X := L.objPreimage (W'.Q.obj G)
+  exact ⟨W.Q.objPreimage X, ⟨e.app _ ≪≫ L.mapIso (W.Q.objObjPreimageIso X) ≪≫
+    L.objObjPreimageIso _⟩⟩
 
 include hA hAe hP in
 /-- **HTT Proposition A.3.4.12**, for a cofibrant `C`. Let `S` be an excellent model category,
@@ -238,16 +321,16 @@ The map `φ : π₀ A^C → Hom_{hCat_S}(C, A°)`, which sends the class of an `
 well defined and bijective. Here `Hom_{hCat_S}(C, A°)` is `BifibrantHom`, the colimit of the
 sets `Hom_{hCat_S}(C, U°)` over the chunks `U ⊆ A` with a small set of objects.
 
-Theorem A.3.4.8 and Lemma A.3.4.15 enter as the named hypotheses `PathObjectTheorem` and
-`DiagramChunkEnlargement`. -/
-theorem exists_diagramClasses_equiv (h8 : PathObjectTheorem.{w, u, a} S hS)
-    (h15 : DiagramChunkEnlargement.{w, u, a} S hS)
+Lemma A.3.4.15 is used as `diagramChunkEnlargement`, with its input Example A.3.4.4
+(`isChunk_top`) for `A` and for `A^C`. -/
+theorem exists_diagramClasses_equiv_of_isCofibrant
     (hC : letI := hS.enrichedModel; IsCofibrant C) :
     ∃ φ : DiagramClasses S C A ≃ BifibrantHom S hS C A,
       ∀ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
         (f : EnrichedFunctor S C (bifibrantPart U).FullSubcategory),
         φ (Quotient.mk _ (underlyingDiagram S f)) = Quot.mk _ (ChunkHom.ofFunctor hS U hU f) := by
   let := hS.enrichedModel
+  have h15 := diagramChunkEnlargement hS
   have hrep (x : ChunkHom S hS C A) : ∃ f : EnrichedFunctor S C (bifibrantPart x.U).FullSubcategory,
       (toHoEnrichedCat S).map (shrinkTarget f) = x.hom :=
     exists_shrinkTarget_eq hS hAe x.U C hC x.hom
@@ -255,12 +338,12 @@ theorem exists_diagramClasses_equiv (h8 : PathObjectTheorem.{w, u, a} S hS)
   let ψ₀ (x : ChunkHom S hS C A) : DiagramClasses S C A :=
     Quotient.mk _ (underlyingDiagram S (rep x))
   have hψ₀ (x y : ChunkHom S hS C A) (h : x.Rel y) : ψ₀ x = ψ₀ y :=
-    Quotient.sound (diagram_iso_of_rel hS hA hAe C hP h8 hC h _ (hrep x) _ (hrep y))
+    Quotient.sound (diagram_iso_of_rel hS hAe C hP hC h _ (hrep x) _ (hrep y))
   let ψ : BifibrantHom S hS C A → DiagramClasses S C A := Quot.lift ψ₀ hψ₀
   have hψ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
       (f : EnrichedFunctor S C (bifibrantPart U).FullSubcategory) :
       ψ (Quot.mk _ (ChunkHom.ofFunctor hS U hU f)) = Quotient.mk _ (underlyingDiagram S f) :=
-    Quotient.sound (diagram_iso_of_localized_eq hS h8 hA hAe C hP hC U hU _ _ (hrep _))
+    Quotient.sound (diagram_iso_of_localized_eq hS hAe C hP hC U hU _ _ (hrep _))
   have hx (x : ChunkHom S hS C A) : ChunkHom.ofFunctor hS x.U x.isChunk (rep x) = x := by
     obtain ⟨U, hU, hom⟩ := x
     exact congrArg (ChunkHom.mk U hU) (hrep _)
@@ -271,7 +354,7 @@ theorem exists_diagramClasses_equiv (h8 : PathObjectTheorem.{w, u, a} S hS)
     intro h
     obtain ⟨e⟩ := Quotient.exact h
     rw [← hx x, ← hx y]
-    exact Quot.sound (rel_ofFunctor_of_diagram_iso hS hA hAe C hP h8 h15 hC x.isChunk y.isChunk
+    exact Quot.sound (rel_ofFunctor_of_diagram_iso hS hA hAe C hP hC x.isChunk y.isChunk
       (rep x) (rep y) e)
   have hsurj : Function.Surjective ψ := by
     intro q
@@ -284,32 +367,25 @@ theorem exists_diagramClasses_equiv (h8 : PathObjectTheorem.{w, u, a} S hS)
   rw [Equiv.symm_apply_eq]
   exact (hψ U hU f).symm
 
+include hA hAe hP in
 /-- **HTT Proposition A.3.4.12**, reduction to a cofibrant `C'`, as in the printed proof. Let
-`p : C' → C` be a weak equivalence from a cofibrant `C'` such that restriction along `p`
-preserves and reflects weak equivalence classes and reaches every class of `A^{C'}` (the
-consequence of Proposition A.3.3.8 used by the printed proof). Then the conclusion of
-`exists_diagramClasses_equiv` holds for `C`. -/
-theorem exists_diagramClasses_equiv_of_restriction (h8 : PathObjectTheorem.{w, u, a} S hS)
-    (h15 : DiagramChunkEnlargement.{w, u, a} S hS)
-    (hA : IsCombinatorialModelCategory.{w} A) (hAe : IsEnrichedModelCategory S A)
-    (C : EnrichedCat.{w, u, w} S) [ModelCategory (EnrichedFunctorCategory S C A)]
+`p : C' → C` be a weak equivalence from a cofibrant `C'`. By Proposition A.3.3.8, restriction
+along `p` is bijective on weak equivalence classes, and precomposition with `[p]` is bijective
+on maps to `A°`. Then the conclusion of `exists_diagramClasses_equiv_of_isCofibrant` for `C'`
+gives it for `C`. -/
+theorem exists_diagramClasses_equiv_of_restriction
     {C' : EnrichedCat.{w, u, w} S} [ModelCategory (EnrichedFunctorCategory S C' A)]
     (hP' : IsProjectiveModel S C' A) (hC' : letI := hS.enrichedModel; IsCofibrant C')
-    (p : C' ⟶ C) (hp : letI := hS.enrichedModel; weakEquivalences _ p)
-    (hres : ∀ F G : EnrichedFunctorCategory S C A,
-      Nonempty (Q[EnrichedFunctorCategory S C' A].obj ((restriction A p).obj F) ≅
-        Q[EnrichedFunctorCategory S C' A].obj ((restriction A p).obj G)) ↔
-      Nonempty (Q[EnrichedFunctorCategory S C A].obj F ≅ Q[EnrichedFunctorCategory S C A].obj G))
-    (hres' : ∀ G : EnrichedFunctorCategory S C' A, ∃ F,
-      Nonempty (Q[EnrichedFunctorCategory S C' A].obj ((restriction A p).obj F) ≅
-        Q[EnrichedFunctorCategory S C' A].obj G)) :
+    (p : C' ⟶ C) (hp : letI := hS.enrichedModel; weakEquivalences _ p) :
     ∃ φ : DiagramClasses S C A ≃ BifibrantHom S hS C A,
       ∀ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
         (f : EnrichedFunctor S C (bifibrantPart U).FullSubcategory),
         φ (Quotient.mk _ (underlyingDiagram S f)) = Quot.mk _ (ChunkHom.ofFunctor hS U hU f) := by
   let := hS.enrichedModel
   let L := toHoEnrichedCat S
-  obtain ⟨φ', hφ'⟩ := exists_diagramClasses_equiv hS hA hAe C' hP' h8 h15 hC'
+  obtain ⟨φ', hφ'⟩ := exists_diagramClasses_equiv_of_isCofibrant hS hA hAe C' hP' hC'
+  have hres := nonempty_iso_restriction_iff hS hA hAe C hP hP' p hp
+  have hres' := exists_iso_restriction hS hA hAe C hP hP' p hp
   -- Restriction along `p` on weak equivalence classes.
   let α₀ : DiagramClasses S C A → DiagramClasses S C' A :=
     Quotient.map (restriction A p).obj (fun F G h ↦ (hres F G).2 h)
@@ -350,6 +426,42 @@ theorem exists_diagramClasses_equiv_of_restriction (h8 : PathObjectTheorem.{w, u
   change _ = Quot.mk _ (ChunkHom.mk U hU (L.map p ≫ L.map (shrinkTarget f)))
   rw [← L.map_comp, comp_shrinkTarget]
   rfl
+
+include hA hAe hP in
+/-- **HTT Proposition A.3.4.12.** Let `S` be an excellent model category, `A` a combinatorial
+`S`-enriched model category and `C` a small `S`-enriched category, with the projective model
+structure on `A^C`. The map `φ : π₀ A^C → Hom_{hCat_S}(C, A°)`, which sends the class of an
+`S`-enriched functor `f : C → U°` (for a chunk `U`), viewed as an object of `A^C`, to the class
+of `f`, is well defined and bijective. Here `Hom_{hCat_S}(C, A°)` is `BifibrantHom`.
+
+As in the printed proof, `C` is replaced by a cofibrant `C'` with a weak equivalence `C' → C`,
+and Proposition A.3.3.8 identifies the weak equivalence classes of `A^C` and `A^{C'}`. Lemma
+A.3.4.15 is used as `diagramChunkEnlargement`, with its input Example A.3.4.4 (`isChunk_top`)
+for `A` and for `A^{C'}`. There are no further hypotheses. -/
+theorem exists_diagramClasses_equiv :
+    ∃ φ : DiagramClasses S C A ≃ BifibrantHom S hS C A,
+      ∀ (U : ObjectProperty A) [Small.{w} U.FullSubcategory] (hU : IsChunk S U)
+        (f : EnrichedFunctor S C (bifibrantPart U).FullSubcategory),
+        φ (Quotient.mk _ (underlyingDiagram S f)) = Quot.mk _ (ChunkHom.ofFunctor hS U hU f) := by
+  let := hS.enrichedModel
+  -- A cofibrant replacement `p : C' → C`.
+  let h := MorphismProperty.factorizationData (cofibrations _) (trivialFibrations _)
+    (initial.to C)
+  have hZ : IsCofibrant h.Z := by
+    rw [isCofibrant_iff, Subsingleton.elim (initial.to h.Z) h.i, cofibration_iff]
+    exact h.hi
+  -- The projective model structure on `A^{C'}` (Proposition A.3.3.2).
+  have : IsCofibrant (𝟙_ S) := hS.allCofibrant _
+  obtain ⟨T⟩ := hAe.tensored
+  obtain ⟨R⟩ := hAe.cotensored
+  have hT : T.IsModelCompatible := (T.isLeftQuillenBifunctor_iff R).1 (hAe.tensor T)
+  have := hA.isLocallyPresentable
+  obtain ⟨I, J, _, _, -, -, hI, hJ⟩ := hA.exists_generators
+  obtain ⟨P, -, -, -, -, -, -, ⟨hc, hw, hfib, -, -, -⟩, -⟩ :=
+    exists_compatibleEnrichedDiagramModelStructures (C := h.Z) T R hS.allCofibrant hT I J hI hJ
+  let := P
+  exact exists_diagramClasses_equiv_of_restriction hS hA hAe C hP ⟨hc, hw, hfib⟩ hZ
+    h.p h.hp.2
 
 end Proposition
 

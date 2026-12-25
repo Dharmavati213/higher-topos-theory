@@ -2,42 +2,35 @@ module
 
 import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
-import HigherToposTheory.Chapter4.KanDiagramChunks
-import HigherToposTheory.Chapter4.KanChunkEnlargement
-import HigherToposTheory.Chapter4.KanDiagramClasses
-import HigherToposTheory.Chapter4.KanEvaluationClasses
 import HigherToposTheory.Chapter3.EnrichedModel.FullyFaithfulClasses
+import HigherToposTheory.Chapter3.EnrichedModel.DiagramClasses
+import HigherToposTheory.Chapter4.KanEvaluationClasses
 import HigherToposTheory.Chapter1.KanModelStructure
-import HigherToposTheory.Chapter3.EnrichedModel.EnrichedGenerators
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-!
-# Spans in the path category, and Lemma A.3.4.10 for Kan complexes
+# Spans in the path category, and the diagram chunk statements over Kan complexes
 
 The category of spans of Notation A.3.4.7 for `V = A = Type`, with the self-enrichment
 of `Type`. A map of spans from `ℕ ← ℕ → ℕ` (legs `id` and `succ`) to itself is a triple
 of maps commuting with both legs. Shifting every object by two is such a map, and the
 three projections recover it. Shifting only the apex is not.
 
-Lemma A.3.4.10 is then stated for the Kan–Quillen model structure on simplicial sets,
-first with Theorem A.3.4.8 as a hypothesis and then with it discharged.
-The span `Δ[1] ← Δ[1] → Δ[0]` becomes a `FanShape 2`-family whose two arrows are its legs.
-
-Corollary A.3.4.11 is stated for Kan complexes, with Lemma A.3.4.15 as its only hypothesis,
-and applied to the inclusion `V° → U°` of nested full subcategories, which is the identity on
-mapping spaces but in general not surjective on objects. Lemma A.3.4.15 for simplicial sets then
-removes the hypothesis: two seeds in one combinatorial simplicial model category give
-simultaneous `D`-chunks, and Corollary A.3.4.11 holds outright.
+Theorem A.3.4.8, Lemma A.3.4.10, Corollary A.3.4.11 and Proposition A.3.4.12 are then
+instantiated for the Kan–Quillen model structure on simplicial sets, with no further
+hypotheses: Example A.3.4.4, the input of Lemma A.3.4.15, is `isChunk_top`. Theorem A.3.4.8 is
+applied to the full subcategory `{*}` of `sSet` on the terminal simplicial set, with the
+self-enrichment, whose enriched factorizations of pairs are isomorphisms followed by the
+diagonal, and whose path category `P(U)` is nonempty.
+Corollary A.3.4.11 is applied to the inclusion `V° → U°` of nested full subcategories, which is
+the identity on mapping spaces but in general not surjective on objects.
 
 Proposition A.3.4.13 for Kan complexes: composition with the evaluation is a bijection
 `Hom_{hCat_Δ}(D, (A^C)°) → Hom_{hCat_Δ}(C ⊗ D, A°)`, and it sends the class of a family
 `g : D → U°` of fibrant-cofibrant diagrams to the class of its evaluation `C ⊗ D → W°`.
-Lemma A.3.4.15 holds for a whole small family of simplicial categories at once.
-
-Finally, `A = sSet` with its self-enrichment meets the hypotheses. Proposition A.3.4.12 holds for
+Finally, `A = sSet` with its self-enrichment meets the hypotheses: Proposition A.3.4.12 holds for
 the walking arrow with mapping space `Δ[1]`, and Proposition A.3.4.13 for that arrow and the one
-with mapping space `∂Δ[1]`. For both arrows, one small chunk of `sSet` containing `Δ[1]` and
-`Δ[0]` is a diagram chunk for each, and its objects are weakly equivalent to `Δ[1]` or `Δ[0]`.
+with mapping space `∂Δ[1]`.
 -/
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed TypeCat HomotopicalAlgebra
@@ -122,25 +115,6 @@ local instance : HasLimitsOfSize.{0, 0} SSet.{0} :=
   isExcellentModelCategory_kan.{0}.hasLimitsOfSize₀
 
 /-- Lemma A.3.4.10 for simplicially enriched categories over Kan complexes. -/
-example (h8 : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
-    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
-    (C : EnrichedCat.{0, 1, 0} SSet.{0}) [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)]
-    (hP : IsProjectiveModel SSet.{0} C A)
-    (hC : letI := isExcellentModelCategory_kan.{0}.enrichedModel; IsCofibrant C)
-    (U : ObjectProperty A) [Small.{0} U.FullSubcategory] (hU : IsDiagramChunk SSet.{0} C U)
-    (f f' : EnrichedFunctor SSet.{0} C (bifibrantPart U).FullSubcategory) :
-    letI := isExcellentModelCategory_kan.{0}.enrichedModel
-    (weakEquivalences (EnrichedCat.{0, 1, 0} SSet.{0})).Q.map (shrinkTarget f) =
-        (weakEquivalences (EnrichedCat.{0, 1, 0} SSet.{0})).Q.map (shrinkTarget f') ↔
-      Nonempty ((weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
-          (underlyingDiagram SSet.{0} f) ≅
-        (weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
-          (underlyingDiagram SSet.{0} f')) :=
-  localized_eq_iff_diagram_iso isExcellentModelCategory_kan h8 hA hAe C hP hC U hU f f'
-
-/-- Lemma A.3.4.10 for simplicially enriched categories over Kan complexes, with no
-hypotheses beyond the printed ones. -/
 example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0}) [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)]
@@ -155,50 +129,9 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
           (underlyingDiagram SSet.{0} f) ≅
         (weakEquivalences (EnrichedFunctorCategory SSet.{0} C A)).Q.obj
           (underlyingDiagram SSet.{0} f')) :=
-  localized_eq_iff_diagram_iso_kan hA hAe C hP hC U hU f f'
+  localized_eq_iff_diagram_iso isExcellentModelCategory_kan hA hAe C hP hC U hU f f'
 
 /-- Corollary A.3.4.11 for simplicially enriched categories over Kan complexes. -/
-example (hChunk : ChunkEnlargement SSet.{0})
-    (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
-    (hf : ∀ x y, WeakEquivalence (f.map x y)) (D : EnrichedCat.{0, 1, 0} SSet.{0})
-    (g : letI := isExcellentModelCategory_kan.{0}.enrichedModel
-      (toHoEnrichedCat SSet.{0}).obj D ⟶ (toHoEnrichedCat SSet.{0}).obj C') :
-    letI := isExcellentModelCategory_kan.{0}.enrichedModel
-    (∃ φ, φ ≫ (toHoEnrichedCat SSet.{0}).map f = g) ↔
-      (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
-        g).essImage ≤ (forgetHo f).essImage :=
-  (fullyFaithful_classes_kan hChunk h15 f hf D).2 g
-
-/-- The inclusion `V° → U°` of nested full subcategories is the identity on mapping spaces, so
-by Corollary A.3.4.11 composition with it is injective on maps out of any `D` in `hCat_Δ`. -/
-example (hChunk : ChunkEnlargement SSet.{0})
-    (h15 : DiagramChunkEnlargement.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan)
-    {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
-    {U V : ObjectProperty A} [Small.{0} U.FullSubcategory] [Small.{0} V.FullSubcategory]
-    (h : V ≤ U) (D : EnrichedCat.{0, 1, 0} SSet.{0}) :
-    letI := isExcellentModelCategory_kan.{0}.enrichedModel
-    Function.Injective (fun φ : (toHoEnrichedCat SSet.{0}).obj D ⟶
-        (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
-      φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
-  (fullyFaithful_classes_kan hChunk h15 _
-    (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
-
-/-- Lemma A.3.4.15 for simplicial sets: every small family of objects of a combinatorial
-simplicial model category lies in a small `D`-chunk with the same essential image in `hA`. -/
-example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
-    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
-    (D : EnrichedCat.{0, 1, 0} SSet.{0})
-    (hD : letI := isExcellentModelCategory_kan.{0}.enrichedModel; IsCofibrant D)
-    [ModelCategory (EnrichedFunctorCategory SSet.{0} D A)] (hP : IsProjectiveModel SSet.{0} D A)
-    (X : ℕ → A) :
-    ∃ U : ObjectProperty A, Small.{0} U.FullSubcategory ∧ (∀ i, U (X i)) ∧
-      IsDiagramChunk SSet.{0} D U ∧ ∀ Y, U Y → ∃ i,
-        Nonempty ((weakEquivalences A).Q.obj Y ≅ (weakEquivalences A).Q.obj (X i)) :=
-  diagramChunkEnlargement_kan A hA hAe D hD hP ℕ X
-
-/-- Corollary A.3.4.11 for simplicially enriched categories over Kan complexes, with no
-hypotheses beyond the printed ones. -/
 example {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
     (hf : ∀ x y, WeakEquivalence (f.map x y)) (D : EnrichedCat.{0, 1, 0} SSet.{0})
     (g : letI := isExcellentModelCategory_kan.{0}.enrichedModel
@@ -207,9 +140,10 @@ example {C C' : EnrichedCat.{0, 1, 0} SSet.{0}} (f : C ⟶ C')
     (∃ φ, φ ≫ (toHoEnrichedCat SSet.{0}).map f = g) ↔
       (inducedHoFunctor isExcellentModelCategory_kan.enrichedModel_weakEquivalences
         g).essImage ≤ (forgetHo f).essImage :=
-  (fullyFaithful_classes_sSet f hf D).2 g
+  (fullyFaithful_classes isExcellentModelCategory_kan f hf D).2 g
 
-/-- The nested inclusion `V° → U°`, now with Lemma A.3.4.15 discharged. -/
+/-- The inclusion `V° → U°` of nested full subcategories is the identity on mapping spaces, so
+by Corollary A.3.4.11 composition with it is injective on maps out of any `D` in `hCat_Δ`. -/
 example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     {U V : ObjectProperty A} [Small.{0} U.FullSubcategory] [Small.{0} V.FullSubcategory]
     (h : V ≤ U) (D : EnrichedCat.{0, 1, 0} SSet.{0}) :
@@ -217,33 +151,22 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
     Function.Injective (fun φ : (toHoEnrichedCat SSet.{0}).obj D ⟶
         (toHoEnrichedCat SSet.{0}).obj (smallModel SSet.{0} (bifibrantPart V).FullSubcategory) ↦
       φ ≫ (toHoEnrichedCat SSet.{0}).map (smallMap (bifibrantInclusion SSet.{0} h))) :=
-  (fullyFaithful_classes_sSet _ (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
+  (fullyFaithful_classes isExcellentModelCategory_kan _
+    (smallMap_bifibrantInclusion_map_weakEquivalence h) D).1
 
-/-- Proposition A.3.4.12 for simplicial sets: `π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)` for every small
-simplicial category `C`, cofibrant or not. -/
+/-- Proposition A.3.4.12 for simplicial categories over Kan complexes:
+`π₀ A^C ≃ Hom_{hCat_Δ}(C, A°)`. -/
 example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
     (C : EnrichedCat.{0, 1, 0} SSet.{0})
     [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A) :
     Nonempty (DiagramClasses SSet.{0} C A ≃
       BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) :=
-  ⟨(exists_diagramClasses_equiv_kan hA hAe C hP).choose⟩
+  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe C hP).choose⟩
 
-/-- A map `f : C → V°` and its composite with the inclusion `V° → U°` into a larger chunk define
-the same map `C → A°`: the two representatives live in different chunks. -/
-example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
-    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
-    (C : EnrichedCat.{0, 1, 0} SSet.{0})
-    [ModelCategory (EnrichedFunctorCategory SSet.{0} C A)] (hP : IsProjectiveModel SSet.{0} C A)
-    {V U : ObjectProperty A} [Small.{0} V.FullSubcategory] [Small.{0} U.FullSubcategory]
-    (hV : EnrichedChunk.IsChunk SSet.{0} V) (hU : EnrichedChunk.IsChunk SSet.{0} U) (h : V ≤ U)
-    (f : EnrichedFunctor SSet.{0} C (bifibrantPart V).FullSubcategory) :
-    (Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan V hV f) :
-        BifibrantHom SSet.{0} isExcellentModelCategory_kan C A) =
-      Quot.mk _ (ChunkHom.ofFunctor isExcellentModelCategory_kan U hU
-        (f.comp SSet.{0} (bifibrantInclusion SSet.{0} h))) := by
-  rw [chunkHom_eq_iff_diagram_iso_kan hA hAe C hP, underlyingDiagram_comp_bifibrantInclusion]
-  exact ⟨Iso.refl _⟩
+/-- Theorem A.3.4.8 for simplicially enriched categories over Kan complexes. -/
+example : PathObjectTheorem.{0, 1, 1} SSet.{0} isExcellentModelCategory_kan :=
+  pathObjectTheorem isExcellentModelCategory_kan
 
 /-- Proposition A.3.4.13 for simplicial sets: composition with the evaluation
 `e : C ⊗ (A^C)° → A°` is a bijection `Hom_{hCat_Δ}(D, (A^C)°) → Hom_{hCat_Δ}(C ⊗ D, A°)` for
@@ -281,49 +204,97 @@ example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [Mod
         (g.obj d).obj.toEnrichedFunctor.obj x :=
   ⟨congrArg (Quot.mk _) (compEvaluationRep_ofFunctor hA hAe C hP U hU g), rfl⟩
 
-/-- Lemma A.3.4.15 for simplicial sets, for a countable family `C n` of small simplicial
-categories: one small `V ⊇ U` is a chunk and a `C n`-chunk for every `n`, with the essential
-image of `U` in `hA`. -/
-example {A : Type 1} [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
-    (hA : IsCombinatorialModelCategory.{0} A) (hAe : IsEnrichedModelCategory SSet.{0} A)
-    (C : ℕ → EnrichedCat.{0, 1, 0} SSet.{0})
-    [∀ n, ModelCategory (EnrichedFunctorCategory SSet.{0} (C n) A)]
-    (hP : ∀ n, IsProjectiveModel SSet.{0} (C n) A)
-    (U : ObjectProperty A) [ObjectProperty.Small.{0} U] :
-    ∃ V : ObjectProperty A, U ≤ V ∧ ObjectProperty.Small.{0} V ∧
-      EnrichedChunk.IsChunk SSet.{0} V ∧ (∀ n, IsDiagramChunk SSet.{0} (C n) V) ∧
-      (V.ι ⋙ (weakEquivalences A).Q).essImage = (U.ι ⋙ (weakEquivalences A).Q).essImage :=
-  diagramChunkEnlargement_family_kan hA hAe C hP U
 
-end Kan
+section Point
 
-section KanSpans
+open EnrichedChunk
+open scoped EnrichedChunk
 
-open EnrichedChunkPathObject
-open scoped Simplicial
-
+-- `sSet` is enriched over itself by its internal hom here, not by Mathlib's simplicial
+-- structure `[n] ↦ Hom(X ⊗ Δ[n], Y)`; the `attribute [-instance]` ends with the section.
+attribute [-instance] SimplicialObject.instSimplicialCategorySSet
+  SimplicialObject.instSimplicialCategory SimplicialObject.instEnrichedCategorySSet
+  Enriched.Functor.instEnrichedCategoryFunctorType
 attribute [local instance] MonoidalClosed.enrichedOrdinaryCategorySelf
 
-/-- The span `Δ[1] ← Δ[1] → Δ[0]` of simplicial sets, with the identity and the map to
-the point as legs. -/
-def collapseSpan : Span (⊤ : ObjectProperty SSet.{0}) where
-  apex := ⟨Δ[1], trivial⟩
-  left := ⟨Δ[1], trivial⟩
-  right := ⟨Δ[0], trivial⟩
-  l := 𝟙 _
-  r := SSet.stdSimplex.isTerminalObj₀.from _
+/-- The full subcategory `{*}` of `sSet` on the chosen terminal simplicial set `* = Δ[0]`. -/
+def pointU : ObjectProperty SSet.{0} := fun X ↦ X = ⊤_ SSet.{0}
 
-/-- The first arrow of the fan is the identity leg. -/
-example : (fanDiagram collapseSpan).map (WithInitial.homTo (⟨0⟩ : Discrete (Fin 2))) =
-    𝟙 (Δ[1] : SSet.{0}) :=
-  fanDiagram_map_left _
+instance : Small.{0} pointU.FullSubcategory :=
+  small_of_injective (f := fun _ : pointU.FullSubcategory ↦ PUnit.unit.{1})
+    (fun X Y _ ↦ ObjectProperty.FullSubcategory.ext (X.property.trans Y.property.symm))
 
-/-- The second arrow of the fan is the collapse to the point. -/
-example : (fanDiagram collapseSpan).map (WithInitial.homTo (⟨1⟩ : Discrete (Fin 2))) =
-    SSet.stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{0}) :=
-  fanDiagram_map_right _
+/-- The object of `{*}` is terminal. -/
+def isTerminal_of_pointU {X : SSet.{0}} (h : pointU X) : IsTerminal X :=
+  h ▸ terminalIsTerminal
 
-end KanSpans
+/-- Mapping spaces into a terminal simplicial set are terminal. -/
+def isTerminal_eHom (X : SSet.{0}) {Y : SSet.{0}} (hY : IsTerminal Y) :
+    IsTerminal ((ihom X).obj Y) :=
+  have := (ihom.adjunction X).rightAdjoint_preservesLimits
+  hY.isTerminalObj (ihom X) Y
+
+theorem trivialCofibrations_of_isTerminal {X Y : SSet.{0}} (hX : IsTerminal X)
+    (hY : IsTerminal Y) (f : X ⟶ Y) : trivialCofibrations SSet.{0} f := by
+  have := isIso_of_isTerminal hX hY f
+  exact ⟨(cofibration_iff _).1 inferInstance, (weakEquivalence_iff _).1 inferInstance⟩
+
+theorem fibrations_of_isTerminal {X Y : SSet.{0}} (hX : IsTerminal X) (hY : IsTerminal Y)
+    (f : X ⟶ Y) : fibrations SSet.{0} f := by
+  have := isIso_of_isTerminal hX hY f
+  exact (fibration_iff _).1 inferInstance
+
+/-- A product of terminal simplicial sets is terminal. -/
+def isTerminalPi {ι : Type} (f : ι → SSet.{0}) (h : ∀ i, IsTerminal (f i)) :
+    IsTerminal (∏ᶜ f) :=
+  IsTerminal.ofUniqueHom (fun Y ↦ Pi.lift fun i ↦ (h i).from Y)
+    (fun _ _ ↦ Pi.hom_ext _ _ fun i ↦ (h i).hom_ext _ _)
+
+/-- The enriched functorial factorization of A.3.4.1(a) for pairs in `{*}`: every family is
+`* → *, * → *`, factored as `* → * → * × *` (an isomorphism followed by the diagonal). -/
+def pointFanFactorization : FanFactorization SSet.{0} pointU 2 where
+  middle :=
+    { obj _ := ⊤_ SSet.{0}
+      map _ _ := (isTerminal_eHom _ terminalIsTerminal).from _
+      map_id _ := (isTerminal_eHom _ terminalIsTerminal).hom_ext _ _
+      map_comp _ _ _ := (isTerminal_eHom _ terminalIsTerminal).hom_ext _ _ }
+  middle_mem _ := rfl
+  left :=
+    { app _ := (isTerminal_eHom _ terminalIsTerminal).from _
+      naturality _ _ := (isTerminal_eHom _ terminalIsTerminal).hom_ext _ _ }
+  right _ :=
+    { app D := (isTerminal_eHom _ (isTerminal_of_pointU (D.property _))).from _
+      naturality _ E := (isTerminal_eHom _ (isTerminal_of_pointU (E.property _))).hom_ext _ _ }
+  factors D _ := (isTerminal_of_pointU (D.property _)).hom_ext _ _
+  trivialCofibration D :=
+    trivialCofibrations_of_isTerminal (isTerminal_of_pointU (D.property _)) terminalIsTerminal _
+  fibration D := fibrations_of_isTerminal terminalIsTerminal
+    (isTerminalPi _ fun _ ↦ isTerminal_of_pointU (D.property _)) _
+
+/-- **Theorem A.3.4.8** for the full subcategory `{*}` of `sSet`: `τ` is a weak equivalence
+and `π × π'` is a fibration of `Cat_Δ`. -/
+example : letI := isExcellentModelCategory_kan.{0}.enrichedModel
+    WeakEquivalence (smallMap (pathSection SSet.{0} pointU pointFanFactorization)) ∧
+      Fibration (prod.lift (smallMap (pathLeft SSet.{0} pointU))
+        (smallMap (pathRight SSet.{0} pointU))) :=
+  pathObject_of_fanFactorization isExcellentModelCategory_kan isEnrichedModelCategory_self
+    pointU pointFanFactorization
+
+/-- The path category `P({*})` is nonempty: it contains the diagonal `* → * × *`. -/
+example : Nonempty (ChunkPaths SSet.{0} pointU) := by
+  have : IsCofibrant (⊤_ SSet.{0}) := isExcellentModelCategory_kan.{0}.allCofibrant _
+  have : IsFibrant (⊤_ SSet.{0}) :=
+    (isFibrant_iff_of_isTerminal (𝟙 _) terminalIsTerminal).2 inferInstance
+  let hT : IsTerminal ((⊤_ SSet.{0}) ⨯ (⊤_ SSet.{0})) :=
+    IsTerminal.ofUniqueHom (fun Y ↦ prod.lift (terminal.from Y) (terminal.from Y))
+      (fun _ _ ↦ prod.hom_ext (terminalIsTerminal.hom_ext _ _) (terminalIsTerminal.hom_ext _ _))
+  have : Fibration (prod.lift (𝟙 (⊤_ SSet.{0})) (𝟙 (⊤_ SSet.{0}))) :=
+    (fibration_iff _).2 (fibrations_of_isTerminal terminalIsTerminal hT _)
+  exact ⟨⟨⟨⊤_ SSet.{0}, ⊤_ SSet.{0}, ⊤_ SSet.{0}, 𝟙 _, 𝟙 _⟩,
+    ⟨⟨rfl, inferInstance, inferInstance⟩, ⟨rfl, inferInstance, inferInstance⟩,
+      ⟨rfl, inferInstance, inferInstance⟩, inferInstance, inferInstance, inferInstance⟩⟩⟩
+
+end Point
 
 section KanWitness
 
@@ -337,9 +308,7 @@ self-enrichment instead. The `attribute [-instance]` is undone at the end of the
 
 open scoped Simplicial
 
-attribute [local instance] kanQuillenModelCategory isMonoidal_weakEquivalences_kan
 
-local instance : IsMonoidalModelCategory SSet.{0} := kanQuillen_isMonoidalModelCategory.{0}
 
 attribute [-instance] SimplicialObject.instSimplicialCategorySSet
   SimplicialObject.instSimplicialCategory SimplicialObject.instEnrichedCategorySSet
@@ -373,8 +342,8 @@ theorem sSetProjective_isProjective (C : SmallSimplicialCategory.{0}) :
 example : Nonempty (DiagramClasses SSet.{0} (walkingArrow (Δ[1] : SSet.{0})) SSet.{0} ≃
     BifibrantHom SSet.{0} isExcellentModelCategory_kan (walkingArrow (Δ[1] : SSet.{0}))
       SSet.{0}) :=
-  ⟨(exists_diagramClasses_equiv_kan sSet_isCombinatorial sSet_isEnriched _
-    (sSetProjective_isProjective _)).choose⟩
+  ⟨(exists_diagramClasses_equiv isExcellentModelCategory_kan sSet_isCombinatorial
+    sSet_isEnriched _ (sSetProjective_isProjective _)).choose⟩
 
 /-- Proposition A.3.4.13 for `A = sSet`, `C` the walking arrow with mapping space `Δ[1]` and `D`
 the walking arrow with mapping space `∂Δ[1]`. -/
@@ -384,30 +353,9 @@ example : Function.Bijective (compEvaluation sSet_isCombinatorial sSet_isEnriche
   bijective_compEvaluation_kan sSet_isCombinatorial sSet_isEnriched _
     (sSetProjective_isProjective _) _
 
-/-- The walking arrows with mapping spaces `Δ[1]` and `∂Δ[1]`. -/
-def arrowPair (b : Bool) : SmallSimplicialCategory.{0} :=
-  cond b (walkingArrow (Δ[1] : SSet.{0})) (walkingArrow (∂Δ[1] : SSet.{0}))
-
-/-- Lemma A.3.4.15 for `A = sSet`, the seed `{Δ[1], Δ[0]}` and the two walking arrows with mapping
-spaces `Δ[1]` and `∂Δ[1]`: one small chunk of `sSet` contains both seeds, is an
-`arrowPair b`-chunk for both `b`, and each of its objects is weakly equivalent to `Δ[1]` or `Δ[0]`. -/
-example : ∃ V : ObjectProperty SSet.{0}, V Δ[1] ∧ V Δ[0] ∧ ObjectProperty.Small.{0} V ∧
-    EnrichedChunk.IsChunk SSet.{0} V ∧
-    (∀ b : Bool, IsDiagramChunk SSet.{0} (arrowPair b) V) ∧
-    ∀ Y, V Y → Nonempty ((weakEquivalences SSet.{0}).Q.obj Y ≅
-        (weakEquivalences SSet.{0}).Q.obj Δ[1]) ∨
-      Nonempty ((weakEquivalences SSet.{0}).Q.obj Y ≅ (weakEquivalences SSet.{0}).Q.obj Δ[0]) := by
-  let X : Bool → SSet.{0} := fun b ↦ if b then Δ[1] else Δ[0]
-  obtain ⟨V, hUV, hVs, hV, hD, hess⟩ := diagramChunkEnlargement_family_kan sSet_isCombinatorial
-    sSet_isEnriched arrowPair (fun b ↦ sSetProjective_isProjective _) (ObjectProperty.ofObj X)
-  refine ⟨V, hUV _ (ObjectProperty.ofObj_apply X true), hUV _ (ObjectProperty.ofObj_apply X false),
-    hVs, hV, hD, fun Y hY ↦ ?_⟩
-  obtain ⟨b, e⟩ := exists_iso_of_essImage_eq _ X hess Y hY
-  cases b
-  · exact Or.inr e
-  · exact Or.inl e
-
 end KanWitness
+
+end Kan
 
 /-- Mathlib's simplicial structure on `SSet` is available again outside `KanWitness`. -/
 example : SimplicialCategory SSet.{0} := inferInstance

@@ -1,8 +1,11 @@
 module
 
-public import HigherToposTheory.Chapter4.KanDiagramClasses
+public import HigherToposTheory.Chapter3.EnrichedModel.DiagramClasses
+public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramComparison
 public import HigherToposTheory.Chapter4.StrictEnrichedDiagramUncurrying
+public import HigherToposTheory.Chapter4.StrictEnrichedDiagramModel
+import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
 
 /-!
 # Proposition A.3.4.13 over Kan complexes
@@ -24,7 +27,8 @@ As in Proposition A.3.4.12 (`Chapter3/EnrichedModel/DiagramClasses`), the large 
 `(A^C)°` and `A°` enter through chunks: `Hom_{hCat_Δ}(D, (A^C)°)` is
 `BifibrantHom SSet _ D (A^C)` and `Hom_{hCat_Δ}(C ⊗ D, A°)` is `BifibrantHom SSet _ (C ⊗ D) A`.
 For a chunk `U ⊆ A^C` with a small set of objects we choose a chunk `W ⊆ A` with a small set of
-objects containing all values of the diagrams in `U` (Lemma A.3.4.15, `exists_chunk_kan`). The
+objects containing all values of the diagrams in `U` (Lemma A.3.4.15, `exists_chunk_kan`, from
+`EnrichedChunk.exists_smallChunk` and Example A.3.4.4, `isChunk_top`). The
 evaluation `C ⊗ U° → W°` is `evaluationHom`. Composition with `e` sends the class of a map
 `g : D → U°` of `hCat_Δ` to the class of `C ⊗ D → C ⊗ U° → W°`, where `C ⊗ -` is the functor
 `hoProductLeft` induced on `hCat_Δ` by the product with `C`, which preserves weak equivalences
@@ -60,7 +64,58 @@ set_option quotPrecheck false
 open EnrichedChunk StrictSimplicialDiagrams SimplicialCategoryProduct
 open scoped EnrichedChunk
 
+/-! ### The model structure of A.3.2.4 for Kan complexes -/
+
+/-- The weak saturation of the Bergner generators is the class of maps with the left
+lifting property against the maps with the right lifting property against them. -/
+theorem weakSaturation_bergnerGenerators :
+    weakSaturation.{s} JoyalBergner.bergnerGenerators.{s} =
+      JoyalBergner.bergnerGenerators.{s}.rlp.llp := by
+  obtain ⟨M, -, hC, -, -, -, -⟩ := JoyalBergner.exists_bergnerModelCategory_quillenEquivalence.{s}
+  let := M
+  have hr : (weakSaturation.{s} JoyalBergner.bergnerGenerators.{s}).rlp =
+      JoyalBergner.bergnerGenerators.{s}.rlp :=
+    le_antisymm (antitone_rlp (le_weakSaturation _))
+      ((le_llp_iff_le_rlp _ _).1 (weakSaturation_le (le_llp_rlp _)))
+  rw [← hr, ← hC, cofibrations_rlp, trivialFibrations_llp]
+
 attribute [local instance] kanQuillenModelCategory isMonoidal_weakEquivalences_kan
+
+/-- The cofibrations of the model structure of A.3.2.4 for Kan complexes are the
+Bergner cofibrations. -/
+theorem kan_enrichedModel_cofibrations :
+    letI := isExcellentModelCategory_kan.{s}.enrichedModel
+    cofibrations SmallSimplicialCategory.{s} =
+      weakSaturation.{s} JoyalBergner.bergnerGenerators := by
+  rw [weakSaturation_bergnerGenerators, ← enrichedCofibrations_kan]
+  exact isExcellentModelCategory_kan.enrichedModel_cofibrations
+
+/-- The weak equivalences of the model structure of A.3.2.4 for Kan complexes are the
+Bergner weak equivalences. -/
+theorem kan_enrichedModel_weakEquivalences :
+    letI := isExcellentModelCategory_kan.{s}.enrichedModel
+    weakEquivalences SmallSimplicialCategory.{s} = JoyalBergner.bergnerWeakEquivalences := by
+  rw [← enrichedWeakEquivalences_kan]
+  exact isExcellentModelCategory_kan.enrichedModel_weakEquivalences
+
+/-- A model structure is determined by its fibrations and weak equivalences. -/
+private theorem modelCategory_eq_of_classes {B : Type*} [Category* B] {M₁ M₂ : ModelCategory B}
+    (hf : (letI := M₁; fibrations B) = (letI := M₂; fibrations B))
+    (hw : (letI := M₁; weakEquivalences B) = (letI := M₂; weakEquivalences B)) : M₁ = M₂ := by
+  have hc : (letI := M₁; cofibrations B) = (letI := M₂; cofibrations B) := by
+    have h₁ := (letI := M₁; trivialFibrations_llp (C := B))
+    have h₂ := (letI := M₂; trivialFibrations_llp (C := B))
+    refine h₁.symm.trans (Eq.trans ?_ h₂)
+    change MorphismProperty.llp ((letI := M₁; fibrations B) ⊓ (letI := M₁; weakEquivalences B)) =
+      MorphismProperty.llp ((letI := M₂; fibrations B) ⊓ (letI := M₂; weakEquivalences B))
+    rw [hf, hw]
+  rcases M₁ with ⟨⟨f₁⟩, ⟨c₁⟩, ⟨w₁⟩⟩
+  rcases M₂ with ⟨⟨f₂⟩, ⟨c₂⟩, ⟨w₂⟩⟩
+  change f₁ = f₂ at hf
+  change c₁ = c₂ at hc
+  change w₁ = w₂ at hw
+  subst hf hc hw
+  rfl
 
 local instance : IsMonoidalModelCategory SSet.{s} := kanQuillen_isMonoidalModelCategory.{s}
 
@@ -135,16 +190,9 @@ theorem exists_chunk_kan (hA : IsCombinatorialModelCategory.{s} A)
     (hAe : IsEnrichedModelCategory SSet.{s} A) (ι : Type s) (X : ι → A) :
     ∃ U : ObjectProperty A, Small.{s} U.FullSubcategory ∧ (∀ i, U (X i)) ∧
       IsChunk SSet.{s} U := by
-  obtain ⟨⟨R⟩, T, hT⟩ := isEnrichedModelCategory_iff_exists.1 hAe
-  have := hA.isLocallyPresentable
-  obtain ⟨I, K, _, _, -, -, hI, hK⟩ := hA.exists_generators
-  obtain ⟨V, hUV, hVs, ⟨K'⟩, -, -⟩ :=
-    exists_small_simultaneous_simplicial_chunks.{s, a, s, 0, s} (ι := PEmpty.{1})
-      PEmpty.elim T R hT I K hI hK (ObjectProperty.ofObj X)
-  refine ⟨V, ?_, fun i ↦ hUV _ (ObjectProperty.ofObj_apply X i),
-    isChunk_of_simplicialChunk T R K'⟩
-  exact small_map (α := V.FullSubcategory) (β := Subtype V)
-    ⟨fun Y ↦ ⟨Y.obj, Y.property⟩, fun Y ↦ ⟨Y.1, Y.2⟩, fun _ ↦ rfl, fun _ ↦ rfl⟩
+  obtain ⟨V, hUV, hVs, hV, -⟩ := exists_smallChunk
+    (isChunk_top isExcellentModelCategory_kan hA hAe) (ObjectProperty.ofObj X)
+  exact ⟨V, inferInstance, fun i ↦ hUV _ (ObjectProperty.ofObj_apply X i), hV⟩
 
 variable (C : SmallSimplicialCategory.{s})
   [P : ModelCategory (EnrichedFunctorCategory SSet.{s} C A)]
@@ -548,8 +596,9 @@ theorem compEvaluation_eq_of_isCofibrant (D : SmallSimplicialCategory.{s})
         BifibrantHom SSet.{s} isExcellentModelCategory_kan (obj C D) A),
       compEvaluation hA hAe C hP D = φCD ∘ uncurryClasses hP hPD hPCD ∘ φD.symm := by
   obtain ⟨hA', hAe'⟩ := diagram_isCombinatorial_kan C hA hAe hP
-  obtain ⟨φD, hφD⟩ := exists_diagramClasses_equiv_kan hA' hAe' D hPD
-  obtain ⟨φCD, hφCD⟩ := exists_diagramClasses_equiv_kan hA hAe (obj C D) hPCD
+  obtain ⟨φD, hφD⟩ := exists_diagramClasses_equiv isExcellentModelCategory_kan hA' hAe' D hPD
+  obtain ⟨φCD, hφCD⟩ := exists_diagramClasses_equiv isExcellentModelCategory_kan hA hAe
+    (obj C D) hPCD
   refine ⟨φD, φCD, funext fun z ↦ ?_⟩
   induction z using Quot.ind with | mk x => ?_
   obtain ⟨U, hU, hom⟩ := x

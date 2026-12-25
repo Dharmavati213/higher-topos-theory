@@ -4,6 +4,9 @@ import HigherToposTheory
 
 -- KanEvaluationClasses
 example : List Lean.Name := [
+  ``HigherToposTheory.EnrichedModel.weakSaturation_bergnerGenerators,
+  ``HigherToposTheory.EnrichedModel.kan_enrichedModel_cofibrations,
+  ``HigherToposTheory.EnrichedModel.kan_enrichedModel_weakEquivalences,
   ``HigherToposTheory.EnrichedModel.hoProductLeft,
   ``HigherToposTheory.EnrichedModel.productLeftHom,
   ``HigherToposTheory.EnrichedModel.exists_chunk_kan,
