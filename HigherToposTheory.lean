@@ -2008,6 +2008,7 @@ public import HigherToposTheory.Chapter1.HomotopyRepresenters
 public import HigherToposTheory.Chapter1.IntervalEndomorphisms
 public import HigherToposTheory.Chapter1.LocallyFibrantRepresentedKan
 public import HigherToposTheory.Chapter1.NerveEnrichedCat
+public import HigherToposTheory.Chapter1.RealizedAdditiveCircle
 public import HigherToposTheory.Chapter1.ReedyCoendExamples
 public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
@@ -2654,6 +2655,7 @@ public import HigherToposTheory.Chapter7.UnaryOMinimalTypeSpace
 public import HigherToposTheory.Chapter7.WeakOrderPatterns
 public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
+public import HigherToposTheory.Chapter7.WielandCircleRealization
 public import HigherToposTheory.Chapter7.WielandContinuousActions
 public import HigherToposTheory.Chapter7.WielandLoopSpacePresheaf
 public import HigherToposTheory.Chapter7.WielandSingularCircleCover
