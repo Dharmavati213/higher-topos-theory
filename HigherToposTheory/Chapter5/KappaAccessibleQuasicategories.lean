@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter5.IndAmbientArrowsPlacement
 public import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+public import HigherToposTheory.Chapter5.CompactColimits
 public import HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
 public import Mathlib.Data.List.TFAE
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
@@ -150,9 +151,10 @@ def IndAmbient.liftCompactIndObjectsIso {A : SSet.{u}} [A.Quasicategory] {κ : C
     IsSmallKappaCompact.{max (u + 1) w, v, u} (SSet.const (HomotopyCategory.objEquiv x)) κ
   refine liftFullSubcategoryIso P Q (fun a ↦ ?_)
   exact (isKappaCompactObject_iff_isKappaCompactVertex
-    (hasSmallKappaFilteredColimits_indObjects A hκ) a).trans ((isKappaCompactVertex_lift_iff.{u, v, w} (B := D) κ a).symm.trans
+    (hasSmallKappaFilteredColimits_indObjects A hκ) a).trans
+    ((isKappaCompactVertex_lift_iff.{u, v, w} (B := D) κ a).symm.trans
     (isSmallKappaCompact_const_iff_isKappaCompactVertex.{u, v, max (u + 1) w}
-      (D := E) (ULift.up a) κ).symm))
+      (D := E) (ULift.up a) κ).symm)
 
 set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
@@ -222,12 +224,15 @@ theorem exists_equivalence_smallKappaCompactObjects
   constructor
   · apply (fullyFaithful_iff_geometric m).2
     intro x y
-    have hcomp (x y : (P : SSet.{b}) _⦋0⦌) : W (rightMappingSpaceMap (P.ι ≫ e) x y) := by
+    have hcomp (x y : (P : SSet.{b}) _⦋0⦌) :
+        simplicialGeometricWeakEquivalences.{b} (rightMappingSpaceMap (P.ι ≫ e) x y) := by
       rw [rightMappingSpaceMap_comp_book]
-      exact W.comp_mem _ _
+      exact simplicialGeometricWeakEquivalences.comp_mem _ _
         ((fullyFaithful_iff_geometric P.ι).1 (isFullyFaithful_fullSubcategory_ι P₀) x y)
         ((fullyFaithful_iff_geometric e).1 hff (P.ι.app _ x) (P.ι.app _ y))
-    have hcomp' : ∀ x y, W (rightMappingSpaceMap (m ≫ Q.ι) x y) := hm.symm ▸ hcomp
+    have hcomp' : ∀ x y,
+        simplicialGeometricWeakEquivalences.{b} (rightMappingSpaceMap (m ≫ Q.ι) x y) :=
+      hm.symm ▸ hcomp
     have h := hcomp' x y
     rw [rightMappingSpaceMap_comp_book] at h
     let : simplicialGeometricWeakEquivalences.{b}.HasTwoOutOfThreeProperty := by
