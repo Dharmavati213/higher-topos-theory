@@ -2366,6 +2366,7 @@ public import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 public import HigherToposTheory.Chapter5.TruncatedDiagonal
 public import HigherToposTheory.Chapter5.TruncationFunctorPresentability
 public import HigherToposTheory.Chapter5.TruncationLeftAdjoints
+public import HigherToposTheory.Chapter5.TruncationLeftExactComparison
 public import HigherToposTheory.Chapter6.AccessibleBousfieldLocalizations
 public import HigherToposTheory.Chapter6.AccessibleInvertedObjects
 public import HigherToposTheory.Chapter6.AccessibleLimitConeFunctors
@@ -2397,6 +2398,7 @@ public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.Localiza
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.ToposExactness
 public import HigherToposTheory.Chapter6.FilteredToposEvaluationAssembly
 public import HigherToposTheory.Chapter6.GeometricMorphismAccessibility
+public import HigherToposTheory.Chapter6.GeometricMorphismTruncation
 public import HigherToposTheory.Chapter6.GeometricMorphismsNotSmall
 public import HigherToposTheory.Chapter6.GerbeDeloopingReduction
 public import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
