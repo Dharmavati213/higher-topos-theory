@@ -5626,3 +5626,12 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.continuous_iff_factorsThroughReduction,
     ``WielandProfiniteSite.exists_common_level_fixed,
     ``WielandProfiniteSite.exists_factorization_fixed_values]
+
+-- DiscreteCohomologyNaturality
+example : List Lean.Name :=
+  [``DiscreteGroupContinuousCohomology.ordinaryIntertwiner,
+    ``DiscreteGroupContinuousCohomology.resolutionEval_map,
+    ``DiscreteGroupContinuousCohomology.partialProd_map,
+    ``DiscreteGroupContinuousCohomology.inhomogeneousCochainEquiv_map,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCochainsIso_natural,
+    ``DiscreteGroupContinuousCohomology.continuousOrdinaryCohomologyIso_natural]
