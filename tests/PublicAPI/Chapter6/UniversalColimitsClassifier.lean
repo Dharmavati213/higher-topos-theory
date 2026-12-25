@@ -1,7 +1,6 @@
 module
 
-import HigherToposTheory.Chapter6.UniversalColimitsClassifier
-import HigherToposTheory.Chapter6.CartesianSectionDescent
+import HigherToposTheory
 
 open HigherToposTheory
 

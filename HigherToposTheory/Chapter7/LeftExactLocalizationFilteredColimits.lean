@@ -31,7 +31,8 @@ and presentability statements of
 - **HTT Definition 7.3.4.2** (`IsPresentableWithLeftExactFilteredColimits`): pairs
   `IsPresentableQuasicategory.{u, v}` (where the ambient universe `v` contains the smallness
   universe `u`, e.g. `v = u + 1`; in the compact-generation form of HTT Proposition 5.4.2.2(3),
-  pending `5.4.2.2 (3) ⇒ (1)`) with `FilteredColimitsAreLeftExact.{v, u}`, proves equivalence with
+  equivalent to literal Ind accessibility at `u + 1` by
+  `isPresentableQuasicategory_iff_isIndAccessible`, with the general ambient comparison open) with `FilteredColimitsAreLeftExact.{v, u}`, proves equivalence with
   `HasLeftExactFilteredColimits` under small colimits and finite limits, and proves invariance
   under categorical equivalences and simplicial universe lifts (assuming
   `AdmitsFiniteColimits C.op` pending Cor. 5.5.2.4).
