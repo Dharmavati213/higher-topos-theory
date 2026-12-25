@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.RelativeOvercategories
 import Mathlib.CategoryTheory.Limits.Yoneda
-import Mathlib.CategoryTheory.Limits.Preserves.FunctorCategory
+import Mathlib.CategoryTheory.Limits.Over
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 /-!
 # Fixed-shape overcategories preserve limits of targets
