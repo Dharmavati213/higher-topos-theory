@@ -2017,6 +2017,7 @@ public import HigherToposTheory.Chapter1.ReedyStructureData
 public import HigherToposTheory.Chapter1.RepleteEnrichedChunks
 public import HigherToposTheory.Chapter1.RetractionCylinderHomotopy
 public import HigherToposTheory.Chapter1.SimplicialEnrichedEquivalenceCore
+public import HigherToposTheory.Chapter1.SimplicialJoinAssociativity
 public import HigherToposTheory.Chapter1.SingularCompactOpenComparison
 public import HigherToposTheory.Chapter1.SingularCoveringLifts
 public import HigherToposTheory.Chapter1.StrictArrowFiber
