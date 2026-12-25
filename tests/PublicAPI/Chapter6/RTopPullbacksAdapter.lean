@@ -4,7 +4,6 @@ import HigherToposTheory
 
 -- RTopPullbacks.PresheafFactorizationAdapter (HTT 6.3.4.5 -> 6.3.4.6 adapter)
 example : List Lean.Name := [
-  ``HigherToposTheory.RTopPullbacks.OriginalGeometricPresheafFactorizationHypothesis,
   ``HigherToposTheory.RTopPullbacks.presheavesSelfIso,
   ``HigherToposTheory.RTopPullbacks.isInfinityTopos_presheavesSelf,
   ``HigherToposTheory.RTopPullbacks.presheavesSelfIsoGeometricMorphism,

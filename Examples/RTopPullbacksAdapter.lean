@@ -243,12 +243,12 @@ theorem not_areHomotopic_swapGeometricMorphism_id :
   let x : (discreteKan (values.obj (op ({false} : Set Bool)))).obj _⦋0⦌ := ⟨(), by simp⟩
   exact (π₀DiscreteKanEquiv _ (hBi (π₀.mk x))).property (by simp)
 
-/-- **Moving factorization example:** applying `geometricPresheafFactorizationHypothesis_of_pr1752`
-to `swapGeometricMorphism` produces a finite-limit site `D`, a left exact map `g : C ⟶ D`, and a
-fully faithful geometric morphism `i : printedPresheaves C ⟶ printedPresheaves D` whose factored
-pushforward is homotopic to `swapGeometricMorphism.pushforward` and **not** homotopic to `𝟙 P`. -/
-theorem exists_nontrivial_presheafFactorization
-    (h1752 : OriginalGeometricPresheafFactorizationHypothesis.{0, 1}) :
+/-- **Unconditional moving factorization example:** applying
+`geometricPresheafFactorizationHypothesis_of_pr1752` to `swapGeometricMorphism` produces a
+finite-limit site `D`, a left exact map `g : C ⟶ D`, and a fully faithful geometric morphism
+`i : printedPresheaves C ⟶ printedPresheaves D` whose factored pushforward is homotopic to
+`swapGeometricMorphism.pushforward` and **not** homotopic to `𝟙 P`. -/
+theorem exists_nontrivial_presheafFactorization :
     ∃ (D : SSet.{0}) (_ : D.Quasicategory), AdmitsFiniteColimits D.op ∧
       ∃ (g : C ⟶ D), IsLeftExact g ∧
         ∃ (i : GeometricMorphism.{0, 1} P (printedPresheaves D)),
@@ -257,17 +257,16 @@ theorem exists_nontrivial_presheafFactorization
             swapGeometricMorphism.pushforward ∧
           ¬ AreHomotopic (i.pushforward ≫ covPresheafRestriction (SSet.opFunctor.map g)) (𝟙 P) := by
   obtain ⟨D, hDq, hD, g, hg, i, hiFF, hHom⟩ :=
-    geometricPresheafFactorizationHypothesis_of_pr1752 h1752 admitsFiniteColimits_op_C
+    geometricPresheafFactorizationHypothesis_of_pr1752 admitsFiniteColimits_op_C
       swapGeometricMorphism
   exact ⟨D, hDq, hD, g, hg, i, hiFF, hHom, fun hId ↦
     not_areHomotopic_swapGeometricMorphism_id (hHom.symm.trans hId)⟩
 
 /-- **Moving pullback example:** applying
 `exists_isPullbackSquare_rTop_of_catInfinityLexAdmitsSmallColimits` to the nontrivial cospan
-`(swapGeometricMorphism, swapGeometricMorphism)` in `RTop`. -/
+`(swapGeometricMorphism, swapGeometricMorphism)` in `RTop` (conditional only on HTT 6.3.4.4). -/
 theorem exists_pullbackSquare_swap_rTop
-    (h6344 : CatInfinityLexAdmitsSmallColimitsHypothesis.{0})
-    (h1752 : OriginalGeometricPresheafFactorizationHypothesis.{0, 1}) :
+    (h6344 : CatInfinityLexAdmitsSmallColimitsHypothesis.{0}) :
     ∃ (w : (rTop.{0} : SSet.{2}) _⦋0⦌)
       (wx : Edge w (toposVertex swapGeometricMorphism.sourceTopos))
       (wy : Edge w (toposVertex swapGeometricMorphism.sourceTopos))
@@ -275,7 +274,7 @@ theorem exists_pullbackSquare_swap_rTop
       IsPullbackSquare s ∧
         IsSquareWithSides s wx wy (rTopSide swapGeometricMorphism)
           (rTopSide swapGeometricMorphism) :=
-  exists_isPullbackSquare_rTop_of_catInfinityLexAdmitsSmallColimits h6344 h1752
+  exists_isPullbackSquare_rTop_of_catInfinityLexAdmitsSmallColimits h6344
     swapGeometricMorphism swapGeometricMorphism
 
 end
