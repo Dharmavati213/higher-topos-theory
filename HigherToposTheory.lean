@@ -2130,6 +2130,7 @@ public import HigherToposTheory.Chapter4.ModelCategorySmallDiagramReduction
 public import HigherToposTheory.Chapter4.NativeInjectiveLimit
 public import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 public import HigherToposTheory.Chapter4.OrdinaryEnrichedCoconeRecognition
+public import HigherToposTheory.Chapter4.OrdinaryNerveCones
 public import HigherToposTheory.Chapter4.OrdinaryStrictEnrichedCocone
 public import HigherToposTheory.Chapter4.OrdinaryStrictEnrichedCone
 public import HigherToposTheory.Chapter4.OriginalConeReplay.FixedIndexEvaluation
