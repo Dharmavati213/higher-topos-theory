@@ -18,7 +18,8 @@ example : List Lean.Name :=
     ``IsGeometricPushforward.restrict_truncatedObjects, ``truncationRestriction,
     ``truncationRestriction_ι_map, ``truncationRestriction_vertex,
     ``LocalicRestrictionEquivalence, ``localicComparison, ``HasLocalicEnvelope,
-    ``IsNTopos.isIso_truncatedObjects_ι, ``IsNTopos.hasLocalicEnvelope_self]
+    ``IsNTopos.isIso_truncatedObjects_ι, ``IsNTopos.hasLocalicEnvelope_self,
+    ``IsLocalic, ``IsLocalic.isInfinityTopos]
 
 -- `geometricMorphisms` is an alias of `ClosedComplementSubtopos.geometricMorphisms`, so opening
 -- both namespaces is not ambiguous.

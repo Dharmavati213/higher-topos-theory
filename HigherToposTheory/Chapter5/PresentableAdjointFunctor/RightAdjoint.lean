@@ -148,9 +148,9 @@ theorem exists_rightAdjoint_of_preservesSmallColimits_inAmbient
     (isLeftFibration_iff_op_isRightFibration _).1 ((isLeftFibration_iff_leftFibrations _).2 hπ)
   obtain ⟨a, ⟨m, hm⟩, ha⟩ := ambient_presentable_represented_pointOver_label hD y
   let c := opFunctor.map F ≫ a
-  have hDLimit : PreservesLimitsOfSmallShapes.{max (u+1) w,u} a :=
+  have hDLimit : PreservesSmallLimits.{u,max (u+1) w} a :=
     (representable_iff_preservesSmallLimits_inAmbient hD a).1 ⟨y, ha⟩
-  have hCLimit : PreservesLimitsOfSmallShapes.{max (u+1) w,u} c :=
+  have hCLimit : PreservesSmallLimits.{u,max (u+1) w} c :=
     PreservesSmallLimits.comp (preservesSmallLimits_op_of_preservesSmallColimits hF) hDLimit
   obtain ⟨x, hx⟩ := (representable_iff_preservesSmallLimits_inAmbient hC c).2 hCLimit
   obtain ⟨b, ⟨n, hn⟩, hb⟩ := ambient_presentable_represented_pointOver_label hC x

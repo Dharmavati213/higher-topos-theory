@@ -15,7 +15,8 @@ import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import all HigherToposTheory.Chapter4.FiniteColimits
 import all HigherToposTheory.Chapter5.KappaAccessibleQuasicategories
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import HigherToposTheory.Chapter5.AdjointCompactObjects
 import all HigherToposTheory.Chapter5.EnrichedHomotopyAdjunction
 import HigherToposTheory.Chapter1.CoherentRealizationHoms

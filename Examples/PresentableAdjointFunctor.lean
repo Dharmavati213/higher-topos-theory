@@ -125,7 +125,7 @@ example :
   exact ⟨⟨G, M, hF, hG⟩, ⟨H, N, hH, hF'⟩⟩
 
 example : PresheafAmbient.PreservesSmallColimits.{0} f ∧ PreservesSmallLimits.{0} f :=
-  ⟨preservesSmallColimits_of_adjunction diagonalLeft, preservesSmallLimits_of_adjunction diagonalRight⟩
+  ⟨preservesSmallColimits_of_isQuasicategoryLeftAdjoint diagonalLeft, PreservesSmallLimits.of_isQuasicategoryLeftAdjoint diagonalRight⟩
 
 
 private abbrev U := SSet.uliftFunctor.{1,0}
