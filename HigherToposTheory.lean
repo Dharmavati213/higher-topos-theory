@@ -2545,6 +2545,7 @@ public import HigherToposTheory.Chapter7.FiniteAlexandrovSheafShape
 public import HigherToposTheory.Chapter7.FiniteInvariantStages
 public import HigherToposTheory.Chapter7.FlasqueAcyclicity
 public import HigherToposTheory.Chapter7.FlasqueInjectives
+public import HigherToposTheory.Chapter7.FormulaLoci
 public import HigherToposTheory.Chapter7.FrameSubterminalTopos
 public import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
@@ -2585,6 +2586,8 @@ public import HigherToposTheory.Chapter7.OpenExtensionByZeroBoundary
 public import HigherToposTheory.Chapter7.OpenExtensionByZeroUniversal
 public import HigherToposTheory.Chapter7.OrderComparisonFrontiers
 public import HigherToposTheory.Chapter7.OrderComparisonProjection
+public import HigherToposTheory.Chapter7.OrderFormulaBinders
+public import HigherToposTheory.Chapter7.OrderedFormulaLoci
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
@@ -2601,12 +2604,15 @@ public import HigherToposTheory.Chapter7.ProductLeftExactComparison
 public import HigherToposTheory.Chapter7.ProductLeftExactInverse
 public import HigherToposTheory.Chapter7.ProductWedgeComparison
 public import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
+public import HigherToposTheory.Chapter7.PureOrderFormulaLoci
+public import HigherToposTheory.Chapter7.PureOrderTypeSpaceBound
 public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RationalFractionRelations
 public import HigherToposTheory.Chapter7.RationalFractionSpectrum
 public import HigherToposTheory.Chapter7.RationalSpectrumComparison
+public import HigherToposTheory.Chapter7.RelativeFrontierRank
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
 public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
 public import HigherToposTheory.Chapter7.RelativeSingularSheafification
