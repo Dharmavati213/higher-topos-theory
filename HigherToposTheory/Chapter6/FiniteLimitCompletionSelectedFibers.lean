@@ -121,7 +121,6 @@ theorem geometricWeakEquivalence_liftFunctorCoreCylinderComparison (C E : SmallQ
       (simplicialGeometricWeakEquivalences_of_homotopyInverse hp))
 
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem exists_selectedMapFromFamily {A B S T : SSet.{u}} [A.KanComplex] [B.KanComplex]
     (r : A ⟶ B) (s : A ⟶ T) (P : π₀ B → Prop) (Q : π₀ T → Prop)
     (g : S ⟶ A) (b : S ⟶ (componentSubcomplex P).toSSet)
@@ -200,7 +199,6 @@ def fatCompletionTarget {C D : SmallQuasicategory.{u}} (F : C.val ⟶ D.val) (E 
     (fatPointFiberIsoCylinder _ _).hom
 
 set_option maxHeartbeats 700000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- The specified final-end restriction on the completion edge is a weak
 equivalence in the cylinder model. -/
 theorem geometricWeakEquivalence_fatCompletionTarget {C D : SmallQuasicategory.{u}}
@@ -224,7 +222,6 @@ theorem geometricWeakEquivalence_fatCompletionTarget {C D : SmallQuasicategory.{
       (hasSimplicialHomotopyInverse_fatUndercategoryFiberComparison _ _)) (MorphismProperty.of_isIso _ _))
 
 set_option maxHeartbeats 700000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- The core equivalence in the completion theorem is the source-end
 restriction on the very same fat families of maps out of the target.
 The source restriction compares the original selected mapping spaces. -/
@@ -326,7 +323,6 @@ private theorem geometricWeakEquivalence_preimageComp {A B D : SSet.{u}}
   exact simplicialGeometricWeakEquivalences_of_homotopyInverse
     (hasSimplicialHomotopyInverse_fiberPreimageMap f _ hf)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem exists_selectedRestriction_of_comp {A B D S : SSet.{u}}
     [A.KanComplex] [B.KanComplex] (f : A ⟶ B) (r : B ⟶ D) (s : B ⟶ S)
     (P : π₀ D → Prop) (Q : S.Subcomplex) (hf : HasSimplicialHomotopyInverse f)
@@ -350,7 +346,6 @@ private theorem exists_selectedRestriction_of_comp {A B D S : SSet.{u}}
     (WE.comp_mem _ _ (geometricWeakEquivalence_preimageComp f r P hf) hh)⟩
 
 set_option maxHeartbeats 700000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- On the literal thin completion edge, the source restriction from
 target-selected maps is the equivalence given by the completion. -/
 theorem exists_thinCompletionSelectedRestriction {C D E : SmallQuasicategory.{u}}

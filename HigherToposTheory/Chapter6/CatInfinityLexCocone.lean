@@ -32,7 +32,6 @@ namespace HigherToposTheory.FiniteLimitColimit
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Transport a supplied cocone along a specified apex edge in a quasicategory. -/
 theorem exists_coconeInterval {J X : SSet.{u}} [X.Quasicategory]
     (c : simplicialRightCone J ⟶ X) (e : (Δ[1] : SSet.{u}) ⟶ X)
@@ -256,7 +255,6 @@ def catInfinityLexConeFiberComparison :
       simplicialUndercategoryFiber (p ≫ catInfinityLex.{u}.ι) (y ≫ catInfinityLex.{u}.ι) :=
   simplicialUndercategoryFiberChange p (𝟙 J) catInfinityLex.{u}.ι (Category.id_comp _) y rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem coneFiberHomEquiv_postcomp {T : SSet.{u+1}}
     (a : T ⟶ simplicialUndercategoryFiber p y) :
     (simplicialUndercategoryFiberHomEquiv _ _ T (a ≫ catInfinityLexConeFiberComparison p y)).val =
@@ -274,7 +272,6 @@ instance : Mono (catInfinityLexConeFiberComparison p y) where
     apply (cancel_mono catInfinityLex.{u}.ι).1
     rw [← coneFiberHomEquiv_postcomp, ← coneFiberHomEquiv_postcomp, h]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem coneFiberHomEquiv_naturality {K C V T : SSet.{u}}
     (p₀ : K ⟶ C) (y₀ : (Δ[0] : SSet.{u}) ⟶ C) (v : V ⟶ T)
     (a : T ⟶ simplicialUndercategoryFiber p₀ y₀) :
@@ -319,7 +316,6 @@ theorem exists_catInfinityLexConeFiberLift {T : SSet.{u+1}}
   rw [Equiv.apply_symm_apply]
   exact hq
 
-set_option backward.isDefEq.respectTransparency false in
 /-- On strict cocone fibers the inclusion is exactly the full subcomplex
 on the vertices of the ambient fiber which admit a left exact lift. -/
 theorem range_catInfinityLexConeFiberComparison :

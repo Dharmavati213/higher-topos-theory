@@ -27,7 +27,6 @@ namespace HigherToposTheory.FiniteLimitColimit
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Precomposition restricted to two full functor subcategories. -/
 def restrictFunctors {C D E : SSet.{u}} (F : C ⟶ D)
     {P : (D ⟶ E) → Prop} {Q : (C ⟶ E) → Prop} (h : ∀ G, P G → Q (F ≫ G)) :
@@ -48,7 +47,6 @@ theorem restrictFunctors_ι {C D E : SSet.{u}} (F : C ⟶ D)
       (functorSubcategory D E P).ι ≫ (pre F).app E :=
   Subcomplex.lift_ι _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Convert the fully faithful and essential-image formulation of the
 completion theorem to the equivalence of the two literal full subcategories. -/
 theorem categoricalEquivalences_restrictFunctors_of_essImage {C D E : SSet.{u}}

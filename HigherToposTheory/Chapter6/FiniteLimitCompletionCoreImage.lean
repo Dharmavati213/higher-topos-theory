@@ -25,7 +25,6 @@ namespace HigherToposTheory.FiniteLimitColimit
 
 noncomputable section
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem core_fullSubcategory_mem {X : SSet.{u}} [X.Quasicategory]
     (P : ObjectProperty X.HomotopyCategory) {n : SimplexCategoryᵒᵖ}
     (s : (equivalenceCore X).toSSet.obj n)
@@ -60,7 +59,6 @@ private theorem coreMap_fullSubcategory_preimage {X : SSet.{u}} [X.Quasicategory
     apply Subtype.ext
     rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem coreHomIso_vertex (C E : SmallQuasicategory.{u})
     (s : (C ⟶[SSet.{u+1}] E) _⦋0⦌) :
     (((catInfinity.homIsoULiftEquivalenceCore C E).hom.app _ s).down).val =
@@ -112,7 +110,6 @@ private theorem range_app_lift_iff {A B : SSet.{u}} (f : A ⟶ B) {n : SimplexCa
     exact ⟨ULift.up a, congrArg ULift.up ha⟩
 
 set_option maxHeartbeats 900000 in
-set_option backward.isDefEq.respectTransparency false in
 private theorem liftCoreToHom_range_iff (C E : SmallQuasicategory.{u})
     (P : (C.val ⟶ E.val) → Prop) {n : SimplexCategoryᵒᵖ}
     (s : (C ⟶[SSet.{u+1}] E).obj n) :

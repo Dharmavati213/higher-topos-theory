@@ -33,7 +33,6 @@ noncomputable section
 
 variable {X : SSet.{u}}
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem unitHomEquiv_symm_yonedaEquiv (g : (Δ[0] : SSet.{u}) ⟶ X) :
     (SSet.unitHomEquiv X).symm (SSet.yonedaEquiv g) = stdSimplex.isTerminalObj₀.from _ ≫ g := by
   obtain ⟨v, rfl⟩ := SSet.yonedaEquiv.symm.surjective g
@@ -74,7 +73,6 @@ private theorem edgeEquiv_transportTarget {C E' E : SmallQuasicategory.{u}}
   subst E
   simp only [eqToHom_refl, Category.comp_id]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem catCylinderPredicate_on_apex {J : SSet.{u+1}}
     (c : simplicialRightCone J ⟶ catInfinity.{u}) (E : SmallQuasicategory.{u})
     (v : (Δ[0] : SSet.{u+1}) ⟶ simplicialUndercategoryFiber c
@@ -142,7 +140,6 @@ theorem range_ambientLexFiberInclusion {J : SSet.{u+1}} (p : J ⟶ catLex)
   simpa only [ambientLexFiberInclusion, eqToHom_refl, Category.comp_id] using
     range_catInfinityLexConeFiberComparison p y
 
-set_option backward.isDefEq.respectTransparency false in
 theorem fiberCone_ambientLexFiberInclusion {J T : SSet.{u+1}} (p : J ⟶ catLex)
     (y : (Δ[0] : SSet.{u+1}) ⟶ catLex) {w : (Δ[0] : SSet.{u+1}) ⟶ catInfinity.{u}}
     (hw : y ≫ catInfinityLex.{u}.ι = w) (g : T ⟶ simplicialUndercategoryFiber p y) :
@@ -250,7 +247,6 @@ theorem stagewiseExact_homotopyInvariant {J : SSet.{u+1}} (c : simplicialRightCo
   exact ⟨fun hf j ↦ (hf j).of_areHomotopic (h.comp_left _),
     fun hg j ↦ (hg j).of_areHomotopic (h.symm.comp_left _)⟩
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem preimage_fullVertexImage_eq_componentSubcomplex {A B D S : SSet.{u}}
     (f : A ⟶ B) (i : D ⟶ B) (g : A ⟶ S) (P : π₀ S → Prop)
     (h : ∀ x : A _⦋0⦌, f.app _ x ∈ Set.range (i.app (op ⦋0⦌)) ↔ P (π₀.mk (g.app _ x))) :
@@ -267,7 +263,6 @@ private theorem stagewiseExact_transport {J : SSet.{u+1}} (c : simplicialRightCo
   simp only [eqToHom_refl, Category.comp_id]
 
 set_option maxHeartbeats 650000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- The ambient cone restriction pulls back the actual left-exact cone
 fiber to the subspace selected stagewise on maps of the actual apex. -/
 theorem preimage_ambientLexFiber_stagewise {J : SSet.{u+1}} (p : J ⟶ catLex)
@@ -314,7 +309,6 @@ private theorem leftExact_transport {D E' E : SmallQuasicategory.{u}}
   simp only [eqToHom_refl, Category.comp_id]
 
 set_option maxHeartbeats 650000 in
-set_option backward.isDefEq.respectTransparency false in
 private theorem exactExtendedCone_iff_apex {J : SSet.{u+1}}
     (q : simplicialRightCone J ⟶ catLex)
     (b : simplicialRightCone (simplicialRightCone J) ⟶ catInfinity.{u})
@@ -350,7 +344,6 @@ private theorem exactExtendedCone_iff_apex {J : SSet.{u+1}}
     exact ha.2 h
 
 set_option maxHeartbeats 750000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- For the completed cone, lifting a strict-fiber vertex is precisely
 left exactness of the original map from its apex. -/
 theorem preimage_ambientLexFiber_apex {J : SSet.{u+1}} (q : simplicialRightCone J ⟶ catLex)

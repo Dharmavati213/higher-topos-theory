@@ -42,7 +42,6 @@ private def completionFunctorOppositeIso (B D : SSet.{u}) :
     ((ihom B).obj D).op ≅ (ihom B.op).obj D.op :=
   asIso ((expComparison O B).app D)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem completionFunctorOppositeIso_uncurry {B D T : SSet.{u}} (f : T ⟶ (ihom B).obj D) :
     uncurry (O.map f ≫ (completionFunctorOppositeIso B D).hom) =
       inv (CartesianMonoidalCategory.prodComparison O B T) ≫ O.map (uncurry f) := by
@@ -51,7 +50,6 @@ private theorem completionFunctorOppositeIso_uncurry {B D T : SSet.{u}} (f : T �
   rw [uncurry_expComparison, ← CartesianMonoidalCategory.prodComparison_inv_natural_whiskerLeft_assoc,
     ← Functor.map_comp, ← uncurry_eq]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem completionFunctorOppositeIso_vertex {B D : SSet.{u}} (f : B ⟶ D) :
     (completionFunctorOppositeIso B D).hom.app (op ⦋0⦌)
       (opObjEquiv.symm (functionSpaceVertexEquiv B D f)) =
@@ -82,14 +80,12 @@ private theorem completionFunctorOppositeIso_vertex {B D : SSet.{u}} (f : B ⟶ 
   rw [hq, Functor.map_comp, ← Category.assoc (inv (CartesianMonoidalCategory.prodComparison O B Δ[0])),
     hf, CartesianMonoidalCategory.whiskerLeft_fst_assoc, uncurry_functionSpaceVertex]
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem completionFunctorOppositeIso_pre {A B D : SSet.{u}} (i : A ⟶ B) :
     O.map ((pre i).app D) ≫ (completionFunctorOppositeIso A D).hom =
       (completionFunctorOppositeIso B D).hom ≫ (pre (O.map i)).app D.op := by
   exact (congrArg (fun t ↦ t.app D) (expComparison_whiskerLeft O i)).symm
 
 
-set_option backward.isDefEq.respectTransparency false in
 private def fullSubcategoryIsoOfVertex {A B : SSet.{u}} (e : A ≅ B)
     (P : ObjectProperty A.HomotopyCategory) (Q : ObjectProperty B.HomotopyCategory)
     (h : ∀ x : A _⦋0⦌, P (HomotopyCategory.mk x) ↔ Q (HomotopyCategory.mk (e.hom.app _ x))) :
@@ -113,7 +109,6 @@ private def fullSubcategoryIsoOfVertex {A B : SSet.{u}} (e : A ≅ B)
 open PointwiseKanExtension (fullSubcategoryOppositeIso fullSubcategoryOppositeIso_hom_ι oppositeObjectProperty
   oppositeObjectProperty_mk)
 
-set_option backward.isDefEq.respectTransparency false in
 private def restrictedFunctorOppositeIso (A E : SSet.{u})
     (P : (A ⟶ E) → Prop) (P' : (A.op ⟶ E.op) → Prop)
     (h : ∀ G, P G ↔ P' (SSet.opFunctor.map G)) :
@@ -141,7 +136,6 @@ private theorem restrictedFunctorOppositeIso_hom_ι (A E : SSet.{u})
   dsimp only [fullSubcategoryIsoOfVertex]
   rw [Subcomplex.lift_ι, ← Category.assoc, fullSubcategoryOppositeIso_hom_ι]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The two actual restricted precomposition maps agree after taking
 opposites and comparing their functor subcategories. -/
 theorem categoricalEquivalences_restrictFunctors_of_opposite {A B E : SSet.{u}} (F : A ⟶ B)
@@ -172,7 +166,6 @@ private def functorPreIso {B B' : SSet.{u}} (e : B' ≅ B) (E : SSet.{u}) :
   hom_inv_id := by rw [← NatTrans.comp_app, ← pre_map, Iso.inv_hom_id, pre_id]; rfl
   inv_hom_id := by rw [← NatTrans.comp_app, ← pre_map, Iso.hom_inv_id, pre_id]; rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private def restrictedFunctorPreIso {B B' E : SSet.{u}} (e : B' ≅ B)
     (P : (B ⟶ E) → Prop) (P' : (B' ⟶ E) → Prop) (hp : ∀ G, P G ↔ P' (e.hom ≫ G)) :
     (functorSubcategory B E P).toSSet ≅ (functorSubcategory B' E P').toSSet :=

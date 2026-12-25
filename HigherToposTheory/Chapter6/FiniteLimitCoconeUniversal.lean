@@ -33,7 +33,6 @@ private instance : WE.{u}.HasTwoOutOfThreeProperty := by
   infer_instance
 
 set_option maxHeartbeats 700000 in
-set_option backward.isDefEq.respectTransparency false in
 private theorem geometricWeakEquivalence_selectedCoconeRestriction
     {X A B E V C D : SSet.{u}}
     (f₀ : X ⟶ A) (f₁ : X ⟶ B) (f : X ⟶ E) (r₀ : A ⟶ V) (r₁ : B ⟶ V)
@@ -90,7 +89,6 @@ private theorem geometricWeakEquivalence_selectedCoconeRestriction
     (simplicialGeometricWeakEquivalences_of_trivialKanFibrations
       (trivialKanFibrations_fiberPreimageMap r₀ V' hr₀)))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem trivialKanFibrations_ambientColimitRestriction {J X : SSet.{u}}
     (c : simplicialRightCone J ⟶ X) (hc : IsColimitDiagram c) (r : J ⟶ X)
     (hr : simplicialRightConeDiagram.app J ≫ c = r) (y : (Δ[0] : SSet.{u}) ⟶ X) :
@@ -109,7 +107,6 @@ private theorem restrictFiber_congrShape {A K X : SSet.{u}} (t : K ⟶ X)
   subst j
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem intervalApexRestriction_comm {J X : SSet.{u}}
     (t : simplicialJoin J (Δ[1] : SSet.{u}) ⟶ X) (i : Fin 2)
     {b : simplicialRightCone J ⟶ X} (hb : joinIntervalConeInclusion J i ≫ t = b)
@@ -129,7 +126,6 @@ private theorem intervalApexRestriction_comm {J X : SSet.{u}}
   rw [restrictFiber_comp, restrictFiber_comp]
   exact restrictFiber_congrShape t h _ _ y
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem intervalBaseRestriction_comm {J X : SSet.{u}}
     (t : simplicialJoin J (Δ[1] : SSet.{u}) ⟶ X)
     {c d : simplicialRightCone J ⟶ X}
@@ -146,7 +142,6 @@ private theorem intervalBaseRestriction_comm {J X : SSet.{u}}
     (joinIntervalConeInclusion_base J 0).trans (joinIntervalConeInclusion_base J 1).symm
   exact restrictFiber_congrShape t h _ _ y
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem ambientLexFiberInclusion_naturality {J K : SSet.{u+1}}
     (q : K ⟶ catLex) (j : J ⟶ K) {p : J ⟶ catLex} (hj : j ≫ q = p)
     (y : (Δ[0] : SSet.{u+1}) ⟶ catLex) {w : (Δ[0] : SSet.{u+1}) ⟶ catInfinity.{u}}
@@ -180,7 +175,6 @@ private theorem ambientLexFiberIso_hom_ι {J : SSet.{u+1}} (p : J ⟶ catLex)
   exact Subcomplex.toRange_ι _
 
 set_option maxHeartbeats 1500000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- The literal completed cone is colimiting. The inputs are the original
 ambient colimit, the actual interval of completion, and the source
 completion's prescribed equivalence on full functor subcategories. -/
@@ -285,7 +279,6 @@ theorem isColimitDiagram_completedCocone {J : SSet.{u+1}} {p : J ⟶ catLex} (c 
 
 
 set_option maxHeartbeats 1000000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- The completed cocone of HTT Lemma 6.3.4.4, assuming the ambient
 Cat∞ colimit and the dual completion with the chosen relations. -/
 theorem exists_colimitDiagram_catInfinityLex_of_completion

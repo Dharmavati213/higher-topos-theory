@@ -154,7 +154,6 @@ private theorem exists_movingLexDiagram :
   exact Bool.noConfusion hFalse
 
 
-set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 700000 in
 /-- On the nonconstant terminal inclusion, the same Δ¹-family of cones
 restricts to identity at the target and to precomposition by the original
@@ -179,7 +178,6 @@ example :
 
 
 set_option maxHeartbeats 650000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- The original cone theorem applies to a moving lex diagram. Its ambient
 colimit over Δ¹ is the actual degeneracy at its final vertex. -/
 example :

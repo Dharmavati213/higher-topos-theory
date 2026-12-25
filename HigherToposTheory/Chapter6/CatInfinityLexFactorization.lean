@@ -63,7 +63,6 @@ private instance : PreservesFiniteLimits U.{u,v} := by
   unfold U SSet.uliftFunctor SimplicialObject.whiskering
   infer_instance
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem lift_coherentCylinder_endpoint (X : SSet.{u})
     (a : coherentIso.{u} _⦋0⦌) (b : coherentIso.{max u v} _⦋0⦌)
     (ha : (liftCoherentIso.{u,v}).hom.app (op ⦋0⦌) (ULift.up a) = b) :
@@ -90,7 +89,6 @@ private theorem lift_coherentCylinder_endpoint (X : SSet.{u})
       (coherentIso.{max u v}.map k) (T.hom.app (op ⦋0⦌) a') at h
     exact h.trans (congrArg (fun y ↦ (coherentIso.{max u v}.map k) y) ha)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem areHomotopic_ulift_iff {X Y : SSet.{u}} [Y.Quasicategory] (f g : X ⟶ Y) :
     AreHomotopic (U.{u,v}.map f) (U.{u,v}.map g) ↔ AreHomotopic f g := by
   rw [areHomotopic_iff_functionSpaceIsoClass_eq, areHomotopic_iff_functionSpaceIsoClass_eq]
@@ -137,7 +135,6 @@ theorem exists_triangleFunctors (σ : (Δ[2] : SSet.{u+1}) ⟶ catInfinity.{u}) 
   let := he
   exact ⟨asIso (HomotopyCategory.homMk e)⟩
 
-set_option backward.isDefEq.respectTransparency false in
 theorem edgeFunctor_edgeEquiv_iff (P : ∀ {X Y : SSet.{u}}, (X ⟶ Y) → Prop)
     {C D : SmallQuasicategory.{u}} (f : C.val ⟶ D.val) :
     P (edgeFunctor ((catInfinity.edgeEquiv C D).symm f).val) ↔ P f := by
@@ -245,7 +242,6 @@ theorem exists_triangleLongFunctor (σ : (Δ[2] : SSet.{u+1}) ⟶ catInfinity.{u
 
 end CatEdge
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The functor of an edge of `Cat∞` preserves finite limit diagrams exactly when the functor
 classified by the corresponding 1-simplex is left exact in the sense of HTT Definition 6.3.4.3. -/
 theorem preservesFiniteLimitDiagrams_edgeFunctor_iff (s : catInfinity.{u} _⦋1⦌)
@@ -281,7 +277,6 @@ private theorem yonedaEquiv_symm_app {B C : SSet.{u+1}} (χ : B ⟶ C) {n : Simp
   apply SSet.yonedaEquiv.injective
   rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- A map into `Cat∞` factors through `Cat∞ˡᵉˣ` exactly when it carries every vertex to an
 ∞-category with finite limits and every edge to a functor preserving finite limit diagrams. -/
 theorem factorsThrough_catInfinityLex_iff {B : SSet.{u+1}} (χ : B ⟶ catInfinity.{u}) :

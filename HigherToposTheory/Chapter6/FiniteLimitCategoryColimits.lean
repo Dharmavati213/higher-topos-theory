@@ -33,7 +33,6 @@ abbrev coconeStage (c : simplicialRightCone J ⟶ catInfinity.{u})
     (j : J _⦋0⦌) : SmallQuasicategory.{u} :=
   CatEdge.edgeSource (coconeLeg c (SSet.yonedaEquiv.symm j))
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Read the functor of the actual mixed cocone edge in Cat∞. -/
 def coconeLegFunctor (c : simplicialRightCone J ⟶ catInfinity.{u}) (j : J _⦋0⦌) :
     (coconeStage c j).val ⟶ (coconeApex c).val :=
@@ -54,7 +53,6 @@ structure AmbientColimit (p : J ⟶ (catInfinityLex.{u} : SSet.{u+1})) where
   diagram : simplicialRightConeDiagram.app J ≫ cocone = p ≫ catInfinityLex.{u}.ι
   isColimit : IsColimitDiagram cocone
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem stage_hasFiniteLimits {p : J ⟶ (catInfinityLex.{u} : SSet.{u+1})}
     (c : AmbientColimit p) (j : J _⦋0⦌) :
     AdmitsFiniteColimits (coconeStage c.cocone j).val.op := by

@@ -29,7 +29,6 @@ variable {C E : SmallQuasicategory.{u}}
 abbrev catEdge (C E : SmallQuasicategory.{u}) :=
   catInfinity.{u}.Edge (catInfinity.vertexEquiv.symm C) (catInfinity.vertexEquiv.symm E)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Recover the original functor from an edge with specified endpoints. -/
 def catEdgeFunctor (e : catEdge C E) : C.val ⟶ E.val :=
   catInfinity.edgeEquiv C E ⟨SSet.yonedaEquiv.symm e.edge, by
@@ -46,7 +45,6 @@ theorem yonedaEdge_eq_catEdgeFunctor (e : catEdge C E) :
   rw [Equiv.symm_apply_apply]
 
 set_option maxHeartbeats 700000 in
-set_option backward.isDefEq.respectTransparency false in
 private theorem catEdgeFunctor_homotopy {e f : catEdge C E} (h : HomotopyCategory.homMk e =
     HomotopyCategory.homMk f) : AreHomotopic (catEdgeFunctor e) (catEdgeFunctor f) := by
   obtain ⟨t⟩ := (homotopic_iff_homMk_eq e f).2 h

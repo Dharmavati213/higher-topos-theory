@@ -27,7 +27,6 @@ noncomputable section
 
 private abbrev joinMap := LeanFormalizations.Quasicategories.simplicialJoinBifunctor.{u}
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem prefixPointJoinStdIso_zero :
     prefixPointJoinStdIso.{u} 0 = LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0 := by
   apply Iso.ext
@@ -116,7 +115,6 @@ private theorem coconeLeg_restrictBase {J X : SSet.{u}} (b : simplicialRightCone
   rw [hf, ← Category.assoc (joinMap.map (j ×ₘ 𝟙 (Δ[0] : SSet.{u}))),
     ← Functor.map_comp, prod_comp, Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Over a fixed ambient cone, each leg of the extension of the original
 diagram is exact exactly when that leg's composite with the actual map of
 apices is exact. This uses the original triangle on the stage, the ambient
@@ -177,7 +175,6 @@ theorem coconeLeg_apex_eq_edgeEquiv {J : SSet.{u+1}}
   unfold extendedApexFunctor
   rw [Equiv.symm_apply_apply]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The vertex selection on the original cone fiber is exactly the
 stagewise left-exact predicate evaluated on the given map of apices. -/
 theorem exactExtension_iff_stagewise {J : SSet.{u+1}}

@@ -49,7 +49,6 @@ def fatFiberCone (p : K ⟶ X) (y : X _⦋0⦌)
     (g : T ⟶ fatUndercategoryFiber p (SSet.const y)) : fatJoin K T ⟶ X :=
   (fatConeFiberHomEquiv p y T g).val
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem fatConeFiberHomEquiv_restrict (p : K ⟶ X) (k : A ⟶ K) {r : A ⟶ X}
     (h : k ≫ p = r) (y : X _⦋0⦌) (g : T ⟶ fatUndercategoryFiber p (SSet.const y)) :
     (fatConeFiberHomEquiv r y T (g ≫ fatFiberRestrict p k h y)).val =
@@ -59,7 +58,6 @@ private theorem fatConeFiberHomEquiv_restrict (p : K ⟶ X) (k : A ⟶ K) {r : A
     ← Category.assoc, fatChange, fatUndercategoryHomEquiv_change, Category.comp_id]
   rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem fatConeFiberHomEquiv_comparison (p : K ⟶ X) (y : X _⦋0⦌)
     (g : T ⟶ simplicialUndercategoryFiber p (SSet.const y)) :
     (fatConeFiberHomEquiv p y T (g ≫ fatUndercategoryFiberComparison p (SSet.const y))).val =
@@ -192,7 +190,6 @@ private theorem fatPointFiberIsoCylinder_probe (x y : X _⦋0⦌)
 abbrev edgeEndpoint (i : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1] :=
   SSet.const (stdSimplex.obj₀Equiv.symm i)
 
-set_option backward.isDefEq.respectTransparency false in
 @[reassoc]
 private theorem pointFatCylinder_edgeEndpoint (i : Fin 2) (T : SSet.{u}) :
     pointFatCylinder T ≫ fatJoin.map (edgeEndpoint i) (𝟙 T) = fatEdgeCylinder i T := by
@@ -234,7 +231,6 @@ abbrev catInfinityHomCylinderMap (C E : SmallQuasicategory.{u}) :
   coherentHomToRightMapping (C := catInfinitySimplicial.{u}) C E ≫ rightMappingSpaceCylinderInclusion _ _
 
 set_option maxHeartbeats 800000 in
-set_option backward.isDefEq.respectTransparency false in
 theorem geometricWeakEquivalence_catInfinityHomCylinderMap (C E : SmallQuasicategory.{u}) :
     simplicialGeometricWeakEquivalences (catInfinityHomCylinderMap C E) :=
   simplicialGeometricWeakEquivalences.comp_mem _ _
@@ -276,7 +272,6 @@ theorem edgeEndpoint_one_catInfinityEdge {C D : SmallQuasicategory.{u}} (F : C.v
   rw [Equiv.apply_symm_apply]
   exact CatEdge.edgeTarget_edgeEquiv_symm F
 
-set_option backward.isDefEq.respectTransparency false in
 /-- On the actual completion edge, one family in the fat strict fiber has
 the two original endpoint restriction maps: the family itself and its
 precomposition by the chosen completion functor. -/

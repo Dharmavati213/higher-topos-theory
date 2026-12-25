@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 public import HigherToposTheory.Chapter2.HomotopicMorphisms
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 public import HigherToposTheory.Chapter4.KappaSmallColimitPreservation
+public import HigherToposTheory.Chapter7.ProductFiniteLimits
 import HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter6.UniversalColimits
 import LeanFormalizations.Quasicategories.FunctionSpaceVertices
@@ -32,19 +33,16 @@ noncomputable section
 
 namespace FiniteLimitColimit
 
-/-- Preservation of every finite limiting cone on the actual diagram. -/
-def PreservesFiniteLimitDiagrams {C D : SSet.{u}} (f : C ⟶ D) : Prop :=
-  ∀ (K : SSet.{u}) [K.Finite] (q : simplicialLeftCone K ⟶ C),
-    IsLimitDiagram q → IsLimitDiagram (q ≫ f)
-
-theorem PreservesFiniteLimitDiagrams.comp {A B C : SSet.{u}} {f : A ⟶ B} {g : B ⟶ C}
+theorem _root_.HigherToposTheory.PreservesFiniteLimitDiagrams.comp {A B C : SSet.{u}}
+    {f : A ⟶ B} {g : B ⟶ C}
     (hf : PreservesFiniteLimitDiagrams f) (hg : PreservesFiniteLimitDiagrams g) :
     PreservesFiniteLimitDiagrams (f ≫ g) := by
   intro K _ q hq
   exact (congrArg (IsLimitDiagram (K := K)) (Category.assoc q f g)).mp
     (hg K _ (hf K q hq))
 
-theorem PreservesFiniteLimitDiagrams.of_areHomotopic {A B : SSet.{u}} [B.Quasicategory]
+theorem _root_.HigherToposTheory.PreservesFiniteLimitDiagrams.of_areHomotopic
+    {A B : SSet.{u}} [B.Quasicategory]
     {f g : A ⟶ B} (hf : PreservesFiniteLimitDiagrams f) (h : AreHomotopic f g) :
     PreservesFiniteLimitDiagrams g :=
   fun K _ q hq ↦ (isLimitDiagram_iff_of_areHomotopic (AreHomotopic.comp_left q h)).1 (hf K q hq)
@@ -99,8 +97,10 @@ theorem preservesFiniteLimitDiagrams_iff_op {C E : SSet.{u}} [C.Quasicategory] [
 def functorSubcategory (C E : SSet.{u}) (P : (C ⟶ E) → Prop) : ((ihom C).obj E).Subcomplex :=
   fullSubcategory _ (fun z ↦ P ((functionSpaceVertexEquiv C E).symm (HomotopyCategory.objEquiv z)))
 
-/-- The full subcategory of finite-limit-preserving functors. -/
-abbrev leftExactFunctors (D E : SSet.{u}) : ((ihom D).obj E).Subcomplex :=
+/-- The full subcategory of functors preserving finite limit diagrams. This is not
+`HigherToposTheory.leftExactFunctors`, which is spanned by the functors satisfying
+`IsLeftExact`; the two conditions are compared only under hypotheses on the source. -/
+abbrev finiteLimitPreservingFunctors (D E : SSet.{u}) : ((ihom D).obj E).Subcomplex :=
   functorSubcategory D E PreservesFiniteLimitDiagrams
 
 /-- The full subcategory of functors that are left exact on each specified stage. -/
@@ -132,7 +132,6 @@ private def degreewiseFiniteShape (K : SSet.{u}) [K.Finite] : DegreewiseFiniteSh
   map_id n x := by simp
   map_comp a b x := by simp
 
-set_option backward.isDefEq.respectTransparency false in
 private def degreewiseFiniteShapeIso (K : SSet.{u}) [K.Finite] :
     (degreewiseFiniteShape K).simplicialSet.{u} ≅ K :=
   NatIso.ofComponents (fun n ↦ (Equiv.ulift.trans (degreeEquiv K n).symm).toIso) (by

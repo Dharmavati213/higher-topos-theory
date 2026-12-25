@@ -48,7 +48,6 @@ private def prismCylinder (T : SSet.{u}) : ((Δ[1] : SSet.{u}) ⊗ T) ⊗ Δ[1] 
 abbrev lastPoint (T : SSet.{u}) : T ⟶ T ⊗ (Δ[2] : SSet.{u}) :=
   lift (𝟙 T) (SSet.const (stdSimplex.obj₀Equiv.symm 2))
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem prismCylinder_zero (T : SSet.{u}) :
     SSet.ι₀ ≫ prismCylinder T =
       (β_ (Δ[1] : SSet.{u}) T).hom ≫ (T ◁ stdSimplex.δ (2 : Fin 3)) := by
@@ -65,7 +64,6 @@ private theorem prismCylinder_zero (T : SSet.{u}) :
     generalize p.1 i = k
     fin_cases k <;> rfl
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem prismCylinder_one (T : SSet.{u}) :
     SSet.ι₁ ≫ prismCylinder T = snd (Δ[1] : SSet.{u}) T ≫ lastPoint T := by
   apply SSet.hom_ext
@@ -83,7 +81,6 @@ private def atPrismVertex (i : Fin 2) (T : SSet.{u}) :
     (Δ[1] : SSet.{u}) ⊗ T ⟶ ((Δ[1] : SSet.{u}) ⊗ T) ⊗ Δ[1] :=
   lift (lift (SSet.const (stdSimplex.obj₀Equiv.symm i)) (snd Δ[1] T)) (fst Δ[1] T)
 
-set_option backward.isDefEq.respectTransparency false in
 private theorem atPrismVertex_prismCylinder (i : Fin 2) (T : SSet.{u}) :
     atPrismVertex i T ≫ prismCylinder T =
       (β_ (Δ[1] : SSet.{u}) T).hom ≫ (T ◁ stdSimplex.δ i.rev.castSucc) := by
@@ -155,7 +152,6 @@ private theorem constCoherentHomCylinder_point {C : SmallSimplicialCategory.{u}}
   rw [h, Category.assoc, braiding_hom_fst_assoc]
   exact congrArg (snd (Δ[0] : SSet.{u}) Δ[1] ≫ ·) (canonicalRightEdge e)
 
-set_option backward.isDefEq.respectTransparency false in
 /-- On a constant family of enriched arrows, the canonical cylinder is
 the projection to the very same edge in the coherent nerve. -/
 theorem constCoherentHomCylinder {T : SSet.{u}} {C : SmallSimplicialCategory.{u}}
@@ -165,7 +161,6 @@ theorem constCoherentHomCylinder {T : SSet.{u}} {C : SmallSimplicialCategory.{u}
   rw [← SSet.comp_const (stdSimplex.isTerminalObj₀.from T) (coherentNerveEdgeEquiv A B e),
     comp_whiskerRight_assoc, constCoherentHomCylinder_point, whiskerRight_snd_assoc]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The concrete cylinder of a repeated fixed enriched point is its
 original edge after forgetting the family parameter. -/
 theorem fixedHomPointCylinder {T : SSet.{u}} {C : SmallSimplicialCategory.{u}}

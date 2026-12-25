@@ -66,7 +66,6 @@ private theorem eq_lift_map_comp_uliftFunctorSelfIso {X Y : SSet.{u}}
   rfl
 
 set_option maxHeartbeats 900000 in
-set_option backward.isDefEq.respectTransparency false in
 /-- Clause (3) of HTT Lemma 6.3.4.2 at `κ = ℵ₀`, as an equivalence of the two literal full
 functor subcategories. -/
 private theorem categoricalEquivalences_finiteColimitRestriction

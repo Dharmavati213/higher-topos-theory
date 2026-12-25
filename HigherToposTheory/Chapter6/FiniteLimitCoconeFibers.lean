@@ -38,7 +38,6 @@ abbrev restrictFiber {A K X : SSet.{u}} (p : K ⟶ X) (k : A ⟶ K) {r : A ⟶ X
     simplicialUndercategoryFiber p y ⟶ simplicialUndercategoryFiber r y :=
   simplicialUndercategoryFiberRestrictTo p k h y
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Restricting the actual strict fiber is precomposition of the joined cone. -/
 theorem fiberCone_restrict {A K X T : SSet.{u}} (p : K ⟶ X) (k : A ⟶ K) {r : A ⟶ X}
     (h : k ≫ p = r) (y : (Δ[0] : SSet.{u}) ⟶ X)
@@ -47,7 +46,6 @@ theorem fiberCone_restrict {A K X T : SSet.{u}} (p : K ⟶ X) (k : A ⟶ K) {r :
       simplicialJoinBifunctor.map (k ×ₘ 𝟙 T) ≫ fiberCone p y f := by
   exact simplicialUndercategoryFiberHomEquiv_restrict p k h y f
 
-set_option backward.isDefEq.respectTransparency false in
 /-- Successive restrictions agree on the actual strict fibers. -/
 theorem restrictFiber_comp {A B K X : SSet.{u}} (p : K ⟶ X) (k : B ⟶ K) {r : B ⟶ X}
     (h : k ≫ p = r) (l : A ⟶ B) {s : A ⟶ X} (hl : l ≫ r = s)
@@ -58,7 +56,6 @@ theorem restrictFiber_comp {A B K X : SSet.{u}} (p : K ⟶ X) (k : B ⟶ K) {r :
   rw [simplicialUndercategoryFiberChange_comp]
   simp only [Category.id_comp]
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The strict left-exact cocone fiber is canonically the full ambient
 subcomplex on the vertices admitting an exact lift. -/
 def catInfinityLexConeFiberIso {J : SSet.{u+1}}
@@ -91,7 +88,6 @@ theorem fiberPreimageMap_ι {A B : SSet.{u}} (f : A ⟶ B) (P : B.Subcomplex) :
     fiberPreimageMap f P ≫ P.ι = (P.preimage f).ι ≫ f :=
   Subcomplex.lift_ι _ _
 
-set_option backward.isDefEq.respectTransparency false in
 /-- The restriction on the strict preimage is the actual pullback of the
 given fiber map along the given inclusion. -/
 theorem isPullback_fiberPreimageMap {A B : SSet.{u}} (f : A ⟶ B) (P : B.Subcomplex) :
