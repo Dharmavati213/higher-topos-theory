@@ -2233,12 +2233,14 @@ private lemma exists_iterate_eq_zero_of_leg_eq_zero (hα : g ≫ α = α) (m : �
     simp [hex q hq]
 
 /-- For an idempotent homology map `e` induced by `g` (over `α`), the `0`-th colimit leg
-maps `LinearMap.range e.hom` isomorphically onto `(coverChainComplex (rawTelescopeAlpha g α hα)).homology k`. -/
-theorem coverChainComplex_homology_rawTelescope_iso (hα : g ≫ α = α)
+restricts to a bijection from `LinearMap.range e.hom` onto
+`(coverChainComplex (rawTelescopeAlpha g α hα)).homology k`. -/
+theorem bijective_coverChainComplexLeg_zero_range (hα : g ≫ α = α)
     (H : SSet.Homotopy g (g ≫ g)) (hHα : H.h ≫ α = fst Z Δ[1] ≫ α) (k : ℕ) :
     let e := HomologicalComplex.homologyMap (coverChainComplexEndo g α hα) k
-    Nonempty (LinearMap.range e.hom ≃ₗ[MonoidAlgebra ℤ G]
-      (coverChainComplex (rawTelescopeAlpha g α hα)).homology k) := by
+    Function.Bijective
+      ((HomologicalComplex.homologyMap (coverChainComplexLeg g α hα 0) k).hom.comp
+        (Submodule.subtype (LinearMap.range e.hom))) := by
   intro e
   let φ := coverChainComplexEndo g α hα
   let αX := rawTelescopeAlpha g α hα
@@ -2468,7 +2470,16 @@ theorem coverChainComplex_homology_rawTelescope_iso (hα : g ≫ α = α)
       | succ n ih => rw [Function.iterate_succ_apply', ih, hex]
     rw [he_iter (d + N)] at hiter0
     exact hiter0
-  exact ⟨LinearEquiv.ofBijective f ⟨hf_inj, hf_surj⟩⟩
+  exact ⟨hf_inj, hf_surj⟩
+
+/-- For an idempotent homology map `e` induced by `g` (over `α`), the `0`-th colimit leg
+maps `LinearMap.range e.hom` isomorphically onto `(coverChainComplex (rawTelescopeAlpha g α hα)).homology k`. -/
+theorem coverChainComplex_homology_rawTelescope_iso (hα : g ≫ α = α)
+    (H : SSet.Homotopy g (g ≫ g)) (hHα : H.h ≫ α = fst Z Δ[1] ≫ α) (k : ℕ) :
+    let e := HomologicalComplex.homologyMap (coverChainComplexEndo g α hα) k
+    Nonempty (LinearMap.range e.hom ≃ₗ[MonoidAlgebra ℤ G]
+      (coverChainComplex (rawTelescopeAlpha g α hα)).homology k) :=
+  ⟨LinearEquiv.ofBijective _ (bijective_coverChainComplexLeg_zero_range g α hα H hHα k)⟩
 
 end TelescopeHomology
 
