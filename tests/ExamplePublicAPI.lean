@@ -5613,3 +5613,16 @@ example : List Lean.Name :=
     ``WielandProfiniteSite.carry_cocycle,
     ``WielandProfiniteSite.addHom_int_eq_zero_of_compact,
     ``WielandProfiniteSite.carry_not_coboundary]
+
+-- PadicFiniteCochains
+example : List Lean.Name :=
+  [``WielandProfiniteSite.reduceTuple,
+    ``WielandProfiniteSite.reduceTuple_surjective,
+    ``WielandProfiniteSite.reduction_eq_of_le,
+    ``WielandProfiniteSite.continuous_padicReduction,
+    ``WielandProfiniteSite.continuous_reduceTuple,
+    ``WielandProfiniteSite.exists_level_const_on_fibers,
+    ``WielandProfiniteSite.factorAtLevel,
+    ``WielandProfiniteSite.continuous_iff_factorsThroughReduction,
+    ``WielandProfiniteSite.exists_common_level_fixed,
+    ``WielandProfiniteSite.exists_factorization_fixed_values]
