@@ -2053,6 +2053,7 @@ public import HigherToposTheory.Chapter3.ColorFiberMarkedAnodyne
 public import HigherToposTheory.Chapter3.CylinderLifting
 public import HigherToposTheory.Chapter3.EnrichedKanProbeCounterexample
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathCategory
+public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathObject
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkReplacement
 public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquivalence
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedQuillenEquivalences
