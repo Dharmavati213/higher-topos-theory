@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.CyclicPeriodicBarHomotopy
+import HigherToposTheory.Chapter7.CyclicPeriodicInflation
 import Mathlib.Data.ZMod.Basic
 import Mathlib.Algebra.Group.TypeTags.Finite
 import Mathlib.GroupTheory.Coset.Card
@@ -82,5 +82,39 @@ example :
         (𝟙 B : Rep.res reduction A ⟶ B)) 5 := by
   dsimp only
   exact periodicHomologyIso_natural reduction reduction_surjective _ generator _ 5
+
+open HigherToposTheory.CyclicPeriodicInflation
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The genuine degree-six periodic inflation for C₂→C₄ on integral cochains
+takes the element 1 to 8. -/
+example :
+    let A := Rep.trivial ℤ H ℤ
+    let B := Rep.trivial ℤ G ℤ
+    (periodicModuleMap reduction reduction_surjective
+      (Multiplicative.ofAdd (1 : ZMod 4)) generator (A := A) (B := B) (𝟙 B : Rep.res reduction A ⟶ B)).f 6 (1 : ℤ) = (8 : ℤ) := by
+  dsimp only
+  rw [periodicModuleMap_f_apply reduction reduction_surjective _ generator, card_kernel]
+  rfl
+
+/-- On the actual ordinary integral group cohomology the refinement from
+C₂ to C₄ kills all classes in degree three and degree four. -/
+example :
+    let A := Rep.trivial ℤ H ℤ
+    let B := Rep.trivial ℤ G ℤ
+    groupCohomology.map reduction (A := A) (B := B) (𝟙 B : Rep.res reduction A ⟶ B) 3 = 0 ∧
+      groupCohomology.map reduction (A := A) (B := B) (𝟙 B : Rep.res reduction A ⟶ B) 4 = 0 := by
+  dsimp only
+  constructor
+  · apply groupCohomology_map_odd_eq_zero reduction reduction_surjective
+      (Multiplicative.ofAdd (1 : ZMod 4)) generator _ 3 (by decide)
+    rw [card_kernel]
+    change Nat.card (ZMod 2) ∣ _
+    simp [Nat.card_eq_fintype_card]
+  · apply groupCohomology_map_even_eq_zero reduction reduction_surjective
+      (Multiplicative.ofAdd (1 : ZMod 4)) generator _ 4 (by decide) (by decide)
+    rw [card_kernel]
+    change Nat.card (ZMod 4) ∣ _
+    simp [Nat.card_eq_fintype_card]
 
 end HigherToposTheory.Examples.CyclicPeriodicRefinement
