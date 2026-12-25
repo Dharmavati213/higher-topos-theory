@@ -222,7 +222,7 @@ private def sievePrecompAction {C : SSet.{u}} {c : C _⦋0⦌}
     ⟨(eComp SSet.{u} y.unop x.unop (printedYonedaObject c)).app d (p.2, p.1.val), by
       rcases d with ⟨d⟩
       intro i
-      let α : op d ⟶ op ⦋0⦌ := (SimplexCategory.const ⦋0⦌ d i).op
+      let α : op d ⟶ op ⦋0⦌ := i.op
       have hnat := ConcreteCategory.congr_hom
         ((eComp SSet.{u} y.unop x.unop (printedYonedaObject c)).naturality α)
         (show ((y.unop ⟶[SSet.{u}] x.unop) ⊗ (x.unop ⟶[SSet.{u}] printedYonedaObject c)).obj (op d) from
@@ -856,17 +856,12 @@ private theorem range_mapπ₀_componentSubcomplex_ι {Y : SSet.{u}} [Y.KanCompl
   · rintro ⟨x, rfl⟩
     obtain ⟨z, rfl⟩ := π₀.mk_surjective x
     rw [mapπ₀_mk]
-    have hz := z.property 0
-    have hconst : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
-    rw [hconst, op_id, CategoryTheory.Functor.map_id] at hz
-    exact hz
+    exact (LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero (· ∈ P) z.val).1
+      z.property
   · intro hy
     obtain ⟨g, rfl⟩ := π₀.mk_surjective y
     let z : (componentSubcomplex Y P : SSet.{u}) _⦋0⦌ :=
-      ⟨g, fun i ↦ by
-        have hconst : SimplexCategory.const ⦋0⦌ ⦋0⦌ i = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
-        rw [hconst, op_id, CategoryTheory.Functor.map_id]
-        exact hy⟩
+      ⟨g, (LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero (· ∈ P) g).2 hy⟩
     exact ⟨π₀.mk z, mapπ₀_mk _ z⟩
 
 private theorem printedYoneda_eval_vertex {C : SSet.{u}} (d w : C _⦋0⦌) :
@@ -1535,18 +1530,11 @@ private theorem injective_mapπ₀_componentSubcomplex_ι {Y : SSet.{u}} [Y.KanC
     Function.Injective (mapπ₀ (componentSubcomplex Y P).ι) := by
   let Z : SSet.{u} := componentSubcomplex Y P
   have hlift : ∀ {z : Y _⦋0⦌}, π₀.mk z ∈ P →
-      ∃ w : Z _⦋0⦌, w.val = z := by
-    intro z hz
-    refine ⟨⟨z, fun i ↦ ?_⟩, rfl⟩
-    have hc : SimplexCategory.const ⦋0⦌ ⦋0⦌ i = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
-    rw [hc, op_id, CategoryTheory.Functor.map_id]
-    exact hz
-  have hmem_of_sub : ∀ (w : Z _⦋0⦌), π₀.mk w.val ∈ P := by
-    intro w
-    have hw := w.property 0
-    have hc : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := Subsingleton.elim _ _
-    rw [hc, op_id, CategoryTheory.Functor.map_id] at hw
-    exact hw
+      ∃ w : Z _⦋0⦌, w.val = z := fun {z} hz ↦
+    ⟨⟨z, (LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero (· ∈ P) z).2 hz⟩,
+      rfl⟩
+  have hmem_of_sub : ∀ (w : Z _⦋0⦌), π₀.mk w.val ∈ P := fun w ↦
+    (LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero (· ∈ P) w.val).1 w.property
   have hgen : ∀ {u v : Y _⦋0⦌},
       Relation.EqvGen (fun a b : Y _⦋0⦌ ↦ Nonempty (Y.Edge a b)) u v →
       ∀ (x y : Z _⦋0⦌), x.val = u → y.val = v →
@@ -1571,19 +1559,20 @@ private theorem injective_mapπ₀_componentSubcomplex_ι {Y : SSet.{u}} [Y.KanC
     | rel u v h =>
       intro x y hx hy
       obtain ⟨e⟩ := h
-      have hmem : ∀ i : Fin 2, π₀.mk (Y.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ i).op e.edge) ∈ P := by
-        intro i
-        fin_cases i
-        · have h0 : Y.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨0, by decide⟩).op e.edge = u := by
-            have : SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨0, by decide⟩ = SimplexCategory.δ (1 : Fin 2) := by
-              ext k; fin_cases k; rfl
-            rw [this]; exact e.src_eq
-          dsimp only; rw [h0, ← hx]; exact hmem_of_sub x
-        · have h1 : Y.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨1, by decide⟩).op e.edge = v := by
-            have : SimplexCategory.const ⦋0⦌ ⦋1⦌ ⟨1, by decide⟩ = SimplexCategory.δ (0 : Fin 2) := by
-              ext k; fin_cases k; rfl
-            rw [this]; exact e.tgt_eq
-          dsimp only; rw [h1, ← hy]; exact hmem_of_sub y
+      have hmem : e.edge ∈ (componentSubcomplex Y P).obj (op ⦋1⦌) := by
+        intro f
+        have hf : f = SimplexCategory.δ (1 : Fin 2) ∨ f = SimplexCategory.δ (0 : Fin 2) := by
+          have hk : f.toOrderHom 0 = 0 ∨ f.toOrderHom 0 = 1 := by
+            generalize f.toOrderHom 0 = j
+            fin_cases j <;> simp
+          rcases hk with hk | hk
+          · left; apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext k; fin_cases k; exact hk
+          · right; apply SimplexCategory.Hom.ext; apply OrderHom.ext; funext k; fin_cases k; exact hk
+        rcases hf with rfl | rfl
+        · change π₀.mk (Y.δ 1 e.edge) ∈ P
+          rw [e.src_eq, ← hx]; exact hmem_of_sub x
+        · change π₀.mk (Y.δ 0 e.edge) ∈ P
+          rw [e.tgt_eq, ← hy]; exact hmem_of_sub y
       exact Relation.EqvGen.rel _ _
         ⟨Edge.mk ⟨e.edge, hmem⟩ (Subtype.ext (e.src_eq.trans hx.symm))
           (Subtype.ext (e.tgt_eq.trans hy.symm))⟩
