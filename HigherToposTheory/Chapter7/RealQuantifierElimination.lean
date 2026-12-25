@@ -2089,4 +2089,3 @@ theorem real_hasUniformFrontierBound : HasUniformFrontierBound realORingLang ℝ
           exact Nat.add_le_add Polynomial.natDegree_map_le ih
 
 end HigherToposTheory.RealSemialgebraic
-
