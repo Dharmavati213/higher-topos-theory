@@ -2052,6 +2052,7 @@ public import HigherToposTheory.Chapter3.CatInfinityOppositeInvolution
 public import HigherToposTheory.Chapter3.ColorFiberMarkedAnodyne
 public import HigherToposTheory.Chapter3.CylinderLifting
 public import HigherToposTheory.Chapter3.EnrichedKanProbeCounterexample
+public import HigherToposTheory.Chapter3.EnrichedModel.ChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkPathObject
 public import HigherToposTheory.Chapter3.EnrichedModel.ChunkReplacement
@@ -2059,6 +2060,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquiv
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedQuillenEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization
+public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkEnlargement
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunks
 public import HigherToposTheory.Chapter3.EnrichedModel.DiagramClasses
