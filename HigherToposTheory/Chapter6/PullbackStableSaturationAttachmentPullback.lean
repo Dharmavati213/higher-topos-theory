@@ -2,7 +2,7 @@ module
 
 public import HigherToposTheory.Chapter6.PullbackStableSaturationAttachmentComposite
 import all HigherToposTheory.Chapter6.PullbackStableSaturationAttachmentComposite
-import all HigherToposTheory.Chapter6.PullbackStableSaturation
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 import all HigherToposTheory.Chapter6.ContinuousOrdinalDiagrams
 import all HigherToposTheory.Chapter6.UniversalColimits
 import all HigherToposTheory.Chapter4.Cofinality

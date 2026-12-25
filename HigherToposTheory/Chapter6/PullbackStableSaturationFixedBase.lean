@@ -1,8 +1,8 @@
 module
 
-public import HigherToposTheory.Chapter6.PullbackStableSaturation
+public import HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 public import HigherToposTheory.Chapter5.IndObjects
-import all HigherToposTheory.Chapter6.PullbackStableSaturation
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter2.InfinityColimits
 import all HigherToposTheory.Chapter5.StronglySaturatedUndercategories

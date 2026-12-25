@@ -8,7 +8,7 @@ public import HigherToposTheory.Chapter5.AccessibleSmallSetLocalization
 import all HigherToposTheory.Chapter5.AccessibleSmallSetLocalization
 import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
-import all HigherToposTheory.Chapter6.PullbackStableSaturation
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 import all LeanFormalizations.Quasicategories.ArrowHomotopyComparison
 
 /-!

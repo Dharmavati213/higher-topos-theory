@@ -19,6 +19,7 @@ import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
 import all HigherToposTheory.Chapter5.AccessibleJoyalHomotopyPullbacks
 import all HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import all HigherToposTheory.Chapter5.LocallySmallQuasicategories
 import HigherToposTheory.Chapter2.InfinityColimits

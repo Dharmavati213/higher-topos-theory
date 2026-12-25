@@ -9,7 +9,7 @@ import all HigherToposTheory.Chapter5.PrintedOppositeYonedaRestriction
 import all HigherToposTheory.Chapter4.LimitSectionCriterion
 public import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 import all HigherToposTheory.Chapter4.StrictKanPullbacks
-import all HigherToposTheory.Chapter6.PullbackStableSaturation
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter2.OrdinaryCoherentBase
 import all HigherToposTheory.Chapter5.PrintedYonedaStrictSectionEquivalence

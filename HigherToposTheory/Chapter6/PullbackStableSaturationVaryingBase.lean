@@ -1,10 +1,10 @@
 module
 
-public import HigherToposTheory.Chapter6.PullbackStableSaturation
+public import HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 public import HigherToposTheory.Chapter5.CompactPushouts
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.CenterComparisonCoordinates
-import all HigherToposTheory.Chapter6.PullbackStableSaturation
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import all HigherToposTheory.Chapter5.StronglySaturatedUndercategories
 import all HigherToposTheory.Chapter6.TruncatedCoproductMorphisms

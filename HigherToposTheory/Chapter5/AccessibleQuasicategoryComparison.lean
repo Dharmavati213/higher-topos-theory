@@ -5,8 +5,9 @@ public import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
 public import HigherToposTheory.Chapter5.AccessibleFunctorIndExtension
 import all HigherToposTheory.Chapter5.KappaAccessibleQuasicategories
 import all HigherToposTheory.Chapter5.IndAmbientEquivalenceCriterion
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import all HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 import HigherToposTheory.Chapter5.CompactObjectsHomotopyPullbacks
 import HigherToposTheory.Chapter5.CompactPresheaves
 

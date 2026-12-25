@@ -1,7 +1,7 @@
 module
 
-public import HigherToposTheory.Chapter6.PullbackStableSaturation
-import all HigherToposTheory.Chapter6.PullbackStableSaturation
+public import HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 import all HigherToposTheory.Chapter6.ContinuousOrdinalDiagrams
 public import HigherToposTheory.Chapter5.StronglySaturatedUndercategories
 import all HigherToposTheory.Chapter5.StronglySaturatedUndercategories

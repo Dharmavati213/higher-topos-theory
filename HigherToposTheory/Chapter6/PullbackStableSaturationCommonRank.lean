@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter6.PullbackStableSaturation
+public import HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 public import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
 public import HigherToposTheory.Chapter5.TauCompactSmallLimits
 public import HigherToposTheory.Chapter5.RightExact
@@ -10,7 +10,7 @@ import all HigherToposTheory.Chapter6.GiraudFiniteSite
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 import HigherToposTheory.Chapter4.InfinityColimitComparison
-import all HigherToposTheory.Chapter6.PullbackStableSaturation
+import all HigherToposTheory.Chapter6.PullbackStableSaturationCompactGenerators
 
 /-!
 # The common compact rank in HTT 6.2.1.2
