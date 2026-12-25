@@ -2612,6 +2612,7 @@ public import HigherToposTheory.Chapter7.OrderedFormulaLoci
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
+public import HigherToposTheory.Chapter7.OrdinarySiteSheaves
 public import HigherToposTheory.Chapter7.OrdinaryTruncatedPresheaves
 public import HigherToposTheory.Chapter7.PadicAbelianSheaves
 public import HigherToposTheory.Chapter7.PadicAbelianStalk
