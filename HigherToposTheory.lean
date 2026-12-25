@@ -2410,6 +2410,7 @@ public import HigherToposTheory.Chapter6.NToposCechInduction
 public import HigherToposTheory.Chapter6.NToposCoproductStability
 public import HigherToposTheory.Chapter6.NToposCoverByValues
 public import HigherToposTheory.Chapter6.NToposEssentialImage
+public import HigherToposTheory.Chapter6.NToposGiraudAxioms
 public import HigherToposTheory.Chapter6.NToposKernelPairTruncation
 public import HigherToposTheory.Chapter6.NToposSheafEquivalence
 public import HigherToposTheory.Chapter6.NToposValueTruncation
