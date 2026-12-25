@@ -35,12 +35,12 @@ private theorem preservation_of_adjacentModel_iff
     {B : SSet.{u+1}} [B.Quasicategory] {C : SSet.{max (u+1) w}} [C.Quasicategory]
     {e : A.{u,w}.obj B ⟶ C} (he : categoricalEquivalences e)
     {F : C ⟶ A.{u,w}.obj spaces.{u}} {G : B ⟶ spaces.{u}} (hG : A.{u,w}.map G = e ≫ F) :
-    PreservesLimitsOfSmallShapes.{max (u+1) w,u} F ↔
-      PreservesLimitsOfSmallShapes.{u+1,u} G := by
+    PreservesSmallLimits.{u,max (u+1) w} F ↔
+      PreservesSmallLimits.{u,u+1} G := by
   let : (A.{u,w}.obj B).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
   let : (A.{u,w}.obj spaces.{u}).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
-  exact (preservesLimitsOfSmallShapes_comp_equivalence_iff he F).symm.trans
-    (hG ▸ preservesLimitsOfSmallShapes_lift_iff.{u,u+1,w} G)
+  exact (preservesSmallLimits_comp_equivalence_iff he F).symm.trans
+    (hG ▸ preservesSmallLimits_lift_iff.{u,u+1,w} G)
 
 /-- The original classified left fibration in the ambient universe has an
 initial vertex exactly when the original functor is accessible and preserves
@@ -51,7 +51,7 @@ theorem initial_ambientClassifier_iff
     (f : Over.mk p ⟶ ambientClassifierPullback F) (hf : categoricalEquivalences f.left) :
     (∃ x : E _⦋0⦌, LeanFormalizations.Quasicategories.IsInitial E x) ↔
       (∃ κ : Cardinal.{u}, IsSmallKappaContinuous.{max (u+1) w,u,u} F κ) ∧
-        PreservesLimitsOfSmallShapes.{max (u+1) w,u} F := by
+        PreservesSmallLimits.{u,max (u+1) w} F := by
   obtain ⟨B, hB, e, he, hP⟩ := exists_adjacent_presentable_model hC
   let ff := fullyFaithfulSSetULift.{u+1,w}
   let G := ff.preimage (e ≫ F)
@@ -79,7 +79,7 @@ theorem corepresentable_iff_accessible_and_preservesSmallLimits_inAmbient
     (∃ x : E _⦋0⦌, ∀ s : C _⦋0⦌, IsIso (toKanHomotopyCategory.map
       (ambientCorepresentingMap F (f.left.app (op ⦋0⦌) x) s))) ↔
       (∃ κ : Cardinal.{u}, IsSmallKappaContinuous.{max (u+1) w,u,u} F κ) ∧
-        PreservesLimitsOfSmallShapes.{max (u+1) w,u} F := by
+        PreservesSmallLimits.{u,max (u+1) w} F := by
   let : (Over.mk p).left.Quasicategory := leftFibrationTotal_quasicategory hp
   let : (ambientClassifierPullback F).left.Quasicategory :=
     leftFibrationTotal_quasicategory (leftFibrations_ambientClassifierPullback F)

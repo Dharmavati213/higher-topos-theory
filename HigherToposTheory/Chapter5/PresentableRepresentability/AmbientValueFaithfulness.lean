@@ -7,7 +7,7 @@ import all HigherToposTheory.Chapter3.LeftFibrationsOverRightCones
 import LeanFormalizations.Quasicategories.RightConeSeparatedLabels
 import all HigherToposTheory.Chapter2.NCategories
 import all HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 
 open CategoryTheory EnrichedCategory MonoidalCategory Opposite SSet SimplicialThickening
 open LeanFormalizations.Quasicategories
