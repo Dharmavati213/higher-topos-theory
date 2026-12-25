@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter1.EnrichedQuillenAdjunctions
 public import HigherToposTheory.Chapter3.EnrichedModel.LargeEnrichedWeakEquivalences
+public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedEnrichedEquivalence
 public import HigherToposTheory.Chapter1.SimplicialGeometricEnrichment
 
 /-!
@@ -29,6 +30,11 @@ This is weaker than the source text, where `L` is monoidal, which fails in gener
 If the weak equivalences of `S` are stable under tensor products, then the localization of
 the Book applies.
 
+Condition (1) is also stated as in HTT Proposition A.2.5.1, that the left derived functor is an
+equivalence, and condition (2) also as a genuine equivalence of `hS`-enriched categories: after
+change of enrichment along `L`, the functor `D° ⥤ C°` has an enriched quasi-inverse with both
+comparison isomorphisms.
+
 The categories `C` and `D` may be large and need not have the same universes, as in
 [HTT Remark A.3.1.11](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=873).
 -/
@@ -38,6 +44,7 @@ The categories `C` and `D` may be large and need not have the same universes, as
 noncomputable section
 
 open CategoryTheory CategoryTheory.MonoidalCategory HomotopicalAlgebra MorphismProperty
+open LeanFormalizations.Quasicategories (enrichedFunctorTransport)
 
 universe s v u v₁ u₁ v₂ u₂ v' u'
 
@@ -267,6 +274,43 @@ theorem quillenEquivalence_iff_enrichedWeakEquivalences [(weakEquivalences S).Is
   (quillenEquivalence_iff_isEnrichedWeakEquivalence (homotopyBase S) hC hD q allCofibrant T T'
     hβ).trans (enrichedWeakEquivalences_objectULift_iff _).symm
 
+/-- **HTT Proposition A.3.1.10**, with condition (1) that the left derived functor of `F` is an
+equivalence of homotopy categories. The hypotheses are those of
+`quillenEquivalence_iff_isEnrichedWeakEquivalence`. -/
+theorem leftDerived_isEquivalence_iff_isEnrichedWeakEquivalence
+    {S' : Type u'} [Category.{v'} S'] [MonoidalCategory S'] (L : S ⥤ S') [L.LaxMonoidal]
+    [IsIso (Functor.LaxMonoidal.ε L)] [L.IsLocalization (weakEquivalences S)]
+    (hC : IsEnrichedModelCategory S C) (hD : IsEnrichedModelCategory S D)
+    (q : IsQuillenAdjunction adj) (allCofibrant : ∀ X : C, IsCofibrant X)
+    (T : EnrichedTensors S C) (T' : EnrichedTensors S D)
+    (hβ : ∀ (X : C) (K : S) [IsCofibrant X] [IsCofibrant K],
+      WeakEquivalence (T.tensorMate T' adj X K)) :
+    q.leftDerived.IsEquivalence ↔
+      IsEnrichedWeakEquivalence L (weakEquivalences S) (q.bifibrantRestriction allCofibrant) :=
+  q.left_isEquivalence_iff_criterion.trans
+    (quillenEquivalence_iff_isEnrichedWeakEquivalence L hC hD q allCofibrant T T' hβ)
+
+/-- **HTT Proposition A.3.1.10**, with condition (2) as an equivalence of `hS`-enriched
+categories. Under the hypotheses of `quillenEquivalence_iff_isEnrichedWeakEquivalence`, the left
+derived functor of `F` is an equivalence if and only if the functor `D° ⥤ C°` given by `G`
+has, after change of enrichment along the localization `L : S ⥤ hS`, an enriched quasi-inverse
+with both comparison isomorphisms. -/
+theorem leftDerived_isEquivalence_iff_isEquivalence
+    {S' : Type u'} [Category.{v'} S'] [MonoidalCategory S'] (L : S ⥤ S') [L.LaxMonoidal]
+    [IsIso (Functor.LaxMonoidal.ε L)] [L.IsLocalization (weakEquivalences S)]
+    (hC : IsEnrichedModelCategory S C) (hD : IsEnrichedModelCategory S D)
+    (q : IsQuillenAdjunction adj) (allCofibrant : ∀ X : C, IsCofibrant X)
+    (T : EnrichedTensors S C) (T' : EnrichedTensors S D)
+    (hβ : ∀ (X : C) (K : S) [IsCofibrant X] [IsCofibrant K],
+      WeakEquivalence (T.tensorMate T' adj X K)) :
+    q.leftDerived.IsEquivalence ↔
+      LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+        (enrichedFunctorTransport L (q.bifibrantRestriction allCofibrant)) := by
+  rw [leftDerived_isEquivalence_iff_isEnrichedWeakEquivalence L hC hD q allCofibrant T T' hβ,
+    localizedEnrichedEquivalence_iff]
+  exact and_congr (forall_congr' fun X ↦ forall_congr' fun Y ↦ (weakEquivalence_iff _).symm)
+    Iff.rfl
+
 end EnrichedModelCategories
 
 section Simplicial
@@ -295,6 +339,22 @@ theorem quillenEquivalence_iff_isEnrichedWeakEquivalence_simplicial
   obtain ⟨T'⟩ := hD'.tensored
   exact quillenEquivalence_iff_isEnrichedWeakEquivalence (homotopyBase SSet.{s}) hC' hD' q
     allCofibrant T T' fun X K _ _ ↦ T.tensorMate_weakEquivalence hC hD q T' X K
+
+/-- **HTT Proposition A.3.1.10** for simplicial model categories, with condition (1) that the left
+derived functor is an equivalence and condition (2) that `D° ⥤ C°` becomes an equivalence of
+categories enriched in the homotopy category of simplicial sets. -/
+theorem leftDerived_isEquivalence_iff_isEquivalence_simplicial
+    (hC : IsSimplicialModelCategory.{s} C) (hD : IsSimplicialModelCategory.{s} D)
+    (q : IsQuillenAdjunction adj) (allCofibrant : ∀ X : C, IsCofibrant X) :
+    q.leftDerived.IsEquivalence ↔
+      LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+        (enrichedFunctorTransport (homotopyBase SSet.{s})
+          (q.bifibrantRestriction allCofibrant)) := by
+  rw [q.left_isEquivalence_iff_criterion,
+    quillenEquivalence_iff_isEnrichedWeakEquivalence_simplicial hC hD q allCofibrant,
+    localizedEnrichedEquivalence_iff]
+  exact and_congr (forall_congr' fun X ↦ forall_congr' fun Y ↦ (weakEquivalence_iff _).symm)
+    Iff.rfl
 
 end Simplicial
 
