@@ -1,7 +1,6 @@
 ref,reason
 1.2.3.3,proves only the fibrant clause and the unenriched comparison; the non-fibrant enriched case is open
 2.2.5.10,partial: the ledger note lists clauses of the remark that are not yet proved
-3.3.4.2,proves only the equivalence of conditions (2) and (3) and a reduction of (2) to nerves; the full equivalence is open
 4.1.2.10,ledger status is reused: the row is verified by shared smooth and proper base-change theorems
 4.2.1.8,ledger status is reused: the row is verified using shared mapping-space results
 4.2.4.5,"proved for the whole model category, and for chunks only with injective replacements; the printed chunk form is not proved (Hub #3965)"

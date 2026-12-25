@@ -42,7 +42,7 @@ unstraightening `Un⁺_φ(F)` along the counit `φ : ℭ[N(C)◁] ⟶ C◁`.
 
 This file builds that strictification and unstraightening model:
 
-1. **Discrete marked presheaves** (`discreteMarkedPresheaf`,
+1. **Discrete marked presheaves** (`discreteContravariantMarkedPresheaf`,
    `discreteMarkedDiagramFunctor`, `discreteNaturalMarkedPresheaf`): identifies
    `MarkedSimplicialPresheafDiagram (discreteSimplicialCategory (Cat.of D))`
    with ordinary contravariant functors `Dᵒᵖ ⥤ MarkedSSet.{u}`.
@@ -119,7 +119,7 @@ theorem discreteContravariantPresheaf_action_app (F : Dᵒᵖ ⥤ SSet.{u}) {d :
 
 /-- Regard an ordinary contravariant diagram `F : Dᵒᵖ ⥤ MarkedSSet.{u}` as an enriched marked
 simplicial presheaf diagram on the discrete simplicial category `D`. -/
-@[expose] def discreteMarkedPresheaf (F : Dᵒᵖ ⥤ MarkedSSet.{u}) :
+@[expose] def discreteContravariantMarkedPresheaf (F : Dᵒᵖ ⥤ MarkedSSet.{u}) :
     MarkedSimplicialPresheafDiagram (discreteSimplicialCategory (Cat.of D)) where
   diagram := ⟨discreteContravariantPresheaf (F ⋙ MarkedSSet.forget)⟩
   marked x := (F.obj (op x)).marked
@@ -141,15 +141,15 @@ simplicial presheaf diagram on the discrete simplicial category `D`. -/
     rw [hEq]
     exact (F.map f.op).map_mem he
 
-/-- The value of `discreteMarkedPresheaf F` at `d : D` is `F.obj (op d)`. -/
-@[simp] theorem discreteMarkedPresheaf_value (F : Dᵒᵖ ⥤ MarkedSSet.{u}) (d : D) :
-    (discreteMarkedPresheaf F).value d = F.obj (op d) :=
+/-- The value of `discreteContravariantMarkedPresheaf F` at `d : D` is `F.obj (op d)`. -/
+@[simp] theorem discreteContravariantMarkedPresheaf_value (F : Dᵒᵖ ⥤ MarkedSSet.{u}) (d : D) :
+    (discreteContravariantMarkedPresheaf F).value d = F.obj (op d) :=
   rfl
 
-/-- The action of `discreteMarkedPresheaf F` applies the functor `F` to the underlying arrow. -/
-theorem discreteMarkedPresheaf_action_app (F : Dᵒᵖ ⥤ MarkedSSet.{u})
+/-- The action of `discreteContravariantMarkedPresheaf F` applies the functor `F` to the underlying arrow. -/
+theorem discreteContravariantMarkedPresheaf_action_app (F : Dᵒᵖ ⥤ MarkedSSet.{u})
     {x y : D} (f : x ⟶ y) (d : SimplexCategoryᵒᵖ) (z : (F.obj (op y)).obj.obj d) :
-    ((discreteMarkedPresheaf F).diagram.presheaf.action x y).app d ⟨f, z⟩ =
+    ((discreteContravariantMarkedPresheaf F).diagram.presheaf.action x y).app d ⟨f, z⟩ =
       (F.map f.op).hom.app d z :=
   discreteContravariantPresheaf_action_app (F ⋙ MarkedSSet.forget) x y f z
 
@@ -200,18 +200,18 @@ presheaf diagram on the discrete simplicial category `D`. -/
       (discreteArrowAction_app M f.unop d v).symm
 
 /-- Every marked simplicial presheaf diagram on the discrete simplicial category `D` is canonically
-isomorphic to `discreteMarkedPresheaf (discreteMarkedDiagramFunctor M)`. -/
-def discreteMarkedPresheafIso
+isomorphic to `discreteContravariantMarkedPresheaf (discreteMarkedDiagramFunctor M)`. -/
+def discreteContravariantMarkedPresheafIso
     (M : MarkedSimplicialPresheafDiagram (discreteSimplicialCategory (Cat.of D))) :
-    discreteMarkedPresheaf (discreteMarkedDiagramFunctor M) ≅ M :=
+    discreteContravariantMarkedPresheaf (discreteMarkedDiagramFunctor M) ≅ M :=
   MarkedSimplicialPresheafDiagram.isoOfValues _ _ (fun x ↦ Iso.refl (M.value x)) fun x y ↦ by
     apply SSet.hom_ext
     intro d
     apply ConcreteCategory.hom_ext
     rintro ⟨f, z⟩
-    change ((discreteMarkedPresheaf (discreteMarkedDiagramFunctor M)).diagram.presheaf.action x y).app d
+    change ((discreteContravariantMarkedPresheaf (discreteMarkedDiagramFunctor M)).diagram.presheaf.action x y).app d
         ⟨f, z⟩ = (M.diagram.presheaf.action x y).app d ⟨f, z⟩
-    exact (discreteMarkedPresheaf_action_app (discreteMarkedDiagramFunctor M) f d z).trans
+    exact (discreteContravariantMarkedPresheaf_action_app (discreteMarkedDiagramFunctor M) f d z).trans
       (discreteArrowAction_app M f d z)
 
 /-- The naturally marked enriched presheaf diagram on `discreteSimplicialCategory (Cat.of D)`
@@ -219,7 +219,7 @@ associated to a contravariant diagram `F : Dᵒᵖ ⥤ SSet.{u}` of small quasic
 @[expose] def discreteNaturalMarkedPresheaf (F : Dᵒᵖ ⥤ SSet.{u})
     (hF : ∀ x, (F.obj x).Quasicategory) :
     MarkedSimplicialPresheafDiagram (discreteSimplicialCategory (Cat.of D)) :=
-  discreteMarkedPresheaf (RelativeNerve.relativeNerveEquivalenceMarkedDiagram F hF)
+  discreteContravariantMarkedPresheaf (RelativeNerve.relativeNerveEquivalenceMarkedDiagram F hF)
 
 /-- Every value of `discreteNaturalMarkedPresheaf F hF` is a naturally marked small
 quasicategory. -/
@@ -255,9 +255,9 @@ def discreteNaturalMarkedPresheafRestrictIso {C : Type u} [SmallCategory C]
         ((discreteNaturalMarkedPresheaf (G.op ⋙ F) (fun a ↦ hF (G.op.obj a))).diagram.presheaf.action
           x' y').app d ⟨f', z⟩
       rw [hf]
-      have h1 := discreteMarkedPresheaf_action_app
+      have h1 := discreteContravariantMarkedPresheaf_action_app
         (RelativeNerve.relativeNerveEquivalenceMarkedDiagram F hF) (G.map f') d z
-      have h2 := discreteMarkedPresheaf_action_app
+      have h2 := discreteContravariantMarkedPresheaf_action_app
         (RelativeNerve.relativeNerveEquivalenceMarkedDiagram (G.op ⋙ F) (fun a ↦ hF (G.op.obj a)))
         f' d z
       exact h1.trans h2.symm
@@ -298,7 +298,7 @@ def discreteNaturalMarkedPresheafIsoOfNaturallyMarked
   rw [hEqHom x, hEqHom y]
   change ((discreteNaturalMarkedPresheaf F hF).diagram.presheaf.action x y).app d ⟨f, z⟩ =
     (M.diagram.presheaf.action x y).app d ⟨f, z⟩
-  exact (discreteMarkedPresheaf_action_app _ f d z).trans (discreteArrowAction_app M f d z)
+  exact (discreteContravariantMarkedPresheaf_action_app _ f d z).trans (discreteArrowAction_app M f d z)
 
 end DiscreteMarkedPresheaf
 
@@ -534,7 +534,7 @@ private def restrictOppositeDiagramIso (F : Dᵒᵖ ⥤ SSet.{u})
     (RelativeNerve.relativeNerveEquivalenceMarkedDiagram (F ⋙ SSet.opFunctor) hFop ⋙
       MarkedSSet.forget) (op (show D from x)) (op (show D from y))
       (show (show D from x) ⟶ (show D from y) from f).op z
-  have hr := discreteMarkedPresheaf_action_app
+  have hr := discreteContravariantMarkedPresheaf_action_app
     (RelativeNerve.relativeNerveEquivalenceMarkedDiagram F hF)
     (show (show D from x) ⟶ (show D from y) from f) d
     (((hvalIso y).hom).hom.app d z)

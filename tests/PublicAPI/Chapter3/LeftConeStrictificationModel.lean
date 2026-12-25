@@ -4,11 +4,11 @@ import HigherToposTheory
 
 -- LeftConeStrictificationModel (HTT Proposition 3.3.4.2, strictification and unstraightening model)
 example : List Lean.Name :=
-  [``HigherToposTheory.discreteMarkedPresheaf,
-    ``HigherToposTheory.discreteMarkedPresheaf_value,
-    ``HigherToposTheory.discreteMarkedPresheaf_action_app,
+  [``HigherToposTheory.discreteContravariantMarkedPresheaf,
+    ``HigherToposTheory.discreteContravariantMarkedPresheaf_value,
+    ``HigherToposTheory.discreteContravariantMarkedPresheaf_action_app,
     ``HigherToposTheory.discreteMarkedDiagramFunctor,
-    ``HigherToposTheory.discreteMarkedPresheafIso,
+    ``HigherToposTheory.discreteContravariantMarkedPresheafIso,
     ``HigherToposTheory.discreteNaturalMarkedPresheaf,
     ``HigherToposTheory.discreteNaturalMarkedPresheaf_isNaturallyMarked,
     ``HigherToposTheory.discreteNaturalMarkedPresheafRestrictIso,
