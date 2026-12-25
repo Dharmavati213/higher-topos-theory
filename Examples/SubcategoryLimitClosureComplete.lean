@@ -29,7 +29,7 @@ exported theorems of `HigherToposTheory.Chapter5.SubcategoryLimitClosureComplete
    `(colimitSubcategory emptyShape1).subcomplex`, showing that objectwise existence of colimits
    without transition preservation is insufficient.
 3. **Discharged `PrRKappaLimits` inputs**:
-   Direct witnesses of `largeCatInfinityHasSmallLimits.{0}` and
+   Direct witnesses of `HigherToposTheory.SubcategoryLimitClosureComplete.largeCatInfinityHasSmallLimits.{0}` and
    `largeCatKappaFiltered_isClosedUnderSmallLimitDiagrams Cardinal.isRegular_aleph0`.
 4. **Combined HTT Proposition 5.4.7.11 + Remarks 5.4.7.12 & 5.4.7.13**:
    Invoking `colimitSubcategory_locallyCocartesianSections` on the coCartesian fibration
@@ -211,12 +211,12 @@ example :
 
 /-! ### 3. Discharged `PrRKappaLimits` inputs -/
 
-/-- Direct instantiation of `largeCatInfinityHasSmallLimits.{0}` and
+/-- Direct instantiation of `HigherToposTheory.SubcategoryLimitClosureComplete.largeCatInfinityHasSmallLimits.{0}` and
 `largeCatKappaFiltered_isClosedUnderSmallLimitDiagrams` at `κ = ℵ₀`. -/
 example :
     LargeCatInfinityHasSmallLimits.{0} ∧
       IsClosedUnderSmallLimitDiagrams.{0} (largeCatKappaFiltered.{0} Cardinal.aleph0.{0}) :=
-  ⟨largeCatInfinityHasSmallLimits.{0},
+  ⟨HigherToposTheory.SubcategoryLimitClosureComplete.largeCatInfinityHasSmallLimits.{0},
     largeCatKappaFiltered_isClosedUnderSmallLimitDiagrams Cardinal.isRegular_aleph0⟩
 
 /-! ### 4. Combined HTT Proposition 5.4.7.11 + Remarks 5.4.7.12 & 5.4.7.13 -/

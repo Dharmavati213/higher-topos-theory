@@ -8,17 +8,14 @@ ref,reason
 5.3.6.10,partial: assumes a same-universe family of free cocompletions; the ledger note lists what is missing
 5.4.1.6,the assertions about weak homotopy equivalences and the Wall finiteness obstruction are missing
 5.4.1.8,"ledger status is refuted: the printed essential-smallness conclusion fails, and the corrected conclusion is proved"
-5.4.2.18,only the objectwise characterization and canonical representative; the functor Ind_kappa from Cat_infinity to Acc_kappa is not constructed
 5.4.7.4,headline uses compact-generation accessibility; row not re-reviewed since 5.4.2.2 (1) <=> (3) landed
 5.4.7.10,"corrected form proved unconditionally (requires subcategories closed under equivalence, erratum Hub #3700); printed un-replete statement fails"
 5.4.7.11,"corrected form only: assumes repleteness and a strict-limit encoding of (a), which are not in the printed statement"
 5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
 5.4.7.17,"conditional on planned inputs, coCartesian case only"
-5.5.3.7,partial: the first assertion and a fixed-target equivalence are proved; the left adjointness of S ↦ P(S) is missing
 5.5.4.17,the right adjoint f* is supplied as a hypothesis; its existence for a colimit-preserving f is Corollary 5.5.2.9 (planned)
 5.5.6.22,assumes a truncation functor or an infinity-topos; its existence for presentable C (Proposition 5.5.6.18) is not proved
 5.5.7.7,"defines the notation, but the restricted equivalence between Pr^L_kappa and (Pr^R_kappa)^op that it asserts is not formalized"
-6.2.1.6,accessibility is proved only when small colimits are universal (the hypothesis of 6.2.1.5 used by the printed proof); left exactness and the infinity-topos case are proved
 6.3.3.3,partial: accessibility of the ambient section category is not yet proved
 6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
 6.3.5.3,"the equivalence is proved on homotopy categories only, not for the infinity-categories of etale morphisms"
@@ -30,7 +27,6 @@ ref,reason
 6.5.1.15,ledger status is refuted: only the finite-degree correction is proved
 6.5.4.7,proves only the definitions and some consequences of the remark
 7.1.4.1,ledger status is refuted: only a corrected statement is proved
-7.1.4.2,"partial, paracompact case only"
 7.1.6.3,assumes a geometric morphism to spaces; Proposition 6.3.4.1 is not proved
 7.1.6.5,the functor on the homotopy category of all infinity-topoi is missing; Proposition 6.3.4.1 is not proved
 7.1.6.6,only independence of the choices is proved; the functor from RTop to Pro(S) is missing
