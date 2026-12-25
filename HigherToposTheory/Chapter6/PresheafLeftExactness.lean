@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter5.IndObjects
 public import HigherToposTheory.Chapter6.LeftExactLocalizations.Forward
 public import HigherToposTheory.Chapter5.PresheafSlices
 public import HigherToposTheory.Chapter6.SliceTopoi
-import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
+import all HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 import HigherToposTheory.Chapter5.RightExactUniverse
 import HigherToposTheory.Chapter6.GiraudLeftExactness

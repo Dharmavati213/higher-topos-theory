@@ -6,7 +6,8 @@ public import HigherToposTheory.Chapter6.TopologicalLocalizations.DiscreteSheafT
 public import HigherToposTheory.Chapter5.OppositeYonedaColimitEnlargement
 public import HigherToposTheory.Chapter5.RightExactColimits
 public import Mathlib.CategoryTheory.Monoidal.Closed.Functor
-import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
+public import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
+import all HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import LeanFormalizations.Quasicategories.RightExactColimits
 import LeanFormalizations.Quasicategories.FunctionSpaceVertices
 import LeanFormalizations.Quasicategories.OppositeCoconeFibers
