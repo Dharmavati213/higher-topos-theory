@@ -2580,6 +2580,7 @@ public import HigherToposTheory.Chapter7.ResolutionGlobalSectionCohomology
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
 public import HigherToposTheory.Chapter7.SheafGerms
 public import HigherToposTheory.Chapter7.SimplexGradedFrontier
+public import HigherToposTheory.Chapter7.SpaceSheafSubterminalOpens
 public import HigherToposTheory.Chapter7.SpacesArrowsOverEdge
 public import HigherToposTheory.Chapter7.SpacesConnectivityInduction
 public import HigherToposTheory.Chapter7.SpacesFibrePoints
@@ -2594,6 +2595,8 @@ public import HigherToposTheory.Chapter7.SpectralQuotientSheafDescent
 public import HigherToposTheory.Chapter7.SphereComultiplication
 public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.StrictLocalLifting
+public import HigherToposTheory.Chapter7.SubterminalOpenSheaves
+public import HigherToposTheory.Chapter7.SubterminalTowerDescent
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.HypercompletionTruncatedTests
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
