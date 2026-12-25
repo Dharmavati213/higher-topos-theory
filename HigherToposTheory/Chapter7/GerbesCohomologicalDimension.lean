@@ -90,7 +90,7 @@ proof of Theorem 7.2.2.29. For every `k`-gerbe `x` with `k ≥ 2` there is an Ei
 section `c : t ⟶ E` (the class of `x` in `H^{k+1}(X; A)`) such that `x` has a global section if and
 only if `c` is the base point `t ⟶ s ⟶ E`. The source proves this for every `∞`-topos; it is not
 proved here. -/
-def GerbeObstructionClasses (t : C _⦋0⦌) : Prop :=
+@[expose] def GerbeObstructionClasses (t : C _⦋0⦌) : Prop :=
   ∀ k : ℕ, 2 ≤ k → ∀ x : C _⦋0⦌, IsGerbe k x →
     ∃ (p : ((ihom (Δ[1] : SSet.{u})).obj C) _⦋0⦌)
       (c : HomotopyCategory.mk t ⟶ HomotopyCategory.mk ((arrowEndpoint C 1).app (op ⦋0⦌) p)),
@@ -235,7 +235,7 @@ theorem IsInfinityTopos.hasCohomologicalDimensionLE_of_hasTruncatedConnectiveGlo
   exact hasCohomologicalDimensionLE_iff.2 fun k hk p hp ↦
     (hEM k hk p hp.isEilenbergMacLaneObject).2
 
-/-- **HTT Theorem 7.2.2.29.** Let `X` be an `∞`-topos with final object `t` and let `n ≥ 2`. Then
+/-- **HTT Theorem 7.2.2.29, assuming gerbe obstruction classes.** Let `X` be an `∞`-topos with final object `t` and let `n ≥ 2`. Then
 `X` has cohomological dimension `≤ n` (HTT Definition 7.2.2.18) if and only if every `n`-connective
 truncated object of `X` has a global section. The implication from right to left is unconditional;
 the other one assumes the classification of gerbes, HTT Corollary 7.2.2.27 with Remark 7.2.2.28
