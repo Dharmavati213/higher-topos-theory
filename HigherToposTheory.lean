@@ -2295,6 +2295,7 @@ public import HigherToposTheory.Chapter5.FiniteWeakEquivalenceModels
 public import HigherToposTheory.Chapter5.FixedSourceColimits
 public import HigherToposTheory.Chapter5.FixedSourceComma
 public import HigherToposTheory.Chapter5.FixedSourceFactorization
+public import HigherToposTheory.Chapter5.FreeCocompletionIdempotent
 public import HigherToposTheory.Chapter5.FreeCocompletionTransitivity
 public import HigherToposTheory.Chapter5.GeneratedLocalSmallness
 public import HigherToposTheory.Chapter5.HomotopyGroupsUniverseLift
