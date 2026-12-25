@@ -293,7 +293,7 @@ private theorem isColimitDiagram_arrow_of_endpoints {X K : SSet.{u}} [X.Quasicat
 
 /-- Every presentable quasicategory admits pullbacks (`IsCartesianFibration (arrowEndpoint X 1)`),
 in any ambient universe `max (w + 1) v`. -/
-theorem IsPresentableQuasicategory.isCartesianFibration_arrowTarget
+theorem IsPresentableQuasicategory.isCartesianFibration_arrowTarget_forTopologicalLocalization
     {X : SSet.{max (w + 1) v}} [X.Quasicategory]
     (hX : IsPresentableQuasicategory.{w, max (w + 1) v} X) :
     IsCartesianFibration (arrowEndpoint X 1) := by
@@ -359,7 +359,7 @@ theorem IsPresentableQuasicategory.exists_kappa_accessible_and_hasUniversalFilte
     IsKappaAccessibleQuasicategoryInAmbient.isKappaAccessibleQuasicategory hκ ⟨A, hA, e, he⟩
   obtain ⟨g, -, -, L, hAdj, hG, hCont⟩ :=
     exists_accessiblePresheafReflector_of_indPresentation hκ he hColim
-  have hCartX : IsCartesianFibration (arrowEndpoint X 1) := hX.isCartesianFibration_arrowTarget
+  have hCartX : IsCartesianFibration (arrowEndpoint X 1) := hX.isCartesianFibration_arrowTarget_forTopologicalLocalization
   refine ⟨κ, hκ, hAcc, fun K hKsmall hKf ↦ ?_⟩
   let P := PresheafAmbient.presheaves.{w, v} A
   let : P.Quasicategory := (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2
@@ -771,7 +771,7 @@ theorem IsTopologicalStronglySaturated.exists_small_monomorphism_generators_of_i
   obtain ⟨κ, -, hAcc, hUnivK⟩ :=
     hX.exists_kappa_accessible_and_hasUniversalFilteredColimits
   have hColim : PresheafAmbient.AdmitsSmallColimits.{w, max (w + 1) v} X := hX.2
-  have hCart : IsCartesianFibration (arrowEndpoint X 1) := hX.isCartesianFibration_arrowTarget
+  have hCart : IsCartesianFibration (arrowEndpoint X 1) := hX.isCartesianFibration_arrowTarget_forTopologicalLocalization
   have hHom : ∀ x y : X _⦋0⦌, Small.{w} (HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :=
     fun x y ↦ small_hom_of_isEssentiallySmallSpace (hX.1.1 x y)
   obtain ⟨-, B, hB, hBs, f, -, -, hpres⟩ := id hAcc

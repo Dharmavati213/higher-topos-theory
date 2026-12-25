@@ -425,7 +425,7 @@ theorem not_hasSmallUniversalColimits_pentagon : ¬ HasSmallUniversalColimits.{1
   let K : SSet.{1} := (Functor.const SimplexCategoryᵒᵖ).obj (ULift.{1} Bool)
   let : FunctorToTypes.Small.{0} K := fun _ ↦ inferInstanceAs (Small.{0} (ULift.{1} Bool))
   have hCart : IsCartesianFibration (arrowEndpoint X 1) :=
-    IsPresentableQuasicategory.isCartesianFibration_arrowTarget.{0, 0}
+    IsPresentableQuasicategory.isCartesianFibration_arrowTarget_forTopologicalLocalization.{0, 0}
       isPresentableQuasicategory_pentagon
   have hColim : ∀ d : K ⟶ X, ∃ c, IsInfinityColimit d c := fun d ↦ by
     obtain ⟨q, hq, hcol⟩ := isPresentableQuasicategory_pentagon.2 d
