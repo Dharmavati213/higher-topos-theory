@@ -1,6 +1,6 @@
 module
 
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 import all HigherToposTheory.Chapter5.FullFactorizationSystem
 import all HigherToposTheory.Chapter5.AccessibleJoyalHomotopyPullbacks
 public import HigherToposTheory.Chapter5.SaturatedArrowRetracts
@@ -27,6 +27,7 @@ import all HigherToposTheory.Chapter5.StronglySaturatedUndercategories
 import all HigherToposTheory.Chapter6.ArrowPullbacks
 import all HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
 import HigherToposTheory.Chapter5.CompactIndIdempotentCompletion
+import HigherToposTheory.Chapter5.IndDegreewiseSmallMappingSpaces
 import all HigherToposTheory.Chapter5.CompactDiagramClosure
 import HigherToposTheory.Chapter2.HFinalInvariance
 import HigherToposTheory.Chapter4.InfinityColimitComparison
@@ -1092,7 +1093,7 @@ private theorem equivalences_mem_of_filteredArrowClosure
   rwa [hx', identityArrowMap_vertex, edgeOfArrowVertex_arrowVertex] at hx
 
 set_option backward.isDefEq.respectTransparency false in
-/-- The shape-wise essential image argument from `IndEquivalenceCriterion`,
+/-- The shape-wise essential image argument from `IndPrintedEquivalenceCriterion`,
 with admission and preservation of colimits for this particular shape. -/
 private theorem essImage_closed_of_preserving_colimits {B D I : SSet.{b}}
     [B.Quasicategory] [D.Quasicategory] (F : B ⟶ D) (hff : SimplicialMap.IsFullyFaithful F)
