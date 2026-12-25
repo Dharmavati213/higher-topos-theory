@@ -9,7 +9,7 @@ ref,reason
 5.4.1.6,the assertions about weak homotopy equivalences and the Wall finiteness obstruction are missing
 5.4.1.8,"ledger status is refuted: the printed essential-smallness conclusion fails, and the corrected conclusion is proved"
 5.4.7.10,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved unconditionally"
-5.4.7.11,"corrected form only: assumes repleteness and a strict-limit encoding of (a), which are not in the printed statement"
+5.4.7.11,"ledger status is refuted: the printed non-replete statement is refuted in Lean (Hub #3700), while the corrected replete form is proved"
 5.4.7.12,"partial: the functor S -> C classifying p is replaced by a necessary classification condition, and C is assumed replete"
 5.5.7.7,"defines the notation, but the restricted equivalence between Pr^L_kappa and (Pr^R_kappa)^op that it asserts is not formalized"
 6.3.5.2,the statement about the subcategory of etale morphisms of RTop is missing
