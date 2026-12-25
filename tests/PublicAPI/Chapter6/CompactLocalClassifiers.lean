@@ -7,7 +7,6 @@ open HigherToposTheory
 -- CompactLocalClassifiers (HTT Proposition 6.1.6.7)
 example : List Lean.Name :=
   [``relativelyKappaCompactLocalClass,
-    ``fixedTargetArrowClassFiber,
     ``IsPullbackClosedCompactObjects,
     ``RelativeCompactCartesianPushoutHypothesis,
     ``isPullbackStableArrowClass_relativelyKappaCompactLocalClass,
@@ -16,8 +15,8 @@ example : List Lean.Name :=
     ``exists_regular_pullbackClosed_above,
     ``isRelativelyKappaCompact_of_cartesianColimit_compactTargets,
     ``isStableUnderSmallCoproducts_relativelyKappaCompactLocalClass,
+    ``isEssentiallySmallQuasicategory_arrowClassFixedTargetSlice_relativelyKappaCompact,
     ``isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact,
-    ``isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKappaCompact,
     ``isStableUnderCartesianArrowPushouts_relativelyKappaCompactLocalClass,
     ``isLocalMorphismClass_relativelyKappaCompactLocalClass,
     ``exists_classifyingObject_relativelyKappaCompactLocalClass_of_pullbackClosed,

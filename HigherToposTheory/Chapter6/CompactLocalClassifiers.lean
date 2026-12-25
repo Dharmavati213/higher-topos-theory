@@ -92,15 +92,6 @@ def relativelyKappaCompactLocalClass (X : SSet.{u + 1})
     Set ((Δ[1] : SSet.{u + 1}) ⟶ X) :=
   S ∩ relativelyKappaCompactArrows X κ
 
-/-- The full subcategory of the strict arrow target fiber `fixedTargetArrowFiber (SSet.const x)`
-spanned by morphisms belonging to `S`. -/
-def fixedTargetArrowClassFiber {X : SSet.{u}} (S : Set ((Δ[1] : SSet.{u}) ⟶ X)) (x : X _⦋0⦌) :
-    (fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X)).Subcomplex :=
-  fullSubcategory (fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X))
-    (fun v ↦ arrowVertexEquiv X
-      ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌)
-        (HomotopyCategory.objEquiv v)) ∈ S)
-
 /-- Stability of the `τ`-compact objects of `X` under pullbacks (`IsPullbackSquare`), matching the
 exact pullback-closure hypothesis of HTT Lemma 6.1.6.6. -/
 def IsPullbackClosedCompactObjects (X : SSet.{u + 1}) (τ : Cardinal.{u}) : Prop :=
@@ -2361,7 +2352,8 @@ private theorem exists_compactBase_cone_of_rel {X K : SSet.{u + 1}} [X.Quasicate
     (q₀ : K ⟶ (kappaCompactObjects.{u + 1, u, u} X τ).toSSet)
     (hq₀ : q₀ ≫ (kappaCompactObjects.{u + 1, u, u} X τ).ι =
       simplicialRightConeDiagram.app K ≫ q)
-    (v : (fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x).toSSet _⦋0⦌) :
+    (v : (arrowClassFixedTargetSlice (relativelyKappaCompactArrows X τ)
+      (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X) : SSet.{u + 1}) _⦋0⦌) :
     ∃ (α : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
       (α₀ : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj (kappaCompactObjects.{u + 1, u, u} X τ).toSSet),
       IsColimitDiagram α ∧
@@ -2397,7 +2389,8 @@ private theorem exists_compactBase_cone_of_rel {X K : SSet.{u + 1}} [X.Quasicate
   have hαColim : IsColimitDiagram α :=
     (LocalMorphismClasses.isColimitDiagram_arrow_iff hColim α).2 ⟨hαSrcColim, hαTgt.symm ▸ hqColim⟩
   have hvRel : IsRelativelyKappaCompact.{u + 1, u, u} τ (arrowVertexEquiv X vArr) :=
-    (mem_fullSubcategory_obj_zero _ _).1 v.property
+    (mem_fullSubcategory_obj_zero _ _).1
+      (by simpa only [arrowClassFixedTargetSlice_eq_fullSubcategory] using v.property)
   have hBaseSrcComp (k : K _⦋0⦌) : IsKappaCompactObject.{u + 1, u, u} τ
       ((simplicialRightConeDiagram.app K ≫ α ≫ arrowEndpoint X 0).app (op ⦋0⦌) k) := by
     let eLeg : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
@@ -2569,13 +2562,14 @@ private lemma exists_iso_proj_eqToHom_of_sigma_eq
 set_option backward.isDefEq.respectTransparency false in
 /-- Helper: given two relatively `τ`-compact arrows over `x` whose compact-base colimit cones
 `α₁, α₂` over `q` have isomorphic compact-base lifts `α₀₁, α₀₂` projecting to the identity over
-`q₀`, the two arrows are isomorphic in `fixedTargetArrowClassFiber`. -/
-private theorem nonempty_iso_fixedTargetArrowClassFiber_of_baseIso
+`q₀`, the two arrows are isomorphic in `arrowClassFixedTargetSlice`. -/
+private theorem nonempty_iso_arrowClassFixedTargetSlice_of_baseIso
     {X K : SSet.{u + 1}} [X.Quasicategory]
     (hp : IsCartesianFibration (arrowEndpoint X 1)) {τ : Cardinal.{u}} {x : X _⦋0⦌}
     (q : simplicialRightCone K ⟶ X) (hqColim : IsColimitDiagram q)
     (hqApex : simplicialRightConePoint.app K ≫ q = SSet.const x)
-    (v₁ v₂ : (fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x).toSSet _⦋0⦌)
+    (v₁ v₂ : (arrowClassFixedTargetSlice (relativelyKappaCompactArrows X τ)
+      (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X) : SSet.{u + 1}) _⦋0⦌)
     (α₁ α₂ : simplicialRightCone K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X)
     (α₀₁ α₀₂ : K ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj (kappaCompactObjects.{u + 1, u, u} X τ).toSSet)
     (hα₁Colim : IsColimitDiagram α₁) (hα₂Colim : IsColimitDiagram α₂)
@@ -2713,13 +2707,23 @@ private theorem nonempty_iso_fixedTargetArrowClassFiber_of_baseIso
   obtain ⟨isoFib⟩ := exists_strictFiber_iso_of_same_coneBase hp q hqColim hqApex
     α₁ α₂ hα₁Colim hα₂Colim hα₁Tgt hα₂Tgt v₁.val v₂.val hα₁Apex hα₂Apex a₁Fib a₂Fib
     (hmkF_fst α₁ hα₁Tgt) (hmkF_fst α₂ hα₂Tgt) uFib
-  obtain ⟨ffSub⟩ := (isFullyFaithful_fullSubcategory_ι (C := Fib) _).ordinary
+  have hSubEq := arrowClassFixedTargetSlice_eq_fullSubcategory (relativelyKappaCompactArrows X τ)
+    (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  have hff : SimplicialMap.IsFullyFaithful
+      (arrowClassFixedTargetSlice (relativelyKappaCompactArrows X τ)
+        (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).ι := by
+    rw [hSubEq]
+    exact isFullyFaithful_fullSubcategory_ι (C := Fib) _
+  have : (arrowClassFixedTargetSlice (relativelyKappaCompactArrows X τ)
+      (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X) : SSet.{u + 1}).Quasicategory := by
+    rw [hSubEq]; exact fullSubcategory_quasicategory _
+  obtain ⟨ffSub⟩ := hff.ordinary
   exact ⟨ffSub.preimageIso isoFib⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Isomorphism classes of relatively `τ`-compact arrows over any fixed target `x` form a
 `u`-small set. -/
-private theorem small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKappaCompact
+private theorem small_isomorphismClasses_arrowClassFixedTargetSlice_relativelyKappaCompact
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hLoc : IsLocallySmallQuasicategory.{u} X)
     {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
@@ -2727,16 +2731,19 @@ private theorem small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKa
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
     (hτ : τ.IsRegular) (hκτ : κ ≤ τ) (x : X _⦋0⦌) :
     Small.{u} ((hoFunctor ⋙ isomorphismClasses).obj
-      (fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x).toSSet) := by
+      (arrowClassFixedTargetSlice (relativelyKappaCompactArrows X τ)
+        (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X) : SSet.{u + 1})) := by
   let R := relativelyKappaCompactArrows X τ
   let Fib := fixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
-  let Sub := fixedTargetArrowClassFiber R x
+  let Sub := arrowClassFixedTargetSlice R (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
   let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
   let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
   let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
     functorSimplicialSet_quasicategory _ _
   let : Fib.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
-  let : Sub.toSSet.Quasicategory := fullSubcategory_quasicategory _
+  let : Sub.toSSet.Quasicategory := by
+    dsimp only [Sub]; rw [arrowClassFixedTargetSlice_eq_fullSubcategory]
+    exact fullSubcategory_quasicategory _
   obtain ⟨K, hKs, q, hqColim, hqApex, hqBaseComp⟩ :=
     exists_strictColimitCone_compactBase hAcc hτ hκτ x
   let Cτ := (kappaCompactObjects.{u + 1, u, u} X τ).toSSet
@@ -2842,18 +2849,18 @@ private theorem small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKa
   apply Quotient.sound
   obtain ⟨φ, hφProj⟩ := exists_iso_proj_eqToHom_of_sigma_eq (mapHomotopyCategory πCτ) fObj
     (isoOf v₁) (isoOf v₂) (hπw v₁) (hπw v₂) hEq
-  exact nonempty_iso_fixedTargetArrowClassFiber_of_baseIso hp q hqColim hqApex
+  exact nonempty_iso_arrowClassFixedTargetSlice_of_baseIso hp q hqColim hqApex
     v₁ v₂ (coneOf v₁) (coneOf v₂) (baseOf v₁) (baseOf v₂)
     (hSpec v₁).1 (hSpec v₂).1 (hSpec v₁).2.1 (hSpec v₂).2.1
     (hSpec v₁).2.2.1 (hSpec v₂).2.2.1 (hSpec v₁).2.2.2.1 (hSpec v₂).2.2.2.1
     φ ((hπw v₁).trans (hπw v₂).symm) hφProj
 
-/-- **Essential smallness of restricted strict arrow fibers `fixedTargetArrowClassFiber S' x`**:
+/-- **Essential smallness of restricted strict arrow fibers `arrowClassFixedTargetSlice S' b`**:
 in any locally small `κ`-accessible quasicategory `X` with small universal colimits, for every
 regular cardinal `τ ≥ κ`, every class `S' ⊆ relativelyKappaCompactArrows X τ`, and every
-object `x : X _⦋0⦌`, the full subcategory `fixedTargetArrowClassFiber S' x` of the strict target
-fiber `pullback (arrowEndpoint X 1) (SSet.const x)` is essentially `u`-small. -/
-theorem isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKappaCompact
+point `b : Δ[0] ⟶ X`, the full subcategory `arrowClassFixedTargetSlice S' b` of the strict target
+fiber `fixedTargetArrowFiber b` is essentially `u`-small. -/
+theorem isEssentiallySmallQuasicategory_arrowClassFixedTargetSlice_relativelyKappaCompact
     {X : SSet.{u + 1}} [X.Quasicategory]
     (hLoc : IsLocallySmallQuasicategory.{u} X)
     {κ τ : Cardinal.{u}} (hAcc : IsKappaAccessibleQuasicategory.{u + 1, u, u} X κ)
@@ -2861,8 +2868,10 @@ theorem isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKap
     (hUniv : HasSmallUniversalColimits.{u + 1, u} X)
     (hτ : τ.IsRegular) (hκτ : κ ≤ τ)
     {S' : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
-    (hS' : S' ⊆ relativelyKappaCompactArrows X τ) (x : X _⦋0⦌) :
-    IsEssentiallySmallQuasicategory.{u} (fixedTargetArrowClassFiber S' x).toSSet := by
+    (hS' : S' ⊆ relativelyKappaCompactArrows X τ) (b : (Δ[0] : SSet.{u + 1}) ⟶ X) :
+    IsEssentiallySmallQuasicategory.{u} (arrowClassFixedTargetSlice S' b : SSet.{u + 1}) := by
+  obtain ⟨x, rfl⟩ : ∃ x : X _⦋0⦌, b = SSet.const x :=
+    ⟨SSet.yonedaEquiv b, SSet.yonedaEquiv.injective (SSet.yonedaEquiv_const _).symm⟩
   let hp : IsCartesianFibration (arrowEndpoint X 1) := (hUniv (Δ[0] : SSet.{u + 1})).1
   let : InnerFibration (arrowEndpoint X 1) := hp.innerFibration
   let : ((ihom (Δ[1] : SSet.{u + 1})).obj X).Quasicategory :=
@@ -2871,17 +2880,19 @@ theorem isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKap
   let : FibX.Quasicategory := quasicategory_of_innerFibration (pullback.snd (arrowEndpoint X 1) _)
   let OverX := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
   let : OverX.Quasicategory := quasicategory_simplicialOvercategory _
-  let SubFib := fixedTargetArrowClassFiber (relativelyKappaCompactArrows X τ) x
-  let : SubFib.toSSet.Quasicategory := fullSubcategory_quasicategory _
+  rw [arrowClassFixedTargetSlice_eq_fullSubcategory]
   refine IsEssentiallySmallQuasicategory.fullSubcategory_mono
     (Q := fun v ↦ arrowVertexEquiv X
       ((pullback.fst (arrowEndpoint X 1) (SSet.const x)).app (op ⦋0⦌)
         (HomotopyCategory.objEquiv v)) ∈ relativelyKappaCompactArrows X τ)
     (fun _ hv ↦ hS' hv) ?_
   rw [isEssentiallySmallQuasicategory_iff_small_isomorphismClasses]
-  refine ⟨small_isomorphismClasses_fixedTargetArrowClassFiber_relativelyKappaCompact
-    hLoc hAcc hColim hUniv hτ hκτ x,
-    isLocallySmallQuasicategory_fullSubcategory ?_ _⟩
+  refine ⟨?_, isLocallySmallQuasicategory_fullSubcategory ?_ _⟩
+  · have hEq := arrowClassFixedTargetSlice_eq_fullSubcategory (relativelyKappaCompactArrows X τ)
+      (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+    rw [← hEq]
+    exact small_isomorphismClasses_arrowClassFixedTargetSlice_relativelyKappaCompact
+      hLoc hAcc hColim hUniv hτ hκτ x
   -- `FibX` is locally `u`-small since `overcategoryToFixedTargetArrowFiber` is a categorical
   -- equivalence from the locally `u`-small quasicategory `OverX`.
   let e := overcategoryToFixedTargetArrowFiber (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
@@ -2915,13 +2926,10 @@ theorem isEssentiallySmallQuasicategory_arrowClassSlice_relativelyKappaCompact
     {S' : Set ((Δ[1] : SSet.{u + 1}) ⟶ X)}
     (hS' : S' ⊆ relativelyKappaCompactArrows X τ) (x : X _⦋0⦌) :
     IsEssentiallySmallQuasicategory.{u} (arrowClassSlice S' x : SSet.{u + 1}) := by
-  have hx : (SSet.yonedaEquiv.symm x : (Δ[0] : SSet.{u + 1}) ⟶ X) = SSet.const x :=
-    SSet.yonedaEquiv.injective (by rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const])
   have hFib : IsEssentiallySmallQuasicategory.{u}
-      (arrowClassFixedTargetSlice S' (SSet.yonedaEquiv.symm x) : SSet.{u + 1}) := by
-    rw [arrowClassFixedTargetSlice_eq_fullSubcategory, hx]
-    exact isEssentiallySmallQuasicategory_fixedTargetArrowClassFiber_relativelyKappaCompact
-      hLoc hAcc hColim hUniv hτ hκτ hS' x
+      (arrowClassFixedTargetSlice S' (SSet.yonedaEquiv.symm x) : SSet.{u + 1}) :=
+    isEssentiallySmallQuasicategory_arrowClassFixedTargetSlice_relativelyKappaCompact
+      hLoc hAcc hColim hUniv hτ hκτ hS' (SSet.yonedaEquiv.symm x)
   let : (simplicialOvercategory (SSet.yonedaEquiv.symm x)).Quasicategory :=
     quasicategory_simplicialOvercategory _
   let : (arrowClassSlice S' x : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
