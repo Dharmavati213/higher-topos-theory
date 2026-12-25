@@ -1,6 +1,7 @@
 module
 
-import HigherToposTheory
+import HigherToposTheory.Chapter2.NCategoryMappingBoundaries
+import HigherToposTheory.Chapter2.TruncatedKanSimplexExtensions
 import HigherToposTheory.Chapter7.ClosedSubtoposLocale
 
 /-!

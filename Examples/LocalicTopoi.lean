@@ -16,8 +16,6 @@ import HigherToposTheory.Chapter6.TruncatedObjectLocalizations
    the pushforward `Xᵢ ⟶ ∏ Xⱼ` of HTT Proposition 6.3.2.1 (an object goes to the family with it in
    place `i` and `tⱼ` elsewhere) is a vertex of `Fun_*(Xᵢ, ∏ Xⱼ)`. Restriction to `k`-truncated
    objects sends it to the functor `τ≤k Xᵢ ⟶ τ≤k (∏ Xⱼ)` that acts the same way on objects.
-4. For every `n` and every small ∞-category `C`, the `n`-topos `𝒫_{≤n-1}(C)` is `n`-localic
-   (Definition 6.4.5.8).
 -/
 
 open CategoryTheory Limits HigherToposTheory Opposite SSet
@@ -55,12 +53,6 @@ theorem truncationRestriction_id {Y : SSet.{max (u + 1) v}} (hY : IsInfinityTopo
   congr 1
   apply (cancel_mono (truncatedObjects k Y).ι).1
   simp
-
-/-- The `n`-topos of `(n-1)`-truncated presheaves on any small ∞-category is `n`-localic. -/
-theorem isNLocalic_truncatedPresheaves (C : SSet.{u}) [C.Quasicategory] (n : ℕ) :
-    IsNLocalic.{u, v} n n
-      (truncatedObjects ((n : ℤ) - 1) (PresheafAmbient.presheaves.{u, v} C)).toSSet :=
-  (isNTopos_truncatedPresheaves.{u, v} C n).isNLocalic_self
 
 /-- The product projection `Xᵢ ⟶ ∏ Xⱼ` of HTT Proposition 6.3.2.1 is a geometric pushforward. -/
 theorem isGeometricPushforward_factorInclusion {ι : Type (u + 1)} [Small.{u} ι]
