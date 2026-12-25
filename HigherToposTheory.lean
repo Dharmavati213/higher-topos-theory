@@ -2648,6 +2648,7 @@ public import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
 public import HigherToposTheory.Chapter7.BandedGroupoidEvaluation
 public import HigherToposTheory.Chapter7.BarCohomologyInflation
 public import HigherToposTheory.Chapter7.BaseChangeRealization
+public import HigherToposTheory.Chapter7.BinaryOrderPattern
 public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
 public import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
