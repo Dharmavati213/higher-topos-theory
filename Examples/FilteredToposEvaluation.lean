@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter6.FilteredToposEvaluation
+import HigherToposTheory.Chapter6.FilteredToposEvaluationAssembly
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
 import HigherToposTheory.Chapter3.MarkedCartesianFibrations
 import HigherToposTheory.Chapter4.GeneralLeftKanExtensionAdjunction
@@ -24,6 +25,12 @@ at coordinate `0`. Applying `exists_geometricMorphism_cartesianSectionsEvaluatio
 at every vertex (including the proper interior vertex `1`, where `UpperSet 1 ⊊ Fin 3`
 exercises Step 1's cofinal restriction as well as Steps 2–3) produces geometric morphisms
 whose literal pushforwards evaluate `s` to these three pairwise distinct values.
+
+The last example exercises the filtered assembly of `FilteredToposEvaluationAssembly`: it
+applies `exists_geometricMorphism_cartesianSectionsEvaluation_of_isInfinityTopos` at the interior
+vertex `1`. The only input is that the Cartesian sections over the whole chain form an ∞-topos;
+the localization on `UpperSet 1` comes from HTT Proposition 6.3.3.3 rather than from the
+greatest-element construction.
 -/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed
@@ -649,4 +656,29 @@ example :
   · rw [hg₁, hg₂, eval_twistedSection_value 1, eval_twistedSection_value 2]
     intro h; exact absurd (spaceAt_injective h) (by decide)
   · rw [hg₀, hg₂, eval_twistedSection_value 0, eval_twistedSection_value 2]
+    intro h; exact absurd (spaceAt_injective h) (by decide)
+
+private instance : IsDirected Chain (· ≤ ·) := ⟨fun a b ↦ ⟨a₂, le_a₂ a, le_a₂ b⟩⟩
+
+/-- **Moving example for `exists_geometricMorphism_cartesianSectionsEvaluation_of_isInfinityTopos`.**
+For the twisted topos fibration over `0 < 1 < 2`, the Cartesian sections form an ∞-topos, and the
+filtered assembly yields a geometric morphism at the interior vertex `a₁` whose literal
+pushforward sends `twistedSection` to `spaceAt 1`, while evaluation at `a₀` gives the different
+value `spaceAt 0`. -/
+example :
+    ∃ g₁ : GeometricMorphism.{0, 1} (cartesianSections twistedProj : SSet.{1})
+        (pullback twistedProj (SSet.const (X := (Δ[0] : SSet.{1})) (nerveVertex a₁))),
+      g₁.pushforward = cartesianSectionsEvaluation twistedProj (nerveVertex a₁) ∧
+      value 0 ((pullback.fst twistedProj (SSet.const (nerveVertex a₁))).app (op ⦋0⦌)
+        (g₁.pushforward.app (op ⦋0⦌) twistedSection)).1 = spaceAt 1 ∧
+      value 0 ((pullback.fst twistedProj (SSet.const (nerveVertex a₀))).app (op ⦋0⦌)
+        ((cartesianSectionsEvaluation twistedProj (nerveVertex a₀)).app (op ⦋0⦌)
+          twistedSection)).1 ≠ spaceAt 1 := by
+  obtain ⟨hY, -⟩ := exists_cartesianSectionsLocalization_of_isTop a₂ le_a₂
+    twistedProj_isToposFibration
+  obtain ⟨g₁, hg₁⟩ := exists_geometricMorphism_cartesianSectionsEvaluation_of_isInfinityTopos
+    a₁ twistedProj_isToposFibration hY
+  refine ⟨g₁, hg₁, ?_, ?_⟩
+  · rw [hg₁, eval_twistedSection_value 1]
+  · rw [eval_twistedSection_value 0]
     intro h; exact absurd (spaceAt_injective h) (by decide)
