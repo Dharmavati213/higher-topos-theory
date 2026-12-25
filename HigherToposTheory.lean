@@ -2051,7 +2051,9 @@ public import HigherToposTheory.Chapter3.EnrichedModel.CylinderLocalizationEquiv
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedQuillenEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedEnrichedWeakEquivalences
 public import HigherToposTheory.Chapter3.EnrichedModel.DerivedMonoidalLocalization
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedFibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedGrothendieck
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedObjectLabelRectification
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredCofibrantResolution
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredHomotopyColimit
 public import HigherToposTheory.Chapter3.EnrichedModel.FilteredLocalization
@@ -2082,6 +2084,7 @@ public import HigherToposTheory.Chapter4.CatInfinityMarkedModel
 public import HigherToposTheory.Chapter4.CatInfinityMarkedSimplicialModel
 public import HigherToposTheory.Chapter4.CatInfinityModelDiagramTransfer
 public import HigherToposTheory.Chapter4.ChainComplexMappingGroups
+public import HigherToposTheory.Chapter4.CombinatorialModelNerveLimits
 public import HigherToposTheory.Chapter4.ConeRepresentablePresheaves
 public import HigherToposTheory.Chapter4.DerivedConeMappingTests
 public import HigherToposTheory.Chapter4.DiagramExistenceTransport
@@ -2102,6 +2105,8 @@ public import HigherToposTheory.Chapter4.FiniteDominationCancellation
 public import HigherToposTheory.Chapter4.FullSubcategoryLimitDetection
 public import HigherToposTheory.Chapter4.GroupRelativeNerveSections
 public import HigherToposTheory.Chapter4.HomComplexConeFiber
+public import HigherToposTheory.Chapter4.HomotopyColimitRecognition
+public import HigherToposTheory.Chapter4.HomotopyColimitRecognitionTheorem
 public import HigherToposTheory.Chapter4.HomotopyIdempotentTelescope
 public import HigherToposTheory.Chapter4.InjectiveFibrancyUniverseLift
 public import HigherToposTheory.Chapter4.JoinMappingBridge
@@ -2110,6 +2115,7 @@ public import HigherToposTheory.Chapter4.JoinMappingBridgeStructure
 public import HigherToposTheory.Chapter4.JoinMappingChainCompatibility
 public import HigherToposTheory.Chapter4.JoinMappingFourArrowChain
 public import HigherToposTheory.Chapter4.KanQuillenConeMappingTests
+public import HigherToposTheory.Chapter4.KanQuillenNerveLimits
 public import HigherToposTheory.Chapter4.LeftConeCofinalReduction
 public import HigherToposTheory.Chapter4.MarkedProjectiveColimitRecognition
 public import HigherToposTheory.Chapter4.ModelCategoryDerivedCones
@@ -2191,6 +2197,9 @@ public import HigherToposTheory.Chapter4.StrictEnrichedDiagramUncurrying
 public import HigherToposTheory.Chapter4.StrictEnrichedPresentedRestriction
 public import HigherToposTheory.Chapter4.StrictEnrichedRestrictionFiltered
 public import HigherToposTheory.Chapter4.StrictEnrichedSupportedChunkCover
+public import HigherToposTheory.Chapter4.StrictKanColimitRecognition
+public import HigherToposTheory.Chapter4.StrictKanHomotopyColimitComparison
+public import HigherToposTheory.Chapter4.StrictKanLimitRecognition
 public import HigherToposTheory.Chapter4.StrictSimplicialPresheafLimit
 public import HigherToposTheory.Chapter4.WeakExponentialLimit
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.BifibrantCartesianProduct
@@ -2274,7 +2283,9 @@ public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowPrism
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.WalkingArrowTransformations
 public import HigherToposTheory.Chapter5.AbelianCechMooreComplex
 public import HigherToposTheory.Chapter5.AccessibleCompactEmbedding
+public import HigherToposTheory.Chapter5.AccessibleCompactRestriction
 public import HigherToposTheory.Chapter5.AccessibleFunctorSmallData
+public import HigherToposTheory.Chapter5.AccessibleLocalization
 public import HigherToposTheory.Chapter5.AccessibleLocalizations
 public import HigherToposTheory.Chapter5.AccessibleProducts
 public import HigherToposTheory.Chapter5.AccessibleSectionCategories
@@ -2421,6 +2432,7 @@ public import HigherToposTheory.Chapter6.LTopSlicePushouts
 public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.LargeSheafTopoi
 public import HigherToposTheory.Chapter6.LargeUniverseToposSheaves
+public import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 public import HigherToposTheory.Chapter6.LiteralAccessibility
 public import HigherToposTheory.Chapter6.LiteralPresentability
 public import HigherToposTheory.Chapter6.LiteralPresentableSubcategories
@@ -2515,6 +2527,7 @@ public import HigherToposTheory.Chapter6.ToposSectionProperties
 public import HigherToposTheory.Chapter6.ToposSectionSpaces
 public import HigherToposTheory.Chapter6.TruncatedGeneratorLocality
 public import HigherToposTheory.Chapter6.TruncatedMorphismDescent
+public import HigherToposTheory.Chapter6.TruncatedObjectLocality
 public import HigherToposTheory.Chapter6.TruncatedSubcategoryLocalMorphisms
 public import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 public import HigherToposTheory.Chapter6.UnstraighteningCorrespondences
@@ -2524,6 +2537,8 @@ public import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
 public import HigherToposTheory.Chapter7.BandedGroupoidEvaluation
 public import HigherToposTheory.Chapter7.BarCohomologyInflation
 public import HigherToposTheory.Chapter7.BaseChangeRealization
+public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
+public import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 public import HigherToposTheory.Chapter7.CechNerveEilenbergMacLane
 public import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 public import HigherToposTheory.Chapter7.CellLikeProperMorphisms
@@ -2604,6 +2619,8 @@ public import HigherToposTheory.Chapter7.OrderedFormulaLoci
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 public import HigherToposTheory.Chapter7.OrdinarySieveComparison
+public import HigherToposTheory.Chapter7.OrdinarySiteInternalTruncation
+public import HigherToposTheory.Chapter7.OrdinarySiteSheaves
 public import HigherToposTheory.Chapter7.OrdinaryTruncatedPresheaves
 public import HigherToposTheory.Chapter7.PadicAbelianSheaves
 public import HigherToposTheory.Chapter7.PadicAbelianStalk
@@ -2637,9 +2654,13 @@ public import HigherToposTheory.Chapter7.PureOrderTypeSpaceBound
 public import HigherToposTheory.Chapter7.QuotientSeminormSpectrum
 public import HigherToposTheory.Chapter7.RTopMappingSpaces
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
+public import HigherToposTheory.Chapter7.RankOneAdditiveValuation
+public import HigherToposTheory.Chapter7.RankOneRationalTopology
 public import HigherToposTheory.Chapter7.RationalFractionRelations
 public import HigherToposTheory.Chapter7.RationalFractionSpectrum
 public import HigherToposTheory.Chapter7.RationalSpectrumComparison
+public import HigherToposTheory.Chapter7.RationalValuationTopology
+public import HigherToposTheory.Chapter7.RealValuationWeight
 public import HigherToposTheory.Chapter7.RelativeFrontierRank
 public import HigherToposTheory.Chapter7.RelativeRealizationSheafUnit
 public import HigherToposTheory.Chapter7.RelativeSingularNotHypercomplete
@@ -2667,6 +2688,7 @@ public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import HigherToposTheory.Chapter7.StrictLocalLifting
 public import HigherToposTheory.Chapter7.SubterminalOpenSheaves
 public import HigherToposTheory.Chapter7.SubterminalTowerDescent
+public import HigherToposTheory.Chapter7.TopologicalValuationCoarsening
 public import HigherToposTheory.Chapter7.ToposCohomologyGroups
 public import HigherToposTheory.Chapter7.ToposShape.HypercompletionTruncatedTests
 public import HigherToposTheory.Chapter7.ToposShape.TrivialShape
