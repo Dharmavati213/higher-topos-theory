@@ -10,7 +10,9 @@ public import HigherToposTheory.Chapter3.EnrichedModel.GrothendieckHomotopyColim
 
 This module settles the exact mathematical status of
 [HTT Proposition A.3.5.10](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=913)
-(April 2017, printed p. 895).
+(April 2017, printed p. 895), addressing the cross-rank mark obstruction and
+unlocalized-target typo recorded in Hub `#3109`, Hub `#3176`, and Shared
+`lean-formalizations#868`.
 
 The printed statement asserts that for every partially ordered set `A`, every `A`-filtered
 `S`-enriched category `C`, and every family `ψ : W → ([1]_S ⟶ C)`, the isomorphism
