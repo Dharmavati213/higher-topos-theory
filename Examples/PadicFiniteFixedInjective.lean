@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.PadicFiniteFixedInjective
+import HigherToposTheory.Chapter7.PadicInjectiveStalkAcyclicity
 import Mathlib.CategoryTheory.Abelian.GrothendieckAxioms.Sheaf
 import Mathlib.CategoryTheory.Abelian.GrothendieckCategory.EnoughInjectives
 import Mathlib.CategoryTheory.Sites.LeftExact
@@ -34,5 +34,13 @@ example :
 whose level-one ordinary coefficient representation is injective. -/
 example : Injective (ordinaryFiniteRep (abelianStalkTopRep (Injective.under F)) 1) :=
   injective_ordinaryFiniteRep_abelianStalk (Injective.under F) 1
+
+/-- The stalk of the injective presentation of the nontrivial inflated
+regular-representation sheaf has vanishing actual H¹ and H⁴. -/
+example :
+    Subsingleton (continuousCohomology 1 (abelianStalkTopRep (Injective.under F))) ∧
+    Subsingleton (continuousCohomology 4 (abelianStalkTopRep (Injective.under F))) :=
+  ⟨stalk_continuousCohomology_succ_subsingleton (Injective.under F) 0,
+    stalk_continuousCohomology_succ_subsingleton (Injective.under F) 3⟩
 
 end HigherToposTheory.Examples.PadicFiniteFixedInjective
