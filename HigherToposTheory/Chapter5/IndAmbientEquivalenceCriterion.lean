@@ -1,9 +1,9 @@
 module
 
-public import HigherToposTheory.Chapter5.IndEquivalenceCriterion
+public import HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 public import HigherToposTheory.Chapter5.IndAmbientUniversalProperty
 import all HigherToposTheory.Chapter5.IndAmbientUniversalProperty
-import all HigherToposTheory.Chapter5.IndEquivalenceCriterion
+import all HigherToposTheory.Chapter5.IndPrintedEquivalenceCriterion
 
 /-!
 # The Ind equivalence criterion in a common ambient universe

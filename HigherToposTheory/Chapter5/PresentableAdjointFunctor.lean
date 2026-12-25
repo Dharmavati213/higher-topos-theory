@@ -32,7 +32,7 @@ theorem exists_rightAdjoint_iff_preservesSmallColimits_inAmbient
     {C D : SSet.{max (u+1) w}} [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D)
     (hC : IsPresentableQuasicategory.{u, max (u+1) w} C) (hD : IsPresentableQuasicategory.{u, max (u+1) w} D) :
     (∃ G : D ⟶ C, IsQuasicategoryLeftAdjoint F G) ↔ PresheafAmbient.PreservesSmallColimits.{u} F :=
-  ⟨fun ⟨_, h⟩ ↦ preservesSmallColimits_of_adjunction h,
+  ⟨fun ⟨_, h⟩ ↦ preservesSmallColimits_of_isQuasicategoryLeftAdjoint h,
     exists_rightAdjoint_of_preservesSmallColimits_inAmbient F hC hD⟩
 
 set_option backward.isDefEq.respectTransparency false in
@@ -51,7 +51,7 @@ theorem exists_leftAdjoint_iff_accessible_and_preservesSmallLimits_inAmbient
     obtain ⟨κD, hκD, hAccessD⟩ := ((isPresentableQuasicategory_iff_isIndPresentableQuasicategory D).1 hD).1
     obtain ⟨τ, _, _, hτ⟩ :=
       hG.exists_isSmallKappaContinuous_rightAdjoint hκC hκD hAccessC hAccessD
-    exact ⟨⟨τ, hτ⟩, preservesSmallLimits_of_adjunction hG⟩
+    exact ⟨⟨τ, hτ⟩, PreservesSmallLimits.of_isQuasicategoryLeftAdjoint hG⟩
   · rintro ⟨hF, hLimits⟩
     apply (exists_leftAdjoint_iff_pointUndercategory_initial F).2
     intro y

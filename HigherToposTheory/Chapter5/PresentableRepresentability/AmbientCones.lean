@@ -21,12 +21,6 @@ namespace HigherToposTheory.PresentableRepresentability
 
 noncomputable section
 
-/-- Test all cones whose indexing simplicial set is small in the specified
-universe. The diagram and its image remain in the given ambient universe. -/
-@[expose] def PreservesLimitsOfSmallShapes {C D : SSet.{v}} (f : C ⟶ D) : Prop :=
-  ∀ {K : SSet.{v}} [FunctorToTypes.Small.{s} K] (q : simplicialLeftCone K ⟶ C),
-    IsLimitDiagram q → IsLimitDiagram (q ≫ f)
-
 private abbrev lift := SSet.uliftFunctor.{w,v}
 
 private abbrev leftConeIso (K : SSet.{v}) :=
@@ -94,9 +88,9 @@ private theorem isLimitDiagram_liftLimitCone_iff {K B : SSet.{v}} (q : simplicia
 set_option backward.isDefEq.respectTransparency false in
 /-- For a lifted map, testing the same small shapes in either ambient
 universe gives equivalent limit conditions. -/
-theorem preservesLimitsOfSmallShapes_lift_iff {C D : SSet.{max u v}} (f : C ⟶ D) :
-    PreservesLimitsOfSmallShapes.{max u v w,u} (SSet.uliftFunctor.{w,max u v}.map f) ↔
-      PreservesLimitsOfSmallShapes.{max u v,u} f := by
+theorem preservesSmallLimits_lift_iff {C D : SSet.{max u v}} (f : C ⟶ D) :
+    PreservesSmallLimits.{u,max u v w} (SSet.uliftFunctor.{w,max u v}.map f) ↔
+      PreservesSmallLimits.{u,max u v} f := by
   constructor
   · intro h K hK q hq
     have hl := @h _ (IndAmbient.small_lift.{max u v,w,u} K) (liftLimitCone.{max u v,w} q) ((isLimitDiagram_liftLimitCone_iff q).2 hq)
@@ -126,10 +120,10 @@ theorem preservesLimitsOfSmallShapes_lift_iff {C D : SSet.{max u v}} (f : C ⟶ 
 
 /-- Precomposition by an equivalence tests exactly the same limit-preservation
 condition on the given functor. -/
-theorem preservesLimitsOfSmallShapes_comp_equivalence_iff {B C D : SSet.{v}}
+theorem preservesSmallLimits_comp_equivalence_iff {B C D : SSet.{v}}
     [B.Quasicategory] [C.Quasicategory] [D.Quasicategory]
     {e : B ⟶ C} (he : categoricalEquivalences e) (f : C ⟶ D) :
-    PreservesLimitsOfSmallShapes.{v,s} (e ≫ f) ↔ PreservesLimitsOfSmallShapes.{v,s} f := by
+    PreservesSmallLimits.{s,v} (e ≫ f) ↔ PreservesSmallLimits.{s,v} f := by
   constructor
   · intro h K hK q hq
     obtain ⟨g, heg, hge⟩ := (categoricalEquivalences_iff_exists_inverse e).1 he

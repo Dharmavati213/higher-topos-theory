@@ -39,29 +39,6 @@ namespace HigherToposTheory
 
 namespace PresentableAdjointFunctor
 
-/-- Preservation of the actual limit cones on indexing simplicial sets small in
-the indicated universe. This is `PresentableRepresentability.PreservesLimitsOfSmallShapes`
-with the smallness universe written first. -/
-abbrev PreservesSmallLimits {C D : SSet.{v}} (F : C ⟶ D) : Prop :=
-  PresentableRepresentability.PreservesLimitsOfSmallShapes.{v, u} F
-
-/-- The colimit preservation in HTT 5.5.2.9(1) holds for any original left adjoint. -/
-theorem preservesSmallColimits_of_adjunction {C D : SSet.{v}} {F : C ⟶ D} {G : D ⟶ C}
-    (h : IsQuasicategoryLeftAdjoint F G) : PresheafAmbient.PreservesSmallColimits.{u} F :=
-  fun c hc ↦ h.isColimitDiagram_comp c hc
-
-/-- The limit preservation in HTT 5.5.2.9(2) holds for any original right adjoint. -/
-theorem preservesSmallLimits_of_adjunction {C D : SSet.{v}} {F : C ⟶ D} {G : D ⟶ C}
-    (h : IsQuasicategoryLeftAdjoint G F) : PreservesSmallLimits.{u} F :=
-  fun q hq ↦ h.isLimitDiagram_comp q hq
-
-/-- Composing functors that preserve small limits preserves the same small limits. -/
-theorem PreservesSmallLimits.comp {C D E : SSet.{v}} {F : C ⟶ D} {G : D ⟶ E}
-    (hF : PreservesSmallLimits.{u} F) (hG : PreservesSmallLimits.{u} G) :
-    PreservesSmallLimits.{u} (F ≫ G) := by
-  intro K _ q hq
-  exact (congrArg (IsLimitDiagram (K := K)) (Category.assoc q F G)).mp (hG _ (hF q hq))
-
 /-- Composition at possibly different regular cardinals, with a fixed
 smallness universe for the shapes of filtered colimits. -/
 theorem comp_smallKappaContinuous {C D E : SSet.{v}} {F : C ⟶ D} {G : D ⟶ E}

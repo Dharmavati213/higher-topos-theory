@@ -60,7 +60,7 @@ local instance : D.Quasicategory := fullSubcategory_quasicategory _
 local instance : D.op.Quasicategory := quasicategory_op
 local instance : C.Quasicategory := quasicategory_op
 
-private theorem accessible : IsKappaAccessibleQuasicategoryOfInd C κ :=
+private theorem accessible : AccessibleCompactEmbedding.IsIndKappaAccessible C κ :=
   ⟨I, inferInstance, originalIso.inv, categoricalEquivalences.of_isIso _⟩
 
 -- The presentation over this vertex is a cone in the original category
@@ -77,8 +77,8 @@ example :
   exact (accessible.sharpRank_compactModel_and_generates Cardinal.isRegular_aleph0
     Cardinal.isRegular_aleph_one Cardinal.aleph0_lt_aleph_one sharp).2.1 _
 
-example : IsKappaAccessibleQuasicategoryOfInd C (Cardinal.lift.{1} τ) := by
-  let hκ : IsKappaAccessibleQuasicategoryOfInd C (Cardinal.lift.{1} κ) :=
+example : AccessibleCompactEmbedding.IsIndKappaAccessible C (Cardinal.lift.{1} τ) := by
+  let hκ : AccessibleCompactEmbedding.IsIndKappaAccessible C (Cardinal.lift.{1} κ) :=
     (isKappaAccessibleQuasicategoryInd_lift_iff κ).mpr accessible
   obtain ⟨e⟩ := Cardinal.out_lift_equiv.{0, 1} τ
   let : Small.{0} (Cardinal.lift.{1} τ).out := small_of_injective e.injective

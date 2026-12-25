@@ -6,6 +6,7 @@ import all HigherToposTheory.Chapter6.CoequalizerSelfPullback
 import all HigherToposTheory.Chapter4.PushoutPasting
 import HigherToposTheory.Chapter5.SmallLimitsOpposite
 import HigherToposTheory.Chapter5.PrintedYonedaLimits
+import HigherToposTheory.Chapter2.UniverseLiftLimitDiagrams
 import all HigherToposTheory.Chapter5.PrintedPresheafDensityColimit
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import LeanFormalizations.Quasicategories.FilteredUniverse
@@ -58,9 +59,9 @@ private theorem exists_limitDiagram_ulift_with_image {B C : SSet.{v}} (j : B ⟶
   let a := simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{max v w}) ×ₘ e.inv)
   have hc : simplicialLeftConeDiagram.app (V.obj J) ≫ c = e.hom ≫ d := by
     dsimp only [c]
-    rw [← Category.assoc, uliftLeftConeIso_inv_diagram, ← Functor.map_comp, hr]
+    rw [← Category.assoc, uliftLeftConeIso_diagram, ← Functor.map_comp, hr]
     exact ff.map_preimage _
-  refine ⟨a ≫ c, ?_, (isLimitDiagram_iff_of_iso e.symm c).1 (isLimitDiagram_uliftLeftCone r hl), ?_⟩
+  refine ⟨a ≫ c, ?_, (isLimitDiagram_iff_of_iso e.symm c).1 ((isLimitDiagram_ulift_iff r).2 hl), ?_⟩
   · change simplicialJoinInr (Δ[0] : SSet.{max v w}) K ≫
       (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{max v w}) ×ₘ e.inv) ≫ c) = d
     rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc]
@@ -70,7 +71,7 @@ private theorem exists_limitDiagram_ulift_with_image {B C : SSet.{v}} (j : B ⟶
     apply (isLimitDiagram_iff_of_iso e.symm (c ≫ V.map j)).1
     change IsLimitDiagram (((uliftLeftConeIso J).inv ≫ V.map r) ≫ V.map j)
     rw [Category.assoc, ← Functor.map_comp]
-    exact isLimitDiagram_uliftLeftCone (r ≫ j) hm
+    exact (isLimitDiagram_ulift_iff (r ≫ j)).2 hm
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem exists_limitDiagram_printedYoneda_with_image {A : SSet.{u}} [A.Quasicategory]
