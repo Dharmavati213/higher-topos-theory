@@ -743,6 +743,16 @@ def functorToposGeometricMorphism {X Y : SSet.{u + 1}}
     adjunction := isQuasicategoryLeftAdjoint_ihom_map p.adjunction K
     leftExact := isLeftExact_ihom_map p.targetTopos.admitsFiniteColimits_op p.leftExact }
 
+@[simp]
+theorem functorToposGeometricMorphism_pushforward {X Y : SSet.{u + 1}}
+    (p : GeometricMorphism.{u, u + 1} X Y) (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] :
+    (functorToposGeometricMorphism p K).pushforward = (ihom K).map p.pushforward := by rfl
+
+@[simp]
+theorem functorToposGeometricMorphism_inverseImage {X Y : SSet.{u + 1}}
+    (p : GeometricMorphism.{u, u + 1} X Y) (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] :
+    (functorToposGeometricMorphism p K).inverseImage = (ihom K).map p.inverseImage := by rfl
+
 /-- The strict commutative square in `rTop.{u}`:
 ```
   Fun(K, X) ──evalAtVertex k₀ X──> X
