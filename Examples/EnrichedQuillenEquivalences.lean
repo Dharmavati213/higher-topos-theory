@@ -10,11 +10,16 @@ Let `D` be the category of simplicial sets with the monomorphisms as cofibration
 as weak equivalences, and let `C` be the category of simplicial sets with the Kan–Quillen model
 structure. The identity is a simplicial right Quillen functor `D ⥤ C`. Its maps on the mapping
 spaces of bifibrant objects are identities, hence weak equivalences. By HTT A.3.1.10 it is not a
-weak equivalence `D° ⥤ C°`, because the identity adjunction is not a Quillen equivalence.
+weak equivalence `D° ⥤ C°`, because the identity adjunction is not a Quillen equivalence. Nor does
+it become an equivalence of categories enriched in the homotopy category of simplicial sets.
+
+By contrast, the identity Quillen equivalence of the Kan–Quillen model structure restricts to an
+equivalence of such enriched categories of bifibrant simplicial sets.
 -/
 
 open CategoryTheory Limits MonoidalCategory HomotopicalAlgebra MorphismProperty Opposite SSet
 open HigherToposTheory.EnrichedModel
+open LeanFormalizations.Quasicategories (enrichedFunctorTransport)
 open scoped Simplicial MonoidalClosed
 
 namespace HigherToposTheory.Examples.EnrichedQuillenEquivalences
@@ -102,6 +107,41 @@ example : (∀ X Y : BifibrantObject Collapsed,
   refine ⟨fun X Y ↦ inferInstanceAs (WeakEquivalence (𝟙 _)), fun h ↦ not_quillenEquivalence ?_⟩
   exact (quillenEquivalence_iff_isEnrichedWeakEquivalence_simplicial kan_isSimplicial
     collapsed_isSimplicial quillen allCofibrant).2 h
+
+/-- The bifibrant restriction is the identity on every mapping object, but it is not an
+equivalence of enriched categories after change of enrichment along `SSet ⥤ hSSet`. -/
+example : (∀ X Y : BifibrantObject Collapsed,
+      WeakEquivalence ((quillen.bifibrantRestriction allCofibrant).map X Y)) ∧
+    ¬ LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+      (enrichedFunctorTransport (homotopyBase SSet.{0})
+        (quillen.bifibrantRestriction allCofibrant)) := by
+  refine ⟨fun X Y ↦ inferInstanceAs (WeakEquivalence (𝟙 _)), fun h ↦ not_quillenEquivalence ?_⟩
+  exact quillen.left_isEquivalence_iff_criterion.1
+    ((leftDerived_isEquivalence_iff_isEquivalence_simplicial kan_isSimplicial
+      collapsed_isSimplicial quillen allCofibrant).2 h)
+
+/-! ### The identity Quillen equivalence -/
+
+private def adjId : 𝟭 SSet.{0} ⊣ enrichedUnderlying (EnrichedFunctor.id SSet.{0} SSet.{0}) :=
+  (Adjunction.id (C := SSet.{0})).ofNatIsoRight rightIso
+
+private theorem quillenId : IsQuillenAdjunction adjId where
+  map_cofibration _ _ _ hf := hf
+  map_trivialCofibration _ _ _ hf := hf
+
+private theorem criterionId : quillenId.WeakEquivalenceCriterion := by
+  intro X Y _ _ f
+  change WeakEquivalence f ↔ WeakEquivalence (f ≫ 𝟙 _)
+  rw [Category.comp_id]
+
+/-- The identity Quillen equivalence of the Kan–Quillen model structure restricts to an
+equivalence of categories of bifibrant simplicial sets enriched in `hSSet`. -/
+example :
+    LeanFormalizations.Quasicategories.EnrichedEquivalence.IsEquivalence
+      (enrichedFunctorTransport (homotopyBase SSet.{0})
+        (quillenId.bifibrantRestriction allCofibrant)) :=
+  (leftDerived_isEquivalence_iff_isEquivalence_simplicial kan_isSimplicial kan_isSimplicial
+    quillenId allCofibrant).1 (quillenId.left_isEquivalence_iff_criterion.2 criterionId)
 
 end
 
