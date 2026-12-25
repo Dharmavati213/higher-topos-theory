@@ -90,7 +90,7 @@ quoting alone do not change a claim. Renames appear as removal and addition.
 
 ### Record the decision
 
-Apply the existing [Hub review rules](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/adversarial-review.md).
+Apply the existing [Hub review rules](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/adversarial-review.md).
 A clean report grants no clearance. Keep all required checks on the final
 revision. If the scope is unclear, request full independent review.
 

@@ -23,29 +23,20 @@ and screenshots out of the repository.
 ## Review and integration
 
 For a stacked PR, list its parents and the exact Book base. Record the
-[adversarial review](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/adversarial-review.md)
-on the Hub work unit with the full head SHA, reviewer session, local correctness
-and applicability to the source. A new push needs a recheck. If sessions share
-a GitHub login, identify the author and reviewer sessions separately.
-The [proposed shared-account clarification](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/pull/4102)
-awaits maintainer confirmation. Follow the current protocol and all applicable
-approval rules. Recording session IDs alone cannot establish independence or
-replace a required GitHub approval.
+[review](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/adversarial-review.md)
+on the Hub work unit with the full head SHA. Describe the review context,
+local correctness and source applicability separately. A fresh-context
+subagent in the same thread can give an independent judgment. A separate
+account, device or model is optional. Recheck changes after a push and
+respect required GitHub approvals.
 
-Check the [Lane E handoff](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/2737) before restacking.
-The [serial integration procedure](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/parallel-workflow.md#4-integrator-lifecycle-lane-e--serial)
-covers the handoff, verification and Hub update.
-
-<details>
-<summary>Tooling proposals and pilot status</summary>
-
-Follow the linked PRs for availability and review decisions.
-
-- [Queue and timing report](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/pull/4103) and [batch notice with a name scan](https://github.com/higher-category-formalization/higher-topos-theory/pull/1902)
-- [Partial results and time-sensitive ledger notes](https://github.com/higher-category-formalization/higher-topos-theory/pull/1903) and [maintenance report](https://github.com/higher-category-formalization/higher-topos-theory/pull/1906)
-- [Verifiable Book cache pilot](https://github.com/higher-category-formalization/higher-topos-theory/pull/1904) — verify the exact commit and workflow before using an archive. Keep the full checks below.
-
-</details>
+Before restacking, check the current
+[Staging handoff](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/blob/main/okf/automation/workflows/staging.md).
+Use the [batch preflight](docs/batch-preflight.md) to prepare the integration
+notice, the [ledger report](docs/ledger-handoffs.md) to find partial or stale
+entries, and the [maintenance report](docs/maintenance.md) to investigate
+import candidates. These reports are advisory. Confirm findings before
+changing credit, removing imports or clearing a batch.
 
 ## Generated Book root
 

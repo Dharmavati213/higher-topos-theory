@@ -1,4 +1,4 @@
-"""Prepare a Lane E notice. Operates on local commit objects, never checks out PR code."""
+"""Prepare a Staging notice. Operates on local commit objects, never checks out PR code."""
 import argparse
 from collections import defaultdict
 import csv

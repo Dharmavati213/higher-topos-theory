@@ -16,7 +16,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           persist-credentials: false
-      - run: python3 -m unittest tests.test_generate_root tests.test_source_index tests.test_batch_preflight
+      - run: python3 -m unittest tests.test_generate_root tests.test_source_index tests.test_batch_preflight tests.test_ledger_handoffs tests.test_maintenance tests.test_ledger_drift
       - name: Require the committed root on integration candidates and main
         if: github.event_name != 'pull_request' || startsWith(github.head_ref, 'agent/integrator/')
         run: python3 tools/generate_root.py --check
