@@ -2460,6 +2460,7 @@ public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.EssentialImageClosure
 public import HigherToposTheory.Chapter6.EtaleToposSubcategory
 public import HigherToposTheory.Chapter6.FactorizationFamilies
+public import HigherToposTheory.Chapter6.FibrewiseComponents
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.CofinalRightKan
 public import HigherToposTheory.Chapter6.FilteredToposCartesianSections.CofinalRightKanAccessibility
@@ -2551,6 +2552,7 @@ public import HigherToposTheory.Chapter6.SlicePullbackCocones
 public import HigherToposTheory.Chapter6.SmallLimitReduction
 public import HigherToposTheory.Chapter6.SpacesDisjointCoproducts
 public import HigherToposTheory.Chapter6.SpacesHomotopyGroupsZero
+public import HigherToposTheory.Chapter6.SpacesRelativeZeroTruncation
 public import HigherToposTheory.Chapter6.SpacesZeroTruncation
 public import HigherToposTheory.Chapter6.SphereCotensorGroupObjects
 public import HigherToposTheory.Chapter6.SphereFamilyEvaluation
