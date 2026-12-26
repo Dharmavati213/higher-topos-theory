@@ -25,8 +25,8 @@ excellent model structure on types (`Type w ⥤ Type (max w v)` along `uliftFunc
    equivalence `[0] ⟶ [1]~` (1 object vs. 2 objects) and reflects that the free-arrow inclusion
    `[1] ⟶ [1]~` is NOT an enriched weak equivalence.
 3. **Non-Kan `hstab` descent & moving witness**: extracts a `Type 0`-small stability cardinal
-   `κ_stab : Cardinal.{0}` for `Boolᵒᵖ ⥤ Cat_{Type 1}` via
-   `compatibleModelEnlargement_type.{0, 1}.exists_small_stabilityCardinal` and instantiates
+   `κ_stab : Cardinal.{0}` for `Boolᵒᵖ ⥤ Cat_{Type 1}` from a common bound on the shared-core
+   ranks, specializes it to the concrete universe lift, and instantiates
    `compatibleModelEnlargement_type.{0, 1}.largeLocalizedDiagram_isHomotopyLimit_of_interval`
    on the concrete non-Kan moving diagram `pointToWalkingIso : Bool ⥤ Cat_{Type 0}` with
    `𝒜 = Type 0` (`Small.{1} (Type 0)`), exhibiting the exact plug-in interface for the sibling
@@ -405,8 +405,8 @@ example :
   exact (initial.to PEmpty.{1} e).elim
 
 /-- **Check 2 (Non-Kan `hstab` cardinal descent from `Cardinal.{1}` to `Cardinal.{0}`)**:
-for `Boolᵒᵖ ⥤ Cat_{Type 1}`, `compatibleModelEnlargement_type.{0, 1}.exists_small_stabilityCardinal`
-produces a `Type 0`-small stability threshold `κ_stab : Cardinal.{0}` under which homotopy limit
+the source `Type 0`, shape `Boolᵒᵖ`, and shared-core bound `ℵ₀` determine a threshold
+before the compatible enlargement to `Type 1` is supplied. At this threshold homotopy limit
 cones at `⊤` are stable under `Type 1`-small `Cardinal.lift.{1, 0} κ`-filtered colimits. -/
 example :
     letI := (isExcellentModelCategory_trivial (Type 1)).enrichedModel
@@ -419,8 +419,12 @@ example :
       ∀ (I : Type 1) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{1, 0} κ)]
         (Z : I ⥤ Boolᵒᵖ ⥤ EnrichedCat.{1, 2, 1} (Type 1)) (c : Cocone Z),
         IsColimit c → (∀ j, IsHomotopyLimit (topCone (Z.obj j))) →
-          IsHomotopyLimit (topCone c.pt) :=
-  compatibleModelEnlargement_type.{0, 1}.exists_small_stabilityCardinal (A := Bool)
+          IsHomotopyLimit (topCone c.pt) := by
+  obtain ⟨κ_stab, hκ⟩ :=
+    CompatibleModelEnlargement.exists_uniform_small_stabilityCardinal_of_core_bound.{0, 1, 1, 2}
+      (hS := isExcellentModelCategory_trivial (Type 0)) Cardinal.aleph0.{0} Bool
+  exact ⟨κ_stab, hκ (Type 1) uliftFunctor.{1, 0} (isExcellentModelCategory_trivial (Type 1))
+    compatibleModelEnlargement_type.{0, 1} le_rfl⟩
 
 private theorem type_isCombinatorial : IsCombinatorialModelCategory.{0} (Type 0) :=
   ⟨inferInstance,

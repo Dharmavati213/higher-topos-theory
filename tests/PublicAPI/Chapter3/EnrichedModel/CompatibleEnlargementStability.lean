@@ -42,6 +42,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.enrichedWeakEquivalences_changeBaseLift_iff
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.exists_smallPresentable_trivialGenerators_enrichedCat
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.exists_small_stabilityCardinal
+  , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.exists_uniform_small_stabilityCardinal_of_core_bound
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.largeLocalizedDiagram_isHomotopyLimit
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.largeLocalizedDiagram_isHomotopyLimit_of_interval
   ]

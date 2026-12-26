@@ -220,14 +220,12 @@ theorem isHomotopyLimit_whiskerEquiv_lift_iff
       exact c.w (e.counitIso.inv.app k)
     rwa [hcmp]
 
-/-- **General `w`-small-rank homotopy-limit stability theorem** in universe `max w v`:
-let `M` be a combinatorial model category in universe `max w v` whose local presentability rank,
-generating trivial-cofibration endpoint rank, and weak-equivalence colimit-stability rank are
-bounded by `Cardinal.lift.{v, w}` of `w`-small cardinals `(σ₀, μ₀, τ₀)`. Then for any `w`-small
-indexing category `K₀`, there exists a `w`-small stability threshold `κ_stab : Cardinal.{w}` such
-that homotopy limit cones over `K₀ ⥤ M` are stable under `(max w v)`-small
-`Cardinal.lift.{v, w} κ`-filtered colimits for every regular `κ ≥ κ_stab`. -/
-theorem exists_isHomotopyLimit_stable_cardinalFiltered_of_smallRank
+private def stabilityThreshold (K : Type w) [SmallCategory K]
+    (σ μ τ : Cardinal.{w}) : Cardinal.{w} :=
+  Order.succ (max (max (max σ μ) (max τ (Cardinal.mk (Arrow K)))) Cardinal.aleph0.{w})
+
+/-- The explicit original-universe homotopy-limit stability bound. -/
+private theorem isHomotopyLimit_stable_cardinalFiltered_of_smallRank
     {M : Type u'} [Category.{max w v} M] [ModelCategory M] [IsLocallyPresentable.{max w v} M]
     (σ₀ : Cardinal.{w}) [Fact σ₀.IsRegular]
     [letI : Fact (Cardinal.lift.{v, w} σ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩;
@@ -248,7 +246,7 @@ theorem exists_isHomotopyLimit_stable_cardinalFiltered_of_smallRank
         (weakEquivalences M).IsStableUnderColimitsOfShape I)
     (K₀ : Type w) [SmallCategory K₀]
     [HasLimitsOfSize.{max w v, max w v} M] [HasLimitsOfSize.{w, w} M] :
-    ∃ κ_stab : Cardinal.{w}, ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], κ_stab ≤ κ →
+    ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], stabilityThreshold K₀ σ₀ μ₀ τ₀ ≤ κ →
       letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
       ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)]
         (X : I ⥤ K₀ ⥤ M) (cX : Cocone X), IsColimit cX →
@@ -263,8 +261,7 @@ theorem exists_isHomotopyLimit_stable_cardinalFiltered_of_smallRank
   let eK : K ≌ K₀ := AsSmall.equiv.{w, w, v}.symm
   have hG_rlp : G.rlp = fibrations M := by
     rw [← rlp_weakSaturation.{max w v}, hGsat, trivialCofibrations_rlp]
-  let κ_stab : Cardinal.{w} :=
-    Order.succ (max (max (max σ₀ μ₀) (max τ₀ (Cardinal.mk (Arrow K₀)))) Cardinal.aleph0.{w})
+  let κ_stab := stabilityThreshold K₀ σ₀ μ₀ τ₀
   have hκs_reg : Fact κ_stab.IsRegular := ⟨Cardinal.isRegular_succ (le_max_right _ _)⟩
   let κ' : Cardinal.{max w v} := Cardinal.lift.{v, w} κ_stab
   have hκ'_reg : Fact κ'.IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
@@ -337,7 +334,6 @@ theorem exists_isHomotopyLimit_stable_cardinalFiltered_of_smallRank
   have hLrlp : L_inj.rlp = injectiveFibrations K M := by
     rw [← rlp_weakSaturation.{max w v} L_inj, hLsat]; rfl
   obtain ⟨data, hdata⟩ := exists_smallObjectFactorization L_inj
-  refine ⟨κ_stab, ?_⟩
   intro κ hκ_reg hκ_ge I _ _ X cX hcX P π c ι hι hcomm hP
   have : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
   let κL : Cardinal.{max w v} := Cardinal.lift.{v, w} κ
@@ -418,6 +414,86 @@ theorem exists_isHomotopyLimit_stable_cardinalFiltered_of_smallRank
   simp
   rfl
 
+/-- **General `w`-small-rank homotopy-limit stability theorem** in universe `max w v`:
+let `M` be a combinatorial model category in universe `max w v` whose local presentability rank,
+generating trivial-cofibration endpoint rank, and weak-equivalence colimit-stability rank are
+bounded by `Cardinal.lift.{v, w}` of `w`-small cardinals `(σ₀, μ₀, τ₀)`. Then for any `w`-small
+indexing category `K₀`, there exists a `w`-small stability threshold `κ_stab : Cardinal.{w}` such
+that homotopy limit cones over `K₀ ⥤ M` are stable under `(max w v)`-small
+`Cardinal.lift.{v, w} κ`-filtered colimits for every regular `κ ≥ κ_stab`. -/
+theorem exists_isHomotopyLimit_stable_cardinalFiltered_of_smallRank
+    {M : Type u'} [Category.{max w v} M] [ModelCategory M] [IsLocallyPresentable.{max w v} M]
+    (σ₀ : Cardinal.{w}) [Fact σ₀.IsRegular]
+    [letI : Fact (Cardinal.lift.{v, w} σ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩;
+      IsCardinalLocallyPresentable M (Cardinal.lift.{v, w} σ₀)]
+    (I₁ : MorphismProperty M) [IsSmall.{max w v} I₁] (hI₁ : I₁.rlp = trivialFibrations M)
+    (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
+    (G : MorphismProperty M) [IsSmall.{max w v} G]
+    (hGsat : weakSaturation.{max w v} G = trivialCofibrations M)
+    (hGpres :
+      letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ a : G.toSet,
+        IsCardinalPresentable a.1.left (Cardinal.lift.{v, w} μ₀) ∧
+        IsCardinalPresentable a.1.right (Cardinal.lift.{v, w} μ₀))
+    (τ₀ : Cardinal.{w})
+    (hW : ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], τ₀ ≤ κ →
+      letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)],
+        (weakEquivalences M).IsStableUnderColimitsOfShape I)
+    (K₀ : Type w) [SmallCategory K₀]
+    [HasLimitsOfSize.{max w v, max w v} M] [HasLimitsOfSize.{w, w} M] :
+    ∃ κ_stab : Cardinal.{w}, ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], κ_stab ≤ κ →
+      letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)]
+        (X : I ⥤ K₀ ⥤ M) (cX : Cocone X), IsColimit cX →
+        ∀ (P : I ⥤ M) (π : P ⋙ Functor.const K₀ ⟶ X) (c : Cone cX.pt)
+          (ι : P ⟶ (Functor.const I).obj c.pt), IsColimit (Cocone.mk c.pt ι) →
+          (∀ j k, ι.app j ≫ c.π.app k = (π.app j).app k ≫ (cX.ι.app j).app k) →
+          (∀ j, IsHomotopyLimit (Cone.mk (P.obj j) (π.app j))) → IsHomotopyLimit c := by
+  exact ⟨stabilityThreshold K₀ σ₀ μ₀ τ₀,
+    isHomotopyLimit_stable_cardinalFiltered_of_smallRank σ₀ I₁ hI₁ μ₀ G hGsat hGpres τ₀ hW K₀⟩
+
+/-- The explicit original-universe bound for homotopy limit cones at the top element. -/
+private theorem isHomotopyLimit_topCone_stable_of_smallRank
+    {M : Type u'} [Category.{max w v} M] [ModelCategory M] [IsLocallyPresentable.{max w v} M]
+    (σ₀ : Cardinal.{w}) [Fact σ₀.IsRegular]
+    [letI : Fact (Cardinal.lift.{v, w} σ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩;
+      IsCardinalLocallyPresentable M (Cardinal.lift.{v, w} σ₀)]
+    (I₁ : MorphismProperty M) [IsSmall.{max w v} I₁] (hI₁ : I₁.rlp = trivialFibrations M)
+    (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
+    (G : MorphismProperty M) [IsSmall.{max w v} G]
+    (hGsat : weakSaturation.{max w v} G = trivialCofibrations M)
+    (hGpres :
+      letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ a : G.toSet,
+        IsCardinalPresentable a.1.left (Cardinal.lift.{v, w} μ₀) ∧
+        IsCardinalPresentable a.1.right (Cardinal.lift.{v, w} μ₀))
+    (τ₀ : Cardinal.{w})
+    (hW : ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], τ₀ ≤ κ →
+      letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)],
+        (weakEquivalences M).IsStableUnderColimitsOfShape I)
+    (A : Type w) [PartialOrder A] [OrderTop A]
+    [HasLimitsOfSize.{max w v, max w v} M] [HasLimitsOfSize.{w, w} M] :
+    ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], stabilityThreshold (BelowTop A)ᵒᵖ σ₀ μ₀ τ₀ ≤ κ →
+      letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)]
+        (Z : I ⥤ Aᵒᵖ ⥤ M) (c : Cocone Z), IsColimit c →
+        (∀ j, IsHomotopyLimit (topCone (Z.obj j))) → IsHomotopyLimit (topCone c.pt) := by
+  have h := isHomotopyLimit_stable_cardinalFiltered_of_smallRank
+    σ₀ I₁ hI₁ μ₀ G hGsat hGpres τ₀ hW (BelowTop A)ᵒᵖ
+  intro κ _ hκ I _ _ Z c hc hZ
+  let R := (Functor.whiskeringLeft _ _ M).obj (belowTopInclusion (A := A)).op
+  let E := (evaluation Aᵒᵖ M).obj (op (⊤ : A))
+  let π : (Z ⋙ E) ⋙ Functor.const (BelowTop A)ᵒᵖ ⟶ Z ⋙ R :=
+    { app j := (topCone (Z.obj j)).π
+      naturality j j' g := by
+        ext k
+        exact ((Z.map g).naturality _).symm }
+  exact h κ hκ I (Z ⋙ R) (R.mapCocone c) (isColimitOfPreserves R hc)
+    (Z ⋙ E) π (topCone c.pt) (E.mapCocone c).ι (isColimitOfPreserves E hc)
+    (fun j k ↦ ((c.ι.app j).naturality _).symm) hZ
+
 /-- **`w`-small-rank `topCone` stability theorem** in `Aᵒᵖ ⥤ M` (matching the exact `hstab`
 interface of `IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit`). -/
 theorem exists_isHomotopyLimit_topCone_stable_of_smallRank
@@ -446,19 +522,8 @@ theorem exists_isHomotopyLimit_topCone_stable_of_smallRank
       ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)]
         (Z : I ⥤ Aᵒᵖ ⥤ M) (c : Cocone Z), IsColimit c →
         (∀ j, IsHomotopyLimit (topCone (Z.obj j))) → IsHomotopyLimit (topCone c.pt) := by
-  obtain ⟨κ_stab, h⟩ := exists_isHomotopyLimit_stable_cardinalFiltered_of_smallRank
-    σ₀ I₁ hI₁ μ₀ G hGsat hGpres τ₀ hW (BelowTop A)ᵒᵖ
-  refine ⟨κ_stab, fun κ _ hκ I _ _ Z c hc hZ ↦ ?_⟩
-  let R := (Functor.whiskeringLeft _ _ M).obj (belowTopInclusion (A := A)).op
-  let E := (evaluation Aᵒᵖ M).obj (op (⊤ : A))
-  let π : (Z ⋙ E) ⋙ Functor.const (BelowTop A)ᵒᵖ ⟶ Z ⋙ R :=
-    { app j := (topCone (Z.obj j)).π
-      naturality j j' g := by
-        ext k
-        exact ((Z.map g).naturality _).symm }
-  exact h κ hκ I (Z ⋙ R) (R.mapCocone c) (isColimitOfPreserves R hc)
-    (Z ⋙ E) π (topCone c.pt) (E.mapCocone c).ι (isColimitOfPreserves E hc)
-    (fun j k ↦ ((c.ι.app j).naturality _).symm) hZ
+  exact ⟨stabilityThreshold (BelowTop A)ᵒᵖ σ₀ μ₀ τ₀,
+    isHomotopyLimit_topCone_stable_of_smallRank σ₀ I₁ hI₁ μ₀ G hGsat hGpres τ₀ hW A⟩
 
 end SmallRankStability
 
@@ -2022,16 +2087,37 @@ theorem enrichedWeakEquivalences_changeBaseLift_iff
       exact ⟨TC.obj x, ⟨e⟩⟩
   exact and_congr hhom hess
 
-/-- **`w`-small-presentable generating trivial cofibrations of `EnrichedCat S'`** for any
-compatible same-model enlargement `h : CompatibleModelEnlargement hS hS' J`:
-lifting the `w`-small generating trivial cofibrations of `EnrichedCat S` along
-`changeBaseLift.{w, v} J` yields a generating set `G` for `trivialCofibrations (EnrichedCat S')`
-whose endpoints are `Cardinal.lift.{v, w} μ₀`-presentable for a `w`-small regular cardinal
-`μ₀ : Cardinal.{w}`. -/
-theorem exists_smallPresentable_trivialGenerators_enrichedCat :
+omit h in
+private theorem exists_source_trivialGenerators_of_rank_ge (σ : Cardinal.{w}) :
+    letI := hS.enrichedModel
+    ∃ (μ : Cardinal.{w}) (_ : Fact μ.IsRegular), σ ≤ μ ∧
+      ∃ (G₀ : MorphismProperty (EnrichedCat.{w, u, w} S)) (_ : IsSmall.{w} G₀),
+      trivialCofibrations (EnrichedCat.{w, u, w} S) = weakSaturation.{w} G₀ ∧
+      ∀ a : G₀.toSet, IsCardinalPresentable a.1.left μ ∧ IsCardinalPresentable a.1.right μ := by
+  let := hS.enrichedModel
+  let := hS.isLocallyPresentable_enrichedCat
+  obtain ⟨G₀, hG₀sm, hG₀⟩ := hS.exists_enrichedModel.choose_spec.2.2.2.1
+  let ep : G₀.toSet ⊕ G₀.toSet → EnrichedCat.{w, u, w} S :=
+    Sum.elim (fun a ↦ a.1.left) (fun a ↦ a.1.right)
+  obtain ⟨μ₀, _, hμ₀⟩ := (ObjectProperty.ofObj ep).le_isCardinalPresentable.{w}
+  let μ := Order.succ (max (max σ μ₀) Cardinal.aleph0.{w})
+  have hμ : Fact μ.IsRegular := ⟨Cardinal.isRegular_succ (le_max_right _ _)⟩
+  have hle : μ₀ ≤ μ := (le_max_right _ _).trans ((le_max_left _ _).trans (Order.le_succ _))
+  refine ⟨μ, hμ, (le_max_left _ _).trans ((le_max_left _ _).trans (Order.le_succ _)),
+    G₀, hG₀sm, hG₀, fun a ↦ ?_⟩
+  exact ⟨isCardinalPresentable_monotone _ hle _ (hμ₀ _ ⟨Sum.inl a⟩),
+    isCardinalPresentable_monotone _ hle _ (hμ₀ _ ⟨Sum.inr a⟩)⟩
+
+private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank
+    (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
+    (hrank_μ₀ : letI := hS.isLocallyPresentable; letI := hS'.isLocallyPresentable; h.core.rank ≤ μ₀)
+    (G₀ : MorphismProperty (EnrichedCat.{w, u, w} S)) [IsSmall.{w} G₀]
+    (hG₀ : letI := hS.enrichedModel
+      trivialCofibrations (EnrichedCat.{w, u, w} S) = weakSaturation.{w} G₀)
+    (hG₀pres : ∀ a : G₀.toSet, IsCardinalPresentable a.1.left μ₀ ∧
+      IsCardinalPresentable a.1.right μ₀) :
     letI := hS'.enrichedModel
-    ∃ (μ₀ : Cardinal.{w}) (_ : Fact μ₀.IsRegular)
-      (G : MorphismProperty (EnrichedCat.{max w v, u', max w v} S'))
+    ∃ (G : MorphismProperty (EnrichedCat.{max w v, u', max w v} S'))
       (_ : MorphismProperty.IsSmall.{max w v} G),
       trivialCofibrations (EnrichedCat.{max w v, u', max w v} S') =
         weakSaturation.{max w v} G ∧
@@ -2342,32 +2428,20 @@ theorem exists_smallPresentable_trivialGenerators_enrichedCat :
       rw [Category.assoc, Iso.inv_hom_id_assoc, hg]⟩
   -- Step 7: Lift generating trivial cofibrations `G₀` of `Cat_S` along `L` and verify
   -- `trivialCofibrations (Cat_{S'}) = weakSaturation.{max w v} G` with `w`-small-presentable endpoints!
-  obtain ⟨G₀, hG₀sm, hG₀⟩ := hS.exists_enrichedModel.choose_spec.2.2.2.1
   let G : MorphismProperty (EnrichedCat.{max w v, u', max w v} S') :=
     MorphismProperty.ofHoms (fun g : G₀.toSet ↦ L.map g.1.hom)
   have hG_small : MorphismProperty.IsSmall.{max w v} G := by
     have : Small.{w} G₀.toSet := inferInstance
     have : Small.{max w v} G₀.toSet := small_max_of_small.{w, v}
     infer_instance
-  let epG₀ : G₀.toSet ⊕ G₀.toSet → EnrichedCat.{w, u, w} S :=
-    Sum.elim (fun a ↦ a.1.left) (fun a ↦ a.1.right)
-  obtain ⟨μG_raw, _, hμG_raw⟩ := (ObjectProperty.ofObj epG₀).le_isCardinalPresentable.{w}
-  let μ₀ : Cardinal.{w} := Order.succ (max (max h.core.rank μG_raw) Cardinal.aleph0.{w})
-  have hμ₀_reg : Fact μ₀.IsRegular := ⟨Cardinal.isRegular_succ (le_max_right _ _)⟩
-  have hrank_μ₀ : h.core.rank ≤ μ₀ :=
-    (le_max_left _ _).trans ((le_max_left _ _).trans (Order.le_succ _))
-  have hμG_le : μG_raw ≤ μ₀ :=
-    (le_max_right _ _).trans ((le_max_left _ _).trans (Order.le_succ _))
   have : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
   have hG_pres : ∀ a : G.toSet,
       IsCardinalPresentable a.1.left (Cardinal.lift.{v, w} μ₀) ∧
       IsCardinalPresentable a.1.right (Cardinal.lift.{v, w} μ₀) := by
     rintro ⟨⟨X, Y, f⟩, hf⟩
     obtain ⟨g₀, hg₀⟩ := (MorphismProperty.ofHoms_iff _ _).1 hf
-    have : IsCardinalPresentable g₀.1.left μ₀ :=
-      isCardinalPresentable_monotone _ hμG_le _ (hμG_raw _ ⟨Sum.inl g₀⟩)
-    have : IsCardinalPresentable g₀.1.right μ₀ :=
-      isCardinalPresentable_monotone _ hμG_le _ (hμG_raw _ ⟨Sum.inr g₀⟩)
+    have : IsCardinalPresentable g₀.1.left μ₀ := (hG₀pres g₀).1
+    have : IsCardinalPresentable g₀.1.right μ₀ := (hG₀pres g₀).2
     have hL' : IsCardinalPresentable (Arrow.leftFunc.obj (Arrow.mk (L.map g₀.1.hom)))
         (Cardinal.lift.{v, w} μ₀) :=
       hCoreL.isCardinalPresentable_obj μ₀ hrank_μ₀ g₀.1.left
@@ -2550,7 +2624,122 @@ theorem exists_smallPresentable_trivialGenerators_enrichedCat :
         r := Arrow.homMk (𝟙 X) fac.p ((Category.id_comp i).trans fac.fac.symm)
         retract := Arrow.hom_ext _ _ (Category.id_comp _) m.fac_right }
     exact (weakSaturation.{max w v} G).of_retract ret fac.hi
-  exact ⟨μ₀, hμ₀_reg, G, hG_small, le_antisymm hle_sat hsat_le, hG_pres⟩
+  exact ⟨G, hG_small, le_antisymm hle_sat hsat_le, hG_pres⟩
+
+/-- **`w`-small-presentable generating trivial cofibrations of `EnrichedCat S'`** for any
+compatible same-model enlargement `h : CompatibleModelEnlargement hS hS' J`:
+lifting the `w`-small generating trivial cofibrations of `EnrichedCat S` along
+`changeBaseLift.{w, v} J` yields a generating set `G` for `trivialCofibrations (EnrichedCat S')`
+whose endpoints are `Cardinal.lift.{v, w} μ₀`-presentable for a `w`-small regular cardinal
+`μ₀ : Cardinal.{w}`. -/
+theorem exists_smallPresentable_trivialGenerators_enrichedCat :
+    letI := hS'.enrichedModel
+    ∃ (μ₀ : Cardinal.{w}) (_ : Fact μ₀.IsRegular)
+      (G : MorphismProperty (EnrichedCat.{max w v, u', max w v} S'))
+      (_ : MorphismProperty.IsSmall.{max w v} G),
+      trivialCofibrations (EnrichedCat.{max w v, u', max w v} S') =
+        weakSaturation.{max w v} G ∧
+      letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ a : G.toSet,
+        IsCardinalPresentable a.1.left (Cardinal.lift.{v, w} μ₀) ∧
+        IsCardinalPresentable a.1.right (Cardinal.lift.{v, w} μ₀) := by
+  have := hS.isLocallyPresentable
+  have := hS'.isLocallyPresentable
+  obtain ⟨μ₀, hμ₀_reg, hle, G₀, _, hG₀, hG₀pres⟩ :=
+    exists_source_trivialGenerators_of_rank_ge (hS := hS) h.core.rank
+  exact ⟨μ₀, hμ₀_reg,
+    h.exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank μ₀ hle G₀ hG₀ hG₀pres⟩
+
+omit h in
+private theorem preservesInitial_of_preservesSmallColimits.{s}
+    {V : Type*} [Category.{s} V] (F : V ⥤ V) [PreservesColimitsOfSize.{s, s} F] :
+    PreservesColimit (Functor.empty.{0} V) F := by
+  let : PreservesColimitsOfSize.{0, 0} F := preservesSmallestColimits_of_preservesColimits F
+  infer_instance
+
+omit h in
+/-- A common upper bound for the shared-core ranks gives one stability threshold for
+all compatible enlargements of the original model category and poset. The generating
+trivial cofibration endpoints are bounded in the original enriched model before the
+target category is supplied. -/
+theorem exists_uniform_small_stabilityCardinal_of_core_bound
+    (σ : Cardinal.{w}) (A : Type w) [PartialOrder A] [OrderTop A] :
+    ∃ κ_stab : Cardinal.{w},
+      ∀ (T : Type u') [Category.{max w v} T] [CartesianMonoidalCategory T] [SymmetricCategory T]
+        [ModelCategory T] (L : S ⥤ T) [L.Monoidal] (hT : IsExcellentModelCategory T)
+        (e : CompatibleModelEnlargement hS hT L),
+      letI := hS.isLocallyPresentable
+      letI := hT.isLocallyPresentable
+      e.core.rank ≤ σ →
+      letI := hT.preservesColimits_tensorLeft
+      letI := hT.preservesColimits_tensorRight
+      letI : ∀ X : T, PreservesColimit (Functor.empty.{0} T) (tensorLeft X) := fun X ↦ by
+        let : PreservesColimitsOfSize.{0, 0} (tensorLeft X) :=
+          preservesSmallestColimits_of_preservesColimits (tensorLeft X)
+        infer_instance
+      letI : ∀ X : T, PreservesColimit (Functor.empty.{0} T) (tensorRight X) := fun X ↦ by
+        let : PreservesColimitsOfSize.{0, 0} (tensorRight X) :=
+          preservesSmallestColimits_of_preservesColimits (tensorRight X)
+        infer_instance
+      letI := hT.weakEquivalences_isMonoidal
+      letI := hT.enrichedModel
+      letI := hT.isLocallyPresentable_enrichedCat
+      letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} T)
+      letI : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} T) :=
+        hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+      ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], κ_stab ≤ κ →
+        letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+        ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)]
+          (Z : I ⥤ Aᵒᵖ ⥤ EnrichedCat.{max w v, u', max w v} T) (c : Cocone Z),
+          IsColimit c → (∀ j, IsHomotopyLimit (topCone (Z.obj j))) →
+            IsHomotopyLimit (topCone c.pt) := by
+  obtain ⟨μ, hμ, hσ, G₀, _, hG₀, hG₀pres⟩ := exists_source_trivialGenerators_of_rank_ge (hS := hS) σ
+  refine ⟨stabilityThreshold (BelowTop A)ᵒᵖ μ μ Cardinal.aleph0.{w}, ?_⟩
+  intro T _ _ _ _ L _ hT e he
+  have := hS.isLocallyPresentable
+  have := hT.isLocallyPresentable
+  have := hS.preservesColimits_tensorLeft
+  have := hS.preservesColimits_tensorRight
+  have := hT.preservesColimits_tensorLeft
+  have := hT.preservesColimits_tensorRight
+  have : ∀ X : T, PreservesColimit (Functor.empty.{0} T) (tensorLeft X) :=
+    fun X ↦ preservesInitial_of_preservesSmallColimits (tensorLeft X)
+  have : ∀ X : T, PreservesColimit (Functor.empty.{0} T) (tensorRight X) :=
+    fun X ↦ preservesInitial_of_preservesSmallColimits (tensorRight X)
+  have := hT.weakEquivalences_isMonoidal
+  let M := EnrichedCat.{max w v, u', max w v} T
+  let := hT.enrichedModel
+  let := hT.isLocallyPresentable_enrichedCat
+  let := hasLimitsOfSize_of_isLocallyPresentable (C := M)
+  let : HasLimitsOfSize.{w, w} M := hasLimitsOfSizeShrink.{w, w, max w v, max w v} M
+  have : PreservesColimitsOfSize.{w, w} L := e.preservesColimits
+  have : PreservesColimitsOfSize.{0, 0} L := preservesSmallestColimits_of_preservesColimits L
+  have := hS.isLocallyPresentable_enrichedCat
+  have := hT.hasColimitsOfSize_enrichedCat
+  let core := e.core.liftEnriched
+  have : Fact (Cardinal.lift.{v, w} core.rank).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  have : Fact (Cardinal.lift.{v, w} μ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  have := core.isCardinalLocallyPresentable_target
+  have hle : core.rank ≤ μ := he.trans hσ
+  have : IsCardinalLocallyPresentable M (Cardinal.lift.{v, w} μ) :=
+    IsCardinalLocallyPresentable.of_le M (Cardinal.lift_le.2 hle)
+  obtain ⟨I₁, -, _, -, hI₁, -⟩ := hT.enrichedModel_exists_rlpGenerators
+  obtain ⟨G, _, hGsat, hGpres⟩ :=
+    e.exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank μ hle G₀ hG₀ hG₀pres
+  have hW : ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], Cardinal.aleph0.{w} ≤ κ →
+      letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)],
+        (weakEquivalences M).IsStableUnderColimitsOfShape I := by
+    intro κ _ _ I _ _
+    have : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+    have : CategoryTheory.IsFiltered I := isFiltered_of_isCardinalFiltered I (Cardinal.lift.{v, w} κ)
+    have : (weakEquivalences T).IsStableUnderFilteredColimits.{max w v, max w v} :=
+      hT.weakEquivalences_isStableUnderFilteredColimits
+    change (weakEquivalences (EnrichedCat.{max w v, u', max w v} T)).IsStableUnderColimitsOfShape I
+    rw [hT.enrichedModel_weakEquivalences]
+    exact (enrichedWeakEquivalences_stableUnderFilteredColimits (V := T)).isStableUnderColimitsOfShape I
+  exact isHomotopyLimit_topCone_stable_of_smallRank
+    μ I₁ hI₁ μ G hGsat.symm hGpres Cardinal.aleph0.{w} hW A
 
 /-- **Discharges the `hstab` hypothesis of `IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit`
 for any compatible same-model enlargement `h : CompatibleModelEnlargement hS hS' J`.**
@@ -2571,39 +2760,11 @@ theorem exists_small_stabilityCardinal
         (Z : I ⥤ Aᵒᵖ ⥤ EnrichedCat.{max w v, u', max w v} S') (c : Cocone Z),
         IsColimit c → (∀ j, IsHomotopyLimit (topCone (Z.obj j))) →
           IsHomotopyLimit (topCone c.pt) := by
-  let := hS'.enrichedModel
-  let := hS'.isLocallyPresentable_enrichedCat
-  let := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
-  let : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
-    hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
   have := hS.isLocallyPresentable
   have := hS'.isLocallyPresentable
-  have := hS.preservesColimits_tensorLeft
-  have := hS.preservesColimits_tensorRight
-  have := hS'.preservesColimits_tensorLeft
-  have := hS'.preservesColimits_tensorRight
-  have : PreservesColimitsOfSize.{w, w} J := h.preservesColimits
-  have : PreservesColimitsOfSize.{0, 0} J := preservesSmallestColimits_of_preservesColimits J
-  have := hS.isLocallyPresentable_enrichedCat
-  have := hS'.hasColimitsOfSize_enrichedCat
-  let hCoreL : SharedSmallCore (changeBaseLift.{w, v} J) := h.core.liftEnriched
-  have : Fact (Cardinal.lift.{v, w} hCoreL.rank).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
-  have := hCoreL.isCardinalLocallyPresentable_target
-  obtain ⟨I₁, -, hI₁sm, -, hI₁, -⟩ := hS'.enrichedModel_exists_rlpGenerators
-  obtain ⟨μ₀, hμ₀, G, hGsm, hGsat, hGpres⟩ := h.exists_smallPresentable_trivialGenerators_enrichedCat
-  have hW : ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], Cardinal.aleph0.{w} ≤ κ →
-      letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
-      ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)],
-        (weakEquivalences (EnrichedCat.{max w v, u', max w v} S')).IsStableUnderColimitsOfShape I := by
-    intro κ _ _ I _ _
-    have : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
-    have : CategoryTheory.IsFiltered I := isFiltered_of_isCardinalFiltered I (Cardinal.lift.{v, w} κ)
-    have : (weakEquivalences S').IsStableUnderFilteredColimits.{max w v, max w v} :=
-      hS'.weakEquivalences_isStableUnderFilteredColimits
-    rw [hS'.enrichedModel_weakEquivalences]
-    exact (enrichedWeakEquivalences_stableUnderFilteredColimits (V := S')).isStableUnderColimitsOfShape I
-  exact exists_isHomotopyLimit_topCone_stable_of_smallRank
-    hCoreL.rank I₁ hI₁ μ₀ G hGsat.symm hGpres Cardinal.aleph0.{w} hW A
+  obtain ⟨κ_stab, hκ⟩ :=
+    exists_uniform_small_stabilityCardinal_of_core_bound.{w, v, u, u'} (hS := hS) h.core.rank A
+  exact ⟨κ_stab, hκ S' J hS' h le_rfl⟩
 
 /-- **Universe-enlarged HTT Corollary A.3.6.18 for a compatible same-model enlargement** (with
 transported localization interval): discharges `hstab` via `exists_small_stabilityCardinal`,
