@@ -167,6 +167,79 @@ theorem moving_relative_horn :
   rw [h₀, h₁]
   exact noStrictBottomAtCover j.val.aug j.property.1.1 l
 
+private theorem localMap_isLocalEquivalence : LocalModelStructure.IsLocalEquivalence topology localMap := by
+  apply LocalModelStructure.diagramWeakEquivalences_le_localEquivalences topology
+  intro T
+  obtain ⟨T⟩ := T
+  fin_cases T
+  · exact simplicialGeometricWeakEquivalences_of_isWeaklyContractible chosenVertex
+      (isWeaklyContractible_stdSimplex ⦋0⦌) coherentIso_isWeaklyContractible
+  · exact simplicialGeometricWeakEquivalences_of_isWeaklyContractible firstVertex
+      (isWeaklyContractible_stdSimplex ⦋0⦌) (isWeaklyContractible_stdSimplex ⦋1⦌)
+
+private abbrev vertexBoundary : SSet.{0} := ∂Δ[0]
+private abbrev vertexInclusion : vertexBoundary ⟶ point := (SSet.boundary 0).ι
+
+private def vertexBoundary_initial : IsInitial vertexBoundary :=
+  (SSet.boundary_zero.{0} ▸ SSet.Subcomplex.isInitialBot :
+    IsInitial ((∂Δ[0] : (Δ[0] : SSet.{0}).Subcomplex) : SSet.{0}))
+
+private abbrev aVertex : presheafTensor Upper vertexBoundary ⟶ LSource :=
+  presheafTensorMapRight Upper (stdSimplex.isTerminalObj₀.from vertexBoundary) ≫ localTop
+
+private abbrev bVertex : presheafTensor Upper point ⟶ LTarget :=
+  presheafTensorMapRight Upper (stdSimplex.δ (0 : Fin 2)) ≫ localBot
+
+private theorem noStrictVertexLift {W : Siteᵒᵖ ⥤ SSet.{0}} (r : W ⟶ Upper)
+    (hr : StrictLocalAcyclic topology r) (l : presheafTensor W point ⟶ LSource) :
+    l ≫ localMap ≠ presheafTensorMapLeft r point ≫ bVertex := by
+  let a : vertexBoundary ⟶ W.obj (op (0 : Site)) := vertexBoundary_initial.to _
+  let b : point ⟶ Upper.obj (op (0 : Site)) :=
+    SSet.yonedaEquiv.symm (homOfLE (Fin.zero_le (1 : Site)))
+  have h := (locallyLift_iff topology _ r).1 (hr 0) 0 a b SSet.boundary.hom_ext₀
+  obtain ⟨s, _, _⟩ := h
+  let x := SSet.yonedaEquiv s
+  let z : point _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
+  intro e
+  have ev := congrArg (fun m : presheafTensor W point ⟶ LTarget ↦
+    (m.app (op (0 : Site))).app (op ⦋0⦌) (x, z)) e
+  change coherentIso.x₀ = (stdSimplex.δ (0 : Fin 2) ≫ forward).app (op ⦋0⦌) z at ev
+  have hend : stdSimplex.δ (0 : Fin 2) ≫ forward = SSet.const coherentIso.x₁ := by
+    simp only [forward, stdSimplex.δ_comp_yonedaEquiv_symm,
+      coherentIso.hom.tgt_eq, SSet.yonedaEquiv_symm_zero]
+  rw [hend] at ev
+  exact coherentIso_x₀_ne_x₁ ev
+
+/-- An actual boundary-inclusion problem with a locally fibrant, non-pointwise-Kan
+coefficient has a split refinement with distinct relative homotopy endpoints. -/
+theorem moving_relative_boundary :
+    ∃ (W : Siteᵒᵖ ⥤ SSet.{0}) (r : W ⟶ Upper)
+      (l : presheafTensor W point ⟶ LSource)
+      (H : presheafTensor W (relativeCylinder vertexInclusion) ⟶ LTarget),
+      IsSplitHypercover topology r ∧
+      presheafTensorMapRight W vertexInclusion ≫ l = presheafTensorMapLeft r vertexBoundary ≫ aVertex ∧
+      presheafTensorMapRight W (initialEnd vertexInclusion) ≫ H = l ≫ localMap ∧
+      presheafTensorMapRight W (terminalEnd vertexInclusion) ≫ H =
+        presheafTensorMapLeft r point ≫ bVertex ∧
+      presheafTensorMapRight W (fixedSide vertexInclusion) ≫ H =
+        presheafTensorMapLeft r vertexBoundary ≫ aVertex ≫ localMap ∧
+      presheafTensorMapRight W (initialEnd vertexInclusion) ≫ H ≠
+        presheafTensorMapRight W (terminalEnd vertexInclusion) ≫ H := by
+  have w : aVertex ≫ localMap = presheafTensorMapRight Upper vertexInclusion ≫ bVertex := by
+    ext T : 2
+    exact (vertexBoundary_initial.isInitialObj (tensorLeft (Upper.obj T))).hom_ext _ _
+  obtain ⟨W, q, r, l, H, hq, hr, hl, h₀, h₁, hside⟩ :=
+    exists_split_refinement_relativeLift_of_locallyFibrant topology (𝟙 Upper)
+      StrictLocalAcyclic.id localMap localMap_isLocalEquivalence
+      (localFibrancyFromCover LSource LeanFormalizations.Quasicategories.kanComplex_standardPoint)
+      (localFibrancyFromCover LTarget coherentIso_kanComplex)
+      vertexInclusion aVertex bVertex w
+  simp only [Category.comp_id] at hr
+  subst q
+  refine ⟨W, r, l, H, hq, hl, h₀, h₁, hside, ?_⟩
+  rw [h₀, h₁]
+  exact noStrictVertexLift r hq.1.1 l
+
 end
 
 end HigherToposTheory.LocalHornLiftingExample

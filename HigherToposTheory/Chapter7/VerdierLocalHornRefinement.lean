@@ -8,11 +8,13 @@ import LeanFormalizations.Quasicategories.CylinderEndpointInnerFibration
 /-!
 # Relative horn refinement for locally fibrant coefficients
 
-Covering-sieve horn lifts of the two coefficients give covering-sieve horn lifts of the
-actual mapping-path projection. A finite anodyne parameter can therefore be extended at
-one common bounded split stage, with both homotopy endpoints and the entire fixed side
-specified. This is the anodyne-parameter part of the relative lifting mechanism in
-[Dugger–Hollander–Isaksen, Proposition 5.6](https://doi.org/10.1017/S0305004103007175).
+The actual mapping-path source projection has strict local boundary lifts when the
+target coefficient is locally fibrant. With both coefficients locally fibrant, the
+target projection has local horn lifts and, for a local equivalence, strict local boundary
+lifts. This gives relative homotopy lifting after a split refinement for finite monomorphisms,
+as in [Dugger–Hollander–Isaksen, Proposition 5.6](https://doi.org/10.1017/S0305004103007175).
+For finite anodyne parameters, local fibrancy alone suffices for a common bounded split
+refinement.
 -/
 
 @[expose] public section
@@ -27,6 +29,7 @@ universe u
 namespace HigherToposTheory.VerdierRelativeLifting
 
 open StrictLocalLifting HypercoverFiniteRefinement BoundedSplitHypercover
+open LocalModelStructure (IsLocalEquivalence localEquivalences isomorphisms_le_localEquivalences)
 
 noncomputable section
 
@@ -213,7 +216,50 @@ theorem strictLocalAcyclic_pathSource (f : F ⟶ G)
     change i ≫ (s ≫ SimplicialMappingPath.source (f.app (op V))) = _
     rw [pullback.lift_snd, ← Category.assoc, w, Category.assoc]
 
+/-- The actual mapping-path target projection of a local equivalence between
+locally fibrant coefficients has strict local boundary lifts. -/
+theorem strictLocalAcyclic_pathTarget_of_locallyFibrant (f : F ⟶ G)
+    (hF : LocalHornLifts J (terminal.from F)) (hG : LocalHornLifts J (terminal.from G))
+    (hf : IsLocalEquivalence J f) : StrictLocalAcyclic J (pathTarget f) := by
+  have hs := strictLocalAcyclic_pathSource J f hG
+  have hsHorn : LocalHornLifts J (pathSource f) :=
+    fun n k ↦ localLift_finite_mono J (SSet.horn (n + 1) k).ι hs
+  have hsEq : (localEquivalences J) (pathSource f) :=
+    (strictLocalAcyclic_iff_isLocalEquivalence_of_localHornLifts J (pathSource f) hsHorn hF).1 hs
+  have hsection : pathInclusion f ≫ pathSource f = 𝟙 F := by
+    ext T : 2
+    exact SimplicialMappingPath.inclusion_source _
+  have hi : (localEquivalences J) (pathInclusion f) :=
+    (localEquivalences J).of_postcomp _ _ hsEq (by
+      rw [hsection]
+      exact isomorphisms_le_localEquivalences J _ (show IsIso (𝟙 F) from inferInstance))
+  have ht : IsLocalEquivalence J (pathTarget f) :=
+    (localEquivalences J).of_precomp _ _ hi (by
+      rw [pathInclusion_target]
+      exact hf)
+  exact (strictLocalAcyclic_iff_isLocalEquivalence_of_localHornLifts J (pathTarget f)
+    (localHornLifts_pathTarget J f hF hG) hG).2 ht
+
 variable {U : Cᵒᵖ ⥤ SSet.{u}} {X : C} {K L : SSet.{u}} {i : K ⟶ L}
+
+/-- DHI Proposition 5.6 for locally fibrant simplicial presheaves. The split
+refinement carries a lift with the original restriction and relative homotopy. -/
+theorem exists_split_refinement_relativeLift_of_locallyFibrant
+    (p : U ⟶ representableSSet X) (hp : StrictLocalAcyclic J p)
+    (f : F ⟶ G) (hf : IsLocalEquivalence J f)
+    (hF : LocalHornLifts J (terminal.from F)) (hG : LocalHornLifts J (terminal.from G))
+    (i : K ⟶ L) [Mono i] [L.Finite]
+    (a : presheafTensor U K ⟶ F) (b : presheafTensor U L ⟶ G)
+    (w : a ≫ f = presheafTensorMapRight U i ≫ b) :
+    ∃ (W : Cᵒᵖ ⥤ SSet.{u}) (q : W ⟶ representableSSet X) (r : W ⟶ U)
+      (ℓ : presheafTensor W L ⟶ F) (H : presheafTensor W (relativeCylinder i) ⟶ G),
+      IsSplitHypercover J q ∧ r ≫ p = q ∧
+      presheafTensorMapRight W i ≫ ℓ = presheafTensorMapLeft r K ≫ a ∧
+      presheafTensorMapRight W (initialEnd i) ≫ H = ℓ ≫ f ∧
+      presheafTensorMapRight W (terminalEnd i) ≫ H = presheafTensorMapLeft r L ≫ b ∧
+      presheafTensorMapRight W (fixedSide i) ≫ H = presheafTensorMapLeft r K ≫ a ≫ f :=
+  exists_split_refinement_relativeLift_of_strictPathTarget J p hp f
+    (strictLocalAcyclic_pathTarget_of_locallyFibrant J f hF hG hf) i a b w
 
 /-- For locally fibrant coefficients, a finite anodyne parameter admits one bounded split
 refinement with the prescribed restriction, both homotopy ends, and the entire fixed side. -/
