@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter4.WeightedStrictificationLifting
 import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
 import HigherToposTheory.Chapter4.StrictificationFreeCellAttachment
+import HigherToposTheory.Chapter4.StrictDiagramMappingPath
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
@@ -192,6 +193,24 @@ theorem freeCellExtension_over_weakFibrantReplacement_moves (b : Bool) :
   · let := hiw j
     let := r.weakEquivalence j
     exact weakEquivalence_of_precomp_of_fac (congrArg (fun α ↦ α.app j) hh)
+
+/-- The mapping path of the identity of the chosen fibrant replacement
+has a fibration to that replacement. The two component counts of the
+weighted walking span persist in the mapping-path diagram. -/
+theorem mappingPath_on_weakFibrantReplacement_moves (b : Bool) :
+    let r := weakFibrantDiagramReplacement kanModelCompatible (result b).strict
+    let P := StrictDiagramMappingPath.mappingPathFactorization kanEnrichedTensors
+      kanEnrichedCotensors kanEnrichedTensors_isModelCompatible (𝟙 r.target) r.fibrant
+    (∀ j, Fibration ((P.endpoints ≫ prod.snd).app j)) ∧
+      IsEmpty (P.middle.obj WalkingSpan.left ≅ P.middle.obj WalkingSpan.zero) := by
+  intro r P
+  refine ⟨fun j ↦ (P.last_fibration_iff j (r.fibrant j)).2 (r.fibrant j), ?_⟩
+  apply moving_of_weak b (r.η ≫ P.unit)
+  intro j
+  let := r.weakEquivalence j
+  let := P.unit_weakEquivalence j
+  change WeakEquivalence (r.η.app j ≫ P.unit.app j)
+  infer_instance
 
 end
 

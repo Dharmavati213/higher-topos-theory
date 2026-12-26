@@ -24,7 +24,31 @@ universe u v w
 
 variable {I : Type u} [SmallCategory I]
   {A : Type v} [Category.{w} A] [ModelCategory A]
-  [HasColimitsOfSize.{u,u} A] [HasProducts.{u} A]
+  [HasProducts.{u} A]
+
+/-- A lift against every projective fibration tests trivial cofibrations
+on all components. Cofree evaluation turns an ambient fibration into a
+pointwise fibration by taking a product of its copies. -/
+theorem trivialCofibrations_app_of_projectiveFibrations_llp
+    {G H : I ⥤ A} {i : G ⟶ H} (hi : (projectiveFibrations I A).llp i) :
+    ∀ j, trivialCofibrations A (i.app j) := by
+  intro j
+  rw [← fibrations_llp]
+  intro U V f hf
+  apply ((evaluationAdjunctionLeft A j).hasLiftingProperty_iff i f).2
+  apply hi
+  intro k
+  rw [← trivialCofibrations_rlp]
+  intro X X' s hs
+  change HasLiftingProperty s (Limits.Pi.lift (fun t : k ⟶ j ↦ Limits.Pi.π _ t ≫ f))
+  have he : Limits.Pi.lift (fun t : k ⟶ j ↦ Limits.Pi.π _ t ≫ f) =
+      Limits.Pi.map (fun _ : k ⟶ j ↦ f) := Limits.Pi.hom_ext _ _ (by simp)
+  rw [he]
+  let : ∀ _ : k ⟶ j, HasLiftingProperty s f :=
+    fun _ ↦ hasLiftingProperty_of_wfs _ _ hs hf
+  infer_instance
+
+variable [HasColimitsOfSize.{u,u} A]
 
 /-- Attach a small family of actual trivial cofibrations over a strict
 comparison `η`. The resulting inclusion is a projective trivial cofibration
@@ -73,21 +97,7 @@ theorem exists_attachFreeTrivialCofibrations
     infer_instance
   have hi : (projectiveFibrations I A).llp i :=
     ((projectiveFibrations I A).llp).of_isPushout (IsPushout.of_hasPushout attachingMap freeMap) hg
-  refine ⟨H, i, p, lift, pushout.inl_desc _ _ _, hi, fun j ↦ ?_, fun k ↦ ⟨?_, ?_⟩⟩
-  · rw [← fibrations_llp]
-    intro U V f hf
-    apply ((evaluationAdjunctionLeft A j).hasLiftingProperty_iff i f).2
-    apply hi
-    intro k
-    rw [← trivialCofibrations_rlp]
-    intro X X' s hs
-    change HasLiftingProperty s (Limits.Pi.lift (fun t : k ⟶ j ↦ Limits.Pi.π _ t ≫ f))
-    have he : Limits.Pi.lift (fun t : k ⟶ j ↦ Limits.Pi.π _ t ≫ f) =
-        Limits.Pi.map (fun _ : k ⟶ j ↦ f) := Limits.Pi.hom_ext _ _ (by simp)
-    rw [he]
-    let : ∀ _ : k ⟶ j, HasLiftingProperty s f :=
-      fun _ ↦ hasLiftingProperty_of_wfs _ _ hs hf
-    infer_instance
+  refine ⟨H, i, p, lift, pushout.inl_desc _ _ _, hi, trivialCofibrations_app_of_projectiveFibrations_llp hi, fun k ↦ ⟨?_, ?_⟩⟩
   · have he : g k ≫ Limits.Sigma.ι (fun k ↦ (F k).obj (E k)) k ≫ d = a k ≫ i := by
       change g k ≫ Limits.Sigma.ι (fun k ↦ (F k).obj (E k)) k ≫ pushout.inr attachingMap freeMap = a k ≫ pushout.inl attachingMap freeMap
       rw [← Limits.Sigma.ι_map_assoc, ← pushout.condition, Limits.Sigma.ι_comp_desc_assoc]

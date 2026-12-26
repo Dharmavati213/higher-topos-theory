@@ -203,15 +203,21 @@ private theorem endpoints_fibration (hT : T.IsModelCompatible) (Y : A) [IsFibran
   rw [← h]
   infer_instance
 
-/-- The graph of a strict natural transformation into a pointwise fibrant
-diagram factors by a pointwise weak equivalence followed by a pointwise
-fibration in the original model category. -/
-theorem exists_graphFactorization (R : EnrichedCotensors SSet.{u} A)
+/-- A mapping-path factorization retains a section of its first projection
+and tests the fibration condition on the simultaneous endpoint map. -/
+structure GraphFactorization {J : Type j} [Category.{k} J] {Q Y : J ⥤ A} (q : Q ⟶ Y) where
+  middle : J ⥤ A
+  unit : Q ⟶ middle
+  endpoints : middle ⟶ Q ⨯ Y
+  fac : unit ≫ endpoints = prod.lift (𝟙 Q) q
+  first_trivialFibration : ∀ j, trivialFibrations A ((endpoints ≫ prod.fst).app j)
+  fibration : ∀ j, Fibration (endpoints.app j)
+
+/-- The strict mapping path is the pullback of the first endpoint along the
+given natural transformation. -/
+def mappingPathFactorization (R : EnrichedCotensors SSet.{u} A)
     {J : Type j} [Category.{k} J] (hT : T.IsModelCompatible) {Q Y : J ⥤ A} (q : Q ⟶ Y)
-    (hY : ∀ j, IsFibrant (Y.obj j)) :
-    ∃ (P : J ⥤ A) (i : Q ⟶ P) (p : P ⟶ Q ⨯ Y),
-      i ≫ p = prod.lift (𝟙 Q) q ∧
-      (∀ j, WeakEquivalence (i.app j)) ∧ (∀ j, Fibration (p.app j)) := by
+    (hY : ∀ j, IsFibrant (Y.obj j)) : GraphFactorization q := by
   let Z := Y ⋙ paths T R
   let r₀ : Z ⟶ Y := Functor.whiskerLeft Y (endpoint T R first.{u})
   let r₁ : Z ⟶ Y := Functor.whiskerLeft Y (endpoint T R last.{u})
@@ -251,12 +257,10 @@ theorem exists_graphFactorization (R : EnrichedCotensors SSet.{u} A)
   · intro j
     let E := (CategoryTheory.evaluation _ A).obj j
     let _ := hY j
-    have hp₁ : trivialFibrations A ((pullback.fst q r₀).app j) :=
-      (trivialFibrations A).of_isPullback ((IsPullback.of_hasPullback q r₀).flip.map E)
-        (endpoint_trivialFibration T R hT (Y.obj j))
-    let _ := ((mem_trivialFibrations_iff _).1 hp₁).2
-    exact weakEquivalence_of_postcomp_of_fac
-      (congrArg (fun α ↦ α.app j) (pullback.lift_fst (𝟙 Q) (q ≫ s) _))
+    have hp : p ≫ prod.fst = pullback.fst q r₀ := prod.lift_fst _ _
+    rw [hp]
+    exact (trivialFibrations A).of_isPullback ((IsPullback.of_hasPullback q r₀).flip.map E)
+      (endpoint_trivialFibration T R hT (Y.obj j))
   · intro j
     let E := (CategoryTheory.evaluation _ A).obj j
     let _ := hY j
@@ -279,6 +283,77 @@ theorem exists_graphFactorization (R : EnrichedCotensors SSet.{u} A)
       rw [← hh]
       infer_instance
     exact (fibration_iff _).2 ((fibrations A).of_isPullback (hsquare.map E) h.1)
+
+variable {J : Type j} [Category.{k} J] {Q Y : J ⥤ A} {q : Q ⟶ Y}
+
+omit [EnrichedOrdinaryCategory SSet.{u} A] in
+/-- The first endpoint strictly retracts the constant-path inclusion. -/
+theorem GraphFactorization.unit_first (G : GraphFactorization q) :
+    G.unit ≫ (G.endpoints ≫ prod.fst) = 𝟙 Q := by
+  rw [← Category.assoc, G.fac, prod.lift_fst]
+
+omit [EnrichedOrdinaryCategory SSet.{u} A] in
+/-- The constant-path inclusion is a componentwise weak equivalence. -/
+theorem GraphFactorization.unit_weakEquivalence (G : GraphFactorization q) (j : J) :
+    WeakEquivalence (G.unit.app j) := by
+  let := ((mem_trivialFibrations_iff _).1 (G.first_trivialFibration j)).2
+  exact weakEquivalence_of_postcomp_of_fac (NatTrans.congr_app G.unit_first j)
+
+omit [EnrichedOrdinaryCategory SSet.{u} A] in
+/-- At each index the mapping-path object is fibrant exactly when the source
+is fibrant. Its trivial-fibration projection has the constant-path section. -/
+theorem GraphFactorization.isFibrant_middle_iff (G : GraphFactorization q) (j : J) :
+    IsFibrant (G.middle.obj j) ↔ IsFibrant (Q.obj j) := by
+  constructor
+  · intro h
+    let r : RetractArrow (terminal.from (Q.obj j)) (terminal.from (G.middle.obj j)) :=
+      { i := Arrow.homMk (G.unit.app j) (𝟙 _) (terminalIsTerminal.hom_ext _ _)
+        r := Arrow.homMk ((G.endpoints ≫ prod.fst).app j) (𝟙 _) (terminalIsTerminal.hom_ext _ _)
+        retract := Arrow.hom_ext _ _ (NatTrans.congr_app G.unit_first j) (Category.id_comp _) }
+    exact (fibration_iff _).2 ((fibrations A).of_retract r ((fibration_iff _).1 h))
+  · intro h
+    let := h
+    let := ((mem_trivialFibrations_iff _).1 (G.first_trivialFibration j)).1
+    exact isFibrant_of_fibration ((G.endpoints ≫ prod.fst).app j)
+
+omit [EnrichedOrdinaryCategory SSet.{u} A] in
+/-- Over a fibrant target value the last endpoint is a fibration exactly
+when the source value is fibrant. -/
+theorem GraphFactorization.last_fibration_iff (G : GraphFactorization q) (j : J)
+    (hY : IsFibrant (Y.obj j)) :
+    Fibration ((G.endpoints ≫ prod.snd).app j) ↔ IsFibrant (Q.obj j) := by
+  constructor
+  · intro hp
+    let := hY
+    let := hp
+    exact (G.isFibrant_middle_iff j).1 (isFibrant_of_fibration ((G.endpoints ≫ prod.snd).app j))
+  · intro hQ
+    let := hQ
+    let E := (CategoryTheory.evaluation J A).obj j
+    let e := asIso (prodComparison E Q Y)
+    have hs : Fibration ((prod.snd : Q ⨯ Y ⟶ Y).app j) := by
+      change Fibration (E.map (prod.snd : Q ⨯ Y ⟶ Y))
+      rw [← prodComparison_snd E Q Y]
+      let : IsFibrant (E.obj Q) := hQ
+      let : Fibration (prod.snd : E.obj Q ⨯ E.obj Y ⟶ E.obj Y) := inferInstance
+      change Fibration (e.hom ≫ prod.snd)
+      infer_instance
+    let := hs
+    let := G.fibration j
+    change Fibration (G.endpoints.app j ≫ (prod.snd : Q ⨯ Y ⟶ Y).app j)
+    infer_instance
+
+/-- The graph of a strict natural transformation into a pointwise fibrant
+diagram factors by a pointwise weak equivalence followed by a pointwise
+fibration in the original model category. -/
+theorem exists_graphFactorization (R : EnrichedCotensors SSet.{u} A)
+    {J : Type j} [Category.{k} J] (hT : T.IsModelCompatible) {Q Y : J ⥤ A} (q : Q ⟶ Y)
+    (hY : ∀ j, IsFibrant (Y.obj j)) :
+    ∃ (P : J ⥤ A) (i : Q ⟶ P) (p : P ⟶ Q ⨯ Y),
+      i ≫ p = prod.lift (𝟙 Q) q ∧
+      (∀ j, WeakEquivalence (i.app j)) ∧ (∀ j, Fibration (p.app j)) := by
+  let G := mappingPathFactorization T R hT q hY
+  exact ⟨G.middle, G.unit, G.endpoints, G.fac, G.unit_weakEquivalence, G.fibration⟩
 
 end
 
