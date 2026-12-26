@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter6.AdjunctionCounits
 
 import HigherToposTheory.Chapter5.DiagramSliceAdjunction
 import all HigherToposTheory.Chapter6.TopologicalLocalizations.PlusDiagonal
+import all HigherToposTheory.Chapter6.TopologicalLocalizations.SieveLimitDiagram
 
 /-! # The counit cone on Wieland sieve factorizations
 
@@ -130,6 +131,21 @@ theorem exists_orbitOuterCounitCone (ε : SSet.Homotopy (E ≫ restrictOuter) (�
   rw [simplicialOvercategoryHomEquiv_restrict] at h
   exact h.trans (congrArg Subtype.val (Equiv.apply_symm_apply
     (simplicialOvercategoryHomEquiv _ Δ[0]) ⟨q₀, hq₀⟩))
+
+/-- The comparison with any supplied limiting cone is an edge in the
+original cone slice. Its apex is invertible when the counit cone is limiting. -/
+theorem OrbitOuterCounitCone.exists_comparison
+    {ε : SSet.Homotopy (E ≫ restrictOuter) (𝟙 ((ihom TotalIndex).obj SpaceTarget))}
+    {q : simplicialLeftCone OuterIndex ⟶ SpaceTarget} (c : OrbitOuterCounitCone R F ε q)
+    (d : simplicialLeftCone TotalIndex ⟶ SpaceTarget)
+    (hd : simplicialLeftConeDiagram.app _ ≫ d = probeDiagram) (hdLim : IsLimitDiagram d) :
+    ∃ e : (simplicialOvercategory probeDiagram).Edge
+        ((simplicialOvercategoryVertexEquiv probeDiagram).symm ⟨c.target, c.target_base⟩)
+        ((simplicialOvercategoryVertexEquiv probeDiagram).symm ⟨d, hd⟩),
+      IsLimitDiagram c.target ↔
+        IsIso (HomotopyCategory.homMk (e.map (simplicialOvercategoryProjection probeDiagram))) := by
+  obtain ⟨e⟩ := exists_coneEdge c.target d c.target_base hd hdLim
+  exact ⟨e, isLimitDiagram_iff_isIso_coneEdge hdLim e⟩
 
 end
 end HigherToposTheory.WielandProfiniteSite
