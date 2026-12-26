@@ -3,12 +3,14 @@ module
 import HigherToposTheory.Chapter5.CompactEssentiallySmall
 import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
 import HigherToposTheory.Chapter5.CompactStrictRectification
+import HigherToposTheory.Chapter5.CompactSmallQuasicategories
 
 /-!
-# Examples: `κ`-compact objects of `Cat∞` are essentially `κ`-small
+# Examples: compactness and essential smallness in `Cat∞`
 
 Examples for `HigherToposTheory.Chapter5.CompactEssentiallySmall`, the implication (5) ⇒ (3)
 of HTT Proposition 5.4.1.2 (with (5) ⇒ (2) and (5) ⇒ (4) as corollaries).
+The non-discrete quasicategory `Δ²` also exercises the implication (3) ⇒ (5) at `ℵ₁`.
 
 * **A non-compact object at `ℵ₁`.** The discrete quasicategory on `ℵ₁` points is not
   `ℵ₁`-compact in `Cat∞`: otherwise it would be essentially `ℵ₁`-small, but it has `ℵ₁`
@@ -110,5 +112,13 @@ example [HomotopicalAlgebra.ModelCategory MarkedSSet.{0}]
       (catInfinity.vertexEquiv.symm ⟨Δ[0], inferInstance⟩) :=
   CompactStrictRectification.isKappaCompactObject_of_strictFilteredCompactTest hC hW hF
     Cardinal.isRegular_aleph_one _ (by rwa [Equiv.apply_symm_apply])
+
+/-- The quasicategory `Δ²` is an `ℵ₁`-compact object of `Cat∞`. -/
+example : IsKappaCompactObject.{1, 0, 0} (ℵ₁ : Cardinal.{0})
+    (catInfinity.vertexEquiv.symm ⟨Δ[2], inferInstance⟩) := by
+  have h : IsKappaSmall (Δ[2] : SSet.{0}) (ℵ₁ : Cardinal.{0}) :=
+    hasCardinalLT_of_finite (Δ[2] : SSet.{0}).N _ Cardinal.aleph0_lt_aleph_one.le
+  exact isKappaCompactObject_of_isEssentiallyKappaSmall Cardinal.isRegular_aleph_one
+    Cardinal.aleph0_lt_aleph_one (isEssentiallyKappaSmall_of_isKappaSmall h)
 
 end HigherToposTheory.Examples.CompactEssentiallySmall
