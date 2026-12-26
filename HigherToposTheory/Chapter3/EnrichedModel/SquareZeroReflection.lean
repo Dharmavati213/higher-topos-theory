@@ -15,7 +15,7 @@ object, as in the [source audit](https://github.com/higher-category-formalizatio
 Thus all-object cofibrancy of the source cannot be inferred from those hypotheses.
 The strict inversion pushout condition (∗) itself holds on both sides since all maps are
 weak equivalences. The corresponding positive reflection result with source cofibrancy is
-`HigherToposTheory.EnrichedModel.invertibilityHypothesis_of_monoidalLeftQuillenEquivalence`.
+`HigherToposTheory.JoyalExcellentModelCategory.invertibilityHypothesis_of_monoidalLeftQuillenEquivalence`.
 -/
 
 @[expose] public section
