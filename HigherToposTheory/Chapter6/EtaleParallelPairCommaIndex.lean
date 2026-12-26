@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 import all HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
 public import Mathlib.CategoryTheory.Limits.Final
+public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
 import Mathlib.Data.Finset.Max
 import all HigherToposTheory.Chapter1.AugmentedOrdinalCuts
 
@@ -20,7 +21,7 @@ public section
 open CategoryTheory Limits Opposite
 open scoped Simplicial
 
-universe u
+universe u v w
 
 namespace HigherToposTheory.AugmentedParallelPair
 
@@ -39,9 +40,12 @@ abbrev one : PositiveIndex.{u} := ⟨op ⟨.degreeOne⟩, by
   ⟨(AsSmall.up.map ((augmentationHomEquiv 0 .degreeOne).symm
     (WithInitial.incl.map (SimplexCategory.const ⦋0⦌ ⦋1⦌ e)))).op⟩
 
+/-- The object `[n]` in the actual target of the ordinary inclusion. -/
+abbrev endpointDegree (n : ℕ) : (AsSmall.{u} SimplexCategory)ᵒᵖ := op ⟨⦋n⦌⟩
+
 /-- The ordinary comma category over degree `n` of the two-endpoint inclusion. -/
 abbrev EndpointComma (n : ℕ) :=
-  CostructuredArrow positiveToSimplex (op (⟨⦋n⦌⟩ : AsSmall.{u} SimplexCategory))
+  CostructuredArrow positiveToSimplex (endpointDegree.{u} n)
 
 /-- The degree-zero object in the comma category. -/
 @[expose] def commaZero (n : ℕ) : EndpointComma.{u} n :=
@@ -294,6 +298,64 @@ theorem isCofinal_commaFamily (n : ℕ) : IsCofinal (nerveMap (commaFamily.{u} n
   intro x
   obtain ⟨_, ⟨h⟩⟩ := commaFamily_hasInitial x
   exact isWeaklyContractible_nerve_of_isInitial h
+
+section OrdinaryExtension
+
+variable {D : Type v} [Category.{w} D] {F : PositiveIndex.{u} ⥤ D}
+  (E : CategoryTheory.Functor.LeftExtension positiveToSimplex F)
+
+/-- The specified comma cocone restricted to its zero summand and cut summands. -/
+abbrev commaCoproductCocone (n : ℕ) :=
+  (E.coconeAt (endpointDegree n)).whisker (commaFamily n)
+
+/-- A pointwise left Kan extension makes its specified restricted cocone a coproduct. -/
+def isColimit_commaCoproductCocone (n : ℕ) (h : E.IsPointwiseLeftKanExtensionAt (endpointDegree n)) :
+    IsColimit (commaCoproductCocone E n) :=
+  (CategoryTheory.Functor.Final.isColimitWhiskerEquiv (commaFamily n) _).symm h
+
+/-- The original zero leg, with source the original degree-zero object. -/
+abbrev commaZeroLeg (n : ℕ) : F.obj zero ⟶ E.right.obj (endpointDegree n) :=
+  (E.coconeAt (endpointDegree n)).ι.app (commaZero n)
+
+/-- The original degree-one leg indexed by a map into `[1]`. -/
+abbrev commaOneLeg {n : ℕ} (c : ⦋n⦌ ⟶ ⦋1⦌) :
+    F.obj one ⟶ E.right.obj (endpointDegree n) :=
+  (E.coconeAt (endpointDegree n)).ι.app (commaOne c)
+
+/-- The extension's actual map on an opposite-simplex arrow. -/
+abbrev extensionTransition {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) :
+    E.right.obj (endpointDegree n) ⟶ E.right.obj (endpointDegree m) :=
+  E.right.map (AsSmall.up.map α).op
+
+/-- The actual transition carries the original zero leg to the target zero leg. -/
+@[reassoc] theorem commaZeroLeg_transition {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) :
+    commaZeroLeg E n ≫ extensionTransition E α = commaZeroLeg E m := by
+  change (E.hom.app zero ≫ E.right.map _) ≫ E.right.map _ = E.hom.app zero ≫ E.right.map _
+  rw [Category.assoc]
+  refine (congrArg (E.hom.app zero ≫ ·) (E.right.map_comp _ _).symm).trans ?_
+  exact congrArg (fun k => E.hom.app zero ≫ E.right.map (AsSmall.up.map k).op)
+    (SimplexCategory.eq_const_to_zero (α ≫ SimplexCategory.const ⦋n⦌ ⦋0⦌ 0))
+
+/-- On the original degree-one leg the actual transition precomposes the cut. -/
+@[reassoc] theorem commaOneLeg_transition {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌) :
+    commaOneLeg E c ≫ extensionTransition E α = commaOneLeg E (α ≫ c) := by
+  change (E.hom.app one ≫ E.right.map _) ≫ E.right.map _ = E.hom.app one ≫ E.right.map _
+  rw [Category.assoc]
+  exact congrArg (E.hom.app one ≫ ·) (E.right.map_comp _ _).symm
+
+/-- The constant leg is the composite prescribed by the original comma morphism. -/
+@[reassoc] theorem commaOneLeg_const (n : ℕ) (e : Fin 2) :
+    commaOneLeg E (SimplexCategory.const ⦋n⦌ ⦋1⦌ e) =
+      F.map (endpoint e) ≫ commaZeroLeg E n :=
+  ((E.coconeAt (endpointDegree n)).w (commaCollapse n e)).symm
+
+/-- A transition whose composite is constant uses the original endpoint with that value. -/
+@[reassoc] theorem commaOneLeg_transition_const {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌)
+    (e : Fin 2) (h : α ≫ c = SimplexCategory.const ⦋m⦌ ⦋1⦌ e) :
+    commaOneLeg E c ≫ extensionTransition E α = F.map (endpoint e) ≫ commaZeroLeg E m := by
+  rw [commaOneLeg_transition, h, commaOneLeg_const]
+
+end OrdinaryExtension
 
 end
 
