@@ -150,13 +150,19 @@ example : ∀ T : P _⦋0⦌, IsTruncatedObject 0 T → Function.Injective
     isEffectiveEpimorphism_cover
 
 /-- The Čech hypercover of the two-to-one map in its actual point slice has a
-nonfinal zeroth term and a final realization in the larger ambient universe. -/
+nonfinal zeroth term. Its realization arrow is ∞-connective and is inverted by
+the ordinary hypercover localization in ambient universe `2`. -/
 example : ∃ W V : AugmentedSimplicialObjectIn PointSlice,
     IsEffectiveHypercovering W.forget ∧
       (¬ IsFinal PointSlice (SSet.yonedaEquiv (W.forget.degree 0))) ∧
       IsGeometricRealization W.forget V ∧
       SSet.yonedaEquiv.symm (overVertexEdgeStruct slicePoint
-        (V.app (op ⦋0⦌) augmentedEmptyVertex)).edge ∈ infinityConnectiveEdges P := by
+        (V.app (op ⦋0⦌) augmentedEmptyVertex)).edge ∈ infinityConnectiveEdges P ∧
+      ∃ L : P ⟶ (fullSubcategory P (hypercompleteObjects P) : SSet.{2}),
+        IsLocalizationAt (fun _ _ e ↦
+          SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows P) L ∧
+        IsIso (homMk ((overVertexEdgeStruct slicePoint
+          (V.app (op ⦋0⦌) augmentedEmptyVertex)).map L)) := by
   let := P_topos.quasicategory_ambient
   let := slice_topos.quasicategory_ambient
   let t := overcategoryVertex (Edge.id slicePoint)
@@ -173,10 +179,12 @@ example : ∃ W V : AugmentedSimplicialObjectIn PointSlice,
   obtain ⟨hCover, V, hV, hFinal⟩ := hEff
   let z := V.app (op ⦋0⦌) augmentedEmptyVertex
   let e := overVertexEdgeStruct slicePoint z
-  refine ⟨W, V, ⟨hCover, V, hV, hFinal⟩, hW.degree_zero.symm ▸ not_isFinal_cover, hV, ?_⟩
-  rw [← P_topos.hypercoverRealizationArrows_eq_anyUniverse]
-  exact ⟨_, slicePoint, e, Equiv.apply_symm_apply _ _, W.forget, hCover, V, hV,
-    (overcategoryVertex_overVertexEdgeStruct slicePoint z).symm⟩
+  have hArrow : SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows P :=
+    ⟨_, slicePoint, e, Equiv.apply_symm_apply _ _, W.forget, hCover, V, hV,
+      (overcategoryVertex_overVertexEdgeStruct slicePoint z).symm⟩
+  obtain ⟨L, hL⟩ := P_topos.exists_isLocalizationAt_hypercoverRealizationArrows_anyUniverse
+  exact ⟨W, V, ⟨hCover, V, hV, hFinal⟩, hW.degree_zero.symm ▸ not_isFinal_cover, hV,
+    P_topos.hypercoverRealizationArrows_eq_anyUniverse ▸ hArrow, L, hL, hL.1 e hArrow⟩
 
 /-- **Positive witness 1 (non-trivial Čech hypercovering in `spaces.{0}`).**
 The Čech nerve of `twoToOne : discreteKan Bool ⟶ discreteKan PUnit` is an effective hypercovering

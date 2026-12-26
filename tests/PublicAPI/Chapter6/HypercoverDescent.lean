@@ -14,4 +14,5 @@ example : List Lean.Name := [
   ``IsInfinityTopos.isNConnectiveObject_overcategoryVertex_iff_anyUniverse,
   ``IsInfinityTopos.hypercoverRealizationArrows_eq_anyUniverse,
   ``IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings_anyUniverse,
-  ``IsInfinityTopos.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows_anyUniverse]
+  ``IsInfinityTopos.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows_anyUniverse,
+  ``IsInfinityTopos.exists_isLocalizationAt_hypercoverRealizationArrows_anyUniverse]

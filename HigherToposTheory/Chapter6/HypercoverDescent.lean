@@ -7,7 +7,7 @@ public import HigherToposTheory.Chapter6.HypercoverRealization
 import HigherToposTheory.Chapter6.ConstantHypercoverings
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
-import HigherToposTheory.Chapter7.HypercompletionExistence
+import HigherToposTheory.Chapter7.HypercompletionExistenceAmbient
 import HigherToposTheory.Chapter7.InfinityToposConnectivityAmbient
 
 /-!
@@ -164,37 +164,52 @@ theorem IsInfinityTopos.mem_hypercompletion_iff_isLocal_hypercoverRealizationArr
     x ∈ (hypercompletion X).obj (op ⦋0⦌) ↔ IsLocal (hypercoverRealizationArrows X) x :=
   hX.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows_anyUniverse x
 
-/-- In ambient universe `u + 1`, an accessible left exact hypercompletion reflector exhibits
-the native hypercompletion as the localization at the actual slice-hypercover realization
-arrows. -/
+private theorem isLocalizationAt_hypercoverRealizationArrows_of_inverts
+    {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X)
+    {L : X ⟶ (fullSubcategory X (hypercompleteObjects X) : SSet.{max (u + 1) v})}
+    (hL : IsQuasicategoryLeftAdjoint L (fullSubcategory X (hypercompleteObjects X)).ι)
+    (hInv : ∀ ⦃a b⦄ (e : Edge a b), IsIso (homMk (e.map L)) ↔ IsNConnective ⊤ e) :
+    IsLocalizationAt (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) L := by
+  let := hX.quasicategory_ambient
+  let : (fullSubcategory X (hypercompleteObjects X) : SSet.{max (u + 1) v}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  have hclass : (fun ⦃a x : X _⦋0⦌⦄ (e : Edge a x) ↦
+      SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) =
+      fun _ _ e ↦ IsIso (homMk (e.map L)) := by
+    funext a x e
+    rw [hX.hypercoverRealizationArrows_eq_anyUniverse, mem_infinityConnectiveEdges_iff]
+    exact propext (hInv e).symm
+  rw [hclass]
+  exact IsLocalizationFunctor.isLocalizationAt ⟨_, hL, isFullyFaithful_fullSubcategory_ι _⟩
+
+/-- In the minimal ambient universe, an accessible left exact hypercompletion reflector
+exhibits the localization at the actual slice-hypercover realization arrows. -/
 theorem IsInfinityTopos.isLocalizationAt_hypercoverRealizationArrows {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X)
     {L : X ⟶ (fullSubcategory X (hypercompleteObjects X) : SSet.{u + 1})}
     (hL : IsAccessibleLeftExactLocalization (hypercompleteObjects X) L) :
     IsLocalizationAt (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) L := by
   let := hX.quasicategory_ambient
-  let : (fullSubcategory X (hypercompleteObjects X) : SSet.{u + 1}).Quasicategory :=
-    fullSubcategory_quasicategory _
-  have hclass : (fun ⦃a x : X _⦋0⦌⦄ (e : Edge a x) ↦
-      SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) =
-      fun _ _ e ↦ IsIso (homMk (e.map L)) := by
-    funext a x e
-    rw [hX.hypercoverRealizationArrows_eq, mem_infinityConnectiveEdges_iff]
-    exact propext (hL.isIso_homMk_map_iff_isNConnective_top hX e).symm
-  rw [hclass]
-  exact IsLocalizationFunctor.isLocalizationAt
-    ⟨_, hL.adjunction, isFullyFaithful_fullSubcategory_ι _⟩
+  exact isLocalizationAt_hypercoverRealizationArrows_of_inverts hX hL.adjunction
+    (fun _ _ e ↦ hL.isIso_homMk_map_iff_isNConnective_top hX e)
 
-/-- **HTT Corollary 6.5.3.13 in ambient universe `u + 1`.** The hypercompletion is obtained
+/-- **HTT Corollary 6.5.3.13.** In any ambient universe, the hypercompletion is obtained
 by inverting the realization morphisms of ordinary hypercovers in the actual point slices. -/
+theorem IsInfinityTopos.exists_isLocalizationAt_hypercoverRealizationArrows_anyUniverse
+    {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) :
+    ∃ L : X ⟶ (fullSubcategory X (hypercompleteObjects X) : SSet.{max (u + 1) v}),
+      IsLocalizationAt
+        (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) L := by
+  obtain ⟨L, hL, hInv⟩ := hX.exists_hypercompletion_reflector_anyUniverse
+  exact ⟨L, isLocalizationAt_hypercoverRealizationArrows_of_inverts hX hL hInv⟩
+
+/-- **HTT Corollary 6.5.3.13 in the minimal ambient universe.** -/
 theorem IsInfinityTopos.exists_isLocalizationAt_hypercoverRealizationArrows {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) :
     ∃ L : X ⟶ (fullSubcategory X (hypercompleteObjects X) : SSet.{u + 1}),
       IsLocalizationAt
-        (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) L := by
-  let := hX.quasicategory_ambient
-  obtain ⟨L, hL⟩ := hX.exists_accessibleLeftExactLocalization_hypercompletion
-  exact ⟨L, hX.isLocalizationAt_hypercoverRealizationArrows hL⟩
+        (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) L :=
+  hX.exists_isLocalizationAt_hypercoverRealizationArrows_anyUniverse
 
 end
 
