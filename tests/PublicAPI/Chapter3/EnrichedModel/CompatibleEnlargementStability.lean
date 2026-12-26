@@ -24,6 +24,10 @@ example : List Lean.Name :=
   , ``HigherToposTheory.EnrichedModel.changeBaseLift_walkingArrowIso
   , ``HigherToposTheory.EnrichedModel.changeBaseLift_walkingArrowMap_arrowIso
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.liftEnriched
+  , ``HigherToposTheory.EnrichedModel.SharedSmallCore.preservesColimit_coyoneda_of_small
+  , ``HigherToposTheory.EnrichedModel.SharedSmallCore.isCardinalPresentable_obj_at_source_rank
+  , ``HigherToposTheory.EnrichedModel.SharedSmallCore.isStrongGenerator_map
+  , ``HigherToposTheory.EnrichedModel.SharedSmallCore.exists_core_of_source_rank
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.preservesColimits
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.preserves_cofibrations
@@ -43,6 +47,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.exists_smallPresentable_trivialGenerators_enrichedCat
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.exists_small_stabilityCardinal
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.exists_uniform_small_stabilityCardinal_of_core_bound
+  , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.exists_uniform_small_stabilityCardinal
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.largeLocalizedDiagram_isHomotopyLimit
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.largeLocalizedDiagram_isHomotopyLimit_of_interval
   ]
