@@ -3,6 +3,8 @@ module
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.SpacesLimitExistence
 import HigherToposTheory.Chapter6.Hypercoverings
+import HigherToposTheory.Chapter6.HypercoverRealization
+import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.SkyscraperSheaves
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 
@@ -97,6 +99,18 @@ theorem exists_nonconstant_effectiveHypercovering_spaces :
     isEffectiveHypercovering_of_isCechNerveOf_isFinal
       (isFinal_ofKan_discreteKan PUnit.{1}) isEffectiveEpimorphism_twoToOne hV,
     hV.degree_zero⟩
+
+/-- The realization of the Čech hypercover of the two-to-one map of discrete spaces
+is ∞-connective, although its zeroth term has two components. -/
+example : ∃ (V W : AugmentedSimplicialObjectIn spaces.{0}),
+    IsCechNerveOf V (spacesEdge twoToOne) ∧
+    SSet.yonedaEquiv (V.forget.degree 0) = boolSpace ∧
+    IsGeometricRealization V.forget W ∧
+    IsNConnectiveObject ⊤ (W.app (op ⦋0⦌) augmentedEmptyVertex) := by
+  obtain ⟨V, hCech, hEff, hZero⟩ := exists_nonconstant_effectiveHypercovering_spaces
+  obtain ⟨hCover, W, hW, _⟩ := hEff
+  exact ⟨V, W, hCech, hZero, hW,
+    isInfinityTopos_spaces.isNConnectiveObject_of_isHypercovering hCover hW⟩
 
 /-- **Positive witness 2 (constant at a final object).**
 The constant simplicial object at `ptSpace` is an effective hypercovering of `spaces.{0}`. -/
