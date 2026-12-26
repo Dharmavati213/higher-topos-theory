@@ -22,4 +22,5 @@ example : List Lean.Name :=
   , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_iff_hasTrivialSheafShape_fibre
   , ``HigherToposTheory.CellLikeANRGeometricProperness.cellLike_tfae_of_openSubsetsHaveCWHomotopyType_unconditional_bc
   , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_tfae_of_shapeEquivalenceHomotopyEquivalence
-  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_tfae_of_openSubsetsHaveCWHomotopyType ]
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_tfae_of_openSubsetsHaveCWHomotopyType
+  , ``HigherToposTheory.CellLikeANRGeometricProperness.isToposCellLike_tfae_locallyCompact_anr ]

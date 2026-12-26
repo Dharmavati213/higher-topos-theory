@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter7.CompletelyRegularCompactification
 public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 public import Mathlib.Topology.Separation.CompletelyRegular
 
+import HigherToposTheory.Chapter7.CellLikeANRCWHomotopyType
 import HigherToposTheory.Chapter7.CellLikeANRHaverProof
 import HigherToposTheory.Chapter7.CellLikeANRSections
 import HigherToposTheory.Chapter7.ProperTopologicalMaps
@@ -283,6 +284,23 @@ theorem isToposCellLike_tfae_of_openSubsetsHaveCWHomotopyType
   isToposCellLike_tfae_of_shapeEquivalenceHomotopyEquivalence
     (shapeEquivalenceHomotopyEquivalence_of_openSubsetsHaveCWHomotopyType hCW)
     hX hY hp
+
+/-- For a proper map between locally compact ANRs, the induced geometric morphism is cell-like
+if and only if all open restrictions are homotopy equivalences, and if and only if every fibre has
+trivial sheaf shape. -/
+theorem isToposCellLike_tfae_locallyCompact_anr
+    {X Y : Type u} [TopologicalSpace X] [TopologicalSpace Y]
+    [LocallyCompactSpace X] [LocallyCompactSpace Y]
+    {p : C(X, Y)} (hX : IsAbsoluteNeighborhoodRetract X)
+    (hY : IsAbsoluteNeighborhoodRetract Y) (hp : IsProperMap p) :
+    [IsToposCellLike IsProperGeometricMorphism
+        (sheafGeometricMorphism (uliftContinuousMap.{u, u + 1} p)),
+      RestrictsToHomotopyEquivalences p,
+      ∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y}))].TFAE := by
+  rw [propext
+    (isToposCellLike_sheafGeometricMorphism_iff_isFullyFaithful_of_isAbsoluteNeighborhoodRetract
+      hX hp)]
+  exact cellLike_tfae_locallyCompact_anr hX hY hp
 
 end
 

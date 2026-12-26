@@ -349,11 +349,11 @@ theorem isToposCellLikeMap_collapseUnitInterval :
   (isToposCellLike_sheafGeometricMorphism_iff_isToposCellLikeMap_of_isAbsoluteNeighborhoodRetract
     anr_real isProperMap_collapseUnitInterval).1 isToposCellLike_collapseUnitInterval
 
-/-- Given the CW-homotopy-type input `OpenSubsetsHaveCWHomotopyType`, the full literal TFAE
-recovers condition (2) directly from literal condition (1). -/
-example (hCW : OpenSubsetsHaveCWHomotopyType.{0}) :
+/-- The cell-like property of the interval collapse gives homotopy equivalences on all open
+restrictions. -/
+example :
     RestrictsToHomotopyEquivalences collapseUnitInterval :=
-  ((isToposCellLike_tfae_of_openSubsetsHaveCWHomotopyType hCW
+  ((isToposCellLike_tfae_locallyCompact_anr
     anr_real anr_real isProperMap_collapseUnitInterval).out 1 2).1
     isToposCellLike_collapseUnitInterval
 
