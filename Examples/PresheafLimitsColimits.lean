@@ -1,6 +1,7 @@
 module
 
-import HigherToposTheory
+import HigherToposTheory.Chapter1.DiscreteSpaces
+import HigherToposTheory.Chapter5.PresheafLimitsColimits
 
 open CategoryTheory Opposite SSet HigherToposTheory
 open scoped Simplicial
@@ -44,6 +45,6 @@ example :
     yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ diagram) ≠
       yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ diagram) := by
   let : FunctorToTypes.Small.{0} shape :=
-    fun _ ↦ small_of_injective stdSimplex.objEquiv.injective
+    fun _ ↦ Small.mk' stdSimplex.objEquiv
   obtain ⟨hLimit, hColimit⟩ := exists_limitAndColimitDiagrams_presheaves diagram
   exact ⟨hLimit, hColimit, diagram_nonconstant⟩
