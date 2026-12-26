@@ -190,11 +190,10 @@ private def inclusionCompRestrictedULiftYonedaIso :
     apply ff.map_injective
     rw [ff.map_preimage, i.map_comp, ff.map_preimage]
 
-private theorem isStrongGenerator_of_dense_comp {K A B : Type*}
+private def coreColimitOfDenseComp {K A B : Type*}
     [Category* K] [Category* A] [Category* B] (G : K ⥤ A) (H : A ⥤ B) [H.Full] [H.Faithful]
-    [(G ⋙ H).IsDense] : (ObjectProperty.ofObj G.obj).IsStrongGenerator := by
-  apply ObjectProperty.IsStrongGenerator.mk_of_exists_colimitsOfShape
-  intro X
+    [(G ⋙ H).IsDense] (X : A) :
+    (ObjectProperty.ofObj G.obj).ColimitOfShape (CostructuredArrow (G ⋙ H) (H.obj X)) X := by
   let E := G ⋙ H
   let ff := Functor.FullyFaithful.ofFullyFaithful H
   let F := CostructuredArrow.proj E (H.obj X) ⋙ G
@@ -209,11 +208,16 @@ private theorem isStrongGenerator_of_dense_comp {K A B : Type*}
   have hc : IsColimit (H.mapCocone c) :=
     (E.denseAt (H.obj X)).ofIsoColimit (Cocone.ext (Iso.refl _) (fun j ↦ by
       simp [c, Functor.LeftExtension.coconeAt]))
-  exact ⟨CostructuredArrow E (H.obj X), inferInstance,
-    ⟨{ diag := F
-       ι := c.ι
-       isColimit := isColimitOfReflects H hc
-       prop_diag_obj := fun j ↦ ObjectProperty.ofObj_apply G.obj j.left }⟩⟩
+  exact { diag := F
+          ι := c.ι
+          isColimit := isColimitOfReflects H hc
+          prop_diag_obj := fun j ↦ ObjectProperty.ofObj_apply G.obj j.left }
+
+private theorem isStrongGenerator_of_dense_comp {K A B : Type*}
+    [Category* K] [Category* A] [Category* B] (G : K ⥤ A) (H : A ⥤ B) [H.Full] [H.Faithful]
+    [(G ⋙ H).IsDense] : (ObjectProperty.ofObj G.obj).IsStrongGenerator :=
+  ObjectProperty.IsStrongGenerator.mk_of_exists_colimitsOfShape fun X ↦
+    ⟨_, inferInstance, ⟨coreColimitOfDenseComp G H X⟩⟩
 
 /-- The original rank-presentable core strongly generates the original category. -/
 theorem isStrongGenerator_core : (ObjectProperty.ofObj (inclusion C κ).obj).IsStrongGenerator := by
@@ -252,6 +256,102 @@ theorem isCardinalPresentable_coreImage (A : Core C κ) :
       ext g
       exact H.map_comp _ _)
   exact Functor.isCardinalAccessible_of_natIso e.symm rank
+
+private def coreCoyonedaIso (P : (isContinuous.{w, v} C κ).FullSubcategory) :
+    (inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ).op ⋙ coyoneda.flip.obj P ≅ P.obj := by
+  let G := inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ
+  let H := (isContinuous.{w, v} C κ).ι
+  let ff := Functor.FullyFaithful.ofFullyFaithful H
+  let e : G ⋙ H ≅ uliftYoneda.{v} := inclusionCompRestrictedULiftYonedaIso.{w, v} C κ
+  refine NatIso.ofComponents (fun X ↦ Equiv.toIso
+    (ff.homEquiv.trans ((Iso.homCongr (e.app X.unop) (Iso.refl (H.obj P))).trans uliftYonedaEquiv))) ?_
+  intro X Y f
+  ext g
+  change uliftYonedaEquiv ((e.app Y.unop).inv ≫ H.map (G.map f.unop ≫ g) ≫ 𝟙 _) =
+    P.obj.map f (uliftYonedaEquiv ((e.app X.unop).inv ≫ H.map g ≫ 𝟙 _))
+  rw [Category.comp_id, Category.comp_id, H.map_comp, ← Category.assoc]
+  change uliftYonedaEquiv ((e.inv.app Y.unop ≫ (G ⋙ H).map f.unop) ≫ H.map g) = _
+  rw [← e.inv.naturality f.unop, Category.assoc]
+  exact (uliftYonedaEquiv_naturality _ _).symm
+
+/-- The image of a colimit with fewer than `κ` arrows in the small core is
+still a colimit in the enlarged continuous presheaves. -/
+theorem preservesColimitsOfShape_coreImage {I : Type w} [SmallCategory I]
+    (hI : HasCardinalLT (Arrow I) κ) :
+    PreservesColimitsOfShape I (inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ) := by
+  let G := inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ
+  constructor
+  intro D
+  constructor
+  intro c hc
+  refine ⟨isColimitOfOp ?_⟩
+  apply isLimitOfReflects coyoneda
+  apply evaluationJointlyReflectsLimits
+  intro P
+  change IsLimit ((G.op ⋙ coyoneda.flip.obj P).mapCone c.op)
+  let : PreservesLimitsOfShape Iᵒᵖ P.obj := P.property I hI
+  let := preservesLimitsOfShape_of_natIso (coreCoyonedaIso C κ P).symm (J := Iᵒᵖ)
+  exact isLimitOfPreserves _ hc.op
+
+/-- The representables over each continuous presheaf form a category filtered
+at the lifted rank. Every smaller diagram of representables has a cocone
+obtained from its colimit in the original core. -/
+theorem isCardinalFiltered_coreImage (P : (isContinuous.{w, v} C κ).FullSubcategory) :
+    letI : Fact (Cardinal.lift.{v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+    IsCardinalFiltered (CostructuredArrow (inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ) P)
+      (Cardinal.lift.{v} κ) := by
+  let : Fact (Cardinal.lift.{v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  let G := inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ
+  constructor
+  intro I _ D hI
+  have hI₀ : HasCardinalLT (Arrow I) κ := (hasCardinalLT_lift_iff (Arrow I) κ).1 hI
+  let : Small.{w} (Arrow I) := hI₀.small
+  let : Small.{w} I := small_of_small_arrow I
+  let : LocallySmall.{w} I := locallySmall_of_small_arrow I
+  let J := ShrinkHoms.{w} (Shrink.{w} I)
+  let e : I ≌ J := (Shrink.equivalence.{w} I).trans (ShrinkHoms.equivalence.{w} (Shrink.{w} I))
+  have hJ : HasCardinalLT (Arrow J) κ := by simpa [J] using hI₀
+  let F := e.inverse ⋙ D
+  let d := F ⋙ CostructuredArrow.proj G P
+  let := hasColimitsOfShape_core C κ hJ
+  let := preservesColimitsOfShape_coreImage.{w, v} C κ hJ
+  let t : Cocone (d ⋙ G) := Cocone.mk P
+    { app := fun j ↦ (F.obj j).hom
+      naturality := by
+        intro j k f
+        change G.map (d.map f) ≫ (F.obj k).hom = (F.obj j).hom ≫ 𝟙 P
+        rw [Category.comp_id]
+        exact CostructuredArrow.w (F.map f) }
+  let hc := isColimitOfPreserves G (colimit.isColimit d)
+  let c : Cocone F := Cocone.mk (CostructuredArrow.mk (hc.desc t))
+    { app := fun j ↦ CostructuredArrow.homMk (colimit.ι d j) (hc.fac t j)
+      naturality := by
+        intro j k f
+        ext
+        change d.map f ≫ colimit.ι d k = colimit.ι d j ≫ 𝟙 _
+        rw [Category.comp_id, colimit.w] }
+  exact ⟨(Cocone.equivalenceOfReindexing e.symm (Iso.refl _)).inverse.obj c⟩
+
+/-- Every enlarged continuous presheaf is a lifted-rank filtered colimit of
+images of the original presentable core. -/
+theorem exists_cardinalFilteredCoreImagePresentation
+    (P : (isContinuous.{w, v} C κ).FullSubcategory) :
+    letI : Fact (Cardinal.lift.{v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+    ∃ (I : Type (max w v)) (_ : SmallCategory I) (_ : IsCardinalFiltered I (Cardinal.lift.{v} κ)),
+      Nonempty (ObjectProperty.ColimitOfShape
+        (ObjectProperty.ofObj (inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ).obj) I P) := by
+  let rank := Cardinal.lift.{v} κ
+  let : Fact rank.IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  let G := inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ
+  let H := (isContinuous.{w, v} C κ).ι
+  let : (G ⋙ H).IsDense := Functor.IsDense.of_iso (inclusionCompRestrictedULiftYonedaIso.{w, v} C κ).symm
+  let : IsCardinalFiltered (CostructuredArrow G P) rank := isCardinalFiltered_coreImage C κ P
+  let J := CostructuredArrow (G ⋙ H) (H.obj P)
+  let : IsCardinalFiltered J rank :=
+    IsCardinalFiltered.of_equivalence rank (CostructuredArrow.post G H P).asEquivalence
+  let e : J ≌ AsSmall.{max w v} J := AsSmall.equiv
+  exact ⟨AsSmall.{max w v} J, inferInstance, IsCardinalFiltered.of_equivalence rank e,
+    ⟨(coreColimitOfDenseComp G H P).reindex e.inverse⟩⟩
 
 end
 

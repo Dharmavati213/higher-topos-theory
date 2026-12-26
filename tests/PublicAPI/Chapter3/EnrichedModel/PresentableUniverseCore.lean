@@ -9,4 +9,6 @@ example : List Lean.Name :=
     ``isContinuous, ``toContinuousPresheaves, ``fullyFaithful_toContinuousPresheaves,
     ``preservesColimitsOfShape_toContinuousPresheaves,
     ``isCardinalLocallyPresentable_continuousPresheaves, ``isStrongGenerator_core,
-    ``isStrongGenerator_coreImage, ``isCardinalPresentable_coreImage]
+    ``isStrongGenerator_coreImage, ``isCardinalPresentable_coreImage,
+    ``preservesColimitsOfShape_coreImage, ``isCardinalFiltered_coreImage,
+    ``exists_cardinalFilteredCoreImagePresentation]
