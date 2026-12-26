@@ -1,7 +1,7 @@
 module
 
 import HigherToposTheory.Chapter1.ReedyMeetMonoid
-import HigherToposTheory.Chapter4.StrictificationReedyCompletion
+import HigherToposTheory.Chapter4.StrictificationAdjoinArrows
 import HigherToposTheory.Chapter4.KanQuillenConeMappingTests
 import HigherToposTheory.Chapter1.SpacesComponents
 import Mathlib.Data.Finset.Lattice.Basic
@@ -91,22 +91,22 @@ private theorem distinctActions :
   have hw := congrFun (congrArg (π₀DiscreteKanEquiv Label) hv) 0
   exact Bool.false_ne_true hw.symm
 
-private theorem actions_eq_iff_of_weak {D E : I ⥤ SSet.{0}} (h : D ⟶ E)
-    (hw : WeakEquivalence (h.app star)) :
+private theorem actions_eq_iff_of_weak {J : Type} [SmallCategory J] {D E : J ⥤ SSet.{0}}
+    {j : J} (h : D ⟶ E) (first second : j ⟶ j) (hw : WeakEquivalence (h.app j)) :
     π₀Functor.map (D.map first) = π₀Functor.map (D.map second) ↔
       π₀Functor.map (E.map first) = π₀Functor.map (E.map second) := by
-  let := simplicialGeometricWeakEquivalences_invertedBy_components (h.app star)
+  let := simplicialGeometricWeakEquivalences_invertedBy_components (h.app j)
     ((weakEquivalence_iff _).1 hw)
-  have hnat (m : star ⟶ star) := congrArg (fun f ↦ π₀Functor.map f) (h.naturality m)
+  have hnat (m : j ⟶ j) := congrArg (fun f ↦ π₀Functor.map f) (h.naturality m)
   have hfirst := hnat first
   have hsecond := hnat second
   rw [Functor.map_comp, Functor.map_comp] at hfirst hsecond
   constructor
   · intro he
-    apply (cancel_epi (π₀Functor.map (h.app star))).1
+    apply (cancel_epi (π₀Functor.map (h.app j))).1
     rw [← hfirst, ← hsecond, he]
   · intro he
-    apply (cancel_mono (π₀Functor.map (h.app star))).1
+    apply (cancel_mono (π₀Functor.map (h.app j))).1
     rw [hfirst, hsecond, he]
 
 private theorem commute : first ≫ second = second ≫ first := by
@@ -129,7 +129,7 @@ theorem weightedCommutingIdempotents_has_bifibrantFactorization :
   obtain ⟨q, hq⟩ := OrdinaryWeightedCofibrantCover.strictification_exists_weakCover seed
     (𝟙 coherent) kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible
     coherentCofibrant (fun x ↦ by rw [component_id]; infer_instance)
-  refine ⟨Q, i, p, fac, ?_, ?_, ?_, fun he ↦ distinctActions ((actions_eq_iff_of_weak q (hq star)).1 ?_)⟩
+  refine ⟨Q, i, p, fac, ?_, ?_, ?_, fun he ↦ distinctActions ((actions_eq_iff_of_weak q first second (hq star)).1 ?_)⟩
   · intro j
     let := weighted.cofibrant j
     let := chosen.fibrant j
@@ -147,7 +147,87 @@ theorem weightedCommutingIdempotents_has_bifibrantFactorization :
       change underlyingMask m ∩ underlyingMask m = underlyingMask m
       exact Finset.inter_self _
     rw [← Q.map_comp, hm]
-  · exact (actions_eq_iff_of_weak i ((mem_trivialCofibrations_iff _).1 (h star).1).2).2 he
+  · exact (actions_eq_iff_of_weak i first second ((mem_trivialCofibrations_iff _).1 (h star).1).2).2 he
+
+private abbrev NewEdges : I → I → Type := fun _ _ ↦ PUnit
+private abbrev Extended := AdjoinArrows NewEdges
+private abbrev includeBase := AdjoinArrows.of NewEdges
+private abbrev extendedStar := includeBase.obj star
+private abbrev oldFirst := includeBase.map first
+private abbrev oldSecond := includeBase.map second
+private abbrev newLoop : extendedStar ⟶ extendedStar :=
+  AdjoinArrows.edge NewEdges (x := star) (y := star) PUnit.unit
+
+private def flipBits : Space ⟶ Space where
+  app _ := ↾fun x k ↦ !x k
+  naturality _ _ _ := rfl
+
+private def extendedSeed : Extended ⥤ SSet.{0} :=
+  AdjoinArrows.lift NewEdges seed (fun _ ↦ flipBits)
+
+private abbrev extendedAugmentation := coherentRealizationOrdinaryAugmentation Extended
+private abbrev extendedCoherent :=
+  (restriction SSet.{0} extendedAugmentation).obj
+    (EnrichedFunctorCategory.of (DiscreteIndex.enrich extendedSeed))
+
+private theorem extendedCoherentCofibrant (x : coherentRealization.obj (nerve Extended)) :
+    IsCofibrant (extendedCoherent.toEnrichedFunctor.obj x) :=
+  (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance
+
+private def extendedWeighted : Result extendedCoherent :=
+  strictification kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible
+    extendedCoherent extendedCoherentCofibrant
+
+private def extendedChosen :=
+  weakFibrantDiagramReplacement isSimplicialModelCategory_kanQuillen extendedWeighted.strict
+
+private theorem oldCommute : oldFirst ≫ oldSecond = oldSecond ≫ oldFirst := by
+  rw [← includeBase.map_comp, ← includeBase.map_comp, commute]
+
+private theorem newMoves :
+    π₀Functor.map (extendedSeed.map (oldFirst ≫ newLoop)) ≠
+      π₀Functor.map (extendedSeed.map (newLoop ≫ oldFirst)) := by
+  intro h
+  simp only [Functor.map_comp, extendedSeed, oldFirst, newLoop] at h
+  let x : Label := fun _ ↦ false
+  have hv := ConcreteCategory.congr_hom h (π₀.mk (X := Space) x)
+  let left : Label := fun k ↦ !(retain first x k)
+  let right : Label := retain first (fun k ↦ !x k)
+  change π₀.mk (X := Space) left = π₀.mk (X := Space) right at hv
+  have hw := congrFun (congrArg (π₀DiscreteKanEquiv Label) hv) 1
+  exact Bool.false_ne_true hw.symm
+
+/-- A freely added generator acts on the actual weighted comparison alongside
+two commuting idempotents. The old relation holds strictly and the new
+generator has a distinct action on components on either side of the first
+old generator. -/
+theorem weightedIdempotentsWithLoop_has_bifibrantFactorization :
+    ∃ (Q : Extended ⥤ SSet.{0}) (i : extendedWeighted.strict ⟶ Q) (p : Q ⟶ extendedChosen.target),
+      i ≫ p = extendedChosen.η ∧
+      (∀ j, IsCofibrant (Q.obj j) ∧ IsFibrant (Q.obj j) ∧
+        trivialCofibrations SSet.{0} (i.app j) ∧ Fibration (p.app j)) ∧
+      Q.map oldFirst ≫ Q.map oldSecond = Q.map oldSecond ≫ Q.map oldFirst ∧
+      π₀Functor.map (Q.map (oldFirst ≫ newLoop)) ≠
+        π₀Functor.map (Q.map (newLoop ≫ oldFirst)) := by
+  obtain ⟨Q₀, a, b, fac₀, h₀⟩ := ReedyCategory.exists_pointwiseFactorization_of_karoubi
+    (ReedyCategory.meetMonoidKaroubi_hasTrivialEndomorphisms (M := Mask) (fun _ _ ↦ rfl))
+    (Functor.whiskerLeft includeBase extendedChosen.η)
+  obtain ⟨Q, i, p, fac, h⟩ := AdjoinArrows.exists_extendFactorization NewEdges
+    extendedChosen.η a b fac₀ (fun j ↦ (h₀ j).1) (fun j ↦ (h₀ j).2)
+  obtain ⟨q, hq⟩ := OrdinaryWeightedCofibrantCover.strictification_exists_weakCover extendedSeed
+    (𝟙 extendedCoherent) kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible
+    extendedCoherentCofibrant (fun x ↦ by rw [component_id]; infer_instance)
+  refine ⟨Q, i, p, fac, ?_, ?_, fun he ↦ newMoves ?_⟩
+  · intro j
+    let := extendedWeighted.cofibrant j
+    let := extendedChosen.fibrant j
+    let := ((mem_trivialCofibrations_iff _).1 (h j).1).1
+    let := (h j).2
+    exact ⟨isCofibrant_of_cofibration (i.app j), isFibrant_of_fibration (p.app j), h j⟩
+  · rw [← Q.map_comp, ← Q.map_comp, oldCommute]
+  · have hi := ((mem_trivialCofibrations_iff _).1 (h extendedStar).1).2
+    exact (actions_eq_iff_of_weak q _ _ (hq extendedStar)).1
+      ((actions_eq_iff_of_weak i _ _ hi).2 he)
 
 end
 
