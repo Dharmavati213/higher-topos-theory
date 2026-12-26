@@ -29,4 +29,6 @@ example : List Lean.Name :=
   , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_jointlyConservative_constant
   , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_locally_constant
   , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_locally_subterminal_colimit
-  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_of_forall_isShapeEquivalence_slice_of_effectiveEpi_subterminal ]
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isToposCellLike_of_forall_isShapeEquivalence_slice_of_effectiveEpi_subterminal
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_of_forall_isIso_sliceInverseImage_of_isColimitDiagram_effectiveEpi
+  , ``HigherToposTheory.CellLikeArbitraryBaseConverse.isIso_unit_of_etale_locally_constant ]
