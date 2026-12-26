@@ -3,13 +3,14 @@ module
 import HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
+import HigherToposTheory.Chapter2.CoherentNerveEdge
 
 /-!
 The projective Yoneda diagram of the walking arrow moves between distinct vertices.
 After strictification, evaluation at its original source is the coherent Hom out of that source.
 -/
 
-open CategoryTheory Opposite SSet
+open CategoryTheory EnrichedCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.ProjectiveYoneda
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
@@ -65,6 +66,65 @@ example :
         liftedSimplicialNerveMap (printedYonedaEvaluationLabel source)).app (op ⦋1⦌) (ULift.up edge) := by
   rw [← Category.assoc, projectiveYonedaDiagram_comp_strictification,
     printedYonedaEmbedding_evaluation]
+
+
+section WeightedArrow
+
+open scoped SimplicialSelfEnrichment
+
+open EnrichedModel EnrichedPresheafWeightedRealization
+
+private abbrev B := realizationSingularCategory I
+private abbrev a := printedYonedaObject source
+private abbrev b := printedYonedaObject target
+
+private theorem homKan (x y : B) : (x ⟶[SSet.{0}] y).KanComplex :=
+  singularEnrichmentHom_kanComplex (topologicalCoherentRealization.obj I) x y
+
+private abbrev coefficient := enrichedHomOutOf (V := SSet.{0}) a
+private abbrev tensor := selfEnrichedTensors SSet.{0}
+private abbrev cotensor :=
+  selfEnrichedCotensors kanQuillen_isMonoidalModelCategory.{0}.tensorRight_isLeftAdjoint
+
+set_option backward.isDefEq.respectTransparency false in
+private def movingHom : (a ⟶[SSet.{0}] b) _⦋0⦌ :=
+  coherentNerveEdgeEquiv _ _
+    ⟨topologicalCoherentRealizationAdjunction.unit.app I, by
+      constructor
+      · rw [SSet.yonedaEquiv_comp]
+        exact printedYonedaObject_unit source
+      · rw [SSet.yonedaEquiv_comp]
+        exact printedYonedaObject_unit target⟩
+
+-- Realize the actual projective Yoneda action of the walking arrow. Transport
+-- the action using the coefficient isomorphisms and evaluate it on the source identity.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let y := bifibrantYoneda B homKan
+    let L := realizationEnriched tensor coefficient cotensor
+    let e := realizationBifibrantYonedaIso tensor coefficient homKan
+    (((y.map a b ≫ L.map (y.obj a).obj (y.obj b).obj ≫
+        eHomWhiskerLeft SSet.{0} _ (e b).hom) ≫
+      eHomWhiskerRight SSet.{0} (e a).inv _ ≫
+      evalAtVertex (printedYonedaIdentity source) (a ⟶[SSet.{0}] b)).app (op ⦋0⦌)) movingHom =
+      movingHom := by
+  dsimp only
+  rw [realizationBifibrantYoneda_naturality, Category.assoc, ← eHomWhiskerRight_comp_assoc,
+    Iso.inv_hom_id, eHomWhiskerRight_id, Category.id_comp]
+  change (curry (eComp SSet.{0} a a b) ≫
+    evalAtVertex (printedYonedaIdentity source) (a ⟶[SSet.{0}] b)).app
+      (op ⦋0⦌) movingHom = movingHom
+  rw [comp_evalAtVertex, uncurry_curry]
+  have hid : (SSet.const (printedYonedaIdentity source) : (a ⟶[SSet.{0}] b) ⟶
+      (a ⟶[SSet.{0}] a)).app (op ⦋0⦌) movingHom = printedYonedaIdentity source := by
+    simp [SSet.const, SimplexCategory.const_eq_id]
+  change (eComp SSet.{0} a a b).app (op ⦋0⦌)
+      ((SSet.const (printedYonedaIdentity source)).app (op ⦋0⦌) movingHom, movingHom) = movingHom
+  rw [hid]
+  exact ConcreteCategory.congr_hom
+    (NatTrans.congr_app (e_id_comp SSet.{0} a b) (op ⦋0⦌)) movingHom
+
+end WeightedArrow
 
 end
 

@@ -3,6 +3,7 @@ module
 public import HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
 public import HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
+public import HigherToposTheory.Chapter5.EnrichedPresheafRealizationQuillen
 import all HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
 import HigherToposTheory.Chapter2.JoyalBergnerComparison
 import HigherToposTheory.Chapter2.OrdinaryCoherentBase
@@ -23,6 +24,8 @@ The projectively bifibrant Yoneda diagram for the realization–singular present
 ingredient of the converse of [HTT Remark A.3.7.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=930),
 printed p. 912. Its strictification is the printed Yoneda embedding as a simplicial map.
 The proof compares evaluation with the original two-variable Hom before currying.
+On that same model, the weighted adjunction sends these generators to the coefficient functor,
+and its representable isomorphisms intertwine the original enriched actions.
 -/
 
 public section
@@ -43,7 +46,7 @@ namespace HigherToposTheory.ProjectiveYoneda
 
 noncomputable section
 
-universe u
+universe u v w
 
 attribute [local instance] kanQuillenModelCategory
 attribute [local instance 3000] StrictDiagram.kanEnrichment StrictDiagram.kanEnriched
@@ -239,6 +242,55 @@ theorem projectiveYonedaDiagram_comp_strictification (K : SSet.{u}) :
   · change pair _ _ ≫ π₂ _ _ = (_ ≫ pair _ _) ≫ π₂ _ _
     have he : e ≫ opOpHom (RS K) = 𝟙 _ := (involution.app (RS K)).inv_hom_id
     simp [Category.assoc, G, he]
+
+section WeightedRealization
+
+open EnrichedModel EnrichedPresheafWeightedRealization
+
+variable {B : SmallSimplicialCategory.{u}}
+  {M : Type v} [Category.{w} M] [EnrichedOrdinaryCategory SSet.{u} M]
+  (T : EnrichedTensors SSet.{u} M) (g : EnrichedFunctor SSet.{u} B M)
+  [HasColimitsOfShape (Discrete B) M] [HasColimitsOfShape (Discrete (B × B)) M]
+  [HasCoequalizers M]
+
+/-- Weighted realization of the very object used by projective Yoneda computes the
+coefficient at the representing object. -/
+def realizationBifibrantYonedaIso (hB : ∀ a b : B, (a ⟶[SSet.{u}] b).KanComplex)
+    (a : B) :
+    realization T g ((bifibrantYoneda B hB).obj a).obj ≅ g.obj a :=
+  realizationRepresentableIso T g a
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The representable comparison intertwines the original projective Yoneda action
+and the coefficient action on the entire enriched Hom. -/
+theorem realizationBifibrantYoneda_naturality
+    (S : EnrichedCotensors SSet.{u} M) (hB : ∀ a b : B, (a ⟶[SSet.{u}] b).KanComplex)
+    (a b : B) :
+    (bifibrantYoneda B hB).map a b ≫
+        (realizationEnriched T g S).map ((bifibrantYoneda B hB).obj a).obj
+          ((bifibrantYoneda B hB).obj b).obj ≫
+        eHomWhiskerLeft SSet.{u} _ (realizationBifibrantYonedaIso T g hB b).hom =
+      g.map a b ≫ eHomWhiskerRight SSet.{u} (realizationBifibrantYonedaIso T g hB a).hom _ := by
+  have h : (enrichedYonedaEmbedding B).map a b = yonedaMap (V := SSet.{u}) a b := by
+    apply EnrichedPresheafEmbedding.diagramEnrichedHom_ext
+    exact fun x ↦ (enrichedYonedaEmbedding_map_projection B a b x).trans
+      (yonedaMap_projection a b x).symm
+  change (enrichedYonedaEmbedding B).map a b ≫ _ = _
+  rw [h]
+  exact realizationRepresentable_naturality T g S a b
+
+/-- The weighted adjunction uses the same strict projective model as the Yoneda comparison. -/
+theorem realization_isQuillen_for_strictPresheafModel [ModelCategory M]
+    (hM : IsSimplicialModelCategory.{u} M) (hg : ∀ a : B, IsCofibrant (g.obj a)) :
+    letI : ModelCategory (EnrichedPresheaf SSet.{u} B) := (strictPresheafModel B).model
+    IsQuillenAdjunction (realizationAdjunction T g) := by
+  have := kanQuillen_isMonoidalModelCategory.{u}
+  let : ModelCategory (EnrichedPresheaf SSet.{u} B) := (strictPresheafModel B).model
+  exact isQuillenAdjunction_realizationAdjunction T g
+    (isEnrichedModelCategory_iff_isSimplicialModelCategory.2 hM) hg
+    (strictPresheafModel B).fibrations_eq (strictPresheafModel B).weakEquivalences_eq
+
+end WeightedRealization
 
 end
 
