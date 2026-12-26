@@ -33,6 +33,37 @@ noncomputable section
 variable {C : Type u} [SmallCategory C] (J : GrothendieckTopology C)
   {F G : Cᵒᵖ ⥤ SSet.{u}}
 
+private theorem localPathSections_of_pushout (hG : LocalHornLifts J (terminal.from G))
+    {A B E : SSet.{u}} [B.Finite] {i : A ⟶ B} {k : E ⟶ Δ[1]}
+    (Q : (curriedTensor SSet.{u}).PushoutObjObj k i) (hQ : anodyneExtensions Q.ι)
+    {T : C} (p : A ⟶ SimplicialMappingPath.paths (G.obj (op T))) (e : E ⊗ B ⟶ G.obj (op T))
+    (w : k ▷ A ≫ uncurry p = E ◁ i ≫ e) :
+    ∃ S ∈ J T, ∀ ⦃V : C⦄ (g : V ⟶ T), S g →
+      ∃ t : B ⟶ SimplicialMappingPath.paths (G.obj (op V)),
+        i ≫ t = p ≫ (ihom Δ[1]).map (G.map g.op) ∧
+        k ▷ B ≫ uncurry t = e ≫ G.map g.op := by
+  let : Mono Q.ι := (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences _).1 hQ |>.1
+  let : (((curriedTensor SSet.{u}).obj Δ[1]).obj B).Finite :=
+    inferInstanceAs (((Δ[1] : SSet.{u}) ⊗ B).Finite)
+  let : Q.pt.Finite := SSet.finite_of_mono Q.ι
+  let a : Q.pt ⟶ G.obj (op T) := Q.isPushout.desc (uncurry p) e w
+  let hterm := IsTerminal.isTerminalObj ((evaluation Cᵒᵖ SSet.{u}).obj (op T)) _
+    (terminalIsTerminal (C := Cᵒᵖ ⥤ SSet.{u}))
+  obtain ⟨S, hS, h⟩ := (locallyLift_iff_exists J Q.ι (terminal.from G)).1
+    (localLift_finite_anodyne J hG Q.ι hQ) T a (hterm.from _) (hterm.hom_ext _ _)
+  refine ⟨S, hS, fun V g hg ↦ ?_⟩
+  obtain ⟨d, hd, _⟩ := h g hg
+  have hA : ((Δ[1] : SSet.{u}) ◁ i) ≫ d = uncurry p ≫ G.map g.op := by
+    rw [← show Q.inl ≫ Q.ι = (Δ[1] : SSet.{u}) ◁ i from Q.inl_ι,
+      Category.assoc, hd, ← Category.assoc, Q.isPushout.inl_desc]
+  have hE : k ▷ B ≫ d = e ≫ G.map g.op := by
+    rw [← show Q.inr ≫ Q.ι = k ▷ B from Q.inr_ι,
+      Category.assoc, hd, ← Category.assoc, Q.isPushout.inr_desc]
+  refine ⟨curry d, ?_, ?_⟩
+  · apply uncurry_injective
+    rw [uncurry_natural_left, uncurry_curry, uncurry_natural_right, hA]
+  · rw [uncurry_curry, hE]
+
 private theorem localPathSections (hG : LocalHornLifts J (terminal.from G))
     {A B : SSet.{u}} [B.Finite] {i : A ⟶ B} (hi : anodyneExtensions i)
     {T : C} (p : A ⟶ SimplicialMappingPath.paths (G.obj (op T)))
@@ -47,37 +78,21 @@ private theorem localPathSections (hG : LocalHornLifts J (terminal.from G))
   let Q := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u})
     endpointInclusion.{u} i
   have hQ : anodyneExtensions Q.ι := anodyneExtensions_pushoutObjObjι Q hi
-  let : Mono Q.ι := (anodyneExtensions_iff_mono_and_simplicialGeometricWeakEquivalences _).1 hQ |>.1
-  let : (((curriedTensor SSet.{u}).obj Δ[1]).obj B).Finite :=
-    inferInstanceAs (((Δ[1] : SSet.{u}) ⊗ B).Finite)
-  let : Q.pt.Finite := SSet.finite_of_mono Q.ι
   have w : endpointInclusion ▷ A ≫ uncurry p = endpointPair.{u} ◁ i ≫ e := by
     rw [SimplicialMappingPath.bothBoundary, hl, hr, SimplicialMappingPath.endpointFamily_pre]
-  let a : Q.pt ⟶ G.obj (op T) := Q.isPushout.desc (uncurry p) e w
-  let hterm := IsTerminal.isTerminalObj ((evaluation Cᵒᵖ SSet.{u}).obj (op T)) _
-    (terminalIsTerminal (C := Cᵒᵖ ⥤ SSet.{u}))
-  obtain ⟨S, hS, h⟩ := (locallyLift_iff_exists J Q.ι (terminal.from G)).1
-    (localLift_finite_anodyne J hG Q.ι hQ) T a (hterm.from _) (hterm.hom_ext _ _)
+  obtain ⟨S, hS, h⟩ := localPathSections_of_pushout J hG Q hQ p e w
   refine ⟨S, hS, fun V g hg ↦ ?_⟩
-  obtain ⟨d, hd, _⟩ := h g hg
-  have hA : ((Δ[1] : SSet.{u}) ◁ i) ≫ d = uncurry p ≫ G.map g.op := by
-    rw [← show Q.inl ≫ Q.ι = (Δ[1] : SSet.{u}) ◁ i from Q.inl_ι,
-      Category.assoc, hd, ← Category.assoc, Q.isPushout.inl_desc]
-  have hE : endpointInclusion ▷ B ≫ d = e ≫ G.map g.op := by
-    rw [← show Q.inr ≫ Q.ι = endpointInclusion ▷ B from Q.inr_ι,
-      Category.assoc, hd, ← Category.assoc, Q.isPushout.inr_desc]
-  refine ⟨curry d, ?_, ?_, ?_⟩
-  · apply uncurry_injective
-    rw [uncurry_natural_left, uncurry_curry, uncurry_natural_right, hA]
+  obtain ⟨t, ht, hE⟩ := h g hg
+  refine ⟨t, ht, ?_, ?_⟩
   · have h := congrArg (discreteEndpoint false B ≫ ·) hE
     simp only [e, ← Category.assoc, discreteEndpoint_whisker_endpointInclusion,
       SimplicialMappingPath.endpointFamily_false] at h
-    rw [curry_arrowEndpoint]
+    rw [← curry_uncurry t, curry_arrowEndpoint]
     exact h
   · have h := congrArg (discreteEndpoint true B ≫ ·) hE
     simp only [e, ← Category.assoc, discreteEndpoint_whisker_endpointInclusion,
       SimplicialMappingPath.endpointFamily_true] at h
-    rw [curry_arrowEndpoint]
+    rw [← curry_uncurry t, curry_arrowEndpoint]
     exact h
 
 /-- The actual mapping-path projection is a local fibration for locally fibrant coefficients. -/
@@ -139,6 +154,64 @@ theorem localHornLifts_pathTarget (f : F ⟶ G)
   · change s ≫ (SimplicialMappingPath.path (f.app (op D)) ≫ arrowEndpoint _ 1) =
       b ≫ G.map (d ≫ g).op
     rw [← Category.assoc, pullback.lift_fst, ht1, op_comp, G.map_comp, Category.assoc]
+
+/-- The source projection of the actual mapping path has strict local boundary lifts
+when the target coefficient is locally fibrant. -/
+theorem strictLocalAcyclic_pathSource (f : F ⟶ G)
+    (hG : LocalHornLifts J (terminal.from G)) : StrictLocalAcyclic J (pathSource f) := by
+  intro n
+  rw [locallyLift_iff]
+  intro T a b w
+  let A : SSet.{u} := ∂Δ[n]
+  let i : A ⟶ Δ[n] := (SSet.boundary n).ι
+  let k := SimplicialMappingPath.initialFace.{u}
+  let aPath : A ⟶ SimplicialMappingPath.paths (G.obj (op T)) :=
+    a ≫ (pathCoordinate f).app (op T)
+  let e : (Δ[0] : SSet.{u}) ⊗ Δ[n] ⟶ G.obj (op T) :=
+    CartesianMonoidalCategory.snd _ _ ≫ b ≫ f.app (op T)
+  let Q := Functor.PushoutObjObj.ofHasPushout (curriedTensor SSet.{u}) k i
+  have hQ : anodyneExtensions Q.ι :=
+    anodyneExtensions_pushoutObjObjι' Q SimplicialMappingPath.initialFace_anodyne
+  have haPath : aPath ≫ arrowEndpoint _ 0 = i ≫ b ≫ f.app (op T) := by
+    change (a ≫ (pathCoordinate f).app (op T)) ≫ arrowEndpoint _ 0 = _
+    rw [Category.assoc]
+    change a ≫ SimplicialMappingPath.path (f.app (op T)) ≫ arrowEndpoint _ 0 = _
+    erw [SimplicialMappingPath.path_initial, ← Category.assoc]
+    exact (congrArg (· ≫ f.app (op T)) w.symm).trans (Category.assoc _ _ _)
+  have hBoundary : k ▷ A ≫ uncurry aPath = (Δ[0] : SSet.{u}) ◁ i ≫ e := by
+    change SimplicialMappingPath.initialFace ▷ A ≫ uncurry aPath = _
+    rw [SimplicialMappingPath.initialBoundary, haPath]
+    simp only [e, CartesianMonoidalCategory.whiskerLeft_snd_assoc]
+  obtain ⟨S, hS, hs⟩ := localPathSections_of_pushout J hG Q hQ aPath e hBoundary
+  refine J.superset_covering ?_ hS
+  intro V g hg
+  obtain ⟨t, ht, htE⟩ := hs g hg
+  have ht₀ : t ≫ arrowEndpoint _ 0 = (b ≫ F.map g.op) ≫ f.app (op V) := by
+    change SimplicialMappingPath.initialFace ▷ Δ[n] ≫ uncurry t = e ≫ G.map g.op at htE
+    rw [SimplicialMappingPath.initialBoundary] at htE
+    let sec : (Δ[n] : SSet.{u}) ⟶ (Δ[0] : SSet.{u}) ⊗ Δ[n] :=
+      CartesianMonoidalCategory.lift (stdSimplex.isTerminalObj₀.from _) (𝟙 _)
+    have hsec : sec ≫ CartesianMonoidalCategory.snd _ _ = 𝟙 _ :=
+      CartesianMonoidalCategory.lift_snd _ _
+    have h := congrArg (sec ≫ ·) htE
+    simp only [e, ← Category.assoc, hsec, Category.id_comp] at h
+    rw [h, Category.assoc, ← f.naturality, ← Category.assoc]
+  let s : Δ[n] ⟶ SimplicialMappingPath.obj (f.app (op V)) :=
+    pullback.lift t (b ≫ F.map g.op) ht₀
+  refine ⟨s, ?_, pullback.lift_snd ..⟩
+  change i ≫ s = a ≫ (mappingPath f).map g.op
+  apply pullback.hom_ext
+  · change (i ≫ s) ≫ (pathCoordinate f).app (op V) =
+      (a ≫ (mappingPath f).map g.op) ≫ (pathCoordinate f).app (op V)
+    erw [Category.assoc, Category.assoc a, (pathCoordinate f).naturality]
+    change i ≫ (s ≫ SimplicialMappingPath.path (f.app (op V))) = _
+    rw [pullback.lift_fst, ht]
+    exact Category.assoc _ _ _
+  · change (i ≫ s) ≫ (pathSource f).app (op V) =
+      (a ≫ (mappingPath f).map g.op) ≫ (pathSource f).app (op V)
+    erw [Category.assoc, Category.assoc a, (pathSource f).naturality]
+    change i ≫ (s ≫ SimplicialMappingPath.source (f.app (op V))) = _
+    rw [pullback.lift_snd, ← Category.assoc, w, Category.assoc]
 
 variable {U : Cᵒᵖ ⥤ SSet.{u}} {X : C} {K L : SSet.{u}} {i : K ⟶ L}
 

@@ -108,6 +108,10 @@ theorem movingCoefficient_strictLocalAcyclic : StrictLocalAcyclic topology f := 
 theorem not_pointwiseKan : ¬ (LTarget.obj (op (1 : Site))).KanComplex :=
   not_kanComplex_stdSimplex_one
 
+/-- The moving coefficient's actual source projection lifts all boundaries locally. -/
+theorem movingPathSource_strictLocalAcyclic : StrictLocalAcyclic topology (pathSource localMap) :=
+  strictLocalAcyclic_pathSource topology localMap (localFibrancyFromCover LTarget coherentIso_kanComplex)
+
 private theorem noStrictBottomAtCover {W : Siteᵒᵖ ⥤ SSet.{0}} (r : W ⟶ Upper)
     (hr : StrictLocalAcyclic topology r) (l : presheafTensor W interval ⟶ LSource) :
     l ≫ localMap ≠ presheafTensorMapLeft r interval ≫ localBot := by
