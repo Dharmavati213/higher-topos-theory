@@ -4,7 +4,9 @@ public import HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalenc
 public import HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 public import HigherToposTheory.Chapter5.EnrichedPresheafRealizationQuillen
+public import HigherToposTheory.Chapter5.PresheafPresentabilityUniversal
 import all HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
+import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import HigherToposTheory.Chapter2.JoyalBergnerComparison
 import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 import all HigherToposTheory.Chapter4.CorepresentableLeftFibrations
@@ -25,7 +27,11 @@ ingredient of the converse of [HTT Remark A.3.7.7](https://www.math.ias.edu/~lur
 printed p. 912. Its strictification is the printed Yoneda embedding as a simplicial map.
 The proof compares evaluation with the original two-variable Hom before currying.
 On that same model, the weighted adjunction sends these generators to the coefficient functor,
-and its representable isomorphisms intertwine the original enriched actions.
+and its representable isomorphisms intertwine the original enriched actions. The left derived
+comparison on the underlying index category is natural. The comparison of the coherent
+left derived transitions still requires their coherent agreement on the projective generators.
+The higher object-universe transport and the common Bousfield localization of the two models
+remain further steps toward the converse.
 -/
 
 public section
@@ -291,6 +297,111 @@ theorem realization_isQuillen_for_strictPresheafModel [ModelCategory M]
     (strictPresheafModel B).fibrations_eq (strictPresheafModel B).weakEquivalences_eq
 
 end WeightedRealization
+
+section DerivedWeightedRealization
+
+open EnrichedPresheafWeightedRealization
+
+variable {B : SmallSimplicialCategory.{u}}
+  {M : Type v} [Category.{u} M] [EnrichedOrdinaryCategory SSet.{u} M]
+  (T : EnrichedTensors SSet.{u} M) (g : EnrichedFunctor SSet.{u} B M)
+  [HasColimitsOfShape (Discrete B) M] [HasColimitsOfShape (Discrete (B × B)) M]
+  [HasCoequalizers M]
+
+/-- The ordinary functor supplied by the original enriched Yoneda action. -/
+abbrev projectiveYonedaOnUnderlyingCategory (B : SmallSimplicialCategory.{u}) :
+    ForgetEnrichment SSet.{u} B ⥤ EnrichedPresheaf SSet.{u} B :=
+  (enrichedYonedaEmbedding B).forget ⋙ (forgetEnrichmentEquiv _).functor
+
+set_option backward.isDefEq.respectTransparency false in
+private def realizationYonedaOnUnderlyingCategoryIso (S : EnrichedCotensors SSet.{u} M)
+    (hB : ∀ a b : B, (a ⟶[SSet.{u}] b).KanComplex) :
+    projectiveYonedaOnUnderlyingCategory B ⋙ realizationFunctor T g ≅
+      g.forget ⋙ (forgetEnrichmentEquiv M).functor :=
+  NatIso.ofComponents (fun a ↦ realizationBifibrantYonedaIso T g hB (ForgetEnrichment.to SSet.{u} a))
+    (by
+      intro a b f
+      let x := ForgetEnrichment.to SSet.{u} a
+      let y := ForgetEnrichment.to SSet.{u} b
+      let m := ForgetEnrichment.homTo SSet.{u} f
+      change (realizationFunctor T g).map
+          ((eHomEquiv SSet.{u}).symm (m ≫ (enrichedYonedaEmbedding B).map x y)) ≫
+          (realizationBifibrantYonedaIso T g hB y).hom =
+        (realizationBifibrantYonedaIso T g hB x).hom ≫
+          (eHomEquiv SSet.{u}).symm (m ≫ g.map x y)
+      apply (eHomEquiv SSet.{u}).injective
+      rw [eHomEquiv_comp_eHomWhiskerLeft, eHomEquiv_comp_eHomWhiskerRight,
+        ← eHomEquiv_realizationMap, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+      simpa only [Category.assoc] using!
+        congrArg (m ≫ ·) (realizationBifibrantYoneda_naturality T g S hB x y))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual left derived weighted realization, restricted to the projective Yoneda generators,
+is naturally isomorphic to the localized coefficient functor on the underlying index category. -/
+def realizationDerivedYonedaIso (S : EnrichedCotensors SSet.{u} M) [ModelCategory M]
+    (hB : ∀ a b : B, (a ⟶[SSet.{u}] b).KanComplex)
+    (hM : IsSimplicialModelCategory.{u} M) (hg : ∀ a : B, IsCofibrant (g.obj a)) :
+    let P := EnrichedPresheaf SSet.{u} B
+    letI : ModelCategory P := (strictPresheafModel B).model
+    (projectiveYonedaOnUnderlyingCategory B ⋙ (weakEquivalences P).Q) ⋙
+      (realization_isQuillen_for_strictPresheafModel T g hM hg).leftDerived ≅
+      (g.forget ⋙ (forgetEnrichmentEquiv M).functor) ⋙ (weakEquivalences M).Q := by
+  let P := EnrichedPresheaf SSet.{u} B
+  letI : ModelCategory P := (strictPresheafModel B).model
+  let q := realization_isQuillen_for_strictPresheafModel T g hM hg
+  let α := Functor.whiskerLeft (projectiveYonedaOnUnderlyingCategory B) q.leftComparison
+  haveI : IsIso α := by
+    refine @NatIso.isIso_of_isIso_app _ _ _ _ _ _ α ?_
+    intro a
+    let x := ForgetEnrichment.to SSet.{u} a
+    have : IsCofibrant ((projectiveYonedaOnUnderlyingCategory B).obj a) :=
+      ((bifibrantYoneda B hB).obj x).property.2.1
+    exact q.isIso_leftComparison ((projectiveYonedaOnUnderlyingCategory B).obj a)
+  exact Functor.associator _ _ _ ≪≫ asIso α ≪≫ (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight (realizationYonedaOnUnderlyingCategoryIso T g S hB) _
+
+end DerivedWeightedRealization
+
+private theorem projectivePresheafNerve_quasicategory (K : SSet.{u}) :
+    (projectivePresheafNerve K).Quasicategory :=
+  quasicategory_of_iso (strictPresheafBifibrantNerveIso (RS K))
+    (ProjectiveModel.bifibrantDiagramNerve_quasicategory (NativeCoherentOpposite.O (RS K))
+      simplicialEnrichedTensors simplicialEnrichedCotensors (strictPresheafModel (RS K)) ⊤)
+
+/-- Two small-colimit-preserving functors on the common projective presheaf source agree
+up to homotopy if their restrictions to the original projective Yoneda diagram agree.
+The comparison is through the actual canonical strictification. -/
+theorem areHomotopic_of_projectiveYoneda_comp (K : SSet.{u})
+    {C : SSet.{u + 1}} [C.Quasicategory] (hC : IsPresentableQuasicategory.{u, u + 1} C)
+    {f g : projectivePresheafNerve K ⟶ C}
+    (hf : PresheafUniversalProperty.PreservesSmallColimits f)
+    (hg : PresheafUniversalProperty.PreservesSmallColimits g)
+    (hGenerators : AreHomotopic (projectiveYonedaDiagram K ≫ f)
+      (projectiveYonedaDiagram K ≫ g)) :
+    AreHomotopic f g := by
+  let p := projectiveYonedaStrictification K
+  let : (projectivePresheafNerve K).Quasicategory := projectivePresheafNerve_quasicategory K
+  let : (printedPresheaves K).Quasicategory := presheaves.quasicategory K
+  obtain ⟨s, hps, hsp⟩ := (categoricalEquivalences_iff_exists_inverse p).1
+    (projectiveYonedaStrictification_isCategoricalEquivalence K).categoricalEquivalences
+  have hs : SSet.categoricalEquivalences s :=
+    (categoricalEquivalences_iff_exists_inverse s).2 ⟨p, hsp, hps⟩
+  have hsCol : PresheafUniversalProperty.PreservesSmallColimits s :=
+    fun {_} _ q hq ↦ (isColimitDiagram_comp_iff_of_categoricalEquivalences hs q).2 hq
+  have retract (k : projectivePresheafNerve K ⟶ C) : AreHomotopic (p ≫ s ≫ k) k := by
+    have h := (areHomotopic_iff_functionSpaceIsoClass_eq (p ≫ s) (𝟙 _)).2 hps
+    simpa only [Category.assoc, Category.id_comp] using h.comp_right k
+  have hPrinted : AreHomotopic (s ≫ f) (s ≫ g) := by
+    apply PresheafPresentabilityUniversal.areHomotopic_of_printedYoneda_comp_of_isPresentable K hC
+      (fun {_} _ q hq ↦ (congrArg IsColimitDiagram (Category.assoc q s f)).mp
+        (hf (q ≫ s) (hsCol q hq)))
+      (fun {_} _ q hq ↦ (congrArg IsColimitDiagram (Category.assoc q s g)).mp
+        (hg (q ≫ s) (hsCol q hq)))
+    rw [← projectiveYonedaDiagram_comp_strictification]
+    have hfGen := (retract f).comp_left (projectiveYonedaDiagram K)
+    have hgGen := (retract g).comp_left (projectiveYonedaDiagram K)
+    simpa only [Category.assoc] using hfGen.trans (hGenerators.trans hgGen.symm)
+  exact (retract f).symm.trans ((hPrinted.comp_left p).trans (retract g))
 
 end
 

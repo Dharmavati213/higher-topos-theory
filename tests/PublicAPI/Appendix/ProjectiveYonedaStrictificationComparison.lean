@@ -9,4 +9,6 @@ example : List Lean.Name :=
     ``projectivePresheafNerve, ``projectiveYonedaDiagram, ``projectiveYonedaStrictification,
     ``projectiveYonedaStrictification_isCategoricalEquivalence,
     ``projectiveYonedaDiagram_comp_strictification, ``realizationBifibrantYonedaIso,
-    ``realizationBifibrantYoneda_naturality, ``realization_isQuillen_for_strictPresheafModel]
+    ``realizationBifibrantYoneda_naturality, ``realization_isQuillen_for_strictPresheafModel,
+    ``projectiveYonedaOnUnderlyingCategory, ``realizationDerivedYonedaIso,
+    ``areHomotopic_of_projectiveYoneda_comp]

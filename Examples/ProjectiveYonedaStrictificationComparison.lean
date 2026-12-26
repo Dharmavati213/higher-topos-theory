@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
+import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter2.CoherentNerveEdge
@@ -10,7 +10,7 @@ The projective Yoneda diagram of the walking arrow moves between distinct vertic
 After strictification, evaluation at its original source is the coherent Hom out of that source.
 -/
 
-open CategoryTheory EnrichedCategory MonoidalClosed Opposite SSet
+open CategoryTheory EnrichedCategory HomotopicalAlgebra MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.ProjectiveYoneda
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
@@ -123,6 +123,46 @@ example :
   rw [hid]
   exact ConcreteCategory.congr_hom
     (NatTrans.congr_app (e_id_comp SSet.{0} a b) (op ⦋0⦌)) movingHom
+
+
+attribute [local instance] kanQuillenModelCategory
+
+private theorem coefficientCofibrant (x : B) : IsCofibrant (coefficient.obj x) :=
+  (isCofibrant_iff _).2 ((SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance)
+
+private theorem simplicialModel : IsSimplicialModelCategory.{0} SSet.{0} := by
+  have := kanQuillen_isMonoidalModelCategory.{0}
+  exact isEnrichedModelCategory_iff_isSimplicialModelCategory.1 isEnrichedModelCategory_self
+
+private abbrev P := EnrichedPresheaf SSet.{0} B
+private local instance : ModelCategory P :=
+  (PresheafModels.strictPresheafModel B).model
+
+private def generatorArrow : ForgetEnrichment.of SSet.{0} a ⟶ ForgetEnrichment.of SSet.{0} b :=
+  ForgetEnrichment.homOf SSet.{0} (SSet.const movingHom)
+
+-- The same edge gives a naturality square in the actual left-derived realization,
+-- using the canonical comparison at each projectively cofibrant endpoint.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let q := realization_isQuillen_for_strictPresheafModel tensor coefficient simplicialModel
+      coefficientCofibrant
+    let y := projectiveYonedaOnUnderlyingCategory B
+    let Q := (weakEquivalences SSet.{0}).Q
+    let e := realizationBifibrantYonedaIso tensor coefficient homKan
+    q.leftDerived.map ((weakEquivalences P).Q.map (y.map generatorArrow)) ≫
+        q.leftComparison.app (y.obj (ForgetEnrichment.of SSet.{0} b)) ≫ Q.map (e b).hom =
+      (q.leftComparison.app (y.obj (ForgetEnrichment.of SSet.{0} a)) ≫ Q.map (e a).hom) ≫
+        Q.map ((CombinatorialModelPresentability.forgetEnrichmentEquiv SSet.{0}).functor.map
+          (coefficient.forget.map generatorArrow)) := by
+  let i := realizationDerivedYonedaIso tensor coefficient cotensor homKan simplicialModel
+    coefficientCofibrant
+  have h := i.hom.naturality generatorArrow
+  simpa only [i, realizationDerivedYonedaIso, Iso.trans_hom, NatTrans.comp_app,
+    Functor.associator_hom_app, Functor.associator_inv_app, Category.id_comp, Category.comp_id,
+    Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, asIso_hom, Functor.whiskerLeft_app,
+    realizationYonedaOnUnderlyingCategoryIso, NatIso.ofComponents_hom_app, Functor.comp_map,
+    Category.assoc] using! h
 
 end WeightedArrow
 
