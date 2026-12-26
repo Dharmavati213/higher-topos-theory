@@ -1,10 +1,8 @@
 module
 
 import HigherToposTheory.Chapter4.FilteredIdempotentCompleteness.FilteredPosetConeChart
-import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.OrdinaryNerveAdjunction
 import HigherToposTheory.Chapter5.OrdinaryNerveFiltered
-import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 import HigherToposTheory.Chapter7.LeftExactLocalizationFilteredColimits
 
 /-!
@@ -19,12 +17,12 @@ Positive witnesses:
    colimits in it are left exact.
 
 Negative control and sharpness of HTT Example 7.3.4.6:
-4. The complete lattice `BadLattice` (consisting of `bot`, an isolated atom `c`, an ascending
+3. The complete lattice `BadLattice` (consisting of `bot`, an isolated atom `c`, an ascending
    chain `lvl 0 < lvl 1 < ...`, and `top`) has all small colimits and all finite limits, yet
    filtered colimits in `nerve (ULift BadLattice)` are not left exact: the pointwise pullback
    squares `bot = c ⊓ lvl n` have colimit square `((bot, c), (top, top))`, which is not a pullback
    since `c ⊓ top = c ≠ bot`.
-5. The Galois insertion `sup ⊣ principal` induces a localization functor
+4. The Galois insertion `sup ⊣ principal` induces a localization functor
    `L : nerve (ULift (LowerSet BadLattice)) ⟶ nerve (ULift BadLattice)` from a `0`-topos (which has
    finite limits and left exact filtered colimits) to a target whose filtered colimits fail to be
    left exact. Consequently `L` is not left exact, showing that the left exactness hypothesis on
@@ -61,10 +59,11 @@ noncomputable section
 
 private local instance : (Δ[0] : SSet.{0}).Quasicategory := quasicategory_stdSimplex 0
 
-/-- The ∞-category `τ≤0 𝒮` of discrete spaces is a `1`-topos, so filtered colimits in it are left
-exact (HTT Example 7.3.4.7, `n = 1`). -/
+/-- The ∞-category `τ≤0 𝒮` of discrete spaces is a `1`-topos, so it is presentable and filtered
+colimits in it are left exact (HTT Example 7.3.4.7, `n = 1`). -/
 theorem filteredColimitsAreLeftExact_discreteSpaces :
-    HasLeftExactFilteredColimits.{1, 0} (truncatedObjects 0 spaces.{0}).toSSet ∧
+    IsPresentableWithLeftExactFilteredColimits.{0, 1} (truncatedObjects 0 spaces.{0}).toSSet ∧
+      HasLeftExactFilteredColimits.{1, 0} (truncatedObjects 0 spaces.{0}).toSSet ∧
       FilteredColimitsAreLeftExact.{1, 0} (truncatedObjects 0 spaces.{0}).toSSet := by
   let e : PresheafAmbient.presheaves.{0, 1} (Δ[0] : SSet.{0}) ≅ spaces.{0} :=
     (uliftFunctorSelfIso.{1} (printedPresheaves _) : _ ≅ printedPresheaves _) ≪≫
@@ -73,7 +72,8 @@ theorem filteredColimitsAreLeftExact_discreteSpaces :
   have h1 : IsNTopos.{0, 1} 1 (truncatedObjects 0 spaces.{0}).toSSet :=
     (isNTopos_truncatedPresheaves.{0, 1} (Δ[0] : SSet.{0}) 1).of_categoricalEquivalences
       (categoricalEquivalences.of_isIso (truncatedObjectsIsoOfIso e 0).hom)
-  exact ⟨h1.hasLeftExactFilteredColimits, h1.filteredColimitsAreLeftExact⟩
+  exact ⟨h1.isPresentableWithLeftExactFilteredColimits,
+    h1.hasLeftExactFilteredColimits, h1.filteredColimitsAreLeftExact⟩
 
 /-! ### Complete lattice counterexample and sharpness of HTT Example 7.3.4.6 -/
 
@@ -178,12 +178,14 @@ theorem isNTopos_zero_downsets : IsNTopos.{0, 1} 0 (nerve Downsets) := by
     (posetNerveULiftIso (LowerSet BadLattice)).inv,
     categoricalEquivalences.of_isIso _⟩
 
-/-- Filtered colimits in the `0`-topos `nerve Downsets` are left exact
+/-- The `0`-topos `nerve Downsets` is presentable and filtered colimits in it are left exact
 (HTT Example 7.3.4.7, `n = 0`). -/
 theorem filteredColimitsAreLeftExact_downsets :
-    HasLeftExactFilteredColimits.{1, 0} (nerve Downsets) ∧
+    IsPresentableWithLeftExactFilteredColimits.{0, 1} (nerve Downsets) ∧
+      HasLeftExactFilteredColimits.{1, 0} (nerve Downsets) ∧
       FilteredColimitsAreLeftExact.{1, 0} (nerve Downsets) :=
-  ⟨isNTopos_zero_downsets.hasLeftExactFilteredColimits,
+  ⟨isNTopos_zero_downsets.isPresentableWithLeftExactFilteredColimits,
+    isNTopos_zero_downsets.hasLeftExactFilteredColimits,
     isNTopos_zero_downsets.filteredColimitsAreLeftExact⟩
 
 /-- The supremum monotone map `Downsets →o Lifted`. -/

@@ -22,13 +22,3 @@ example {n : ℕ} {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsNTopos.{u, u + 1}
     fullSubcategory_quasicategory _
   exact ⟨(isPresentableWithLeftExactFilteredColimits_iff_isIndAccessible.1 h).1.1,
     (isPresentableWithLeftExactFilteredColimits_iff_hasLeftExactFilteredColimits h.1).1 h⟩
-
-example : List Lean.Name := [
-  ``IsPresentableQuasicategory.admitsFiniteLimits,
-  ``isPresentableWithLeftExactFilteredColimits_iff_isIndAccessible,
-  ``isPresentableWithLeftExactFilteredColimits_iff_hasLeftExactFilteredColimits,
-  ``IsPresentableWithLeftExactFilteredColimits.of_localization,
-  ``IsPresentableWithLeftExactFilteredColimits.essentialImageSubcategory,
-  ``isPresentableQuasicategory_truncatedObjects_presheaves,
-  ``IsNTopos.isPresentableWithLeftExactFilteredColimits,
-  ``IsInfinityTopos.isPresentableWithLeftExactFilteredColimits]

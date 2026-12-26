@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter7.PullbackSquareFibres
 public import LeanFormalizations.Quasicategories.FixedSourceArrows
 
 import all HigherToposTheory.Chapter2.UndercategoryFiberPushouts
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter5.IndNCategories
 import HigherToposTheory.Chapter5.KappaCofinalImpliesCofinal
 import HigherToposTheory.Chapter5.KappaCofinalUndercategories
@@ -132,12 +133,6 @@ private theorem exists_arrowFamily_of_leftAnodyne {L X : SSet.{u}} [X.Quasicateg
     have h' := congrArg SSet.yonedaEquiv h
     rwa [SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at h'
   rw [h, arrowVertexEdge_functionSpaceVertex, Equiv.apply_symm_apply]
-
-private theorem yonedaEquiv_symm_id_edge {X : SSet.{u}} (x : X _⦋0⦌) :
-    SSet.yonedaEquiv.symm (Edge.id x).edge = SSet.const (X := (Δ[1] : SSet.{u})) x := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply, Edge.id_edge, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)),
-    stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
 
 /-- The ends of the leg of a cone at a vertex. -/
 private theorem δ_one_simplicialJoinStdIso_inv : stdSimplex.δ (1 : Fin 2) ≫

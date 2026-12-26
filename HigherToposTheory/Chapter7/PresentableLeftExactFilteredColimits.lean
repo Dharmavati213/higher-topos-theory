@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter7.FilteredColimitsOfLocalizations
 public import HigherToposTheory.Chapter7.LeftExactLocalizationFilteredColimits
 
 import HigherToposTheory.Chapter5.AccessibleLocalizations
-import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
+import HigherToposTheory.Chapter5.PresentableTruncationComparison
 import HigherToposTheory.Chapter6.PresentableFullSubcategories
 import HigherToposTheory.Chapter6.TruncatedPresheafColimits
 import HigherToposTheory.Chapter7.InfinityToposPoints
@@ -40,7 +40,7 @@ have as a hypothesis are automatic, and the statements take their printed form.
   ∞-category form a presentable ∞-category, for `k ≥ -2`.
 * `IsNTopos.isPresentableWithLeftExactFilteredColimits`,
   `IsInfinityTopos.isPresentableWithLeftExactFilteredColimits`: HTT Example 7.3.4.7, for
-  `0 ≤ n < ∞` and for `n = ∞`.
+  `0 ≤ n < ∞` and for `n = ∞`, are provided by `Chapter7/LeftExactLocalizationFilteredColimits`.
 -/
 
 public section
@@ -60,15 +60,8 @@ variable {C : SSet.{u + 1}} [C.Quasicategory]
 
 /-- A presentable ∞-category has finite limits. This is the finite case of HTT Corollary 5.5.2.4. -/
 theorem IsPresentableQuasicategory.admitsFiniteLimits
-    (hC : IsPresentableQuasicategory.{u, u + 1} C) : AdmitsFiniteColimits C.op := by
-  refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
-  let : FunctorToTypes.Small.{u} K := fun d ↦ by
-    obtain ⟨n, ⟨e⟩⟩ := Finite.exists_equiv_fin (K.obj d)
-    exact Small.mk' (e.trans (Equiv.ulift : ULift.{u} (Fin n) ≃ Fin n).symm)
-  obtain ⟨q, hq, hlim⟩ :=
-    ElementaryToposCartesianClosed.admitsSmallLimits_of_isPresentable hC p
-  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
-  rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
+    (hC : IsPresentableQuasicategory.{u, u + 1} C) : AdmitsFiniteColimits C.op :=
+  IsPresentableQuasicategory.admitsFiniteColimits_op_max.{u, 0} hC
 
 namespace FunctorFilteredColimits
 
@@ -93,12 +86,6 @@ theorem isPresentableWithLeftExactFilteredColimits_iff_hasLeftExactFilteredColim
     (filteredColimitsAreLeftExact_iff_hasLeftExactFilteredColimits hC.2 hC.admitsFiniteLimits)
 
 /-! ### Localizations -/
-
-omit [C.Quasicategory] in
-private theorem isSmallKappaContinuous_of_ofSize {D : SSet.{u + 1}} {F : C ⟶ D} {κ : Cardinal.{u}}
-    (h : IsKappaContinuousOfSize.{u, u + 1} F κ) : IsSmallKappaContinuous.{u + 1, u, u} F κ :=
-  ⟨⟨h.sourceQuasicategory, h.isRegular, h.exists_colimit⟩, h.targetQuasicategory,
-    h.preserves_colimit⟩
 
 /-- **HTT Example 7.3.4.6**, for a localization `L : C ⟶ D` with fully faithful right adjoint `R`.
 Let `C` be presentable with left exact filtered colimits, and let `L` be left exact. If the
@@ -159,25 +146,5 @@ theorem isPresentableQuasicategory_truncatedObjects_presheaves (A : SSet.{u}) [A
   exact (congrArg IsColimitDiagram (Category.assoc _ _ _)).mp
     (TruncatedClosedUnderFilteredColimits.isColimitDiagram_comp_ι hclosed hK _
       (hT.isColimitDiagram_comp c hc) (hPres.2 _))
-
-/-- **HTT Example 7.3.4.7** for `0 ≤ n < ∞`. An `n`-topos is a presentable ∞-category in which
-filtered colimits are left exact. -/
-theorem IsNTopos.isPresentableWithLeftExactFilteredColimits {n : ℕ} {X : SSet.{u + 1}}
-    (hX : IsNTopos.{u, u + 1} n X) :
-    IsPresentableWithLeftExactFilteredColimits.{u, u + 1} X := by
-  have : X.Quasicategory := hX.quasicategory
-  refine ⟨?_, hX.filteredColimitsAreLeftExact⟩
-  obtain ⟨A, _, L, R, hLR, hR, -, κ, hκ⟩ := hX
-  have := hκ.sourceQuasicategory
-  exact .of_isLocalizationFunctor_isSmallKappaContinuous hLR hR
-    (isPresentableQuasicategory_truncatedObjects_presheaves A (by lia))
-    (isSmallKappaContinuous_of_ofSize hκ)
-
-/-- **HTT Example 7.3.4.7** for `n = ∞`. An ∞-topos is a presentable ∞-category in which filtered
-colimits are left exact. -/
-theorem IsInfinityTopos.isPresentableWithLeftExactFilteredColimits {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
-    IsPresentableWithLeftExactFilteredColimits.{u, u + 1} X :=
-  ⟨hX.isPresentableQuasicategory, hX.filteredColimitsAreLeftExact⟩
 
 end HigherToposTheory

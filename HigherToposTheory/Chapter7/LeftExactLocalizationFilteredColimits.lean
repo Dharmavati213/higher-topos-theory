@@ -2,17 +2,17 @@ module
 
 public import HigherToposTheory.Chapter6.NTopoi
 public import HigherToposTheory.Chapter6.SlicePresentability
-public import HigherToposTheory.Chapter7.SmallColimitsLeftExact
+public import HigherToposTheory.Chapter7.ToposFilteredColimits
 
+import HigherToposTheory.Chapter4.FullVertexImageFunctor
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.LocalizationColimits
+import HigherToposTheory.Chapter5.PresheafPresentability
+import HigherToposTheory.Chapter5.PresheafSlices
 import HigherToposTheory.Chapter5.RightExactInvariance
-import HigherToposTheory.Chapter5.SiftedColimitProducts
-import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactLimitStability
-import HigherToposTheory.Chapter6.TruncatedPresheafColimits
-import HigherToposTheory.Chapter7.InfinityToposConnectivity
+import HigherToposTheory.Chapter6.PresentableFullSubcategories
+import HigherToposTheory.Chapter7.InfinityToposTruncationConnectivity
 import HigherToposTheory.Chapter7.LeftExactFilteredColimits
-import HigherToposTheory.Chapter7.SheafLimits
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 
 /-!
@@ -20,28 +20,38 @@ import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 
 This file formalizes
 [HTT Definition 7.3.4.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=787),
-[HTT Example 7.3.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=787), and
+adjunction and `IsLocalizationFunctor` corollaries of
+[HTT Example 7.3.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=787), and the finite-`n`
+and presentability statements of
 [HTT Example 7.3.4.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=788)
-(April 9, 2017, printed pp. 769–770):
+(April 9, 2017, printed pp. 769–770), building on
+`HigherToposTheory.Chapter7.FilteredColimitsOfLocalizations` and
+`HigherToposTheory.Chapter7.ToposFilteredColimits`:
 
-- **HTT Definition 7.3.4.2** (`IsPresentableWithLeftExactFilteredColimits`): combines
-  `IsPresentableQuasicategory` (in the compact-generation form of HTT Proposition 5.4.2.2(3) on
-  `origin/main`, pending `5.4.2.2 (3) ⇒ (1)`) with `FilteredColimitsAreLeftExact`, proves
-  equivalence with `HasLeftExactFilteredColimits` under small colimits and finite limits, and
-  proves invariance under categorical equivalences and simplicial universe lifts (assuming
+- **HTT Definition 7.3.4.2** (`IsPresentableWithLeftExactFilteredColimits`): pairs
+  `IsPresentableQuasicategory.{u, v}` (where the ambient universe `v` contains the smallness
+  universe `u`, e.g. `v = u + 1`; in the compact-generation form of HTT Proposition 5.4.2.2(3),
+  equivalent to literal Ind accessibility at `u + 1` by
+  `isPresentableQuasicategory_iff_isIndAccessible`, with the general ambient comparison open) with `FilteredColimitsAreLeftExact.{v, u}`, proves equivalence with
+  `HasLeftExactFilteredColimits` under small colimits and finite limits, and proves invariance
+  under categorical equivalences and simplicial universe lifts (assuming
   `AdmitsFiniteColimits C.op` pending Cor. 5.5.2.4).
-- **HTT Example 7.3.4.6** (`LeftExactColimit.exists_localization`,
+- **HTT Example 7.3.4.6 (adjunction and `IsLocalizationFunctor` forms)**
+  (`areHomotopic_colimitFunctor_localization`, `LeftExactColimit.exists_localization`,
   `HasLeftExactFilteredColimits.of_leftExactLocalization`,
-  `IsLocalizationFunctor.hasLeftExactFilteredColimits`): if `C` has finite limits and left exact
-  filtered colimits and `L : C ⟶ D` is a left exact localization (left adjoint to a fully faithful
-  functor `R : D ⟶ C`), then `D` (and the full vertex image of `R`) also has left exact filtered
-  colimits (omitting presentability of `D` pending Prop. 5.5.4.15). For every shape `I` carrying a
-  left exact colimit functor on `C`, every colimit functor `Fun(I, D) ⟶ D` is homotopic to the
-  composite `Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D`.
-- **HTT Example 7.3.4.7 (`0 ≤ n < ∞`)** (`IsNTopos.hasLeftExactFilteredColimits`,
-  `IsNTopos.filteredColimitsAreLeftExact`): every `n`-topos for finite `n` has left exact filtered
-  colimits (without asserting presentability of `X`), complementing PR `#1500` which handles
-  `n = ∞` (`IsInfinityTopos`).
+  `IsLocalizationFunctor.hasLeftExactFilteredColimits`): derives the adjunction,
+  `IsLocalizationFunctor`, and `fullVertexImage` forms from
+  `IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective` and
+  `IsQuasicategoryLeftAdjoint.admitsFiniteColimits_op_of_reflective`, and proves without left
+  exactness or finite-limit hypotheses that every colimit functor `Fun(I, D) ⟶ D` on a
+  localization `L ⊣ R` is homotopic to `Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D`.
+- **HTT Example 7.3.4.7 (`0 ≤ n ≤ ∞`)** (`IsNTopos.hasLeftExactFilteredColimits`,
+  `IsNTopos.filteredColimitsAreLeftExact`, `IsNTopos.isPresentableQuasicategory`,
+  `IsNTopos.isPresentableWithLeftExactFilteredColimits`,
+  `IsInfinityTopos.isPresentableWithLeftExactFilteredColimits`): every `n`-topos for finite `n`
+  has left exact filtered colimits in any ambient universe `max (u + 1) v`, and at ambient universe
+  `u + 1` both finite `n`-topoi and `∞`-topoi satisfy
+  `IsPresentableWithLeftExactFilteredColimits.{u, u + 1}`.
 -/
 
 public section
@@ -61,32 +71,9 @@ noncomputable section
 
 namespace FunctorFilteredColimits
 
-/-! ### Private helpers on homotopies, universe lifts, and functor-category limits -/
+/-! ### Private helpers on homotopies, universe lifts, and transpose families -/
 
 section Helpers
-
-private theorem exists_finiteLimitDiagram {C K : SSet.{u}} [C.Quasicategory] [K.Finite]
-    (hC : AdmitsFiniteColimits C.op) (d : K ⟶ C) :
-    ∃ q : simplicialLeftCone K ⟶ C, simplicialLeftConeDiagram.app K ≫ q = d ∧ IsLimitDiagram q := by
-  obtain ⟨c, hc⟩ := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hC K d
-  exact ⟨(simplicialOvercategoryVertexEquiv d c).val,
-    (simplicialOvercategoryVertexEquiv d c).property,
-    (isInfinityLimit_iff_isLimitDiagram d c).1 hc⟩
-
-private theorem admitsFiniteLimits_functor (S C : SSet.{u}) [C.Quasicategory]
-    (hC : AdmitsFiniteColimits C.op) : AdmitsFiniteColimits ((ihom S).obj C).op := by
-  let : ((ihom S).obj C).Quasicategory := functorSimplicialSet_quasicategory S C
-  refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
-  obtain ⟨c, hc, hlim, -⟩ := exists_pointwiseLimitDiagram p
-    (fun s ↦ exists_finiteLimitDiagram hC (p ≫ evalAtVertex s C))
-  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨c, hc⟩, ?_⟩
-  rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
-
-private theorem isFiniteLimitDiagram_functor_iff {S C K : SSet.{u}} [C.Quasicategory]
-    [K.Finite] (hC : AdmitsFiniteColimits C.op) (q : simplicialLeftCone K ⟶ (ihom S).obj C) :
-    IsLimitDiagram q ↔ ∀ s : S _⦋0⦌, IsLimitDiagram (q ≫ evalAtVertex s C) :=
-  isLimitDiagram_functor_iff q fun s ↦
-    exists_finiteLimitDiagram (K := K) hC ((simplicialLeftConeDiagram.app K ≫ q) ≫ evalAtVertex s C)
 
 private theorem isColimitDiagram_of_pointwise {K S C : SSet.{u}} [C.Quasicategory]
     {q : simplicialRightCone K ⟶ (ihom S).obj C}
@@ -102,26 +89,6 @@ private theorem isLeftExact_of_categoricalEquivalences {A B : SSet.{u}} [A.Quasi
     Cardinal.isRegular_aleph0
     (.of_categoricalEquivalences _ ((SSet.categoricalEquivalences_op_iff e).2 he)))
 
-private theorem isLeftExact_of_areHomotopic {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
-    {f g : A ⟶ B} (h : AreHomotopic f g) (hf : IsLeftExact f) : IsLeftExact g := by
-  let : A.op.Quasicategory := quasicategory_op
-  let : B.op.Quasicategory := quasicategory_op
-  unfold IsLeftExact at hf ⊢
-  rw [isKappaLeftExact_iff_op] at hf ⊢
-  exact hf.of_functionSpaceIsoClass_eq
-    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 h.op)
-
-private theorem isLeftExact_ihom_map_of_rightAdjoint {I C D : SSet.{u}} [C.Quasicategory]
-    [D.Quasicategory] {L : C ⟶ D} {R : D ⟶ C} (hAdj : IsQuasicategoryLeftAdjoint L R)
-    (hD : AdmitsFiniteColimits D.op) : IsLeftExact ((ihom I).map R) := by
-  let : ((ihom I).obj D).Quasicategory := functorSimplicialSet_quasicategory I D
-  let : ((ihom I).obj C).Quasicategory := functorSimplicialSet_quasicategory I C
-  refine (isLeftExact_iff_preservesFiniteLimitDiagrams
-    (admitsFiniteLimits_functor I D hD) _).2 fun K _ q hq ↦ ?_
-  refine isLimitDiagram_functor_of_pointwise _ fun i ↦ ?_
-  rw [Category.assoc, ihom_map_comp_evalAtVertex, ← Category.assoc]
-  exact hAdj.isLimitDiagram_comp _ ((isFiniteLimitDiagram_functor_iff hD q).1 hq i)
-
 private theorem uncurry_yonedaEquiv_symm_functionSpaceVertexEquiv {A C : SSet.{u}} (F : A ⟶ C) :
     uncurry (SSet.yonedaEquiv.symm (functionSpaceVertexEquiv A C F)) =
       fst A (Δ[0] : SSet.{u}) ≫ F := by
@@ -129,12 +96,6 @@ private theorem uncurry_yonedaEquiv_symm_functionSpaceVertexEquiv {A C : SSet.{u
     stdSimplex.isTerminalObj₀.hom_ext _ _
   simpa only [h, Category.id_comp] using
     LeanFormalizations.Quasicategories.uncurry_functionSpaceDiagramPoint F Δ[0]
-
-private theorem uncurry_yonedaEquiv_symm_vertex {A C : SSet.{u}} (x : ((ihom A).obj C) _⦋0⦌) :
-    uncurry (SSet.yonedaEquiv.symm x) =
-      fst A (Δ[0] : SSet.{u}) ≫ (functionSpaceVertexEquiv A C).symm x := by
-  have h := uncurry_yonedaEquiv_symm_functionSpaceVertexEquiv ((functionSpaceVertexEquiv A C).symm x)
-  rwa [Equiv.apply_symm_apply] at h
 
 private def transposeFamily {I T C : SSet.{u}} (f : T ⟶ (ihom I).obj C) :
     I ⟶ (ihom T).obj C :=
@@ -311,328 +272,6 @@ private theorem areHomotopic_ihom_map_of_isEquivalenceCylinder {I A B : SSet.{u}
     exact hCyl'
   exact areHomotopic_of_isEquivalenceCylinder H' hH' h₀' h₁'
 
-private theorem isKappaRightExact_aleph0_lift {A B : SSet.{u}} {f : A ⟶ B}
-    (hf : IsKappaRightExact f Cardinal.aleph0.{u}) :
-    IsKappaRightExact f Cardinal.aleph0.{max u w} := by
-  refine ⟨hf.1, hf.2.1, Cardinal.isRegular_aleph0, fun E p hp hE ↦ ?_⟩
-  have h1 : IsKappaFiltered E Cardinal.aleph0.{u} := by
-    have h := (isKappaFiltered_lift_iff.{u, u, max u w} E Cardinal.aleph0.{u}).1
-    rw [Cardinal.lift_aleph0] at h
-    exact h hE
-  have h2 := hf.2.2.2 p hp h1
-  have h3 := (isKappaFiltered_lift_iff.{u, u, max u w} (pullback f p) Cardinal.aleph0.{u}).2 h2
-  rwa [Cardinal.lift_aleph0] at h3
-
-private theorem isLeftExact_uliftFunctor_map {A B : SSet.{u}} {f : A ⟶ B}
-    (hf : IsLeftExact f) : IsLeftExact ((SSet.uliftFunctor.{w, u}).map f) := by
-  change IsKappaLeftExact f Cardinal.aleph0.{u} at hf
-  change IsKappaLeftExact ((SSet.uliftFunctor.{w, u}).map f) Cardinal.aleph0.{max u w}
-  rw [isKappaLeftExact_iff_op] at hf ⊢
-  rw [isKappaRightExact_iff_shared]
-  exact (LeanFormalizations.Quasicategories.isKappaRightExact_ulift_iff.{u, w, max u w}
-    (opFunctor.map f) Cardinal.aleph0.{max u w}).2
-    ((isKappaRightExact_iff_shared _ _).1 (isKappaRightExact_aleph0_lift.{u, w} hf))
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem uliftExp_evalAtVertex {I C : SSet.{u}} (x : I _⦋0⦌) :
-    simplicialULiftExpComparison.{u, w} I C ≫
-        evalAtVertex (ULift.up.{w} x : ((SSet.uliftFunctor.{w, u}).obj I) _⦋0⦌)
-          ((SSet.uliftFunctor.{w, u}).obj C) =
-      (SSet.uliftFunctor.{w, u}).map (evalAtVertex x C) := by
-  let F := SSet.uliftFunctor.{w, u}
-  rw [comp_evalAtVertex, simplicialULiftExpComparison, uncurry_curry]
-  rw [← Category.id_comp (evalAtVertex x C), comp_evalAtVertex, uncurry_id_eq_ev, Functor.map_comp]
-  rw [← Category.assoc]
-  congr 1
-  apply (cancel_mono (Functor.OplaxMonoidal.δ F I ((ihom I).obj C))).1
-  rw [Category.assoc, Functor.Monoidal.μ_δ, Category.comp_id]
-  apply CartesianMonoidalCategory.hom_ext
-  · simp only [Category.assoc, lift_fst]
-    apply SSet.hom_ext
-    intro d
-    apply ConcreteCategory.hom_ext
-    intro a
-    rfl
-  · simp only [Category.assoc, lift_snd]
-    exact (F.map_id _).symm
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem uliftExp_vertex {I C : SSet.{u}} (v : ((ihom I).obj C) _⦋0⦌) :
-    functorSimplicialSetVertexEquiv ((SSet.uliftFunctor.{w, u}).obj I)
-        ((SSet.uliftFunctor.{w, u}).obj C)
-        ((simplicialULiftExpComparison.{u, w} I C).app (op ⦋0⦌)
-          (ULift.up.{w} v : ((SSet.uliftFunctor.{w, u}).obj ((ihom I).obj C)) _⦋0⦌)) =
-      (SSet.uliftFunctor.{w, u}).map (functorSimplicialSetVertexEquiv I C v) := by
-  let F := SSet.uliftFunctor.{w, u}
-  rw [← diagramVertexEquiv_eq, ← diagramVertexEquiv_eq]
-  apply (functionSpaceVertexEquiv _ _).injective
-  rw [Equiv.apply_symm_apply]
-  apply SSet.yonedaEquiv.symm.injective
-  apply uncurry_injective
-  have hL : uncurry (SSet.yonedaEquiv.symm
-      ((simplicialULiftExpComparison.{u, w} I C).app (op ⦋0⦌)
-        (ULift.up.{w} v : (F.obj ((ihom I).obj C)) _⦋0⦌))) =
-      (F.obj I ◁ SSet.yonedaEquiv.symm (ULift.up.{w} v : (F.obj ((ihom I).obj C)) _⦋0⦌)) ≫
-        uncurry (simplicialULiftExpComparison.{u, w} I C) := by
-    rw [← uncurry_natural_left, SSet.yonedaEquiv_symm_comp]
-  have hy : SSet.yonedaEquiv.symm (ULift.up.{w} v : (F.obj ((ihom I).obj C)) _⦋0⦌) =
-      (uliftStdIso.{u, w} ⦋0⦌).inv ≫ F.map (SSet.yonedaEquiv.symm v) := by
-    apply SSet.yonedaEquiv.injective
-    rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp]
-    apply ULift.ext
-    change v = ((SSet.yonedaEquiv.symm v).app (op ⦋0⦌)
-      (SSet.yonedaEquiv (uliftStdIso.{u, w} ⦋0⦌).inv).down)
-    have h0 : (SSet.yonedaEquiv (uliftStdIso.{u, w} ⦋0⦌).inv).down =
-        stdSimplex.objEquiv.symm (𝟙 ⦋0⦌) :=
-      stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
-    rw [h0]
-    exact (Equiv.apply_symm_apply SSet.yonedaEquiv v).symm
-  rw [hL, uncurry_yonedaEquiv_symm_functionSpaceVertexEquiv, simplicialULiftExpComparison,
-    uncurry_curry, hy, MonoidalCategory.whiskerLeft_comp, Category.assoc]
-  have hμ : (F.obj I ◁ F.map (SSet.yonedaEquiv.symm v)) ≫
-        Functor.LaxMonoidal.μ F I ((ihom I).obj C) =
-      Functor.LaxMonoidal.μ F I Δ[0] ≫ F.map (I ◁ SSet.yonedaEquiv.symm v) :=
-    Functor.LaxMonoidal.μ_natural_right F I (SSet.yonedaEquiv.symm v)
-  change (F.obj I ◁ (uliftStdIso.{u, w} ⦋0⦌).inv) ≫
-      (F.obj I ◁ F.map (SSet.yonedaEquiv.symm v)) ≫
-      Functor.LaxMonoidal.μ F I ((ihom I).obj C) ≫ F.map ((ihom.ev I).app C) = _
-  rw [← Category.assoc (F.obj I ◁ F.map (SSet.yonedaEquiv.symm v)), hμ, Category.assoc,
-    ← Functor.map_comp, ← uncurry_eq, uncurry_yonedaEquiv_symm_vertex, Functor.map_comp,
-    ← Category.assoc, ← Category.assoc,
-    Category.assoc (F.obj I ◁ (uliftStdIso.{u, w} ⦋0⦌).inv), Functor.Monoidal.μ_fst]
-  rw [whiskerLeft_fst]
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem pre_comp_app {A B D C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ D) :
-    (pre g).app C ≫ (pre f).app C = (pre (f ≫ g)).app C := by
-  apply uncurry_injective
-  rw [uncurry_pre_app, ← Category.id_comp ((pre g).app C), uncurry_pre_app,
-    ← Category.id_comp ((pre (f ≫ g)).app C), uncurry_pre_app,
-    ← Category.assoc, ← MonoidalCategory.comp_whiskerRight]
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem pre_id_app {A C : SSet.{u}} :
-    (pre (𝟙 A)).app C = 𝟙 ((ihom A).obj C) := by
-  apply uncurry_injective
-  rw [← Category.id_comp ((pre (𝟙 A)).app C), uncurry_pre_app,
-    MonoidalCategory.id_whiskerRight, Category.id_comp]
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem pre_evalAtVertex {A B C : SSet.{u}} (f : A ⟶ B) (x : A _⦋0⦌) :
-    (pre f).app C ≫ evalAtVertex x C = evalAtVertex (f.app (op ⦋0⦌) x) C := by
-  rw [comp_evalAtVertex, ← Category.id_comp (evalAtVertex (f.app (op ⦋0⦌) x) C),
-    comp_evalAtVertex, ← Category.id_comp ((pre f).app C), uncurry_pre_app, ← Category.assoc]
-  congr 1
-  apply CartesianMonoidalCategory.hom_ext
-  · simp only [Category.assoc, whiskerRight_fst]
-    rw [← Category.assoc, lift_fst, SSet.const_comp, lift_fst]
-  · simp
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem pre_vertex {I J C : SSet.{u}} (f : I ⟶ J) (v : ((ihom J).obj C) _⦋0⦌) :
-    functorSimplicialSetVertexEquiv I C (((pre f).app C).app (op ⦋0⦌) v) =
-      f ≫ functorSimplicialSetVertexEquiv J C v := by
-  rw [← diagramVertexEquiv_eq, ← diagramVertexEquiv_eq]
-  obtain ⟨F, rfl⟩ := (functionSpaceVertexEquiv J C).surjective v
-  rw [functionSpaceVertexEquiv_pre, Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem range_le_colimitDiagrams_of_vertices {K I C : SSet.{u}}
-    (gamma : K ⟶ (ihom (simplicialRightCone I)).obj C)
-    (h : ∀ v : K _⦋0⦌, IsColimitDiagram
-      (functorSimplicialSetVertexEquiv (simplicialRightCone I) C (gamma.app (op ⦋0⦌) v))) :
-    Subcomplex.range gamma ≤ colimitDiagrams I C := by
-  rintro ⟨d⟩ _ ⟨y, rfl⟩
-  change gamma.app (op d) y ∈ (colimitDiagrams I C).obj (op d)
-  rw [mem_colimitDiagrams]
-  intro vertex
-  have hnat := (ConcreteCategory.congr_hom (gamma.naturality vertex.op) y).symm
-  change ((ihom (simplicialRightCone I)).obj C).map vertex.op (gamma.app (op d) y) =
-    gamma.app (op ⦋0⦌) (K.map vertex.op y) at hnat
-  change IsColimitDiagram (functorSimplicialSetVertexEquiv (simplicialRightCone I) C
-    (((ihom (simplicialRightCone I)).obj C).map vertex.op (gamma.app (op d) y)))
-  rw [hnat]
-  exact h (K.map vertex.op y)
-
-set_option backward.isDefEq.respectTransparency false in
-private def LeftExactColimit.of_shapeIso {I J C : SSet.{u}} [C.Quasicategory]
-    (e : J ≅ I) (M : LeftExactColimit J C) : LeftExactColimit I C := by
-  let eCone : simplicialRightCone J ≅ simplicialRightCone I :=
-    simplicialRightConeFunctor.mapIso e
-  let preI : (ihom I).obj C ≅ (ihom J).obj C :=
-    { hom := (pre e.hom).app C
-      inv := (pre e.inv).app C
-      hom_inv_id := (pre_comp_app e.inv e.hom).trans (by rw [e.inv_hom_id, pre_id_app])
-      inv_hom_id := (pre_comp_app e.hom e.inv).trans (by rw [e.hom_inv_id, pre_id_app]) }
-  let c : (ihom J).obj C ⟶ (ihom (simplicialRightCone J)).obj C :=
-    M.chooseCone ≫ (colimitDiagrams J C).ι
-  let gamma : (ihom I).obj C ⟶ (ihom (simplicialRightCone I)).obj C :=
-    preI.hom ≫ c ≫ (pre eCone.inv).app C
-  have hbase : gamma ≫ (pre (simplicialRightConeDiagram.app I)).app C = 𝟙 _ := by
-    have hdiag : simplicialRightConeDiagram.app I ≫ eCone.inv =
-        e.inv ≫ simplicialRightConeDiagram.app J :=
-      (simplicialRightConeDiagram.naturality e.inv).symm
-    have hpre : (pre eCone.inv).app C ≫ (pre (simplicialRightConeDiagram.app I)).app C =
-        (pre (simplicialRightConeDiagram.app J)).app C ≫ preI.inv := by
-      rw [pre_comp_app, hdiag, ← pre_comp_app]
-    have hM : M.chooseCone ≫ (colimitDiagrams J C).ι ≫
-        (pre (simplicialRightConeDiagram.app J)).app C = 𝟙 ((ihom J).obj C) := by
-      change M.chooseCone ≫ (colimitDiagrams J C).ι ≫
-        (pre (simplicialJoinInl J (Δ[0] : SSet.{u}))).app C = 𝟙 (functorSimplicialSet J C)
-      rw [← colimitDiagramRestriction_eq]
-      exact M.restrict_chooseCone
-    calc
-      gamma ≫ (pre (simplicialRightConeDiagram.app I)).app C
-          = preI.hom ≫ (M.chooseCone ≫ (colimitDiagrams J C).ι ≫
-              (pre (simplicialRightConeDiagram.app J)).app C) ≫ preI.inv := by
-            simp only [gamma, c, Category.assoc, hpre]
-      _ = 𝟙 _ := by rw [hM, Category.id_comp, preI.hom_inv_id]
-  have hcolim : Subcomplex.range gamma ≤ colimitDiagrams I C := by
-    refine range_le_colimitDiagrams_of_vertices gamma fun v ↦ ?_
-    have hga : gamma.app (op ⦋0⦌) v =
-        ((pre eCone.inv).app C).app (op ⦋0⦌) (c.app (op ⦋0⦌) (preI.hom.app (op ⦋0⦌) v)) := by
-      simp only [gamma, NatTrans.comp_app, ConcreteCategory.comp_apply]
-    rw [hga, pre_vertex eCone.inv]
-    exact (isColimitDiagram_iff_of_iso e.symm _).1
-      ((mem_colimitDiagrams_vertex _).1 ((M.chooseCone.app (op ⦋0⦌) (preI.hom.app (op ⦋0⦌) v)).property))
-  let choice := Subcomplex.lift gamma hcolim
-  have hapex : colimitFunctorFromSection choice = preI.hom ≫ colimitFunctorFromSection M.chooseCone := by
-    rw [colimitFunctor_eq_apex, ← Category.assoc]
-    change (choice ≫ (colimitDiagrams I C).ι) ≫ evalAtVertex (coneApex I) C = _
-    rw [Subcomplex.lift_ι]
-    have hpt : eCone.inv.app (op ⦋0⦌) (coneApex I) = coneApex J := by
-      have h : simplicialRightConePoint.app I ≫ simplicialRightConeFunctor.map e.inv =
-          simplicialRightConePoint.app J :=
-        (simplicialRightConePoint.naturality e.inv).symm.trans (Category.id_comp _)
-      exact congrArg (fun f : (Δ[0] : SSet.{u}) ⟶ simplicialRightCone J ↦
-        f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h
-    rw [show gamma ≫ evalAtVertex (coneApex I) C =
-        preI.hom ≫ c ≫ (pre eCone.inv).app C ≫ evalAtVertex (coneApex I) C by
-        simp only [gamma, Category.assoc], pre_evalAtVertex, hpt, colimitFunctor_eq_apex]
-    simp only [c, Category.assoc]
-  refine ⟨choice, ?_, ?_⟩
-  · rw [colimitDiagramRestriction_eq, ← Category.assoc, Subcomplex.lift_ι]
-    exact hbase
-  · rw [hapex]
-    let : ((ihom I).obj C).Quasicategory := functorSimplicialSet_quasicategory I C
-    let : ((ihom J).obj C).Quasicategory := functorSimplicialSet_quasicategory J C
-    have : IsIso preI.hom := ⟨preI.inv, preI.hom_inv_id, preI.inv_hom_id⟩
-    exact (isLeftExact_of_categoricalEquivalences
-      (categoricalEquivalences.of_isIso preI.hom)).comp M.leftExact
-
-set_option backward.isDefEq.respectTransparency false in
-private def LeftExactColimit.ulift {J C : SSet.{u}} [C.Quasicategory]
-    (M : LeftExactColimit J C) :
-    LeftExactColimit ((SSet.uliftFunctor.{w, u}).obj J) ((SSet.uliftFunctor.{w, u}).obj C) := by
-  let F := SSet.uliftFunctor.{w, u}
-  let : (F.obj C).Quasicategory := (quasicategory_ulift_iff C).2 inferInstance
-  let : ((ihom J).obj C).Quasicategory := functorSimplicialSet_quasicategory J C
-  let : (F.obj ((ihom J).obj C)).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
-  let : ((ihom (F.obj J)).obj (F.obj C)).Quasicategory := functorSimplicialSet_quasicategory _ _
-  let : IsIso (simplicialULiftExpComparison.{u, w} J C) := isIso_simplicialULiftExpComparison J C
-  let : IsIso (simplicialULiftExpComparison.{u, w} (simplicialRightCone J) C) :=
-    isIso_simplicialULiftExpComparison _ C
-  let eJ : F.obj ((ihom J).obj C) ≅ (ihom (F.obj J)).obj (F.obj C) :=
-    asIso (simplicialULiftExpComparison.{u, w} J C)
-  let eC : F.obj ((ihom (simplicialRightCone J)).obj C) ≅
-      (ihom (F.obj (simplicialRightCone J))).obj (F.obj C) :=
-    asIso (simplicialULiftExpComparison.{u, w} (simplicialRightCone J) C)
-  let uIso : F.obj (simplicialRightCone J) ≅ simplicialRightCone (F.obj J) :=
-    uliftJoinStdIso.{u, w} J ⦋0⦌
-  let c : (ihom J).obj C ⟶ (ihom (simplicialRightCone J)).obj C :=
-    M.chooseCone ≫ (colimitDiagrams J C).ι
-  let gamma : (ihom (F.obj J)).obj (F.obj C) ⟶
-      (ihom (simplicialRightCone (F.obj J))).obj (F.obj C) :=
-    eJ.inv ≫ F.map c ≫ eC.hom ≫ (pre uIso.inv).app (F.obj C)
-  have hbase : gamma ≫ (pre (simplicialRightConeDiagram.app (F.obj J))).app (F.obj C) = 𝟙 _ := by
-    have hdiag : simplicialRightConeDiagram.app (F.obj J) ≫ uIso.inv =
-        F.map (simplicialRightConeDiagram.app J) := by
-      have h := uliftJoinStdIso_inl.{u, w} J ⦋0⦌
-      change F.map (simplicialRightConeDiagram.app J) ≫ uIso.hom =
-        simplicialRightConeDiagram.app (F.obj J) at h
-      rw [← h, Category.assoc, uIso.hom_inv_id, Category.comp_id]
-    have hpre1 : (pre uIso.inv).app (F.obj C) ≫
-        (pre (simplicialRightConeDiagram.app (F.obj J))).app (F.obj C) =
-        (pre (F.map (simplicialRightConeDiagram.app J))).app (F.obj C) := by
-      rw [pre_comp_app, hdiag]
-    have hpre2 : eC.hom ≫ (pre (F.map (simplicialRightConeDiagram.app J))).app (F.obj C) =
-        F.map ((pre (simplicialRightConeDiagram.app J)).app C) ≫ eJ.hom :=
-      (simplicialULiftExpComparison_pre.{u, w} (simplicialRightConeDiagram.app J) C).symm
-    have hM : c ≫ (pre (simplicialRightConeDiagram.app J)).app C = 𝟙 ((ihom J).obj C) := by
-      change (M.chooseCone ≫ (colimitDiagrams J C).ι) ≫
-        (pre (simplicialJoinInl J (Δ[0] : SSet.{u}))).app C = 𝟙 (functorSimplicialSet J C)
-      rw [Category.assoc, ← colimitDiagramRestriction_eq]
-      exact M.restrict_chooseCone
-    calc
-      gamma ≫ (pre (simplicialRightConeDiagram.app (F.obj J))).app (F.obj C)
-          = eJ.inv ≫ F.map c ≫ F.map ((pre (simplicialRightConeDiagram.app J)).app C) ≫ eJ.hom := by
-            simp only [gamma, Category.assoc, hpre1, hpre2]
-      _ = eJ.inv ≫ F.map (c ≫ (pre (simplicialRightConeDiagram.app J)).app C) ≫ eJ.hom := by
-            rw [← Category.assoc (F.map c), ← Functor.map_comp]
-      _ = 𝟙 _ := by rw [hM, F.map_id, Category.id_comp, eJ.inv_hom_id]
-  have hcolim : Subcomplex.range gamma ≤ colimitDiagrams (F.obj J) (F.obj C) := by
-    refine range_le_colimitDiagrams_of_vertices gamma fun v ↦ ?_
-    let w₀ : ((ihom J).obj C) _⦋0⦌ := (eJ.inv.app (op ⦋0⦌) v).down
-    have hga : gamma.app (op ⦋0⦌) v =
-        ((pre uIso.inv).app (F.obj C)).app (op ⦋0⦌)
-          ((simplicialULiftExpComparison.{u, w} (simplicialRightCone J) C).app (op ⦋0⦌)
-            (ULift.up.{w} (c.app (op ⦋0⦌) w₀) :
-              (F.obj ((ihom (simplicialRightCone J)).obj C)) _⦋0⦌)) := by
-      simp only [gamma, eC, asIso_hom, NatTrans.comp_app, ConcreteCategory.comp_apply]
-      rfl
-    rw [hga, pre_vertex uIso.inv, uliftExp_vertex]
-    exact (IndAmbient.isColimitDiagram_liftCone_iff.{u, w} _).2
-      ((mem_colimitDiagrams_vertex _).1 (M.chooseCone.app (op ⦋0⦌) w₀).property)
-  let choice := Subcomplex.lift gamma hcolim
-  have hapex : colimitFunctorFromSection choice =
-      eJ.inv ≫ F.map (colimitFunctorFromSection M.chooseCone) := by
-    rw [colimitFunctor_eq_apex, ← Category.assoc]
-    change (choice ≫ (colimitDiagrams (F.obj J) (F.obj C)).ι) ≫
-      evalAtVertex (coneApex (F.obj J)) (F.obj C) = _
-    rw [Subcomplex.lift_ι]
-    have hpt : uIso.inv.app (op ⦋0⦌) (coneApex (F.obj J)) =
-        (ULift.up.{w} (coneApex J) : (F.obj (simplicialRightCone J)) _⦋0⦌) := by
-      have h := IndAmbient.liftCone_point.{u, w} (𝟙 (simplicialRightCone J))
-      have h1 : IndAmbient.liftCone.{u, w} (𝟙 (simplicialRightCone J)) = uIso.inv := by
-        change uIso.inv ≫ F.map (𝟙 (simplicialRightCone J)) = uIso.inv
-        rw [F.map_id, Category.comp_id]
-      have h2 : simplicialJoinInr J (Δ[0] : SSet.{u}) ≫ 𝟙 (simplicialRightCone J) =
-          simplicialJoinInr J Δ[0] := Category.comp_id _
-      rw [h1, h2] at h
-      have h' := congrArg (fun f : (Δ[0] : SSet.{max u w}) ⟶ F.obj (simplicialRightCone J) ↦
-        f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) h
-      change uIso.inv.app (op ⦋0⦌) (coneApex (F.obj J)) =
-        (F.map (simplicialJoinInr J Δ[0])).app (op ⦋0⦌)
-          ((uliftStdIso.{u, w} ⦋0⦌).inv.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)) at h'
-      have h0 : ((uliftStdIso.{u, w} ⦋0⦌).inv.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)).down =
-          stdSimplex.obj₀Equiv.symm 0 :=
-        stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
-      rw [h']
-      exact congrArg (fun a ↦ (ULift.up.{w} ((simplicialJoinInr J Δ[0]).app (op ⦋0⦌) a) :
-        (F.obj (simplicialRightCone J)) _⦋0⦌)) h0
-    have hM : c ≫ evalAtVertex (coneApex J) C = colimitFunctorFromSection M.chooseCone := by
-      rw [colimitFunctor_eq_apex]
-      simp only [c, Category.assoc]
-    calc
-      gamma ≫ evalAtVertex (coneApex (F.obj J)) (F.obj C)
-          = eJ.inv ≫ F.map c ≫ eC.hom ≫
-              evalAtVertex (ULift.up.{w} (coneApex J) : (F.obj (simplicialRightCone J)) _⦋0⦌)
-                (F.obj C) := by
-            simp only [gamma, Category.assoc, pre_evalAtVertex, hpt]
-      _ = eJ.inv ≫ F.map c ≫ F.map (evalAtVertex (coneApex J) C) := by
-            rw [show eC.hom ≫
-                evalAtVertex (ULift.up.{w} (coneApex J) : (F.obj (simplicialRightCone J)) _⦋0⦌)
-                  (F.obj C) = F.map (evalAtVertex (coneApex J) C) from
-              uliftExp_evalAtVertex (coneApex J)]
-      _ = eJ.inv ≫ F.map (colimitFunctorFromSection M.chooseCone) := by
-            rw [← Functor.map_comp, hM]
-  refine ⟨choice, ?_, ?_⟩
-  · rw [colimitDiagramRestriction_eq, ← Category.assoc, Subcomplex.lift_ι]
-    exact hbase
-  · rw [hapex]
-    exact (isLeftExact_of_categoricalEquivalences
-      (categoricalEquivalences.of_isIso eJ.inv)).comp (isLeftExact_uliftFunctor_map M.leftExact)
-
 private theorem small_shrink {K : SSet.{max u v w}} [hK : FunctorToTypes.Small.{u} K] :
     ∃ _ : FunctorToTypes.Small.{max u v} K,
       FunctorToTypes.Small.{u} (FunctorToTypes.shrink.{max u v} K) := by
@@ -667,23 +306,15 @@ private theorem admitsFiniteColimits_uliftFunctor {C : SSet.{v}} [C.Quasicategor
       (simplicialRightConeDiagram.naturality e.inv).symm).trans
         ((Category.assoc _ _ _).trans ((congrArg (e.inv ≫ ·) h).trans (e.inv_hom_id_assoc p))))
 
-private theorem admitsFiniteColimits_op_of_leftExactLocalization {C D : SSet.{u}}
-    [C.Quasicategory] [D.Quasicategory] {L : C ⟶ D} {R : D ⟶ C}
-    (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
-    (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op) : AdmitsFiniteColimits D.op := by
-  refine admitsFiniteColimits_op_iff_exists_isInfinityLimit.2 fun K _ p ↦ ?_
-  obtain ⟨q, hq, hlim⟩ := hAdj.exists_isLimitDiagram_of_leftExact hR hL p
-    (admitsFiniteColimits_op_iff_exists_isInfinityLimit.1 hC K _)
-  refine ⟨(simplicialOvercategoryVertexEquiv p).symm ⟨q, hq⟩, ?_⟩
-  rwa [isInfinityLimit_iff_isLimitDiagram, Equiv.apply_symm_apply]
-
 end Helpers
 
 /-! ### Section 1: HTT Definition 7.3.4.2 and basic invariance -/
 
 /-- **HTT Definition 7.3.4.2** (April 9, 2017, printed p. 769).
-A presentable ∞-category `C` (at smallness universe `u`, HTT Definition 5.5.0.1) whose colimit
-functors over every `u`-small filtered indexing ∞-category `I` all preserve finite limits. -/
+A presentable ∞-category `C : SSet.{v}` (at smallness universe `u`, HTT Definition 5.5.0.1; the
+ambient simplicial universe `v` should contain `u`, e.g. `v = u + 1`, so that `u`-small colimits
+are non-degenerate) whose colimit functors over every `u`-small filtered indexing ∞-category `I`
+all preserve finite limits. -/
 @[expose] def IsPresentableWithLeftExactFilteredColimits (C : SSet.{v}) : Prop :=
   IsPresentableQuasicategory.{u, v} C ∧ FilteredColimitsAreLeftExact.{v, u} C
 
@@ -704,7 +335,7 @@ theorem filteredColimitsAreLeftExact_iff_hasLeftExactFilteredColimits {C : SSet.
     fun h ↦ h.filteredColimitsAreLeftExact hLim⟩
 
 /-- Enlarging the ambient simplicial universe at a fixed smallness universe preserves
-`HasLeftExactFilteredColimits`. -/
+`HasLeftExactFilteredColimits`. Derived from `LeftExactColimit.nonempty_ulift`. -/
 theorem HasLeftExactFilteredColimits.ulift {C : SSet.{max u v}} [C.Quasicategory]
     (h : HasLeftExactFilteredColimits.{max u v, u} C) :
     HasLeftExactFilteredColimits.{max u v w, u} ((SSet.uliftFunctor.{w, max u v}).obj C) := by
@@ -722,9 +353,7 @@ theorem HasLeftExactFilteredColimits.ulift {C : SSet.{max u v}} [C.Quasicategory
     rw [Cardinal.lift_aleph0] at h2
     exact h2 h1
   obtain ⟨M⟩ := h J hJ
-  let : ((SSet.uliftFunctor.{w, max u v}).obj C).Quasicategory :=
-    (quasicategory_ulift_iff C).2 inferInstance
-  exact ⟨(LeftExactColimit.ulift.{max u v, w} M).of_shapeIso e⟩
+  exact M.nonempty_ulift e
 
 /-- Enlarging the ambient simplicial universe at a fixed smallness universe preserves
 `FilteredColimitsAreLeftExact` (under small colimits and finite limits). -/
@@ -754,7 +383,8 @@ set_option backward.isDefEq.respectTransparency false in
 /-- **HTT Example 7.3.4.6, homotopy comparison on a fixed shape.**
 Given a localization `L ⊣ R` (`R` fully faithful) and a left exact colimit functor on `C` of shape
 `I`, every colimit functor `Fun(I, D) ⟶ D` is homotopic to the composite
-`Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D`. -/
+`Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D` (without requiring `L` to be left exact or `C` to
+have finite limits). -/
 theorem areHomotopic_colimitFunctor_localization {I C D : SSet.{u}} [C.Quasicategory]
     [D.Quasicategory] {L : C ⟶ D} {R : D ⟶ C}
     (hAdj : IsQuasicategoryLeftAdjoint L R) (hR : SimplicialMap.IsFullyFaithful R)
@@ -833,7 +463,8 @@ theorem areHomotopic_colimitFunctor_localization {I C D : SSet.{u}} [C.Quasicate
 /-- **HTT Example 7.3.4.6, shape-local form.**
 If `C` has finite limits and a left exact colimit functor `M` of shape `I`, and `L ⊣ R` is a left
 exact localization (`R` fully faithful, `L` left exact), then `D` has a left exact colimit functor
-of shape `I`, homotopic to `Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D`. -/
+of shape `I`, homotopic to `Fun(I, D) →[R_*] Fun(I, C) →[colim] C →[L] D`. Derived directly from
+`IsQuasicategoryLeftAdjoint.leftExactColimitSection_of_reflective`. -/
 theorem LeftExactColimit.exists_localization {I C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory]
     {L : C ⟶ D} {R : D ⟶ C} (hAdj : IsQuasicategoryLeftAdjoint L R)
     (hR : SimplicialMap.IsFullyFaithful R) (hL : IsLeftExact L)
@@ -841,17 +472,10 @@ theorem LeftExactColimit.exists_localization {I C D : SSet.{u}} [C.Quasicategory
     ∃ N : LeftExactColimit I D,
       AreHomotopic (colimitFunctorFromSection N.chooseCone)
         ((ihom I).map R ≫ colimitFunctorFromSection M.chooseCone ≫ L) := by
-  have hColimD : ∀ d : I ⟶ D, ∃ q : simplicialJoin I (Δ[0] : SSet.{u}) ⟶ D,
-      simplicialJoinInl I Δ[0] ≫ q = d ∧ IsColimitDiagram q :=
-    IsLocalizationFunctor.hasColimitsOfShape ⟨R, hAdj, hR⟩ M.exists_isColimitDiagram
-  obtain ⟨s, hs⟩ := exists_colimitDiagramSection_of_colimits hColimD
-  have hHom := areHomotopic_colimitFunctor_localization hAdj hR M hs
-  have hD : AdmitsFiniteColimits D.op :=
-    admitsFiniteColimits_op_of_leftExactLocalization hAdj hR hL hC
-  let : (functorSimplicialSet I D).Quasicategory := functorSimplicialSet_quasicategory I D
-  have hComp : IsLeftExact ((ihom I).map R ≫ colimitFunctorFromSection M.chooseCone ≫ L) :=
-    (isLeftExact_ihom_map_of_rightAdjoint hAdj hD).comp (M.leftExact.comp hL)
-  exact ⟨⟨s, hs, isLeftExact_of_areHomotopic hHom.symm hComp⟩, hHom⟩
+  obtain ⟨t, ht, hLex, H, hH, h₀, h₁⟩ :=
+    hAdj.leftExactColimitSection_of_reflective hR hL hC M.chooseCone M.restrict_chooseCone
+      M.leftExact
+  exact ⟨⟨t, ht, hLex⟩, (areHomotopic_of_isEquivalenceCylinder H hH h₀ h₁).symm⟩
 
 /-- **HTT Example 7.3.4.6.** If `C` has finite limits and left exact filtered colimits, and
 `L : C ⟶ D` is a left exact localization (left adjoint to a fully faithful functor `R : D ⟶ C`),
@@ -874,7 +498,7 @@ theorem FilteredColimitsAreLeftExact.of_leftExactLocalization {C D : SSet.{u}}
     (h : FilteredColimitsAreLeftExact.{u, v} C) : FilteredColimitsAreLeftExact.{u, v} D :=
   ((hasLeftExactFilteredColimits_of_admitsSmallColimits hColim h).of_leftExactLocalization
     hAdj hR hL hLim).filteredColimitsAreLeftExact
-    (admitsFiniteColimits_op_of_leftExactLocalization hAdj hR hL hLim)
+    (hAdj.admitsFiniteColimits_op_of_reflective hR hL hLim)
 
 /-- **HTT Example 7.3.4.6** phrased directly with the Book's `IsLocalizationFunctor` predicate. -/
 theorem IsLocalizationFunctor.hasLeftExactFilteredColimits {C D : SSet.{u}}
@@ -920,7 +544,7 @@ theorem HasLeftExactFilteredColimits.fullVertexImage_of_leftExactLocalization {C
     (hL : IsLeftExact L) (hC : AdmitsFiniteColimits C.op)
     (h : HasLeftExactFilteredColimits.{u, v} C) :
     HasLeftExactFilteredColimits.{u, v} (fullVertexImage R : SSet.{u}) := by
-  have hD := admitsFiniteColimits_op_of_leftExactLocalization hAdj hR hL hC
+  have hD := hAdj.admitsFiniteColimits_op_of_reflective hR hL hC
   have he : categoricalEquivalences (toFullVertexImage R) :=
     ((isCategoricalEquivalence_toFullVertexImage_iff R).2 hR).categoricalEquivalences
   exact (h.of_leftExactLocalization hAdj hR hL hC).of_categoricalEquivalences he hD
@@ -951,7 +575,7 @@ theorem FilteredColimitsAreLeftExact.fullVertexImage_of_leftExactLocalization {C
     FilteredColimitsAreLeftExact.{u, v} (fullVertexImage R : SSet.{u}) := by
   have hDColim : AdmitsSmallColimits.{v, u} D := fun {_} _ d ↦
     IsLocalizationFunctor.hasColimitsOfShape ⟨R, hAdj, hR⟩ (fun p ↦ hColim p) d
-  have hDLim := admitsFiniteColimits_op_of_leftExactLocalization hAdj hR hL hLim
+  have hDLim := hAdj.admitsFiniteColimits_op_of_reflective hR hL hLim
   have he : categoricalEquivalences (toFullVertexImage R) :=
     ((isCategoricalEquivalence_toFullVertexImage_iff R).2 hR).categoricalEquivalences
   exact (h.of_leftExactLocalization hAdj hR hL hColim hLim).of_categoricalEquivalences he
@@ -968,16 +592,25 @@ theorem IsPresentableWithLeftExactFilteredColimits.of_categoricalEquivalences {C
 
 end FunctorFilteredColimits
 
-/-! ### Section 3: HTT Example 7.3.4.7 (Finite `n`-topoi, `0 ≤ n < ∞`) -/
+/-! ### Section 3: HTT Example 7.3.4.7 (`n`-topoi and `∞`-topoi) -/
 
 open FunctorFilteredColimits
 
-private theorem hasLeftExactFilteredColimits_presheaves_local (C : SSet.{u}) :
-    HasLeftExactFilteredColimits.{max (u + 1) v, u} (PresheafAmbient.presheaves.{u, v} C) := by
-  have hPrinted : HasLeftExactFilteredColimits.{u + 1, u} (printedPresheaves C) :=
-    hasLeftExactFilteredColimits_functorCategory _ spaces.{u}
-      admitsFiniteColimits_op_spaces hasLeftExactFilteredColimits_spaces
-  exact hPrinted.ulift.{u, u + 1, v}
+private theorem isInfinityTopos_presheaves_local (C : SSet.{u}) [hC : C.Quasicategory] :
+    IsInfinityTopos.{u, u + 1} (PresheafAmbient.presheaves.{u, u + 1} C) := by
+  let P := PresheafAmbient.presheaves.{u, u + 1} C
+  have h : AreHomotopic (𝟙 P ≫ 𝟙 P) (𝟙 P) := by
+    rw [Category.comp_id]
+    exact AreHomotopic.refl (𝟙 P)
+  have hIso := categoricalEquivalences.of_isIso (𝟙 P)
+  refine ⟨C, hC, 𝟙 P, 𝟙 P, isQuasicategoryLeftAdjoint_of_areHomotopic_id h h,
+    ((SimplicialMap.isGeometricEquivalence_iff _).1
+      (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hIso)).1,
+    FunctorFilteredColimits.isLeftExact_of_categoricalEquivalences hIso,
+    Cardinal.aleph0, inferInstance, inferInstance, Cardinal.isRegular_aleph0,
+    fun _ p ↦ admitsSmallColimits_presheaves C p, fun {K} _ _ c hc ↦
+      (congrArg (IsColimitDiagram (K := K))
+        ((congrArg (c ≫ ·) (Category.comp_id _)).trans (Category.comp_id c))).mpr hc⟩
 
 /-- **HTT Example 7.3.4.7 (`0 ≤ n < ∞`).** Filtered colimits in an `n`-topos are left exact
 (`HasLeftExactFilteredColimits`). -/
@@ -990,7 +623,7 @@ theorem IsNTopos.hasLeftExactFilteredColimits {n : ℕ} {X : SSet.{max (u + 1) v
       HasLeftExactFilteredColimits.{max (u + 1) v, u}
         (truncatedObjects ((n : ℤ) - 1) (PresheafAmbient.presheaves.{u, v} C) : SSet.{max (u + 1) v}) :=
     hasLeftExactFilteredColimits_truncatedObjects hP
-      (hasLeftExactFilteredColimits_presheaves_local C) ((n : ℤ) - 1)
+      (PresheafAmbient.hasLeftExactFilteredColimits_presheaves.{u, v} C) ((n : ℤ) - 1)
   exact hTruncColim.of_leftExactLocalization hAdj hR hL
     (admitsFiniteColimits_op_truncatedObjects hP ((n : ℤ) - 1))
 
@@ -1000,6 +633,68 @@ theorem IsNTopos.filteredColimitsAreLeftExact {n : ℕ} {X : SSet.{max (u + 1) v
     (hX : IsNTopos.{u, v} n X) : FilteredColimitsAreLeftExact.{max (u + 1) v, u} X :=
   have := hX.quasicategory
   hX.hasLeftExactFilteredColimits.filteredColimitsAreLeftExact hX.admitsFiniteColimits_op
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **An `n`-topos is presentable** (at ambient universe `u + 1`). Composes the `n`-topos
+presentation `L : τ≤n-1 𝒫(C) ⟶ X ⊣ R` with the truncation reflection `τ_{n-1} : 𝒫(C) ⟶ τ≤n-1 𝒫(C)`
+(`isReflectiveSubcategory_truncated`) and applies
+`IsQuasicategoryLeftAdjoint.isKappaAccessibleQuasicategory` at the presentation's regular cardinal
+`κ` using `PresheafAmbient.truncatedClosedUnderFilteredColimits`. -/
+theorem IsNTopos.isPresentableQuasicategory {n : ℕ} {X : SSet.{u + 1}}
+    (hX : IsNTopos.{u, u + 1} n X) : IsPresentableQuasicategory.{u, u + 1} X := by
+  obtain ⟨C, hCq, L, R, hAdj, hR, hL, κ, hκ⟩ := hX
+  let : C.Quasicategory := hCq
+  let : X.Quasicategory := hL.2.1
+  let P := PresheafAmbient.presheaves.{u, u + 1} C
+  let k : ℤ := (n : ℤ) - 1
+  let i : (truncatedObjects k P).toSSet ⟶ P := (truncatedObjects k P).ι
+  let : P.Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff (printedPresheaves C)).2
+      (functorSimplicialSet_quasicategory _ _)
+  let : (truncatedObjects k P).toSSet.Quasicategory := fullSubcategory_quasicategory _
+  have hPcol : PresheafAmbient.AdmitsSmallColimits.{u, u + 1} P := admitsSmallColimits_presheaves C
+  obtain ⟨τ, hAdjτ⟩ :=
+    (isInfinityTopos_presheaves_local C).isReflectiveSubcategory_truncated (n := k) (by omega)
+  have hi : SimplicialMap.IsFullyFaithful i :=
+    isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty k P)
+  have hAdjComp : IsQuasicategoryLeftAdjoint (τ ≫ L) (R ≫ i) :=
+    isQuasicategoryLeftAdjoint_comp _ _ _ _ hAdjτ hAdj
+  have hRi : SimplicialMap.IsFullyFaithful (R ≫ i) :=
+    HigherToposTheory.SimplicialMap.IsFullyFaithful.comp hR hi
+  have hXcol : PresheafAmbient.AdmitsSmallColimits.{u, u + 1} X := fun {_} _ d ↦
+    IsLocalizationFunctor.hasColimitsOfShape ⟨R ≫ i, hAdjComp, hRi⟩ (fun p ↦ hPcol p) d
+  have hCont : IsKappaContinuousOfSize.{u, u + 1} ((τ ≫ L) ≫ (R ≫ i)) κ := by
+    refine ⟨inferInstance, inferInstance, hκ.isRegular, fun _ p ↦ hPcol p, fun {K} _ hK c hc ↦ ?_⟩
+    have hc₁ := hAdjτ.isColimitDiagram_comp c hc
+    have hc₂ := hκ.preserves_colimit hK (c ≫ τ) hc₁
+    have hc₃ := TruncatedClosedUnderFilteredColimits.isColimitDiagram_comp_ι
+      (PresheafAmbient.truncatedClosedUnderFilteredColimits.{u, u + 1} C k κ)
+      hK ((c ≫ τ) ≫ (L ≫ R)) hc₂ (hPcol _)
+    exact (congrArg (IsColimitDiagram (K := K))
+      (by simp only [Category.assoc]; rfl)).mp hc₃
+  let e : printedPresheaves C ≅ P :=
+    NatIso.ofComponents (fun _ ↦ Equiv.ulift.{u + 1, u + 1}.symm.toIso) (fun _ ↦ rfl)
+  have he := categoricalEquivalences.of_isIso e.hom
+  have hloc : IsLocallySmallQuasicategory.{u, u + 1} P :=
+    (isLocallySmallQuasicategory_printedPresheaves C).of_categoricalEquivalences he
+  have hPacc : IsKappaAccessibleQuasicategory.{u + 1, u, u} P κ :=
+    isKappaAccessibleQuasicategory_of_categoricalEquivalences he
+      (isKappaAccessibleQuasicategory_printedPresheaves C hκ.isRegular)
+  exact ⟨⟨hloc.of_isFullyFaithful hRi, κ,
+    hAdjComp.isKappaAccessibleQuasicategory hRi hloc hPcol hPacc hCont⟩, hXcol⟩
+
+/-- **HTT Example 7.3.4.7 (`0 ≤ n < ∞`, combined with HTT Definition 7.3.4.2).** Every `n`-topos
+at ambient universe `u + 1` is presentable and has left exact filtered colimits. -/
+theorem IsNTopos.isPresentableWithLeftExactFilteredColimits {n : ℕ} {X : SSet.{u + 1}}
+    (hX : IsNTopos.{u, u + 1} n X) : IsPresentableWithLeftExactFilteredColimits.{u, u + 1} X :=
+  ⟨hX.isPresentableQuasicategory, hX.filteredColimitsAreLeftExact⟩
+
+/-- **HTT Example 7.3.4.7 (`n = ∞`, combined with HTT Definition 7.3.4.2).** Every `∞`-topos at
+ambient universe `u + 1` is presentable and has left exact filtered colimits. -/
+theorem IsInfinityTopos.isPresentableWithLeftExactFilteredColimits {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    IsPresentableWithLeftExactFilteredColimits.{u, u + 1} X :=
+  ⟨hX.isPresentableQuasicategory, hX.filteredColimitsAreLeftExact⟩
 
 end
 
