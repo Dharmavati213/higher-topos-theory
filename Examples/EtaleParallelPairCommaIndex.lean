@@ -4,6 +4,7 @@ import HigherToposTheory.Chapter6.EtaleParallelPairCommaIndex
 import Mathlib.CategoryTheory.Limits.Types.Colimits
 
 open CategoryTheory Limits Opposite
+open HigherToposTheory.PointwiseKanExtension (linkProjection)
 open scoped Simplicial
 
 namespace HigherToposTheory.AugmentedParallelPair
@@ -39,14 +40,28 @@ example :
     (commaTransition.{0} (SimplexCategory.δ 0)).obj (commaOne cut011) ⟶ commaZero 1 :=
   commaTransition_collapse _ _ 1 (by decide)
 
-example :
-    (commaTransition_collapse.{0} (SimplexCategory.δ 2) cut001 0 (by decide)).left ≠
-      (commaTransition_collapse.{0} (SimplexCategory.δ 0) cut011 1 (by decide)).left := by
-  simp only [commaTransition_collapse_left]
+private theorem endpoints_ne : endpoint.{0} 0 ≠ endpoint 1 := by
   intro h
   have h' := congrArg (fun f : one.{0} ⟶ zero.{0} =>
     (WithInitial.down f.hom.unop.down.val).toOrderHom 0) h
   exact (by decide : (0 : Fin 2) ≠ 1) h'
+
+example :
+    (commaTransition_collapse.{0} (SimplexCategory.δ 2) cut001 0 (by decide)).left ≠
+      (commaTransition_collapse.{0} (SimplexCategory.δ 0) cut011 1 (by decide)).left := by
+  simp only [commaTransition_collapse_left]
+  exact endpoints_ne
+
+-- The same collapses project to distinct edges in the simplicial index.
+example :
+    ((commaLinkCollapse.{0} (SimplexCategory.δ 2) cut001 0 (by decide)).map
+        (linkProjection (nerveMap positiveToSimplex.{0}) (nervePoint (endpointDegree.{0} 1)))).edge ≠
+      ((commaLinkCollapse.{0} (SimplexCategory.δ 0) cut011 1 (by decide)).map
+        (linkProjection (nerveMap positiveToSimplex.{0}) (nervePoint (endpointDegree.{0} 1)))).edge := by
+  rw [commaLinkCollapse_projection, commaLinkCollapse_projection]
+  intro h
+  exact endpoints_ne (eq_of_heq (CategoryTheory.Functor.hcongr_hom h
+    (homOfLE (by decide : (0 : Fin 2) ≤ 1))))
 
 -- The inner face preserves both cuts, and the degeneracy sends the identity to 001.
 example :
@@ -70,7 +85,8 @@ private noncomputable abbrev graphExtension :
     (CategoryTheory.Functor.pointwiseLeftKanExtensionUnit positiveToSimplex graph)
 
 private noncomputable def separator :
-    Cocone (commaFamily.{0} 1 ⋙ CostructuredArrow.proj positiveToSimplex (endpointDegree 1) ⋙ graph) :=
+    Cocone (commaFamily.{0} 1 ⋙
+      CostructuredArrow.proj positiveToSimplex (endpointDegree 1) ⋙ graph) :=
   Cocone.mk Bool (Discrete.natTrans fun ⟨⟨a⟩⟩ => match a with
     | none => TypeCat.ofHom fun f : one ⟶ zero =>
         decide ((WithInitial.down f.hom.unop.down.val).toOrderHom 0 = 1)

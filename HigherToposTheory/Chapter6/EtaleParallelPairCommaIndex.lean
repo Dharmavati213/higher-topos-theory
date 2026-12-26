@@ -2,7 +2,10 @@ module
 
 public import HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 import all HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
-public import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
+public import HigherToposTheory.Chapter4.CoproductColimits
+public import HigherToposTheory.Chapter5.PresheafSimplicialResolutionIndex
+public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
+import HigherToposTheory.Chapter4.CofinalComposition
 public import Mathlib.CategoryTheory.Limits.Final
 public import Mathlib.CategoryTheory.Functor.KanExtension.Pointwise
 import Mathlib.Data.Finset.Max
@@ -18,8 +21,8 @@ April 2017, printed p. 624.
 
 public section
 
-open CategoryTheory Limits Opposite
-open scoped Simplicial
+open CategoryTheory CartesianMonoidalCategory Limits Opposite SSet
+open scoped Simplicial CategoryTheory.Prod
 
 universe u v w
 
@@ -309,7 +312,8 @@ abbrev commaCoproductCocone (n : ℕ) :=
   (E.coconeAt (endpointDegree n)).whisker (commaFamily n)
 
 /-- A pointwise left Kan extension makes its specified restricted cocone a coproduct. -/
-def isColimit_commaCoproductCocone (n : ℕ) (h : E.IsPointwiseLeftKanExtensionAt (endpointDegree n)) :
+def isColimit_commaCoproductCocone (n : ℕ)
+    (h : E.IsPointwiseLeftKanExtensionAt (endpointDegree n)) :
     IsColimit (commaCoproductCocone E n) :=
   (CategoryTheory.Functor.Final.isColimitWhiskerEquiv (commaFamily n) _).symm h
 
@@ -356,6 +360,109 @@ abbrev extensionTransition {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) :
   rw [commaOneLeg_transition, h, commaOneLeg_const]
 
 end OrdinaryExtension
+
+section SimplicialComma
+
+open PointwiseKanExtension (relativeLink linkProjection)
+
+/-- The actual simplicial comma of the nerve of the two-endpoint inclusion. -/
+abbrev endpointLink (n : ℕ) : SSet.{u} :=
+  relativeLink (nerveMap positiveToSimplex) (nervePoint (endpointDegree.{u} n))
+
+/-- Read the actual simplicial comma using the original ordinary comma. -/
+abbrev endpointCommaToLink (n : ℕ) : nerve (EndpointComma.{u} n) ⟶ endpointLink n :=
+  PresheafSimplicialResolution.nerveToLink positiveToSimplex (endpointDegree n)
+
+/-- The cofinal discrete family in the actual simplicial comma. -/
+abbrev commaFamilyToLink (n : ℕ) :
+    nerve (Discrete (ULift.{u} (Option (Fin n)))) ⟶ endpointLink.{u} n :=
+  nerveMap (commaFamily n) ≫ endpointCommaToLink n
+
+/-- The relative-link projection retains the original positive-index objects and arrows. -/
+@[reassoc]
+theorem commaFamilyToLink_projection (n : ℕ) :
+    commaFamilyToLink.{u} n ≫
+      linkProjection (nerveMap positiveToSimplex.{u}) (nervePoint (endpointDegree.{u} n)) =
+      nerveMap (commaFamily n ⋙ CostructuredArrow.proj positiveToSimplex (endpointDegree n)) := by
+  rw [Category.assoc, PresheafSimplicialResolution.nerveToLink_projection]
+  rfl
+
+/-- The discrete family is cofinal in the literal relative link. -/
+theorem isCofinal_commaFamilyToLink (n : ℕ) : IsCofinal (commaFamilyToLink.{u} n) :=
+  (isCofinal_commaFamily n).comp (isCofinal_of_isIso _)
+
+/-- The coproduct cocone obtained by restricting a specified simplicial comma cocone. -/
+abbrev restrictEndpointCocone {n : ℕ} {C : SSet.{u}}
+    (q : simplicialJoin (endpointLink n) (Δ[0] : SSet.{u}) ⟶ C) :
+    simplicialJoin (nerve (Discrete (ULift.{u} (Option (Fin n))))) (Δ[0] : SSet.{u}) ⟶ C :=
+  simplicialJoinBifunctor.map (commaFamilyToLink n ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫ q
+
+/-- Restriction of the specified cone detects the colimit by the coproduct property. -/
+theorem isCoproductDiagram_restrictEndpointCocone_iff {n : ℕ} {C : SSet.{u}} [C.Quasicategory]
+    (q : simplicialJoin (endpointLink n) (Δ[0] : SSet.{u}) ⟶ C) :
+    IsCoproductDiagram (restrictEndpointCocone q) ↔ IsColimitDiagram q :=
+  (isColimitDiagram_restrict_iff (isCofinal_commaFamilyToLink n) q).symm
+
+/-- The restriction keeps the specified cone point. -/
+theorem restrictEndpointCocone_apex {n : ℕ} {C : SSet.{u}}
+    (q : simplicialJoin (endpointLink n) (Δ[0] : SSet.{u}) ⟶ C) :
+    colimitConeApex (restrictEndpointCocone q) = colimitConeApex q := by
+  unfold colimitConeApex restrictEndpointCocone
+  rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Each restricted leg is the original comma leg as a simplex. -/
+theorem restrictEndpointCocone_leg {n : ℕ} {C : SSet.{u}}
+    (q : simplicialJoin (endpointLink n) (Δ[0] : SSet.{u}) ⟶ C)
+    (a : Discrete (ULift.{u} (Option (Fin n)))) :
+    (colimitConeLeg (restrictEndpointCocone q) (nerveVertex a)).edge =
+      (colimitConeLeg q ((endpointCommaToLink n).app (op ⦋0⦌)
+        (nerveVertex ((commaFamily n).obj a)))).edge := by
+  rw [colimitConeLeg_edge, colimitConeLeg_edge]
+  simp only [restrictEndpointCocone, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
+    prod_comp, Category.id_comp, SSet.const_comp]
+  exact congrArg (fun k : (nerve (EndpointComma.{u} n)) _⦋0⦌ =>
+    SSet.yonedaEquiv (((simplicialJoinStdIso 0 0).inv ≫ simplicialJoinBifunctor.map
+      (SSet.const ((endpointCommaToLink n).app (op ⦋0⦌) k) ×ₘ 𝟙 (Δ[0] : SSet.{u}))) ≫ q))
+    (nerveMap_app_mk₀ (commaFamily n) a)
+
+/-- The collapse of a constant composite as an edge of the actual simplicial comma. -/
+def commaLinkCollapse {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌)
+    (e : Fin 2) (h : α ≫ c = SimplexCategory.const ⦋m⦌ ⦋1⦌ e) :
+    (endpointLink.{u} m).Edge
+      ((endpointCommaToLink m).app (op ⦋0⦌)
+        (nerveVertex ((commaTransition α).obj (commaOne c))))
+      ((endpointCommaToLink m).app (op ⦋0⦌) (nerveVertex (commaZero m))) :=
+  (Edge.mk (ComposableArrows.mk₁ (commaTransition_collapse α c e h))
+    (ComposableArrows.ext (fun i => by fin_cases i; rfl) (fun _ hi => by simp at hi))
+    (ComposableArrows.ext (fun i => by fin_cases i; rfl) (fun _ hi => by simp at hi))).map
+      (endpointCommaToLink m)
+
+/-- The simplicial collapse projects to the original endpoint edge. -/
+theorem commaLinkCollapse_projection {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌)
+    (e : Fin 2) (h : α ≫ c = SimplexCategory.const ⦋m⦌ ⦋1⦌ e) :
+    ((commaLinkCollapse.{u} α c e h).map
+        (linkProjection (nerveMap positiveToSimplex.{u})
+          (nervePoint (endpointDegree.{u} m)))).edge =
+      ComposableArrows.mk₁ (endpoint.{u} e) := by
+  change ((endpointCommaToLink m ≫ linkProjection (nerveMap positiveToSimplex.{u}) _).app (op ⦋1⦌)
+    (ComposableArrows.mk₁ (commaTransition_collapse α c e h))) = _
+  rw [PresheafSimplicialResolution.nerveToLink_projection, nerveMap_app_mk₁]
+  rfl
+
+/-- The actual simplicial comma cone supplies the endpoint triangle for a constant composite. -/
+theorem commaLinkCollapse_leg {m n : ℕ} {C : SSet.{u}} [C.Quasicategory]
+    (q : simplicialJoin (endpointLink m) (Δ[0] : SSet.{u}) ⟶ C)
+    (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌) (e : Fin 2)
+    (h : α ≫ c = SimplexCategory.const ⦋m⦌ ⦋1⦌ e) :
+    HomotopyCategory.homMk ((commaLinkCollapse α c e h).map (colimitConeDiagram q)) ≫
+      HomotopyCategory.homMk (colimitConeLeg q ((endpointCommaToLink m).app (op ⦋0⦌)
+        (nerveVertex (commaZero m)))) =
+      HomotopyCategory.homMk (colimitConeLeg q ((endpointCommaToLink m).app (op ⦋0⦌)
+        (nerveVertex ((commaTransition α).obj (commaOne c))))) :=
+  homMk_map_comp_homMk_colimitConeLeg q (commaLinkCollapse α c e h)
+
+end SimplicialComma
 
 end
 
