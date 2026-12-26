@@ -212,7 +212,7 @@ abbrev neighborhoodTrace (K : CompactOpen 𝓖.core) :=
 
 /-- The mounted #2114 cone for the inner pullback restricts along the actual trace map,
 retaining the chosen iterated pullback as its apex. -/
-theorem exists_isColimitDiagram_nestedTrace
+theorem exists_isColimitDiagram_nestedTrace_of_ambientSheaf
     (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
     let F' := (sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F
     ∃ q : simplicialRightCone (nerve (𝓕.coreNbhds 𝓖 K)ᵒᵖ) ⟶ spaces.{u},
@@ -433,7 +433,7 @@ theorem exists_nestedCoconePrism
   let : Small.{u} (𝓕.ambientNbhds 𝓖 K) := inferInstanceAs (Small.{u} (Subtype _))
   let : FunctorToTypes.Small.{u} J := small_nerve_op
   obtain ⟨q, hq, hqc, hqa⟩ := 𝓕.exists_isColimitDiagram_nestedDirect 𝓖 F K
-  obtain ⟨r, hr, hrc, hra⟩ := 𝓕.exists_isColimitDiagram_nestedTrace 𝓖 F K
+  obtain ⟨r, hr, hrc, hra⟩ := 𝓕.exists_isColimitDiagram_nestedTrace_of_ambientSheaf 𝓖 F K
   have hr' : simplicialRightConeDiagram.app J ≫ (simplicialRightConeFunctor.map t ≫ r) =
       t ≫ 𝓕.coreNeighborhoodDiagram 𝓖 ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F) K := by
     rw [← Category.assoc, ← simplicialRightConeDiagram.naturality t, Category.assoc, hr]
