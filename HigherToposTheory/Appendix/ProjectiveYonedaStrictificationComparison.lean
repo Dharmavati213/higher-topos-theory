@@ -1,0 +1,245 @@
+module
+
+public import HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
+public import HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
+public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
+import all HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
+import HigherToposTheory.Chapter2.JoyalBergnerComparison
+import HigherToposTheory.Chapter2.OrdinaryCoherentBase
+import all HigherToposTheory.Chapter4.CorepresentableLeftFibrations
+import all HigherToposTheory.Chapter4.StrictEnrichedDiagramModel
+import HigherToposTheory.Chapter5.PresheafDiagramComparison
+import all HigherToposTheory.Chapter5.PrintedYoneda
+import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
+import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.CoherentCovariantEmbedding
+import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.LiftedProductNerve
+import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness.TwoVariableOpposite
+import HigherToposTheory.Chapter5.StrictDiagramEvaluation
+
+/-!
+# Projective Yoneda and the canonical strictification map
+
+The projectively bifibrant Yoneda diagram for the realization–singular presentation is an
+ingredient of the converse of [HTT Remark A.3.7.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=930),
+printed p. 912. Its strictification is the printed Yoneda embedding as a simplicial map.
+The proof compares evaluation with the original two-variable Hom before currying.
+-/
+
+public section
+
+open CategoryTheory EnrichedCategory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed
+  Opposite SSet
+open HigherToposTheory.EnrichedPresheafEmbedding
+open HigherToposTheory.SplitUniverseQuillen
+open HigherToposTheory.CombinatorialModelPresentability
+open HigherToposTheory.EnrichedPresheafEmbeddingComplete
+open HigherToposTheory.ModelStructureChange
+open HigherToposTheory.NativeCoherentOpposite
+open HigherToposTheory.PresheafModels
+open HigherToposTheory.StrictSimplicialDiagrams
+open scoped Simplicial SimplicialSelfEnrichment
+
+namespace HigherToposTheory.ProjectiveYoneda
+
+noncomputable section
+
+universe u
+
+attribute [local instance] kanQuillenModelCategory
+attribute [local instance 3000] StrictDiagram.kanEnrichment StrictDiagram.kanEnriched
+
+set_option hygiene false in
+set_option quotPrecheck false in
+local notation "RS" => realizationSingularCategory.{u}
+
+set_option hygiene false in
+set_option quotPrecheck false in
+local notation "Diagrams" => EnrichedFunctorCategory SSet.{u}
+
+/-- The original enrichment unit into the locally Kan presentation of the coherent realization. -/
+abbrev presentation (K : SSet.{u}) : coherentRealization.obj K ⟶ RS K :=
+  cgEnrichmentAdjunction.unit.app (coherentRealization.obj K)
+
+/-- This presentation is a Bergner weak equivalence. -/
+theorem presentation_isGeometricEquivalence (K : SSet.{u}) :
+    SimplicialFunctor.IsGeometricEquivalence (presentation K) :=
+  (JoyalBergner.bergnerWeakEquivalences_iff _).1
+    (JoyalBergner.bergnerKanReplacement_unit_weakEquivalence (coherentRealization.obj K))
+
+/-- The actual enriched Yoneda embedding in the strict projective model, with its original
+enriched Hom maps. Local Kan fibrancy of the index makes the representables bifibrant. -/
+def bifibrantYoneda (B : SmallSimplicialCategory.{u})
+    (hB : ∀ a b : B, (a ⟶[SSet.{u}] b).KanComplex) :
+    letI := (strictPresheafModel B).model
+    EnrichedFunctor SSet.{u} B
+      (bifibrantDiagrams (NativeCoherentOpposite.O B) (⊤ : ObjectProperty SSet.{u})).FullSubcategory :=
+  letI := (strictPresheafModel B).model
+  letI : ModelCategory (SimplicialPresheafCategory B) := (strictPresheafModel B).model
+  { obj := fun a ↦ ⟨(enrichedYonedaEmbedding B).obj a, fun _ ↦ trivial,
+      isCofibrant_enrichedYonedaEmbedding_of_projective B
+        (strictPresheafModel_isProjectiveModel B).cofibrations_eq a,
+      (isFibrant_enrichedYonedaEmbedding_iff_of_projective B
+        (strictPresheafModel B).fibrations_eq a).2 (fun x ↦ hB x a)⟩
+    map := (enrichedYonedaEmbedding B).map
+    map_id := (enrichedYonedaEmbedding B).map_id
+    map_comp := (enrichedYonedaEmbedding B).map_comp }
+
+private abbrev canonicalYoneda (K : SSet.{u}) :=
+  bifibrantYoneda (RS K) (fun a b ↦
+    singularEnrichmentHom_kanComplex (topologicalCoherentRealization.obj K) a b)
+
+/-- The native coherent nerve of the canonical projective model's bifibrant objects. -/
+abbrev projectivePresheafNerve (K : SSet.{u}) : SSet.{u + 1} :=
+  letI := (strictPresheafModel (RS K)).model
+  letI := transportModelToForgetEnrichment.{u, u + 1} (Diagrams (NativeCoherentOpposite.O (RS K)) SSet.{u})
+  ObjectPresentation.nerve (BifibrantCategory (Diagrams (NativeCoherentOpposite.O (RS K)) SSet.{u}))
+
+/-- The coherent Yoneda diagram on the original index, with the strict projective bifibrant
+coherent nerve as its target. -/
+def projectiveYonedaDiagram (K : SSet.{u}) :
+    (SSet.uliftFunctor.{u + 1, u}).obj K ⟶ projectivePresheafNerve K :=
+  letI := (strictPresheafModel (RS K)).model
+  let E := ForgetEnrichment SSet.{u}
+    (bifibrantDiagrams (NativeCoherentOpposite.O (RS K)) (⊤ : ObjectProperty SSet.{u})).FullSubcategory
+  (SSet.uliftFunctor.{u + 1, u}).map (coherentRealizationAdjunction.homEquiv _ _ (presentation K)) ≫
+    liftedSimplicialNerveMap (D := E) (canonicalYoneda K) ≫
+    (strictPresheafBifibrantNerveIso (RS K)).inv
+
+/-- The actual strictification on the chosen projective model's bifibrant coherent nerve. -/
+def projectiveYonedaStrictification (K : SSet.{u}) :
+    projectivePresheafNerve K ⟶ printedPresheaves K :=
+  (strictPresheafBifibrantNerveIso (RS K)).hom ≫ presheafStrictificationMap (presentation K)
+
+/-- The strictification of the canonical presentation is a categorical equivalence. -/
+theorem projectiveYonedaStrictification_isCategoricalEquivalence (K : SSet.{u}) :
+    SimplicialMap.IsCategoricalEquivalence (projectiveYonedaStrictification K) :=
+  (SimplicialMap.IsCategoricalEquivalence.of_isIso _).comp
+    (presheafStrictificationMap_isCategoricalEquivalence _ (presentation_isGeometricEquivalence K))
+
+
+section Evaluation
+
+variable {B : SmallSimplicialCategory.{u}}
+
+local instance : ModelCategory (Diagrams (NativeCoherentOpposite.O B) SSet.{u}) :=
+  (strictPresheafModel B).model
+
+private abbrev kanValues : ObjectProperty SSet.{u} := bifibrantObjects ⊤
+private abbrev projectiveObjects (B : SmallSimplicialCategory.{u}) :=
+  bifibrantDiagrams (NativeCoherentOpposite.O B) (⊤ : ObjectProperty SSet.{u})
+
+private theorem evaluation_bifibrant (P : (projectiveObjects B).FullSubcategory)
+    (x : NativeCoherentOpposite.O B) :
+    kanValues (P.obj.toEnrichedFunctor.obj x) :=
+  ⟨trivial, ProjectiveModel.bifibrant_evaluation (NativeCoherentOpposite.O B) simplicialEnrichedTensors
+    simplicialEnrichedCotensors (strictPresheafModel B) P.obj P.property.2.1 P.property.2.2 x⟩
+
+open SimplicialCategoryProduct (pair π₁ π₂)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem evaluate_bifibrantYoneda
+    (hB : ∀ a b : B, (a ⟶[SSet.{u}] b).KanComplex)
+    {J : SmallSimplicialCategory.{u}} (F : J ⟶ NativeCoherentOpposite.O B) (G : J ⟶ B) :
+    bifibrantFamilyToKan
+        (evaluate (NativeCoherentOpposite.O B) (projectiveObjects B) kanValues evaluation_bifibrant
+          (G.comp SSet.{u} (bifibrantYoneda B hB)) F) =
+      (pair F G).comp SSet.{u} (coherentTwoVariableHom B hB) := by
+  refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) (fun x y ↦ ?_)
+  simp only [eqToHom_refl, Category.comp_id]
+  let a := G.obj x
+  let b := G.obj y
+  let p := (F.obj x).unop
+  let q := (F.obj y).unop
+  let X := p ⟶[SSet.{u}] a
+  let Y := p ⟶[SSet.{u}] b
+  let Z := q ⟶[SSet.{u}] b
+  let precomp : Y ⊗ (q ⟶[SSet.{u}] p) ⟶ Z := (β_ _ _).hom ≫ eComp SSet.{u} q p b
+  apply uncurry_injective
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  rintro ⟨h, k⟩
+  let f := (F.map x y).app d k
+  let g := (G.map x y).app d k
+  let H := evaluate (NativeCoherentOpposite.O B) (projectiveObjects B) kanValues evaluation_bifibrant
+    (G.comp SSet.{u} (bifibrantYoneda B hB)) F
+  change ((ihom.ev X).app Z).app d (h, (H.map x y).app d k) =
+    ((ihom.ev X).app Z).app d
+      (h, (curry (homAction (F.obj x, G.obj x) (F.obj y, G.obj y))).app d (f, g))
+  rw [evaluate_map_app]
+  change ((ihom.ev X).app Z).app d (h, (MonoidalClosed.comp X Y Z).app d
+    (((enrichedYonedaEmbedding B).map a b ≫
+      EnrichedFunctorCategory.diagramEnrichedHomProjection (representablePresheaf B a)
+        (representablePresheaf B b) (op p)).app d g, (curry precomp).app d f)) = _
+  rw [enrichedYonedaEmbedding_map_projection, MonoidalClosed.comp_eq, eval_curry, eval_curry,
+    MonoidalClosed.compTranspose_eq]
+  change ((ihom.ev Y).app Z).app d
+      (((ihom.ev X).app Y).app d (h, (curry (eComp SSet.{u} p a b)).app d g),
+        (curry precomp).app d f) = _
+  rw [eval_curry, eval_curry]
+  rfl
+
+end Evaluation
+
+
+private theorem presentation_adjunct (K : SSet.{u}) :
+    coherentRealizationAdjunction.homEquiv K (RS K) (presentation K) =
+      topologicalCoherentRealizationAdjunction.unit.app K :=
+  (coherentRealizationAdjunction.homEquiv_unit _ _ _).trans (topologicalUnit_eq K).symm
+
+private theorem opposite_presentation_adjunct (K : SSet.{u}) :
+    coherentRealizationAdjunction.homEquiv K.op (NativeCoherentOpposite.O (RS K))
+        (opRealizationMap (presentation K)) =
+      opFunctor.map (topologicalCoherentRealizationAdjunction.unit.app K) ≫
+        (simplicialNerveOppositeIso (ForgetEnrichment SSet.{u} (RS K))).hom := by
+  rw [← presentation_adjunct]
+  exact coherentRealization_adjunct_op (presentation K)
+
+open SimplicialCategoryProduct (pair π₁ π₂)
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Strictifying the actual projectively bifibrant Yoneda diagram of the canonical locally Kan
+presentation recovers the printed Yoneda embedding, including both original index maps. -/
+theorem projectiveYonedaDiagram_comp_strictification (K : SSet.{u}) :
+    projectiveYonedaDiagram K ≫ projectiveYonedaStrictification K =
+      printedYonedaEmbedding K := by
+  apply uncurry_injective
+  conv_rhs =>
+    rw [printedYonedaEmbedding_factor, ← Category.assoc, uncurry_pre_app,
+      uncurry_natural_left, coherentCovariantEmbedding, uncurry_curry]
+  conv_lhs =>
+    simp only [projectiveYonedaDiagram, projectiveYonedaStrictification, Category.assoc,
+      Iso.inv_hom_id_assoc, presheafStrictificationMap]
+    rw [uncurry_natural_left, uncurry_natural_left, uncurry_natural_right,
+      presheafRestrictionNerveMap, projectiveBifibrantRestriction, bifibrantRestriction,
+      uncurry_restriction, presentation_adjunct, opposite_presentation_adjunct]
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  rintro ⟨⟨q⟩, ⟨x⟩⟩
+  let F := (opFunctor.map (topologicalCoherentRealizationAdjunction.unit.app K) ≫
+    (simplicialNerveOppositeIso (ForgetEnrichment SSet.{u} (RS K))).hom).app d q
+  let G := (topologicalCoherentRealizationAdjunction.unit.app K).app d x
+  let e := toOpOpHom (RS K)
+  change bifibrantFamilyToKan
+    (evaluate (NativeCoherentOpposite.O (RS K)) (projectiveObjects (RS K)) kanValues evaluation_bifibrant
+      (G.comp SSet.{u} (canonicalYoneda K)) F) =
+    (liftedProductNerveLabel (coherentTwoVariableHom (NativeCoherentOpposite.O (RS K)) (RSop K))).app d
+      (ULift.up (G ≫ e), ULift.up F)
+  refine (evaluate_bifibrantYoneda (B := RS K) (J := cosimplicialThickening.obj d.unop)
+    (rsKan K) F G).trans ?_
+  rw [liftedProductNerveLabel_simplex, coherentTwoVariableHom_opSwap (RS K) (rsKan K),
+    ← EnrichedFunctor.comp_assoc]
+  apply congrArg (fun k : cosimplicialThickening.obj d.unop ⟶
+    SimplicialCategoryProduct.obj (NativeCoherentOpposite.O (RS K)) (RS K) ↦
+      k.comp SSet.{u} (coherentTwoVariableHom (RS K) (rsKan K)))
+  apply BinaryFan.IsLimit.hom_ext (SimplicialCategoryProduct.isLimit (NativeCoherentOpposite.O (RS K)) (RS K))
+  · change pair _ _ ≫ π₁ _ _ = (_ ≫ pair _ _) ≫ π₁ _ _
+    simp [Category.assoc, F]
+  · change pair _ _ ≫ π₂ _ _ = (_ ≫ pair _ _) ≫ π₂ _ _
+    have he : e ≫ opOpHom (RS K) = 𝟙 _ := (involution.app (RS K)).inv_hom_id
+    simp [Category.assoc, G, he]
+
+end
+
+end HigherToposTheory.ProjectiveYoneda
