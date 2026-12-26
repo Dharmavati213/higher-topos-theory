@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter7.CellLikeANRSections
+import HigherToposTheory.Chapter7.CellLikeANRCWHomotopyType
 
 /-!
 # Cell-like sections equivalence for a sectionless interval-collapse map
@@ -353,5 +354,13 @@ theorem isFullyFaithful_sheafPullback_collapseUnitInterval :
       (sheafPullback (uliftContinuousMap.{0, 1} collapseUnitInterval)) :=
   (isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence collapseUnitInterval).2
     isSectionsEquivalence_collapseUnitInterval
+
+-- The tested restriction includes the nontrivial fiber and both nonconstant branches.
+example :
+    IsHomotopyEquivalence
+      (collapseUnitInterval.restrictPreimage (Set.Ioo (-1) 1)) :=
+  restrictsToHomotopyEquivalences_of_isFullyFaithful_locallyCompact_anr
+    isAbsoluteNeighborhoodRetract_real isAbsoluteNeighborhoodRetract_real
+    isFullyFaithful_sheafPullback_collapseUnitInterval ⟨Set.Ioo (-1) 1, isOpen_Ioo⟩
 
 end Examples.CellLikeANRSections
