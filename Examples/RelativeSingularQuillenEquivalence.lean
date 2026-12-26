@@ -12,8 +12,10 @@ Exercises the exported theorems of `HigherToposTheory.Chapter7.RelativeSingularQ
 on real Book objects, including:
 
 1. **Downstream `module` check at symbolic universe `u`**: instantiating the localized model
-   structure, its cofibrations, fibrant characterization, Quillen equivalence, and sheafification
-   equivalence for an arbitrary paracompact Hausdorff space `X : TopCat.{u}`.
+   structure, its cofibrations, fibrant characterization, Quillen equivalence, unconditional
+   projective bifibrant-replacement zig-zags (`exists_projectiveBifibrantReplacement`), and direct
+   `Shv(X)` sheafification equivalence (`sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification`)
+   for an arbitrary paracompact Hausdorff space `X : TopCat.{u}` and arbitrary morphism `f : F ⟶ F'`.
 2. **Discrete two-point space `X = TopCat.of Bool` with non-principal covering sieve
    `twoPtSieve = {∅, {false}, {true}}` on `⊤`** (positive + negative discriminators):
    - The covering-sieve inclusion `χ_{twoPtSieve} ⟶ y(⊤)` **is** a weak equivalence in
@@ -31,6 +33,11 @@ on real Book objects, including:
    - `χ_{twoPtSieve}` is **not** projectively cofibrant (hence not cofibrant in the localized model
      either), via the codiscrete nerve obstruction admitting no natural section (showing why
      cofibrant replacement cannot be omitted in HTT Remark 7.1.4.5).
+   - The constant presheaf `const(∂Δ[2])` on `paracompactOpens (TopCat.of Bool)` is **not**
+     projectively fibrant (since `∂Δ[2]` fails to fill the inner horn `Λ[2, 1]`), yet
+     `exists_projectiveBifibrantReplacement` +
+     `sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification` applies unconditionally to
+     the non-identity boundary inclusion `const(∂Δ[2]) ⟶ const(Δ[2])`.
 
 ## Attribution
 
@@ -44,6 +51,7 @@ open CategoryTheory HomotopicalAlgebra Limits MorphismProperty Opposite SSet Top
 open HigherToposTheory
 open HigherToposTheory.SpacesOverBaseModel
 open HigherToposTheory.RelativeSingularQuillenEquivalence
+open HigherToposTheory.SplitUniverseQuillen
 open scoped Simplicial SSet.modelCategoryQuillen
 
 namespace HigherToposTheory.Examples.RelativeSingularQuillenEquivalence
@@ -81,6 +89,32 @@ example :
       IsQuasicategoryLeftAdjoint L
         (paracompactSheafBasisRestriction X ≫ (paracompactBasisSheaves X).ι) :=
   exists_basisPresheafSheafification X
+
+set_option backward.isDefEq.respectTransparency false in
+example {F F' : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u}} (f : F ⟶ F') :
+    letI := simplicialPresheafEnrichedOrdinaryCategory (paracompactOpens X)
+    letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ
+    letI := forgetEnrichmentModelCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})
+    ∃ (L : (ihom (nerve (liftedParacompactOpens X)ᵒᵖ)).obj spaces.{u} ⟶
+          (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}))
+      (Q Q' : BifibrantCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u}))
+      (fQ : Q.val ⟶ Q'.val),
+      IsQuasicategoryLeftAdjoint L
+        (paracompactSheafBasisRestriction X ≫ (paracompactBasisSheaves X).ι) ∧
+      (modelWeakEquivalences (sheafLocalizedProjectiveModelCategory X) f ↔
+        IsIso ((SSet.mapHomotopyCategory L).map
+          ((SSet.mapHomotopyCategory
+            (strictPresheafNerveComparison (paracompactOpens X) ≫ paracompactNerveReindex X)).map
+            (SSet.HomotopyCategory.homMk (simplicialNerveEdge (bifibrantForgetHom fQ)))))) := by
+  let _ := simplicialPresheafEnrichedOrdinaryCategory (paracompactOpens X)
+  let _ := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ
+  let _ := forgetEnrichmentModelCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})
+  obtain ⟨L, hL⟩ := exists_basisPresheafSheafification X
+  obtain ⟨C, C', Q, Q', p, p', i, i', fC, fQ, hp, hp', hi, hi', hsq₁, hsq₂⟩ :=
+    exists_projectiveBifibrantReplacement X f
+  exact ⟨L, Q, Q', fQ, hL,
+    sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification X f
+      p p' i i' fC fQ hsq₁ hsq₂ hL⟩
 
 end SymbolicUniverse
 
@@ -552,6 +586,112 @@ example :
     (((s.app (op uTrue)).app (op ⦋0⦌) xTrue).obj ⟨0, Nat.zero_lt_succ _⟩).value.1 at hChoiceEq
   rw [hLabelF, hLabelT] at hChoiceEq
   exact Bool.false_ne_true hChoiceEq
+
+/-- `∂Δ[2]` is not a Kan complex: the inner horn `Λ[2, 1] ↪ ∂Δ[2]` cannot extend to `Δ[2]`. -/
+private theorem boundaryTwo_not_kanComplex : ¬ ((∂Δ[2] : SSet.{0}) : SSet.{0}).KanComplex := by
+  intro hKan
+  have hle : (Λ[2, 1] : (Δ[2] : SSet.{0}).Subcomplex) ≤ (∂Δ[2] : (Δ[2] : SSet.{0}).Subcomplex) := by
+    intro ⟨d⟩ s hs
+    rw [SSet.mem_horn_iff_notMem_range] at hs
+    rw [SSet.mem_boundary_iff_notMem_range]
+    rcases hs with ⟨j, _, hj⟩
+    exact ⟨j, hj⟩
+  have hJ : SSet.modelCategoryQuillen.J (Λ[2, 1] : (Δ[2] : SSet.{0}).Subcomplex).ι := by
+    rw [SSet.modelCategoryQuillen.J, MorphismProperty.iSup_iff]
+    exact ⟨1, MorphismProperty.ofHoms.mk (1 : Fin 3)⟩
+  have _ : HasLiftingProperty (Λ[2, 1] : (Δ[2] : SSet.{0}).Subcomplex).ι
+      (terminal.from (∂Δ[2] : SSet.{0})) :=
+    ((SSet.modelCategoryQuillen.fibration_iff (terminal.from (∂Δ[2] : SSet.{0}))).1 hKan) _ hJ
+  have sq : CommSq (Subcomplex.homOfLE hle) (Λ[2, 1] : (Δ[2] : SSet.{0}).Subcomplex).ι
+      (terminal.from (∂Δ[2] : SSet.{0})) (terminal.from (Δ[2] : SSet.{0})) :=
+    ⟨terminal.hom_ext _ _⟩
+  let l : (Δ[2] : SSet.{0}) ⟶ (∂Δ[2] : SSet.{0}) := sq.lift
+  let σ : (∂Δ[2] : SSet.{0}) _⦋2⦌ := l.app (op ⦋2⦌) (stdSimplex.objMk .id)
+  obtain ⟨j, hj⟩ := (SSet.mem_boundary_iff_notMem_range σ.1).1 σ.2
+  have hvMem : stdSimplex.obj₀Equiv.symm j ∈
+      (Λ[2, 1] : (Δ[2] : SSet.{0}).Subcomplex).obj (op ⦋0⦌) := by
+    rw [SSet.mem_horn_iff_notMem_range]
+    let k : Fin 3 := if j = 0 then 2 else 0
+    have hk1 : k ≠ 1 := by
+      dsimp only [k]; split_ifs <;> decide
+    have hkj : k ≠ j := by
+      dsimp only [k]
+      split_ifs with h
+      · subst h; decide
+      · exact Ne.symm h
+    refine ⟨k, hk1, ?_⟩
+    rintro ⟨a, ha⟩
+    exact hkj.symm ha
+  let vj : (Λ[2, 1] : SSet.{0}) _⦋0⦌ := ⟨stdSimplex.obj₀Equiv.symm j, hvMem⟩
+  have hfac := ConcreteCategory.congr_hom
+    (congrArg (fun φ : (Λ[2, 1] : SSet.{0}) ⟶ (∂Δ[2] : SSet.{0}) ↦ φ.app (op ⦋0⦌)) sq.fac_left) vj
+  change l.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm j) =
+      (Subcomplex.homOfLE hle).app (op ⦋0⦌) vj at hfac
+  have hnat := ConcreteCategory.congr_hom
+    (l.naturality (SimplexCategory.const ⦋0⦌ ⦋2⦌ j).op) (stdSimplex.objMk .id)
+  change l.app (op ⦋0⦌) ((Δ[2] : SSet.{0}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ j).op
+      (stdSimplex.objMk .id)) =
+    (∂Δ[2] : SSet.{0}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ j).op σ at hnat
+  have hmapId : (Δ[2] : SSet.{0}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ j).op (stdSimplex.objMk .id) =
+      stdSimplex.obj₀Equiv.symm j := by
+    ext a
+    fin_cases a
+    rfl
+  rw [hmapId] at hnat
+  have hval : ((∂Δ[2] : SSet.{0}).map (SimplexCategory.const ⦋0⦌ ⦋2⦌ j).op σ).1 =
+      stdSimplex.obj₀Equiv.symm j :=
+    congrArg Subtype.val (hnat.symm.trans hfac)
+  have hpt : σ.1 j = j := by
+    have h0 := congrArg (fun f : (Δ[2] : SSet.{0}) _⦋0⦌ ↦ f 0) hval
+    exact h0
+  exact hj ⟨j, hpt⟩
+
+private abbrev constBoundaryTwo : BoolBasisᵒᵖ ⥤ SSet.{0} :=
+  (Functor.const BoolBasisᵒᵖ).obj (∂Δ[2] : SSet.{0})
+
+private abbrev constDeltaTwo : BoolBasisᵒᵖ ⥤ SSet.{0} :=
+  (Functor.const BoolBasisᵒᵖ).obj (Δ[2] : SSet.{0})
+
+private abbrev constBoundaryTwoInc : constBoundaryTwo ⟶ constDeltaTwo :=
+  (Functor.const BoolBasisᵒᵖ).map (∂Δ[2] : (Δ[2] : SSet.{0}).Subcomplex).ι
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Non-fibrant presheaf witness & sheafification equivalence control G**: the constant presheaf
+`const(∂Δ[2])` on `paracompactOpens (TopCat.of Bool)` is NOT projectively fibrant, yet
+`exists_projectiveBifibrantReplacement` +
+`sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification` applies unconditionally to the
+non-identity boundary inclusion `const(∂Δ[2]) ⟶ const(Δ[2])`. -/
+example :
+    letI := simplicialPresheafEnrichedOrdinaryCategory BoolBasis
+    letI := projectiveKanQuillenModelCategory BoolBasisᵒᵖ
+    letI := forgetEnrichmentModelCategory (BoolBasisᵒᵖ ⥤ SSet.{0})
+    ¬ modelIsFibrant (projectiveKanQuillenModelCategory BoolBasisᵒᵖ) constBoundaryTwo ∧
+      ∃ (L : (ihom (nerve (liftedParacompactOpens BoolSpace)ᵒᵖ)).obj spaces.{0} ⟶
+            (sheavesOfSpace (ULift.{1} BoolSpace) spaces.{0} : SSet.{1}))
+        (Q Q' : BifibrantCategory (BoolBasisᵒᵖ ⥤ SSet.{0}))
+        (fQ : Q.val ⟶ Q'.val),
+        IsQuasicategoryLeftAdjoint L
+          (paracompactSheafBasisRestriction BoolSpace ≫ (paracompactBasisSheaves BoolSpace).ι) ∧
+        (modelWeakEquivalences (sheafLocalizedProjectiveModelCategory BoolSpace) constBoundaryTwoInc ↔
+          IsIso ((SSet.mapHomotopyCategory L).map
+            ((SSet.mapHomotopyCategory
+              (strictPresheafNerveComparison BoolBasis ≫ paracompactNerveReindex BoolSpace)).map
+              (SSet.HomotopyCategory.homMk (simplicialNerveEdge (bifibrantForgetHom fQ)))))) := by
+  let _ := simplicialPresheafEnrichedOrdinaryCategory BoolBasis
+  let _ := projectiveKanQuillenModelCategory BoolBasisᵒᵖ
+  let _ := forgetEnrichmentModelCategory (BoolBasisᵒᵖ ⥤ SSet.{0})
+  refine ⟨?_, ?_⟩
+  · intro hFib
+    let _ : SemilatticeInf BoolBasis :=
+      basisOpensSemilatticeInf (intersection_mem_paracompactOpens BoolSpace)
+    exact boundaryTwo_not_kanComplex
+      ((isProjectivelyFibrant_iff_kanValues constBoundaryTwo).1 hFib (op uTop))
+  · obtain ⟨L, hL⟩ := exists_basisPresheafSheafification BoolSpace
+    obtain ⟨C, C', Q, Q', p, p', i, i', fC, fQ, hp, hp', hi, hi', hsq₁, hsq₂⟩ :=
+      exists_projectiveBifibrantReplacement BoolSpace constBoundaryTwoInc
+    exact ⟨L, Q, Q', fQ, hL,
+      sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification BoolSpace
+        constBoundaryTwoInc p p' i i' fC fQ hsq₁ hsq₂ hL⟩
 
 end TwoPointControls
 

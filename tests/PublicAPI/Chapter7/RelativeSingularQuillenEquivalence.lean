@@ -30,4 +30,5 @@ example : List Lean.Name := [
   ``HigherToposTheory.RelativeSingularQuillenEquivalence.bifibrantForgetHom,
   ``HigherToposTheory.RelativeSingularQuillenEquivalence.sheafLocalizedProjective_weakEquivalence_iff_singSheaf,
   ``HigherToposTheory.RelativeSingularQuillenEquivalence.exists_basisPresheafSheafification,
+  ``HigherToposTheory.RelativeSingularQuillenEquivalence.exists_projectiveBifibrantReplacement,
   ``HigherToposTheory.RelativeSingularQuillenEquivalence.sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification]

@@ -65,11 +65,13 @@ between this localized model structure and the model structure `spacesOverBaseMo
   (**HTT Remark 7.1.4.5**).
 - `sheafLocalizedProjective_weakEquivalence_iff_singSheaf`,
   `exists_basisPresheafSheafification`,
+  `exists_projectiveBifibrantReplacement`,
   `sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification`: **HTT Remark 7.1.4.5(2)**,
   identifying the localized weak equivalences with the maps inducing equivalences in the
   `∞`-category `Shv(X)` (both via Corollary 7.1.4.4's `singSheafFunctor X` on cofibrant
   replacements and directly via any sheafification left adjoint
-  `Fun(N(Bᵒᵖ), spaces) ⟶ Shv(X)` on bifibrant replacements).
+  `Fun(N(Bᵒᵖ), spaces) ⟶ Shv(X)` on any projective bifibrant-replacement zig-zag, which exists
+  unconditionally for every morphism by `exists_projectiveBifibrantReplacement`).
 
 ## Attribution
 
@@ -698,9 +700,11 @@ theorem sheafLocalizedProjective_weakEquivalences_eq_leftDerivedInverted
     (essImage_rightDerivedIdentity_eq_essImage_rightDerived_relativeRealization X Y) Iff.rfl
 
 /-- **HTT Remark 7.1.4.5 (Quillen adjunction)**: the original relative realization / relative
-singular adjunction `|-|_X ⊣ Sing_X` is a simplicial Quillen adjunction from the sheaf-localized
-projective model structure on `(paracompactOpens X)ᵒᵖ ⥤ SSet.{u}` to `Over X` with the model
-structure of Proposition 7.1.2.1. -/
+singular adjunction `|-|_X ⊣ Sing_X` is a Quillen adjunction from the sheaf-localized projective
+model structure on `(paracompactOpens X)ᵒᵖ ⥤ SSet.{u}` to `Over X` with the model structure of
+Proposition 7.1.2.1. Together with `sheafLocalizedProjectiveModelCategory_isModelCompatible`,
+`spacesOverBase_isModelCompatible`, and `relativeRealization_isIso_enrichedAdjunctionHom`, it is
+a simplicial Quillen adjunction. -/
 theorem relativeRealization_isQuillenAdjunction_localized
     (X : TopCat.{u}) [T2Space X] [ParacompactSpace X] :
     letI := spacesOverBaseEnrichedOrdinaryCategory X
@@ -1184,25 +1188,74 @@ theorem exists_basisPresheafSheafification
   exact ⟨gΨ ≫ L₀ ≫ singSheafFunctor X, hComp.of_areHomotopic_right hHomR⟩
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Every morphism `f : F ⟶ F'` of simplicial presheaves on `paracompactOpens X` admits a
+projective bifibrant-replacement zig-zag `F ⟵[p] C ⟶[i] Q.val`, `F' ⟵[p'] C' ⟶[i'] Q'.val` with
+`Q, Q'` projectively bifibrant, `p, p', i, i'` projective weak equivalences, and commuting squares
+`fC ≫ p' = p ≫ f` and `i ≫ fQ = fC ≫ i'`. -/
+theorem exists_projectiveBifibrantReplacement
+    (X : TopCat.{u})
+    {F F' : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u}}
+    (f : F ⟶ F') :
+    letI := simplicialPresheafEnrichedOrdinaryCategory (paracompactOpens X)
+    letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ
+    letI := forgetEnrichmentModelCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})
+    ∃ (C C' : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u})
+      (Q Q' : BifibrantCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u}))
+      (p : C ⟶ F) (p' : C' ⟶ F')
+      (i : C ⟶ Q.val) (i' : C' ⟶ Q'.val)
+      (fC : C ⟶ C') (fQ : Q.val ⟶ Q'.val),
+      WeakEquivalence p ∧ WeakEquivalence p' ∧
+      WeakEquivalence i ∧ WeakEquivalence i' ∧
+      fC ≫ p' = p ≫ f ∧ i ≫ fQ = fC ≫ i' := by
+  let _ := simplicialPresheafEnrichedOrdinaryCategory (paracompactOpens X)
+  let _ := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ
+  let _ := forgetEnrichmentModelCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})
+  let C := CofibrantObject.HoCat.resolutionObj F
+  let C' := CofibrantObject.HoCat.resolutionObj F'
+  let p : C ⟶ F := CofibrantObject.HoCat.pResolutionObj F
+  let p' : C' ⟶ F' := CofibrantObject.HoCat.pResolutionObj F'
+  have sq₁ : CommSq (initial.to C') (initial.to C) p' (p ≫ f) := ⟨initial.hom_ext _ _⟩
+  let fC : C ⟶ C' := sq₁.lift
+  let Q₀ := FibrantObject.HoCat.resolutionObj C
+  let Q₀' := FibrantObject.HoCat.resolutionObj C'
+  let i : C ⟶ Q₀ := FibrantObject.HoCat.iResolutionObj C
+  let i' : C' ⟶ Q₀' := FibrantObject.HoCat.iResolutionObj C'
+  have hQcof : IsCofibrant Q₀ := isCofibrant_of_cofibration i
+  have hQ'cof : IsCofibrant Q₀' := isCofibrant_of_cofibration i'
+  let Q : BifibrantCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u}) :=
+    ⟨Q₀, (bifibrant_forgetEnrichment_iff _ Q₀).2 ⟨hQcof, inferInstance⟩⟩
+  let Q' : BifibrantCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u}) :=
+    ⟨Q₀', (bifibrant_forgetEnrichment_iff _ Q₀').2 ⟨hQ'cof, inferInstance⟩⟩
+  have sq₂ : CommSq (fC ≫ i') i (terminal.from Q₀') (terminal.from Q₀) := ⟨terminal.hom_ext _ _⟩
+  let fQ : Q.val ⟶ Q'.val := sq₂.lift
+  exact ⟨C, C', Q, Q', p, p', i, i', fC, fQ,
+    inferInstance, inferInstance, inferInstance, inferInstance, sq₁.fac_right, sq₂.fac_left⟩
+
+set_option backward.isDefEq.respectTransparency false in
 /-- **HTT Remark 7.1.4.5(2) directly via `Shv(X)` sheafification**: for any morphism `f : F ⟶ F'`
-of simplicial presheaves on `paracompactOpens X`, any projectively bifibrant replacement
-`(Q, Q', p, p', fQ)` of `f`, and any sheafification left adjoint
-`L : Fun(N(Bᵒᵖ), spaces) ⟶ Shv(X)` to the basis restriction
-`Shv(X) ⟶ Fun(N(Bᵒᵖ), spaces)` (such an `L` exists by `exists_basisPresheafSheafification`),
-`f` is a weak equivalence in `sheafLocalizedProjectiveModelCategory X` if and only if `L` carries
-the rectified edge `Ψ(fQ)` in `Fun(N(Bᵒᵖ), spaces)` to an equivalence in `Shv(X)`. -/
+of simplicial presheaves on `paracompactOpens X`, any projective bifibrant-replacement zig-zag
+`F ⟵[p] C ⟶[i] Q.val`, `F' ⟵[p'] C' ⟶[i'] Q'.val` with `fC ≫ p' = p ≫ f` and `i ≫ fQ = fC ≫ i'`
+(which always exists by `exists_projectiveBifibrantReplacement`), and any sheafification left
+adjoint `L : Fun(N(Bᵒᵖ), spaces) ⟶ Shv(X)` to the basis restriction
+`Shv(X) ⟶ Fun(N(Bᵒᵖ), spaces)` (which exists by `exists_basisPresheafSheafification`), `f` is a
+weak equivalence in `sheafLocalizedProjectiveModelCategory X` if and only if `L` carries the
+rectified edge `Ψ(fQ)` in `Fun(N(Bᵒᵖ), spaces)` to an equivalence in `Shv(X)`. -/
 theorem sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification
     (X : TopCat.{u}) [T2Space X] [ParacompactSpace X]
-    {F F' : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u}}
+    {F F' C C' : (paracompactOpens X)ᵒᵖ ⥤ SSet.{u}}
     (f : F ⟶ F')
     {Q Q' : letI := simplicialPresheafEnrichedOrdinaryCategory (paracompactOpens X)
       letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ
       letI := forgetEnrichmentModelCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})
       BifibrantCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})}
-    (p : Q.val ⟶ F) (p' : Q'.val ⟶ F') (fQ : Q.val ⟶ Q'.val)
+    (p : C ⟶ F) (p' : C' ⟶ F')
+    (i : C ⟶ Q.val) (i' : C' ⟶ Q'.val)
+    (fC : C ⟶ C') (fQ : Q.val ⟶ Q'.val)
     [hp : letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ; WeakEquivalence p]
     [hp' : letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ; WeakEquivalence p']
-    (hsq : fQ ≫ p' = p ≫ f)
+    [hi : letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ; WeakEquivalence i]
+    [hi' : letI := projectiveKanQuillenModelCategory (paracompactOpens X)ᵒᵖ; WeakEquivalence i']
+    (hsq₁ : fC ≫ p' = p ≫ f) (hsq₂ : i ≫ fQ = fC ≫ i')
     {L : (ihom (nerve (liftedParacompactOpens X)ᵒᵖ)).obj spaces.{u} ⟶
       (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1})}
     (hL : IsQuasicategoryLeftAdjoint L
@@ -1226,19 +1279,30 @@ theorem sheafLocalizedProjective_weakEquivalence_iff_isIso_sheafification
   let Q₀ := (weakEquivalences ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})).Q
   let loc := sheafLocalizedProjective_leftBousfieldLocalization X
   let eQ := SSet.HomotopyCategory.homMk (simplicialNerveEdge (bifibrantForgetHom fQ))
-  -- Step 1: reduce `f` to `fQ` via projective weak equivalences `p` and `p'`.
+  -- Step 1: reduce `f` to `fC` via `p, p'` and `fC` to `fQ` via `i, i'`.
   have hRed : modelWeakEquivalences (sheafLocalizedProjectiveModelCategory X) f ↔
       modelWeakEquivalences (sheafLocalizedProjectiveModelCategory X) fQ := by
     have hpW0 : modelWeakEquivalences (sheafLocalizedProjectiveModelCategory X) p :=
       loc.weakEquivalences_le p (mem_weakEquivalences p)
     have hp'W0 : modelWeakEquivalences (sheafLocalizedProjectiveModelCategory X) p' :=
       loc.weakEquivalences_le p' (mem_weakEquivalences p')
+    have hiW0 : modelWeakEquivalences (sheafLocalizedProjectiveModelCategory X) i :=
+      loc.weakEquivalences_le i (mem_weakEquivalences i)
+    have hi'W0 : modelWeakEquivalences (sheafLocalizedProjectiveModelCategory X) i' :=
+      loc.weakEquivalences_le i' (mem_weakEquivalences i')
     let _ := sheafLocalizedProjectiveModelCategory X
     let W := weakEquivalences ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u})
     have hpW : W p := hpW0
     have hp'W : W p' := hp'W0
-    exact ⟨fun hf ↦ W.of_postcomp fQ p' hp'W (hsq ▸ W.comp_mem _ _ hpW hf),
-      fun hfQ ↦ W.of_precomp p f hpW (hsq ▸ W.comp_mem _ _ hfQ hp'W)⟩
+    have hiW : W i := hiW0
+    have hi'W : W i' := hi'W0
+    have hfC : W f ↔ W fC :=
+      ⟨fun hf ↦ W.of_postcomp fC p' hp'W (hsq₁ ▸ W.comp_mem _ _ hpW hf),
+        fun hfc ↦ W.of_precomp p f hpW (hsq₁ ▸ W.comp_mem _ _ hfc hp'W)⟩
+    have hfQ : W fC ↔ W fQ :=
+      ⟨fun hfc ↦ W.of_precomp i fQ hiW (hsq₂ ▸ W.comp_mem _ _ hfc hi'W),
+        fun hfq ↦ W.of_postcomp fC i' hi'W (hsq₂ ▸ W.comp_mem _ _ hiW hfq)⟩
+    exact hfC.trans hfQ
   -- Step 2: characterize `modelWeakEquivalences loc.model fQ` by bijectivity into localized fibrants.
   have hLocBijective : modelWeakEquivalences loc.model fQ ↔
       ∀ Z : BifibrantCategory ((paracompactOpens X)ᵒᵖ ⥤ SSet.{u}),
