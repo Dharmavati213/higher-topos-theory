@@ -8,6 +8,7 @@ and the identity at level zero. -/
 
 open CategoryTheory HigherToposTheory SSet
 open HigherToposTheory.SieveFactorization HigherToposTheory.WielandProfiniteSite
+open HigherToposTheory.PointwiseKanExtension (coLinkProjection)
 open scoped Simplicial
 
 namespace HigherToposTheoryExamples.WielandOuterSieveRightKan
@@ -49,6 +50,32 @@ example :
   have hπ : IsIso (I.map π₀) := R.arrows.diagram.map_isIso triangle.hom
   have : IsIso π₀ := isIso_of_reflects_iso π₀ I
   exact Nat.not_succ_le_zero 0 (le_of_hom (inv π₀))
+
+-- The native comma retains the actual moving morphism of factorizations.
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let f := (pushProbeAdj I R s).unit.app triangle
+    let edge := ULift.up (opObjEquiv.symm (nerve.edgeMk f).edge)
+    (coLinkProjection (orbitOuterIndexMap R)
+      (SSet.const (orbitOuterVertex R s) : (Δ[0] : SSet.{1}) ⟶ _)).app (Opposite.op ⦋1⦌)
+        ((orbitOuterCommaIso R s).hom.app (Opposite.op ⦋1⦌) edge) =
+      ULift.up (opObjEquiv.symm (nerve.edgeMk f.left).edge) := by
+  dsimp only
+  let f := (pushProbeAdj I R s).unit.app triangle
+  have h := congrArg (fun k ↦ k.app (Opposite.op ⦋1⦌)
+      (ULift.up (opObjEquiv.symm (nerve.edgeMk f).edge)))
+    (orbitOuterCommaIso_projection R s)
+  rw [NatTrans.comp_app, ConcreteCategory.comp_apply] at h
+  refine h.trans ?_
+  apply ULift.ext
+  apply opObjEquiv.injective
+  change ((nerve.edgeMk f).map (nerveMap (CostructuredArrow.proj (outerProjection I R) s))).edge =
+    (nerve.edgeMk f.left).edge
+  congr 1
+  apply nerve.homEquiv.injective
+  exact (nerve.homEquiv_edgeMk_map_nerveMap f
+    (CostructuredArrow.proj (outerProjection I R) s)).trans (nerve.homEquiv_edgeMk f.left).symm
 
 end
 end HigherToposTheoryExamples.WielandOuterSieveRightKan

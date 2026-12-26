@@ -5,4 +5,8 @@ open HigherToposTheory.WielandProfiniteSite
 example : List Lean.Name := [
   ``orbitOuterIndexMap,
   ``orbitFactorizationDiagram,
-  ``exists_orbitOuterRightExtension]
+  ``exists_orbitOuterRightExtension,
+  ``orbitOuterVertex,
+  ``orbitOuterCommaIso,
+  ``orbitOuterCommaIso_projection,
+  ``orbitOuterComma_limit_iff]
