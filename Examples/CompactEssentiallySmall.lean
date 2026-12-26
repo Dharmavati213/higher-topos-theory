@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter5.CompactEssentiallySmall
 import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
+import HigherToposTheory.Chapter5.CompactStrictRectification
 
 /-!
 # Examples: `κ`-compact objects of `Cat∞` are essentially `κ`-small
@@ -91,5 +92,23 @@ example : ∃ q : simplicialRightCone ((SSet.uliftFunctor.{1, 0}).obj (nerve ℕ
     (fun _ ↦ inferInstanceAs (Δ[1] : SSet.{0}).Quasicategory)
     (isColimitConstCocone ℕ (Δ[1] : SSet.{0}))
   exact ⟨q, hq, hv⟩
+
+/-- The strict compactness test at `ℵ₁` for the quasicategory `Δ⁰`, in any model structure on
+marked simplicial sets with the marked cofibrations, the absolute Cartesian equivalences and the
+naturally marked quasicategories as fibrant objects, makes `Δ⁰` an `ℵ₁`-compact object of
+`Cat∞`. -/
+example [HomotopicalAlgebra.ModelCategory MarkedSSet.{0}]
+    (hC : HomotopicalAlgebra.cofibrations MarkedSSet.{0} = MarkedSSet.cofibrations)
+    (hW : HomotopicalAlgebra.weakEquivalences MarkedSSet.{0} =
+      MarkedSSet.absoluteCartesianEquivalences)
+    (hF : ∀ X : MarkedSSet.{0}, HomotopicalAlgebra.IsFibrant X ↔ X.obj.Quasicategory ∧
+      ∀ e : (Δ[1] : SSet.{0}) ⟶ X.obj,
+        e ∈ X.marked ↔ Nonempty (SSet.Edge.mk' (SSet.yonedaEquiv e)).InvStruct)
+    (h : CompactStrictRectification.StrictFilteredCompactTest hC hF (ℵ₁ : Cardinal.{0})
+      ⟨Δ[0], inferInstance⟩) :
+    IsKappaCompactObject.{1, 0, 0} (ℵ₁ : Cardinal.{0})
+      (catInfinity.vertexEquiv.symm ⟨Δ[0], inferInstance⟩) :=
+  CompactStrictRectification.isKappaCompactObject_of_strictFilteredCompactTest hC hW hF
+    Cardinal.isRegular_aleph_one _ (by rwa [Equiv.apply_symm_apply])
 
 end HigherToposTheory.Examples.CompactEssentiallySmall

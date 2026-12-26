@@ -524,6 +524,29 @@ public def isColimit_stageCocone : IsColimit (stageCocone (C := C) (κ := κ)) :
   isColimit_subcomplexUnionCocone stageSubcomplex_monotone
     (iSup_small_quasicategory_subcomplex_eq_top C hκ hκ₀)
 
+omit hκ hκ₀ in
+/-- The diagram of stages with their natural markings. -/
+@[deprecated "Use `naturalQuasicategoryDiagram`." (since := "2026-12-25")]
+public abbrev naturalUnionDiagram : Stage C κ ⥤ MarkedSSet.{u} :=
+  naturalQuasicategoryDiagram (subcomplexUnionDiagram stageSubcomplex_monotone) (fun B ↦ B.2.2)
+
+omit hκ hκ₀ in
+/-- The inclusions of the naturally marked stages into the naturally marked quasicategory `C`. -/
+@[deprecated "Use `naturalQuasicategoryCocone`." (since := "2026-12-25")]
+public abbrev naturalUnionCocone : Cocone (naturalQuasicategoryDiagram
+    (subcomplexUnionDiagram (stageSubcomplex_monotone (C := C) (κ := κ))) (fun B ↦ B.2.2)) :=
+  @naturalQuasicategoryCocone _ _ _ _ (stageCocone (C := C) (κ := κ))
+    (inferInstanceAs C.Quasicategory)
+
+/-- The naturally marked union cocone is a colimit of marked simplicial sets. -/
+@[deprecated "Use `isColimit_naturalQuasicategoryCocone`." (since := "2026-12-25")]
+public def isColimit_naturalUnionCocone :
+    IsColimit (@naturalQuasicategoryCocone _ _ _ (fun B : Stage C κ ↦ B.2.2)
+      (stageCocone (C := C) (κ := κ)) (inferInstanceAs C.Quasicategory)) :=
+  let : CategoryTheory.IsFiltered (Stage C κ) := isFiltered_stage hκ hκ₀
+  @isColimit_naturalQuasicategoryCocone _ _ _ _ _ _ (inferInstanceAs C.Quasicategory)
+    (isColimit_stageCocone hκ hκ₀)
+
 /-- **The union cocone is a colimit in `Cat∞`.** For uncountable regular `κ`, the strict cocone
 of inclusions of the `κ`-small quasicategorical subcomplexes of `C` is a colimit diagram in
 `Cat∞`. Its apex is `C`, and each of its stages is a `κ`-small quasicategory. -/
