@@ -9,4 +9,5 @@ example : List Lean.Name :=
    ``inclusion_comp_nestedCoreHomeomorph, ``traceNbhds, ``isCofinal_traceNbhds,
    ``nestedDirectImage_eq, ``exists_nestedPullbackComparison, ``nestedCoreOpen,
    ``le_trace_nestedCoreOpen_iff, ``exists_isColimitDiagram_nestedTrace,
-   ``exists_isColimitDiagram_nestedDirect, ``ambientNeighborhoodUnit]
+   ``exists_isColimitDiagram_nestedDirect, ``ambientNeighborhoodUnit,
+   ``ambientNeighborhoodUnit_component, ``exists_nestedCoconePrism]

@@ -3,15 +3,20 @@ module
 import HigherToposTheory.Chapter7.ProOpenSmallerCoreComparison
 import all Examples.ProOpenCollapseUnit
 import all Examples.ProOpenInverseImage
+import HigherToposTheory.Chapter6.ToposAdjointFunctors
+import HigherToposTheory.Chapter7.ClosedSubspaceClosedComplement
+import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
+import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 
 /-! The actual neighbourhood trace on the prime core of the lifted `Spec ℤ`. -/
 
-open CategoryTheory Opposite Set SSet TopologicalSpace
+open CategoryTheory MonoidalCategory Opposite Set SSet TopologicalSpace
 open scoped Simplicial
 
 namespace HigherToposTheory.ProOpenSheafRestriction.SmallerCoreExamples
 
 open CollapseUnitExamples InverseImageExamples
+open LeanFormalizations.Quasicategories (IsFinal)
 
 noncomputable section
 
@@ -59,6 +64,46 @@ example :
     exact h₂ (SetLike.coe_injective (inner_core.symm.trans h))
   · intro h
     exact h₂ ((congrArg (fun x : outer.coreNbhds inner ⊤ ↦ x.1.1) h).trans h₃)
+
+private theorem nestedPrimeTwo_final :
+    IsFinal spaces.{0}
+      (sheafValue ((sheafPullback (outer.nestedInclusion inner)).app (op ⦋0⦌) (primeSheaf 2)) ⊤) := by
+  have hW : (primeOpen 2).1.comap (outer.nestedInclusion inner) = ⊤ :=
+    top_unique (whole_le_trace genericOpen le_rfl)
+  obtain ⟨i⟩ := ClosedSubtoposPullback.nonempty_iso_sheafPullback_openSubterminal
+    (outer.nestedInclusion inner) (primeOpen 2).1
+  rw [hW] at i
+  have hi := (mapHomotopyCategory (sheafEvaluation spaces.{0} (⊤ : Opens inner.core))).mapIso i.symm
+  have heq (A : (sheavesOfSpace inner.core spaces.{0} : SSet.{1}) _⦋0⦌) :
+      (mapHomotopyCategory (sheafEvaluation spaces.{0} (⊤ : Opens inner.core))).obj
+        (HomotopyCategory.mk A) = HomotopyCategory.mk (sheafValue A ⊤) := by
+    rw [mapHomotopyCategory_obj_mk, sheafEvaluation_app_vertex, sheafValue, sheafDiagram]
+  exact isFinal_of_nonempty_iso (isFinal_sheafValue_openSubterminal (X := inner.core) le_rfl)
+    ⟨eqToIso (heq _).symm ≪≫ hi ≪≫ eqToIso (heq _)⟩
+
+/-- For the (D(2)) subterminal, the two original stages have different section behaviour.
+The coherent comparison still has the actual direct chosen value at the smaller core. -/
+example (η : AdjunctionUnitTransformation (sheafPullback outer.inclusion)
+    (sheafDirectImage outer.inclusion spaces.{0})) :
+    let J := nerve (outer.ambientNbhds inner ⊤)ᵒᵖ
+    let J' := nerve (outer.coreNbhds inner ⊤)ᵒᵖ
+    let t := simplicialRightConeFunctor.map (outer.neighborhoodTrace inner ⊤)
+    ∃ (q : simplicialRightCone J ⟶ spaces.{0}) (r : simplicialRightCone J' ⟶ spaces.{0})
+      (H : SSet.Homotopy q (t ≫ r)),
+      (simplicialRightConeDiagram.app J ▷ (Δ[1] : SSet.{1})) ≫ H.h =
+        (outer.ambientNeighborhoodUnit inner η (primeSheaf 2) ⊤).h ∧
+      IsFinal spaces.{0} (colimitConeApex q) ∧
+      Nonempty ((sheafSections (primeSheaf 2) (primeOpen 2).1) _⦋0⦌) ∧
+      ¬ Nonempty ((sheafSections (primeSheaf 2) (primeOpen 3).1) _⦋0⦌) := by
+  obtain ⟨q, r, H, hH, -, -, hq, -⟩ := outer.exists_nestedCoconePrism inner η (primeSheaf 2) ⊤
+  refine ⟨q, r, H, hH, hq.symm ▸ nestedPrimeTwo_final,
+    nonempty_sheafSections_openSubterminal_iff.2 le_rfl, ?_⟩
+  intro hs
+  have hle := nonempty_sheafSections_openSubterminal_iff.1 hs
+  have h₃ : outer.trace (primeOpen 3) = ⊤ :=
+    Subtype.ext (trace_primeOpen_eq_top 2 3 Nat.prime_three (by decide))
+  have hTop := top_unique (h₃ ▸ outer.trace.monotone hle)
+  exact trace_primeOpen_ne_top 2 (congrArg Subtype.val hTop)
 
 end
 

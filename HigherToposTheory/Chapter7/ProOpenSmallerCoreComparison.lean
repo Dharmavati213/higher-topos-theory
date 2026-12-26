@@ -9,6 +9,13 @@ import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.LeftAdjointSpaces
+import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
+import HigherToposTheory.Chapter5.KappaCofinalUndercategoryMap
+import HigherToposTheory.Chapter5.PresheafPresentability
+import HigherToposTheory.Chapter7.CoherentGlobalSections
+import all HigherToposTheory.Chapter5.ColimitDiagramRestriction
+import all HigherToposTheory.Chapter5.FixedShapeLimitCompletion
+import all HigherToposTheory.Chapter7.ProOpenCollapseUnit
 import HigherToposTheory.Chapter5.SiftedPresheafGeneration
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
@@ -23,7 +30,7 @@ intersection with the intermediate core, with the original shrinking order.
 
 public section
 
-open CategoryTheory Opposite Set SSet TopologicalSpace Topology
+open CategoryTheory MonoidalCategory MonoidalClosed Opposite Set SSet TopologicalSpace Topology
 open scoped Simplicial
 
 universe u
@@ -320,6 +327,120 @@ noncomputable def ambientNeighborhoodUnit
   · exact H.h₁.trans ((Category.assoc _ _ _).trans
       (𝓕.ambientNeighborhoodDiagram_sheafDirectImage 𝓖 F' K))
 
+set_option backward.isDefEq.respectTransparency false in
+/-- At each original ambient stage the diagram transformation is the specified unit edge. -/
+theorem ambientNeighborhoodUnit_component
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u}))
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core)
+    (U : 𝓕.ambientNbhds 𝓖 K) :
+    (SliceClassification.homEdge (𝓕.ambientNeighborhoodUnit 𝓖 η F K) (posetOpVertex U)).edge =
+      (𝓕.chosenPullbackUnitAtStage η F U.1).edge := by
+  apply SSet.yonedaEquiv.symm.injective
+  rw [SliceClassification.homEdge_yoneda]
+  let i := (sheavesOfSpace X spaces.{u}).ι
+  let a := nerveMap (posetSubIncl (fun V : CompactOpen X ↦ K ≤ 𝓖.trace (𝓕.trace V))) ≫
+    compactOpensInclusion X
+  let e := (η.component F).map i
+  change vertexEvaluation (posetOpVertex U) ((a ▷ (Δ[1] : SSet.{u + 1})) ≫
+    uncurry (SSet.yonedaEquiv.symm e.edge)) =
+    SSet.yonedaEquiv.symm (((η.component F).map
+      (i ≫ evalAtVertex (posetOpVertex U.1.1) spaces.{u})).edge)
+  rw [vertexEvaluation_whiskerRight]
+  have ha : a.app (op ⦋0⦌) (posetOpVertex U) = posetOpVertex U.1.1 := rfl
+  rw [ha]
+  conv_rhs => rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp, ← Category.assoc]
+  change _ = SSet.yonedaEquiv.symm e.edge ≫ evalAtVertex (posetOpVertex U.1.1) spaces.{u}
+  rw [comp_evalAtVertex]
+  rfl
+
 end NeighborhoodUnit
+
+section CoconePrism
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_colimitPrism {J : SSet.{u + 1}} [J.Quasicategory]
+    [FunctorToTypes.Small.{u} J]
+    {D D' : J ⟶ spaces.{u}} (f : SSet.Homotopy D D')
+    {q q' : simplicialRightCone J ⟶ spaces.{u}}
+    (hb : simplicialRightConeDiagram.app J ≫ q = D)
+    (hb' : simplicialRightConeDiagram.app J ≫ q' = D')
+    (hc : IsColimitDiagram q) (hc' : IsColimitDiagram q') :
+    ∃ H : SSet.Homotopy q q',
+      (simplicialRightConeDiagram.app J ▷ (Δ[1] : SSet.{u + 1})) ≫ H.h = f.h := by
+  let i : J ⟶ simplicialRightCone J := simplicialJoinInl J Δ[0]
+  let v (c : simplicialRightCone J ⟶ spaces.{u}) (h : IsColimitDiagram c) :
+      (colimitCones J spaces.{u} : SSet.{u + 1}) _⦋0⦌ := by
+    refine ⟨(functorSimplicialSetVertexEquiv _ _).symm c,
+      (mem_fullSubcategory_obj_zero _ _).2 ?_⟩
+    change IsColimitDiagram ((functionSpaceVertexEquiv _ spaces.{u}).symm
+      ((functorSimplicialSetVertexEquiv _ spaces.{u}).symm c))
+    rwa [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv, Equiv.symm_apply_apply]
+  let r := completeColimitRestriction J spaces.{u}
+  have hbase (c : simplicialRightCone J ⟶ spaces.{u}) (h : IsColimitDiagram c) :
+      r.app (op ⦋0⦌) (v c h) =
+        (functorSimplicialSetVertexEquiv J spaces.{u}).symm (i ≫ c) := by
+    apply (functorSimplicialSetVertexEquiv J spaces.{u}).injective
+    rw [Equiv.apply_symm_apply]
+    let x := (functorSimplicialSetVertexEquiv (simplicialRightCone J) spaces.{u}).symm c
+    change functorSimplicialSetVertexEquiv J spaces.{u}
+      (((MonoidalClosed.pre i).app spaces.{u}).app (op ⦋0⦌) x) = _
+    rw [← show functorSimplicialSetVertexEquiv _ spaces.{u} x = c from Equiv.apply_symm_apply _ _,
+      functorVertex_eq_simplex J, functorSimplex_pre i ⦋0⦌ x,
+      functorVertex_eq_simplex (simplicialRightCone J)]
+    simp only [← Category.assoc]
+    congr 1
+  have h₀ := (hbase q hc).trans (congrArg (functorSimplicialSetVertexEquiv J spaces.{u}).symm hb)
+  have h₁ := (hbase q' hc').trans (congrArg (functorSimplicialSetVertexEquiv J spaces.{u}).symm hb')
+  let e := (functorSimplicialSetEdgeEquiv D D').symm f
+  have hR := trivial_colimitRestriction_quasicategory
+    (fun d : J ⟶ spaces.{u} ↦ admitsSmallColimits_spaces d)
+  obtain ⟨m, hm⟩ := exists_edge_lift_of_trivialKanFibrations hR
+    (v q hc) (v q' hc') (e.ofEq h₀.symm h₁.symm)
+  let H := functorSimplicialSetEdgeEquiv q q' (m.map (colimitCones J spaces.{u}).ι)
+  refine ⟨H, ?_⟩
+  have h := congrArg (functorSimplicialSetSimplexEquiv J spaces.{u} ⦋1⦌) hm
+  change functorSimplicialSetSimplexEquiv J spaces.{u} ⦋1⦌
+    (((MonoidalClosed.pre i).app spaces.{u}).app (op ⦋1⦌) m.edge.val) = _ at h
+  rw [functorSimplex_pre i ⦋1⦌ m.edge.val] at h
+  exact h.trans (congrArg SSet.RelativeMorphism.Homotopy.h
+    ((functorSimplicialSetEdgeEquiv D D').apply_symm_apply f))
+
+variable [Small.{u} X]
+
+/-- The outer unit induces a coherent transformation from the ambient colimit cone to the
+actual trace restriction of the intermediate colimit cone. Both apices are the respective
+chosen inverse-image values. -/
+theorem exists_nestedCoconePrism
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u}))
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
+    let J := nerve (𝓕.ambientNbhds 𝓖 K)ᵒᵖ
+    let J' := nerve (𝓕.coreNbhds 𝓖 K)ᵒᵖ
+    let t := simplicialRightConeFunctor.map (𝓕.neighborhoodTrace 𝓖 K)
+    let F' := (sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F
+    ∃ (q : simplicialRightCone J ⟶ spaces.{u}) (r : simplicialRightCone J' ⟶ spaces.{u})
+      (H : SSet.Homotopy q (t ≫ r)),
+      (simplicialRightConeDiagram.app J ▷ (Δ[1] : SSet.{u + 1})) ≫ H.h =
+        (𝓕.ambientNeighborhoodUnit 𝓖 η F K).h ∧
+      IsColimitDiagram q ∧ IsColimitDiagram (t ≫ r) ∧
+      colimitConeApex q =
+        sheafValue ((sheafPullback (𝓕.nestedInclusion 𝓖)).app (op ⦋0⦌) F) K.1 ∧
+      colimitConeApex (t ≫ r) =
+        sheafValue ((sheafPullback 𝓖.inclusion).app (op ⦋0⦌) F') K.1 := by
+  let J := nerve (𝓕.ambientNbhds 𝓖 K)ᵒᵖ
+  let t := 𝓕.neighborhoodTrace 𝓖 K
+  let : Small.{u} (𝓕.ambientNbhds 𝓖 K) := inferInstanceAs (Small.{u} (Subtype _))
+  let : FunctorToTypes.Small.{u} J := small_nerve_op
+  obtain ⟨q, hq, hqc, hqa⟩ := 𝓕.exists_isColimitDiagram_nestedDirect 𝓖 F K
+  obtain ⟨r, hr, hrc, hra⟩ := 𝓕.exists_isColimitDiagram_nestedTrace 𝓖 F K
+  have hr' : simplicialRightConeDiagram.app J ≫ (simplicialRightConeFunctor.map t ≫ r) =
+      t ≫ 𝓕.coreNeighborhoodDiagram 𝓖 ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F) K := by
+    rw [← Category.assoc, ← simplicialRightConeDiagram.naturality t, Category.assoc, hr]
+    rfl
+  obtain ⟨H, hH⟩ := exists_colimitPrism (𝓕.ambientNeighborhoodUnit 𝓖 η F K) hq hr' hqc hrc
+  exact ⟨q, r, H, hH, hqc, hrc, hqa, hra⟩
+
+end CoconePrism
 
 end HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
