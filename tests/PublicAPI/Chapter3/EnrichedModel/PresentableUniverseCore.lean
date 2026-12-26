@@ -8,4 +8,5 @@ example : List Lean.Name :=
   [``Core, ``inclusion, ``hasColimitsOfShape_core, ``preservesColimitsOfShape_inclusion,
     ``isContinuous, ``toContinuousPresheaves, ``fullyFaithful_toContinuousPresheaves,
     ``preservesColimitsOfShape_toContinuousPresheaves,
-    ``isCardinalLocallyPresentable_continuousPresheaves]
+    ``isCardinalLocallyPresentable_continuousPresheaves, ``isStrongGenerator_core,
+    ``isStrongGenerator_coreImage, ``isCardinalPresentable_coreImage]

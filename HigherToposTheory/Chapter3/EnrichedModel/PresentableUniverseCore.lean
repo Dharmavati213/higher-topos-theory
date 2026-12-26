@@ -1,6 +1,7 @@
 module
 
 public import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
+public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 public import Mathlib.CategoryTheory.Limits.Preserves.Ulift
@@ -166,6 +167,91 @@ theorem isCardinalLocallyPresentable_continuousPresheaves :
   refine MorphismProperty.isLocallyPresentable_isLocal _ _ ?_
   intro X Y f hf
   exact comparisonMaps_presentable.{w, v} C κ f hf
+
+private def inclusionCompRestrictedULiftYonedaIso :
+    inclusion C κ ⋙ restrictedULiftYoneda.{v} (inclusion C κ) ≅
+      uliftYoneda.{v} (C := Core C κ) := by
+  let i := inclusion C κ
+  let ff := Functor.FullyFaithful.ofFullyFaithful i
+  refine NatIso.ofComponents (fun X ↦ NatIso.ofComponents
+    (fun Y ↦ Equiv.toIso (Equiv.ulift.trans (ff.homEquiv.symm.trans Equiv.ulift.symm))) ?_) ?_
+  · intro X Y f
+    ext g
+    change ULift.up (ff.preimage (i.map f.unop ≫ g.down)) =
+      ULift.up (f.unop ≫ ff.preimage g.down)
+    apply congrArg ULift.up
+    apply ff.map_injective
+    rw [ff.map_preimage, i.map_comp, ff.map_preimage]
+  · intro X Y f
+    ext Z g
+    change ULift.up (ff.preimage (g.down ≫ i.map f)) =
+      ULift.up (ff.preimage g.down ≫ f)
+    apply congrArg ULift.up
+    apply ff.map_injective
+    rw [ff.map_preimage, i.map_comp, ff.map_preimage]
+
+private theorem isStrongGenerator_of_dense_comp {K A B : Type*}
+    [Category* K] [Category* A] [Category* B] (G : K ⥤ A) (H : A ⥤ B) [H.Full] [H.Faithful]
+    [(G ⋙ H).IsDense] : (ObjectProperty.ofObj G.obj).IsStrongGenerator := by
+  apply ObjectProperty.IsStrongGenerator.mk_of_exists_colimitsOfShape
+  intro X
+  let E := G ⋙ H
+  let ff := Functor.FullyFaithful.ofFullyFaithful H
+  let F := CostructuredArrow.proj E (H.obj X) ⋙ G
+  let c : Cocone F := Cocone.mk X
+    { app := fun j ↦ ff.preimage j.hom
+      naturality := by
+        intro j k e
+        apply ff.map_injective
+        change H.map (F.map e ≫ ff.preimage k.hom) = H.map (ff.preimage j.hom ≫ 𝟙 X)
+        rw [Category.comp_id, H.map_comp, ff.map_preimage, ff.map_preimage]
+        exact CostructuredArrow.w e }
+  have hc : IsColimit (H.mapCocone c) :=
+    (E.denseAt (H.obj X)).ofIsoColimit (Cocone.ext (Iso.refl _) (fun j ↦ by
+      simp [c, Functor.LeftExtension.coconeAt]))
+  exact ⟨CostructuredArrow E (H.obj X), inferInstance,
+    ⟨{ diag := F
+       ι := c.ι
+       isColimit := isColimitOfReflects H hc
+       prop_diag_obj := fun j ↦ ObjectProperty.ofObj_apply G.obj j.left }⟩⟩
+
+/-- The original rank-presentable core strongly generates the original category. -/
+theorem isStrongGenerator_core : (ObjectProperty.ofObj (inclusion C κ).obj).IsStrongGenerator := by
+  let : ((inclusion C κ) ⋙ 𝟭 C).IsDense := inferInstance
+  exact isStrongGenerator_of_dense_comp (inclusion C κ) (𝟭 C)
+
+/-- The same small core strongly generates the enlarged continuous presheaves. -/
+theorem isStrongGenerator_coreImage :
+    (ObjectProperty.ofObj (inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ).obj).IsStrongGenerator := by
+  let G := inclusion C κ ⋙ toContinuousPresheaves.{w, v} C κ
+  let H := (isContinuous.{w, v} C κ).ι
+  have : (G ⋙ H).IsDense := Functor.IsDense.of_iso (inclusionCompRestrictedULiftYonedaIso.{w, v} C κ).symm
+  exact isStrongGenerator_of_dense_comp G H
+
+/-- The images of the original core objects are presentable at the same lifted rank. -/
+theorem isCardinalPresentable_coreImage (A : Core C κ) :
+    letI : Fact (Cardinal.lift.{max (w + 1) v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+    IsCardinalPresentable ((inclusion C κ ⋙ toContinuousPresheaves.{w, max (w + 1) v} C κ).obj A)
+      (Cardinal.lift.{max (w + 1) v} κ) := by
+  let rank := Cardinal.lift.{max (w + 1) v} κ
+  let : Fact rank.IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  let G := inclusion C κ ⋙ toContinuousPresheaves.{w, max (w + 1) v} C κ
+  let H := (isContinuous.{w, max (w + 1) v} C κ).ι
+  have : H.IsCardinalAccessible rank := by
+    dsimp only [H]
+    rw [isContinuous_eq_isLocal]
+    exact MorphismProperty.isCardinalAccessible_ι_isLocal _ _
+      (fun {_ _} f hf ↦ comparisonMaps_presentable.{w, v} C κ f hf)
+  have : IsCardinalPresentable (H.obj (G.obj A)) rank :=
+    isCardinalPresentable_of_iso
+      ((inclusionCompRestrictedULiftYonedaIso.{w, max (w + 1) v} C κ).symm.app A) rank
+  let ff := Functor.FullyFaithful.ofFullyFaithful H
+  let e : coyoneda.obj (op (G.obj A)) ≅ H ⋙ coyoneda.obj (op (H.obj (G.obj A))) :=
+    NatIso.ofComponents (fun _ ↦ Equiv.toIso ff.homEquiv) (by
+      intro X Y f
+      ext g
+      exact H.map_comp _ _)
+  exact Functor.isCardinalAccessible_of_natIso e.symm rank
 
 end
 
