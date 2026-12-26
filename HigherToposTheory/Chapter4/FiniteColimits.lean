@@ -7,15 +7,18 @@ public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.ConcreteJoin
+public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter2.InitialFinalObjects
 public import HigherToposTheory.Chapter2.HFinalInvariance
 public import Mathlib.AlgebraicTopology.SimplicialSet.Finite
 public import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
+import HigherToposTheory.Chapter2.CartesianFiberSequences
 import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter4.InitialObjectDuality
+import HigherToposTheory.Chapter4.UndercategoryVertexChange
 public import LeanFormalizations.Quasicategories.PointUndercategoryInitial
 import LeanFormalizations.Quasicategories.PointOvercategoryFinal
 import Mathlib.AlgebraicTopology.SimplicialSet.Skeleton
@@ -65,8 +68,7 @@ Corollary 4.4.2.5** (April 9, 2017, printed p. 296,
 @[expose] public section
 
 open CategoryTheory Limits Opposite MorphismProperty
-open LeanFormalizations.Quasicategories
-  (IsInitial isInitial_iff_boundary boundaryFirstVertex)
+open LeanFormalizations.Quasicategories (IsInitial)
 open HigherToposTheory.DiagramDecomposition
 open HigherToposTheory.DiagramDecompositionRetraction.Assembly (Shape BlockOperator reindex)
 open scoped Simplicial CategoryTheory.Prod
@@ -80,62 +82,6 @@ open SSet
 noncomputable section
 
 /-! ### Section 1: Trivial Kan fibrations, empty diagrams, and standard simplices -/
-
-/-- A trivial Kan fibration between simplicial sets preserves and reflects strongly initial
-vertices. -/
-theorem isInitial_iff_of_trivialKanFibrations {X Y : SSet.{u}} {q : X ⟶ Y}
-    (hq : trivialKanFibrations q) (x : X _⦋0⦌) :
-    IsInitial X x ↔ IsInitial Y (q.app (op ⦋0⦌) x) := by
-  have hrlp : (monomorphisms SSet.{u}).rlp q := by
-    rw [trivialKanFibrations, ← SSet.rlp_monomorphisms] at hq
-    exact hq
-  rw [isInitial_iff_boundary, isInitial_iff_boundary]
-  constructor
-  · intro hx n f hf
-    let v0 : (Δ[0] : SSet.{u}) ⟶ ∂Δ[n + 1] := SSet.yonedaEquiv.symm (boundaryFirstVertex n)
-    have hv0_mono : Mono v0 :=
-      (NatTrans.mono_iff_mono_app v0).2 fun m ↦
-        (CategoryTheory.mono_iff_injective _).2 fun a b _ ↦
-          SSet.stdSimplex.objEquiv.injective (Subsingleton.elim _ _)
-    have hsq : CommSq (SSet.yonedaEquiv.symm x) v0 q f := ⟨by
-      apply SSet.yonedaEquiv.injective
-      rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
-        Equiv.apply_symm_apply]
-      exact hf.symm⟩
-    have : HasLiftingProperty v0 q := hrlp v0 (monomorphisms.infer_property v0)
-    let f' : (∂Δ[n + 1] : SSet.{u}) ⟶ X := hsq.lift
-    have hf'_0 : f'.app (op ⦋0⦌) (boundaryFirstVertex n) = x := by
-      have h1 := congrArg SSet.yonedaEquiv hsq.fac_left
-      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
-      exact h1
-    obtain ⟨g', hg'⟩ := hx n f' hf'_0
-    exact ⟨g' ≫ q, by rw [← Category.assoc, hg', hsq.fac_right]⟩
-  · intro hy n f hf
-    have hfq : (f ≫ q).app (op ⦋0⦌) (boundaryFirstVertex n) = q.app (op ⦋0⦌) x := by
-      change q.app (op ⦋0⦌) (f.app (op ⦋0⦌) (boundaryFirstVertex n)) = _
-      rw [hf]
-    obtain ⟨h, hh⟩ := hy n (f ≫ q) hfq
-    have hsq : CommSq f (SSet.boundary (n + 1)).ι q h := ⟨hh.symm⟩
-    have : HasLiftingProperty (SSet.boundary (n + 1)).ι q :=
-      hrlp _ (monomorphisms.infer_property _)
-    exact ⟨hsq.lift, hsq.fac_left⟩
-
-/-- Every trivial Kan fibration admits a section. -/
-private theorem exists_section_of_trivialKanFibrations {X Y : SSet.{u}} {q : X ⟶ Y}
-    (hq : trivialKanFibrations q) : ∃ s : Y ⟶ X, s ≫ q = 𝟙 Y := by
-  have hrlp : (monomorphisms SSet.{u}).rlp q := by
-    rw [trivialKanFibrations, ← SSet.rlp_monomorphisms] at hq
-    exact hq
-  let K0 : SSet.{u} := (⊥ : SSet.Subcomplex (Δ[0] : SSet.{u})).toSSet
-  have hInit : Limits.IsInitial K0 := SSet.Subcomplex.isInitialBot
-  let i : K0 ⟶ Y := hInit.to Y
-  have : Mono i := by
-    refine ⟨fun {Z} a b _ ↦ ?_⟩
-    ext n z
-    exact False.elim ((a.app n z).property)
-  have hsq : CommSq (hInit.to X) i q (𝟙 Y) := ⟨hInit.hom_ext _ _⟩
-  have : HasLiftingProperty i q := hrlp i (monomorphisms.infer_property i)
-  exact ⟨hsq.lift, hsq.fac_right⟩
 
 /-- A trivial Kan fibration admits an initial vertex in its source if and only if its target does. -/
 theorem exists_isInitial_iff_of_trivialKanFibrations {X Y : SSet.{u}} {q : X ⟶ Y}
@@ -200,83 +146,6 @@ theorem isColimitDiagram_iff_isInitial_of_isInitial {K C : SSet.{u}} (hK : Limit
       rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
     exact (Equiv.symm_apply_eq SSet.yonedaEquiv).1 h3
   rw [hproj]
-
-/-- Helper: functorial action on the left factor of `simplicialJoin`, typed using `simplicialJoin`
-for clean rewriting. -/
-private abbrev joinMapLeft {A B Y : SSet.{u}} (f : A ⟶ B) :
-    simplicialJoin A Y ⟶ simplicialJoin B Y :=
-  LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (f ×ₘ 𝟙 Y)
-
-private theorem simplicialJoinInl_joinMapLeft {A B Y : SSet.{u}} (f : A ⟶ B) :
-    simplicialJoinInl A Y ≫ joinMapLeft (Y := Y) f = f ≫ simplicialJoinInl B Y :=
-  LeanFormalizations.Quasicategories.simplicialJoinInl_naturality f (𝟙 Y)
-
-private theorem simplicialJoinInr_joinMapLeft {A B Y : SSet.{u}} (f : A ⟶ B) :
-    simplicialJoinInr A Y ≫ joinMapLeft (Y := Y) f = simplicialJoinInr B Y :=
-  (LeanFormalizations.Quasicategories.simplicialJoinInr_naturality f (𝟙 Y)).trans (Category.id_comp _)
-
-private theorem joinMapLeft_id (A Y : SSet.{u}) :
-    joinMapLeft (Y := Y) (𝟙 A) = 𝟙 (simplicialJoin A Y) :=
-  CategoryTheory.Functor.map_id LeanFormalizations.Quasicategories.simplicialJoinBifunctor (A, Y)
-
-private theorem joinMapLeft_comp {A B D Y : SSet.{u}} (f : A ⟶ B) (g : B ⟶ D) :
-    joinMapLeft (Y := Y) (f ≫ g) = joinMapLeft (Y := Y) f ≫ joinMapLeft (Y := Y) g := by
-  have h : (f ≫ g) ×ₘ 𝟙 Y = (f ×ₘ 𝟙 Y) ≫ (g ×ₘ 𝟙 Y) := by
-    ext <;> simp
-  rw [joinMapLeft, h, Functor.map_comp]
-  rfl
-
-/-- Helper: `simplicialUndercategoryChange` acts on extension cones by precomposing with `k ⋆ 𝟙 Δ[0]`
-and postcomposing with `f`. -/
-private theorem simplicialUndercategoryVertexEquiv_change
-    {K' K C D : SSet.{u}} {p : K ⟶ C} {r : K' ⟶ D} (k : K' ⟶ K) (f : C ⟶ D)
-    (h : k ≫ p ≫ f = r) (c : (simplicialUndercategory p) _⦋0⦌) :
-    (simplicialUndercategoryVertexEquiv r
-      ((simplicialUndercategoryChange p k f h).app (op ⦋0⦌) c)).val =
-      joinMapLeft (Y := (Δ[0] : SSet.{u})) k ≫ ((simplicialUndercategoryVertexEquiv p c).val ≫ f) := by
-  obtain ⟨⟨pBar, hpBar⟩, rfl⟩ := (simplicialUndercategoryVertexEquiv p).symm.surjective c
-  rw [Equiv.apply_symm_apply]
-  have hcomp : simplicialJoinInl K' (Δ[0] : SSet.{u}) ≫
-      joinMapLeft (Y := (Δ[0] : SSet.{u})) k ≫ pBar ≫ f = r := by
-    rw [← Category.assoc, simplicialJoinInl_joinMapLeft, Category.assoc,
-      ← Category.assoc (simplicialJoinInl K (Δ[0] : SSet.{u})), hpBar, h]
-  have hc : (simplicialUndercategoryChange p k f h).app (op ⦋0⦌)
-      ((simplicialUndercategoryVertexEquiv p).symm ⟨pBar, hpBar⟩) =
-      SSet.yonedaEquiv ((simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨pBar, hpBar⟩ ≫
-        simplicialUndercategoryChange p k f h) := by
-    rw [simplicialUndercategoryVertexEquiv_symm_apply, SSet.yonedaEquiv_comp]
-  have hch : (simplicialUndercategoryHomEquiv p Δ[0]).symm ⟨pBar, hpBar⟩ ≫
-      simplicialUndercategoryChange p k f h =
-      (simplicialUndercategoryHomEquiv r Δ[0]).symm
-        ⟨joinMapLeft (Y := (Δ[0] : SSet.{u})) k ≫ pBar ≫ f, hcomp⟩ := by
-    apply (simplicialUndercategoryHomEquiv r Δ[0]).injective
-    apply Subtype.ext
-    rw [Equiv.apply_symm_apply, simplicialUndercategoryHomEquiv_change, Equiv.apply_symm_apply]
-    rfl
-  rw [hc, hch, ← simplicialUndercategoryVertexEquiv_symm_apply, Equiv.apply_symm_apply]
-
-/-- Helper: transport of `IsColimitDiagram` along an isomorphism of diagram shapes. -/
-private theorem isColimitDiagram_iff_of_iso {K₁ K₂ C : SSet.{u}} [C.Quasicategory]
-    (e : K₁ ≅ K₂) (pBar : simplicialJoin K₂ (Δ[0] : SSet.{u}) ⟶ C) :
-    IsColimitDiagram pBar ↔
-      IsColimitDiagram (joinMapLeft (Y := (Δ[0] : SSet.{u})) e.hom ≫ pBar) := by
-  let p : K₂ ⟶ C := simplicialJoinInl K₂ Δ[0] ≫ pBar
-  let c : (simplicialUndercategory p) _⦋0⦌ :=
-    (simplicialUndercategoryVertexEquiv p).symm ⟨pBar, rfl⟩
-  have he_cof : IsCofinal e.hom := isCofinal_of_isIso e.hom
-  have h1 : IsColimitDiagram pBar ↔ IsInitial (simplicialUndercategory p) c := Iff.rfl
-  rw [h1, he_cof.isInitial_simplicialUndercategoryRestrict_iff p c]
-  let c' := (simplicialUndercategoryChange (r := e.hom ≫ p) p e.hom (𝟙 C) (by simp)).app
-    (op ⦋0⦌) c
-  change IsInfinityColimit (e.hom ≫ p) c' ↔ _
-  rw [isInfinityColimit_iff_isColimitDiagram]
-  have hval : (simplicialUndercategoryVertexEquiv (e.hom ≫ p) c').val =
-      joinMapLeft (Y := (Δ[0] : SSet.{u})) e.hom ≫ pBar := by
-    dsimp only [c']
-    rw [simplicialUndercategoryVertexEquiv_change]
-    dsimp only [c]
-    rw [Equiv.apply_symm_apply, Category.comp_id]
-  rw [hval]
 
 /-- The final vertex `last n : Δ[0] ⟶ Δ[n]` is right anodyne (hence cofinal). -/
 theorem isRightAnodyne_stdSimplex_lastVertex (n : ℕ) :
@@ -2220,7 +2089,8 @@ private theorem subcomplex_le_skeleton_of_hasDimensionLT {K : SSet.{u}} (A : K.S
     exact x.2
   exact K.mem_skeleton x.1 ((A : SSet.{u}).dim_lt_of_nonDegenerate ⟨⟨x.1, hx⟩, hndA⟩ d)
 
-private theorem skeleton_eq_top_of_hasDimensionLT (K : SSet.{u}) (d : ℕ) [K.HasDimensionLT d] :
+/-- A simplicial set of dimension less than `d` is equal to its `d`-skeleton. -/
+theorem skeleton_eq_top_of_hasDimensionLT (K : SSet.{u}) (d : ℕ) [K.HasDimensionLT d] :
     K.skeleton d = ⊤ := by
   rw [SSet.Subcomplex.eq_top_iff_of_hasDimensionLT (K.skeleton d) d]
   intro i hi x _
