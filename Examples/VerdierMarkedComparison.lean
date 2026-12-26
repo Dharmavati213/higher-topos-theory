@@ -221,6 +221,76 @@ theorem moving_marked_fixedSide_readback :
   obtain ⟨hF, hKan, G, η, f, g, hη, hrel, hne, _⟩ := moving_marked_injectivity
   exact ⟨hF, hKan, G, η, f, g, hη, hrel, hne⟩
 
+/-- The original moving interval in the non-Kan coefficient supplies the chosen
+path for the positive-degree comparison after replacement. The degree-zero
+comparison takes the constant sphere to the component of its other endpoint. -/
+theorem moving_markedLocallyFibrantComparison (n : ℕ) :
+    ¬ (LTarget.obj (op (1 : Site))).KanComplex ∧
+    ∃ (G : Siteᵒᵖ ⥤ SSet) (η : LTarget ⟶ G), IsLocalEquivalence topology η ∧
+      let v := sourcePoint ≫ localMap
+      let p : BaseMap (1 : Site) G _⦋0⦌ := bVertex ≫ η
+      let d := pointPathOfPrism (localBot ≫ η)
+      pathEnd d 0 = simplicialPresheafMappingVertexEquiv stage.obj.left G (v ≫ η) ∧
+      pathEnd d 1 = pointRestriction stage p ∧ pathEnd d 0 ≠ pathEnd d 1 ∧
+      Nonempty (ColimitCocone (markedSource stage (n + 1) v)) ∧
+      ∃ (T : ColimitCocone (markedSource stage 0 v)) (hp : T.cocone.pt = π₀ (BaseMap (1 : Site) G)),
+        Eq.mp hp (T.cocone.ι.app (op originalMark)
+          (Quot.mk _ (constantSphere 0 (mark originalMark).hom.left v))) = π₀.mk p := by
+  obtain ⟨M, hcof, hw, _⟩ := exists_localModelStructure topology
+  let := M
+  let R := MorphismProperty.factorizationData (trivialCofibrations _) (fibrations _) (terminal.from LTarget)
+  have hG : IsFibrant R.Z := by
+    rw [isFibrant_iff, ← terminal.hom_ext R.p (terminal.from R.Z), fibration_iff]
+    exact R.hp
+  have hη : IsLocalEquivalence topology R.i := by
+    change localEquivalences topology R.i
+    rw [← hw]
+    exact R.hi.2
+  have hmono : Mono R.i := by
+    apply (NatTrans.mono_iff_mono_app R.i).2
+    have hc := R.hi.1
+    rw [hcof, injectiveCofibrations_iff] at hc
+    exact fun T => (SSet.modelCategoryQuillen.cofibration_iff _).1 (hc T)
+  let v := sourcePoint ≫ localMap
+  let p : BaseMap (1 : Site) R.Z _⦋0⦌ := bVertex ≫ R.i
+  let H := localBot ≫ R.i
+  let d := pointPathOfPrism H
+  have d₀ : pathEnd d 0 = (localTop ≫ localMap) ≫ R.i := by
+    rw [pathEnd_pointPathOfPrism, ← stdSimplex.δ_one_eq_const]
+    change presheafTensorMapRight Upper firstVertex ≫ (localBot ≫ R.i) = _
+    rw [← Category.assoc, ← relativeSquare]
+  have d₁ : pathEnd d 1 = bVertex ≫ R.i := by
+    rw [pathEnd_pointPathOfPrism, ← stdSimplex.δ_zero_eq_const]
+    change presheafTensorMapRight Upper (stdSimplex.δ (0 : Fin 2)) ≫ (localBot ≫ R.i) = _
+    rw [← Category.assoc]
+  have h₀ : pathEnd d 0 = simplicialPresheafMappingVertexEquiv stage.obj.left R.Z (v ≫ R.i) := by
+    have ht : localTop = presheafTensorFst Upper point ≫ sourcePoint := by
+      ext T : 2
+      exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [d₀, simplicialPresheafMappingVertexEquiv_apply, ht]
+    simp only [v, Category.assoc]
+    rfl
+  have h₁ : pathEnd d 1 = pointRestriction stage p := by
+    change pathEnd d 1 = (simplicialPresheafMappingPrecomp R.Z (𝟙 Upper)).app (op ⦋0⦌) p
+    rw [d₁, simplicialPresheafMappingPrecomp_id, NatTrans.id_app, types_id_apply]
+  have hne : pathEnd d 0 ≠ pathEnd d 1 := by
+    intro he
+    have h := (cancel_mono R.i).1 (d₀.symm.trans (he.trans d₁))
+    apply noStrictVertexLift (𝟙 Upper) StrictLocalAcyclic.id localTop
+    change localTop ≫ localMap = ((diagramTensorBifunctor Siteᵒᵖ).map (𝟙 Upper)).app point ≫ bVertex
+    rwa [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
+  let e := (simplicialPresheafMappingHomEquiv _ _ _).symm H
+  let path : RepresentsBasepoint v R.i p := Edge.mk (SSet.yonedaEquiv e) (by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_one_eq_const, SSet.yonedaEquiv_comp]
+    exact (pathEnd_pointPathVertex e 0).symm.trans h₀) (by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, stdSimplex.δ_zero_eq_const, SSet.yonedaEquiv_comp]
+    exact (pathEnd_pointPathVertex e 1).symm.trans h₁)
+  have hF := localFibrancyFromCover LTarget coherentIso_kanComplex
+  let T := zeroMarkedLocalComparison_of_locallyFibrant M hcof hw R.i v hG hη hF
+  let T' := pointedMarkedLocalComparison_of_locallyFibrant M hcof hw R.i v hG n p d h₀ h₁ hη hF
+  exact ⟨not_pointwiseKan, R.Z, R.i, hη, h₀, h₁, hne, ⟨T'⟩, T, rfl,
+    zeroMarkedLocalComparison_of_locallyFibrant_constant M hcof hw R.i v hG hη hF originalMark path⟩
+
 end
 
 end HigherToposTheory.LocalHornLiftingExample
