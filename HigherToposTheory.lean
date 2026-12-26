@@ -3614,6 +3614,9 @@ public import HigherToposTheory.Chapter7.WielandOrdinaryCohomologicalDimension
 public import HigherToposTheory.Chapter7.WielandPeriodAction
 public import HigherToposTheory.Chapter7.WielandPeriodColimits
 public import HigherToposTheory.Chapter7.WielandPeriodFamilies
+public import HigherToposTheory.Chapter7.WielandRestrictedSieveIndices
+public import HigherToposTheory.Chapter7.WielandSieveComponents
+public import HigherToposTheory.Chapter7.WielandSieveElements
 public import HigherToposTheory.Chapter7.WielandSingularCircleCover
 public import HigherToposTheory.Chapter7.WielandSingularHomotopyQuotient
 public import HigherToposTheory.Chapter7.WielandSpaceStalk
