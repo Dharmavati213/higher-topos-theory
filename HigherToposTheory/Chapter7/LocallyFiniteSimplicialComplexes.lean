@@ -5,6 +5,7 @@ public import Mathlib.Algebra.BigOperators.Module
 public import Mathlib.Analysis.Normed.Module.Basic
 public import Mathlib.Data.Finset.Max
 public import Mathlib.Data.Finset.Sort
+public import Mathlib.Geometry.Convex.ConvexSpace.CompactSpaceStdSimplex
 public import Mathlib.Logic.Relation
 public import Mathlib.Topology.Compactness.Compact
 public import Mathlib.Topology.ContinuousMap.Basic
@@ -264,61 +265,70 @@ theorem isClosed_closedSimplex (K : SimplicialComplex A) (s : Finset A) :
   rw [hEq]
   exact isClosed_iInter fun a ↦ isClosed_eq (continuous_apply a.1) continuous_const
 
+/-- Extending the weights by zero identifies the standard simplex on a face with the
+corresponding closed simplex of the realization. -/
+def closedSimplexHomeomorph (K : SimplicialComplex A) {s : Finset A}
+    (hs : s ∈ K.simplices) : Convexity.StdSimplex ℝ s ≃ₜ closedSimplex K s := by
+  let f (v : Convexity.StdSimplex ℝ s) (a : A) : ℝ := if ha : a ∈ s then v.weights ⟨a, ha⟩ else 0
+  let extend (v : Convexity.StdSimplex ℝ s) : Realization K :=
+    ⟨f v, fun a ↦ by
+      dsimp [f]
+      split_ifs with ha
+      · exact v.nonneg ⟨a, ha⟩
+      · exact le_rfl,
+      ⟨s, hs, fun a ha ↦ by simp [f, ha], by
+        rw [← Finset.sum_attach]
+        simpa [f] using v.total_of_fintype⟩⟩
+  let restrict (w : closedSimplex K s) : Convexity.StdSimplex ℝ s :=
+    { weights := Finsupp.equivFunOnFinite.symm (fun a ↦ w.1.1 a.1)
+      nonneg := fun a ↦ w.1.nonneg a.1
+      total := by
+        rw [Finsupp.sum_fintype _ _ (by simp)]
+        change ∑ a : s, w.1.1 a.1 = 1
+        rw [Finset.sum_coe_sort]
+        exact w.1.sum_eq_one_of_supportSimplex_subset
+          (mem_closedSimplex_iff_supportSimplex_subset.1 w.2) }
+  refine
+    { toFun := fun v ↦ ⟨extend v, fun a ha ↦ by simp [extend, f, ha]⟩
+      invFun := restrict
+      left_inv := fun v ↦ Convexity.StdSimplex.ext (Finsupp.ext fun a ↦ by
+        change f v a.1 = v.weights a
+        simp [f, a.2])
+      right_inv := fun w ↦ Subtype.ext (Realization.ext fun a ↦ by
+        change f (restrict w) a = w.1.1 a
+        by_cases ha : a ∈ s
+        · simp [f, restrict, ha]
+        · simpa [f, ha] using (w.2 a ha).symm)
+      continuous_toFun := Continuous.subtype_mk (Continuous.subtype_mk (continuous_pi fun a ↦ ?_) _) _
+      continuous_invFun := (Convexity.StdSimplex.isEmbedding_toFun_comp_weights ℝ s).continuous_iff.2
+        (continuous_pi fun a ↦ (continuous_apply a.1).comp continuous_subtype_val) }
+  by_cases ha : a ∈ s
+  · simpa [f, ha] using Convexity.StdSimplex.continuous_weights_apply ℝ (⟨a, ha⟩ : s)
+  · simp [f, ha, continuous_const]
+
+theorem closedSimplexHomeomorph_apply_weight (K : SimplicialComplex A) {s : Finset A}
+    (hs : s ∈ K.simplices) (v : Convexity.StdSimplex ℝ s) (a : s) :
+    (closedSimplexHomeomorph K hs v).1.1 a.1 = v.weights a := by
+  simp [closedSimplexHomeomorph, a.2]
+
+theorem supportSimplex_closedSimplexHomeomorph_eq_iff (K : SimplicialComplex A) {s : Finset A}
+    (hs : s ∈ K.simplices) (v : Convexity.StdSimplex ℝ s) :
+    (closedSimplexHomeomorph K hs v).1.supportSimplex = s ↔ ∀ a, 0 < v.weights a := by
+  let w := closedSimplexHomeomorph K hs v
+  constructor
+  · intro h a
+    rw [← closedSimplexHomeomorph_apply_weight K hs]
+    exact (w.1.supportSimplex_pos_iff a.1).1 (h.symm ▸ a.2)
+  · intro h
+    refine Finset.Subset.antisymm (mem_closedSimplex_iff_supportSimplex_subset.1 w.2)
+      (fun a ha ↦ (w.1.supportSimplex_pos_iff a).2 ?_)
+    rw [closedSimplexHomeomorph_apply_weight K hs v ⟨a, ha⟩]
+    exact h ⟨a, ha⟩
+
 theorem isCompact_closedSimplex (K : SimplicialComplex A) {s : Finset A} (hs : s ∈ K.simplices) :
     IsCompact (closedSimplex K s) := by
-  classical
-  let S : Set (s → ℝ) := { v | (∀ a, 0 ≤ v a) ∧ (∀ a, v a ≤ 1) ∧ ∑ a : s, v a = 1 }
-  have hS_sub : S ⊆ Set.pi Set.univ fun _ : s ↦ Set.Icc (0 : ℝ) 1 :=
-    fun v hv a _ ↦ ⟨hv.1 a, hv.2.1 a⟩
-  have hS_closed : IsClosed S := by
-    have hS_eq : S = ((⋂ a : s, { v : s → ℝ | 0 ≤ v a }) ∩ (⋂ a : s, { v : s → ℝ | v a ≤ 1 })) ∩
-        { v : s → ℝ | ∑ a : s, v a = 1 } := by
-      ext v; simp [S, and_assoc]
-    rw [hS_eq]
-    exact ((isClosed_iInter fun a ↦ isClosed_le continuous_const (_root_.continuous_apply a)).inter
-      (isClosed_iInter fun a ↦ isClosed_le (_root_.continuous_apply a) continuous_const)).inter
-      (isClosed_eq (continuous_finset_sum Finset.univ fun a _ ↦ _root_.continuous_apply a)
-        continuous_const)
-  have hS_compact : IsCompact S := (isCompact_univ_pi fun _ ↦ isCompact_Icc).of_isClosed_subset
-    hS_closed hS_sub
-  let φ : S → Realization K := fun v ↦
-    ⟨fun a ↦ if h : a ∈ s then v.1 ⟨a, h⟩ else 0,
-      fun a ↦ by dsimp only; split_ifs with h; exact v.2.1 ⟨a, h⟩; exact le_rfl,
-      ⟨s, hs, fun a ha ↦ by simp [ha], by
-        have hsum : ∑ a ∈ s, (if h : a ∈ s then v.1 ⟨a, h⟩ else 0) = ∑ a : s, v.1 a := by
-          rw [← Finset.sum_attach s (fun a ↦ if h : a ∈ s then v.1 ⟨a, h⟩ else 0)]
-          refine Finset.sum_congr rfl fun a _ ↦ ?_
-          simp [a.2]
-        rw [hsum, v.2.2.2]⟩⟩
-  have hφ_cont : Continuous φ := by
-    refine Continuous.subtype_mk (continuous_pi fun a ↦ ?_) _
-    by_cases h : a ∈ s
-    · have hEq : (fun v : S ↦ (φ v).1 a) = (fun p : s → ℝ ↦ p ⟨a, h⟩) ∘ Subtype.val := by
-        funext v; simp [φ, h]
-      change Continuous (fun v : S ↦ (φ v).1 a)
-      rw [hEq]
-      exact (_root_.continuous_apply (⟨a, h⟩ : s)).comp continuous_subtype_val
-    · have hEq : (fun v : S ↦ (φ v).1 a) = fun _ ↦ (0 : ℝ) := by
-        funext v; simp [φ, h]
-      change Continuous (fun v : S ↦ (φ v).1 a)
-      rw [hEq]
-      exact continuous_const
-  have hrange : Set.range φ = closedSimplex K s := by
-    ext w; constructor
-    · rintro ⟨v, rfl⟩ a ha; simp [φ, ha]
-    · intro hw
-      refine ⟨⟨fun a ↦ w.1 a.1, fun a ↦ w.nonneg a.1, fun a ↦ w.le_one a.1, ?_⟩, ?_⟩
-      · have hsub : w.supportSimplex ⊆ s := mem_closedSimplex_iff_supportSimplex_subset.1 hw
-        rw [Finset.sum_coe_sort s (fun a ↦ w.1 a)]
-        exact w.sum_eq_one_of_supportSimplex_subset hsub
-      · apply ext; intro a
-        change (if h : a ∈ s then w.1 a else 0) = w.1 a
-        split_ifs with h
-        · rfl
-        · exact (hw a h).symm
-  rw [← hrange]
-  have : CompactSpace S := isCompact_iff_compactSpace.1 hS_compact
-  exact isCompact_range hφ_cont
+  let : CompactSpace (closedSimplex K s) := (closedSimplexHomeomorph K hs).compactSpace
+  exact isCompact_iff_compactSpace.mpr ‹_›
 
 theorem isCompact_univ_of_isFinite (hK : K.IsFinite) :
     IsCompact (Set.univ : Set (Realization K)) := by
@@ -335,6 +345,33 @@ theorem compactSpace_of_isFinite (hK : K.IsFinite) : CompactSpace (Realization K
 /-- The boundary `|∂s| ⊆ |s|` of a closed simplex `s`. -/
 @[expose] def closedSimplexBoundary (K : SimplicialComplex A) (s : Finset A) : Set (Realization K) :=
   { w ∈ closedSimplex K s | ∃ a ∈ s, w.1 a = 0 }
+
+theorem closedSimplexHomeomorph_mem_boundary_iff (K : SimplicialComplex A) {s : Finset A}
+    (hs : s ∈ K.simplices) (v : Convexity.StdSimplex ℝ s) :
+    (closedSimplexHomeomorph K hs v).1 ∈ closedSimplexBoundary K s ↔ ∃ a, v.weights a = 0 := by
+  constructor
+  · rintro ⟨_, a, ha, hz⟩
+    exact ⟨⟨a, ha⟩, (closedSimplexHomeomorph_apply_weight K hs v ⟨a, ha⟩).symm.trans hz⟩
+  · rintro ⟨a, hz⟩
+    exact ⟨(closedSimplexHomeomorph K hs v).2, a, a.2,
+      (closedSimplexHomeomorph_apply_weight K hs v a).trans hz⟩
+
+/-- The zero-weight boundary of the standard simplex maps homeomorphically to the
+boundary of the corresponding closed simplex. -/
+def closedSimplexBoundaryHomeomorph (K : SimplicialComplex A) {s : Finset A}
+    (hs : s ∈ K.simplices) :
+    {v : Convexity.StdSimplex ℝ s // ∃ a, v.weights a = 0} ≃ₜ closedSimplexBoundary K s := by
+  let e := closedSimplexHomeomorph K hs
+  let e' := e.subtype (p := fun v : Convexity.StdSimplex ℝ s ↦ ∃ a, v.weights a = 0)
+    (q := fun w : closedSimplex K s ↦ (w : Realization K) ∈ closedSimplexBoundary K s)
+    (fun v ↦ by exact (closedSimplexHomeomorph_mem_boundary_iff K hs v).symm)
+  exact e'.trans
+    { toFun := fun w ↦ ⟨w.1.1, w.2⟩
+      invFun := fun w ↦ ⟨⟨w.1, w.2.1⟩, w.2⟩
+      left_inv := fun _ ↦ rfl
+      right_inv := fun _ ↦ rfl
+      continuous_toFun := (continuous_subtype_val.comp continuous_subtype_val).subtype_mk _
+      continuous_invFun := (continuous_subtype_val.subtype_mk _).subtype_mk _ }
 
 theorem isClosed_closedSimplexBoundary (K : SimplicialComplex A) (s : Finset A) :
     IsClosed (closedSimplexBoundary K s) := by
