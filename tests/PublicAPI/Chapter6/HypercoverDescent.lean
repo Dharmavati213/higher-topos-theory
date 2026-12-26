@@ -9,4 +9,5 @@ example : List Lean.Name := [
   ``IsInfinityTopos.hypercoverRealizationArrows_eq,
   ``IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings,
   ``IsInfinityTopos.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows,
-  ``IsInfinityTopos.isLocalizationAt_hypercoverRealizationArrows]
+  ``IsInfinityTopos.isLocalizationAt_hypercoverRealizationArrows,
+  ``IsInfinityTopos.exists_isLocalizationAt_hypercoverRealizationArrows]

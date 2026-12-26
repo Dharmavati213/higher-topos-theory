@@ -7,14 +7,17 @@ public import HigherToposTheory.Chapter6.HypercoverRealization
 import HigherToposTheory.Chapter6.ConstantHypercoverings
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
+import HigherToposTheory.Chapter7.HypercompletionExistence
 import HigherToposTheory.Chapter7.InfinityToposConnectivity
 
 /-!
 # Ordinary hypercovers and hypercompletion
 
-The ordinary hypercover realization arrows identify the hypercomplete objects and characterize
-hypercomplete ∞-topoi on the ambient universes supported by the actual slice-topos and constant
-hypercover constructions (HTT Theorem 6.5.3.12 and Corollary 6.5.3.13).
+For `IsInfinityTopos.{u, u + 1} X`, ordinary hypercover realization arrows identify the
+hypercomplete objects and characterize hypercomplete ∞-topoi (HTT Theorem 6.5.3.12 and
+Corollary 6.5.3.13). The proof follows
+[Yonoha's source route in Hub #4094](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4094#issuecomment-8077810617),
+using the original point slices in ambient universe `u + 1`.
 -/
 
 public section
@@ -65,7 +68,7 @@ theorem IsInfinityTopos.isNConnectiveObject_overcategoryVertex_iff {X : SSet.{u 
     (by rw [asIso_hom, Iso.refl_hom, Category.id_comp]; exact overEdge_comp_homMk x g) n
   exact hconn.trans (isNConnective_iff_of_edge_eq (overVertexEdgeStruct_overcategoryVertex e) n)
 
-/-- In the supported universes, the ordinary hypercover realization class is the class of
+/-- In ambient universe `u + 1`, the ordinary hypercover realization class is the class of
 ∞-connective morphisms. The slice, its realization vertex and the classified edge are the
 original ones. -/
 theorem IsInfinityTopos.hypercoverRealizationArrows_eq {X : SSet.{u + 1}}
@@ -93,7 +96,7 @@ theorem IsInfinityTopos.hypercoverRealizationArrows_eq {X : SSet.{u + 1}}
     · apply SSet.yonedaEquiv.symm.injective
       rw [← SSet.yonedaEquiv_symm_comp, SSet.comp_const, SSet.yonedaEquiv_symm_zero]
 
-/-- **HTT Theorem 6.5.3.12 in the supported ambient universes.** An ∞-topos is hypercomplete
+/-- **HTT Theorem 6.5.3.12 in ambient universe `u + 1`.** An ∞-topos is hypercomplete
 if and only if every ordinary hypercover in every actual point slice is effective. -/
 theorem IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X) :
@@ -127,14 +130,15 @@ theorem IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings {X : SSet.{u +
     exact isIso_homMk_of_edge_eq e _ he.symm
       ((isFinal_overcategoryVertex_iff e).1 (hVertex ▸ hFinal))
 
-/-- **The local-object form of HTT Corollary 6.5.3.13 in the supported ambient universes.** -/
+/-- **The local-object form of HTT Corollary 6.5.3.13 in ambient universe `u + 1`.** -/
 theorem IsInfinityTopos.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) (x : X _⦋0⦌) :
     x ∈ (hypercompletion X).obj (op ⦋0⦌) ↔ IsLocal (hypercoverRealizationArrows X) x := by
   rw [hX.hypercoverRealizationArrows_eq, mem_hypercompletion_vertex_iff]
 
-/-- A given accessible left exact hypercompletion reflector exhibits the native hypercompletion
-as the localization at the actual slice-hypercover realization arrows. -/
+/-- In ambient universe `u + 1`, an accessible left exact hypercompletion reflector exhibits
+the native hypercompletion as the localization at the actual slice-hypercover realization
+arrows. -/
 theorem IsInfinityTopos.isLocalizationAt_hypercoverRealizationArrows {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X)
     {L : X ⟶ (fullSubcategory X (hypercompleteObjects X) : SSet.{u + 1})}
@@ -152,6 +156,17 @@ theorem IsInfinityTopos.isLocalizationAt_hypercoverRealizationArrows {X : SSet.{
   rw [hclass]
   exact IsLocalizationFunctor.isLocalizationAt
     ⟨_, hL.adjunction, isFullyFaithful_fullSubcategory_ι _⟩
+
+/-- **HTT Corollary 6.5.3.13 in ambient universe `u + 1`.** The hypercompletion is obtained
+by inverting the realization morphisms of ordinary hypercovers in the actual point slices. -/
+theorem IsInfinityTopos.exists_isLocalizationAt_hypercoverRealizationArrows {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    ∃ L : X ⟶ (fullSubcategory X (hypercompleteObjects X) : SSet.{u + 1}),
+      IsLocalizationAt
+        (fun _ _ e ↦ SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows X) L := by
+  let := hX.quasicategory_ambient
+  obtain ⟨L, hL⟩ := hX.exists_accessibleLeftExactLocalization_hypercompletion
+  exact ⟨L, hX.isLocalizationAt_hypercoverRealizationArrows hL⟩
 
 end
 

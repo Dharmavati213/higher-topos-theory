@@ -26,7 +26,12 @@ private abbrev PseudoSphereSheaves : SSet.{1} :=
 example : ∃ (a x : PseudoSphereSheaves _⦋0⦌) (e : Edge a x),
     SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows PseudoSphereSheaves ∧
     IsHypercovering (SSet.const (overcategoryVertex e)) ∧
-    ¬ IsEffectiveHypercovering (SSet.const (overcategoryVertex e)) := by
+    (¬ IsEffectiveHypercovering (SSet.const (overcategoryVertex e))) ∧
+    ∃ L : PseudoSphereSheaves ⟶ (fullSubcategory PseudoSphereSheaves
+        (hypercompleteObjects PseudoSphereSheaves) : SSet.{1}),
+      IsLocalizationAt (fun _ _ f ↦
+        SSet.yonedaEquiv.symm f.edge ∈ hypercoverRealizationArrows PseudoSphereSheaves) L ∧
+      CategoryTheory.IsIso (homMk (e.map L)) := by
   let hX := isInfinityTopos_sheavesOfSpace (ULift.{1} (ULift.{0} PseudoSphere))
   let := hX.quasicategory_ambient
   obtain ⟨a, x, e, hConn, _, _, hNontrunc⟩ :=
@@ -40,9 +45,13 @@ example : ∃ (a x : PseudoSphereSheaves _⦋0⦌) (e : Edge a x),
       augmentedEmptyVertex = z := by
     apply SSet.yonedaEquiv.symm.injective
     rw [← SSet.yonedaEquiv_symm_comp, SSet.comp_const, SSet.yonedaEquiv_symm_zero]
-  refine ⟨a, x, e, ⟨a, x, e, Equiv.apply_symm_apply _ _, _, hCover, _,
-    isGeometricRealization_const z, hVertex⟩, hCover, fun hEff ↦ ?_⟩
-  have hFinal := hEff.isFinal_of_isGeometricRealization (isGeometricRealization_const z)
-  rw [hVertex] at hFinal
-  have he : CategoryTheory.IsIso (homMk e) := (isFinal_overcategoryVertex_iff e).1 hFinal
-  exact hNontrunc (-2) ((isTruncatedMorphism_neg_two_iff_isIso e).2 he)
+  have hArrow : SSet.yonedaEquiv.symm e.edge ∈ hypercoverRealizationArrows PseudoSphereSheaves :=
+    ⟨a, x, e, Equiv.apply_symm_apply _ _, _, hCover, _, isGeometricRealization_const z, hVertex⟩
+  refine ⟨a, x, e, hArrow, hCover, ?_, ?_⟩
+  · intro hEff
+    have hFinal := hEff.isFinal_of_isGeometricRealization (isGeometricRealization_const z)
+    rw [hVertex] at hFinal
+    have he : CategoryTheory.IsIso (homMk e) := (isFinal_overcategoryVertex_iff e).1 hFinal
+    exact hNontrunc (-2) ((isTruncatedMorphism_neg_two_iff_isIso e).2 he)
+  · obtain ⟨L, hL⟩ := hX.exists_isLocalizationAt_hypercoverRealizationArrows
+    exact ⟨L, hL, hL.1 e hArrow⟩
