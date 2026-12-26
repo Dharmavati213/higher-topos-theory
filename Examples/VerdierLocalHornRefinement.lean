@@ -2,8 +2,11 @@ module
 
 import all Examples.HypercoverLocalHornRefinement
 import all Examples.VerdierRelativeLifting
+import Examples.HypercoverFiniteRefinement
 import HigherToposTheory.Chapter4.SingularGroupoidCompletion
+import all HigherToposTheory.Chapter6.LocalModelStructure.SimplicialEnrichment
 import HigherToposTheory.Chapter7.VerdierLocalHornRefinement
+import HigherToposTheory.Chapter7.VerdierMarkedLifts
 
 /-!
 # A moving relative horn with a coefficient that is only locally fibrant
@@ -239,6 +242,71 @@ theorem moving_relative_boundary :
   refine ⟨W, r, l, H, hq, hl, h₀, h₁, hside, ?_⟩
   rw [h₀, h₁]
   exact noStrictVertexLift r hq.1.1 l
+
+section Marked
+
+open HypercoverIndex VerdierClasses LocalModelStructure
+
+local instance : EnrichedOrdinaryCategory SSet.{0} (Siteᵒᵖ ⥤ SSet.{0}) :=
+  diagramSimplicialEnrichment Siteᵒᵖ
+
+private abbrev stage : HypercoverIndex.Index (ObjectClass.split topology (1 : Site)) :=
+  ofAugmentation _ (𝟙 Upper)
+    (HypercoverFiniteRefinementExample.Split.id_isSplitHypercover (1 : Site) topology)
+
+private abbrev originalMark : Marked stage := marked (𝟙 stage) StrictLocalAcyclic.id
+
+private def sourcePoint : stage.obj.left ⟶ LSource where
+  app T := stdSimplex.isTerminalObj₀.from (stage.obj.left.obj T)
+  naturality _ _ _ := stdSimplex.isTerminalObj₀.hom_ext _ _
+
+private abbrev freeVertex : point ⟶ QuotientSphere.{0} 0 :=
+  pushout.inl vertexInclusion (stdSimplex.isTerminalObj₀.from vertexBoundary)
+
+private theorem exists_movingSphere :
+    ∃ y : SphereMaps 0 (mark originalMark).hom.left (sourcePoint ≫ localMap),
+      presheafTensorMapRight Upper freeVertex ≫ y.val = bVertex := by
+  let T := (diagramTensorBifunctor Siteᵒᵖ).obj Upper
+  let : T.IsLeftAdjoint := ((diagramSimplicialTensorCotensor Siteᵒᵖ).tensorHom.adj Upper).isLeftAdjoint
+  let box := (IsPushout.of_hasPushout vertexInclusion
+    (stdSimplex.isTerminalObj₀.from vertexBoundary)).map T
+  let p := pulledPoint (mark originalMark).hom.left (sourcePoint ≫ localMap)
+  have w : T.map vertexInclusion ≫ bVertex =
+      T.map (stdSimplex.isTerminalObj₀.from vertexBoundary) ≫ p := by
+    ext U : 2
+    exact (vertexBoundary_initial.isInitialObj (tensorLeft (Upper.obj U))).hom_ext _ _
+  exact ⟨⟨box.desc bVertex p w, box.inr_desc ..⟩, box.inl_desc ..⟩
+
+/-- The original zero-sphere has a marked preimage up to relative homotopy.
+Its free vertex differs from every strict postcomposition even after the
+chosen refinement, and the target has a non-Kan section. -/
+theorem moving_marked_surjectivity :
+    ¬ (LTarget.obj (op (1 : Site))).KanComplex ∧
+    ∃ (y : SphereMaps 0 (mark originalMark).hom.left (sourcePoint ≫ localMap))
+      (b : Marked stage) (r : b ⟶ originalMark)
+      (x : SphereClasses 0 (mark b).hom.left sourcePoint),
+      (markedReplacement localMap).app (op b) x =
+        (markedSource stage 0 (sourcePoint ≫ localMap)).map r.op (Quot.mk _ y) ∧
+      ∀ l : presheafTensor b.obj.left.obj.left point ⟶ LSource,
+        l ≫ localMap ≠ presheafTensorMapLeft r.hom.left.hom.left point ≫
+          presheafTensorMapRight Upper freeVertex ≫ y.val := by
+  obtain ⟨y, hy⟩ := exists_movingSphere
+  obtain ⟨b, r, x, hx⟩ := markedReplacement_surj_refine_of_locallyFibrant
+    localMap_isLocalEquivalence
+    (localFibrancyFromCover LSource LeanFormalizations.Quasicategories.kanComplex_standardPoint)
+    (localFibrancyFromCover LTarget coherentIso_kanComplex) originalMark (Quot.mk _ y)
+  let q : b.obj.left.obj.left ⟶ Upper := r.hom.left.hom.left
+  have hr : StrictLocalAcyclic topology q := by
+    have h := congrArg (fun f : b.obj.left ⟶ stage => f.hom.left) (Over.w r.hom)
+    change q ≫ 𝟙 Upper = (mark b).hom.left at h
+    have hq := (Category.comp_id q).symm.trans h
+    exact hq.symm ▸ b.property
+  refine ⟨not_pointwiseKan, y, b, r, x, hx, fun l => ?_⟩
+  change l ≫ localMap ≠ presheafTensorMapLeft q point ≫ presheafTensorMapRight Upper freeVertex ≫ y.val
+  rw [hy]
+  exact noStrictVertexLift q hr l
+
+end Marked
 
 end
 
