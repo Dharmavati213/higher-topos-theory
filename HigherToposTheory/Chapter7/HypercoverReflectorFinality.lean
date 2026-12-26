@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter7.HypercoverAugmentation
 public import LeanFormalizations.Quasicategories.ExInfinityWeakEquivalence
+public import Mathlib.CategoryTheory.Sites.Over
 import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
 import HigherToposTheory.Chapter5.SubcategoryLimitTransfer
 import all HigherToposTheory.Chapter5.StronglySaturatedLocalEquivalences
@@ -16,6 +17,8 @@ import HigherToposTheory.Chapter6.LocalModelStructure.NerveMappingComparison
 
 The original strict augmentation is a local equivalence. We compare its image under the
 specified sheafification and hypercompletion using the Book's ordinary-site model comparison.
+For a hypercover of any site object `X`, we also follow the pulled-back augmentation on
+the slice site `C/X` with the induced topology.
 This is the finality step before (5.2) in [Hoyois, *Higher Galois Theory*, §5,
 p. 13](https://hoyois.app.uni-regensburg.de/papers/highergalois.pdf#page=13), a prerequisite
 for HTT Example 7.1.6.9(2).
@@ -32,6 +35,7 @@ namespace HigherToposTheory.HypercoverFiniteRefinement
 open LocalModelStructure LocalEquivalences HypercompletePresentation
 open StrictSimplicialDiagrams EnrichedFunctorCategory
 open SSet.HomotopyCategory (homMk)
+open StrictLocalLifting
 
 universe u
 
@@ -210,9 +214,16 @@ private theorem isFinal_of_mapped_edge {D : SSet.{u + 1}} [D.Quasicategory]
     IsFinal D v :=
   isFinal_of_nonempty_iso hw ⟨(@asIso _ _ _ _ _ he).symm⟩
 
+private theorem isIso_of_final_endpoints {D : SSet.{u + 1}} [D.Quasicategory]
+    {v w : D _⦋0⦌} (e : D.Edge v w) (hv : IsFinal D v) (hw : IsFinal D w) :
+    IsIso (homMk e) :=
+  isIso_of_isTerminal
+    ((SimplicialMap.isHFinal_iff_isFinal _).2 hv).isTerminal_homotopyCategory.some
+    ((SimplicialMap.isHFinal_iff_isFinal _).2 hw).isTerminal_homotopyCategory.some _
+
 private theorem isFinal_completedHypercoverPresheaf' (J : GrothendieckTopology C)
     {X : C} (hX : IsTerminal X) {P : Cᵒᵖ ⥤ SSet.{u}} {p : P ⟶ representableSSet X}
-    (hp : IsHypercover J p)
+    (hp : IsLocalEquivalence J p)
     {a : presheaves (nerve C) ⟶ (SiteSheaves.sheavesOnSite (nerveTopology J) : SSet.{u + 1})}
     {L : (SiteSheaves.sheavesOnSite (nerveTopology J) : SSet.{u + 1}) ⟶
       (hypercompletion (SiteSheaves.sheavesOnSite (nerveTopology J) : SSet.{u + 1}) : SSet.{u + 1})}
@@ -235,7 +246,7 @@ private theorem isFinal_completedHypercoverPresheaf' (J : GrothendieckTopology C
   let hA : BifibrantFor I d.Z := ⟨isCofibrant_injective I hIcof d.Z, isFibrant_of_fibration d.p⟩
   have hi : diagramWeakEquivalences Cᵒᵖ SSet.{u} d.i := hIw ▸ d.hi.2
   have hq : IsLocalEquivalence J d.p := by
-    have hcomp : localEquivalences J (d.i ≫ d.p) := d.fac.symm ▸ hypercover_isLocalEquivalence J hp
+    have hcomp : localEquivalences J (d.i ≫ d.p) := d.fac.symm ▸ hp
     have hiLocal : localEquivalences J d.i := diagramWeakEquivalences_le_localEquivalences _ _ hi
     exact (localEquivalences J).of_precomp _ _ hiLocal hcomp
   let e := strictBifibrantArrow I hA hY d.p
@@ -293,7 +304,7 @@ theorem isFinal_completedHypercoverPresheaf (J : GrothendieckTopology C)
     (hL : IsQuasicategoryLeftAdjoint L (hypercompletion (SiteSheaves.sheavesOnSite (nerveTopology J) : SSet.{u + 1})).ι)
     (haLex : IsLeftExact a) (hLLex : IsLeftExact L) :
     IsFinal (SSet.Subcomplex.toSSet (hypercompletion (SiteSheaves.sheavesOnSite (nerveTopology J) : SSet.{u + 1}))) ((a ≫ L).app (op ⦋0⦌) (completedHypercoverPresheaf P)) :=
-  (isFinal_completedHypercoverPresheaf' J hX hp ha hL haLex hLLex).1
+  (isFinal_completedHypercoverPresheaf' J hX hp.1.isLocalEquivalence ha hL haLex hLLex).1
 
 /-- The edge induced by the original augmentation on the pointwise Ex∞ diagrams. -/
 def completedHypercoverAugmentation {X : C} {P : Cᵒᵖ ⥤ SSet.{u}} (p : P ⟶ representableSSet X) :
@@ -316,10 +327,9 @@ theorem isIso_completedHypercoverAugmentation (J : GrothendieckTopology C)
     IsIso (homMk ((completedHypercoverAugmentation p).map (a ≫ L))) := by
   let : (SiteSheaves.sheavesOnSite (nerveTopology J) : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
   let : (SSet.Subcomplex.toSSet (hypercompletion (SiteSheaves.sheavesOnSite (nerveTopology J) : SSet.{u + 1}))).Quasicategory := fullSubcategory_quasicategory _
-  obtain ⟨hs, ht⟩ := isFinal_completedHypercoverPresheaf' J hX hp ha hL haLex hLLex
-  exact isIso_of_isTerminal
-    ((SimplicialMap.isHFinal_iff_isFinal _).2 hs).isTerminal_homotopyCategory.some
-    ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory.some _
+  obtain ⟨hs, ht⟩ := isFinal_completedHypercoverPresheaf' J hX hp.1.isLocalEquivalence
+    ha hL haLex hLLex
+  exact isIso_of_final_endpoints _ hs ht
 
 /-- The actual small opposite projection takes initial values after the two named reflectors
 if each projected vertex is the completed presheaf of an original strict hypercover. -/
@@ -346,6 +356,81 @@ theorem projectedHypercoversAreFinal
   rw [hk]
   change IsInitial _ (opObjEquiv.symm ((a ≫ L).app (op ⦋0⦌) (completedHypercoverPresheaf P)))
   exact (isFinal_iff_isInitial_op _).1 (isFinal_completedHypercoverPresheaf J hX hp ha hL haLex hLLex)
+
+section RepresentableSlice
+
+variable {X : C} {P : Cᵒᵖ ⥤ SSet.{u}}
+
+/-- On the slice site, the terminal representable maps to the restriction of `yX`
+by the structural arrows of the objects over `X`. -/
+def representableSliceSection (X : C) :
+    representableSSet (Over.mk (𝟙 X)) ⟶ (Over.forget X).op ⋙ representableSSet X :=
+  Functor.whiskerRight
+    (yonedaEquiv.symm (𝟙 X) : yoneda.obj (Over.mk (𝟙 X)) ⟶ (Over.forget X).op ⋙ yoneda.obj X)
+    (Functor.const SimplexCategoryᵒᵖ)
+
+/-- In every degree, the section remembers the given arrow `T ⟶ X`. -/
+theorem representableSliceSection_app (T : Over X) (n : SimplexCategoryᵒᵖ)
+    (f : T ⟶ Over.mk (𝟙 X)) :
+    ((representableSliceSection X).app (op T)).app n f = T.hom := by
+  change f.left ≫ 𝟙 X = T.hom
+  exact Over.w f
+
+/-- The original augmentation over `X` pulled back to the terminal representable of `C/X`. -/
+def representableSliceAugmentation (p : P ⟶ representableSSet X) :
+    pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X) ⟶
+      representableSSet (Over.mk (𝟙 X)) :=
+  pullback.snd _ _
+
+/-- The comparison square of the original augmentation and its passage to the slice site. -/
+theorem isPullback_representableSliceAugmentation (p : P ⟶ representableSSet X) :
+    IsPullback (pullback.fst _ _) (representableSliceAugmentation p)
+      (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X) :=
+  IsPullback.of_hasPullback _ _
+
+private theorem strictLocalAcyclic_whiskerOver (J : GrothendieckTopology C)
+    {Q : Cᵒᵖ ⥤ SSet.{u}} {f : P ⟶ Q} (hf : StrictLocalAcyclic J f) :
+    StrictLocalAcyclic (J.over X) (Functor.whiskerLeft (Over.forget X).op f) := by
+  intro n
+  rw [locallyLift_iff_exists]
+  intro T a b w
+  obtain ⟨S, hS, lifts⟩ := (locallyLift_iff_exists J _ f).1 (hf n) T.left a b w
+  exact ⟨(Sieve.overEquiv T).symm S, J.overEquiv_symm_mem_over T S hS,
+    fun _ g hg ↦ lifts g.left ((Sieve.overEquiv_symm_iff S g).1 hg)⟩
+
+/-- The chosen slice augmentation inherits the original strict local boundary lifts. -/
+theorem strictLocalAcyclic_representableSliceAugmentation (J : GrothendieckTopology C)
+    {p : P ⟶ representableSSet X} (hp : StrictLocalAcyclic J p) :
+    StrictLocalAcyclic (J.over X) (representableSliceAugmentation p) :=
+  (strictLocalAcyclic_whiskerOver J hp).of_isPullback fun T ↦
+    ((evaluation _ _).obj T).map_isPullback (isPullback_representableSliceAugmentation p)
+
+local notation "Shv" K => SSet.Subcomplex.toSSet (SiteSheaves.sheavesOnSite (nerveTopology K))
+local notation "Hyp" K => SSet.Subcomplex.toSSet (hypercompletion (Shv K))
+
+/-- For an ordinary hypercover of any object `X`, its actual augmentation on `C/X` becomes
+an equivalence between final objects under the specified slice-site reflectors. -/
+theorem reflected_representableSliceAugmentation (J : GrothendieckTopology C)
+    {p : P ⟶ representableSSet X} (hp : IsHypercover J p)
+    {a : presheaves (nerve (Over X)) ⟶ Shv (J.over X)}
+    {L : (Shv (J.over X)) ⟶ (Hyp (J.over X))}
+    (ha : IsQuasicategoryLeftAdjoint a (SiteSheaves.sheavesOnSite (nerveTopology (J.over X))).ι)
+    (hL : IsQuasicategoryLeftAdjoint L (hypercompletion (Shv (J.over X))).ι)
+    (haLex : IsLeftExact a) (hLLex : IsLeftExact L) :
+    let R := pullback (Functor.whiskerLeft (Over.forget X).op p) (representableSliceSection X)
+    IsFinal (Hyp (J.over X)) ((a ≫ L).app (op ⦋0⦌) (completedHypercoverPresheaf R)) ∧
+      IsFinal (Hyp (J.over X)) ((a ≫ L).app (op ⦋0⦌)
+        (completedHypercoverPresheaf (representableSSet (Over.mk (𝟙 X))))) ∧
+      IsIso (homMk ((completedHypercoverAugmentation (representableSliceAugmentation p)).map
+        (a ≫ L))) := by
+  let : (Shv (J.over X)).Quasicategory := fullSubcategory_quasicategory _
+  let : (Hyp (J.over X)).Quasicategory := fullSubcategory_quasicategory _
+  have hp' := (strictLocalAcyclic_representableSliceAugmentation J hp.1).isLocalEquivalence
+  obtain ⟨hs, ht⟩ := isFinal_completedHypercoverPresheaf' (J.over X) Over.mkIdTerminal hp'
+    ha hL haLex hLLex
+  exact ⟨hs, ht, isIso_of_final_endpoints _ hs ht⟩
+
+end RepresentableSlice
 
 end
 
