@@ -11,4 +11,5 @@ example : List Lean.Name :=
     ``isCardinalLocallyPresentable_continuousPresheaves, ``isStrongGenerator_core,
     ``isStrongGenerator_coreImage, ``isCardinalPresentable_coreImage,
     ``preservesColimitsOfShape_coreImage, ``isCardinalFiltered_coreImage,
-    ``exists_cardinalFilteredCoreImagePresentation]
+    ``exists_cardinalFilteredCoreImagePresentation,
+    ``preservesColimitsOfSize_toContinuousPresheaves]
