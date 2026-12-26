@@ -15,21 +15,26 @@ used in Low, *The heart of a combinatorial model category*, Theorem 4.4(iii).
 
 open CategoryTheory Limits SmallObject
 
-universe w u
+universe w u t
 
 namespace HigherToposTheory
 
-/-- The pushout of the two coproducts indexed by the actual attaching squares
-adds no new presentability rank when that index has cardinality less than `μ`. -/
-theorem isCardinalPresentable_smallObjectFunctorObj
-    {C : Type u} [Category.{w} C] [HasCoproducts.{w} C] [HasPushouts C]
+/-- The actual cell-attachment pushout is `μ`-presentable when the attaching-square
+index has cardinality below `μ`. A small generator family can be indexed in a
+larger universe, as with the intrinsic family of a small morphism property. -/
+theorem isCardinalPresentable_smallObjectFunctorObj_of_small
+    {C : Type u} [Category.{w} C] [HasPushouts C]
     (μ : Cardinal.{w}) [Fact μ.IsRegular]
-    {I : Type w} {A B : I → C} (f : ∀ i, A i ⟶ B i)
+    {I : Type t} [Small.{w} I] {A B : I → C} (f : ∀ i, A i ⟶ B i)
     {X Y : C} (p : X ⟶ Y) [IsCardinalPresentable X μ]
+    [HasColimitsOfShape (Discrete (FunctorObjIndex f p)) C]
     (hsource : ∀ i, IsCardinalPresentable (A i) μ)
     (htarget : ∀ i, IsCardinalPresentable (B i) μ)
     (hsquares : HasCardinalLT (FunctorObjIndex f p) μ) :
     IsCardinalPresentable (functorObj f p) μ := by
+  let e := (Discrete.equivalence (equivShrink.{w} (FunctorObjIndex f p))).op
+  let : HasLimitsOfShape (Discrete (FunctorObjIndex f p))ᵒᵖ (Type w) :=
+    hasLimitsOfShape_of_equivalence e.symm
   have coproductPresentable (F : FunctorObjIndex f p → C)
       (hF : ∀ x, IsCardinalPresentable (F x) μ) : IsCardinalPresentable (∐ F) μ := by
     let (x : Discrete (FunctorObjIndex f p)) :
@@ -59,5 +64,18 @@ theorem isCardinalPresentable_smallObjectFunctorObj
     · change IsCardinalPresentable (∐ functorObjTgtFamily f p) μ
       infer_instance
   exact isCardinalPresentable_of_isColimit _ (pushoutIsPushout _ _) μ hspan
+
+/-- The cell-attachment presentability bound for a generator family indexed in
+the same universe as the rank and Hom sets. -/
+theorem isCardinalPresentable_smallObjectFunctorObj
+    {C : Type u} [Category.{w} C] [HasCoproducts.{w} C] [HasPushouts C]
+    (μ : Cardinal.{w}) [Fact μ.IsRegular]
+    {I : Type w} {A B : I → C} (f : ∀ i, A i ⟶ B i)
+    {X Y : C} (p : X ⟶ Y) [IsCardinalPresentable X μ]
+    (hsource : ∀ i, IsCardinalPresentable (A i) μ)
+    (htarget : ∀ i, IsCardinalPresentable (B i) μ)
+    (hsquares : HasCardinalLT (FunctorObjIndex f p) μ) :
+    IsCardinalPresentable (functorObj f p) μ :=
+  isCardinalPresentable_smallObjectFunctorObj_of_small μ f p hsource htarget hsquares
 
 end HigherToposTheory
