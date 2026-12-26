@@ -8,16 +8,16 @@ import HigherToposTheory.Chapter6.ConstantHypercoverings
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import HigherToposTheory.Chapter7.HypercompletionExistence
-import HigherToposTheory.Chapter7.InfinityToposConnectivity
+import HigherToposTheory.Chapter7.InfinityToposConnectivityAmbient
 
 /-!
 # Ordinary hypercovers and hypercompletion
 
-For `IsInfinityTopos.{u, u + 1} X`, ordinary hypercover realization arrows identify the
+In every ambient universe, ordinary hypercover realization arrows identify the
 hypercomplete objects and characterize hypercomplete ∞-topoi (HTT Theorem 6.5.3.12 and
 Corollary 6.5.3.13). The proof follows
 [Yonoha's source route in Hub #4094](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4094#issuecomment-8077810617),
-using the original point slices in ambient universe `u + 1`.
+using the original point slices.
 -/
 
 public section
@@ -27,7 +27,7 @@ open LeanFormalizations.Quasicategories (IsFinal)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 
-universe u w
+universe u v w
 
 namespace HigherToposTheory
 
@@ -47,17 +47,17 @@ private theorem mem_infinityConnectiveEdges_iff {X : SSet.{w}} {a x : X _⦋0⦌
   rfl
 
 /-- Connectivity of an actual slice object is connectivity of its structural edge. -/
-theorem IsInfinityTopos.isNConnectiveObject_overcategoryVertex_iff {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) {a x : X _⦋0⦌} (e : Edge a x)
+theorem IsInfinityTopos.isNConnectiveObject_overcategoryVertex_iff_anyUniverse {X : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) {a x : X _⦋0⦌} (e : Edge a x)
     (n : WithBot (WithTop ℕ)) :
     IsNConnectiveObject n (overcategoryVertex e) ↔ IsNConnective n e := by
   let := hX.quasicategory_ambient
-  let := quasicategory_simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+  let := quasicategory_simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X)
   have ht := isFinal_overcategoryVertex_id x
   obtain ⟨f, h₀, h₁⟩ := ht.exists_hom (overcategoryVertex e)
   let g := Edge.mk f h₀ h₁
   rw [isNConnectiveObject_iff ht g, isNConnective_iff_map_sliceProjection _
-    hX.connectivityAmbient.exists_isInfinityColimit]
+    hX.connectivityAmbient_anyUniverse.exists_isInfinityColimit]
   have hi : IsIso (homMk (overVertexEdgeStruct x (overcategoryVertex (Edge.id x)))) := by
     refine isIso_homMk_of_edge_eq (Edge.id x) _
       (overVertexEdgeStruct_overcategoryVertex (Edge.id x)).symm ?_
@@ -68,11 +68,11 @@ theorem IsInfinityTopos.isNConnectiveObject_overcategoryVertex_iff {X : SSet.{u 
     (by rw [asIso_hom, Iso.refl_hom, Category.id_comp]; exact overEdge_comp_homMk x g) n
   exact hconn.trans (isNConnective_iff_of_edge_eq (overVertexEdgeStruct_overcategoryVertex e) n)
 
-/-- In ambient universe `u + 1`, the ordinary hypercover realization class is the class of
+/-- The ordinary hypercover realization class is the class of
 ∞-connective morphisms. The slice, its realization vertex and the classified edge are the
 original ones. -/
-theorem IsInfinityTopos.hypercoverRealizationArrows_eq {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
+theorem IsInfinityTopos.hypercoverRealizationArrows_eq_anyUniverse {X : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) :
     hypercoverRealizationArrows X = infinityConnectiveEdges X := by
   let := hX.quasicategory_ambient
   apply Set.Subset.antisymm
@@ -80,38 +80,38 @@ theorem IsInfinityTopos.hypercoverRealizationArrows_eq {X : SSet.{u + 1}}
     have hf : f = SSet.yonedaEquiv.symm e.edge := SSet.yonedaEquiv.injective
       (he.trans (Equiv.apply_symm_apply _ _).symm)
     rw [hf, mem_infinityConnectiveEdges_iff]
-    have hS := isInfinityTopos_simplicialOvercategory hX x
-    exact (hX.isNConnectiveObject_overcategoryVertex_iff e ⊤).1
+    have hS := isInfinityTopos_simplicialOvercategory_anyUniverse hX x
+    exact (hX.isNConnectiveObject_overcategoryVertex_iff_anyUniverse e ⊤).1
       (hVertex ▸ hS.isNConnectiveObject_of_isHypercovering hU hV)
   · intro f hf
     let e := Edge.mk' (SSet.yonedaEquiv f)
     let x := X.δ 0 (SSet.yonedaEquiv f)
-    let S := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+    let S := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X)
     let : S.Quasicategory := quasicategory_simplicialOvercategory _
     let z := overcategoryVertex e
     have hz : IsNConnectiveObject ⊤ z :=
-      (hX.isNConnectiveObject_overcategoryVertex_iff e ⊤).2 hf
+      (hX.isNConnectiveObject_overcategoryVertex_iff_anyUniverse e ⊤).2 hf
     refine ⟨_, x, e, rfl, SSet.const z, ?_, SSet.const z, isGeometricRealization_const z, ?_⟩
-    · exact (isInfinityTopos_simplicialOvercategory hX x).isHypercovering_const hz
+    · exact (isInfinityTopos_simplicialOvercategory_anyUniverse hX x).isHypercovering_const_anyUniverse hz
     · apply SSet.yonedaEquiv.symm.injective
       rw [← SSet.yonedaEquiv_symm_comp, SSet.comp_const, SSet.yonedaEquiv_symm_zero]
 
-/-- **HTT Theorem 6.5.3.12 in ambient universe `u + 1`.** An ∞-topos is hypercomplete
+/-- **HTT Theorem 6.5.3.12.** An ∞-topos is hypercomplete
 if and only if every ordinary hypercover in every actual point slice is effective. -/
-theorem IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings {X : SSet.{u + 1}}
-    (hX : IsInfinityTopos.{u, u + 1} X) :
+theorem IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings_anyUniverse {X : SSet.{max (u + 1) v}}
+    (hX : IsInfinityTopos.{u, v} X) :
     hypercompletion X = ⊤ ↔
       ∀ (x : X _⦋0⦌)
         (U : SimplicialObjectIn (simplicialOvercategory (SSet.const x : Δ[0] ⟶ X))),
         IsHypercovering U → IsEffectiveHypercovering U := by
   let := hX.quasicategory_ambient
-  rw [hypercompletion_eq_top_iff, ← hX.hypercoverRealizationArrows_eq]
+  rw [hypercompletion_eq_top_iff, ← hX.hypercoverRealizationArrows_eq_anyUniverse]
   constructor
   · intro h x U hU
-    let S := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+    let S := simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X)
     let : S.Quasicategory := quasicategory_simplicialOvercategory _
-    let hS := isInfinityTopos_simplicialOvercategory hX x
-    obtain ⟨c, hc⟩ := hS.connectivityAmbient.exists_isInfinityColimit U
+    let hS := isInfinityTopos_simplicialOvercategory_anyUniverse hX x
+    obtain ⟨c, hc⟩ := hS.connectivityAmbient_anyUniverse.exists_isInfinityColimit U
     let V := (geometricRealizationVertexEquiv U).symm c
     have hV := (isGeometricRealization_iff_isInfinityColimit U V.1 V.2).2
       (by rwa [Equiv.apply_symm_apply])
@@ -125,16 +125,44 @@ theorem IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings {X : SSet.{u +
     rw [overcategoryVertex_overVertexEdgeStruct] at hFinal
     exact (isEffectiveHypercovering_iff_of_isGeometricRealization hV).2 ⟨hU, hFinal⟩
   · rintro h f ⟨a, x, e, he, U, hU, V, hV, hVertex⟩
-    let := quasicategory_simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)
+    let := quasicategory_simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{max (u + 1) v}) ⟶ X)
     have hFinal := (h x U hU).isFinal_of_isGeometricRealization hV
     exact isIso_homMk_of_edge_eq e _ he.symm
       ((isFinal_overcategoryVertex_iff e).1 (hVertex ▸ hFinal))
 
-/-- **The local-object form of HTT Corollary 6.5.3.13 in ambient universe `u + 1`.** -/
+/-- **The local-object form of HTT Corollary 6.5.3.13.** -/
+theorem IsInfinityTopos.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows_anyUniverse
+    {X : SSet.{max (u + 1) v}} (hX : IsInfinityTopos.{u, v} X) (x : X _⦋0⦌) :
+    x ∈ (hypercompletion X).obj (op ⦋0⦌) ↔ IsLocal (hypercoverRealizationArrows X) x := by
+  rw [hX.hypercoverRealizationArrows_eq_anyUniverse, mem_hypercompletion_vertex_iff]
+
+/-- Connectivity of an actual slice object in the minimal ambient universe. -/
+theorem IsInfinityTopos.isNConnectiveObject_overcategoryVertex_iff {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) {a x : X _⦋0⦌} (e : Edge a x)
+    (n : WithBot (WithTop ℕ)) :
+    IsNConnectiveObject n (overcategoryVertex e) ↔ IsNConnective n e :=
+  hX.isNConnectiveObject_overcategoryVertex_iff_anyUniverse e n
+
+/-- In the minimal ambient universe, ordinary hypercover realization arrows are ∞-connective. -/
+theorem IsInfinityTopos.hypercoverRealizationArrows_eq {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    hypercoverRealizationArrows X = infinityConnectiveEdges X :=
+  hX.hypercoverRealizationArrows_eq_anyUniverse
+
+/-- **HTT Theorem 6.5.3.12 in the minimal ambient universe.** -/
+theorem IsInfinityTopos.hypercomplete_iff_effectiveHypercoverings {X : SSet.{u + 1}}
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    hypercompletion X = ⊤ ↔
+      ∀ (x : X _⦋0⦌)
+        (U : SimplicialObjectIn (simplicialOvercategory (SSet.const x : Δ[0] ⟶ X))),
+        IsHypercovering U → IsEffectiveHypercovering U :=
+  hX.hypercomplete_iff_effectiveHypercoverings_anyUniverse
+
+/-- **The local-object form of HTT Corollary 6.5.3.13 in the minimal ambient universe.** -/
 theorem IsInfinityTopos.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) (x : X _⦋0⦌) :
-    x ∈ (hypercompletion X).obj (op ⦋0⦌) ↔ IsLocal (hypercoverRealizationArrows X) x := by
-  rw [hX.hypercoverRealizationArrows_eq, mem_hypercompletion_vertex_iff]
+    x ∈ (hypercompletion X).obj (op ⦋0⦌) ↔ IsLocal (hypercoverRealizationArrows X) x :=
+  hX.mem_hypercompletion_iff_isLocal_hypercoverRealizationArrows_anyUniverse x
 
 /-- In ambient universe `u + 1`, an accessible left exact hypercompletion reflector exhibits
 the native hypercompletion as the localization at the actual slice-hypercover realization

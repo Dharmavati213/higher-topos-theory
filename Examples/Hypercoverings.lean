@@ -2,10 +2,12 @@ module
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.SpacesLimitExistence
+import HigherToposTheory.Chapter6.CechNerveExistence
 import HigherToposTheory.Chapter6.ConnectivityLocalization
 import HigherToposTheory.Chapter6.ConnectivityUniverseLift
 import HigherToposTheory.Chapter6.GeneralizedHypercoverings
 import HigherToposTheory.Chapter6.Hypercoverings
+import HigherToposTheory.Chapter6.HypercoverDescent
 import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.HypercoverRealization
@@ -99,15 +101,18 @@ private def eval : P ≅ (SSet.uliftFunctor.{2, 1}).obj spaces.{0} :=
 
 private def cover := (IndAmbient.liftEdge.{1, 2} (spacesEdge twoToOne)).map eval.inv
 
-/-- In ambient universe `2`, the point slice of the presheaf ∞-topos on a point
-contains the nonfinal object given by the two-to-one map of discrete spaces. -/
-example :
-    IsInfinityTopos.{0, 2} (simplicialOvercategory (SSet.const
-      (eval.inv.app (op ⦋0⦌) (ULift.up ptSpace)) : (Δ[0] : SSet.{2}) ⟶ P)) ∧
-    ¬ IsFinal _ (overcategoryVertex cover) := by
-  have hP : IsInfinityTopos.{0, 2} P := InfinityToposIsSemitopos.isInfinityTopos_presheaves _
-  let := hP.quasicategory_ambient
-  refine ⟨isInfinityTopos_simplicialOvercategory_anyUniverse hP _, fun h ↦ ?_⟩
+private theorem P_topos : IsInfinityTopos.{0, 2} P :=
+  InfinityToposIsSemitopos.isInfinityTopos_presheaves _
+
+private abbrev slicePoint := eval.inv.app (op ⦋0⦌) (ULift.up ptSpace)
+private abbrev PointSlice := simplicialOvercategory (SSet.const slicePoint : (Δ[0] : SSet.{2}) ⟶ P)
+
+private theorem slice_topos : IsInfinityTopos.{0, 2} PointSlice :=
+  isInfinityTopos_simplicialOvercategory_anyUniverse P_topos _
+
+private theorem not_isFinal_cover : ¬ IsFinal PointSlice (overcategoryVertex cover) := by
+  intro h
+  let := P_topos.quasicategory_ambient
   have hIso := (isFinal_overcategoryVertex_iff cover).1 h
   have hFF := ((SimplicialMap.isGeometricEquivalence_iff _).1
     (SimplicialMap.IsCategoricalEquivalence.of_isIso eval.inv)).1
@@ -123,18 +128,55 @@ example :
     ((IndAmbient.isTruncatedMorphism_liftEdge_iff _ _).1
       ((isTruncatedMorphism_neg_two_iff_isIso e).2 he)))
 
-/-- The effective-epimorphism test by discrete targets applies to the
-two-to-one map of presheaves in ambient universe `2`. -/
-example : ∀ T : P _⦋0⦌, IsTruncatedObject 0 T → Function.Injective
-    fun φ : HomotopyCategory.mk _ ⟶ HomotopyCategory.mk T ↦ homMk cover ≫ φ := by
-  have hP : IsInfinityTopos.{0, 2} P := InfinityToposIsSemitopos.isInfinityTopos_presheaves _
+/-- In ambient universe `2`, the point slice of the presheaf ∞-topos on a point
+contains the nonfinal object given by the two-to-one map of discrete spaces. -/
+example : IsInfinityTopos.{0, 2} PointSlice ∧ ¬ IsFinal PointSlice (overcategoryVertex cover) :=
+  ⟨slice_topos, not_isFinal_cover⟩
+
+private theorem isEffectiveEpimorphism_cover : IsEffectiveEpimorphism cover := by
+  let := P_topos.quasicategory_ambient
   let : ((SSet.uliftFunctor.{2, 1}).obj spaces.{0}).Quasicategory :=
     (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
   have hEff := (IndAmbient.isEffectiveEpimorphism_liftEdge_iff.{1, 2} _).2
     isEffectiveEpimorphism_twoToOne
-  exact (hP.connectivityAmbient_anyUniverse.isEffectiveEpimorphism_iff_injective cover).1
-    (hEff.map_of_leftExact_leftAdjoint (isLeftExact_of_isIso eval.inv)
-      (isQuasicategoryLeftAdjoint_of_iso eval.symm))
+  exact hEff.map_of_leftExact_leftAdjoint (isLeftExact_of_isIso eval.inv)
+    (isQuasicategoryLeftAdjoint_of_iso eval.symm)
+
+/-- The effective-epimorphism test by discrete targets applies to the
+two-to-one map of presheaves in ambient universe `2`. -/
+example : ∀ T : P _⦋0⦌, IsTruncatedObject 0 T → Function.Injective
+    fun φ : HomotopyCategory.mk _ ⟶ HomotopyCategory.mk T ↦ homMk cover ≫ φ :=
+  (P_topos.connectivityAmbient_anyUniverse.isEffectiveEpimorphism_iff_injective cover).1
+    isEffectiveEpimorphism_cover
+
+/-- The Čech hypercover of the two-to-one map in its actual point slice has a
+nonfinal zeroth term and a final realization in the larger ambient universe. -/
+example : ∃ W V : AugmentedSimplicialObjectIn PointSlice,
+    IsEffectiveHypercovering W.forget ∧
+      (¬ IsFinal PointSlice (SSet.yonedaEquiv (W.forget.degree 0))) ∧
+      IsGeometricRealization W.forget V ∧
+      SSet.yonedaEquiv.symm (overVertexEdgeStruct slicePoint
+        (V.app (op ⦋0⦌) augmentedEmptyVertex)).edge ∈ infinityConnectiveEdges P := by
+  let := P_topos.quasicategory_ambient
+  let := slice_topos.quasicategory_ambient
+  let t := overcategoryVertex (Edge.id slicePoint)
+  have ht : IsFinal PointSlice t := (isFinal_overcategoryVertex_iff (Edge.id slicePoint)).2
+    (by rw [HomotopyCategory.homMk_id]; infer_instance)
+  obtain ⟨f, h₀, h₁⟩ := ht.exists_hom (overcategoryVertex cover)
+  let g := Edge.mk f h₀ h₁
+  have hz := (P_topos.isNConnectiveObject_overcategoryVertex_iff_anyUniverse cover 0).2
+    ((isNConnective_zero_iff _).2 isEffectiveEpimorphism_cover)
+  have hg := (isNConnective_zero_iff g).1 ((isNConnectiveObject_iff ht g).1 hz)
+  obtain ⟨W, hW⟩ := exists_isCechNerveOf_of_hasPullbacks
+    slice_topos.connectivityAmbient_anyUniverse.isCartesianFibration g
+  have hEff := isEffectiveHypercovering_of_isCechNerveOf_isFinal ht hg hW
+  obtain ⟨hCover, V, hV, hFinal⟩ := hEff
+  let z := V.app (op ⦋0⦌) augmentedEmptyVertex
+  let e := overVertexEdgeStruct slicePoint z
+  refine ⟨W, V, ⟨hCover, V, hV, hFinal⟩, hW.degree_zero.symm ▸ not_isFinal_cover, hV, ?_⟩
+  rw [← P_topos.hypercoverRealizationArrows_eq_anyUniverse]
+  exact ⟨_, slicePoint, e, Equiv.apply_symm_apply _ _, W.forget, hCover, V, hV,
+    (overcategoryVertex_overVertexEdgeStruct slicePoint z).symm⟩
 
 /-- **Positive witness 1 (non-trivial Čech hypercovering in `spaces.{0}`).**
 The Čech nerve of `twoToOne : discreteKan Bool ⟶ discreteKan PUnit` is an effective hypercovering
