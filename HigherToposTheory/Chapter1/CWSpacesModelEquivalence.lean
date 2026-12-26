@@ -860,7 +860,8 @@ private theorem maxBallToEuclideanDisk_mem_sphere (n : ℕ) (x : closedBall (0 :
       rw [← hyx, (classicalCWDiskChart n).symm_apply_apply]
     rwa [this]
 
-private def maxClosedBallToStdSimplex (n : ℕ) :
+/-- The closed unit ball for the maximum norm is homeomorphic to the standard simplex. -/
+def maxClosedBallToStdSimplex (n : ℕ) :
     closedBall (0 : Fin n → ℝ) 1 ≃ₜ StdSimplex ℝ (Fin (n + 1)) :=
   (maxBallToEuclideanDisk.{u} n).trans
     ((RealizedSimplex.diskHomeo.{u} n).symm.trans ⦋n⦌.toTopHomeo.{u})
@@ -897,7 +898,8 @@ private theorem maxClosedBallToStdSimplex_mem_boundary (n : ℕ) (x : closedBall
     rw [(RealizedSimplex.diskHomeo.{u} n).apply_symm_apply]
     rfl
 
-private theorem maxClosedBallToStdSimplex_positive_iff (n : ℕ) (x : closedBall (0 : Fin n → ℝ) 1) :
+/-- The chart sends the open ball to the points with strictly positive barycentric weights. -/
+theorem maxClosedBallToStdSimplex_positive_iff (n : ℕ) (x : closedBall (0 : Fin n → ℝ) 1) :
     (∀ j, 0 < (maxClosedBallToStdSimplex.{u} n x).weights j) ↔
       x.val ∈ Metric.ball (0 : Fin n → ℝ) 1 := by
   have hneg : (∃ j, (maxClosedBallToStdSimplex.{u} n x).weights j = 0) ↔
