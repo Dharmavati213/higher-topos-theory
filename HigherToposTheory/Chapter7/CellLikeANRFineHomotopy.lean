@@ -889,6 +889,15 @@ theorem maxDim_anti {κ₁ κ₂ : Finset V} (h12 : κ₁ ⊆ κ₂) (h1ne : κ�
   exact (@Finset.mem_filter _ _ (Classical.decPred _) _ _).2
     ⟨K.mem_starSimplices.2 ⟨hτK, hκ₂τ (h12 h1ne.choose_spec)⟩, h12.trans hκ₂τ⟩
 
+theorem maxDim_le {κ : Finset V} {d : ℕ}
+    (h : ∀ τ ∈ K.simplices, κ ⊆ τ → τ.card - 1 ≤ d) : K.maxDim κ ≤ d := by
+  dsimp only [maxDim]
+  split_ifs with hne
+  · refine Finset.sup_le fun τ hτ ↦ ?_
+    obtain ⟨hτStar, hκτ⟩ := (@Finset.mem_filter _ _ (Classical.decPred _) _ _).1 hτ
+    exact h τ (K.mem_starSimplices.1 hτStar).1 hκτ
+  · exact Nat.zero_le d
+
 end LocallyFiniteComplex
 
 /-- **Locally finite nerve domination for locally compact, `σ`-compact ANRs.**
