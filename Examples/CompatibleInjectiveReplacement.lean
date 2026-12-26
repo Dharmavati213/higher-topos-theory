@@ -1,7 +1,7 @@
 module
 
 import HigherToposTheory.Chapter1.TrivialModelStructure
-import HigherToposTheory.Chapter3.EnrichedModel.CompatibleInjectiveReplacement
+import HigherToposTheory.Chapter3.EnrichedModel.BoundedInjectiveReplacement
 import LeanFormalizations.Quasicategories.FilteredUniverse
 import Mathlib.CategoryTheory.ComposableArrows.Basic
 import Mathlib.CategoryTheory.Limits.Preserves.Ulift
@@ -40,6 +40,34 @@ private theorem injectiveFibrations_types :
         ((diagramWeakEquivalences_iff i).1 hi.2 j)
     let := NatIso.isIso_of_isIso_app i
     infer_instance
+
+/-- Actual bounded injective tests detect the map from the lifted Boolean
+inclusion diagram to the terminal diagram. -/
+example :
+    ∃ H : MorphismProperty (Fin 2 ⥤ Type 1),
+      H.rlp = injectiveFibrations (Fin 2) (Type 1) ∧
+        H.rlp ((Functor.isTerminalConst (Fin 2) terminalIsTerminal).from (moving ⋙ liftTypes)) := by
+  let G := ofHoms (fun _ : Unit ↦ 𝟙 (PUnit.{2} : Type 1))
+  let : IsSmall.{1} G := isSmall_ofHoms _
+  have hGrlp : G.rlp = fibrations (Type 1) := by
+    ext X Y p
+    refine ⟨fun _ ↦ trivial, fun _ ↦ ?_⟩
+    rintro _ _ _ ⟨⟨⟩⟩
+    infer_instance
+  have hG : trivialCofibrations (Type 1) = weakSaturation.{1} G := by
+    rw [weakSaturation_eq_llp_rlp_of_isLocallyPresentable, hGrlp, fibrations_llp]
+  have : Fact (Cardinal.lift.{1} Cardinal.aleph0.{0}).IsRegular :=
+    ⟨Cardinal.isRegular_lift_iff.mpr Cardinal.fact_isRegular_aleph0.out⟩
+  have hPoint : IsCardinalPresentable (PUnit.{2} : Type 1) (Cardinal.lift.{1} Cardinal.aleph0.{0}) :=
+    (hasCardinalLT_of_finite PUnit.{2} _ (by simp)).isCardinalPresentable
+  obtain ⟨_, _, _, _, H, _, hH, _, _⟩ :=
+    exists_injectiveFibrationGenerators_at_lifted_rank (K := Fin 2) Cardinal.aleph0.{0} G hG
+      (by
+        rintro ⟨⟨X, Y, f⟩, hf⟩
+        change G f at hf
+        obtain ⟨⟨⟩⟩ := hf
+        exact ⟨hPoint, hPoint⟩)
+  exact ⟨H, hH, by rw [hH, injectiveFibrations_types]; trivial⟩
 
 /-- The enlarged diagram has the lifted inclusion of booleans into an option
 type as its nonidentity structure map. Its strict limit needs only the
