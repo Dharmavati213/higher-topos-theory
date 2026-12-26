@@ -628,6 +628,53 @@ theorem areHomotopic_realizationDerived_of_generators
     (fun {_} _ c hc ↦ hAdj.isColimitDiagram_comp c hc) hf'
     ((realizationDerivedYoneda_areHomotopic K T S g hM hg hBif hf).trans hGenerators)
 
+section CommonTarget
+
+variable {M' : Type (u + 1)} [Category.{u} M'] [EnrichedOrdinaryCategory V M'] [ModelCategory M']
+  [HasColimitsOfShape (Discrete (R K)) M'] [HasColimitsOfShape (Discrete (R K × R K)) M']
+  [HasCoequalizers M']
+
+local instance : ModelCategory (U M') := transportModelToForgetEnrichment M'
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Two actual left derived weighted transitions on the canonical projective source agree
+after a supplied target equivalence when their original coefficient diagrams agree there. -/
+theorem areHomotopic_realizationDerived_comp_of_generators
+    (hM : IsSimplicialModelCategory.{u} M) (hg : ∀ a : R K, IsCofibrant (g.obj a))
+    (hBif : ∀ a : R K, Bifibrant M (g.obj a))
+    (T' : EnrichedTensors V M') (S' : EnrichedCotensors V M')
+    (g' : EnrichedFunctor V (R K) M')
+    (hM' : IsSimplicialModelCategory.{u} M') (hg' : ∀ a : R K, IsCofibrant (g'.obj a))
+    (hBif' : ∀ a : R K, Bifibrant M' (g'.obj a))
+    {f : projectivePresheafNerve K ⟶ nerveOf (BifibrantCategory M)}
+    {f' : projectivePresheafNerve K ⟶ nerveOf (BifibrantCategory M')}
+    (hf : (realizationDerivedAdjunctionOnNerves K T S g hM hg).IsAssociatedLeft f)
+    (hf' : (realizationDerivedAdjunctionOnNerves K T' S' g' hM' hg').IsAssociatedLeft f')
+    (hPresentable : IsPresentableQuasicategory.{u, u + 1} (nerveOf (BifibrantCategory M')))
+    {e : nerveOf (BifibrantCategory M) ⟶ nerveOf (BifibrantCategory M')}
+    (he : SSet.categoricalEquivalences e)
+    (hGenerators : AreHomotopic (projectiveYonedaCoefficientDiagram K g hBif ≫ e)
+      (projectiveYonedaCoefficientDiagram K g' hBif')) :
+    AreHomotopic (f ≫ e) f' := by
+  let adj := realizationDerivedAdjunctionOnNerves K T S g hM hg
+  let adj' := realizationDerivedAdjunctionOnNerves K T' S' g' hM' hg'
+  let : (projectivePresheafNerve K).Quasicategory := adj.sourceQuasicategory
+  let : (nerveOf (BifibrantCategory M)).Quasicategory := adj.targetQuasicategory
+  let : (nerveOf (BifibrantCategory M')).Quasicategory := adj'.targetQuasicategory
+  obtain ⟨r, hr⟩ := adj.exists_isAssociatedRight adj.cartesian
+  have hAdj : IsQuasicategoryLeftAdjoint f r := ⟨adj, hf, hr⟩
+  have hPreserves : PresheafUniversalProperty.PreservesSmallColimits (f ≫ e) := by
+    intro _ _ c hc
+    rw [← Category.assoc]
+    exact (isColimitDiagram_comp_iff_of_categoricalEquivalences he _).2
+      (hAdj.isColimitDiagram_comp c hc)
+  have h := (realizationDerivedYoneda_areHomotopic K T S g hM hg hBif hf).comp_right e
+  rw [Category.assoc] at h
+  exact (areHomotopic_realizationDerived_of_generators K T' S' g' hM' hg' hBif'
+    hf' hPresentable hPreserves (hGenerators.symm.trans h.symm)).symm
+
+end CommonTarget
+
 end
 
 end HigherToposTheory.ProjectiveYoneda

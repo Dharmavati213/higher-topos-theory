@@ -4,7 +4,9 @@ import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
+import HigherToposTheory.Chapter1.SimplicialHomotopyColimitRealization
 import HigherToposTheory.Chapter2.CoherentNerveEdge
+import HigherToposTheory.Chapter5.CombinatorialModelPresentabilityComplete
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 
 /-!
@@ -247,6 +249,31 @@ example :
       simplicialModel coefficientCofibrant coefficientBifibrant (ULift.up target),
     f, hf, realizationDerivedYoneda_areHomotopic I tensor cotensor coefficient
       simplicialModel coefficientCofibrant coefficientBifibrant hf⟩
+
+private local instance : ModelCategory (ForgetEnrichment SSet.{0} SSet.{0}) :=
+  transportModelToForgetEnrichment SSet.{0}
+
+private abbrev nativeSpaces := ObjectPresentation.nerve (BifibrantCategory SSet.{0})
+
+-- Compare two actual left transitions on the presheaf nerve of the walking arrow.
+set_option backward.isDefEq.respectTransparency false in
+example {f f' : projectivePresheafNerve I ⟶ nativeSpaces}
+    (hf : (realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant).IsAssociatedLeft f)
+    (hf' : (realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant).IsAssociatedLeft f') :
+    AreHomotopic f f' := by
+  have hPresentable : IsPresentableQuasicategory.{0, 1} nativeSpaces :=
+    isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial SSet.{0}
+      (isCombinatorialModelCategory_forgetEnrichment SSet.{0}
+        SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory)
+      (forgetIsSimplicialModel simplicialModel)
+  have h := areHomotopic_realizationDerived_comp_of_generators I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant coefficientBifibrant tensor cotensor coefficient
+    simplicialModel coefficientCofibrant coefficientBifibrant hf hf' hPresentable
+    (e := 𝟙 nativeSpaces) (SSet.categoricalEquivalences.of_isIso _)
+    (by rw [Category.comp_id]; exact AreHomotopic.refl _)
+  simpa only [Category.comp_id] using h
 
 end WeightedArrow
 
