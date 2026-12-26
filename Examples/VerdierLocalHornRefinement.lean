@@ -256,6 +256,15 @@ private abbrev stage : HypercoverIndex.Index (ObjectClass.split topology (1 : Si
 
 private abbrev originalMark : Marked stage := marked (𝟙 stage) StrictLocalAcyclic.id
 
+private theorem strictLocalAcyclic_toOriginalMark {b : Marked stage}
+    (r : b ⟶ originalMark) : StrictLocalAcyclic topology r.hom.left.hom.left := by
+  let q : b.obj.left.obj.left ⟶ Upper := r.hom.left.hom.left
+  have h := congrArg (fun f : b.obj.left ⟶ stage => f.hom.left) (Over.w r.hom)
+  change q ≫ 𝟙 Upper = (mark b).hom.left at h
+  have hq := (Category.comp_id q).symm.trans h
+  change StrictLocalAcyclic topology q
+  exact hq.symm ▸ b.property
+
 private def sourcePoint : stage.obj.left ⟶ LSource where
   app T := stdSimplex.isTerminalObj₀.from (stage.obj.left.obj T)
   naturality _ _ _ := stdSimplex.isTerminalObj₀.hom_ext _ _
@@ -296,15 +305,71 @@ theorem moving_marked_surjectivity :
     (localFibrancyFromCover LSource LeanFormalizations.Quasicategories.kanComplex_standardPoint)
     (localFibrancyFromCover LTarget coherentIso_kanComplex) originalMark (Quot.mk _ y)
   let q : b.obj.left.obj.left ⟶ Upper := r.hom.left.hom.left
-  have hr : StrictLocalAcyclic topology q := by
-    have h := congrArg (fun f : b.obj.left ⟶ stage => f.hom.left) (Over.w r.hom)
-    change q ≫ 𝟙 Upper = (mark b).hom.left at h
-    have hq := (Category.comp_id q).symm.trans h
-    exact hq.symm ▸ b.property
   refine ⟨not_pointwiseKan, y, b, r, x, hx, fun l => ?_⟩
   change l ≫ localMap ≠ presheafTensorMapLeft q point ≫ presheafTensorMapRight Upper freeVertex ≫ y.val
   rw [hy]
-  exact noStrictVertexLift q hr l
+  exact noStrictVertexLift q (strictLocalAcyclic_toOriginalMark r) l
+
+private def pointDiagramTerminal : IsTerminal LSource :=
+  Functor.isTerminalConst _ stdSimplex.isTerminalObj₀
+
+private abbrev collapse : LTarget ⟶ LSource := pointDiagramTerminal.from LTarget
+
+private theorem collapse_isLocalEquivalence : IsLocalEquivalence topology collapse := by
+  apply diagramWeakEquivalences_le_localEquivalences topology
+  intro T
+  obtain ⟨T⟩ := T
+  fin_cases T
+  · exact simplicialGeometricWeakEquivalences_of_isWeaklyContractible _
+      coherentIso_isWeaklyContractible (isWeaklyContractible_stdSimplex ⦋0⦌)
+  · exact simplicialGeometricWeakEquivalences_of_isWeaklyContractible _
+      (isWeaklyContractible_stdSimplex ⦋1⦌) (isWeaklyContractible_stdSimplex ⦋0⦌)
+
+/-- The two original zero-spheres become homotopic in the point diagram.
+Their lifted fixed-side homotopy has distinct ends even after refinement,
+and its coefficient has a non-Kan section. -/
+theorem moving_marked_injectivity_boundary :
+    ¬ (LTarget.obj (op (1 : Site))).KanComplex ∧
+    ∃ (y : SphereMaps 0 (mark originalMark).hom.left (sourcePoint ≫ localMap))
+      (b : Marked stage) (r : b ⟶ originalMark),
+      let x := constantSphere 0 (mark originalMark).hom.left (sourcePoint ≫ localMap)
+      SphereRel (markedPullback r x) (markedPullback r y) ∧
+        (markedPullback r x).val ≠ (markedPullback r y).val := by
+  obtain ⟨y, hy⟩ := exists_movingSphere
+  let x := constantSphere 0 (mark originalMark).hom.left (sourcePoint ≫ localMap)
+  have h : SphereRel (postSphere x collapse) (postSphere y collapse) :=
+    ⟨pointDiagramTerminal.from _, pointDiagramTerminal.hom_ext _ _,
+      pointDiagramTerminal.hom_ext _ _, pointDiagramTerminal.hom_ext _ _⟩
+  obtain ⟨b, r, hr⟩ := markedSphereRel_refine_of_locallyFibrant collapse_isLocalEquivalence
+    (localFibrancyFromCover LTarget coherentIso_kanComplex)
+    (localFibrancyFromCover LSource LeanFormalizations.Quasicategories.kanComplex_standardPoint)
+    originalMark x y h
+  refine ⟨not_pointwiseKan, y, b, r, hr, fun e => ?_⟩
+  let q : b.obj.left.obj.left ⟶ Upper := r.hom.left.hom.left
+  let m : Upper ⟶ Upper := (mark originalMark).hom.left
+  let p : Upper ⟶ LSource := sourcePoint
+  let a := presheafTensorMapRight b.obj.left.obj.left freeVertex
+  let t := presheafTensorMapLeft q (QuotientSphere 0)
+  let s := presheafTensorFst Upper (QuotientSphere 0)
+  let l := a ≫ t ≫ s ≫ m ≫ p
+  apply noStrictVertexLift q (strictLocalAcyclic_toOriginalMark r) l
+  calc
+    l ≫ localMap =
+        presheafTensorMapRight b.obj.left.obj.left freeVertex ≫ (markedPullback r x).val := by
+      rw [markedPullback_val]
+      change l ≫ localMap = a ≫ t ≫ s ≫ m ≫ p ≫ localMap
+      simp only [l, Category.assoc]
+    _ = presheafTensorMapLeft q point ≫ bVertex := by
+      rw [e, markedPullback_val]
+      let g : presheafTensor Upper (QuotientSphere 0) ⟶ LTarget := y.val
+      have hg : presheafTensorMapRight Upper freeVertex ≫ g = bVertex := hy
+      have hnat := ((diagramTensorBifunctor Siteᵒᵖ).map q).naturality freeVertex
+      change presheafTensorMapRight b.obj.left.obj.left freeVertex ≫
+          presheafTensorMapLeft q (QuotientSphere 0) =
+        presheafTensorMapLeft q point ≫ presheafTensorMapRight Upper freeVertex at hnat
+      change presheafTensorMapRight b.obj.left.obj.left freeVertex ≫
+        presheafTensorMapLeft q (QuotientSphere 0) ≫ g = _
+      rw [← Category.assoc, hnat, Category.assoc, hg]
 
 end Marked
 

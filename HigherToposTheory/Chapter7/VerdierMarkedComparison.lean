@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter7.VerdierMarkedLifts
 public import HigherToposTheory.Chapter7.VerdierMarkedTarget
+public import HigherToposTheory.Chapter7.LocalHornLifting
 public import HigherToposTheory.Chapter7.HypercoverAugmentation
 public import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
 public import HigherToposTheory.Chapter6.LocalModelStructure.FibrantLocality
@@ -121,6 +122,20 @@ theorem mappingAugmentation (hG : letI := M; IsFibrant G)
   exact ⟨T.mappingKanComplex hT _ _, T.mappingKanComplex hT _ _,
     (isIso_derivedMappingInto_map_iff T hT G q).1 inferInstance⟩
 
+include hMcof hMw in
+/-- Equality of the marked replacement classes gives a single cylinder on the
+same strict marked stage. Both endpoints are the original postcomposed spheres,
+and the cylinder fixes the pulled-back point throughout. -/
+theorem sphereRel_of_markedReplacement_class_eq (hG : letI := M; IsFibrant G)
+    (η : F ⟶ G) {n : ℕ} (a : Marked V)
+    {f g : SphereMaps n (mark a).hom.left v}
+    (h : (markedReplacement η).app (op a) (Quot.mk _ f) =
+      (markedReplacement η).app (op a) (Quot.mk _ g)) :
+    SphereRel (postSphere f η) (postSphere g η) := by
+  let := (mappingAugmentation J M hMcof hMw hG (A.isHypercover _ a.obj.left.property)).2.1
+  rw [markedReplacement_app_mk, markedReplacement_app_mk] at h
+  exact sphereRel_of_class_eq h
+
 end Augmentation
 
 /-- Reindex the original target cocone along the opposite of the initial
@@ -156,6 +171,37 @@ theorem pointwiseKan_of_localFibrant : ∀ T, (G.obj T).KanComplex := by
   intro T
   exact (congrFun bifibrantObjects_top_eq (G.obj T)).mp (kan_of_isFibrant_projective C G h T)
 
+
+private theorem localHornLifts_of_pointwiseKan {P : Cᵒᵖ ⥤ SSet.{u}}
+    (hP : ∀ T, (P.obj T).KanComplex) : LocalHornLifts J (terminal.from P) := by
+  intro n k
+  rw [locallyLift_iff_exists]
+  intro T a b _
+  refine ⟨⊤, J.top_mem T, fun W q _ => ?_⟩
+  obtain ⟨l, hl⟩ := (kanComplex_iff_hornFilling _).1 (hP (op W)) n k (a ≫ P.map q.op)
+  let hterm := IsTerminal.isTerminalObj ((evaluation Cᵒᵖ SSet.{u}).obj (op W)) _
+    (terminalIsTerminal (C := Cᵒᵖ ⥤ SSet.{u}))
+  exact ⟨l, hl, hterm.hom_ext _ _⟩
+
+variable {v} in
+include hMcof hMw hG in
+/-- Equality after the actual local-model fibrant replacement can be read back
+on one strict acyclic refinement of the original marked stage. The source
+presheaf need only have local horn lifts. -/
+theorem markedReplacement_inj_refine_of_locallyFibrant {n : ℕ}
+    (hη : IsLocalEquivalence J η) (hF : LocalHornLifts J (terminal.from F))
+    (a : Marked V) (x y : SphereClasses n (mark a).hom.left v)
+    (h : (markedReplacement η).app (op a) x = (markedReplacement η).app (op a) y) :
+    ∃ (b : Marked V) (r : b ⟶ a), (markedSource V n v).map r.op x =
+      (markedSource V n v).map r.op y := by
+  obtain ⟨f, rfl⟩ := Quot.mk_surjective x
+  obtain ⟨g, rfl⟩ := Quot.mk_surjective y
+  have hrel := sphereRel_of_markedReplacement_class_eq J M hMcof hMw hG η a h
+  have hGlocal := localHornLifts_of_pointwiseKan (J := J) (pointwiseKan_of_localFibrant M hMcof hMw hG)
+  obtain ⟨b, r, hr⟩ := markedSphereRel_refine_of_locallyFibrant hη hF hGlocal a f g hrel
+  refine ⟨b, r, ?_⟩
+  rw [markedSource_map_mk, markedSource_map_mk]
+  exact Quot.sound hr
 
 section Positive
 

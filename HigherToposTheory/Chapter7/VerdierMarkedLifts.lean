@@ -433,6 +433,35 @@ theorem markedReplacement_surj_refine
       (markedReplacement η).app (op b) x = (markedSource V n (v ≫ η)).map r.op y :=
   markedReplacement_surj_refine_of_strictPathTarget (strictLocalAcyclic_pathTarget J η hF hG hη) a y
 
+private theorem markedSphereRel_refine_of_strictPathTarget
+    (hη : StrictLocalAcyclic J (pathTarget η)) (a : Marked V)
+    (f g : SphereMaps n (mark a).hom.left v)
+    (h : SphereRel (postSphere f η) (postSphere g η)) :
+    ∃ (b : Marked V) (r : b ⟶ a), SphereRel (markedPullback r f) (markedPullback r g) := by
+  obtain ⟨top, bot, sq⟩ := exists_prescribedSphereSquare f g h
+  let B := sphereBoundary.{u} n
+  let : Mono B.ι := SSet.mono_pushoutProduct B
+  let : (((curriedTensor SSet.{u}).obj (QuotientSphere.{u} n)).obj Δ[1]).Finite :=
+    inferInstanceAs ((QuotientSphere.{u} n ⊗ (Δ[1] : SSet.{u})).Finite)
+  obtain ⟨w, r, H, _, hr, hl, _, _, _⟩ :=
+    exists_acyclic_relativeLift_of_strictPathTarget hη B.ι top.top bot sq
+  refine ⟨refinedMark a r hr, refinedArrow a r hr, ?_⟩
+  rw [refinedArrow_pullback, refinedArrow_pullback]
+  exact sphereRel_of_prescribedSphereLift r.hom.left top H hl
+
+/-- A fixed-side homotopy between the postcomposed spheres lifts along a local
+equivalence of locally fibrant coefficients after an acyclic marked refinement.
+The lifted cylinder has the restrictions of the original spheres as its two
+endpoints and fixes the restriction of the original point. -/
+theorem markedSphereRel_refine_of_locallyFibrant
+    (hη : IsLocalEquivalence J η) (hF : LocalHornLifts J (Limits.terminal.from F))
+    (hG : LocalHornLifts J (Limits.terminal.from G)) (a : Marked V)
+    (f g : SphereMaps n (mark a).hom.left v)
+    (h : SphereRel (postSphere f η) (postSphere g η)) :
+    ∃ (b : Marked V) (r : b ⟶ a), SphereRel (markedPullback r f) (markedPullback r g) :=
+  markedSphereRel_refine_of_strictPathTarget
+    (strictLocalAcyclic_pathTarget_of_locallyFibrant J η hF hG hη) a f g h
+
 /-- An equality of the actual replacement classes gives a fixed-side sphere
 homotopy and hence equality after an actual strict marked refinement. -/
 theorem markedReplacement_inj_refine
@@ -446,15 +475,11 @@ theorem markedReplacement_inj_refine
   obtain ⟨f, rfl⟩ := Quot.mk_surjective x
   obtain ⟨g, rfl⟩ := Quot.mk_surjective y
   change Quot.mk SphereRel (postSphere f η) = Quot.mk SphereRel (postSphere g η) at h
-  obtain ⟨top, bot, sq⟩ := exists_prescribedSphereSquare f g (sphereRel_of_class_eq h)
-  let B := sphereBoundary.{u} n
-  let : Mono B.ι := SSet.mono_pushoutProduct B
-  let : (((curriedTensor SSet.{u}).obj (QuotientSphere.{u} n)).obj Δ[1]).Finite :=
-    inferInstanceAs ((QuotientSphere.{u} n ⊗ (Δ[1] : SSet.{u})).Finite)
-  obtain ⟨w, r, H, _, hr, hl, _, _, _⟩ := exists_acyclic_relativeLift hη hF hG B.ι top.top bot sq
-  refine ⟨refinedMark a r hr, refinedArrow a r hr, ?_⟩
-  rw [markedSource_map_mk, markedSource_map_mk, refinedArrow_pullback, refinedArrow_pullback]
-  exact Quot.sound (sphereRel_of_prescribedSphereLift r.hom.left top H hl)
+  obtain ⟨b, r, hr⟩ := markedSphereRel_refine_of_strictPathTarget
+    (strictLocalAcyclic_pathTarget J η hF hG hη) a f g (sphereRel_of_class_eq h)
+  refine ⟨b, r, ?_⟩
+  rw [markedSource_map_mk, markedSource_map_mk]
+  exact Quot.sound hr
 
 
 end Marked

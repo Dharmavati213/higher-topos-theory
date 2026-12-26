@@ -5,6 +5,9 @@ import all HigherToposTheory.Chapter7.VerdierBasepoint
 import all HigherToposTheory.Chapter7.RelativeNerveMappingSections
 import all Examples.VerdierBasepoint
 import Examples.HypercoverFiniteRefinement
+import all Examples.HypercoverLocalHornRefinement
+import all Examples.VerdierLocalHornRefinement
+import all HigherToposTheory.Chapter7.VerdierSphereCoordinates
 
 /-! The local comparison in both degrees at an original moving global point. -/
 
@@ -118,3 +121,106 @@ theorem moving_markedLocalComparison (n : ℕ) :
 end
 
 end HigherToposTheory.VerdierMarkedComparisonExample
+
+namespace HigherToposTheory.LocalHornLiftingExample
+
+open HypercoverIndex HypercoverFiniteRefinement LocalModelStructure StrictLocalLifting VerdierClasses
+open VerdierRelativeLifting.MovingExample (point interval firstVertex)
+
+noncomputable section
+
+attribute [local instance] kanQuillenModelCategory
+
+local instance : EnrichedOrdinaryCategory SSet (Siteᵒᵖ ⥤ SSet) := diagramSimplicialEnrichment Siteᵒᵖ
+
+/-- The original coefficient has a non-Kan section. Its two zero-spheres
+have distinct images in an actual fibrant replacement, where equality of
+their classes gives a cylinder on the original mark and equality after
+an actual strict refinement. -/
+theorem moving_marked_injectivity :
+    LocalHornLifts topology (terminal.from LTarget) ∧
+    ¬ (LTarget.obj (op (1 : Site))).KanComplex ∧
+    ∃ (G : Siteᵒᵖ ⥤ SSet) (η : LTarget ⟶ G)
+      (f g : SphereMaps 0 (mark originalMark).hom.left (sourcePoint ≫ localMap)),
+      IsLocalEquivalence topology η ∧
+      SphereRel (postSphere f η) (postSphere g η) ∧ (postSphere f η).val ≠ (postSphere g η).val ∧
+      ∃ (b : Marked stage) (r : b ⟶ originalMark),
+        (markedSource stage 0 (sourcePoint ≫ localMap)).map r.op (Quot.mk _ f) =
+          (markedSource stage 0 (sourcePoint ≫ localMap)).map r.op (Quot.mk _ g) := by
+  obtain ⟨M, hcof, hw, _⟩ := exists_localModelStructure topology
+  let := M
+  let d := MorphismProperty.factorizationData (trivialCofibrations _) (fibrations _) (terminal.from LTarget)
+  have hG : IsFibrant d.Z := by
+    rw [isFibrant_iff, ← terminal.hom_ext d.p (terminal.from d.Z), fibration_iff]
+    exact d.hp
+  have hη : IsLocalEquivalence topology d.i := by
+    change localEquivalences topology d.i
+    rw [← hw]
+    exact d.hi.2
+  have hmono : Mono d.i := by
+    apply (NatTrans.mono_iff_mono_app d.i).2
+    have hc := d.hi.1
+    rw [hcof, injectiveCofibrations_iff] at hc
+    exact fun T => (SSet.modelCategoryQuillen.cofibration_iff _).1 (hc T)
+  let v := sourcePoint ≫ localMap
+  let f := constantSphere 0 (mark originalMark).hom.left v
+  obtain ⟨g, hg⟩ := exists_movingSphere
+  have hf : presheafTensorMapRight Upper freeVertex ≫ f.val = localTop ≫ localMap := by
+    change (presheafTensorMapRight Upper freeVertex ≫
+      presheafTensorFst Upper (QuotientSphere 0) ≫ (mark originalMark).hom.left ≫ sourcePoint) ≫
+      localMap = localTop ≫ localMap
+    congr 1
+    ext T : 2
+    exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  let := (mappingAugmentation topology M hcof hw hG
+    ((ObjectClass.split topology (1 : Site)).isHypercover _ originalMark.obj.left.property)).2.1
+  have h :
+      (markedReplacement d.i).app (op originalMark) (Quot.mk _ f) =
+        (markedReplacement d.i).app (op originalMark) (Quot.mk _ g) := by
+    rw [markedReplacement_app_mk, markedReplacement_app_mk]
+    apply (sphereZeroClassesEquiv _ _).injective
+    rw [sphereZeroClassesEquiv_mk, sphereZeroClassesEquiv_mk]
+    let e := transposeAt Upper interval (localBot ≫ d.i)
+    apply π₀.sound
+    refine Edge.mk (SSet.yonedaEquiv e) ?_ ?_
+    · rw [← stdSimplex.yonedaEquiv_δ_comp, ← transposeAt_parameter, ← transposeAt_parameter]
+      change SSet.yonedaEquiv (transposeAt Upper point
+        (presheafTensorMapRight Upper firstVertex ≫ localBot ≫ d.i)) =
+        SSet.yonedaEquiv (transposeAt Upper point (presheafTensorMapRight Upper freeVertex ≫ f.val ≫ d.i))
+      simpa only [Category.assoc] using congrArg
+        (fun k : presheafTensor Upper point ⟶ LTarget =>
+          SSet.yonedaEquiv (transposeAt Upper point (k ≫ d.i))) (relativeSquare.symm.trans hf.symm)
+    · rw [← stdSimplex.yonedaEquiv_δ_comp, ← transposeAt_parameter, ← transposeAt_parameter]
+      change SSet.yonedaEquiv (transposeAt Upper point
+        (presheafTensorMapRight Upper (stdSimplex.δ (0 : Fin 2)) ≫ localBot ≫ d.i)) =
+        SSet.yonedaEquiv (transposeAt Upper point (presheafTensorMapRight Upper freeVertex ≫ g.val ≫ d.i))
+      simpa only [Category.assoc] using congrArg
+        (fun k : presheafTensor Upper point ⟶ LTarget =>
+          SSet.yonedaEquiv (transposeAt Upper point (k ≫ d.i))) hg.symm
+  have hF := localFibrancyFromCover LTarget coherentIso_kanComplex
+  refine ⟨hF, not_pointwiseKan, d.Z, d.i, f, g, hη,
+    sphereRel_of_markedReplacement_class_eq topology M hcof hw hG d.i _ h, ?_,
+    markedReplacement_inj_refine_of_locallyFibrant M hcof hw d.i hG hη hF _ _ _ h⟩
+  intro he
+  have hfg := (cancel_mono d.i).1 he
+  have hfree := congrArg (presheafTensorMapRight Upper freeVertex ≫ ·) hfg
+  rw [hf, hg] at hfree
+  apply noStrictVertexLift (𝟙 Upper) StrictLocalAcyclic.id localTop
+  change localTop ≫ localMap =
+    ((diagramTensorBifunctor Siteᵒᵖ).map (𝟙 Upper)).app point ≫ bVertex
+  rwa [CategoryTheory.Functor.map_id, NatTrans.id_app, Category.id_comp]
+
+/-- The replacement cylinder has distinct endpoints on the original mark. -/
+theorem moving_marked_fixedSide_readback :
+    LocalHornLifts topology (terminal.from LTarget) ∧
+    ¬ (LTarget.obj (op (1 : Site))).KanComplex ∧
+    ∃ (G : Siteᵒᵖ ⥤ SSet) (η : LTarget ⟶ G)
+      (f g : SphereMaps 0 (mark originalMark).hom.left (sourcePoint ≫ localMap)),
+      IsLocalEquivalence topology η ∧
+      SphereRel (postSphere f η) (postSphere g η) ∧ (postSphere f η).val ≠ (postSphere g η).val := by
+  obtain ⟨hF, hKan, G, η, f, g, hη, hrel, hne, _⟩ := moving_marked_injectivity
+  exact ⟨hF, hKan, G, η, f, g, hη, hrel, hne⟩
+
+end
+
+end HigherToposTheory.LocalHornLiftingExample
