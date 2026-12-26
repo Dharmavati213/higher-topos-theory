@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
 public import HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 public import HigherToposTheory.Chapter5.EnrichedPresheafRealizationQuillen
 public import HigherToposTheory.Chapter5.PresheafPresentabilityUniversal
+public import HigherToposTheory.Chapter5.DerivedQuillenObjectUniverses
 import all HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
 import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import HigherToposTheory.Chapter2.JoyalBergnerComparison
@@ -28,7 +29,8 @@ printed p. 912. Its strictification is the printed Yoneda embedding as a simplic
 The proof compares evaluation with the original two-variable Hom before currying.
 On that same model, the weighted adjunction sends these generators to the coefficient functor,
 and its representable isomorphisms intertwine the original enriched actions. The left derived
-comparison on the underlying index category is natural. The comparison of the coherent
+comparison on the underlying index category is natural. The derived weighted adjunction and
+the coefficient diagram are defined on the literal native bifibrant nerves. Comparing the
 left derived transitions still requires their coherent agreement on the projective generators.
 The higher object-universe transport and the common Bousfield localization of the two models
 remain further steps toward the converse.
@@ -402,6 +404,157 @@ theorem areHomotopic_of_projectiveYoneda_comp (K : SSet.{u})
     have hgGen := (retract g).comp_left (projectiveYonedaDiagram K)
     simpa only [Category.assoc] using hfGen.trans (hGenerators.trans hgGen.symm)
   exact (retract f).symm.trans ((hPrinted.comp_left p).trans (retract g))
+
+section NativeWeightedAdjunction
+
+open EnrichedFunctorCategory EnrichedPresheafWeightedRealization
+
+private abbrev weightedPresheaves (K : SSet.{u}) := EnrichedPresheaf SSet.{u} (RS K)
+
+variable (K : SSet.{u}) {M : Type (u + 1)}
+  [Category.{u} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
+  [HasColimitsOfShape (Discrete (RS K)) M]
+  [HasColimitsOfShape (Discrete (RS K × RS K)) M] [HasCoequalizers M]
+
+local instance : ModelCategory (EnrichedPresheaf SSet.{u} (RS K)) :=
+  (strictPresheafModel (RS K)).model
+
+local instance : ModelCategory (ForgetEnrichment SSet.{u} (EnrichedPresheaf SSet.{u} (RS K))) :=
+  transportModelToForgetEnrichment (EnrichedPresheaf SSet.{u} (RS K))
+
+local instance : ModelCategory (ForgetEnrichment SSet.{u} M) :=
+  transportModelToForgetEnrichment M
+
+variable (T : EnrichedTensors SSet.{u} M) (S : EnrichedCotensors SSet.{u} M)
+  (g : EnrichedFunctor SSet.{u} (RS K) M)
+
+set_option backward.isDefEq.respectTransparency false in
+omit [ModelCategory M] in
+private theorem leftMapForgets {X Y : ForgetEnrichment SSet.{u} (weightedPresheaves K)} (f : X ⟶ Y) :
+    (forgetEnrichmentEquiv M).functor.map ((realizationEnriched T g S).forget.map f) =
+      (realizationFunctor T g).map ((forgetEnrichmentEquiv (weightedPresheaves K)).functor.map f) := by
+  let m := ForgetEnrichment.homTo SSet.{u} f
+  change (eHomEquiv SSet.{u}).symm (m ≫ realizationMap T g S
+      (ForgetEnrichment.to SSet.{u} X) (ForgetEnrichment.to SSet.{u} Y)) =
+    (realizationFunctor T g).map ((eHomEquiv SSet.{u}).symm m)
+  apply (eHomEquiv SSet.{u}).injective
+  rw [Equiv.apply_symm_apply]
+  simpa only [Equiv.apply_symm_apply] using!
+    (eHomEquiv_realizationMap T g S ((eHomEquiv SSet.{u}).symm m))
+
+set_option backward.isDefEq.respectTransparency false in
+omit [ModelCategory M] [HasColimitsOfShape (Discrete (RS K)) M]
+  [HasColimitsOfShape (Discrete (RS K × RS K)) M] [HasCoequalizers M] in
+private theorem rightMapForgets {X Y : ForgetEnrichment SSet.{u} M} (f : X ⟶ Y) :
+    (forgetEnrichmentEquiv (weightedPresheaves K)).functor.map ((coefficientEnriched g).forget.map f) =
+      (coefficientFunctor g).map ((forgetEnrichmentEquiv M).functor.map f) := by
+  let m := ForgetEnrichment.homTo SSet.{u} f
+  let x := ForgetEnrichment.to SSet.{u} X
+  let y := ForgetEnrichment.to SSet.{u} Y
+  change (eHomEquiv SSet.{u}).symm (m ≫ (coefficientEnriched g).map x y) =
+    coefficientMap g ((eHomEquiv SSet.{u}).symm m)
+  apply (eHomEquiv SSet.{u}).injective
+  rw [Equiv.apply_symm_apply]
+  apply EnrichedFunctorCategory.diagramEnrichedHom_ext
+  rintro ⟨a⟩
+  rw [Category.assoc]
+  refine (congrArg (m ≫ ·) (coefficientEnriched_map_projection g x y a)).trans ?_
+  rw [diagram_eHomEquiv_π, component_coefficientMap,
+    MonoidalClosed.enrichedOrdinaryCategorySelf_homEquiv]
+  apply uncurry_injective
+  rw [uncurry_natural_left, uncurry_curry, MonoidalClosed.curry', uncurry_curry]
+  change _ = (ρ_ _).hom ≫ eHomWhiskerLeft SSet.{u} (g.obj a) ((eHomEquiv SSet.{u}).symm m)
+  rw [eHomWhiskerLeft, Iso.hom_inv_id_assoc, Equiv.apply_symm_apply]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private def realizationForgetAdjunction :
+    (realizationEnriched T g S).forget ⊣ (coefficientEnriched g).forget := by
+  let F := (realizationEnriched T g S).forget
+  let G := (coefficientEnriched g).forget
+  let E := forgetEnrichmentEquiv (weightedPresheaves K)
+  let H := forgetEnrichmentEquiv M
+  let q := realizationAdjunction T g
+  let e (X : ForgetEnrichment SSet.{u} (weightedPresheaves K)) (Y : ForgetEnrichment SSet.{u} M) :
+      (F.obj X ⟶ Y) ≃ (X ⟶ G.obj Y) :=
+    H.fullyFaithfulFunctor.homEquiv.trans <|
+      (q.homEquiv (E.functor.obj X) (H.functor.obj Y)).trans E.fullyFaithfulFunctor.homEquiv.symm
+  refine Adjunction.mkOfHomEquiv ⟨e, ?_, ?_⟩
+  · intro X X' Y f h
+    apply H.functor.map_injective
+    have h₁ (A : ForgetEnrichment SSet.{u} (weightedPresheaves K)) (k : A ⟶ G.obj Y) :
+        H.functor.map ((e A Y).symm k) =
+          (q.homEquiv (E.functor.obj A) (H.functor.obj Y)).symm (E.functor.map k) :=
+      H.fullyFaithfulFunctor.map_preimage _
+    rw [h₁, Functor.map_comp, Functor.map_comp, h₁, q.homEquiv_naturality_left_symm]
+    exact congrArg (· ≫ _) (leftMapForgets K T S g f).symm
+  · intro X Y Y' f h
+    apply E.functor.map_injective
+    have h₁ (Z : ForgetEnrichment SSet.{u} M) (k : F.obj X ⟶ Z) :
+        E.functor.map (e X Z k) =
+          q.homEquiv (E.functor.obj X) (H.functor.obj Z) (H.functor.map k) :=
+      E.fullyFaithfulFunctor.map_preimage _
+    rw [h₁, Functor.map_comp, Functor.map_comp, h₁, q.homEquiv_naturality_right]
+    exact congrArg (_ ≫ ·) (rightMapForgets K g h).symm
+
+private theorem forgetIsSimplicialModel
+    {E : Type (u + 1)} [Category.{u} E] [EnrichedOrdinaryCategory SSet.{u} E] [ModelCategory E]
+    (h : IsSimplicialModelCategory.{u} E) :
+    letI := transportModelToForgetEnrichment E
+    IsSimplicialModelCategory.{u} (ForgetEnrichment SSet.{u} E) := by
+  obtain ⟨s, hS⟩ := h
+  exact ⟨transportTensorCotensorToForgetEnrichment E s,
+    transportTensorCotensorToForgetEnrichment_isModelCompatible E s hS⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem realizationForgetQuillen
+    {adj : (realizationEnriched T g S).forget ⊣ (coefficientEnriched g).forget}
+    (hM : IsSimplicialModelCategory.{u} M) (hg : ∀ a : RS K, IsCofibrant (g.obj a)) :
+    IsQuillenAdjunction adj := by
+  let q := realization_isQuillen_for_strictPresheafModel T g hM hg
+  constructor
+  · intro X Y f hf
+    change cofibrations M ((forgetEnrichmentEquiv M).functor.map
+      ((realizationEnriched T g S).forget.map f))
+    rw [leftMapForgets]
+    exact q.map_cofibration _ hf
+  · intro X Y f hf
+    change trivialCofibrations M ((forgetEnrichmentEquiv M).functor.map
+      ((realizationEnriched T g S).forget.map f))
+    rw [leftMapForgets]
+    exact q.map_trivialCofibration _ hf
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual derived weighted adjunction on the literal native bifibrant nerves. -/
+def realizationDerivedAdjunctionOnNerves
+    (hM : IsSimplicialModelCategory.{u} M) (hg : ∀ a : RS K, IsCofibrant (g.obj a)) :
+    letI := transportModelToForgetEnrichment M
+    QuasicategoryAdjunction (projectivePresheafNerve K)
+      (ObjectPresentation.nerve (BifibrantCategory M)) :=
+  ObjectPresentation.originalAdjunctionOnNerves (C := weightedPresheaves K) (D := M)
+    (adj := realizationForgetAdjunction K T S g) (realizationForgetQuillen K T S g hM hg)
+    (realizationObjectAdjunction T g S)
+    (forgetIsSimplicialModel (E := weightedPresheaves K)
+      (strictPresheafModel_isCombinatorial_leftProper_simplicial (RS K)).2.2)
+    (forgetIsSimplicialModel hM)
+
+/-- The actual coefficient diagram on the original lifted index, with bifibrant values. -/
+def projectiveYonedaCoefficientDiagram
+    (hBif : letI := transportModelToForgetEnrichment M
+      ∀ x : RS K, Bifibrant M (g.obj x)) :
+    letI := transportModelToForgetEnrichment M
+    (SSet.uliftFunctor.{u + 1, u}).obj K ⟶
+      ObjectPresentation.nerve (BifibrantCategory M) :=
+  let G : EnrichedFunctor SSet.{u} (RS K) (BifibrantCategory M) :=
+    { obj x := ⟨g.obj x, hBif x⟩
+      map := g.map
+      map_id := g.map_id
+      map_comp := g.map_comp }
+  let B := ForgetEnrichment SSet.{u} (BifibrantCategory M)
+  (SSet.uliftFunctor.{u + 1, u}).map (coherentRealizationAdjunction.homEquiv _ _ (presentation K)) ≫
+    liftedSimplicialNerveMap (D := B) G
+
+end NativeWeightedAdjunction
 
 end
 

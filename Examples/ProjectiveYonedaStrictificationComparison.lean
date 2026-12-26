@@ -4,6 +4,7 @@ import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter2.CoherentNerveEdge
+import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 
 /-!
 The projective Yoneda diagram of the walking arrow moves between distinct vertices.
@@ -87,14 +88,16 @@ private abbrev cotensor :=
   selfEnrichedCotensors kanQuillen_isMonoidalModelCategory.{0}.tensorRight_isLeftAdjoint
 
 set_option backward.isDefEq.respectTransparency false in
+private def unitEdge : CoherentNerveEdge a b :=
+  ⟨topologicalCoherentRealizationAdjunction.unit.app I, by
+    constructor
+    · rw [SSet.yonedaEquiv_comp]
+      exact printedYonedaObject_unit source
+    · rw [SSet.yonedaEquiv_comp]
+      exact printedYonedaObject_unit target⟩
+
 private def movingHom : (a ⟶[SSet.{0}] b) _⦋0⦌ :=
-  coherentNerveEdgeEquiv _ _
-    ⟨topologicalCoherentRealizationAdjunction.unit.app I, by
-      constructor
-      · rw [SSet.yonedaEquiv_comp]
-        exact printedYonedaObject_unit source
-      · rw [SSet.yonedaEquiv_comp]
-        exact printedYonedaObject_unit target⟩
+  coherentNerveEdgeEquiv _ _ unitEdge
 
 -- Realize the actual projective Yoneda action of the walking arrow. Transport
 -- the action using the coefficient isomorphisms and evaluate it on the source identity.
@@ -163,6 +166,40 @@ example :
     Functor.isoWhiskerRight_hom, Functor.whiskerRight_app, asIso_hom, Functor.whiskerLeft_app,
     realizationYonedaOnUnderlyingCategoryIso, NatIso.ofComponents_hom_app, Functor.comp_map,
     Category.assoc] using! h
+
+
+open CombinatorialModelPresentability PresheafModels SplitUniverseQuillen
+
+private theorem coefficientBifibrant (x : B) :
+    letI := transportModelToForgetEnrichment SSet.{0}
+    Bifibrant SSet.{0} (coefficient.obj x) := by
+  let := transportModelToForgetEnrichment SSet.{0}
+  let e := forgetEnrichmentEquiv SSet.{0}
+  refine ⟨(isCofibrant_iff_of_equivalence e (fun _ _ _ ↦ Iff.rfl) _).2
+    (coefficientCofibrant x), (isFibrant_iff_of_equivalence e (fun _ _ _ ↦ Iff.rfl) _).2 ?_⟩
+  exact (isFibrant_iff _).2 (homKan a x)
+
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let s := (projectiveYonedaCoefficientDiagram I coefficient coefficientBifibrant).app
+      (op ⦋1⦌) (ULift.up edge)
+    ((s.obj coherentIntervalSource).val = coefficient.obj a ∧
+      (s.obj coherentIntervalTarget).val = coefficient.obj b) ∧
+      ∃ f, (realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient simplicialModel
+        coefficientCofibrant).IsAssociatedLeft f := by
+  let H := realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient simplicialModel
+    coefficientCofibrant
+  let : (projectivePresheafNerve I).Quasicategory := H.sourceQuasicategory
+  let := H.targetQuasicategory
+  refine ⟨⟨?_, ?_⟩, H.exists_isAssociatedLeft H.cocartesian⟩
+  · change coefficient.obj (((coherentRealizationAdjunction.homEquiv _ _ (presentation I)).app
+      (op ⦋1⦌) edge).obj coherentIntervalSource) = _
+    rw [presentation_adjunct]
+    exact congrArg coefficient.obj ((coherentNerveEdge_source _).symm.trans unitEdge.property.1)
+  · change coefficient.obj (((coherentRealizationAdjunction.homEquiv _ _ (presentation I)).app
+      (op ⦋1⦌) edge).obj coherentIntervalTarget) = _
+    rw [presentation_adjunct]
+    exact congrArg coefficient.obj ((coherentNerveEdge_target _).symm.trans unitEdge.property.2)
 
 end WeightedArrow
 

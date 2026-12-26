@@ -11,4 +11,5 @@ example : List Lean.Name :=
     ``projectiveYonedaDiagram_comp_strictification, ``realizationBifibrantYonedaIso,
     ``realizationBifibrantYoneda_naturality, ``realization_isQuillen_for_strictPresheafModel,
     ``projectiveYonedaOnUnderlyingCategory, ``realizationDerivedYonedaIso,
-    ``areHomotopic_of_projectiveYoneda_comp]
+    ``areHomotopic_of_projectiveYoneda_comp, ``realizationDerivedAdjunctionOnNerves,
+    ``projectiveYonedaCoefficientDiagram]
