@@ -6,10 +6,17 @@ public import HigherToposTheory.Chapter6.CartesianSectionsGeometricDetection
 public import HigherToposTheory.Chapter6.RTopLimitTransfer
 public import HigherToposTheory.Chapter6.LTopRTopDuality
 public import HigherToposTheory.Chapter5.LimitConeLegEvaluations
+public import HigherToposTheory.Chapter5.Filtered
 import HigherToposTheory.Chapter3.CatInfinityColimitTotalSpace
 import HigherToposTheory.Chapter3.SmallUniversalCartesianPullback
 import HigherToposTheory.Chapter5.IndAmbientCones
 import HigherToposTheory.Chapter6.ContinuousOrdinalDiagrams
+import HigherToposTheory.Chapter7.CoherentSpaceSheaves
+import HigherToposTheory.Chapter4.SmallDiagramNerveReduction
+import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
+import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
+import HigherToposTheory.Chapter4.CofinalComposition
+import HigherToposTheory.Chapter5.FilteredSpaceColimits
 import HigherToposTheory.Chapter5.PresentableRightLimits
 import HigherToposTheory.Chapter1.SimplicialJoinEdges
 import HigherToposTheory.Chapter4.Idempotents
@@ -35,6 +42,14 @@ Propositions 6.3.3.3, 6.3.3.5 and 6.3.3.8. As observed by Yonoha in the audit on
 printed `p : X → N(A)ᵒᵖ` has the wrong variance: by Proposition 6.3.1.7(1) a diagram
 `N(A)ᵒᵖ → RTop` classifies a Cartesian fibration over `N(A)`. We follow the corrected route, and
 use the corrected Proposition 6.3.3.8 (for topos fibrations).
+
+* `isClosedUnderLimitDiagramsOfShape_rTop`: `RTop` is closed in `Ĉat∞` under limit diagrams of
+  shape `N(A)ᵒᵖ`, `A` a small filtered poset; hence
+  `rTop_admitsLimit_and_preservesLimit_filteredPoset`.
+* `rTop_admitsFilteredLimits_and_preservesFilteredLimits`: HTT Theorem 6.3.3.1 for every small
+  filtered ∞-category `C`, by reduction to a small cofinal filtered poset (HTT Proposition
+  5.3.1.18, `exists_filteredPoset_op_cofinal`) and cofinality in `RTop` and in `Ĉat∞` (HTT
+  Proposition 4.1.1.8, `rTop_admitsLimit_and_preservesLimit_of_op_cofinal`).
 
 ## Universes
 
@@ -844,6 +859,93 @@ theorem rTop_admitsLimit_and_preservesLimit_filteredPoset :
     isClosedUnderLimitDiagramsOfShape_rTop
 
 end Legs
+
+/-! ### Reduction to filtered posets -/
+
+/-- **Limits of shape `K` from limits of a coinitial shape `K'`.** Let `t : K' ⟶ K` be a map whose
+opposite is cofinal. If every diagram of shape `K'` in `RTop` has a limit in `RTop` which is also
+a limit in `Ĉat∞`, and the inclusion `RTop ⊆ Ĉat∞` preserves limits of shape `K'`, then the
+same holds for `K` (HTT Proposition 4.1.1.8, applied in `RTop` and in `Ĉat∞`). -/
+theorem rTop_admitsLimit_and_preservesLimit_of_op_cofinal {K' K : SSet.{u + 2}} {t : K' ⟶ K}
+    (ht : IsCofinal (opFunctor.map t))
+    (h : (∀ d : K' ⟶ (rTop.{u} : SSet.{u + 2}),
+      ∃ q₀ : simplicialJoin (Δ[0] : SSet.{u + 2}) K' ⟶ (rTop.{u} : SSet.{u + 2}),
+        simplicialJoinInr _ _ ≫ q₀ = d ∧ IsLimitDiagram q₀ ∧ IsLimitDiagram (q₀ ≫ rTop.{u}.ι)) ∧
+      ∀ q' : simplicialJoin (Δ[0] : SSet.{u + 2}) K' ⟶ (rTop.{u} : SSet.{u + 2}),
+        IsLimitDiagram q' → IsLimitDiagram (q' ≫ rTop.{u}.ι)) :
+    (∀ d : K ⟶ (rTop.{u} : SSet.{u + 2}),
+      ∃ q₀ : simplicialJoin (Δ[0] : SSet.{u + 2}) K ⟶ (rTop.{u} : SSet.{u + 2}),
+        simplicialJoinInr _ _ ≫ q₀ = d ∧ IsLimitDiagram q₀ ∧ IsLimitDiagram (q₀ ≫ rTop.{u}.ι)) ∧
+      ∀ q' : simplicialJoin (Δ[0] : SSet.{u + 2}) K ⟶ (rTop.{u} : SSet.{u + 2}),
+        IsLimitDiagram q' → IsLimitDiagram (q' ≫ rTop.{u}.ι) := by
+  have hpres : ∀ q' : simplicialJoin (Δ[0] : SSet.{u + 2}) K ⟶ (rTop.{u} : SSet.{u + 2}),
+      IsLimitDiagram q' → IsLimitDiagram (q' ≫ rTop.{u}.ι) := by
+    intro q' hq'
+    have h₁ := h.2 _ ((isLimitDiagram_restrict_iff_of_op_cofinal ht q').1 hq')
+    rw [Category.assoc] at h₁
+    exact (isLimitDiagram_restrict_iff_of_op_cofinal ht (q' ≫ rTop.{u}.ι)).2 h₁
+  refine ⟨fun d ↦ ?_, hpres⟩
+  obtain ⟨q₀, hq₀, hlim, -⟩ := h.1 (t ≫ d)
+  obtain ⟨r, hr, hrlim⟩ := exists_limitDiagram_of_op_cofinal_restriction ht d (q := q₀) hq₀ hlim
+  exact ⟨r, hr, hrlim, hpres r hrlim⟩
+
+/-- **A small filtered ∞-category receives a cofinal map from a small filtered poset** (HTT
+Proposition 5.3.1.18), in the form used for limits in `Ĉat∞`: for a small filtered ∞-category `C`
+there is a small filtered poset `A` and a map `t : N(A)ᵒᵖ ⟶ Cᵒᵖ` (on universe lifts) whose
+opposite is cofinal. -/
+theorem exists_filteredPoset_op_cofinal {C : SSet.{u + 2}} [hCs : FunctorToTypes.Small.{u} C]
+    (hC : IsFiltered C) :
+    ∃ (A : Type (u + 1)) (_ : PartialOrder A) (_ : Small.{u} A) (_ : Nonempty A)
+      (_ : IsDirected A (· ≤ ·)) (t : (largeClassifierBase (nerve A)).op ⟶ C.op),
+      IsCofinal (opFunctor.map t) := by
+  let L := SSet.uliftFunctor.{u + 2, u + 1}
+  let : FunctorToTypes.Small.{u + 1} C := fun n ↦ @small_lift.{u + 2, u + 1, u} (C.obj n) (hCs n)
+  let Cs : SSet.{u + 1} := FunctorToTypes.shrink.{u + 1} C
+  let e : L.obj Cs ≅ C := IndAmbient.shrinkLiftIso.{u + 1, u + 2} C
+  let : FunctorToTypes.Small.{u} Cs := fun n ↦ @small_map _ _ (hCs n) (equivShrink (C.obj n)).symm
+  have hCs' : IsKappaFiltered Cs Cardinal.aleph0.{u} := by
+    have h₁ : IsKappaFiltered (L.obj Cs) Cardinal.aleph0.{u + 2} :=
+      (isKappaFiltered_iff_of_iso e _).2 hC
+    rw [isKappaFiltered_iff_shared, LeanFormalizations.Quasicategories.isKappaFiltered_ulift_iff,
+      ← isKappaFiltered_iff_shared, ← Cardinal.lift_aleph0.{u + 2, u}] at h₁
+    exact (isKappaFiltered_lift_iff Cs _).1 h₁
+  obtain ⟨A, _, _, i, hA, hi⟩ := exists_small_cofinal_filteredPoset hCs'
+  have hbound := (isKappaFiltered_nerve_iff Cardinal.isRegular_aleph0).1 hA
+  have hne : Nonempty A := by
+    obtain ⟨b, -⟩ := hbound ∅ ((hasCardinalLT_aleph0_iff _).2 inferInstance)
+    exact ⟨b⟩
+  have hdir : IsDirected A (· ≤ ·) := ⟨fun a b ↦ by
+    obtain ⟨c, hc⟩ := hbound {a, b} ((hasCardinalLT_aleph0_iff _).2
+      (Set.toFinite ({a, b} : Set A)).to_subtype)
+    exact ⟨c, hc a (by simp), hc b (by simp)⟩⟩
+  let g : largeClassifierBase (nerve A) ⟶ C := L.map i ≫ e.hom
+  have hiso {X Y : SSet.{u + 2}} (φ : X ≅ Y) : IsCofinal φ.hom :=
+    isCofinal_of_isCategoricalEquivalence
+      ((SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).2
+        (SSet.categoricalEquivalences.of_isIso φ.hom))
+  have hg : IsCofinal g := ((isCofinal_cofinalLift_iff i).2 hi).comp (hiso e)
+  refine ⟨A, inferInstance, inferInstance, hne, hdir, opFunctor.map g, ?_⟩
+  let α := opFunctorCompOpFunctorIso.{u + 2}
+  have hnat : opFunctor.map (opFunctor.map g) =
+      α.hom.app _ ≫ g ≫ α.inv.app _ := by
+    exact (NatIso.naturality_2 α g).symm
+  rw [hnat]
+  exact (hiso (α.app _)).comp (hg.comp (hiso (α.app _).symm))
+
+/-- **HTT Theorem 6.3.3.1** (corrected per Hub #3638). The ∞-category `RTop` admits small filtered
+limits, and the inclusion `RTop ⊆ Ĉat∞` preserves small filtered limits: for every small filtered
+∞-category `C`, every diagram `Cᵒᵖ → RTop` has a limit in `RTop` which is also a limit in `Ĉat∞`,
+and every limit diagram `(Cᵒᵖ)◁ → RTop` is carried to a limit diagram in `Ĉat∞`. -/
+theorem rTop_admitsFilteredLimits_and_preservesFilteredLimits {C : SSet.{u + 2}}
+    [FunctorToTypes.Small.{u} C] (hC : IsFiltered C) :
+    (∀ d : C.op ⟶ (rTop.{u} : SSet.{u + 2}),
+      ∃ q₀ : simplicialJoin (Δ[0] : SSet.{u + 2}) C.op ⟶ (rTop.{u} : SSet.{u + 2}),
+        simplicialJoinInr _ _ ≫ q₀ = d ∧ IsLimitDiagram q₀ ∧ IsLimitDiagram (q₀ ≫ rTop.{u}.ι)) ∧
+      ∀ q' : simplicialJoin (Δ[0] : SSet.{u + 2}) C.op ⟶ (rTop.{u} : SSet.{u + 2}),
+        IsLimitDiagram q' → IsLimitDiagram (q' ≫ rTop.{u}.ι) := by
+  obtain ⟨A, _, _, _, _, t, ht⟩ := exists_filteredPoset_op_cofinal hC
+  exact rTop_admitsLimit_and_preservesLimit_of_op_cofinal ht
+    rTop_admitsLimit_and_preservesLimit_filteredPoset
 
 end FilteredRTopLimits
 

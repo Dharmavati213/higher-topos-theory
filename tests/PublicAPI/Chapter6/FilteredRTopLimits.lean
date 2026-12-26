@@ -16,4 +16,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.FilteredRTopLimits.comparison_mem_rTop
   , ``HigherToposTheory.FilteredRTopLimits.isClosedUnderLimitDiagramsOfShape_rTop
   , ``HigherToposTheory.FilteredRTopLimits.rTop_admitsLimit_and_preservesLimit_filteredPoset
+  , ``HigherToposTheory.FilteredRTopLimits.rTop_admitsLimit_and_preservesLimit_of_op_cofinal
+  , ``HigherToposTheory.FilteredRTopLimits.exists_filteredPoset_op_cofinal
+  , ``HigherToposTheory.FilteredRTopLimits.rTop_admitsFilteredLimits_and_preservesFilteredLimits
   ]

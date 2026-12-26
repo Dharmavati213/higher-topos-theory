@@ -1,6 +1,8 @@
 module
 
 import HigherToposTheory.Chapter6.FilteredRTopLimits
+import HigherToposTheory.Chapter6.CartesianSectionsGeometricDetection
+import HigherToposTheory.Chapter6.ContinuousOrdinalDiagrams
 import HigherToposTheory.Chapter6.ClassifiedToposFibrations
 import HigherToposTheory.Chapter5.AssociatedIntervalFunctors
 import HigherToposTheory.Chapter5.PresheafSequentialColimits
@@ -15,7 +17,8 @@ import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 # Examples for filtered limits of ∞-topoi
 
 The constant tower `N(ℕ)ᵒᵖ → RTop` at the presheaf ∞-topos on a point has a limit in `RTop`, and
-that limit is also a limit in `Ĉat∞` (HTT Theorem 6.3.3.1 for the filtered poset `ℕ`).
+that limit is also a limit in `Ĉat∞` (HTT Theorem 6.3.3.1, both in the filtered-poset form and
+in the general form for the small filtered ∞-category `N(ℕ)`).
 -/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed
@@ -78,5 +81,28 @@ example :
       simplicialJoinInr _ _ ≫ q₀ = SSet.const (toposVertex presheafTopos) ∧
         IsLimitDiagram q₀ ∧ IsLimitDiagram (q₀ ≫ rTop.{0}.ι) :=
   FilteredRTopLimits.rTop_admitsLimit_and_preservesLimit_filteredPoset.1 _
+
+private instance : FunctorToTypes.Small.{0} (nerve (ULift.{2} ℕ)) :=
+  ContinuousOrdinalDiagrams.small_nerve _
+
+/-- HTT Theorem 6.3.3.1 for the small filtered ∞-category `N(ℕ)` (in the universe of `Ĉat∞`):
+a diagram `N(ℕ)ᵒᵖ → RTop` has a limit in `RTop` which is also a limit in `Ĉat∞`. -/
+example (d : (nerve (ULift.{2} ℕ)).op ⟶ (rTop.{0} : SSet.{2})) :
+    ∃ q₀ : simplicialJoin (Δ[0] : SSet.{2}) (nerve (ULift.{2} ℕ)).op ⟶ (rTop.{0} : SSet.{2}),
+      simplicialJoinInr _ _ ≫ q₀ = d ∧ IsLimitDiagram q₀ ∧ IsLimitDiagram (q₀ ≫ rTop.{0}.ι) :=
+  (FilteredRTopLimits.rTop_admitsFilteredLimits_and_preservesFilteredLimits
+    (isFiltered_nerve_of_isDirected _)).1 d
+
+/-- The constant `N(ℕ)ᵒᵖ`-diagram at the presheaf ∞-topos on a point has a limit in `RTop`, and
+every limit diagram of this shape in `RTop` is a limit diagram in `Ĉat∞`. -/
+example :
+    (∃ q₀ : simplicialJoin (Δ[0] : SSet.{2}) (nerve (ULift.{2} ℕ)).op ⟶ (rTop.{0} : SSet.{2}),
+      simplicialJoinInr _ _ ≫ q₀ = SSet.const (toposVertex presheafTopos) ∧
+        IsLimitDiagram q₀ ∧ IsLimitDiagram (q₀ ≫ rTop.{0}.ι)) ∧
+      ∀ q' : simplicialJoin (Δ[0] : SSet.{2}) (nerve (ULift.{2} ℕ)).op ⟶ (rTop.{0} : SSet.{2}),
+        IsLimitDiagram q' → IsLimitDiagram (q' ≫ rTop.{0}.ι) :=
+  let h := FilteredRTopLimits.rTop_admitsFilteredLimits_and_preservesFilteredLimits
+    (isFiltered_nerve_of_isDirected (ULift.{2} ℕ))
+  ⟨h.1 _, h.2⟩
 
 end HigherToposTheory.Examples.FilteredRTopLimits
