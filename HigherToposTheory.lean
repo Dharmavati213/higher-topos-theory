@@ -2413,6 +2413,13 @@ public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
 public import HigherToposTheory.Chapter5.AdjunctionUnitComposition
 public import HigherToposTheory.Chapter5.AdjunctionUnitExchange
 public import HigherToposTheory.Chapter5.AdjunctionUnitInitial
+public import HigherToposTheory.Chapter5.AllShapesCocompletion
+public import HigherToposTheory.Chapter5.AllShapesLowerImage
+public import HigherToposTheory.Chapter5.AllShapesLowerSets
+public import HigherToposTheory.Chapter5.AllShapesMappingSpaces
+public import HigherToposTheory.Chapter5.AllShapesPosetMaps
+public import HigherToposTheory.Chapter5.AllShapesPrincipalRestriction
+public import HigherToposTheory.Chapter5.AllShapesTargets
 public import HigherToposTheory.Chapter5.AmbientAccessibleProducts
 public import HigherToposTheory.Chapter5.AmbientAccessibleSections
 public import HigherToposTheory.Chapter5.AmbientTowerHomotopyEqualizer
@@ -3589,6 +3596,8 @@ public import HigherToposTheory.Chapter7.WielandCoveringSieveCofinality
 public import HigherToposTheory.Chapter7.WielandCoveringSieveLimits
 public import HigherToposTheory.Chapter7.WielandDeckRelativeNerveSections
 public import HigherToposTheory.Chapter7.WielandExactPoint
+public import HigherToposTheory.Chapter7.WielandFiniteOrbitCover
+public import HigherToposTheory.Chapter7.WielandFiniteOrbitProducts
 public import HigherToposTheory.Chapter7.WielandFiniteSite
 public import HigherToposTheory.Chapter7.WielandFiniteSiteSheaves
 public import HigherToposTheory.Chapter7.WielandHomogeneousAction
