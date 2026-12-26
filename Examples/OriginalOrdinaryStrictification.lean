@@ -188,6 +188,20 @@ theorem walkingSpan_has_strictRepresentative (b : Bool) :
     hQ hY (fun _ ↦ inferInstance) η (fun j ↦ ((mem_trivialCofibrations_iff _).1 (hη j)).2)⟩,
     two_not_iso_point⟩
 
+/-- The weak replacement of the weighted walking span already has bifibrant
+values in simplicial sets. Its identity cover recovers the original diagram. -/
+theorem walkingSpan_homotopic_to_weakFibrantReplacement (b : Bool) :
+    let r := weakFibrantDiagramReplacement modelCompatible
+      (cofibrantStrictification modelCompatible (original b)).strict
+    ∃ (hG : ∀ j, IsCofibrant (r.target.obj j) ∧ IsFibrant (r.target.obj j)),
+      AreHomotopic (original b) (bifibrantDiagramNerve (pointwiseBifibrantDiagram r.target hG)) ∧
+        IsEmpty ((spanDiagram b).obj WalkingSpan.left ≅ (spanDiagram b).obj WalkingSpan.zero) := by
+  intro r
+  have hG (j : WalkingSpan) : IsCofibrant (r.target.obj j) ∧ IsFibrant (r.target.obj j) :=
+    ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance, r.fibrant j⟩
+  exact ⟨hG, homotopic_of_bifibrantCover_of_weakFibrantReplacement modelCompatible (original b)
+    (𝟙 r.target) hG (fun _ ↦ inferInstance), two_not_iso_point⟩
+
 end
 
 end HigherToposTheory.Examples.OriginalOrdinaryStrictification
