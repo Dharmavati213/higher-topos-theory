@@ -2125,6 +2125,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.JoyalExcellentModelCatego
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedChunkLimits
 public import HigherToposTheory.Chapter3.EnrichedModel.LocalizedHomotopyInverse
 public import HigherToposTheory.Chapter3.EnrichedModel.RestrictionQuillenEquivalence
+public import HigherToposTheory.Chapter3.EnrichedModel.SquareZeroReflection
 public import HigherToposTheory.Chapter3.EnrichedModel.StrictEquivalenceLifts
 public import HigherToposTheory.Chapter3.EnrichedModel.TensorHomotopyColimit
 public import HigherToposTheory.Chapter3.EnrichedModel.TensorLocalization
@@ -3531,6 +3532,7 @@ public import HigherToposTheory.Chapter7.RelativeSingularSheafification
 public import HigherToposTheory.Chapter7.RelativeSingularSheafificationMapping
 public import HigherToposTheory.Chapter7.ResolutionGlobalSectionCohomology
 public import HigherToposTheory.Chapter7.SeminormResidueField
+public import HigherToposTheory.Chapter7.ShapeFunctorRemark
 public import HigherToposTheory.Chapter7.SheafCohomologyInjectiveComparison
 public import HigherToposTheory.Chapter7.SheafGerms
 public import HigherToposTheory.Chapter7.SheafToposProducts
