@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter4.WeightedStrictificationLifting
 import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
+import HigherToposTheory.Chapter4.StrictificationFreeCellAttachment
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
@@ -152,20 +153,45 @@ theorem weakLift_has_moving_bifibrant_cover (b : Bool) :
   exact ⟨Q, l, fun j ↦ ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
     hQ j, hl j⟩, moving_of_weak b l hl⟩
 
+private theorem kanModelCompatible : IsSimplicialModelCategory.{0} SSet.{0} := by
+  let := kanQuillen_isMonoidalModelCategory.{0}
+  exact isEnrichedModelCategory_iff_isSimplicialModelCategory.1
+    (isEnrichedModelCategory_iff_exists.2
+      ⟨⟨kanEnrichedCotensors⟩, kanEnrichedTensors, kanEnrichedTensors_isModelCompatible⟩)
+
 /-- The chosen weak fibrant replacement of the weighted output still has two
 components on the left and one at the apex of the walking span. -/
 theorem weakFibrantReplacement_moves (b : Bool) :
     ∃ (Y : WalkingSpan ⥤ SSet.{0}) (η : (result b).strict ⟶ Y),
       (∀ j, IsFibrant (Y.obj j) ∧ WeakEquivalence (η.app j)) ∧
       IsEmpty (Y.obj WalkingSpan.left ≅ Y.obj WalkingSpan.zero) := by
-  let := kanQuillen_isMonoidalModelCategory.{0}
-  have hA : IsSimplicialModelCategory.{0} SSet.{0} :=
-    isEnrichedModelCategory_iff_isSimplicialModelCategory.1
-      (isEnrichedModelCategory_iff_exists.2
-        ⟨⟨kanEnrichedCotensors⟩, kanEnrichedTensors, kanEnrichedTensors_isModelCompatible⟩)
-  let r := weakFibrantDiagramReplacement hA (result b).strict
+  let r := weakFibrantDiagramReplacement kanModelCompatible (result b).strict
   exact ⟨r.target, r.η, fun j ↦ ⟨r.fibrant j, r.weakEquivalence j⟩,
     moving_of_weak b r.η r.weakEquivalence⟩
+
+/-- Simultaneously attach the chosen component factorizations over the actual
+weak replacement of the walking span. The strict extension is still
+pointwise cofibrant and retains the different component counts. -/
+theorem freeCellExtension_over_weakFibrantReplacement_moves (b : Bool) :
+    let r := weakFibrantDiagramReplacement kanModelCompatible (result b).strict
+    ∃ (H : WalkingSpan ⥤ SSet.{0}) (i : (result b).strict ⟶ H) (p : H ⟶ r.target),
+      i ≫ p = r.η ∧ (∀ j, IsCofibrant (H.obj j) ∧ WeakEquivalence (p.app j)) ∧
+      IsEmpty (H.obj WalkingSpan.left ≅ H.obj WalkingSpan.zero) := by
+  intro r
+  let d (j : WalkingSpan) := MorphismProperty.factorizationData (trivialCofibrations SSet.{0})
+    (fibrations SSet.{0}) (r.η.app j)
+  obtain ⟨H, i, p, _, hh, _, hi, _⟩ :=
+    exists_attachFreeTrivialCofibrations r.η (fun j : WalkingSpan ↦ j)
+      (fun j ↦ (d j).i) (fun j ↦ (d j).hi) (fun _ ↦ 𝟙 _) (fun j ↦ (d j).p)
+      (fun j ↦ (d j).fac.trans (Category.id_comp _).symm)
+  have hiw (j : WalkingSpan) : WeakEquivalence (i.app j) := ((mem_trivialCofibrations_iff _).1 (hi j)).2
+  refine ⟨H, i, p, hh, fun j ↦ ⟨?_, ?_⟩, moving_of_weak b i hiw⟩
+  · let := (result b).cofibrant j
+    let := ((mem_trivialCofibrations_iff _).1 (hi j)).1
+    exact isCofibrant_of_cofibration (i.app j)
+  · let := hiw j
+    let := r.weakEquivalence j
+    exact weakEquivalence_of_precomp_of_fac (congrArg (fun α ↦ α.app j) hh)
 
 end
 

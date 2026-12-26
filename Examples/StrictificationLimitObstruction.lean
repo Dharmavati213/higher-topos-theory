@@ -5,6 +5,7 @@ import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 import HigherToposTheory.Chapter1.SimplicialModelCategoryOpposite
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerProjectiveSimplicial
+import Mathlib.CategoryTheory.ComposableArrows.Basic
 import Mathlib.CategoryTheory.Limits.Constructions.BinaryProducts
 import Mathlib.CategoryTheory.Limits.Types.Products
 import LeanFormalizations.Quasicategories.WalkingIdempotent
@@ -423,6 +424,132 @@ theorem directSpan_colimit_loses_fibrancy :
     mt fibrant_op_iff.1 hc, mt (fibration_op_iff _).1 hi⟩
   · simpa only [op_comp] using congrArg Quiver.Hom.op (prod.lift_fst ι ι)
   · simpa only [op_comp] using congrArg Quiver.Hom.op (prod.lift_snd ι ι)
+
+section FreeAttachment
+
+open CategoryTheory.ComposableArrows
+
+private def zeroTo (j : Fin 2) : (0 : Fin 2) ⟶ j :=
+  homOfLE (Fin.zero_le j)
+
+private def freeAtZero :
+    (Functor.const (Fin 2) : Dᵒᵖ ⥤ _) ⊣ (evaluation (Fin 2) Dᵒᵖ).obj 0 :=
+  Adjunction.mkOfHomEquiv
+    { homEquiv := fun X G ↦
+        { toFun := fun t ↦ t.app 0
+          invFun := fun f ↦
+            { app := fun j ↦ f ≫ G.map (zeroTo j)
+              naturality := fun i j a ↦ by
+                change 𝟙 X ≫ _ = _
+                rw [Category.id_comp, Category.assoc, ← G.map_comp]
+                rfl }
+          left_inv := fun t ↦ by
+            apply NatTrans.ext
+            funext j
+            have e := t.naturality (zeroTo j)
+            change 𝟙 X ≫ t.app j = t.app 0 ≫ G.map (zeroTo j) at e
+            rw [Category.id_comp] at e
+            exact e.symm
+          right_inv := fun f ↦ by
+            change f ≫ G.map (zeroTo 0) = f
+            rw [show zeroTo 0 = 𝟙 _ from Subsingleton.elim _ _, G.map_id]
+            exact Category.comp_id _ }
+      homEquiv_naturality_left_symm := fun f g ↦ by
+        apply NatTrans.ext
+        funext j
+        exact Category.assoc f g _
+      homEquiv_naturality_right := fun _ _ ↦ rfl }
+
+private theorem projective_initial_mk₁ {S B : Dᵒᵖ} (hS : IsInitial S) (f : S ⟶ B)
+    (hf : Cofibration f) :
+    HigherToposTheory.projectiveCofibrations (Fin 2) Dᵒᵖ (initial.to (mk₁ f)) := by
+  apply (HigherToposTheory.projectiveCofibrations_iff _).2
+  intro P Q p hP hW
+  constructor
+  intro a η sq
+  let l₀ := hS.to (P.obj 0)
+  have h₀ : l₀ ≫ p.app 0 = η.app 0 := hS.hom_ext _ _
+  let s : CommSq (l₀ ≫ P.map (zeroTo 1)) f (p.app 1) (η.app 1) := ⟨by
+    have he := p.naturality (zeroTo 1)
+    change P.map (zeroTo 1) ≫ p.app 1 = p.app 0 ≫ Q.map (zeroTo 1) at he
+    rw [Category.assoc, he, ← Category.assoc, h₀]
+    exact (η.naturality (zeroTo 1)).symm⟩
+  have hp : trivialFibrations Dᵒᵖ (p.app 1) := ⟨hP 1, hW 1⟩
+  let hl := hasLiftingProperty_of_wfs _ _ ((cofibration_iff _).1 hf) hp
+  let := hl.sq_hasLift s
+  let l : mk₁ f ⟶ P := homMk₁ l₀ s.lift (by
+    change f ≫ s.lift = l₀ ≫ P.map (zeroTo 1)
+    exact s.fac_left)
+  refine ⟨⟨l, initialIsInitial.hom_ext _ _, ?_⟩⟩
+  apply hom_ext₁
+  · exact h₀
+  · exact s.fac_right
+
+/-- Even a single free trivial cofibration can lose fibrancy at another
+vertex of a projectively cofibrant diagram. The actual free pushout over a
+constant fibrant diagram is pointwise cofibrant and weakly equivalent to
+that diagram. -/
+theorem freeTrivialCofibrationAttachment_loses_fibrancy :
+    ∃ (S B : Dᵒᵖ) (f : S ⟶ B) (q : B ⟶ S)
+      (G H : Fin 2 ⥤ Dᵒᵖ) (a : (Functor.const (Fin 2)).obj S ⟶ G)
+      (i : G ⟶ H) (d : (Functor.const (Fin 2)).obj B ⟶ H)
+      (η : G ⟶ (Functor.const (Fin 2)).obj S)
+      (p : H ⟶ (Functor.const (Fin 2)).obj S),
+      Nonempty ((Functor.const (Fin 2) : Dᵒᵖ ⥤ _) ⊣ (evaluation (Fin 2) Dᵒᵖ).obj 0) ∧
+      IsFibrant S ∧ IsFibrant B ∧ trivialCofibrations Dᵒᵖ f ∧ trivialFibrations Dᵒᵖ q ∧
+      IsIso (a.app 0) ∧ HigherToposTheory.projectiveCofibrations (Fin 2) Dᵒᵖ (initial.to G) ∧
+      (∀ j, IsCofibrant (G.obj j) ∧ IsFibrant (G.obj j)) ∧
+      IsPushout a ((Functor.const (Fin 2)).map f) i d ∧
+      i ≫ p = η ∧ d ≫ p = (Functor.const (Fin 2)).map q ∧
+      (∀ j, IsCofibrant (H.obj j) ∧ WeakEquivalence (p.app j)) ∧
+      ¬ IsFibrant (H.obj 1) ∧ ¬ Fibration (p.app 1) := by
+  obtain ⟨_, B, ι, hS, hB, hf, hq, _, hpo, hu, hv, hC, hp, hn, hnq⟩ :=
+    directSpan_colimit_loses_fibrancy
+  let S := op (⊤_ D)
+  let f := (terminal.from B).op
+  let q := ι.op
+  let u := (prod.fst : B ⨯ B ⟶ B).op
+  let v := (prod.snd : B ⨯ B ⟶ B).op
+  let r := (prod.lift ι ι).op
+  let G := mk₁ f
+  let H := mk₁ v
+  let a : (Functor.const (Fin 2)).obj S ⟶ G := homMk₁ (𝟙 S) f (by
+    change 𝟙 S ≫ f = 𝟙 S ≫ f
+    rfl)
+  let d : (Functor.const (Fin 2)).obj (op B) ⟶ H := homMk₁ (𝟙 _) v (by
+    change 𝟙 (op B) ≫ v = 𝟙 (op B) ≫ v
+    rfl)
+  let i : G ⟶ H := homMk₁ f u hpo.w
+  have hqf : f ≫ q = 𝟙 S := terminalIsTerminal.op.hom_ext _ _
+  let η : G ⟶ (Functor.const (Fin 2)).obj S := homMk₁ (𝟙 S) q (by
+    change f ≫ q = 𝟙 S ≫ 𝟙 S
+    rw [Category.id_comp, hqf])
+  let p : H ⟶ (Functor.const (Fin 2)).obj S := homMk₁ q r (by
+    change v ≫ r = q ≫ 𝟙 S
+    rw [Category.comp_id]
+    exact hv)
+  refine ⟨S, op B, f, q, G, H, a, i, d, η, p, ⟨freeAtZero⟩, hS.2, hB.2, hf, hq, ?_,
+    projective_initial_mk₁ terminalIsTerminal.op f ((mem_trivialCofibrations_iff _).1 hf).1,
+    ?_, ?_, ?_, ?_, ?_, hn, hnq⟩
+  · change IsIso (𝟙 S)
+    infer_instance
+  · intro j
+    fin_cases j
+    · exact hS
+    · exact hB
+  · apply IsPushout.of_forall_isPushout_app
+    intro j
+    fin_cases j
+    · exact IsPushout.of_id_fst (f := f)
+    · exact hpo
+  · exact hom_ext₁ hqf hu
+  · exact hom_ext₁ (Category.id_comp _) hv
+  · intro j
+    fin_cases j
+    · exact ⟨hB.1, ((mem_trivialFibrations_iff _).1 hq).2⟩
+    · exact ⟨hC, hp⟩
+
+end FreeAttachment
 
 end
 
