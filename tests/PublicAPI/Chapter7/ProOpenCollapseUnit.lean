@@ -6,4 +6,6 @@ open HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
 
 example : List Lean.Name :=
   [``collapsePrecompositionUnit, ``collapsePrecompositionUnit_isUnit,
-    ``collapsePrecompositionUnit_evalSource]
+    ``collapsePrecompositionUnit_evalSource, ``tracePrecompositionUnit,
+    ``tracePrecompositionUnit_isUnit, ``tracePrecompositionUnit_eval,
+    ``compactOpenUnit, ``compactOpenUnit_isUnit]
