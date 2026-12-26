@@ -12,6 +12,7 @@ public import HigherToposTheory.Chapter6.SlicePullbackSquares
 
 import HigherToposTheory.Chapter2.HomotopicMorphisms
 import HigherToposTheory.Chapter2.InitialFinalObjects
+import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter3.CartesianExponentials
 import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.FixedTargetSliceComparison
@@ -534,13 +535,6 @@ private theorem small_nerve_smallSubcomplex_local (L : SSet.{u + 1}) [FunctorToT
     intro x y h
     exact ComposableArrows.ext (fun i ↦ congrFun h i) (fun _ _ ↦ Subsingleton.elim _ _)
 
-private theorem trivialKanFibrations_surjective_zero_local {X Y : SSet.{u + 1}} {f : X ⟶ Y}
-    (hf : trivialKanFibrations f) (y : Y _⦋0⦌) :
-    ∃ x : X _⦋0⦌, f.app (op ⦋0⦌) x = y := by
-  have h : (MorphismProperty.monomorphisms SSet.{u + 1}).rlp f := by rwa [SSet.rlp_monomorphisms]
-  obtain ⟨s, _, hs, _⟩ := SSet.exists_coherentSection_of_rlp_monomorphisms h
-  exact ⟨s.app (op ⦋0⦌) y, congrArg (fun g : Y ⟶ Y ↦ g.app (op ⦋0⦌) y) hs⟩
-
 /-- Evaluating the source or target of `arrowVertexEquiv X v` agrees with `arrowEndpoint X i`. -/
 private theorem arrowVertexEquiv_app_zero {X : SSet.{u + 1}}
     (v : ((ihom (Δ[1] : SSet.{u + 1})).obj X) _⦋0⦌) (i : Fin 2) :
@@ -808,7 +802,7 @@ private theorem exists_smallSubcomplexCone_of_colimit
   have hcPInit : SimplicialMap.IsHInitial cP :=
     (isInfinityColimit_iff_isHInitial p cP).1
       ((isInfinityColimit_iff_isColimitDiagram p cP).2 (by simpa only [cP, Equiv.apply_symm_apply]))
-  obtain ⟨cR, hcR⟩ := trivialKanFibrations_surjective_zero_local hPrefTriv cP
+  obtain ⟨cR, hcR⟩ := trivialKanFibrations_surjective_app hPrefTriv (op ⦋0⦌) cP
   have hCompIff := DiagramDecomposition.isHInitial_colimitComparison_iff
     F p r hrPrefix hStageColim hRightAnod cR
   have hcRInit : SimplicialMap.IsHInitial cR := hCompIff.1.2 (hcR.symm ▸ hcPInit)
@@ -1561,8 +1555,8 @@ private theorem isKappaCompactObject_apexSource_of_discreteCartesianCone {X : SS
     (simplicialUndercategoryVertexEquiv _).symm ⟨q', hq'Base⟩
   have hcQ'Coprod : IsCoproduct (fun i ↦ rightConePoint (pBar i)) cQ' :=
     (isInfinityColimit_iff_isColimitDiagram _ cQ').2 (by simpa only [cQ', Equiv.apply_symm_apply])
-  obtain ⟨cSpan, hcSpan⟩ := trivialKanFibrations_surjective_zero_local
-    (trivialKanFibrations_coproductColimitRightMap pBar) cQ'
+  obtain ⟨cSpan, hcSpan⟩ := trivialKanFibrations_surjective_app
+    (trivialKanFibrations_coproductColimitRightMap pBar) (op ⦋0⦌) cQ'
   have hcSpanL : IsInfinityColimit (Sigma.desc p)
       ((coproductColimitLeftMap p pBar hpBarBase).app (op ⦋0⦌) cSpan) :=
     (isInfinityColimit_coproductColimitSpan_iff p pBar hpBarBase hpBarColim cSpan).2
