@@ -33,4 +33,20 @@ private theorem nerveTypeUniversalColimitsAndDisjointCoproducts :
   obtain ⟨hUniv, -, hLocal⟩ := htt6415_two_imp_four isInfinityTopos_spaces.{0} 1 he
   exact ⟨hUniv, NToposGiraud.hasDisjointCoproducts_of_isLocalMorphismClass (n := 1) (by decide) hUniv hLocal⟩
 
+private def swapBool : (Bool : Type 0) ⟶ Bool :=
+  TypeCat.ofHom Bool.not
+
+private theorem boolSwap_ne_id :
+    HomotopyCategory.homMk (nerve.edgeMk swapBool) ≠
+      𝟙 (HomotopyCategory.mk (nerveVertex (Bool : Type 0))) := by
+  intro h
+  let compare : (nerve (Type 0)).HomotopyCategory ⥤ Type 0 :=
+    SSet.Truncated.HomotopyCategory.lift (fun x ↦ nerveEquiv x)
+      (fun e ↦ nerve.homEquiv (SSet.Edge.ofTruncated e))
+      (fun x ↦ by simpa using! nerve.homEquiv_id x)
+      (fun triangle ↦ nerve.homEquiv_comp triangle)
+  have heq := congrArg compare.map h
+  change swapBool = 𝟙 (Bool : Type 0) at heq
+  exact Bool.noConfusion (ConcreteCategory.congr_hom heq false)
+
 end SetNToposSheafEquivalenceExamples
