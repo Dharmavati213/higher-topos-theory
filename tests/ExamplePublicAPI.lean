@@ -3501,12 +3501,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence,
     ``HigherToposTheory.hasTrivialSheafShape_fibre_of_isFullyFaithful_of_isAbsoluteNeighborhoodRetract,
     ``HigherToposTheory.RestrictsToHomotopyEquivalences,
-    ``HigherToposTheory.cellLike_tfae,
-    ``HigherToposTheory.OpenSubsetsHaveCWHomotopyType,
-    ``HigherToposTheory.isSectionsEquivalence_constantSheaf_iff,
-    ``HigherToposTheory.isSectionsEquivalence_constantSheaf_of_isHomotopyEquivalence,
-    ``HigherToposTheory.shapeEquivalenceHomotopyEquivalence_of_openSubsetsHaveCWHomotopyType,
-    ``HigherToposTheory.cellLike_tfae_of_openSubsetsHaveCWHomotopyType]
+    ``HigherToposTheory.cellLike_tfae]
 -- EssentiallySmallRealizationFibers
 example : List Lean.Name :=
   [``isRegular_univ,

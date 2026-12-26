@@ -169,10 +169,9 @@ a proper map of locally compact ANRs such that, for every open `U ⊆ Y`, the re
 `X ×_Y U ⟶ U` is a homotopy equivalence. Then `Γ(U, F) ⟶ Γ(p⁻¹ U, p^* F)` is an equivalence for
 every sheaf `F` on `Y` and every open `U ⊆ Y`. In the printed proof this follows from HTT Corollary
 7.1.4.4 (`F` is the sheaf of sections of a fibration `Ỹ ⟶ U`) and HTT Proposition 7.1.5.1
-(`p^* F` is the sheaf of sections of `X ×_Y Ỹ`), together with the fact that
-`Map_Y(Y, Ỹ) ⟶ Map_Y(X, Ỹ)` is a homotopy equivalence. That last step uses that `p` is a fibrewise
-homotopy equivalence over `Y`, which for a proper map of locally compact ANRs follows from (2) for
-the whole family of open sets.
+(`p^* F` is the sheaf of sections of `X ×_Y Ỹ`) and a comparison for precomposition over `U`
+into the fibration presenting `F`. Condition (2) gives ordinary homotopy equivalences on all open
+restrictions. The comparison for the section-space presentations is the remaining input.
 
 Neither the whole family nor properness can be dropped. For the inclusion of a point in `ℝ` and
 `U = ℝ` the restriction is a homotopy equivalence, but the comparison for the subterminal sheaf of
