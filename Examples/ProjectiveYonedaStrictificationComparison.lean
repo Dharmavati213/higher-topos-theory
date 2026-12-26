@@ -223,6 +223,31 @@ example :
   exact ⟨congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up edge)) c.atSource,
     congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up edge)) c.atTarget⟩
 
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let H := realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant
+    let c := realizationYonedaCylinder I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant coefficientBifibrant
+    letI := H.targetQuasicategory
+    HigherToposTheory.IsCocartesianEdge H.projection
+      (IntervalCorrespondence.intervalEdge (ULift.up source) ≫ c.hom) ∧
+    HigherToposTheory.IsCocartesianEdge H.projection
+      (IntervalCorrespondence.intervalEdge (ULift.up target) ≫ c.hom) ∧
+    ∃ f, H.IsAssociatedLeft f ∧ AreHomotopic (projectiveYonedaDiagram I ≫ f)
+      (projectiveYonedaCoefficientDiagram I coefficient coefficientBifibrant) := by
+  let H := realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant
+  let : (projectivePresheafNerve I).Quasicategory := H.sourceQuasicategory
+  let := H.targetQuasicategory
+  obtain ⟨f, hf⟩ := H.exists_isAssociatedLeft H.cocartesian
+  exact ⟨realizationYonedaCylinder_isCocartesian I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant coefficientBifibrant (ULift.up source),
+    realizationYonedaCylinder_isCocartesian I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant coefficientBifibrant (ULift.up target),
+    f, hf, realizationDerivedYoneda_areHomotopic I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant coefficientBifibrant hf⟩
+
 end WeightedArrow
 
 end

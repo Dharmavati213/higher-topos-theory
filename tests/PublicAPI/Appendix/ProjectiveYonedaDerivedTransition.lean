@@ -4,4 +4,6 @@ import HigherToposTheory
 
 open HigherToposTheory.ProjectiveYoneda
 
-example : List Lean.Name := [``realizationYonedaCylinder]
+example : List Lean.Name :=
+  [``realizationYonedaCylinder, ``realizationYonedaCylinder_isCocartesian,
+    ``realizationDerivedYoneda_areHomotopic, ``areHomotopic_realizationDerived_of_generators]
