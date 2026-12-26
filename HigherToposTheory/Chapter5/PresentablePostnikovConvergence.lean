@@ -4,9 +4,9 @@ public import HigherToposTheory.Chapter5.ConvergentPostnikovTowerLimits
 public import HigherToposTheory.Chapter5.PresentableSmallLimits
 public import HigherToposTheory.Chapter5.TruncationReflection
 public import HigherToposTheory.Chapter7.InfinityToposLimits
-import all HigherToposTheory.Chapter5.PostnikovTowers
+import HigherToposTheory.Chapter5.PostnikovTowers
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
-import all HigherToposTheory.Chapter7.PostnikovTowerExtension
+import HigherToposTheory.Chapter7.PostnikovTowerExtension
 import HigherToposTheory.Chapter1.CategoricalEquivalenceClosure
 import HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 
