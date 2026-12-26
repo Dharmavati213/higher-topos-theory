@@ -7,7 +7,6 @@ public import HigherToposTheory.Chapter4.RightAnodyneJoins
 public import HigherToposTheory.Chapter4.Idempotents
 public import HigherToposTheory.Chapter4.InitialSimplexUndercategory
 public import HigherToposTheory.Chapter4.ConcreteJoin
-public import HigherToposTheory.Chapter4.PushoutPasting
 public import HigherToposTheory.Chapter2.InfinityColimits
 public import HigherToposTheory.Chapter2.InitialFinalObjects
 public import HigherToposTheory.Chapter2.HFinalInvariance
@@ -18,6 +17,7 @@ import HigherToposTheory.Chapter4.CofinalComposition
 import HigherToposTheory.Chapter2.OneSidedFibrationDuality
 import HigherToposTheory.Chapter4.InfinityColimitComparison
 import HigherToposTheory.Chapter4.InitialObjectDuality
+import HigherToposTheory.Chapter4.RelativeColimits
 import HigherToposTheory.Chapter4.UndercategoryVertexChange
 public import LeanFormalizations.Quasicategories.PointUndercategoryInitial
 import LeanFormalizations.Quasicategories.PointOvercategoryFinal
@@ -68,7 +68,8 @@ Corollary 4.4.2.5** (April 9, 2017, printed p. 296,
 @[expose] public section
 
 open CategoryTheory Limits Opposite MorphismProperty
-open LeanFormalizations.Quasicategories (IsInitial)
+open LeanFormalizations.Quasicategories
+  (IsInitial isInitial_iff_boundary boundaryFirstVertex)
 open HigherToposTheory.DiagramDecomposition
 open HigherToposTheory.DiagramDecompositionRetraction.Assembly (Shape BlockOperator reindex)
 open scoped Simplicial CategoryTheory.Prod
@@ -82,6 +83,45 @@ open SSet
 noncomputable section
 
 /-! ### Section 1: Trivial Kan fibrations, empty diagrams, and standard simplices -/
+
+/-- A trivial Kan fibration between simplicial sets preserves and reflects strongly initial
+vertices. -/
+theorem isInitial_iff_of_trivialKanFibrations {X Y : SSet.{u}} {q : X ⟶ Y}
+    (hq : trivialKanFibrations q) (x : X _⦋0⦌) :
+    IsInitial X x ↔ IsInitial Y (q.app (op ⦋0⦌) x) := by
+  have hrlp : (monomorphisms SSet.{u}).rlp q := by
+    rw [trivialKanFibrations, ← SSet.rlp_monomorphisms] at hq
+    exact hq
+  rw [isInitial_iff_boundary, isInitial_iff_boundary]
+  constructor
+  · intro hx n f hf
+    let v0 : (Δ[0] : SSet.{u}) ⟶ ∂Δ[n + 1] := SSet.yonedaEquiv.symm (boundaryFirstVertex n)
+    have hv0_mono : Mono v0 :=
+      (NatTrans.mono_iff_mono_app v0).2 fun m ↦
+        (CategoryTheory.mono_iff_injective _).2 fun a b _ ↦
+          SSet.stdSimplex.objEquiv.injective (Subsingleton.elim _ _)
+    have hsq : CommSq (SSet.yonedaEquiv.symm x) v0 q f := ⟨by
+      apply SSet.yonedaEquiv.injective
+      rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
+        Equiv.apply_symm_apply]
+      exact hf.symm⟩
+    have : HasLiftingProperty v0 q := hrlp v0 (monomorphisms.infer_property v0)
+    let f' : (∂Δ[n + 1] : SSet.{u}) ⟶ X := hsq.lift
+    have hf'_0 : f'.app (op ⦋0⦌) (boundaryFirstVertex n) = x := by
+      have h1 := congrArg SSet.yonedaEquiv hsq.fac_left
+      rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply] at h1
+      exact h1
+    obtain ⟨g', hg'⟩ := hx n f' hf'_0
+    exact ⟨g' ≫ q, by rw [← Category.assoc, hg', hsq.fac_right]⟩
+  · intro hy n f hf
+    have hfq : (f ≫ q).app (op ⦋0⦌) (boundaryFirstVertex n) = q.app (op ⦋0⦌) x := by
+      change q.app (op ⦋0⦌) (f.app (op ⦋0⦌) (boundaryFirstVertex n)) = _
+      rw [hf]
+    obtain ⟨h, hh⟩ := hy n (f ≫ q) hfq
+    have hsq : CommSq f (SSet.boundary (n + 1)).ι q h := ⟨hh.symm⟩
+    have : HasLiftingProperty (SSet.boundary (n + 1)).ι q :=
+      hrlp _ (monomorphisms.infer_property _)
+    exact ⟨hsq.lift, hsq.fac_left⟩
 
 /-- A trivial Kan fibration admits an initial vertex in its source if and only if its target does. -/
 theorem exists_isInitial_iff_of_trivialKanFibrations {X Y : SSet.{u}} {q : X ⟶ Y}
