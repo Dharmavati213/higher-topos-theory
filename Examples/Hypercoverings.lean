@@ -2,7 +2,11 @@ module
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.SpacesLimitExistence
+import HigherToposTheory.Chapter6.ConnectivityUniverseLift
+import HigherToposTheory.Chapter6.GeneralizedHypercoverings
 import HigherToposTheory.Chapter6.Hypercoverings
+import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
+import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.HypercoverRealization
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.SkyscraperSheaves
@@ -85,6 +89,37 @@ theorem not_isIso_twoToOne : ¬ IsIso (homMk (spacesEdge twoToOne)) := by
     rw [spacesπ₀_map_spacesEdge]
     rfl
   exact pi0_discreteBool_ne (hBij.1 hEq)
+
+private abbrev P := PresheafAmbient.presheaves.{0, 2} (Δ[0] : SSet.{0})
+
+private def eval : P ≅ (SSet.uliftFunctor.{2, 1}).obj spaces.{0} :=
+  (SSet.uliftFunctor.{2, 1}).mapIso presheaves.pointIso
+
+private def cover := (IndAmbient.liftEdge.{1, 2} (spacesEdge twoToOne)).map eval.inv
+
+/-- In ambient universe `2`, the point slice of the presheaf ∞-topos on a point
+contains the nonfinal object given by the two-to-one map of discrete spaces. -/
+example :
+    IsInfinityTopos.{0, 2} (simplicialOvercategory (SSet.const
+      (eval.inv.app (op ⦋0⦌) (ULift.up ptSpace)) : (Δ[0] : SSet.{2}) ⟶ P)) ∧
+    ¬ IsFinal _ (overcategoryVertex cover) := by
+  have hP : IsInfinityTopos.{0, 2} P := InfinityToposIsSemitopos.isInfinityTopos_presheaves _
+  let := hP.quasicategory_ambient
+  refine ⟨isInfinityTopos_simplicialOvercategory_anyUniverse hP _, fun h ↦ ?_⟩
+  have hIso := (isFinal_overcategoryVertex_iff cover).1 h
+  have hFF := ((SimplicialMap.isGeometricEquivalence_iff _).1
+    (SimplicialMap.IsCategoricalEquivalence.of_isIso eval.inv)).1
+  obtain ⟨ff⟩ := hFF.ordinary
+  let := ff.reflectsIsomorphisms
+  have hMapped : IsIso ((mapHomotopyCategory eval.inv).map
+      (homMk (IndAmbient.liftEdge.{1, 2} (spacesEdge twoToOne)))) := hIso
+  let e := IndAmbient.liftEdge.{1, 2} (spacesEdge twoToOne)
+  have he := isIso_of_reflects_iso (homMk e) (mapHomotopyCategory eval.inv)
+  let : ((SSet.uliftFunctor.{2, 1}).obj spaces.{0}).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
+  exact not_isIso_twoToOne ((isTruncatedMorphism_neg_two_iff_isIso _).1
+    ((IndAmbient.isTruncatedMorphism_liftEdge_iff _ _).1
+      ((isTruncatedMorphism_neg_two_iff_isIso e).2 he)))
 
 /-- **Positive witness 1 (non-trivial Čech hypercovering in `spaces.{0}`).**
 The Čech nerve of `twoToOne : discreteKan Bool ⟶ discreteKan PUnit` is an effective hypercovering
