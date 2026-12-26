@@ -2,6 +2,10 @@ module
 
 public import HigherToposTheory.Chapter7.ProOpenInverseImage
 
+import HigherToposTheory.Chapter2.UndercategoryLeftFibration
+import all HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
+import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
+
 import HigherToposTheory.Chapter6.HomotopyCategoryEvaluation
 import all HigherToposTheory.Chapter5.CorrespondenceHomotopyCategories
 import all HigherToposTheory.Chapter7.PosetConeCofinality
@@ -68,15 +72,15 @@ private theorem targetCollapse_le (x : MonotoneCollage 𝓕.trace) :
   | source U => exact target_le_source.2 (le_refl (𝓕.trace U))
   | target K => exact target_le_target.2 (le_refl K)
 
-private abbrev targetNerve := nerveMap (targetHom 𝓕.trace).monotone.functor.op
-private abbrev collapseNerve := nerveMap (collapseOrderHom 𝓕.trace).monotone.functor.op
+private abbrev targetNerve := CategoryTheory.nerveMap (targetHom 𝓕.trace).monotone.functor.op
+private abbrev collapseNerve := CategoryTheory.nerveMap (collapseOrderHom 𝓕.trace).monotone.functor.op
 
 private abbrev collapseCylinder :=
   counitCylinder (targetHom 𝓕.trace) (collapseOrderHom 𝓕.trace) (𝓕.targetCollapse_le)
 
 private theorem targetNerve_comp_collapseNerve :
     𝓕.targetNerve ≫ 𝓕.collapseNerve = 𝟙 _ :=
-  congrArg nerveMap (CategoryTheory.Functor.ext (G := 𝟭 _) (fun _ ↦ rfl)
+  congrArg CategoryTheory.nerveMap (CategoryTheory.Functor.ext (G := 𝟭 _) (fun _ ↦ rfl)
     fun _ _ _ ↦ Subsingleton.elim _ _)
 
 private theorem targetNerve_whisker_collapseCylinder :
@@ -100,8 +104,8 @@ private theorem collapseCylinder_comp_collapseNerve :
 /-- The unit transformation on presheaves of spaces induced by the original collapse cylinder. -/
 noncomputable def collapsePrecompositionUnit :
     AdjunctionUnitTransformation
-      ((MonoidalClosed.pre (nerveMap (targetHom 𝓕.trace).monotone.functor.op)).app spaces.{u})
-      ((MonoidalClosed.pre (nerveMap (collapseOrderHom 𝓕.trace).monotone.functor.op)).app spaces.{u}) := by
+      ((MonoidalClosed.pre (CategoryTheory.nerveMap (targetHom 𝓕.trace).monotone.functor.op)).app spaces.{u})
+      ((MonoidalClosed.pre (CategoryTheory.nerveMap (collapseOrderHom 𝓕.trace).monotone.functor.op)).app spaces.{u}) := by
   refine simplicialHomotopyOfCylinder (IrreducibleSpaceShape.preCylinder 𝓕.collapseCylinder _) ?_ ?_
   · rw [IrreducibleSpaceShape.preCylinder_endpoint _ _ SSet.ι₀ _ rfl,
       show SSet.ι₀ ≫ 𝓕.collapseCylinder = 𝟙 _ from ι₀_nerveNatTransCylinder _,
@@ -160,7 +164,7 @@ open HigherToposTheory.FullInclusionKanExtension in
 set_option maxHeartbeats 1200000 in
 private theorem chosenSourceAdjunction (𝓕 : CompactOpenFilter X) :
     IsQuasicategoryLeftAdjoint 𝓕.extension
-      ((MonoidalClosed.pre (nerveMap (sourceOrderHom 𝓕.trace).monotone.functor.op)).app spaces.{u}) := by
+      ((MonoidalClosed.pre (CategoryTheory.nerveMap (sourceOrderHom 𝓕.trace).monotone.functor.op)).app spaces.{u}) := by
   let C := nerve (CompactOpen X)ᵒᵖ
   let B := nerve (MonotoneCollage 𝓕.trace)ᵒᵖ
   let P := posetObjProp (IsSource 𝓕.trace)
@@ -174,7 +178,7 @@ private theorem chosenSourceAdjunction (𝓕 : CompactOpenFilter X) :
   let q := sectionSpaceRestriction j p G
   let o : C ≅ A := sourceIso 𝓕.trace
   let k := (MonoidalClosed.pre o.hom).app D
-  let r := (MonoidalClosed.pre (nerveMap (sourceOrderHom 𝓕.trace).monotone.functor.op)).app D
+  let r := (MonoidalClosed.pre (CategoryTheory.nerveMap (sourceOrderHom 𝓕.trace).monotone.functor.op)).app D
   have hr : eB.hom ≫ r = q ≫ eA.hom ≫ k := by
     rw [← Category.assoc q, terminalSectionSpaceIso_restriction, Category.assoc,
       ← NatTrans.comp_app, ← MonoidalClosed.pre_map, sourceIso_hom_ι]
@@ -309,9 +313,9 @@ private theorem strictIdentityUnitReceiver {A B : SSet.{u}} [A.Quasicategory] [B
 
 
 private abbrev preSource :=
-  (MonoidalClosed.pre (nerveMap (sourceOrderHom 𝓕.trace).monotone.functor.op)).app spaces.{u}
+  (MonoidalClosed.pre (CategoryTheory.nerveMap (sourceOrderHom 𝓕.trace).monotone.functor.op)).app spaces.{u}
 
-private abbrev preTrace := (MonoidalClosed.pre (nerveMap 𝓕.trace.monotone.functor.op)).app spaces.{u}
+private abbrev preTrace := (MonoidalClosed.pre (CategoryTheory.nerveMap 𝓕.trace.monotone.functor.op)).app spaces.{u}
 
 omit [Small.{u} X] in
 private theorem preCollapse_comp_preSource :
@@ -348,7 +352,7 @@ private theorem traceCompositeUnit_isUnit :
 collapse unit along the chosen extension and then along the inclusion of the source. -/
 noncomputable def tracePrecompositionUnit :
     AdjunctionUnitTransformation 𝓕.traceExtension
-      ((MonoidalClosed.pre (nerveMap 𝓕.trace.monotone.functor.op)).app spaces.{u}) :=
+      ((MonoidalClosed.pre (CategoryTheory.nerveMap 𝓕.trace.monotone.functor.op)).app spaces.{u}) :=
   𝓕.traceCompositeUnit.ofEqRight 𝓕.preCollapse_comp_preSource
 
 /-- The trace unit is the composite of the strict source unit and the collapse unit. -/
@@ -960,6 +964,339 @@ theorem exists_neighborhoodCocone_restriction
   · rw [← Category.assoc, 𝓕.neighborhoodConeRestriction_apex, posetRestrictionEdge, Edge.map_edge,
       ← SSet.yonedaEquiv_symm_comp]
     rfl
+
+/-! ### Coherent restriction with the chosen pullback apex -/
+
+/-- The original ambient diagram on the compact-open neighborhoods of a core open. -/
+abbrev neighborhoodBase (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u})
+    (K : CompactOpen 𝓕.core) : nerve (𝓕.Neighborhood K)ᵒᵖ ⟶ spaces.{u} :=
+  CategoryTheory.nerveMap (posetSubIncl (fun U : CompactOpen X ↦ K ≤ 𝓕.trace U)) ≫ F₀
+
+private def neighborhoodVertex (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u})
+    (K : CompactOpen 𝓕.core) : (simplicialUndercategory (𝓕.neighborhoodBase F₀ K)) _⦋0⦌ :=
+  (simplicialUndercategoryVertexEquiv _).symm
+    ⟨𝓕.neighborhoodCone K ≫ 𝓕.extensionDiagram F₀, 𝓕.neighborhoodCone_base_comp F₀ K⟩
+
+private theorem isInfinityColimit_neighborhoodVertex
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) (K : CompactOpen 𝓕.core) :
+    IsInfinityColimit (𝓕.neighborhoodBase F₀ K) (𝓕.neighborhoodVertex F₀ K) := by
+  apply (isInfinityColimit_iff_isColimitDiagram _ _).2
+  rw [neighborhoodVertex, Equiv.apply_symm_apply]
+  exact 𝓕.neighborhoodCone_isColimit F₀ K
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodVertex_apex
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) (K : CompactOpen 𝓕.core) :
+    (simplicialUndercategoryProjection (𝓕.neighborhoodBase F₀ K)).app (op ⦋0⦌)
+      (𝓕.neighborhoodVertex F₀ K) =
+      (𝓕.extensionDiagram F₀).app (op ⦋0⦌) (posetOpVertex (target K)) := by
+  refine (vertex_apex _ _).symm.trans ?_
+  rw [neighborhoodVertex, Equiv.apply_symm_apply]
+  change SSet.yonedaEquiv (simplicialJoinInr _ _ ≫ 𝓕.neighborhoodCone K ≫ 𝓕.extensionDiagram F₀) = _
+  rw [← Category.assoc, 𝓕.neighborhoodCone_apex, SSet.const_comp, SSet.yonedaEquiv_const]
+
+private abbrev neighborhoodNerveIncl {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :=
+  CategoryTheory.nerveMap (𝓕.neighborhoodIncl h).monotone.functor.op
+
+omit [Small.{u} X] in
+private theorem neighborhoodBase_restrict
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    𝓕.neighborhoodNerveIncl h ≫ 𝓕.neighborhoodBase F₀ K' ≫ 𝟙 _ = 𝓕.neighborhoodBase F₀ K := by
+  rw [Category.comp_id, neighborhoodBase, neighborhoodBase, ← Category.assoc, nerveMap_comp]
+  rfl
+
+/-- Precomposition of cocones along the literal inclusion of neighborhood indices. -/
+def neighborhoodChange
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :=
+  simplicialUndercategoryChange (𝓕.neighborhoodBase F₀ K') (𝓕.neighborhoodNerveIncl h) (𝟙 _)
+    (𝓕.neighborhoodBase_restrict F₀ h)
+
+set_option backward.isDefEq.respectTransparency false in
+private def neighborhoodRestrictionSimplex
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    (Δ[1] : SSet.{u + 1}) ⟶ simplicialUndercategory (𝓕.neighborhoodBase F₀ K) :=
+  (simplicialUndercategoryHomEquiv _ _).symm ⟨𝓕.neighborhoodConeRestriction h ≫ 𝓕.extensionDiagram F₀,
+    by rw [← Category.assoc, 𝓕.neighborhoodConeRestriction_base, ← 𝓕.neighborhoodCone_base,
+      Category.assoc, 𝓕.neighborhoodCone_base_comp]⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodRestrictionSimplex_source
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    stdSimplex.δ (1 : Fin 2) ≫ 𝓕.neighborhoodRestrictionSimplex F₀ h =
+      yonedaEquiv.symm (𝓕.neighborhoodVertex F₀ K) := by
+  apply (simplicialUndercategoryHomEquiv (𝓕.neighborhoodBase F₀ K) _).injective
+  apply Subtype.ext
+  rw [simplicialUndercategoryHomEquiv_naturality, neighborhoodRestrictionSimplex,
+    Equiv.apply_symm_apply, neighborhoodVertex, simplicialUndercategoryVertexEquiv_symm_apply,
+    Equiv.symm_apply_apply, Equiv.apply_symm_apply, ← Category.assoc,
+    𝓕.neighborhoodConeRestriction_source]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodRestrictionSimplex_target
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    stdSimplex.δ (0 : Fin 2) ≫ 𝓕.neighborhoodRestrictionSimplex F₀ h =
+      yonedaEquiv.symm (𝓕.neighborhoodVertex F₀ K') ≫ 𝓕.neighborhoodChange F₀ h := by
+  apply (simplicialUndercategoryHomEquiv (𝓕.neighborhoodBase F₀ K) _).injective
+  apply Subtype.ext
+  rw [simplicialUndercategoryHomEquiv_naturality, neighborhoodRestrictionSimplex,
+    Equiv.apply_symm_apply, neighborhoodChange, simplicialUndercategoryHomEquiv_change,
+    neighborhoodVertex, simplicialUndercategoryVertexEquiv_symm_apply,
+    Equiv.symm_apply_apply, Equiv.apply_symm_apply, Category.comp_id, ← Category.assoc,
+    𝓕.neighborhoodConeRestriction_target, Category.assoc]
+
+private def neighborhoodRestrictionEdge
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    Edge (𝓕.neighborhoodVertex F₀ K) ((𝓕.neighborhoodChange F₀ h).app (op ⦋0⦌)
+      (𝓕.neighborhoodVertex F₀ K')) := by
+  refine ⟨yonedaEquiv (𝓕.neighborhoodRestrictionSimplex F₀ h), ?_, ?_⟩
+  · change (simplicialUndercategory (𝓕.neighborhoodBase F₀ K)).δ _ _ = _
+    apply (SSet.yonedaEquiv (n := ⦋0⦌)).symm.injective
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply,
+      𝓕.neighborhoodRestrictionSimplex_source]
+  · change (simplicialUndercategory (𝓕.neighborhoodBase F₀ K)).δ _ _ = _
+    apply (SSet.yonedaEquiv (n := ⦋0⦌)).symm.injective
+    rw [← stdSimplex.δ_comp_yonedaEquiv_symm, Equiv.symm_apply_apply,
+      𝓕.neighborhoodRestrictionSimplex_target, SSet.yonedaEquiv_symm_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodRestrictionEdge_projection
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    ((𝓕.neighborhoodRestrictionEdge F₀ h).map
+      (simplicialUndercategoryProjection (𝓕.neighborhoodBase F₀ K))).edge =
+      (posetRestrictionEdge (𝓕.extensionDiagram F₀) (target_le_target.2 h)).edge := by
+  apply yonedaEquiv.symm.injective
+  rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp]
+  change yonedaEquiv.symm (yonedaEquiv (𝓕.neighborhoodRestrictionSimplex F₀ h)) ≫ _ = _
+  rw [Equiv.symm_apply_apply, simplicialUndercategoryProjection_homEquiv,
+    neighborhoodRestrictionSimplex, Equiv.apply_symm_apply, ← Category.assoc,
+    𝓕.neighborhoodConeRestriction_apex, posetRestrictionEdge, Edge.map_edge,
+    ← SSet.yonedaEquiv_symm_comp]
+  rfl
+
+omit [Small.{u} X] in
+private theorem neighborhoodChange_projection
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    𝓕.neighborhoodChange F₀ h ≫ simplicialUndercategoryProjection (𝓕.neighborhoodBase F₀ K) =
+      simplicialUndercategoryProjection (𝓕.neighborhoodBase F₀ K') :=
+  (simplicialUndercategoryChange_projection _ _ _ _).trans (Category.comp_id _)
+
+private theorem exists_coconeApexComparison {J C : SSet.{u + 1}} [C.Quasicategory]
+    {p : J ⟶ C} (x : (simplicialUndercategory p) _⦋0⦌) {v : C _⦋0⦌}
+    (i : HomotopyCategory.mk ((simplicialUndercategoryProjection p).app (op ⦋0⦌) x) ≅
+      HomotopyCategory.mk v) :
+    ∃ (y : (simplicialUndercategory p) _⦋0⦌)
+      (hy : (simplicialUndercategoryProjection p).app (op ⦋0⦌) y = v)
+      (e : Edge x y), IsIso (homMk e) ∧
+        homMk (((e.map (simplicialUndercategoryProjection p))).ofEq rfl hy) = i.hom := by
+  let π := simplicialUndercategoryProjection p
+  obtain ⟨f, hf⟩ := exists_edge_of_homotopyCategory_hom i.hom
+  have hπ := isLeftFibration_simplicialUndercategoryProjection p
+  obtain ⟨y, e, hy, he⟩ := exists_edge_lift_of_sourceHorn π (hπ 0 0 (by decide)) f
+  have hm : homMk ((e.map π).ofEq rfl hy) = i.hom :=
+    (congrArg homMk he).trans hf
+  have hi' : IsIso (homMk ((e.map π).ofEq rfl hy)) := hm.symm ▸ inferInstanceAs (IsIso i.hom)
+  have hi : IsIso (homMk (e.map π)) := isIso_homMk_of_edge_eq ((e.map π).ofEq rfl hy) (e.map π) rfl hi'
+  let : (simplicialUndercategory p).Quasicategory := quasicategory_simplicialUndercategory p
+  exact ⟨y, hy, e, isIso_homMk_of_isLeftFibration π hπ e hi, hm⟩
+
+
+private abbrev ambientDiagram (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :=
+  compactOpensInclusion X ≫ sheafDiagram F
+
+private abbrev neighborhoodProjection
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓕.core) :=
+  simplicialUndercategoryProjection (𝓕.neighborhoodBase (ambientDiagram F) K)
+
+private abbrev rawNeighborhoodVertex
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓕.core) :=
+  𝓕.neighborhoodVertex (ambientDiagram F) K
+
+private abbrev pullbackValue
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓕.core) :=
+  sheafValue (𝓕.L.app (op ⦋0⦌) F) K.1
+
+private abbrev ComparisonAt
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :=
+  (mapHomotopyCategory (a (X := X)) ⋙ mapHomotopyCategory 𝓕.LC).obj (HomotopyCategory.mk F) ≅
+    (mapHomotopyCategory 𝓕.L ⋙ mapHomotopyCategory 𝓕.b).obj (HomotopyCategory.mk F)
+
+private def neighborhoodApexComparison
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (c : 𝓕.ComparisonAt F) (K : CompactOpen 𝓕.core) :
+    HomotopyCategory.mk ((𝓕.neighborhoodProjection F K).app (op ⦋0⦌)
+      (𝓕.rawNeighborhoodVertex F K)) ≅ HomotopyCategory.mk (𝓕.pullbackValue F K) :=
+  eqToIso (congrArg HomotopyCategory.mk
+    ((𝓕.neighborhoodVertex_apex (ambientDiagram F) K).trans
+      (𝓕.compactOpenExtension_evalAtVertex K F).symm)) ≪≫
+    (mapHomotopyCategory (compactEval K)).mapIso c ≪≫
+    eqToIso (congrArg HomotopyCategory.mk
+      (coherentSheafRestriction_evalAtVertex K (𝓕.L.app (op ⦋0⦌) F)))
+
+private theorem exists_actualNeighborhoodVertex
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (c : 𝓕.ComparisonAt F)
+    (K : CompactOpen 𝓕.core) :
+    ∃ (q : (simplicialUndercategory (𝓕.neighborhoodBase (ambientDiagram F) K)) _⦋0⦌)
+      (hq : (𝓕.neighborhoodProjection F K).app (op ⦋0⦌) q = 𝓕.pullbackValue F K)
+      (j : HomotopyCategory.mk (𝓕.rawNeighborhoodVertex F K) ≅ HomotopyCategory.mk q),
+      IsInfinityColimit _ q ∧
+      (mapHomotopyCategory (𝓕.neighborhoodProjection F K)).map j.hom ≫
+        eqToHom (congrArg HomotopyCategory.mk hq) = (𝓕.neighborhoodApexComparison F c K).hom := by
+  obtain ⟨q, hq, e, hi, he⟩ := exists_coconeApexComparison (𝓕.rawNeighborhoodVertex F K)
+    (𝓕.neighborhoodApexComparison F c K)
+  refine ⟨q, hq, asIso (homMk e), ?_, ?_⟩
+  · exact (isInfinityColimit_iff_isHInitial _ _).2
+      ((SimplicialMap.isHInitial_iff_of_homotopyCategoryIso (asIso (homMk e))).1
+        ((isInfinityColimit_iff_isHInitial _ _).1
+          (𝓕.isInfinityColimit_neighborhoodVertex (ambientDiagram F) K)))
+  · let ep := e.map (𝓕.neighborhoodProjection F K)
+    have h := eqToHom_homMk_eqToHom ep (ep.ofEq rfl hq) rfl rfl
+      (congrArg HomotopyCategory.mk hq)
+    simp only [eqToHom_refl, Category.id_comp] at h
+    exact h.trans he
+
+private theorem neighborhoodRawApex_eval
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (K : CompactOpen 𝓕.core) :
+    (𝓕.neighborhoodProjection F K).app (op ⦋0⦌) (𝓕.rawNeighborhoodVertex F K) =
+    ((a (X := X) ≫ 𝓕.LC) ≫ compactEval K).app (op ⦋0⦌) F :=
+  (𝓕.neighborhoodVertex_apex (ambientDiagram F) K).trans
+    (𝓕.compactOpenExtension_evalAtVertex K F).symm
+
+omit [Small.{u} X] in
+private theorem neighborhoodChange_apex {K K' : CompactOpen 𝓕.core}
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (h : K' ≤ K)
+    (q : (simplicialUndercategory (𝓕.neighborhoodBase (ambientDiagram F) K')) _⦋0⦌) :
+    (𝓕.neighborhoodProjection F K).app (op ⦋0⦌)
+      ((𝓕.neighborhoodChange (ambientDiagram F) h).app (op ⦋0⦌) q) =
+    (𝓕.neighborhoodProjection F K').app (op ⦋0⦌) q := by
+  change ((𝓕.neighborhoodChange (ambientDiagram F) h ≫ 𝓕.neighborhoodProjection F K).app
+    (op ⦋0⦌)) q = _
+  rw [𝓕.neighborhoodChange_projection]
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 900000 in
+private theorem neighborhoodApexComparison_naturality
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (c : 𝓕.ComparisonAt F)
+    {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    let r := (𝓕.neighborhoodRestrictionEdge (ambientDiagram F) h).map
+      (𝓕.neighborhoodProjection F K)
+    homMk r ≫ eqToHom (congrArg HomotopyCategory.mk
+        (𝓕.neighborhoodChange_apex F h (𝓕.rawNeighborhoodVertex F K'))) ≫
+      (𝓕.neighborhoodApexComparison F c K').hom =
+      (𝓕.neighborhoodApexComparison F c K).hom ≫
+        homMk (sheafRestriction (𝓕.L.app (op ⦋0⦌) F) h) := by
+  intro r
+  let G := 𝓕.extensionDiagram (ambientDiagram F)
+  let e := (posetRestrictionEdge G (target_le_target.2 h)).ofEq
+    (𝓕.compactOpenExtension_evalAtVertex K F).symm
+    (𝓕.compactOpenExtension_evalAtVertex K' F).symm
+  have he : r.edge = e.edge := 𝓕.neighborhoodRestrictionEdge_projection (ambientDiagram F) h
+  have hs := congrArg HomotopyCategory.mk (𝓕.neighborhoodRawApex_eval F K)
+  have ht := congrArg HomotopyCategory.mk (𝓕.neighborhoodRawApex_eval F K')
+  have hh := congrArg HomotopyCategory.mk (𝓕.neighborhoodChange_apex F h (𝓕.rawNeighborhoodVertex F K'))
+  have hd : homMk r ≫ eqToHom hh ≫ eqToHom ht = eqToHom hs ≫ homMk e := by
+    have he' := eqToHom_homMk_eqToHom r e he hs.symm (hh.trans ht)
+    have he'' := congrArg (eqToHom hs ≫ ·) he'
+    simpa only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+      ← eqToHom_trans hh ht] using he''
+  have hn := 𝓕.pullbackComparison_restriction F h c.hom
+  change homMk e ≫ _ = _ at hn
+  simp only [neighborhoodApexComparison, Iso.trans_hom, eqToIso.hom, Functor.mapIso_hom, Category.assoc]
+  rw [reassoc_of% hd, hn]
+
+private theorem projected_cocone_comparison
+    {A B C : Type*} [Category* A] [Category* B] [Category* C]
+    {d : B ⥤ A} {p : A ⥤ C} {q : B ⥤ C} (h : d ⋙ p = q)
+    {x x' : A} {y y' : B} {v w : C}
+    (i : x ≅ x') (j : y ≅ y') (a : p.obj x ≅ v) (b : q.obj y ≅ w)
+    (hx : p.obj x' = v) (hy : q.obj y' = w)
+    (ha : p.map i.hom ≫ eqToHom hx = a.hom)
+    (hb : q.map j.hom ≫ eqToHom hy = b.hom)
+    (r : x ⟶ d.obj y) (s : v ⟶ w)
+    (hr : p.map r ≫ eqToHom (Functor.congr_obj h y) ≫ b.hom = a.hom ≫ s) :
+    eqToHom hx.symm ≫ p.map (i.inv ≫ r ≫ d.map j.hom) ≫
+      eqToHom ((Functor.congr_obj h y').trans hy) = s := by
+  have hj := (eqToHom h).naturality j.hom
+  simp only [Functor.comp_map, eqToHom_app] at hj
+  have hi : a.hom ≫ eqToHom hx.symm ≫ p.map i.inv = 𝟙 _ := by
+    rw [← ha, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp,
+      ← Functor.map_comp, Iso.hom_inv_id]
+    exact p.map_id _
+  apply (cancel_epi a.hom).1
+  simp only [Functor.map_comp, Category.assoc]
+  rw [← eqToHom_trans (Functor.congr_obj h y') hy]
+  rw [reassoc_of% hj, hb, reassoc_of% hi, hr]
+
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 900000 in
+private theorem exists_actualNeighborhoodRestriction
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (c : 𝓕.ComparisonAt F) :
+    ∃ (q : ∀ K : CompactOpen 𝓕.core,
+        (simplicialUndercategory (𝓕.neighborhoodBase (ambientDiagram F) K)) _⦋0⦌)
+      (hq : ∀ K, (𝓕.neighborhoodProjection F K).app (op ⦋0⦌) (q K) = 𝓕.pullbackValue F K),
+      (∀ K, IsInfinityColimit _ (q K)) ∧
+      ∀ (K K' : CompactOpen 𝓕.core) (h : K' ≤ K),
+        ∃ e : Edge (q K) ((𝓕.neighborhoodChange (ambientDiagram F) h).app (op ⦋0⦌) (q K')),
+          homMk ((e.map (𝓕.neighborhoodProjection F K)).ofEq (hq K)
+            ((𝓕.neighborhoodChange_apex F h (q K')).trans (hq K'))) =
+          homMk (sheafRestriction (𝓕.L.app (op ⦋0⦌) F) h) := by
+  choose q hq j hc hj using 𝓕.exists_actualNeighborhoodVertex F c
+  refine ⟨q, hq, hc, fun K K' h ↦ ?_⟩
+  let F₀ := ambientDiagram F
+  let d := 𝓕.neighborhoodChange F₀ h
+  let π := 𝓕.neighborhoodProjection F K
+  let π' := 𝓕.neighborhoodProjection F K'
+  let r := 𝓕.neighborhoodRestrictionEdge F₀ h
+  let s := sheafRestriction (𝓕.L.app (op ⦋0⦌) F) h
+  have hπ : mapHomotopyCategory d ⋙ mapHomotopyCategory π = mapHomotopyCategory π' :=
+    (mapHomotopyCategory_comp_eq d π).symm.trans
+      (congrArg mapHomotopyCategory (𝓕.neighborhoodChange_projection F₀ h))
+  have hr : (mapHomotopyCategory π).map (homMk r) ≫
+        eqToHom (Functor.congr_obj hπ (HomotopyCategory.mk (𝓕.rawNeighborhoodVertex F K'))) ≫
+        (𝓕.neighborhoodApexComparison F c K').hom =
+      (𝓕.neighborhoodApexComparison F c K).hom ≫ homMk s :=
+    𝓕.neighborhoodApexComparison_naturality F c h
+  have hh := projected_cocone_comparison hπ (j K) (j K')
+    (𝓕.neighborhoodApexComparison F c K) (𝓕.neighborhoodApexComparison F c K')
+    (congrArg HomotopyCategory.mk (hq K)) (congrArg HomotopyCategory.mk (hq K'))
+    (hj K) (hj K') (homMk r) (homMk s) hr
+  let : (simplicialUndercategory (𝓕.neighborhoodBase F₀ K)).Quasicategory :=
+    quasicategory_simplicialUndercategory _
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom
+    ((j K).inv ≫ homMk r ≫ (mapHomotopyCategory d).map (j K').hom)
+  refine ⟨e, ?_⟩
+  have hcast := eqToHom_homMk_eqToHom (e.map π)
+    ((e.map π).ofEq (hq K) ((𝓕.neighborhoodChange_apex F h (q K')).trans (hq K')))
+    rfl (congrArg HomotopyCategory.mk (hq K).symm)
+    (congrArg HomotopyCategory.mk ((𝓕.neighborhoodChange_apex F h (q K')).trans (hq K')))
+  have hp : homMk (e.map π) = (mapHomotopyCategory π).map
+      ((j K).inv ≫ homMk r ≫ (mapHomotopyCategory d).map (j K').hom) :=
+    (mapHomotopyCategory_map_homMk π e).symm.trans (congrArg (mapHomotopyCategory π).map he)
+  rw [hp] at hcast
+  exact hcast.symm.trans hh
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The pro-open colimit cocones with the chosen pullback values as apexes admit coherent maps
+under restriction of compact opens. The underlying apex map is the actual sheaf restriction. -/
+theorem exists_pullbackNeighborhoodRestriction
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u})) (hη : η.IsUnit) :
+    let F₀ := compactOpensInclusion X ≫ sheafDiagram F
+    let F' := (sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F
+    ∃ (q : ∀ K : CompactOpen 𝓕.core,
+        (simplicialUndercategory (𝓕.neighborhoodBase F₀ K)) _⦋0⦌)
+      (hq : ∀ K, (simplicialUndercategoryProjection (𝓕.neighborhoodBase F₀ K)).app (op ⦋0⦌) (q K) =
+        sheafValue F' K.1),
+      (∀ K, IsInfinityColimit (𝓕.neighborhoodBase F₀ K) (q K)) ∧
+      ∀ (K K' : CompactOpen 𝓕.core) (h : K' ≤ K),
+        ∃ e : Edge (q K) ((𝓕.neighborhoodChange F₀ h).app (op ⦋0⦌) (q K')),
+          homMk ((e.map (simplicialUndercategoryProjection (𝓕.neighborhoodBase F₀ K))).ofEq
+            (hq K) (by exact (𝓕.neighborhoodChange_apex F h (q K')).trans (hq K'))) =
+          homMk (sheafRestriction F' h) := by
+  obtain ⟨c, -⟩ := 𝓕.exists_pullbackUnitAtNeighborhoods η hη
+  exact 𝓕.exists_actualNeighborhoodRestriction F (c.app (HomotopyCategory.mk F))
 
 end
 

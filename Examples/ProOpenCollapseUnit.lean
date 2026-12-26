@@ -4,6 +4,8 @@ import all Examples.ProOpenInverseImage
 import all Examples.ProOpenSheafRestriction
 import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
+import HigherToposTheory.Chapter2.UndercategoryLeftFibration
+import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import Mathlib.RingTheory.Spectrum.Prime.Topology
 import HigherToposTheory.Chapter7.ProOpenCollapseUnit
 
@@ -140,5 +142,31 @@ example [Fact (Nat.Prime 2)] (F₀ : nerve (CompactOpen SpecZ)ᵒᵖ ⟶ spaces.
   refine ⟨fun htop ↦ trace_primeOpen_ne_top 2 (top_unique ?_), ⟨primeOpen 2, le_rfl⟩,
     q', w, rfl, hq', ht⟩
   exact fun x hx ↦ htop hx
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual restriction on the chosen pullback of the `D(2)` subterminal goes from a
+whole-core value with no sections to its inhabited generic-trace value. -/
+example [Fact (Nat.Prime 2)]
+    (η : AdjunctionUnitTransformation (sheafPullback (liftedSpecZFilter 2).inclusion)
+      (sheafDirectImage (liftedSpecZFilter 2).inclusion spaces.{0})) (hη : η.IsUnit) :
+    let 𝓕 := liftedSpecZFilter 2
+    let F₀ := compactOpensInclusion SpecZ ≫ sheafDiagram (primeSheaf 2)
+    let K := 𝓕.trace (primeOpen 2)
+    let p := 𝓕.neighborhoodBase F₀ ⊤
+    let p' := 𝓕.neighborhoodBase F₀ K
+    ∃ (q : (simplicialUndercategory p) _⦋0⦌)
+      (q' : (simplicialUndercategory p') _⦋0⦌),
+      (simplicialUndercategoryProjection p).app (op ⦋0⦌) q =
+        sheafValue (pulledPrimeSheaf 2 2) ⊤ ∧
+      (simplicialUndercategoryProjection p').app (op ⦋0⦌) q' =
+        sheafValue (pulledPrimeSheaf 2 2) K.1 ∧
+      Nonempty (Edge q ((𝓕.neighborhoodChange F₀ (show K ≤ ⊤ from le_top)).app (op ⦋0⦌) q')) ∧
+      ¬ Nonempty ((sheafSections (pulledPrimeSheaf 2 2) ⊤) _⦋0⦌) := by
+  let 𝓕 := liftedSpecZFilter 2
+  let K := 𝓕.trace (primeOpen 2)
+  obtain ⟨q, hq, hcolim, hmap⟩ := 𝓕.exists_pullbackNeighborhoodRestriction (primeSheaf 2) η hη
+  obtain ⟨e, he⟩ := hmap ⊤ K le_top
+  exact ⟨q ⊤, q K, hq ⊤, hq K, ⟨e⟩,
+    fun h ↦ trace_primeOpen_ne_top 2 (top_unique ((pullSections_iff 2 2 ⊤).1 h))⟩
 
 end HigherToposTheory.ProOpenSheafRestriction.CollapseUnitExamples
