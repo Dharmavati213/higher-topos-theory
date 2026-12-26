@@ -2,6 +2,7 @@ module
 
 public import Mathlib.CategoryTheory.Functor.KanExtension.DenseIff
 public import Mathlib.CategoryTheory.Functor.KanExtension.DenseAtYoneda
+public import Mathlib.CategoryTheory.Idempotents.Basic
 public import Mathlib.CategoryTheory.Limits.FunctorCategory.Basic
 public import Mathlib.CategoryTheory.Limits.Preserves.Opposites
 public import Mathlib.CategoryTheory.Limits.Preserves.Ulift
@@ -11,6 +12,7 @@ public import Mathlib.CategoryTheory.Presentable.Dense
 public import Mathlib.CategoryTheory.Presentable.OrthogonalReflection
 public import Mathlib.CategoryTheory.Presentable.Presheaf
 public import Mathlib.CategoryTheory.Presentable.Type
+public import Mathlib.CategoryTheory.Presentable.Uniformization
 
 /-!
 # The presentable core of an ordinary universe enlargement
@@ -352,6 +354,159 @@ theorem exists_cardinalFilteredCoreImagePresentation
   let e : J ≌ AsSmall.{max w v} J := AsSmall.equiv
   exact ⟨AsSmall.{max w v} J, inferInstance, IsCardinalFiltered.of_equivalence rank e,
     ⟨(coreColimitOfDenseComp G H P).reindex e.inverse⟩⟩
+
+private abbrev Enlarged := (isContinuous.{w, max (w + 1) v} C κ).FullSubcategory
+
+private abbrev comparison : C ⥤ Enlarged.{w, v} C κ :=
+  toContinuousPresheaves.{w, max (w + 1) v} C κ
+
+private theorem mem_essImage_of_retract {A B : Type*} [Category* A] [Category* B]
+    [HasCoequalizers A] (F : A ⥤ B) [F.Full] [F.Faithful]
+    {X Y : B} (r : Retract X Y) (hY : F.essImage Y) : F.essImage X := by
+  obtain ⟨A₀, ⟨e⟩⟩ := hY
+  let s := r.trans (Retract.ofIso e.symm)
+  let ff := Functor.FullyFaithful.ofFullyFaithful F
+  let p := ff.preimage (s.r ≫ s.i)
+  have hp : p ≫ p = p := ff.map_injective (by simp [p, Category.assoc])
+  have hA : IsIdempotentComplete Aᵒᵖ :=
+    (Idempotents.isIdempotentComplete_iff_hasEqualizer_of_id_and_idempotent Aᵒᵖ).2
+      (fun _ _ _ ↦ inferInstance)
+  let : IsIdempotentComplete A := Idempotents.isIdempotentComplete_of_isIdempotentComplete_opposite hA
+  obtain ⟨Z, i, q, hiq, hqi⟩ := IsIdempotentComplete.idempotents_split A₀ p hp
+  have h₁ : F.map i ≫ F.map q = 𝟙 _ := by rw [← F.map_comp, hiq, F.map_id]
+  have h₂ : F.map q ≫ F.map i = s.r ≫ s.i := by rw [← F.map_comp, hqi, ff.map_preimage]
+  refine ⟨Z, ⟨{ hom := F.map i ≫ s.r, inv := s.i ≫ F.map q, hom_inv_id := ?_, inv_hom_id := ?_ }⟩⟩
+  · rw [Category.assoc, ← Category.assoc s.r, ← h₂, Category.assoc, h₁, Category.comp_id, h₁]
+  · rw [Category.assoc, ← Category.assoc (F.map q), h₂, Category.assoc, s.retract, Category.comp_id,
+      s.retract]
+
+private theorem mem_essImage_of_lifted_coreRank (P : Enlarged.{w, v} C κ)
+    [Fact (Cardinal.lift.{max (w + 1) v} κ).IsRegular]
+    [IsCardinalPresentable P (Cardinal.lift.{max (w + 1) v} κ)] :
+    (comparison.{w, v} C κ).essImage P := by
+  let ff := fullyFaithful_toContinuousPresheaves.{w, max (w + 1) v} C κ
+  let := ff.full
+  let := ff.faithful
+  obtain ⟨I, _, _, ⟨p⟩⟩ := exists_cardinalFilteredCoreImagePresentation.{w, max (w + 1) v} C κ P
+  obtain ⟨i, f, hf⟩ := IsCardinalPresentable.exists_hom_of_isColimit
+    (Cardinal.lift.{max (w + 1) v} κ) p.isColimit (𝟙 P)
+  obtain ⟨A, hA⟩ := (ObjectProperty.ofObj_iff _ _).1 (p.prop_diag_obj i)
+  exact mem_essImage_of_retract (comparison.{w, v} C κ) ⟨f, p.ι.app i, hf⟩ (by
+    exact ⟨(inclusion C κ).obj A, ⟨eqToIso hA⟩⟩)
+
+private theorem mem_essImage_of_sharplyLT (μ : Cardinal.{w}) [Fact μ.IsRegular]
+    [Fact (Cardinal.lift.{max (w + 1) v} κ).IsRegular]
+    [Fact (Cardinal.lift.{max (w + 1) v} μ).IsRegular]
+    (hμ : (Cardinal.lift.{max (w + 1) v} κ).SharplyLT (Cardinal.lift.{max (w + 1) v} μ))
+    (P : Enlarged.{w, v} C κ) [IsCardinalPresentable P (Cardinal.lift.{max (w + 1) v} μ)] :
+    (comparison.{w, v} C κ).essImage P := by
+  let F := comparison.{w, v} C κ
+  let ff : F.FullyFaithful := fullyFaithful_toContinuousPresheaves.{w, max (w + 1) v} C κ
+  let : F.Full := ff.full
+  let : F.Faithful := ff.faithful
+  let := isCardinalLocallyPresentable_continuousPresheaves.{w, v} C κ
+  obtain ⟨Y, r, I, _, _, hI, ⟨p⟩⟩ := hμ.exists_retract_of_isCardinalPresentable P
+  have hI₀ : HasCardinalLT (Arrow I) μ :=
+    (hasCardinalLT_arrow_iff_of_isThin I μ (Cardinal.IsRegular.aleph0_le Fact.out)).2
+      ((hasCardinalLT_lift_iff I μ).1 hI)
+  let : Small.{w} (Arrow I) := hI₀.small
+  let : Small.{w} I := small_of_small_arrow I
+  let : LocallySmall.{w} I := locallySmall_of_small_arrow I
+  let : EssentiallySmall.{w} I := essentiallySmall_of_small_of_locallySmall I
+  let J := SmallModel.{w} I
+  let e := equivSmallModel.{w} I
+  let : IsCardinalFiltered J (Cardinal.lift.{max (w + 1) v} κ) :=
+    IsCardinalFiltered.of_equivalence _ e
+  let : IsCardinalFiltered J κ := ⟨fun D b ↦
+    ⟨IsCardinalFiltered.cocone D ((hasCardinalLT_lift_iff _ κ).2 b)⟩⟩
+  let D := e.inverse ⋙ p.diag
+  have hD (j : J) : F.essImage (D.obj j) := by
+    have : IsCardinalPresentable (D.obj j) (Cardinal.lift.{max (w + 1) v} κ) :=
+      p.prop_diag_obj (e.inverse.obj j)
+    exact mem_essImage_of_lifted_coreRank C κ (D.obj j)
+  let D₀ := Functor.essImage.liftFunctor D F hD
+  let eD := Functor.essImage.liftFunctorCompIso D F hD
+  let := preservesColimitsOfShape_toContinuousPresheaves.{w, max (w + 1) v} C κ J
+  have hc₁ := isColimitOfPreserves F (colimit.isColimit D₀)
+  let c₂ := (Cocone.precompose eD.hom).obj (p.cocone.whisker e.inverse)
+  have hc₂ : IsColimit c₂ :=
+    (IsColimit.precomposeHomEquiv eD _).2 (p.isColimit.whiskerEquivalence e.symm)
+  exact mem_essImage_of_retract F r ⟨colimit D₀, ⟨hc₁.coconePointUniqueUpToIso hc₂⟩⟩
+
+private theorem isCardinalPresentable_of_core_object (X : C) (hX : IsCardinalPresentable X κ)
+    [Fact (Cardinal.lift.{max (w + 1) v} κ).IsRegular] :
+    IsCardinalPresentable ((comparison.{w, v} C κ).obj X) (Cardinal.lift.{max (w + 1) v} κ) := by
+  let X₀ : (isCardinalPresentable C κ).FullSubcategory := ⟨X, hX⟩
+  let e := equivSmallModel.{w} (isCardinalPresentable C κ).FullSubcategory
+  refine @isCardinalPresentable_of_iso _ _ _ _ ((comparison.{w, v} C κ).mapIso
+    ((isCardinalPresentable C κ).ι.mapIso (e.unitIso.symm.app X₀))) _ _ ?_
+  exact isCardinalPresentable_coreImage.{w, v} C κ (e.functor.obj X₀)
+
+/-- The actual universe enlargement preserves all original-small colimits.
+The colimit in the enlarged category descends at a common sharp presentability
+rank for the given diagram. -/
+theorem preservesColimitsOfSize_toContinuousPresheaves :
+    PreservesColimitsOfSize.{w, w} (toContinuousPresheaves.{w, max (w + 1) v} C κ) := by
+  let F := comparison.{w, v} C κ
+  let ff := fullyFaithful_toContinuousPresheaves.{w, max (w + 1) v} C κ
+  let : F.Full := ff.full
+  let : F.Faithful := ff.faithful
+  let : Fact (Cardinal.lift.{max (w + 1) v} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  let := isCardinalLocallyPresentable_continuousPresheaves.{w, v} C κ
+  let : HasColimitsOfSize.{w, w} (Enlarged.{w, v} C κ) :=
+    hasColimitsOfSizeShrink.{w, w, max (w + 1) v, max (w + 1) v} _
+  refine { preservesColimitsOfShape := fun {I} _ ↦ { preservesColimit := fun {D} ↦ ?_ } }
+  choose J catJ filtJ p using fun i : I ↦
+    (isCardinalFilteredGenerator_isCardinalPresentable C κ).exists_colimitsOfShape (D.obj i)
+  let (i : I) : SmallCategory (J i) := catJ i
+  let (i : I) : IsCardinalFiltered (J i) κ := filtJ i
+  let q (i : I) := (p i).some
+  let S := Arrow I ⊕ (Σ i : I, Arrow (J i))
+  let μ := max (Cardinal.mk S) κ
+  let θ := Order.succ ((2 : Cardinal.{w}) ^ μ)
+  have hκμ : κ ≤ μ := le_max_right _ _
+  have hμInf := (Cardinal.IsRegular.aleph0_le (show κ.IsRegular from Fact.out)).trans hκμ
+  let : Fact θ.IsRegular := ⟨Cardinal.isRegular_succ (hμInf.trans (Cardinal.cantor μ).le)⟩
+  let : Fact (Cardinal.lift.{max (w + 1) v} θ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  have ht : μ < θ := by simpa only [θ, Order.lt_succ_iff] using (Cardinal.cantor μ).le
+  have hS : HasCardinalLT S θ := (hasCardinalLT_iff_cardinal_mk_lt _ _).2
+    (lt_of_le_of_lt (le_max_left _ _) ht)
+  have hsharp : (Cardinal.lift.{max (w + 1) v} κ).SharplyLT (Cardinal.lift.{max (w + 1) v} θ) := by
+    simpa only [θ, Cardinal.lift_succ, Cardinal.lift_two_power] using
+      Cardinal.SharplyLT.succ_two_pow_of_le (Cardinal.lift_le.2 hκμ)
+        (show Cardinal.aleph0 ≤ Cardinal.lift.{max (w + 1) v} μ from
+          by simpa only [Cardinal.lift_aleph0] using Cardinal.lift_le.2 hμInf)
+  have (i : I) : IsCardinalPresentable ((D ⋙ F).obj i) (Cardinal.lift.{max (w + 1) v} θ) := by
+    let := preservesColimitsOfShape_toContinuousPresheaves.{w, max (w + 1) v} C κ (J i)
+    have (j : J i) : IsCardinalPresentable (((q i).diag ⋙ F).obj j)
+        (Cardinal.lift.{max (w + 1) v} θ) := by
+      change IsCardinalPresentable (F.obj ((q i).diag.obj j)) (Cardinal.lift.{max (w + 1) v} θ)
+      let : IsCardinalPresentable (F.obj ((q i).diag.obj j)) (Cardinal.lift.{max (w + 1) v} κ) :=
+        isCardinalPresentable_of_core_object.{w, v} C κ _ ((q i).prop_diag_obj j)
+      exact isCardinalPresentable_of_le _ (Cardinal.lift_le.2 (hκμ.trans ht.le))
+    have hJ : HasCardinalLT (Arrow (J i)) θ := hS.of_injective
+      (fun j ↦ Sum.inr ⟨i, j⟩) (fun _ _ h ↦ by injection h with h; simpa using h)
+    exact isCardinalPresentable_of_isColimit _ (isColimitOfPreserves F (q i).isColimit) _
+      ((hasCardinalLT_lift_iff _ _).2 hJ)
+  have hI : HasCardinalLT (Arrow I) θ := hS.of_injective Sum.inl Sum.inl_injective
+  let : IsCardinalPresentable (colimit (D ⋙ F)) (Cardinal.lift.{max (w + 1) v} θ) :=
+    isCardinalPresentable_of_isColimit _ (colimit.isColimit _) _ ((hasCardinalLT_lift_iff _ _).2 hI)
+  obtain ⟨X, ⟨e⟩⟩ := mem_essImage_of_sharplyLT.{w, v} C κ θ hsharp (colimit (D ⋙ F))
+  let c : Cocone D := Cocone.mk X
+    { app := fun i ↦ ff.preimage (colimit.ι (D ⋙ F) i ≫ e.inv)
+      naturality := by
+        intro i j f
+        apply ff.map_injective
+        change F.map (D.map f ≫ ff.preimage (colimit.ι (D ⋙ F) j ≫ e.inv)) =
+          F.map (ff.preimage (colimit.ι (D ⋙ F) i ≫ e.inv) ≫ 𝟙 X)
+        rw [Category.comp_id, F.map_comp, ff.map_preimage, ff.map_preimage, ← Category.assoc]
+        change ((D ⋙ F).map f ≫ colimit.ι (D ⋙ F) j) ≫ e.inv = _
+        rw [colimit.w] }
+  have hc : IsColimit (F.mapCocone c) := (colimit.isColimit (D ⋙ F)).ofIsoColimit
+    (Cocone.ext e.symm (fun i ↦ by
+      change colimit.ι (D ⋙ F) i ≫ e.inv = F.map (ff.preimage _)
+      rw [ff.map_preimage]))
+  exact preservesColimit_of_preserves_colimit_cocone (isColimitOfReflects F hc) hc
 
 end
 

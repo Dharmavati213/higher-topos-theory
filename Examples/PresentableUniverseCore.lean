@@ -38,9 +38,8 @@ example :
     rintro _ ⟨A⟩
     exact ⟨(inclusion (Type 0) Cardinal.aleph0).obj A, ⟨Iso.refl _⟩⟩
 
-example (I : Type) [SmallCategory I] [IsCardinalFiltered I Cardinal.aleph0.{0}] :
-    Limits.PreservesColimitsOfShape I J :=
-  preservesColimitsOfShape_toContinuousPresheaves (Type 0) Cardinal.aleph0 I
+example : Limits.PreservesColimitsOfSize.{0, 0} J :=
+  preservesColimitsOfSize_toContinuousPresheaves.{0, 0} (Type 0) Cardinal.aleph0
 
 end
 
