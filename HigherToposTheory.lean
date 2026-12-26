@@ -2407,7 +2407,6 @@ public import HigherToposTheory.Chapter5.CompactPresheafInd
 public import HigherToposTheory.Chapter5.CompactPresheafObjects
 public import HigherToposTheory.Chapter5.CompactPresheaves
 public import HigherToposTheory.Chapter5.CompactRankLimitClosure
-public import HigherToposTheory.Chapter5.CompactStrictRectification
 public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
 public import HigherToposTheory.Chapter5.ConstantDiagramUndercategories
 public import HigherToposTheory.Chapter5.ConvergentPostnikovTowerLimits
