@@ -249,25 +249,33 @@ theorem isSectionsEquivalence_constantSheaf_of_isHomotopyEquivalence [Metrizable
   have h' := ShapeMappingTests.hasSimplicialHomotopyInverse_pre_of_homotopyEquiv (T := |K|) e
   rwa [show e.toFun = p.restrictPreimage U from he] at h'
 
-/-- **The input for (1) ⇒ (2), discharged.** The input `ShapeEquivalenceHomotopyEquivalence` follows
-from the classical fact that open subsets of ANRs have the homotopy type of CW complexes. The rest
-of the printed argument is proved: the restriction of `p` over `U` passes the test of HTT
-Proposition 7.1.6.8 against every Kan complex (`isSectionsEquivalence_constantSheaf_iff`, using
-only constant sheaves), and a map between spaces of CW homotopy type that passes this test is a
-homotopy equivalence. -/
+/-- If the source and target over an open set are homotopy equivalent to realizations of Kan
+complexes, the section tests at those two complexes detect a homotopy equivalence of the
+restriction. -/
+theorem isHomotopyEquivalence_restrictPreimage_of_kanRealizations [MetrizableSpace X]
+    [MetrizableSpace Y] (p : C(X, Y)) (U : Opens Y) {K₁ K₂ : SSet.{u}}
+    [K₁.KanComplex] [K₂.KanComplex]
+    (a : ContinuousMap.HomotopyEquiv (p ⁻¹' (U : Set Y)) |K₁|)
+    (b : ContinuousMap.HomotopyEquiv U |K₂|)
+    (hU : ∀ F, IsSectionsEquivalence p U F) :
+    IsHomotopyEquivalence (p.restrictPreimage U) := by
+  have hTest (K : SSet.{u}) [K.KanComplex] :=
+    (isSectionsEquivalence_constantSheaf_iff p U K).1 (hU _)
+  exact ShapeMappingTests.exists_homotopyEquiv_of_twoTargetPiZeroTest _ a b
+    (ShapeMappingTests.bijective_mapπ₀_of_hasSimplicialHomotopyInverse (hTest K₁)).2
+    (ShapeMappingTests.bijective_mapπ₀_of_hasSimplicialHomotopyInverse (hTest K₂)).1
+
+/-- The input for (1) ⇒ (2) follows from CW homotopy type of the open subsets of ANRs.
+The section test uses HTT Proposition 7.1.6.8 at the models of the two open subspaces. -/
 theorem shapeEquivalenceHomotopyEquivalence_of_openSubsetsHaveCWHomotopyType
     (h : OpenSubsetsHaveCWHomotopyType.{u}) : ShapeEquivalenceHomotopyEquivalence.{u} := by
   intro X Y _ _ p hX hY U hU
   have := hX.metrizableSpace
   have := hY.metrizableSpace
-  have hAll : ∀ (K : SSet.{u}) [K.KanComplex],
-      HasSimplicialHomotopyInverse (ShapeMappingTests.pre (T := |K|) (p.restrictPreimage U)) :=
-    fun K _ ↦ (isSectionsEquivalence_constantSheaf_iff p U K).1 (hU _)
   obtain ⟨K₁, _, ⟨a⟩⟩ := h hX ⟨p ⁻¹' U, U.isOpen.preimage p.continuous⟩
   obtain ⟨K₂, _, ⟨b⟩⟩ := h hY U
-  exact ShapeMappingTests.exists_homotopyEquiv_of_twoTargetPiZeroTest _ a b
-    (ShapeMappingTests.bijective_mapπ₀_of_hasSimplicialHomotopyInverse (hAll K₁)).2
-    (ShapeMappingTests.bijective_mapπ₀_of_hasSimplicialHomotopyInverse (hAll K₂)).1
+  exact isHomotopyEquivalence_restrictPreimage_of_kanRealizations p U (K₁ := K₁) (K₂ := K₂)
+    a b hU
 
 /-- **(1) ⇒ (3) of HTT Proposition 7.3.6.6.** Let `p : X ⟶ Y` be a proper map of ANRs with `Y`
 locally compact. If `p^*` is fully faithful, then every fibre of `p` has trivial shape. -/
@@ -279,6 +287,26 @@ theorem hasTrivialSheafShape_fibre_of_isFullyFaithful_of_isAbsoluteNeighborhoodR
   have := hX.t2Space
   have := hY.t2Space
   hasTrivialSheafShape_preimage_of_isFullyFaithful hp h y
+
+/-- Assemble the three conditions from the restriction implication for the given map and the
+section and fiber implications for locally compact ANRs. -/
+theorem cellLike_tfae_of_restriction_implication
+    (h₂₁ : HomotopyEquivalenceSectionsEquivalence.{u})
+    (h₃₂ : CellLikeRestrictionHomotopyEquivalence.{u}) [LocallyCompactSpace X]
+    [LocallyCompactSpace Y] {p : C(X, Y)} (hX : IsAbsoluteNeighborhoodRetract X)
+    (hY : IsAbsoluteNeighborhoodRetract Y) (hp : IsProperMap p)
+    (h₁₂ : SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p)) →
+      RestrictsToHomotopyEquivalences p) :
+    [SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p)),
+      RestrictsToHomotopyEquivalences p,
+      ∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y}))].TFAE := by
+  tfae_have 1 → 2 := h₁₂
+  tfae_have 2 → 1 := fun h ↦
+    (isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence p).2 (h₂₁ p hX hY hp h)
+  tfae_have 1 → 3 :=
+    hasTrivialSheafShape_fibre_of_isFullyFaithful_of_isAbsoluteNeighborhoodRetract hX hY hp
+  tfae_have 3 → 2 := h₃₂ p hX hY hp
+  tfae_finish
 
 /-- **Cell-like maps of locally compact ANRs.** Let `p : X ⟶ Y` be a proper map of locally compact
 ANRs. The following are equivalent:
@@ -296,15 +324,9 @@ theorem cellLike_tfae (h₁₂ : ShapeEquivalenceHomotopyEquivalence.{u})
     (hY : IsAbsoluteNeighborhoodRetract Y) (hp : IsProperMap p) :
     [SimplicialMap.IsFullyFaithful (sheafPullback (uliftContinuousMap.{u, u + 1} p)),
       RestrictsToHomotopyEquivalences p,
-      ∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y}))].TFAE := by
-  tfae_have 1 → 2 := fun h U ↦
-    h₁₂ p hX hY U ((isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence p).1 h U)
-  tfae_have 2 → 1 := fun h ↦
-    (isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence p).2 (h₂₁ p hX hY hp h)
-  tfae_have 1 → 3 :=
-    hasTrivialSheafShape_fibre_of_isFullyFaithful_of_isAbsoluteNeighborhoodRetract hX hY hp
-  tfae_have 3 → 2 := h₃₂ p hX hY hp
-  tfae_finish
+      ∀ y, HasTrivialSheafShape (ULift.{u + 1} (p ⁻¹' {y}))].TFAE :=
+  cellLike_tfae_of_restriction_implication h₂₁ h₃₂ hX hY hp (fun h U ↦
+    h₁₂ p hX hY U ((isFullyFaithful_sheafPullback_iff_forall_isSectionsEquivalence p).1 h U))
 
 /-- **Cell-like maps of locally compact ANRs, with the input for (1) ⇒ (2) discharged.** The
 equivalence of `cellLike_tfae`, where the input for (1) ⇒ (2) is replaced by the classical fact that

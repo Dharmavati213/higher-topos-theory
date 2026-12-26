@@ -2,8 +2,8 @@ module
 
 public import HigherToposTheory.Chapter7.CellLikeANRMaps
 public import HigherToposTheory.Chapter7.FineHomotopySections
+public import HigherToposTheory.Chapter7.LocallyFiniteSimplicialComplexes
 
-import HigherToposTheory.Chapter7.LocallyFiniteSimplicialComplexes
 import Mathlib.Analysis.Normed.Lp.lpSpace
 import Mathlib.Topology.EMetricSpace.Paracompact
 import Mathlib.Topology.MetricSpace.Pseudo.Lemmas
@@ -618,7 +618,7 @@ private theorem restrictsToHomotopyEquivalences_restrictPreimage
 /-- **Locally finite simplicial complex domination.** Every locally compact normed neighborhood
 retract `Y` is `𝒰`-dominated by the realization of a locally finite simplicial complex `N` on `Y`,
 for every open cover `𝒰` of `Y`. -/
-private theorem exists_locallyFiniteComplex_domination {Y : Type u} [TopologicalSpace Y]
+theorem exists_locallyFiniteComplex_domination {Y : Type u} [TopologicalSpace Y]
     [LocallyCompactSpace Y] (hY : IsNormedNeighborhoodRetract Y)
     {𝒰 : Y → Set Y} (h𝒰 : IsOpenCover 𝒰) :
     ∃ (N : SimplicialComplex Y) (_ : N.IsLocallyFinite)
