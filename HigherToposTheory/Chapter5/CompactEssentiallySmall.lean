@@ -19,6 +19,11 @@ import HigherToposTheory.Chapter5.AccKappaSubcategory
 import HigherToposTheory.Chapter5.SmallQuasicategoryExhaustion
 import HigherToposTheory.Chapter6.RelativelyCompactFilteredApex
 import LeanFormalizations.Quasicategories.FilteredUniverseTransfer
+import LeanFormalizations.Quasicategories.FilteredQuasicategoryColimits
+import HigherToposTheory.Chapter5.FilteredCofinalPoset.StageCompatibleMap
+import HigherToposTheory.Chapter4.CofinalComposition
+import HigherToposTheory.Chapter4.CofinalityColimitCharacterization
+import HigherToposTheory.Chapter4.CofinalUndercategories
 import all HigherToposTheory.Chapter4.BifibrantDiagramNerves
 
 /-!
@@ -268,114 +273,112 @@ public theorem exists_homotopyRetract_of_isKappaCompactObject {K : SSet.{u + 1}}
 
 end Retract
 
-/-! ### The naturally marked union cocone -/
+/-! ### Reduction of `κ`-filtered colimits to `κ`-directed posets -/
 
-variable (C : SSet.{u}) [C.Quasicategory] (κ : Cardinal.{u})
+open LeanFormalizations.Quasicategories in
+open scoped CategoryTheory.Prod in
+/-- Every colimit cone in a quasicategory on a small `κ`-filtered simplicial set restricts along a
+cofinal map from the nerve of a `κ`-directed poset in the small universe to a colimit cone
+(HTT Proposition 5.3.1.18). This is the first reduction in the printed proof of (3) ⇒ (5) of
+Proposition 5.4.1.2. -/
+public theorem exists_kappaDirectedPoset_colimitRestriction
+    {K C : SSet.{u + 1}} [FunctorToTypes.Small.{u} K] [C.Quasicategory] {κ : Cardinal.{u}}
+    (hK : HigherToposTheory.IsKappaFiltered K κ)
+    (c : simplicialRightCone K ⟶ C) (hc : IsColimitDiagram c) :
+    ∃ (P : Type u) (_ : PartialOrder P),
+      ∃ v : (SSet.uliftFunctor.{u + 1, u}).obj (nerve P) ⟶ K,
+        (∀ S : Set P, HasCardinalLT S κ → ∃ b : P, ∀ a ∈ S, a ≤ b) ∧ IsCofinal v ∧
+          IsColimitDiagram (simplicialJoinBifunctor.map (v ×ₘ (𝟙 (Δ[0] : SSet.{u + 1}))) ≫ c) := by
+  let K₀ := FunctorToTypes.shrink.{u} K
+  let e := simplicialShrinkLiftIso K
+  have hK₀ : HigherToposTheory.IsKappaFiltered K₀ κ := by
+    apply (isKappaFiltered_iff_shared K₀ _).2
+    apply (isKappaFiltered_ulift_iff.{u, u + 1, u} K₀ _).1
+    exact (isKappaFiltered_iff_shared _ _).1 ((isKappaFiltered_iff_of_iso e _).2 hK)
+  obtain ⟨P, hP, f, hDir, hf⟩ := exists_cofinal_filteredPoset hK₀
+  let : PartialOrder P := hP
+  let v := (SSet.uliftFunctor.{u + 1, u}).map f ≫ e.hom
+  have hv : IsCofinal v :=
+    IsCofinal.comp ((isCofinal_cofinalLift_iff.{u, u + 1} f).2 hf) (isCofinal_of_isIso e.hom)
+  exact ⟨P, hP, v, hDir, hv, (isColimitDiagram_restrict_iff hv c).1 hc⟩
 
-/-- The poset of `κ`-small quasicategorical subcomplexes of `C`. -/
-public abbrev Stage : Type u :=
-  {B : C.Subcomplex // IsKappaSmall B.toSSet κ ∧ B.toSSet.Quasicategory}
+/-! ### Strict filtered colimits of quasicategories -/
 
-variable {C κ}
+section StrictFiltered
 
-/-- The underlying subcomplexes of the stages. -/
-public abbrev stageSubcomplex : Stage C κ → C.Subcomplex := fun B ↦ B.1
+variable {I : Type u} [SmallCategory I] (G : I ⥤ SSet.{u}) (hG : ∀ i, (G.obj i).Quasicategory)
 
-omit [C.Quasicategory] in
-public theorem stageSubcomplex_monotone : Monotone (stageSubcomplex (C := C) (κ := κ)) :=
-  fun _ _ h ↦ h
-
-/-- The diagram of stages with their natural markings. -/
-public abbrev naturalUnionDiagram : Stage C κ ⥤ MarkedSSet.{u} :=
-  naturalQuasicategoryDiagram (subcomplexUnionDiagram stageSubcomplex_monotone)
-    (fun B ↦ B.2.2)
-
-/-- The inclusions of the naturally marked stages into the naturally marked quasicategory `C`. -/
-@[expose] public def naturalUnionCocone : Cocone (naturalUnionDiagram (C := C) (κ := κ)) where
-  pt := MarkedSSet.naturalQuasicategory C
+/-- The cocone of naturally marked quasicategories induced by a cocone of quasicategories. -/
+@[expose] public def naturalQuasicategoryCocone (cG : Cocone G) [cG.pt.Quasicategory] :
+    Cocone (naturalQuasicategoryDiagram G hG) where
+  pt := MarkedSSet.naturalQuasicategory cG.pt
   ι :=
-    { app B :=
-        { hom := B.1.ι
+    { app i :=
+        { hom := cG.ι.app i
           map_mem := fun {e} he ↦ by
-            let : B.1.toSSet.Quasicategory := B.2.2
-            let e' : (Δ[1] : SSet.{u}) ⟶ B.1.toSSet := e
-            change e' ∈ (MarkedSSet.naturalQuasicategory B.1.toSSet).marked at he
-            change e' ≫ B.1.ι ∈ (MarkedSSet.naturalQuasicategory C).marked
+            let : (G.obj i).Quasicategory := hG i
+            let e' : (Δ[1] : SSet.{u}) ⟶ G.obj i := e
+            change e' ∈ (MarkedSSet.naturalQuasicategory (G.obj i)).marked at he
+            change e' ≫ cG.ι.app i ∈ (MarkedSSet.naturalQuasicategory cG.pt).marked
             rw [MarkedSSet.mem_naturalQuasicategory_marked_iff] at he ⊢
             obtain ⟨I⟩ := he
-            exact ⟨(I.map B.1.ι).ofEq (SSet.yonedaEquiv_comp e' B.1.ι).symm⟩ }
-      naturality := fun _ _ _ ↦ MarkedSSet.hom_ext rfl }
+            exact ⟨(I.map (cG.ι.app i)).ofEq (SSet.yonedaEquiv_comp e' (cG.ι.app i)).symm⟩ }
+      naturality := fun _ _ f ↦ MarkedSSet.hom_ext (cG.ι.naturality f) }
 
-variable (hκ : κ.IsRegular) (hκ₀ : Cardinal.aleph0 < κ)
-include hκ hκ₀
-
-/-- Every finite family of stages has an upper bound, and so does every `κ`-small family. -/
-public theorem exists_stage_upperBound (S : Set (Stage C κ)) (hS : HasCardinalLT S κ) :
-    ∃ b : Stage C κ, ∀ a ∈ S, a ≤ b := by
-  let : Fact κ.IsRegular := ⟨hκ⟩
-  let A : S → C.Subcomplex := fun a ↦ a.1.1
-  have hA := IsKappaSmall.iSup A hS (fun a ↦ a.1.2.1)
-  obtain ⟨B, hB, hs, hq⟩ := exists_isKappaSmall_quasicategory_subcomplex (C := C) hκ hκ₀ _ hA
-  exact ⟨⟨B, hs, hq⟩, fun a ha ↦ (le_iSup A ⟨a, ha⟩).trans hB⟩
-
-/-- The poset of stages is filtered. -/
-public theorem isFiltered_stage : CategoryTheory.IsFiltered (Stage C κ) := by
-  have h₀ := exists_stage_upperBound (C := C) hκ hκ₀ ∅ (hasCardinalLT_of_finite _ _ hκ.aleph0_le)
-  obtain ⟨i, -⟩ := h₀
-  exact
-    { nonempty := ⟨i⟩
-      cocone_objs := fun j k ↦ by
-        obtain ⟨l, hl⟩ := exists_stage_upperBound (C := C) hκ hκ₀ {j, k}
-          (hasCardinalLT_of_finite _ _ hκ.aleph0_le)
-        exact ⟨l, homOfLE (hl j (by simp)), homOfLE (hl k (by simp)), trivial⟩
-      cocone_maps := fun _ j _ _ ↦ ⟨j, 𝟙 j, Subsingleton.elim _ _⟩ }
-
-/-- The naturally marked union cocone is a colimit of marked simplicial sets. -/
-public def isColimit_naturalUnionCocone : IsColimit (naturalUnionCocone (C := C) (κ := κ)) := by
-  let : CategoryTheory.IsFiltered (Stage C κ) := isFiltered_stage hκ hκ₀
-  have hU := iSup_small_quasicategory_subcomplex_eq_top C hκ hκ₀
-  let hc := isColimit_subcomplexUnionCocone stageSubcomplex_monotone hU
-  let D := naturalUnionDiagram (C := C) (κ := κ)
-  have hI := MarkedSSet.isColimitImageCocone D
-    (c := (subcomplexUnionCocone stageSubcomplex_monotone : Cocone (D ⋙ MarkedSSet.forget))) hc
+/-- For a filtered index category, the naturally marked cocone of a colimit cocone of
+quasicategories is a colimit of marked simplicial sets. -/
+public def isColimit_naturalQuasicategoryCocone [CategoryTheory.IsFiltered I] {cG : Cocone G}
+    [cG.pt.Quasicategory] (hcG : IsColimit cG) :
+    IsColimit (naturalQuasicategoryCocone G hG cG) := by
+  let D := naturalQuasicategoryDiagram G hG
+  have hI := MarkedSSet.isColimitImageCocone D (c := (cG : Cocone (D ⋙ MarkedSSet.forget))) hcG
   have hmark := (quasicategory_and_marked_iff_of_filtered_isColimit hI
-    (fun B ↦ B.2.2) (fun B e ↦
-      @MarkedSSet.mem_naturalQuasicategory_marked_iff _ B.2.2 e)).2
+    hG (fun i e ↦ @MarkedSSet.mem_naturalQuasicategory_marked_iff _ (hG i) e)).2
   refine IsColimit.ofIsoColimit hI (Cocone.ext
-    { hom := { hom := 𝟙 C, map_mem := fun {e} he ↦ ?_ }
-      inv := { hom := 𝟙 C, map_mem := fun {e} he ↦ ?_ }
+    { hom := { hom := 𝟙 cG.pt, map_mem := fun {e} he ↦ ?_ }
+      inv := { hom := 𝟙 cG.pt, map_mem := fun {e} he ↦ ?_ }
       hom_inv_id := MarkedSSet.hom_ext (Category.comp_id _)
-      inv_hom_id := MarkedSSet.hom_ext (Category.comp_id _) } fun B ↦ MarkedSSet.hom_ext ?_)
-  · have h := (MarkedSSet.mem_naturalQuasicategory_marked_iff (X := C) e).2 ((hmark e).1 he)
+      inv_hom_id := MarkedSSet.hom_ext (Category.comp_id _) } fun i ↦ MarkedSSet.hom_ext ?_)
+  · have h := (MarkedSSet.mem_naturalQuasicategory_marked_iff (X := cG.pt) e).2 ((hmark e).1 he)
     erw [Category.comp_id]
     exact h
-  · have h := (hmark e).2 ((MarkedSSet.mem_naturalQuasicategory_marked_iff (X := C) e).1 he)
+  · have h := (hmark e).2 ((MarkedSSet.mem_naturalQuasicategory_marked_iff (X := cG.pt) e).1 he)
     erw [Category.comp_id]
     exact h
   · exact Category.comp_id _
 
+end StrictFiltered
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 800000 in
 open MarkedSSet CatInfinityMarkedModel in
-/-- **The union cocone is a colimit in `Cat∞`.** For uncountable regular `κ`, the strict cocone
-of inclusions of the `κ`-small quasicategorical subcomplexes of `C` is a colimit diagram in
-`Cat∞`. Its apex is `C`, and each of its stages is a `κ`-small quasicategory. -/
-public theorem exists_unionColimitCone :
-    ∃ c : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve (Stage C κ))) ⟶
-        catInfinity.{u},
-      IsColimitDiagram c ∧
-      simplicialRightConePoint.app _ ≫ c =
-        SSet.const (catInfinity.vertexEquiv.symm ⟨C, inferInstance⟩) ∧
-      ∀ k, IsEssentiallyKappaSmall
-        (catInfinity.vertexEquiv ((simplicialRightConeDiagram.app _ ≫ c).app (op ⦋0⦌) k)).1 κ := by
+/-- **Strict filtered colimits of quasicategories are colimits in `Cat∞`.** Let `F : I ⥤ SSet`
+be a diagram of quasicategories indexed by a small filtered category, with colimit cocone `c`.
+Then there is a colimit diagram in `Cat∞` on the nerve of `I` whose apex is the quasicategory
+`c.pt` and whose value at each `i : I` is `F.obj i`.
+
+This is the step of the printed proof of Proposition 5.4.1.2 which says that a filtered colimit
+of fibrant marked simplicial sets is a homotopy colimit, so that Theorem 4.2.4.1 applies. The
+proof replaces the strict diagram projectively cofibrantly
+(`DiscreteIndex.isColimitDiagram_of_projectiveReplacement`). -/
+public theorem exists_strictColimitCone_catInfinity {I : Type u} [SmallCategory I]
+    [CategoryTheory.IsFiltered I] (G : I ⥤ SSet.{u}) (hG : ∀ i, (G.obj i).Quasicategory)
+    {cG : Cocone G} (hcG : IsColimit cG) :
+    ∃ (hpt : cG.pt.Quasicategory)
+      (q : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve I)) ⟶ catInfinity.{u}),
+      IsColimitDiagram q ∧
+      simplicialRightConePoint.app _ ≫ q = SSet.const (catInfinity.vertexEquiv.symm ⟨cG.pt, hpt⟩) ∧
+      ∀ i, catInfinity.vertexEquiv ((simplicialRightConeDiagram.app _ ≫ q).app (op ⦋0⦌)
+        (ULift.up (nerveEquiv.symm i))) = ⟨G.obj i, hG i⟩ := by
+  let hpt : cG.pt.Quasicategory :=
+    LeanFormalizations.Quasicategories.quasicategory_of_filtered_isColimit hcG hG
+  refine ⟨hpt, ?_⟩
   obtain ⟨M, hC, hW, -, hF, -⟩ := exists_absoluteMarkedModelCategory.{u}
   let : ModelCategory MarkedSSet.{u} := M
   let : ModelCategory SharpEnrichment.{u} := M
   obtain ⟨-, -, hLP, -⟩ := exists_absoluteModelNerveIso.{u}
   let : IsLocallyPresentable.{u} SharpEnrichment.{u} := hLP
   let : EnrichedOrdinaryCategory SSet.{u} SharpEnrichment.{u} := sharpEnrichedOrdinaryCategory
-  let : CategoryTheory.IsFiltered (Stage C κ) := isFiltered_stage hκ hκ₀
   have hI : (cofibrationGenerators : MorphismProperty MarkedSSet.{u}).rlp =
       trivialFibrations MarkedSSet.{u} := by
     rw [← rlp_weakSaturation, weakSaturation_cofibrationGenerators, ← hC, cofibrations_rlp]
@@ -384,21 +387,21 @@ public theorem exists_unionColimitCone :
   let : IsSmall.{u} I₀ := hI₀s
   let : IsSmall.{u} J₀ := hJ₀s
   have hA := absoluteMarked_isSimplicialModelCategory hC hW
-  let F : Stage C κ ⥤ SharpEnrichment.{u} := naturalUnionDiagram
-  let c : Cocone F := naturalUnionCocone
-  have hcol : IsColimit c := isColimit_naturalUnionCocone hκ hκ₀
-  have h : ∀ j, IsCofibrant (F.obj j) ∧ IsFibrant (F.obj j) := fun B ↦
-    @isBifibrant_naturalQuasicategory _ hC hF B.1.toSSet B.2.2
-  have hc : IsCofibrant c.pt ∧ IsFibrant c.pt := isBifibrant_naturalQuasicategory hC hF C
-  let PM := projectiveDiagramModelCategory (Stage C κ) SharpEnrichment.{u} I₀ J₀ hI₀ hJ₀
+  let F : I ⥤ SharpEnrichment.{u} := naturalQuasicategoryDiagram G hG
+  let c : Cocone F := naturalQuasicategoryCocone G hG cG
+  have hcol : IsColimit c := isColimit_naturalQuasicategoryCocone G hG hcG
+  have h : ∀ j, IsCofibrant (F.obj j) ∧ IsFibrant (F.obj j) := fun j ↦
+    @isBifibrant_naturalQuasicategory _ hC hF (G.obj j) (hG j)
+  have hc : IsCofibrant c.pt ∧ IsFibrant c.pt := isBifibrant_naturalQuasicategory hC hF cG.pt
+  let PM := projectiveDiagramModelCategory (I) SharpEnrichment.{u} I₀ J₀ hI₀ hJ₀
   let := PM
-  obtain ⟨hFib, hWd, hCof⟩ := projectiveDiagramModelCategory_classes (J := Stage C κ)
+  obtain ⟨hFib, hWd, hCof⟩ := projectiveDiagramModelCategory_classes (J := I)
     (A := SharpEnrichment.{u}) I₀ J₀ hI₀ hJ₀
-  let i₀ := (Functor.isInitialConst (Stage C κ) initialIsInitial).to F
+  let i₀ := (Functor.isInitialConst (I) initialIsInitial).to F
   let R := MorphismProperty.factorizationData (HomotopicalAlgebra.cofibrations _)
     (trivialFibrations _) i₀
   let : IsCofibrant R.Z := (isCofibrant_iff_of_isInitial R.i
-    (Functor.isInitialConst (Stage C κ) initialIsInitial)).2 ((cofibration_iff _).2 R.hi)
+    (Functor.isInitialConst (I) initialIsInitial)).2 ((cofibration_iff _).2 R.hi)
   have hp : ∀ j, trivialFibrations SharpEnrichment.{u} (R.p.app j) := by
     intro j
     have h₁ := R.hp.1
@@ -430,7 +433,7 @@ public theorem exists_unionColimitCone :
   let : (simplicialNerveFunctor.obj simplicialModel.{u}).Quasicategory :=
     absoluteModelNerve_quasicategory hC hW
   let e := nerveIso hC hF
-  let c' : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve (Stage C κ))) ⟶
+  let c' : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve (I))) ⟶
       simplicialNerveFunctor.obj simplicialModel.{u} :=
     bifibrantCoconeNerve (pointwiseBifibrantCocone h c hc)
   have hvert : ∀ v : catInfinity.{u} _⦋0⦌,
@@ -441,7 +444,7 @@ public theorem exists_unionColimitCone :
   · exact (isColimitDiagram_comp_iff_of_categoricalEquivalences
       (SSet.categoricalEquivalences.of_isIso e.inv) c').2 hcM
   · have hw : SSet.yonedaEquiv (simplicialRightConePoint.app _ ≫ c') =
-        e.hom.app (op ⦋0⦌) (catInfinity.vertexEquiv.symm ⟨C, inferInstance⟩) := by
+        e.hom.app (op ⦋0⦌) (catInfinity.vertexEquiv.symm ⟨cG.pt, hpt⟩) := by
       apply (coherentNerveVertexEquiv simplicialModel.{u}).injective
       rw [hvert, Equiv.apply_symm_apply]
       apply ULift.ext
@@ -452,28 +455,118 @@ public theorem exists_unionColimitCone :
     refine (ConcreteCategory.congr_hom (Iso.hom_inv_id_app e (op ⦋0⦌)) _).trans ?_
     rw [SSet.yonedaEquiv_const]
     rfl
-  · intro k
-    obtain ⟨σ⟩ := k
-    let B : Stage C κ := nerveEquiv σ
-    have hσ : σ = nerveEquiv.symm B := (nerveEquiv.symm_apply_apply σ).symm
-    let v := (simplicialRightConeDiagram.app _ ≫ c' ≫ e.inv).app (op ⦋0⦌) (ULift.up σ)
+  · intro i
+    let v := (simplicialRightConeDiagram.app _ ≫ c' ≫ e.inv).app (op ⦋0⦌)
+      (ULift.up (nerveEquiv.symm i))
     have hv : e.hom.app (op ⦋0⦌) v =
-        (simplicialRightConeDiagram.app _ ≫ c').app (op ⦋0⦌) (ULift.up σ) :=
+        (simplicialRightConeDiagram.app _ ≫ c').app (op ⦋0⦌) (ULift.up (nerveEquiv.symm i)) :=
       ConcreteCategory.congr_hom (Iso.inv_hom_id_app e (op ⦋0⦌)) _
-    have hB : bifibrantObjectEquiv hF hC (catInfinity.vertexEquiv v) = ⟨F.obj B, h B⟩ := by
+    have hB : bifibrantObjectEquiv hF hC (catInfinity.vertexEquiv v) = ⟨F.obj i, h i⟩ := by
       have h₁ := hvert v
-      rw [hv, hσ] at h₁
+      rw [hv] at h₁
       have h₂ := congrArg ULift.down h₁
       rw [bifibrantCoconeNerve_base_vertex] at h₂
       exact h₂.symm
-    have hX : (catInfinity.vertexEquiv v).1 = B.1.toSSet := by
-      have := congrArg (fun X ↦ ((bifibrantObjectEquiv hF hC).symm X).1) hB
-      simp only [Equiv.symm_apply_apply] at this
-      exact this.trans rfl
-    change IsEssentiallyKappaSmall (catInfinity.vertexEquiv v).1 κ
-    rw [hX]
-    let : B.1.toSSet.Quasicategory := B.2.2
-    exact isEssentiallyKappaSmall_of_isKappaSmall B.2.1
+    have := congrArg (bifibrantObjectEquiv hF hC).symm hB
+    rw [Equiv.symm_apply_apply] at this
+    exact this
+
+/-! ### The union cocone of κ-small sub-quasicategories -/
+
+variable (C : SSet.{u}) [C.Quasicategory] (κ : Cardinal.{u})
+
+/-- The poset of `κ`-small quasicategorical subcomplexes of `C`. -/
+public abbrev Stage : Type u :=
+  {B : C.Subcomplex // IsKappaSmall B.toSSet κ ∧ B.toSSet.Quasicategory}
+
+variable {C κ}
+
+/-- The underlying subcomplexes of the stages. -/
+public abbrev stageSubcomplex : Stage C κ → C.Subcomplex := fun B ↦ B.1
+
+omit [C.Quasicategory] in
+public theorem stageSubcomplex_monotone : Monotone (stageSubcomplex (C := C) (κ := κ)) :=
+  fun _ _ h ↦ h
+
+variable (hκ : κ.IsRegular) (hκ₀ : Cardinal.aleph0 < κ)
+include hκ hκ₀
+
+/-- Every finite family of stages has an upper bound, and so does every `κ`-small family. -/
+public theorem exists_stage_upperBound (S : Set (Stage C κ)) (hS : HasCardinalLT S κ) :
+    ∃ b : Stage C κ, ∀ a ∈ S, a ≤ b := by
+  let : Fact κ.IsRegular := ⟨hκ⟩
+  let A : S → C.Subcomplex := fun a ↦ a.1.1
+  have hA := IsKappaSmall.iSup A hS (fun a ↦ a.1.2.1)
+  obtain ⟨B, hB, hs, hq⟩ := exists_isKappaSmall_quasicategory_subcomplex (C := C) hκ hκ₀ _ hA
+  exact ⟨⟨B, hs, hq⟩, fun a ha ↦ (le_iSup A ⟨a, ha⟩).trans hB⟩
+
+/-- The poset of stages is filtered. -/
+public theorem isFiltered_stage : CategoryTheory.IsFiltered (Stage C κ) := by
+  have h₀ := exists_stage_upperBound (C := C) hκ hκ₀ ∅ (hasCardinalLT_of_finite _ _ hκ.aleph0_le)
+  obtain ⟨i, -⟩ := h₀
+  exact
+    { nonempty := ⟨i⟩
+      cocone_objs := fun j k ↦ by
+        obtain ⟨l, hl⟩ := exists_stage_upperBound (C := C) hκ hκ₀ {j, k}
+          (hasCardinalLT_of_finite _ _ hκ.aleph0_le)
+        exact ⟨l, homOfLE (hl j (by simp)), homOfLE (hl k (by simp)), trivial⟩
+      cocone_maps := fun _ j _ _ ↦ ⟨j, 𝟙 j, Subsingleton.elim _ _⟩ }
+
+omit hκ hκ₀ in
+/-- The union cocone of the stages: the inclusions `K_α ⊆ C`. -/
+public abbrev stageCocone :
+    Cocone (subcomplexUnionDiagram (stageSubcomplex_monotone (C := C) (κ := κ))) :=
+  subcomplexUnionCocone stageSubcomplex_monotone
+
+/-- The union cocone of the stages is a colimit of simplicial sets. -/
+public def isColimit_stageCocone : IsColimit (stageCocone (C := C) (κ := κ)) :=
+  let : CategoryTheory.IsFiltered (Stage C κ) := isFiltered_stage hκ hκ₀
+  isColimit_subcomplexUnionCocone stageSubcomplex_monotone
+    (iSup_small_quasicategory_subcomplex_eq_top C hκ hκ₀)
+
+omit hκ hκ₀ in
+/-- The diagram of stages with their natural markings. -/
+@[deprecated "Use `naturalQuasicategoryDiagram`." (since := "2026-12-25")]
+public abbrev naturalUnionDiagram : Stage C κ ⥤ MarkedSSet.{u} :=
+  naturalQuasicategoryDiagram (subcomplexUnionDiagram stageSubcomplex_monotone) (fun B ↦ B.2.2)
+
+omit hκ hκ₀ in
+/-- The inclusions of the naturally marked stages into the naturally marked quasicategory `C`. -/
+@[deprecated "Use `naturalQuasicategoryCocone`." (since := "2026-12-25")]
+public abbrev naturalUnionCocone : Cocone (naturalQuasicategoryDiagram
+    (subcomplexUnionDiagram (stageSubcomplex_monotone (C := C) (κ := κ))) (fun B ↦ B.2.2)) :=
+  @naturalQuasicategoryCocone _ _ _ _ (stageCocone (C := C) (κ := κ))
+    (inferInstanceAs C.Quasicategory)
+
+/-- The naturally marked union cocone is a colimit of marked simplicial sets. -/
+@[deprecated "Use `isColimit_naturalQuasicategoryCocone`." (since := "2026-12-25")]
+public def isColimit_naturalUnionCocone :
+    IsColimit (@naturalQuasicategoryCocone _ _ _ (fun B : Stage C κ ↦ B.2.2)
+      (stageCocone (C := C) (κ := κ)) (inferInstanceAs C.Quasicategory)) :=
+  let : CategoryTheory.IsFiltered (Stage C κ) := isFiltered_stage hκ hκ₀
+  @isColimit_naturalQuasicategoryCocone _ _ _ _ _ _ (inferInstanceAs C.Quasicategory)
+    (isColimit_stageCocone hκ hκ₀)
+
+/-- **The union cocone is a colimit in `Cat∞`.** For uncountable regular `κ`, the strict cocone
+of inclusions of the `κ`-small quasicategorical subcomplexes of `C` is a colimit diagram in
+`Cat∞`. Its apex is `C`, and each of its stages is a `κ`-small quasicategory. -/
+public theorem exists_unionColimitCone :
+    ∃ c : simplicialRightCone ((SSet.uliftFunctor.{u + 1, u}).obj (nerve (Stage C κ))) ⟶
+        catInfinity.{u},
+      IsColimitDiagram c ∧
+      simplicialRightConePoint.app _ ≫ c =
+        SSet.const (catInfinity.vertexEquiv.symm ⟨C, inferInstance⟩) ∧
+      ∀ k, IsEssentiallyKappaSmall
+        (catInfinity.vertexEquiv ((simplicialRightConeDiagram.app _ ≫ c).app (op ⦋0⦌) k)).1 κ := by
+  let : CategoryTheory.IsFiltered (Stage C κ) := isFiltered_stage hκ hκ₀
+  obtain ⟨hpt, q, hq, hapex, hstage⟩ := exists_strictColimitCone_catInfinity
+    (subcomplexUnionDiagram (stageSubcomplex_monotone (C := C) (κ := κ))) (fun B ↦ B.2.2)
+    (isColimit_stageCocone (C := C) hκ hκ₀)
+  refine ⟨q, hq, hapex, ?_⟩
+  rintro ⟨σ⟩
+  obtain ⟨B, rfl⟩ := nerveEquiv.symm.surjective σ
+  rw [hstage B]
+  exact @isEssentiallyKappaSmall_of_isKappaSmall _ B.2.2 _ B.2.1
 
 end CompactEssentiallySmall
 
