@@ -1548,6 +1548,16 @@ def prismToProd (L : SimplicialComplex B) (hLF : L.IsLocallyFinite) :
     rw [heq2]
     exact hcont.comp continuous_subtype_val
 
+theorem prismToProd_fst_apply {L : SimplicialComplex B} (hLF : L.IsLocallyFinite)
+    (w : Realization (prismComplex L)) (b : B) :
+    ((prismToProd L hLF w).1).1 b = w.1 (b, false) + w.1 (b, true) := by
+  rfl
+
+theorem prismToProd_snd {L : SimplicialComplex B} (hLF : L.IsLocallyFinite)
+    (w : Realization (prismComplex L)) :
+    ((prismToProd L hLF w).2 : ℝ) = ∑ p ∈ w.supportSimplex.filter (fun p ↦ p.2 = true), w.1 p := by
+  rfl
+
 /-- Helper identity for partitioning `[0, 1]` by a finite list of nonnegative weights summing to `1`:
 cutting `[0, 1]` at `t ∈ [0, 1]` gives block overlaps summing to `t`. -/
 private theorem sum_cut_interval {ι : Type*} [LinearOrder ι] (s : Finset ι)
@@ -1835,7 +1845,7 @@ variable {A : Type u}
 
 /-- Vertex adjacency in a simplicial complex `N`: two vertices are adjacent if they lie in a common
 simplex of `N`. -/
-def SimplexAdj (N : SimplicialComplex A) (a b : A) : Prop :=
+@[expose] def SimplexAdj (N : SimplicialComplex A) (a b : A) : Prop :=
   ∃ s ∈ N.simplices, a ∈ s ∧ b ∈ s
 
 theorem simplexAdj_symm {N : SimplicialComplex A} {a b : A} (h : SimplexAdj N a b) :
