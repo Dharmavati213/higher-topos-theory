@@ -2819,6 +2819,7 @@ public import HigherToposTheory.Chapter6.NToposGiraudAxioms
 public import HigherToposTheory.Chapter6.NToposKernelPairTruncation
 public import HigherToposTheory.Chapter6.NToposRemarks
 public import HigherToposTheory.Chapter6.NToposSheafEquivalence
+public import HigherToposTheory.Chapter6.NToposTopologicalLocalizations
 public import HigherToposTheory.Chapter6.NToposUniversalColimits
 public import HigherToposTheory.Chapter6.NToposValueTruncation
 public import HigherToposTheory.Chapter6.NativeRealizationArrow
