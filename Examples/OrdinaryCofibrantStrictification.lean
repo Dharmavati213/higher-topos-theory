@@ -88,18 +88,6 @@ private theorem exists_productCover (Y : WalkingSpan ⥤ SSet.{0}) :
   exact (trivialFibrations SSet.{0}).of_isPullback
     (IsPullback.of_hasBinaryProduct' (Y.obj j) d.Z).flip (hd ▸ d.hp)
 
-private theorem productCover_mappingTest (b : Bool) {Y Q : WalkingSpan ⥤ SSet.{0}}
-    (q : Q ⟶ Y) (hq : ∀ j, trivialFibrations SSet.{0} (q.app j)) (j : WalkingSpan)
-    (x : coherentRealization.obj (nerve WalkingSpan)) :
-    trivialFibrations SSet.{0}
-      (eHomWhiskerLeft SSet.{0} ((coherent b).toEnrichedFunctor.obj x) (q.app j)) := by
-  let := (SSet.modelCategoryQuillen.cofibration_iff _).2
-    (inferInstance : Mono (initial.to ((coherent b).toEnrichedFunctor.obj x)))
-  let := ((mem_trivialFibrations_iff _).1 (hq j)).1
-  let := ((mem_trivialFibrations_iff _).1 (hq j)).2
-  exact EnrichedChunkPathObject.post_trivialFibration kanEnrichedTensors kanEnrichedCotensors
-    kanEnrichedTensors_isModelCompatible _ (q.app j)
-
 private theorem moving_of_weak (b : Bool) {Q : WalkingSpan ⥤ SSet.{0}}
     (l : (result b).strict ⟶ Q) (h : ∀ j, WeakEquivalence (l.app j)) :
     IsEmpty (Q.obj WalkingSpan.left ≅ Q.obj WalkingSpan.zero) := by
@@ -119,13 +107,18 @@ theorem strictLift_has_moving_cover (b : Bool) :
       l ≫ q = 𝟙 _ ∧ IsEmpty (Q.obj WalkingSpan.left ≅ Q.obj WalkingSpan.zero) := by
   let Y := (result b).strict
   obtain ⟨Q, q, hq⟩ := exists_productCover Y
-  obtain ⟨l, hl⟩ := strictification_exists_lift kanEnrichedTensors kanEnrichedCotensors
-    kanEnrichedTensors_isModelCompatible (coherent b)
-    (fun _ ↦ (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance) q
-    (productCover_mappingTest b q hq) (𝟙 Y)
-  refine ⟨Q, q, l, hl, moving_of_weak b l (fun j ↦ ?_)⟩
+  have hproj : HigherToposTheory.projectiveCofibrations WalkingSpan SSet.{0} (initial.to Y) :=
+    strictification_projectiveCofibrations_initial kanEnrichedTensors kanEnrichedCotensors
+      kanEnrichedTensors_isModelCompatible (coherent b)
+      (fun _ ↦ (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance)
+  have hlift : HasLiftingProperty (initial.to Y) q :=
+    hproj q ⟨fun j ↦ (hq j).1, fun j ↦ (hq j).2⟩
+  let sq : CommSq (initial.to Q) (initial.to Y) q (𝟙 Y) :=
+    ⟨initialIsInitial.hom_ext _ _⟩
+  let := hlift.sq_hasLift sq
+  refine ⟨Q, q, sq.lift, sq.fac_right, moving_of_weak b sq.lift (fun j ↦ ?_)⟩
   let := ((mem_trivialFibrations_iff _).1 (hq j)).2
-  exact weakEquivalence_of_postcomp_of_fac (congrArg (fun α ↦ α.app j) hl)
+  exact weakEquivalence_of_postcomp_of_fac (congrArg (fun α ↦ α.app j) sq.fac_right)
 
 /-- The lift across a bifibrant cover of a weak fibrant replacement is a
 pointwise weak equivalence and retains the two different component counts. -/

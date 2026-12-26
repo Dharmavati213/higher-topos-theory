@@ -6,6 +6,7 @@ import all HigherToposTheory.Chapter4.DiscreteIndexEnrichedDiagrams
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 import HigherToposTheory.Chapter4.StrictDiagramMappingPath
 import Mathlib.AlgebraicTopology.ModelCategory.Instances
+import Mathlib.CategoryTheory.Adjunction.Evaluation
 import Mathlib.CategoryTheory.Adjunction.Whiskering
 
 /-!
@@ -22,6 +23,7 @@ open CategoryTheory Limits HomotopicalAlgebra MorphismProperty
 open HigherToposTheory.EnrichedFunctorCategory HigherToposTheory.EnrichedPresheafEmbeddingComplete
 open HigherToposTheory.OrdinaryStrictificationWeights
 open HigherToposTheory.SimplicialWeightedDiagramColimit
+open scoped Simplicial
 
 namespace HigherToposTheory.OrdinaryCofibrantStrictification
 
@@ -97,6 +99,89 @@ theorem strictification_exists_lift [HasColimitsOfSize.{u, u} A]
   refine ⟨eqToHom e ≫ l, ?_⟩
   rw [Category.assoc, hl]
   simp [θ]
+
+/-- The actual boundary cells tested by weighted strictification. At a
+vertex of the coherent index, tensor its diagram value with a simplicial
+boundary inclusion and take the free ordinary diagram at an ordinary object. -/
+def strictificationBoundaryCells [HasCoproducts.{u} A]
+    (T : EnrichedTensors SSet.{u} A)
+    (F : EnrichedFunctorCategory SSet.{u} Src A) : MorphismProperty (I ⥤ A) :=
+  ofHoms (fun (s : I × Src × ℕ) ↦ (evaluationLeftAdjoint A s.1).map
+    ((T.tensorParameter (F.toEnrichedFunctor.obj s.2.1)).map (SSet.boundary.{u} s.2.2).ι))
+
+omit [ModelCategory A] in
+/-- The prescribed cells are indexed by a small type at the size of the
+original index. -/
+theorem strictificationBoundaryCells_isSmall [HasCoproducts.{u} A]
+    (T : EnrichedTensors SSet.{u} A)
+    (F : EnrichedFunctorCategory SSet.{u} Src A) :
+    IsSmall.{u} (strictificationBoundaryCells T F) := by
+  unfold strictificationBoundaryCells
+  exact isSmall_ofHoms _
+
+omit [ModelCategory A] in
+/-- Lifting against these free boundary cells is exactly the componentwise
+mapping-space test used for the weighted output. -/
+theorem strictificationBoundaryCells_rlp_iff [HasCoproducts.{u} A]
+    (T : EnrichedTensors SSet.{u} A)
+    (F : EnrichedFunctorCategory SSet.{u} Src A)
+    {Q Y : I ⥤ A} (q : Q ⟶ Y) :
+    (strictificationBoundaryCells T F).rlp q ↔
+      ∀ j x, trivialFibrations SSet.{u}
+        (eHomWhiskerLeft SSet.{u} (F.toEnrichedFunctor.obj x) (q.app j)) := by
+  have hI : SSet.modelCategoryQuillen.I.rlp = trivialFibrations SSet.{u} := by
+    rw [← SSet.rlp_monomorphisms, ← SSet.modelCategoryQuillen.cofibrations_eq, cofibrations_rlp]
+  rw [← hI]
+  constructor
+  · intro h j x U V b hb
+    change (ofHoms (fun n ↦ (SSet.boundary.{u} n).ι)) b at hb
+    obtain ⟨n⟩ := hb
+    have hc : strictificationBoundaryCells T F
+        ((evaluationLeftAdjoint A j).map
+          ((T.tensorParameter (F.toEnrichedFunctor.obj x)).map (SSet.boundary.{u} n).ι)) := by
+      unfold strictificationBoundaryCells
+      exact ofHoms.mk (j, x, n)
+    exact ((T.tensorParameterAdjunction (F.toEnrichedFunctor.obj x)).hasLiftingProperty_iff _ _).1
+      (((evaluationAdjunctionRight A j).hasLiftingProperty_iff _ q).1 (h _ hc))
+  · intro h P Q g hg
+    unfold strictificationBoundaryCells at hg
+    obtain ⟨⟨j, x, n⟩⟩ := hg
+    exact ((evaluationAdjunctionRight A j).hasLiftingProperty_iff _ q).2
+      (((T.tensorParameterAdjunction (F.toEnrichedFunctor.obj x)).hasLiftingProperty_iff _ _).2
+        (h j x _ (SSet.modelCategoryQuillen.boundary_ι_mem_I n)))
+
+/-- The initial map to the actual strictification lifts against every map
+tested by the prescribed free boundary cells. -/
+theorem strictification_initial_llp_boundaryCells [HasColimitsOfSize.{u,u} A]
+    (T : EnrichedTensors SSet.{u} A) (R : EnrichedCotensors SSet.{u} A) (hT : T.IsModelCompatible)
+    (F : EnrichedFunctorCategory SSet.{u} Src A)
+    (hF : ∀ x, IsCofibrant (F.toEnrichedFunctor.obj x)) :
+    (strictificationBoundaryCells T F).rlp.llp (initial.to (strictification T R hT F hF).strict) := by
+  intro Q Y q hq
+  constructor
+  intro a η sq
+  obtain ⟨l, hl⟩ := strictification_exists_lift T R hT F hF q
+    ((strictificationBoundaryCells_rlp_iff T F q).1 hq) η
+  exact ⟨⟨l, initialIsInitial.hom_ext _ _, hl⟩⟩
+
+/-- The actual strictification is projectively cofibrant for the ordinary
+diagram lifting classes. This uses a lifting property in the plain functor
+category. -/
+theorem strictification_projectiveCofibrations_initial [HasColimitsOfSize.{u,u} A]
+    (T : EnrichedTensors SSet.{u} A) (R : EnrichedCotensors SSet.{u} A) (hT : T.IsModelCompatible)
+    (F : EnrichedFunctorCategory SSet.{u} Src A)
+    (hF : ∀ x, IsCofibrant (F.toEnrichedFunctor.obj x)) :
+    HigherToposTheory.projectiveCofibrations I A
+      (initial.to (strictification T R hT F hF).strict) := by
+  apply (HigherToposTheory.projectiveCofibrations_iff _).2
+  intro Q Y q hf hw
+  apply strictification_initial_llp_boundaryCells T R hT F hF q
+  apply (strictificationBoundaryCells_rlp_iff T F q).2
+  intro j x
+  let := hF x
+  let := (HigherToposTheory.projectiveFibrations_iff q).1 hf j
+  let := (HigherToposTheory.diagramWeakEquivalences_iff q).1 hw j
+  exact EnrichedChunkPathObject.post_trivialFibration T R hT _ (q.app j)
 
 /-- Over a pointwise weak fibrant replacement, a pointwise weak cover with
 fibrant values needs only the fibration test on the original mapping spaces.
