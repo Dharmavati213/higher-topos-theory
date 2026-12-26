@@ -24,12 +24,6 @@ local instance targetModel : ModelCategory (EnrichedCat.{1, 2, 1} SSet.{1}) :=
 local instance : PreservesColimitsOfSize.{0, 0} SSet.uliftFunctor.{1, 0} :=
   preservesColimits_ssetULift
 
-private theorem preserves_ulift_cofibration {X Y : SSet.{0}} (f : X ⟶ Y) (hf : Cofibration f) :
-    Cofibration (SSet.uliftFunctor.{1, 0}.map f) := by
-  let : Mono f := (SSet.modelCategoryQuillen.cofibration_iff f).1 hf
-  let : PreservesLimitsOfSize.{0, 0} SSet.uliftFunctor.{1, 0} := preservesLimits_ssetULift
-  exact (SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance
-
 private theorem preserves_ulift_weakEquivalence {X Y : SSet.{0}} (f : X ⟶ Y) (hf : WeakEquivalence f) :
     WeakEquivalence (SSet.uliftFunctor.{1, 0}.map f) :=
   (weakEquivalence_iff _).2 ((simplicialGeometricWeakEquivalences_uliftFunctor_map_iff.{0, 1} f).2
@@ -55,7 +49,7 @@ theorem chosenInterval_changeBaseLift :
         (WalkingIsomorphismObject.source, WalkingIsomorphismObject.target) := by
   let I' := IsExcellentModelCategory.transportLocalizationInterval_of_base
     SSet.uliftFunctor.{1, 0} isExcellentModelCategory_kan.{0} isExcellentModelCategory_kan.{1}
-    preserves_ulift_cofibration preserves_ulift_weakEquivalence chosenInterval
+    cofibration_ssetULift preserves_ulift_weakEquivalence chosenInterval
   refine ⟨I'.cof, I'.we, I'.fac, ?_⟩
   exact congrArg (fun h ↦ (h.obj WalkingArrow.Obj.source, h.obj WalkingArrow.Obj.target)) I'.fac
 
