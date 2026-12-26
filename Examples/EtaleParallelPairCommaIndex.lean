@@ -10,6 +10,13 @@ namespace HigherToposTheory.AugmentedParallelPair
 private abbrev cut011 : ⦋2⦌ ⟶ ⦋1⦌ := SimplexCategory.σ 1
 private abbrev cut001 : ⦋2⦌ ⟶ ⦋1⦌ := SimplexCategory.σ 0
 
+-- The two moving cuts are exactly the two degree-one summands of the cofinal family.
+example :
+    (commaFamily.{0} 2).obj ⟨⟨some 0⟩⟩ = commaOne cut011 ∧
+    (commaFamily.{0} 2).obj ⟨⟨some 1⟩⟩ = commaOne cut001 := by
+  exact ⟨congrArg commaOne (show cut 0 = cut011 by decide),
+    congrArg commaOne (show cut 1 = cut001 by decide)⟩
+
 -- The outer faces preserve one cut and collapse the other to different endpoints.
 example :
     (commaTransition.{0} (SimplexCategory.δ 2)).obj (commaOne cut011) =
