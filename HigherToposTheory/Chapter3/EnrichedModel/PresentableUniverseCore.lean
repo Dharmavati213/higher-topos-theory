@@ -15,7 +15,7 @@ public import Mathlib.CategoryTheory.Presentable.Type
 # The presentable core of an ordinary universe enlargement
 
 The original category embeds by restricted Yoneda into larger presheaves on
-its small category of `κ`-presentable objects. The image consists of presheaves
+its small category of `κ`-presentable objects. The target consists of presheaves
 that send the core's colimits of size less than `κ` to limits, as in Low's
 construction of accessible universe extensions.
 -/
