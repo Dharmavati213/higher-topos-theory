@@ -6,4 +6,7 @@ open HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
 
 example : List Lean.Name :=
   [``nestedInclusion, ``nestedFilter, ``core_nestedFilter, ``nestedCoreHomeomorph,
-   ``inclusion_comp_nestedCoreHomeomorph, ``traceNbhds, ``isCofinal_traceNbhds]
+   ``inclusion_comp_nestedCoreHomeomorph, ``traceNbhds, ``isCofinal_traceNbhds,
+   ``nestedDirectImage_eq, ``exists_nestedPullbackComparison, ``nestedCoreOpen,
+   ``le_trace_nestedCoreOpen_iff, ``exists_isColimitDiagram_nestedTrace,
+   ``exists_isColimitDiagram_nestedDirect, ``ambientNeighborhoodUnit]

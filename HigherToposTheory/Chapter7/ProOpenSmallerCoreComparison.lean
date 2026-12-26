@@ -2,7 +2,15 @@ module
 
 public import HigherToposTheory.Chapter7.ProOpenCollapseUnit
 public import HigherToposTheory.Chapter7.PosetConeCofinality
+public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
 
+
+import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
+import HigherToposTheory.Chapter2.HomotopicMorphisms
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.LeftAdjointSpaces
+import HigherToposTheory.Chapter5.SiftedPresheafGeneration
+import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 
 /-!
@@ -102,5 +110,216 @@ theorem isCofinal_traceNbhds (K : CompactOpen 𝓖.core) :
     refine ⟨⟨U.1 ⊓ U'.1, h⟩, ?_, show U.1 ≥ U.1 ⊓ U'.1 from inf_le_left,
       show U'.1 ≥ U.1 ⊓ U'.1 from inf_le_right⟩
     exact (𝓕.trace.monotone inf_le_left).trans hU
+
+
+section Pullback
+
+variable [Small.{u} X]
+
+local instance sheafQuasicategory (Y : Type (u + 1)) [TopologicalSpace Y] :
+    (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}).Quasicategory :=
+  fullSubcategory_quasicategory _
+
+open HomotopyCategory (homMk)
+
+omit [SpectralSpace X] [Small.{u} X] in
+/-- The specified right functors compose by the equality of direct images. -/
+theorem nestedDirectImage_eq :
+    sheafDirectImage 𝓖.inclusion spaces.{u} ≫ sheafDirectImage 𝓕.inclusion spaces.{u} =
+      sheafDirectImage (𝓕.nestedInclusion 𝓖) spaces.{u} :=
+  (sheafDirectImage_comp 𝓖.inclusion spaces.{u} 𝓕.inclusion).symm
+
+omit [SpectralSpace X] in
+/-- The comparison of chosen inverse images for the nested and direct inclusions
+is represented by a natural transformation. Its comparison with the specified units
+is via the strict equality of right functors. -/
+theorem exists_nestedPullbackComparison
+    {η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u})} (hη : η.IsUnit)
+    {ζ : AdjunctionUnitTransformation (sheafPullback 𝓖.inclusion)
+      (sheafDirectImage 𝓖.inclusion spaces.{u})} (hζ : ζ.IsUnit)
+    {ε : AdjunctionUnitTransformation (sheafPullback (𝓕.nestedInclusion 𝓖))
+      (sheafDirectImage (𝓕.nestedInclusion 𝓖) spaces.{u})} (hε : ε.IsUnit) :
+    ∃ (θ : AdjunctionUnitTransformation
+        (sheafPullback 𝓕.inclusion ≫ sheafPullback 𝓖.inclusion)
+        (sheafDirectImage 𝓖.inclusion spaces.{u} ≫ sheafDirectImage 𝓕.inclusion spaces.{u}))
+      (α : SSet.Homotopy
+        (sheafPullback 𝓕.inclusion ≫ sheafPullback 𝓖.inclusion)
+        (sheafPullback (𝓕.nestedInclusion 𝓖))),
+      θ.IsUnit ∧ IsIso (natTransHom α) ∧
+      (∀ F, IsIso (homMk (SliceClassification.homEdge α F))) ∧
+      (∀ F, homMk (η.component F) ≫
+        homMk ((ζ.component ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F)).map
+          (sheafDirectImage 𝓕.inclusion spaces.{u})) = homMk (θ.component F)) ∧
+      (∀ F, homMk ((θ.ofEqRight (𝓕.nestedDirectImage_eq 𝓖)).component F) ≫
+        homMk ((SliceClassification.homEdge α F).map
+          (sheafDirectImage (𝓕.nestedInclusion 𝓖) spaces.{u})) = homMk (ε.component F)) := by
+  obtain ⟨θ, hθ, hcomp⟩ := hη.exists_comp hζ
+  obtain ⟨α, -, hα, hαF, hεF⟩ :=
+    (hθ.ofEqRight (𝓕.nestedDirectImage_eq 𝓖)).exists_comparison_homotopy hε
+  exact ⟨θ, α, hθ, hα, hαF, hcomp, hεF⟩
+
+end Pullback
+
+
+/-- The same compact open, regarded as a compact open in the ambient model of the smaller core. -/
+noncomputable def nestedCoreOpen (K : CompactOpen 𝓖.core) :
+    CompactOpen (𝓕.nestedFilter 𝓖).core :=
+  let e := (𝓕.nestedCoreHomeomorph 𝓖).symm
+  ⟨⟨e ⁻¹' (K.1 : Set 𝓖.core), K.1.isOpen.preimage e.continuous⟩,
+    e.isCompact_preimage.mpr K.2⟩
+
+/-- The two presentations of the ambient neighbourhood predicate agree on every original open. -/
+theorem le_trace_nestedCoreOpen_iff (K : CompactOpen 𝓖.core) (U : CompactOpen X) :
+    𝓕.nestedCoreOpen 𝓖 K ≤ (𝓕.nestedFilter 𝓖).trace U ↔ K ≤ 𝓖.trace (𝓕.trace U) := by
+  let e := 𝓕.nestedCoreHomeomorph 𝓖
+  have he (x : 𝓖.core) : ((e x).1 : X) = x.1.1 := rfl
+  constructor
+  · intro h x hx
+    have h' : e x ∈ ((𝓕.nestedFilter 𝓖).trace U).1 := h
+      (show e.symm (e x) ∈ K.1 by rwa [e.symm_apply_apply])
+    change ((e x).1 : X) ∈ U.1 at h'
+    change x.1.1 ∈ U.1
+    rwa [← he x]
+  · intro h x hx
+    have h' : (e.symm x).1.1 ∈ U.1 := h (show e.symm x ∈ K.1 from hx)
+    rw [← he, e.apply_symm_apply] at h'
+    exact h'
+
+section Cocones
+
+variable [Small.{u} X]
+
+noncomputable abbrev ambientNeighborhoodDiagram
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
+    nerve (𝓕.ambientNbhds 𝓖 K)ᵒᵖ ⟶ spaces.{u} :=
+  nerveMap (posetSubIncl _) ≫ compactOpensInclusion X ≫ sheafDiagram F
+
+noncomputable abbrev coreNeighborhoodDiagram
+    (F : (sheavesOfSpace 𝓕.core spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
+    nerve (𝓕.coreNbhds 𝓖 K)ᵒᵖ ⟶ spaces.{u} :=
+  nerveMap (posetSubIncl _) ≫ compactOpensInclusion 𝓕.core ≫ sheafDiagram F
+
+abbrev neighborhoodTrace (K : CompactOpen 𝓖.core) :=
+  nerveMap (𝓕.traceNbhds 𝓖 K).monotone.functor.op
+
+/-- The mounted #2114 cone for the inner pullback restricts along the actual trace map,
+retaining the chosen iterated pullback as its apex. -/
+theorem exists_isColimitDiagram_nestedTrace
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
+    let F' := (sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F
+    ∃ q : simplicialRightCone (nerve (𝓕.coreNbhds 𝓖 K)ᵒᵖ) ⟶ spaces.{u},
+      simplicialRightConeDiagram.app _ ≫ q = 𝓕.coreNeighborhoodDiagram 𝓖 F' K ∧
+      IsColimitDiagram (simplicialRightConeFunctor.map (𝓕.neighborhoodTrace 𝓖 K) ≫ q) ∧
+      colimitConeApex (simplicialRightConeFunctor.map (𝓕.neighborhoodTrace 𝓖 K) ≫ q) =
+        sheafValue ((sheafPullback 𝓖.inclusion).app (op ⦋0⦌) F') K.1 := by
+  obtain ⟨q, hbase, hcolim, hapex⟩ :=
+    𝓖.exists_isColimitDiagram_sheafPullback ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F) K
+  refine ⟨q, hbase, (isColimitDiagram_restrict_iff (𝓕.isCofinal_traceNbhds 𝓖 K) q).1 hcolim, ?_⟩
+  have h := (simplicialRightConePoint.naturality (𝓕.neighborhoodTrace 𝓖 K)).symm
+  change SSet.yonedaEquiv (simplicialRightConePoint.app _ ≫
+    (simplicialRightConeFunctor.map (𝓕.neighborhoodTrace 𝓖 K) ≫ q)) = _
+  rw [← Category.assoc, h]
+  exact hapex
+
+private theorem nestedCoreHomeomorph_sheafPullback
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
+    Nonempty (HomotopyCategory.mk
+      (sheafValue ((sheafPullback (𝓕.nestedFilter 𝓖).inclusion).app (op ⦋0⦌) F)
+        (𝓕.nestedCoreOpen 𝓖 K).1) ≅
+      HomotopyCategory.mk
+        (sheafValue ((sheafPullback (𝓕.nestedInclusion 𝓖)).app (op ⦋0⦌) F) K.1)) := by
+  let e := 𝓕.nestedCoreHomeomorph 𝓖
+  let p : C(𝓖.core, (𝓕.nestedFilter 𝓖).core) := ⟨e, e.continuous⟩
+  let q : C((𝓕.nestedFilter 𝓖).core, 𝓖.core) := ⟨e.symm, e.symm.continuous⟩
+  have hpq : p.comp q = ContinuousMap.id _ := by
+    exact ContinuousMap.ext e.apply_symm_apply
+  have hqp : q.comp p = ContinuousMap.id _ := by
+    exact ContinuousMap.ext e.symm_apply_apply
+  have hAdj : IsQuasicategoryLeftAdjoint (sheafDirectImage q spaces.{u})
+      (sheafDirectImage p spaces.{u}) :=
+    isQuasicategoryLeftAdjoint_of_areHomotopic_id
+      (by rw [← sheafDirectImage_comp, hpq, sheafDirectImage_id]; exact AreHomotopic.refl _)
+      (by rw [← sheafDirectImage_comp, hqp, sheafDirectImage_id]; exact AreHomotopic.refl _)
+  let i := (𝓕.nestedFilter 𝓖).inclusion
+  have hR : sheafDirectImage p spaces.{u} ≫ sheafDirectImage i spaces.{u} =
+      sheafDirectImage (𝓕.nestedInclusion 𝓖) spaces.{u} := by
+    rw [← sheafDirectImage_comp, 𝓕.inclusion_comp_nestedCoreHomeomorph 𝓖]
+  have hL : IsQuasicategoryLeftAdjoint (sheafPullback i ≫ sheafDirectImage q spaces.{u})
+      (sheafDirectImage (𝓕.nestedInclusion 𝓖) spaces.{u}) :=
+    hR ▸ isQuasicategoryLeftAdjoint_comp _ _ _ _ (sheafPullback_isLeftAdjoint i) hAdj
+  have hh := hL.areHomotopic_of_commonRightAdjoint
+    (sheafPullback_isLeftAdjoint (𝓕.nestedInclusion 𝓖))
+  -- Evaluate the comparison on the original compact open of the nested core.
+  have hφ := (hh.comp_right (sheafEvaluation spaces.{u} K.1)).nonempty_vertex_iso F
+  have hK : preimageOpens q K.1 = (𝓕.nestedCoreOpen 𝓖 K).1 := by ext x; rfl
+  rw [Category.assoc, sheafDirectImage_sheafEvaluation, hK] at hφ
+  simpa only [NatTrans.comp_app, ConcreteCategory.comp_apply, sheafEvaluation_app_vertex, sheafValue, sheafDiagram, i]
+    using hφ
+
+/-- The mounted ambient cone has the original ambient index and the actual direct
+inverse-image value, now on the nested subtype itself. -/
+theorem exists_isColimitDiagram_nestedDirect
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
+    ∃ q : simplicialRightCone (nerve (𝓕.ambientNbhds 𝓖 K)ᵒᵖ) ⟶ spaces.{u},
+      simplicialRightConeDiagram.app _ ≫ q = 𝓕.ambientNeighborhoodDiagram 𝓖 F K ∧
+      IsColimitDiagram q ∧
+      colimitConeApex q =
+        sheafValue ((sheafPullback (𝓕.nestedInclusion 𝓖)).app (op ⦋0⦌) F) K.1 := by
+  obtain ⟨q, hbase, hcolim, hapex⟩ :=
+    (𝓕.nestedFilter 𝓖).exists_isColimitDiagram_sheafPullback_of_iff F
+      (𝓕.nestedCoreOpen 𝓖 K) _ fun U ↦ (𝓕.le_trace_nestedCoreOpen_iff 𝓖 K U).symm
+  obtain ⟨e⟩ := 𝓕.nestedCoreHomeomorph_sheafPullback 𝓖 F K
+  obtain ⟨q', hbase', hcolim', hapex'⟩ :=
+    hcolim.exists_apex_eq (eqToIso (congrArg HomotopyCategory.mk hapex) ≪≫ e)
+  exact ⟨q', hbase'.trans hbase, hcolim', hapex'⟩
+
+end Cocones
+
+section NeighborhoodUnit
+
+theorem ambientNeighborhoodDiagram_sheafDirectImage
+    (G : (sheavesOfSpace 𝓕.core spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (K : CompactOpen 𝓖.core) :
+    𝓕.ambientNeighborhoodDiagram 𝓖 ((sheafDirectImage 𝓕.inclusion spaces.{u}).app (op ⦋0⦌) G) K =
+      𝓕.neighborhoodTrace 𝓖 K ≫ 𝓕.coreNeighborhoodDiagram 𝓖 G K := by
+  rw [ambientNeighborhoodDiagram, sheafDiagram_sheafDirectImage]
+  rfl
+
+variable [Small.{u} X]
+
+omit [SpectralSpace X] [Small.{u} X] in
+private theorem sheafDiagram_vertex
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+    (sheavesOfSpace X spaces.{u}).ι.app (op ⦋0⦌) F =
+      (functorSimplicialSetVertexEquiv _ spaces.{u}).symm (sheafDiagram F) := by
+  rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv, sheafDiagram,
+    Equiv.apply_symm_apply]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The outer pullback unit on the actual ambient neighbourhood diagram. Its target is the
+intermediate diagram restricted along the trace of every ambient neighbourhood. -/
+noncomputable def ambientNeighborhoodUnit
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u}))
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core) :
+    SSet.Homotopy (𝓕.ambientNeighborhoodDiagram 𝓖 F K)
+      (𝓕.neighborhoodTrace 𝓖 K ≫ 𝓕.coreNeighborhoodDiagram 𝓖
+        ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F) K) := by
+  let F' := (sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F
+  let R := (sheafDirectImage 𝓕.inclusion spaces.{u}).app (op ⦋0⦌) F'
+  let e := ((η.component F).map (sheavesOfSpace X spaces.{u}).ι).ofEq
+    (sheafDiagram_vertex F) (sheafDiagram_vertex R)
+  let a := nerveMap (posetSubIncl (fun U : CompactOpen X ↦ K ≤ 𝓖.trace (𝓕.trace U))) ≫
+    compactOpensInclusion X
+  let H := SliceClassification.homotopyPrecomp a
+    (functorSimplicialSetEdgeEquiv (sheafDiagram F) (sheafDiagram R) e)
+  refine LeanFormalizations.Quasicategories.simplicialHomotopyOfCylinder H.h ?_ ?_
+  · exact H.h₀.trans (Category.assoc _ _ _)
+  · exact H.h₁.trans ((Category.assoc _ _ _).trans
+      (𝓕.ambientNeighborhoodDiagram_sheafDirectImage 𝓖 F' K))
+
+end NeighborhoodUnit
 
 end HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
