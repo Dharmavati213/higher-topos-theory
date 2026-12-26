@@ -41,8 +41,10 @@ import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import HigherToposTheory.Chapter6.TopologicalLocalizations
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SheafCorrespondence
 import HigherToposTheory.Chapter6.TruncatedPresheafColimits
+import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.LocallyCompactProductToposPullback.LocalicRepresentability
+import HigherToposTheory.Chapter7.ProperFilteredColimits
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.InitialObjects
@@ -79,24 +81,36 @@ Here we prove:
    (over an arbitrary ∞-topos `Y`), the adjunction unit `η_p(F) : F ⟶ p_* p^* F` is an
    equivalence on every colimit `F` of a diagram of `(-1)`-truncated objects with finitely many
    vertices (in particular on every `(-1)`-truncated object `U` of `Y`).
-4. **Filtered-colimit extension to arbitrary small colimits of subterminals:** assuming filtered
-   colimit preservation of `p_*` (`IsKappaContinuousOfSize p.pushforward Cardinal.aleph0`, the
-   forward clause of HTT Remark 7.3.1.5), decomposing a small diagram `K` into the filtered poset
-   of its finite subcomplexes (`SmallSubcomplex K ℵ₀`, HTT Corollaries 4.2.3.10–4.2.3.11) shows
-   that `η_p(F)` is an equivalence on every small colimit `F` of `(-1)`-truncated objects of `Y`.
-5. **Arbitrary-base converse theorems beyond hypercompleteness and enough points:**
+4. **Unconditional filtered-colimit extension to arbitrary small colimits of subterminals:**
+   combining proper filtered-colimit preservation
+   (`ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism`, HTT Remark
+   7.3.1.5) with decomposing a small diagram `K` into the filtered poset of its finite subcomplexes
+   (`SmallSubcomplex K ℵ₀`, HTT Corollaries 4.2.3.10–4.2.3.11) shows unconditionally that `η_p(F)`
+   is an equivalence on every small colimit `F` of `(-1)`-truncated objects of `Y`.
+5. **Unconditional converse theorems beyond hypercompleteness and enough points:**
    - Every ∞-topos `Y` in which every object is a small colimit of `(-1)`-truncated objects
-     satisfies the full biconditional of HTT Remark 7.3.6.7 (including colimit-generating sets `A`).
+     satisfies the full biconditional of HTT Remark 7.3.6.7 (including colimit-generating sets `A`),
+     with no external filtered-colimit hypothesis.
    - Every `0`-localic ∞-topos (`IsLocalic.{u, u + 1} 0 Y`) — including all pointless locales and
-     all non-hypercomplete `0`-localic ∞-topoi — satisfies this property and hence the full
-     biconditional of HTT Remark 7.3.6.7.
+     all non-hypercomplete `0`-localic ∞-topoi — satisfies the full biconditional unconditionally.
    - Every topological sheaf ∞-topos `Shv(T)` (`{T : Type (u + 1)} [TopologicalSpace T] [Small.{u} T]`)
-     satisfies the full biconditional of HTT Remark 7.3.6.7 with NO separation, paracompactness,
+     satisfies the full biconditional unconditionally with NO separation, paracompactness,
      covering-dimension, enough-points, or hypercompleteness hypotheses on `T`.
    - Every ∞-topos `Y` covered by a jointly conservative family of geometric morphisms from
-     subterminal-generated ∞-topoi satisfies the converse (strictly generalizing
+     subterminal-generated ∞-topoi satisfies the converse unconditionally (strictly generalizing
      `CellLikeSliceShapeEquivalence.isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative`,
      covering non-localic non-hypercomplete bases such as `Fun(K, Shv(T))`).
+6. **Effective-epimorphism slice conservativity and locally constant / locally subterminal
+   descent (all ∞-topoi, unconditional):**
+   - For any effective epimorphism `U ⟶ t` to a final object `t` of an ∞-topos `Y`, the étale
+     slice pullback `π_U^* : Y ⟶ Y_{/U}` is conservative
+     (`isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism`).
+   - Consequently, over any ∞-topos `Y`, the unit `η_p` of a proper geometric morphism with
+     slice shape equivalences is unconditionally invertible on every locally constant object
+     (`isIso_unit_of_locally_constant`) and every locally subterminal-generated object
+     (`isIso_unit_of_locally_subterminal_colimit`), and `p` is unconditionally cell-like whenever
+     `Y` admits an effective epimorphism `U ⟶ t` with `Y_{/U}` subterminal-generated
+     (`isToposCellLike_of_forall_isShapeEquivalence_slice_of_effectiveEpi_subterminal`).
 -/
 
 public section
@@ -1932,6 +1946,26 @@ theorem isIso_unit_of_isColimitDiagram_filtered
     rw [hlift]
   exact (hη_iso_iff x).1 (isIso_homMk_of_edge_eq _ _ hcomp_eq hH_iso)
 
+/-- **Unconditional filtered-colimit closure of unit invertibility for proper morphisms.**
+If `p : X ⟶ Y` is a proper geometric morphism (HTT Definition 7.3.1.4), then `p_*` preserves small
+filtered colimits by `ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism`
+(HTT Remark 7.3.1.5), so the unit `η_p` is an isomorphism at the colimit of any small filtered
+diagram on whose vertices `η_p` is an isomorphism. -/
+theorem isIso_unit_of_isColimitDiagram_filtered_of_isProper
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (hK : IsKappaFiltered K Cardinal.aleph0.{u})
+    (c : simplicialRightCone K ⟶ Y) (hc : IsColimitDiagram c)
+    (hvert : ∀ k : K _⦋0⦌,
+      IsIso (adj_p.unit.app
+        (HomotopyCategory.mk ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k)))) :
+    IsIso (adj_p.unit.app
+      (HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex K)))) :=
+  isIso_unit_of_isColimitDiagram_filtered
+    (ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism p hp)
+    adj_p hK c hc hvert
+
 private theorem small_smallSubcomplex_aleph0 (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] :
     Small.{u} (SmallSubcomplex K Cardinal.aleph0.{u}) := by
   have hKN : Small.{u} K.N :=
@@ -1984,14 +2018,12 @@ private theorem small_nerve_of_partialOrder (I : Type (u + 1)) [PartialOrder I] 
   refine small_of_injective (β := Fin (n.len + 1) → I) (f := fun σ i ↦ σ.obj i) fun σ τ h ↦ ?_
   exact ComposableArrows.ext (fun i ↦ congrFun h i) (fun _ _ ↦ Subsingleton.elim _ _)
 
-/-- **Unit invertibility on arbitrary small colimits of subterminals.** Let `p : X ⟶ Y` be a proper
-geometric morphism whose pushforward `p_*` preserves small filtered colimits (HTT Remark 7.3.1.5)
-and such that every slice `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence. Then for any small diagram
-`D : K ⟶ Y` all of whose vertices are `(-1)`-truncated, the unit `η_p` is an isomorphism at the
-colimit apex of `D`. -/
+/-- **Unit invertibility on arbitrary small colimits of subterminals (unconditional).** Let
+`p : X ⟶ Y` be a proper geometric morphism such that every slice `X_{/p^* U} ⟶ Y_{/U}` is a shape
+equivalence. Then for any small diagram `D : K ⟶ Y` all of whose vertices are `(-1)`-truncated,
+the unit `η_p` is an isomorphism at the colimit apex of `D`. -/
 theorem isIso_unit_of_small_subterminal_colimit
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
       ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
     (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
@@ -2051,7 +2083,8 @@ theorem isIso_unit_of_small_subterminal_colimit
     small_nerve_of_partialOrder (SmallSubcomplex K Cardinal.aleph0.{u})
   change IsIso (adj_p.unit.app (HomotopyCategory.mk x))
   rw [← hcn_apex]
-  refine isIso_unit_of_isColimitDiagram_filtered hp_filt adj_p
+  refine isIso_unit_of_isColimitDiagram_filtered
+    (ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism p hp) adj_p
     (SmallSubcomplex.isKappaFiltered_nerve Cardinal.isRegular_aleph0) cn_cone hcn_colim fun v ↦ ?_
   let A : SmallSubcomplex K Cardinal.aleph0.{u} := v.obj 0
   have hv_eq : v = ComposableArrows.mk₀ A := ComposableArrows.ext₀ rfl
@@ -2241,13 +2274,12 @@ theorem exists_small_subterminal_colimit_sheavesOfSpace
   exact exists_small_subterminal_colimit_of_leftExactLocalization hA0
     (isInfinityTopos_sheavesOfSpace T) hAdj hG hLex F
 
-/-- **HTT Remark 7.3.6.7 converse for subterminal-generated ∞-topoi.** Let `p : X ⟶ Y` be a
-proper geometric morphism whose pushforward preserves small filtered colimits (HTT Remark 7.3.1.5).
-If every object of `Y` is a small colimit of `(-1)`-truncated objects and every slice
-`X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence, then `p` is cell-like. -/
+/-- **HTT Remark 7.3.6.7 converse for subterminal-generated ∞-topoi (unconditional).** Let
+`p : X ⟶ Y` be a proper geometric morphism. If every object of `Y` is a small colimit of
+`(-1)`-truncated objects and every slice `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence, then `p` is
+cell-like. -/
 theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (hsub : let : Y.Quasicategory := p.targetTopos.quasicategory
       ∀ F : Y _⦋0⦌, ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
         (D : K ⟶ Y) (c : simplicialRightCone K ⟶ Y),
@@ -2268,13 +2300,12 @@ theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal
   | mk F =>
     obtain ⟨K, _, D, c, hDc, hc, hD, ⟨iso⟩⟩ := hsub F
     exact (NatTrans.isIso_app_iff_of_iso adj_p.unit iso).1
-      (isIso_unit_of_small_subterminal_colimit hp hp_filt h adj_p D c hDc hc hD)
+      (isIso_unit_of_small_subterminal_colimit hp h adj_p D c hDc hc hD)
 
 /-- **HTT Remark 7.3.6.7 biconditional (with colimit-generating set `A`) for subterminal-generated
-∞-topoi.** -/
+∞-topoi (unconditional).** -/
 theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (hsub : let : Y.Quasicategory := p.targetTopos.quasicategory
       ∀ F : Y _⦋0⦌, ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
         (D : K ⟶ Y) (c : simplicialRightCone K ⟶ Y),
@@ -2292,55 +2323,49 @@ theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subtermina
     exact isShapeEquivalence_sliceGeometricMorphism_of_isToposCellLike p hcl U q_U
   · intro h
     exact isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp
-      hp_filt hsub ((forall_isShapeEquivalence_slice_iff_of_generatesUnderSmallColimits p hA).1 h)
+      hsub ((forall_isShapeEquivalence_slice_iff_of_generatesUnderSmallColimits p hA).1 h)
 
-/-- **HTT Remark 7.3.6.7 for arbitrary `0`-localic ∞-topoi (no hypercompleteness, no enough points).**
-Let `Y` be ANY `0`-localic ∞-topos (including all pointless locales and all non-hypercomplete
-`0`-localic ∞-topoi), let `p : X ⟶ Y` be a proper geometric morphism whose pushforward preserves
-small filtered colimits (HTT Remark 7.3.1.5), and let `A` generate `Y` under small colimits. Then
-`p` is cell-like if and only if `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence for all `U ∈ A`. -/
+/-- **HTT Remark 7.3.6.7 for arbitrary `0`-localic ∞-topoi (unconditional, no hypercompleteness,
+no enough points).** Let `Y` be ANY `0`-localic ∞-topos (including all pointless locales and all
+non-hypercomplete `0`-localic ∞-topoi), let `p : X ⟶ Y` be a proper geometric morphism, and let `A`
+generate `Y` under small colimits. Then `p` is cell-like if and only if `X_{/p^* U} ⟶ Y_{/U}` is a
+shape equivalence for all `U ∈ A`. -/
 theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_isLocalic_zero
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (hY : IsLocalic.{u, u + 1} 0 Y)
     {A : Set (Y _⦋0⦌)} (hA : GeneratesUnderSmallColimits.{u} A) :
     IsToposCellLike IsProperGeometricMorphism p ↔
       ∀ U ∈ A, ∀ q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u},
         ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U :=
-  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp hp_filt
+  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp
     (exists_small_subterminal_colimit_of_isLocalic_zero hY) hA
 
-/-- **HTT Remark 7.3.6.7 for arbitrary topological spaces `Shv(T)` (no separation, no paracompactness,
-no covering dimension, no enough points, no hypercompleteness).** Let `T` be ANY `u`-small
-topological space, let `p : X ⟶ Shv(T)` be a proper geometric morphism whose pushforward preserves
-small filtered colimits (HTT Remark 7.3.1.5), and let `A` generate `Shv(T)` under small colimits.
-Then `p` is cell-like if and only if `X_{/p^* U} ⟶ Shv(T)_{/U}` is a shape equivalence for all
-`U ∈ A`. -/
+/-- **HTT Remark 7.3.6.7 for arbitrary topological spaces `Shv(T)` (unconditional, no separation,
+no paracompactness, no covering dimension, no enough points, no hypercompleteness).** Let `T` be
+ANY `u`-small topological space, let `p : X ⟶ Shv(T)` be a proper geometric morphism, and let `A`
+generate `Shv(T)` under small colimits. Then `p` is cell-like if and only if
+`X_{/p^* U} ⟶ Shv(T)_{/U}` is a shape equivalence for all `U ∈ A`. -/
 theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace
     {T : Type (u + 1)} [TopologicalSpace T] [Small.{u} T]
     {p : GeometricMorphism.{u, u + 1} X (sheavesOfSpace T spaces.{u} : SSet.{u + 1})}
     (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     {A : Set ((sheavesOfSpace T spaces.{u} : SSet.{u + 1}) _⦋0⦌)}
     (hA : GeneratesUnderSmallColimits.{u} A) :
     IsToposCellLike IsProperGeometricMorphism p ↔
       ∀ U ∈ A, ∀ q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u},
         ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U :=
-  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp hp_filt
+  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp
     exists_small_subterminal_colimit_sheavesOfSpace hA
 
-/-- **HTT Remark 7.3.6.7 converse for bases covered by subterminal-generated ∞-topoi.** If `Y`
-admits a jointly conservative family of geometric morphisms `g_i : Z_i ⟶ Y` from subterminal-
-generated ∞-topoi `Z_i` (for instance `0`-localic or topological sheaf ∞-topoi, such as vertex
-evaluations `Shv(T) ⟶ Fun(K, Shv(T))`), and proper geometric morphisms preserve small filtered
-colimits (HTT Remark 7.3.1.5), then any proper geometric morphism `p : X ⟶ Y` whose slices are
-shape equivalences is cell-like. This strictly generalizes
+/-- **HTT Remark 7.3.6.7 converse for bases covered by subterminal-generated ∞-topoi
+(unconditional).** If `Y` admits a jointly conservative family of geometric morphisms
+`g_i : Z_i ⟶ Y` from subterminal-generated ∞-topoi `Z_i` (for instance `0`-localic or topological
+sheaf ∞-topoi, such as vertex evaluations `Shv(T) ⟶ Fun(K, Shv(T))`), then any proper geometric
+morphism `p : X ⟶ Y` whose slices are shape equivalences is cell-like. This strictly generalizes
 `CellLikeSliceShapeEquivalence.isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative`
 beyond hypercomplete bases. -/
 theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative_subterminal
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hfilt : ∀ {X' Y' : SSet.{u + 1}} (r : GeometricMorphism.{u, u + 1} X' Y'),
-      IsProperGeometricMorphism r → IsKappaContinuousOfSize r.pushforward Cardinal.aleph0.{u})
     {ι : Type*} (Zi : ι → SSet.{u + 1}) (g : ∀ i, GeometricMorphism.{u, u + 1} (Zi i) Y)
     (hcons : ∀ ⦃A B : Y _⦋0⦌⦄ (e : Y.Edge A B),
       (let : Y.Quasicategory := p.targetTopos.quasicategory
@@ -2380,7 +2405,7 @@ theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservativ
       forall_isShapeEquivalence_slice_of_isToposFiberProduct hp h hpb
     have hcl_i : IsToposCellLike IsProperGeometricMorphism p' :=
       isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
-        hp' (hfilt p' hp') (hsub i) h_i
+        hp' (hsub i) h_i
     obtain ⟨adj_p'⟩ := p'.adjunction.nonempty_adjunction
     have hunit_i : IsIso (adj_p'.unit.app
         ((mapHomotopyCategory (g i).inverseImage).obj (HomotopyCategory.mk F))) :=
@@ -2390,6 +2415,200 @@ theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservativ
     rwa [← he, mapHomotopyCategory_map_homMk] at hmap_i
 
 end MainConverse
+
+/-! ### Section 6: Effective-Epimorphism Slice Conservativity and Locally Constant Descent -/
+
+section EffectiveEpiDescent
+
+variable {X Y : SSet.{u + 1}}
+
+/-- **Effective-epimorphism slice conservativity (all ∞-topoi, no hypercompleteness).**
+If `ut : Edge U t` is an effective epimorphism to a final object `t` of an ∞-topos `X`, then the
+étale slice inverse image `π_U^* : X ⟶ X_{/U}` is conservative on edges of `X`. -/
+theorem isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism
+    (hX : IsInfinityTopos.{u, u + 1} X) {U t : X _⦋0⦌} (ht : IsFinal X t)
+    {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) X}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    {A B : X _⦋0⦌} (e : Edge A B)
+    (hOpen : IsIso (homMk (e.map π_U.inverseImage))) :
+    IsIso (homMk e) := by
+  let : X.Quasicategory := hX.quasicategory
+  have : (sliceOver U).Quasicategory := quasicategory_simplicialOvercategory _
+  let r := π_U.inverseImage
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ_U
+  obtain ⟨ε, -, hε⟩ := exists_counit η hη
+  have hGe : IsIso (homMk (e.map (r ≫ sliceProj U))) :=
+    Functor.map_isIso (mapHomotopyCategory (sliceProj U)) (homMk (e.map r))
+  obtain ⟨ht'⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
+  obtain ⟨bt, -⟩ := exists_edge_of_homotopyCategory_hom (ht'.from (HomotopyCategory.mk B))
+  obtain ⟨sq, hsq, hsq'⟩ := isPullbackSquare_counit U ε
+    hX.connectivityAmbient.isCartesianFibration hε ht B ut bt
+  have hεB : IsEffectiveEpimorphism (homEdge ε B) :=
+    IsEffectiveEpimorphism.baseChange_of_isPullbackSquare
+      hX.connectivityAmbient.hasUniversalColimitsOfShape
+      hX.connectivityAmbient.exists_isInfinityColimit
+      ((isPullbackSquare_swap sq).2 hsq)
+      hsq'.swap.right.symm hsq'.swap.left.symm hut
+  let N := (arr e ▷ (Δ[1] : SSet.{u + 1})) ≫ ε.h
+  have hN : IsSquareWithSides N (e.map (r ≫ sliceProj U)) (homEdge ε A) (homEdge ε B) e :=
+    isSquareWithSides_homotopy ε e
+  have hNpb : IsPullbackSquare N := isPullbackSquare_counit_nat hX ε hε e
+  exact isIso_of_pullbackSquare_effectiveEpimorphism
+    hX.connectivityAmbient.hasUniversalColimitsOfShape
+    hX.connectivityAmbient.exists_isInfinityColimit
+    hNpb hN.left.symm hN.right.symm hN.bottom.symm hεB hGe
+
+/-- **Unit invertibility on objects trivialized to constant sheaves along a jointly conservative
+family (unconditional, arbitrary ∞-topos).** Let `p : X ⟶ Y` be a proper geometric morphism over
+an arbitrary ∞-topos `Y` whose slices are shape equivalences. If `{g_i : Z_i ⟶ Y}` is a jointly
+conservative family of geometric morphisms such that each `g_i^*(F)` is isomorphic in `h(Z_i)` to
+a constant sheaf `q_i^*(K_i)` (with `K_i` allowed to vary with `i`), then the unit
+`η_p(F) : F ⟶ p_* p^* F` is an isomorphism. -/
+theorem isIso_unit_of_jointlyConservative_constant
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {ι : Type*} (Zi : ι → SSet.{u + 1}) (g : ∀ i, GeometricMorphism.{u, u + 1} (Zi i) Y)
+    (hcons : ∀ ⦃A B : Y _⦋0⦌⦄ (e : Y.Edge A B),
+      (let : Y.Quasicategory := p.targetTopos.quasicategory
+       ∀ i, let : (Zi i).Quasicategory := (g i).sourceTopos.quasicategory
+         IsIso (homMk (e.map (g i).inverseImage))) →
+      let : Y.Quasicategory := p.targetTopos.quasicategory
+      IsIso (homMk e))
+    {F : Y _⦋0⦌}
+    (hconst : ∀ i, ∃ (q_i : GeometricMorphism.{u, u + 1} (Zi i) spaces.{u})
+      (K_i : spaces.{u} _⦋0⦌),
+      let : (Zi i).Quasicategory := (g i).sourceTopos.quasicategory
+      Nonempty (HomotopyCategory.mk ((g i).inverseImage.app (op ⦋0⦌) F) ≅
+        HomotopyCategory.mk (q_i.inverseImage.app (op ⦋0⦌) K_i))) :
+    IsIso (adj_p.unit.app (HomotopyCategory.mk F)) := by
+  let : X.Quasicategory := p.sourceTopos.quasicategory
+  let : Y.Quasicategory := p.targetTopos.quasicategory
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom (adj_p.unit.app (HomotopyCategory.mk F))
+  rw [← he]
+  refine hcons e fun i ↦ ?_
+  obtain ⟨X', g', p', hpb⟩ := CellLikeToposFibres.exists_isToposFiberProduct p (g i)
+  obtain ⟨σ, hσ, hT, hB, hL', hR⟩ := id hpb
+  let : X'.Quasicategory := p'.sourceTopos.quasicategory
+  let : (Zi i).Quasicategory := p'.targetTopos.quasicategory
+  obtain ⟨adj_p'⟩ := p'.adjunction.nonempty_adjunction
+  obtain ⟨q⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p.targetTopos
+  obtain ⟨q_i, K_i, ⟨iso⟩⟩ := hconst i
+  have hconst_i : IsIso (adj_p'.unit.app
+      ((mapHomotopyCategory q_i.inverseImage).obj (HomotopyCategory.mk K_i))) :=
+    forall_isIso_unit_constant_of_isToposFiberProduct hp q adj_p
+      ((forall_isShapeEquivalence_slice_iff_forall_isIso_unit_constant p q adj_p).1 h) hpb
+      q_i adj_p' (HomotopyCategory.mk K_i)
+  have hunit_i : IsIso (adj_p'.unit.app
+      ((mapHomotopyCategory (g i).inverseImage).obj (HomotopyCategory.mk F))) :=
+    (NatTrans.isIso_app_iff_of_iso adj_p'.unit iso).2 hconst_i
+  have hmap := (isIso_map_unit_app_iff_of_isPullbackSquare hp hσ hT hB hL' hR adj_p adj_p'
+    (HomotopyCategory.mk F)).2 hunit_i
+  rwa [← he, mapHomotopyCategory_map_homMk] at hmap
+
+/-- **Unit invertibility on locally constant objects (unconditional, arbitrary ∞-topos).**
+Let `p : X ⟶ Y` be a proper geometric morphism over an arbitrary ∞-topos `Y` whose slices are shape
+equivalences. If `F : Y _⦋0⦌` is locally constant — i.e., there exists an effective epimorphism
+`U ⟶ t` to a final object `t` of `Y` such that `π_U^*(F)` is isomorphic in `h(Y_{/U})` to a
+constant sheaf `q_U^*(K)` — then the unit `η_p(F) : F ⟶ p_* p^* F` is an isomorphism. -/
+theorem isIso_unit_of_locally_constant
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {F U t : Y _⦋0⦌} (ht : IsFinal Y t) {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) Y}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u})
+    {K : spaces.{u} _⦋0⦌}
+    (hiso : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      Nonempty (HomotopyCategory.mk (π_U.inverseImage.app (op ⦋0⦌) F) ≅
+        HomotopyCategory.mk (q_U.inverseImage.app (op ⦋0⦌) K))) :
+    IsIso (adj_p.unit.app (HomotopyCategory.mk F)) :=
+  isIso_unit_of_jointlyConservative_constant hp h adj_p
+    (fun _ : Unit ↦ sliceOver U) (fun _ ↦ π_U)
+    (fun _ _ e he ↦
+      isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism p.targetTopos ht hut hπ_U e
+        (he ()))
+    (fun _ ↦ ⟨q_U, K, hiso⟩)
+
+/-- **Unit invertibility on locally subterminal-generated objects (unconditional, arbitrary
+∞-topos).** Let `p : X ⟶ Y` be a proper geometric morphism over an arbitrary ∞-topos `Y` whose
+slices are shape equivalences. If there exists an effective epimorphism `U ⟶ t` to a final object
+`t` of `Y` such that `π_U^*(F)` is a small colimit of `(-1)`-truncated objects in `Y_{/U}`, then
+the unit `η_p(F) : F ⟶ p_* p^* F` is an isomorphism. -/
+theorem isIso_unit_of_locally_subterminal_colimit
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {F U t : Y _⦋0⦌} (ht : IsFinal Y t) {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) Y}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (D : K ⟶ sliceOver U) (c : simplicialRightCone K ⟶ sliceOver U)
+    (hDc : simplicialRightConeDiagram.app K ≫ c = D) (hc : IsColimitDiagram c)
+    (hD : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      ∀ k : K _⦋0⦌, IsTruncatedObject (-1) (D.app (op ⦋0⦌) k))
+    (hiso : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      Nonempty (HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) ≅
+        HomotopyCategory.mk (π_U.inverseImage.app (op ⦋0⦌) F))) :
+    IsIso (adj_p.unit.app (HomotopyCategory.mk F)) := by
+  let : X.Quasicategory := p.sourceTopos.quasicategory
+  let : Y.Quasicategory := p.targetTopos.quasicategory
+  let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom (adj_p.unit.app (HomotopyCategory.mk F))
+  rw [← he]
+  refine isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism p.targetTopos ht hut hπ_U e ?_
+  obtain ⟨X', g', p', hpb⟩ := CellLikeToposFibres.exists_isToposFiberProduct p π_U
+  obtain ⟨σ, hσ, hT, hB, hL', hR⟩ := id hpb
+  let : X'.Quasicategory := p'.sourceTopos.quasicategory
+  have hp' : IsProperGeometricMorphism p' :=
+    isProperGeometricMorphism_of_isPullbackSquare σ hσ hL' hR hp
+  have h_U : ∀ (V : (sliceOver U) _⦋0⦌) (q_V : GeometricMorphism.{u, u + 1} (sliceOver V) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p' V) q_V :=
+    forall_isShapeEquivalence_slice_of_isToposFiberProduct hp h hpb
+  obtain ⟨adj_p'⟩ := p'.adjunction.nonempty_adjunction
+  obtain ⟨iso⟩ := hiso
+  have hunit_U : IsIso (adj_p'.unit.app
+      ((mapHomotopyCategory π_U.inverseImage).obj (HomotopyCategory.mk F))) :=
+    (NatTrans.isIso_app_iff_of_iso adj_p'.unit iso).1
+      (isIso_unit_of_small_subterminal_colimit hp' h_U adj_p' D c hDc hc hD)
+  have hmap := (isIso_map_unit_app_iff_of_isPullbackSquare hp hσ hT hB hL' hR adj_p adj_p'
+    (HomotopyCategory.mk F)).2 hunit_U
+  rwa [← he, mapHomotopyCategory_map_homMk] at hmap
+
+/-- **HTT Remark 7.3.6.7 converse for bases with a subterminal-generated étale cover
+(unconditional).** If `Y` admits an effective epimorphism `U ⟶ t` to a final object `t` such that
+every object of `Y_{/U}` is a small colimit of `(-1)`-truncated objects (for instance, `Y_{/U}` is
+`0`-localic, as for stacks/gerbes over arbitrary non-hypercomplete `0`-localic ∞-topoi), then any
+proper geometric morphism `p : X ⟶ Y` whose slices are shape equivalences is cell-like. -/
+theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_effectiveEpi_subterminal
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    {U t : Y _⦋0⦌} (ht : IsFinal Y t) {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) Y}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    (hsub : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      ∀ F : (sliceOver U) _⦋0⦌, ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
+        (D : K ⟶ sliceOver U) (c : simplicialRightCone K ⟶ sliceOver U),
+        simplicialRightConeDiagram.app K ≫ c = D ∧
+        IsColimitDiagram c ∧
+        (∀ k : K _⦋0⦌, IsTruncatedObject (-1) (D.app (op ⦋0⦌) k)) ∧
+        Nonempty (HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) ≅
+          HomotopyCategory.mk F))
+    (h : ∀ (V : Y _⦋0⦌) (q_V : GeometricMorphism.{u, u + 1} (sliceOver V) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p V) q_V) :
+    IsToposCellLike IsProperGeometricMorphism p :=
+  isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative_subterminal hp
+    (fun _ : Unit ↦ sliceOver U) (fun _ ↦ π_U)
+    (fun _ _ e he ↦
+      isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism p.targetTopos ht hut hπ_U e
+        (he ()))
+    (fun _ ↦ hsub) h
+
+end EffectiveEpiDescent
 
 end
 

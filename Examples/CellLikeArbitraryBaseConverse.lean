@@ -1,7 +1,6 @@
 module
 
 public import HigherToposTheory.Chapter7.CellLikeArbitraryBaseConverse
-public import HigherToposTheory.Chapter7.CoherentGlobalSections
 public import HigherToposTheory.Chapter7.CoherentSpaceProperGlobalSections
 public import HigherToposTheory.Chapter7.HypercompleteCompactObjects
 public import HigherToposTheory.Chapter7.LocallyCompactProductToposPullback
@@ -24,11 +23,13 @@ points**, where:
 * `S = ULift.{1} Sierpinski` is the two-point Sierpiński space, which has trivial sheaf shape, is
   finite coherent and locally compact, and is non-trivial (`Shv(S × P) ⟶ Shv(P)` is NOT a
   categorical equivalence).
-* `p = sheafGeometricMorphism ContinuousMap.snd : Shv(S × P) ⟶ Shv(P)` is proper, its pushforward
-  preserves small filtered colimits, and every slice `Shv(S × P)_{/p^* U} ⟶ Shv(P)_{/U}` is a shape
-  equivalence.
-* Applying `CellLikeArbitraryBaseConverse.isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace`
-  concludes `IsToposCellLike IsProperGeometricMorphism p`.
+* `p = sheafGeometricMorphism ContinuousMap.snd : Shv(S × P) ⟶ Shv(P)` is proper, and every slice
+  `Shv(S × P)_{/p^* U} ⟶ Shv(P)_{/U}` is a shape equivalence.
+* Applying the unconditional
+  `CellLikeArbitraryBaseConverse.isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace`
+  concludes `IsToposCellLike IsProperGeometricMorphism p` with NO external filtered-colimit input
+  (filtered-colimit preservation of `p_*` is derived internally from properness via
+  `ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism`).
 * We also directly instantiate `CellLikeArbitraryBaseConverse.isIso_unit_of_isTruncatedObject_neg_one`
   (unconditional, with no filtered-colimit hypothesis) on a nontrivial open subterminal of `Shv(P)`.
 -/
@@ -112,18 +113,6 @@ instance : Finite SierpinskiSpace := Finite.of_equiv Sierpinski Equiv.ulift.symm
 instance : NoetherianSpace SierpinskiSpace :=
   ((noetherianSpace_tfae _).out 1 3).2 fun s ↦ (Set.toFinite s).isCompact
 
-instance : NoetherianSpace BaseSpace :=
-  ((Homeomorph.ulift.trans Homeomorph.ulift).isInducing.noetherianSpace)
-
-instance : NoetherianSpace (SierpinskiSpace × BaseSpace) := by
-  refine ((noetherianSpace_tfae _).out 1 3).2 fun s ↦ ?_
-  have hs : s = ⋃ a : SierpinskiSpace, (Prod.mk a) '' (Prod.mk a ⁻¹' s) := by
-    ext ⟨a, b⟩
-    simp
-  rw [hs]
-  refine isCompact_iUnion fun a ↦ ?_
-  exact (NoetherianSpace.isCompact (Prod.mk a ⁻¹' s)).image (continuous_const.prodMk continuous_id)
-
 theorem isLocallyCompactHTT_sierpinskiSpace : IsLocallyCompactHTT SierpinskiSpace := by
   intro U hU x hx
   exact ⟨U, (Set.toFinite U).isCompact, Set.Subset.rfl, U, hU, hx, Set.Subset.rfl⟩
@@ -204,41 +193,6 @@ theorem isProperGeometricMorphism_proj :
       SierpinskiSpace (sheafGlobalSectionsGeometricMorphism SierpinskiSpace)
   exact isProperGeometricMorphism_of_isPullbackSquare σ hpb hLeft hRight hΓS
 
-/-- The pushforward `p_* : Shv(S × P) ⟶ Shv(P)` preserves small filtered colimits. -/
-theorem isKappaContinuousOfSize_proj_pushforward :
-    IsKappaContinuousOfSize projGeometricMorphism.pushforward Cardinal.aleph0.{0} := by
-  have : Small.{0} (CompactOpen (SierpinskiSpace × BaseSpace)) :=
-    small_of_injective
-      (f := fun U : CompactOpen (SierpinskiSpace × BaseSpace) ↦
-        (U.1 : Set (SierpinskiSpace × BaseSpace)))
-      fun _ _ h ↦ Subtype.ext (Opens.ext h)
-  have : Small.{0} (CompactOpen BaseSpace) :=
-    small_of_injective (f := fun U : CompactOpen BaseSpace ↦ (U.1 : Set BaseSpace))
-      fun _ _ h ↦ Subtype.ext (Opens.ext h)
-  refine
-    { sourceQuasicategory := projGeometricMorphism.sourceTopos.quasicategory
-      targetQuasicategory := projGeometricMorphism.targetTopos.quasicategory
-      isRegular := Cardinal.isRegular_aleph0
-      exists_colimit := fun {K} _ hK d ↦ by
-        obtain ⟨c, hc, hcolim, _⟩ :=
-          IsKappaFiltered.exists_colimitDiagram_sheavesOfSpace
-            (X := SierpinskiSpace × BaseSpace) hK d
-        exact ⟨c, hc, hcolim⟩
-      preserves_colimit := fun {K} _ hK q hq ↦ ?_ }
-  refine (IsKappaFiltered.isColimitDiagram_sheavesOfSpace_iff
-    (X := BaseSpace) hK (q ≫ projGeometricMorphism.pushforward)).2 fun U _ ↦ ?_
-  have hcomp : (q ≫ projGeometricMorphism.pushforward) ≫ sheafEvaluation spaces.{0} U =
-      q ≫ sheafEvaluation spaces.{0} (preimageOpens projMap U) := by
-    calc
-      (q ≫ projGeometricMorphism.pushforward) ≫ sheafEvaluation spaces.{0} U
-        = q ≫ (sheafDirectImage projMap spaces.{0} ≫ sheafEvaluation spaces.{0} U) :=
-          Category.assoc _ _ _
-      _ = q ≫ sheafEvaluation spaces.{0} (preimageOpens projMap U) := by
-          rw [sheafDirectImage_sheafEvaluation]
-  exact hcomp.symm ▸ ((IsKappaFiltered.isColimitDiagram_sheavesOfSpace_iff
-    (X := SierpinskiSpace × BaseSpace) hK q).1 hq)
-      (preimageOpens projMap U) (NoetherianSpace.isCompact _)
-
 /-- Every slice morphism `Shv(S × P)_{/p^* U} ⟶ Shv(P)_{/U}` is a shape equivalence. -/
 theorem forall_isShapeEquivalence_slice_proj :
     ∀ (U : (sheavesOfSpace BaseSpace spaces.{0} : SSet.{1}) _⦋0⦌)
@@ -263,13 +217,14 @@ theorem forall_isShapeEquivalence_slice_proj :
   exact forall_isShapeEquivalence_slice_of_isToposFiberProduct hΓS hSlices
     ⟨σ, hpb, hTop, hBot, hLeft, hRight⟩
 
-/-- **Main witness (HTT Remark 7.3.6.7 converse on a non-hypercomplete base without enough
-points).** Applying `isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace`
-deduces that `p : Shv(S × P) ⟶ Shv(P)` is cell-like. -/
+/-- **Main witness (unconditional HTT Remark 7.3.6.7 converse on a non-hypercomplete base without
+enough points).** Applying the unconditional
+`isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace` deduces that
+`p : Shv(S × P) ⟶ Shv(P)` is cell-like with no external filtered-colimit input. -/
 theorem isToposCellLike_proj :
     IsToposCellLike IsProperGeometricMorphism projGeometricMorphism :=
   (isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace
-    isProperGeometricMorphism_proj isKappaContinuousOfSize_proj_pushforward
+    isProperGeometricMorphism_proj
     (generatesUnderSmallColimits_univ _)).2 fun U _ q_U ↦
       forall_isShapeEquivalence_slice_proj U q_U
 
