@@ -14,6 +14,8 @@ example : List Lean.Name :=
     ``TruncatedClassifierCriterion.isLocalMorphismClass_iff,
     ``SatisfiesSharpTruncatedClassifierCriterion,
     ``htt6415_five_imp_four,
+    ``htt6415_four_imp_five,
+    ``htt6415_four_iff_five,
     ``htt6415_four_imp_five_of_pullbackClosed,
     ``htt6415_four_iff_five_of_pullbackClosed,
     ``htt6415_four_iff_sharpFive]

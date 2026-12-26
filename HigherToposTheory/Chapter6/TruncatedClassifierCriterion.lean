@@ -32,21 +32,15 @@ morphisms in place of the class of all morphisms. Locality of `S` replaces Theor
   `S_τ` of `(n − 2)`-truncated relatively `τ`-compact morphisms has a classifying object, so it is
   local (HTT Proposition 6.1.6.3), and the descent condition (Lemma 6.1.3.7) for the diagram
   follows from that of `S_τ ⊆ S`.
-* `htt6415_four_imp_five_of_pullbackClosed`: **(4) ⇒ (5)** when the `τ`-compact objects of `𝒳`
-  are closed under pullbacks for all sufficiently large regular `τ`, by HTT Proposition 6.1.6.7
-  for `S`. `htt6415_four_iff_five_of_pullbackClosed` is the equivalence under this hypothesis.
-* `SatisfiesSharpTruncatedClassifierCriterion` and `htt6415_four_iff_sharpFive`: (4) is
-  equivalent, with no further hypothesis, to the variant of (5) that asks for classifiers only at
-  the uncountable regular `τ ≥ σ` sharply larger than an accessibility rank of `𝒳`. At those ranks
-  the `τ`-compact objects are closed under pullbacks (HTT Proposition 5.4.7.4).
-
-## What is not proved
-
-(4) ⇒ (5) in the printed form, for every presentable `𝒳` satisfying (4), is not proved. The
-missing input is the pullback closure of the `τ`-compact objects of `𝒳` at all sufficiently large
-regular `τ`. Main proves it only for `∞`-topoi
-(`IsInfinityTopos.exists_pullbackClosedCompactObjects_threshold`); see the ledger row of HTT
-Proposition 6.1.6.7.
+* `htt6415_four_imp_five` and `htt6415_four_iff_five`: **(4) ⇒ (5)** and **(4) ⇔ (5)**, as
+  printed, for every presentable `𝒳` and `0 ≤ n < ∞`. This applies HTT Proposition 6.1.6.7 in
+  its unconditional regular-rank form
+  (`exists_classifyingObject_relativelyKappaCompactLocalClass_threshold`) to the local class of
+  `(n − 2)`-truncated morphisms.
+* `htt6415_four_imp_five_of_pullbackClosed` and `htt6415_four_iff_five_of_pullbackClosed`: the
+  earlier fixed-rank pullback-closed forms, kept for compatibility.
+* `SatisfiesSharpTruncatedClassifierCriterion` and `htt6415_four_iff_sharpFive`: the sharp-rank
+  variant of (5), kept for compatibility.
 -/
 
 @[expose] public section
@@ -164,6 +158,40 @@ theorem htt6415_five_imp_four (hPres : IsPresentableQuasicategory.{u, u + 1} X)
   refine ⟨hU, hN, ?_⟩
   rw [truncatedArrows_eq_truncatedEdges, isLocalMorphismClass_iff hPres hU]
   exact isLocalMorphismClass_truncatedEdges_of_classifiers hPres hU _ κ₀ hCl
+
+/-- **HTT Theorem 6.4.1.5, (4) ⇒ (5)**, as printed. Let `𝒳` be a presentable `∞`-category and
+`0 ≤ n < ∞`. If small colimits in `𝒳` are universal, `𝒳` is equivalent to an `n`-category, and
+the class of `(n − 2)`-truncated morphisms is local (HTT Definition 6.1.3.8), then for all
+sufficiently large regular cardinals `κ` there is an object of `𝒳` classifying the
+`(n − 2)`-truncated relatively `κ`-compact morphisms (`SatisfiesTruncatedClassifierCriterion`).
+
+This applies HTT Proposition 6.1.6.7
+(`exists_classifyingObject_relativelyKappaCompactLocalClass_threshold`) directly to the local
+class of `(n − 2)`-truncated morphisms, with no pullback-closure or sharpness hypothesis. -/
+theorem htt6415_four_imp_five (hPres : IsPresentableQuasicategory.{u, u + 1} X)
+    (h4 : HasSmallUniversalColimits.{u + 1, u} X ∧
+      (∃ (D : SSet.{u + 1}) (f : D ⟶ X),
+        IsNCategory (n : ℤ) D ∧ SimplicialMap.IsCategoricalEquivalence f) ∧
+      IsLocalMorphismClass.{u + 1, u} (truncatedArrows X n)) :
+    SatisfiesTruncatedClassifierCriterion n X := by
+  obtain ⟨hU, hN, hL⟩ := h4
+  refine ⟨hU, hN, ?_⟩
+  rw [truncatedArrows_eq_truncatedEdges, isLocalMorphismClass_iff hPres hU] at hL
+  obtain ⟨κ₀, hκ₀⟩ :=
+    exists_classifyingObject_relativelyKappaCompactLocalClass_threshold hPres hU hL
+  refine ⟨κ₀, fun κ hκ hle ↦ ?_⟩
+  obtain ⟨-, -, y, hy⟩ := hκ₀ hκ hle
+  exact ⟨y, by rwa [truncatedRelativelyCompactArrows_eq]⟩
+
+/-- **HTT Theorem 6.4.1.5, (4) ⇔ (5)**, as printed, for every presentable `∞`-category `𝒳` and
+`0 ≤ n < ∞`. -/
+theorem htt6415_four_iff_five (hPres : IsPresentableQuasicategory.{u, u + 1} X) :
+    (HasSmallUniversalColimits.{u + 1, u} X ∧
+      (∃ (D : SSet.{u + 1}) (f : D ⟶ X),
+        IsNCategory (n : ℤ) D ∧ SimplicialMap.IsCategoricalEquivalence f) ∧
+      IsLocalMorphismClass.{u + 1, u} (truncatedArrows X n)) ↔
+      SatisfiesTruncatedClassifierCriterion n X :=
+  ⟨htt6415_four_imp_five hPres, htt6415_five_imp_four hPres⟩
 
 /-- **HTT Theorem 6.4.1.5, (4) ⇒ (5)**, assuming that the `τ`-compact objects of `𝒳` are closed
 under pullbacks for all sufficiently large regular `τ` (true in every `∞`-topos,
