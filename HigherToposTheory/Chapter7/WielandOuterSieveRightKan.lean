@@ -5,9 +5,12 @@ public import HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 public import HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 
 import HigherToposTheory.Chapter2.UndercategoryFiberHomotopy
+import HigherToposTheory.Chapter1.JoyalTerminology
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.CompactDiagramUndercategories
 import all HigherToposTheory.Chapter6.CoveringSievePlusConstruction
 import all HigherToposTheory.Chapter6.ConnectivityUniverseLift
+import all HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionPointwiseFormulas
 
 /-! # Right Kan extension over the outer Wieland sieve arrows
 
@@ -200,6 +203,103 @@ theorem orbitOuterComma_limit_iff (s : R.arrows.category)
   exact (isLimitDiagram_restrict_iff_of_op_cofinal
     (isCofinal_of_isIso (opFunctor.map (orbitOuterCommaIso R s).hom)) q).trans
     (outerFiber_limit_iff I R s _)
+
+private abbrev point : (Δ[0] : SSet.{1}) _⦋0⦌ := stdSimplex.obj₀Equiv.symm 0
+
+private abbrev toPoint (A : SSet.{1}) : A ⟶ (Δ[0] : SSet.{1}) :=
+  stdSimplex.isTerminalObj₀.from A
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem limitCone_of_pointwise_toPoint {A : SSet.{1}} [A.Quasicategory]
+    {E : (ihom A).obj spaces.{0} ⟶ (ihom (Δ[0] : SSet.{1})).obj spaces.{0}}
+    (hE : IsPointwiseRightExtensionFunctor (toPoint A) E) (F : A ⟶ spaces.{0}) :
+    ∃ q : simplicialLeftCone A ⟶ spaces.{0}, simplicialLeftConeDiagram.app A ≫ q = F ∧
+      simplicialLeftConePoint.app A ≫ q = SSet.const
+        ((JoyalTerminology.evalAt point).app (op ⦋0⦌)
+          (E.app (op ⦋0⦌) (functionSpaceVertexEquiv A spaces.{0} F))) ∧
+      IsLimitDiagram q := by
+  let : spaces.{0}.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  let : A.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  obtain ⟨H, hSource, hTarget, w, _⟩ := hE F
+  let β := LeftExtension.cylinderEquiv.symm ⟨H, hSource⟩
+  have hβ : β.toCylinder = H := by
+    rw [← LeftExtension.cylinderEquiv_apply_val, Equiv.apply_symm_apply]
+  have hKan : β.IsLeftKan := by
+    change IsLeftKanExtensionAlong β.toCylinder
+    rw [hβ]
+    exact ⟨w⟩
+  have ht : IsTerminal ((Δ[0] : SSet.{1}).op) :=
+    stdSimplex.isTerminalObj₀.ofIso (stdSimplex.opIso ⦋0⦌).symm
+  obtain ⟨c, hc, hp, hlim⟩ := exists_colimitDiagram_of_isLeftKan_toTerminal ht β hKan
+    (opObjEquiv.symm point)
+  have hpt : simplicialRightConePoint.app A.op ≫ c = SSet.const (opObjEquiv.symm
+      ((JoyalTerminology.evalAt point).app (op ⦋0⦌)
+        (E.app (op ⦋0⦌) (functionSpaceVertexEquiv A spaces.{0} F)))) := by
+    let G := (functionSpaceVertexEquiv (Δ[0] : SSet.{1}) spaces.{0}).symm
+      (E.app (op ⦋0⦌) (functionSpaceVertexEquiv A spaces.{0} F))
+    have hEval := JoyalTerminology.eval_vertex point G
+    change (JoyalTerminology.evalAt point).app (op ⦋0⦌) (functionSpaceVertexEquiv _ _ G) =
+      G.app (op ⦋0⦌) point at hEval
+    rw [Equiv.apply_symm_apply] at hEval
+    have htgt : β.target = opFunctor.map G := by
+      rw [← LeftExtension.targetIn_toCylinder, hβ, hTarget]
+    rw [hp, htgt, hEval]
+    rfl
+  obtain ⟨q, hq, ha, hqLim⟩ := exists_limitDiagram_of_colimitDiagram_op (𝟙 A)
+    (isCofinal_of_isIso _) c hc hpt hlim
+  exact ⟨q, hq.trans (Category.id_comp _), ha, hqLim⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The limit of the outer right extension is the limit of the original
+factorization diagram, with both limits witnessed by cones on their own indices. -/
+theorem exists_orbitOuterIteratedLimit
+    (F : (SSet.uliftFunctor.{1,0}).obj (nerve (WielandObj p)).op ⟶ spaces.{0})
+    {E : (ihom _).obj spaces.{0} ⟶ (ihom _).obj spaces.{0}}
+    (hE : IsQuasicategoryLeftAdjoint ((pre (orbitOuterIndexMap R)).app spaces.{0}) E) :
+    ∃ (q : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve R.arrows.category).op) ⟶ spaces.{0})
+      (c : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve (Total I R)).op) ⟶ spaces.{0}),
+      simplicialLeftConeDiagram.app _ ≫ q = (functionSpaceVertexEquiv _ _).symm
+        (E.app (op ⦋0⦌) (functionSpaceVertexEquiv _ _ (orbitFactorizationDiagram R F))) ∧
+      simplicialLeftConeDiagram.app _ ≫ c = orbitFactorizationDiagram R F ∧
+      IsLimitDiagram q ∧ IsLimitDiagram c ∧
+      Nonempty (HomotopyCategory.mk (SSet.yonedaEquiv (simplicialLeftConePoint.app _ ≫ q)) ≅
+        HomotopyCategory.mk (SSet.yonedaEquiv (simplicialLeftConePoint.app _ ≫ c))) := by
+  let A := U₁.obj (nerve (Total I R)).op
+  let B := U₁.obj (nerve R.arrows.category).op
+  let δ : A ⟶ B := orbitOuterIndexMap R
+  let D := spaces.{0}
+  let : FunctorToTypes.Small.{0} A := fun _ ↦ small_ulift _
+  let : FunctorToTypes.Small.{0} B := fun _ ↦ small_ulift _
+  let : FunctorToTypes.Small.{0} (Δ[0] : SSet.{1}) := fun d ↦
+    small_of_injective (f := fun _ : (Δ[0] : SSet.{1}).obj d ↦ ())
+      (fun _ _ _ ↦ stdSimplex.objEquiv.injective (Subsingleton.elim _ _))
+  let : A.Quasicategory := (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2
+    LeanFormalizations.Quasicategories.quasicategory_op
+  let : B.Quasicategory := (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2
+    LeanFormalizations.Quasicategories.quasicategory_op
+  obtain ⟨LA, hLA, hLApoint⟩ := CoveringSievePlus.exists_rightExtension_spaces (toPoint A)
+  obtain ⟨LB, hLB, hLBpoint⟩ := CoveringSievePlus.exists_rightExtension_spaces (toPoint B)
+  let f := orbitFactorizationDiagram R F
+  let v := functionSpaceVertexEquiv A D f
+  let g := (functionSpaceVertexEquiv B D).symm (E.app (op ⦋0⦌) v)
+  obtain ⟨q, hq, hva, hqLim⟩ := limitCone_of_pointwise_toPoint hLBpoint g
+  obtain ⟨c, hc, hvb, hcLim⟩ := limitCone_of_pointwise_toPoint hLApoint f
+  have hPre : (pre (toPoint B)).app D ≫ (pre δ).app D = (pre (toPoint A)).app D := by
+    rw [← NatTrans.comp_app, ← pre_map,
+      stdSimplex.isTerminalObj₀.hom_ext (δ ≫ toPoint B) (toPoint A)]
+  have hComp : IsQuasicategoryLeftAdjoint ((pre (toPoint A)).app D) (E ≫ LB) := by
+    rw [← hPre]
+    exact isQuasicategoryLeftAdjoint_comp _ _ _ _ hLB hE
+  obtain ⟨a⟩ := hComp.nonempty_adjunction
+  obtain ⟨b⟩ := hLA.nonempty_adjunction
+  let e := (mapHomotopyCategory (JoyalTerminology.evalAt (Y := D) point)).mapIso
+    ((a.rightAdjointUniq b).app (HomotopyCategory.mk v))
+  refine ⟨q, c, hq, hc, hqLim, hcLim, ?_⟩
+  rw [hva, hvb, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const]
+  change Nonempty (_ ≅ HomotopyCategory.mk
+    ((JoyalTerminology.evalAt point).app (op ⦋0⦌) (LA.app (op ⦋0⦌) v)))
+  rw [show functionSpaceVertexEquiv B D g = E.app (op ⦋0⦌) v from Equiv.apply_symm_apply _ _]
+  exact ⟨e⟩
 
 end
 end HigherToposTheory.WielandProfiniteSite

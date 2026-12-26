@@ -9,4 +9,5 @@ example : List Lean.Name := [
   ``orbitOuterVertex,
   ``orbitOuterCommaIso,
   ``orbitOuterCommaIso_projection,
-  ``orbitOuterComma_limit_iff]
+  ``orbitOuterComma_limit_iff,
+  ``exists_orbitOuterIteratedLimit]

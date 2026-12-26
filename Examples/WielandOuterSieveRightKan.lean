@@ -77,5 +77,13 @@ example :
   exact (nerve.homEquiv_edgeMk_map_nerveMap f
     (CostructuredArrow.proj (outerProjection I R) s)).trans (nerve.homEquiv_edgeMk f.left).symm
 
+example :
+    ∃ c : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve (Total I R)).op) ⟶ spaces.{0},
+      simplicialLeftConeDiagram.app _ ≫ c = loops ∧ IsLimitDiagram c := by
+  obtain ⟨_, hE, _⟩ := exists_orbitOuterRightExtension R
+  obtain ⟨_, c, _, hc, _, hLim, _⟩ :=
+    exists_orbitOuterIteratedLimit R (circleLoopSpaceDiagram 2 (TopCat.of (wielandCircle 2 2))) hE
+  exact ⟨c, hc, hLim⟩
+
 end
 end HigherToposTheoryExamples.WielandOuterSieveRightKan
