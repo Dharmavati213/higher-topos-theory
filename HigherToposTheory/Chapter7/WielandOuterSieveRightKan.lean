@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter1.JoyalTerminology
 import HigherToposTheory.Chapter4.GeneralLeftKanFactorizationChoice
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.CompactDiagramUndercategories
+import HigherToposTheory.Chapter7.ToposSpaceTensoring
 import all HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import all HigherToposTheory.Chapter4.LeftKanExtensionAtObject
 import all HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalences
@@ -366,6 +367,46 @@ theorem exists_orbitOuterIteratedLimit
     ((JoyalTerminology.evalAt point).app (op ⦋0⦌) (LA.app (op ⦋0⦌) v)))
   rw [show functionSpaceVertexEquiv B D g = E.app (op ⦋0⦌) v from Equiv.apply_symm_apply _ _]
   exact ⟨e⟩
+
+local notation "Eligible" =>
+  ObjectProperty.FullSubcategory (fun a : CostructuredArrow I X ↦ R (Comma.hom a))
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 800000 in
+/-- The iterated limit compares with the apex of a given limit cone on the
+eligible probes, via restriction along composition of factorizations. -/
+theorem exists_orbitOuterIteratedLimit_of_eligibleCone
+    (F : (SSet.uliftFunctor.{1,0}).obj (nerve (WielandObj p)).op ⟶ spaces.{0})
+    {E : (ihom _).obj spaces.{0} ⟶ (ihom _).obj spaces.{0}}
+    (hE : IsQuasicategoryLeftAdjoint ((MonoidalClosed.pre (orbitOuterIndexMap R)).app spaces.{0}) E)
+    (c : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve Eligible).op) ⟶ spaces.{0})
+    (hc : simplicialLeftConeDiagram.app _ ≫ c = (SSet.uliftFunctor.{1,0}).map (opFunctor.map
+      (nerveMap (ObjectProperty.ι (fun a : CostructuredArrow I X ↦ R a.hom) ⋙
+        CostructuredArrow.proj I X))) ≫ F)
+    (hlim : IsLimitDiagram c) :
+    ∃ q : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve R.arrows.category).op) ⟶ spaces.{0},
+      simplicialLeftConeDiagram.app _ ≫ q = (functionSpaceVertexEquiv _ _).symm
+        (E.app (op ⦋0⦌) (functionSpaceVertexEquiv _ _ (orbitFactorizationDiagram R F))) ∧
+      IsLimitDiagram q ∧ IsLimitDiagram (liftedConeMap (totalCompose I R) ≫ c) ∧
+      Nonempty (HomotopyCategory.mk (SSet.yonedaEquiv (simplicialLeftConePoint.app _ ≫ q)) ≅
+        HomotopyCategory.mk (SSet.yonedaEquiv (simplicialLeftConePoint.app _ ≫ c))) := by
+  let f := (totalCompose I R)
+  let d := liftedConeMap f ≫ c
+  have hB : simplicialLeftConeDiagram.app _ ≫ d = orbitFactorizationDiagram R F := by
+    change simplicialLeftConeDiagram.app _ ≫
+      simplicialLeftConeFunctor.map (U₁.map (opFunctor.map (nerveMap f))) ≫ c = _
+    rw [← Category.assoc, ← simplicialLeftConeDiagram.naturality, Category.assoc, Functor.id_map, hc]
+    exact lifted_probeDiagram I R F
+  have hD : IsLimitDiagram d := (lifted_limit_restrict_iff I R c).1 hlim
+  obtain ⟨q, c', hq, hc', hQ, hC', ⟨e⟩⟩ := exists_orbitOuterIteratedLimit R F hE
+  obtain ⟨e'⟩ := ToposSpaceTensoring.limitConeApex_nonempty_iso (hc'.trans hB.symm) hC' hD
+  have hA : limitConeApex d = limitConeApex c := by
+    change SSet.yonedaEquiv (simplicialLeftConePoint.app _ ≫
+      simplicialLeftConeFunctor.map (U₁.map (opFunctor.map (nerveMap f))) ≫ c) = _
+    rw [← Category.assoc, ← simplicialLeftConePoint.naturality, Functor.const_obj_map]
+    change SSet.yonedaEquiv ((𝟙 (Δ[0] : SSet.{1}) ≫ simplicialJoinInl _ _) ≫ c) = _
+    rw [Category.id_comp]
+  exact ⟨q, hq, hQ, hD, ⟨e ≪≫ e' ≪≫ eqToIso (congrArg HomotopyCategory.mk hA)⟩⟩
 
 section PointwiseValues
 

@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter7.WielandOuterSieveRightKan
 import HigherToposTheory.Chapter7.WielandLoopSpacePresheaf
+import HigherToposTheory.Chapter4.SpacesLimitExistence
 
 /-! The loop-space diagram on a sieve containing the level-one projection
 and the identity at level zero. -/
@@ -80,10 +81,21 @@ example :
 example :
     ∃ c : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve (Total I R)).op) ⟶ spaces.{0},
       simplicialLeftConeDiagram.app _ ≫ c = loops ∧ IsLimitDiagram c := by
+  let F := circleLoopSpaceDiagram 2 (TopCat.of (wielandCircle 2 2))
+  let probe := ObjectProperty.ι (fun a : CostructuredArrow I (I.obj V) ↦ R a.hom) ⋙
+    CostructuredArrow.proj I (I.obj V)
+  let diagram := (SSet.uliftFunctor.{1,0}).map (opFunctor.map (nerveMap probe)) ≫ F
+  let : FunctorToTypes.Small.{0} ((SSet.uliftFunctor.{1,0}).obj
+    (nerve (ObjectProperty.FullSubcategory (fun a : CostructuredArrow I (I.obj V) ↦ R a.hom))).op) :=
+      fun _ ↦ small_ulift _
+  obtain ⟨c, hc, _, hLim⟩ := exists_limitDiagram_spaces diagram
   obtain ⟨_, hE, _⟩ := exists_orbitOuterRightExtension R
-  obtain ⟨_, c, _, hc, _, hLim, _⟩ :=
-    exists_orbitOuterIteratedLimit R (circleLoopSpaceDiagram 2 (TopCat.of (wielandCircle 2 2))) hE
-  exact ⟨c, hc, hLim⟩
+  obtain ⟨_, _, _, hTotal, _⟩ := exists_orbitOuterIteratedLimit_of_eligibleCone R F hE c hc hLim
+  refine ⟨liftedConeMap (totalCompose I R) ≫ c, ?_, hTotal⟩
+  change simplicialLeftConeDiagram.app _ ≫ simplicialLeftConeFunctor.map
+    ((SSet.uliftFunctor.{1,0}).map (opFunctor.map (nerveMap (totalCompose I R)))) ≫ c = _
+  rw [← Category.assoc, ← simplicialLeftConeDiagram.naturality, Category.assoc, Functor.id_map, hc]
+  exact lifted_probeDiagram I R F
 
 -- The leg from the level-zero identity is the opposite of the actual projection.
 example :
