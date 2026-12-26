@@ -7,9 +7,11 @@ import HigherToposTheory.Chapter1.SingularWeakEquivalences
 import HigherToposTheory.Chapter5.ConnectedWallConverseAssembly
 import HigherToposTheory.Chapter5.FiniteKanComplexLoops
 import HigherToposTheory.Chapter5.FundamentalGroupHomotopy
+import HigherToposTheory.Chapter5.OriginalTargetClassifyingMap
 import HigherToposTheory.Chapter5.RealizedMappingCylinder
 import HigherToposTheory.Chapter5.WallCoverHomotopyEquivalence
 import HigherToposTheory.Chapter5.WallTerminalActualClosure
+import HigherToposTheory.Chapter5.WallTerminalBasisClosure
 import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
 import Mathlib.Topology.Category.TopCat.EpiMono
 import Mathlib.Topology.Covering.FundamentalGroupCircle
@@ -587,6 +589,69 @@ theorem circleKan_boundedFreeCoverModel_witness :
   obtain ⟨N, hN⟩ := exists_boundedFreeCoverModel_of_finite (S.map ≫ α)
   exact ⟨circleKan_not_finite, circleKan_piOne_nontrivial (realizedVertex x₀), S,
     N + 2, by omega, hN.of_le (by omega)⟩
+
+/-- After adding a null cell to a bounded source for the compact Kan circle,
+the terminal basis attachment makes the relative covering cone acyclic. -/
+theorem circleKan_acyclicTerminal_after_oneNullCell_witness :
+    let : circleKan.{0}.obj.KanComplex := circleKan.{0}.property
+    let : circleKan.{0}.obj.IsConnected := circleKan_isConnected
+    let β := singularClassifier circleKan.{0}.obj circleKanVertex
+    ∃ n, 2 ≤ n ∧ AcyclicDominatedWallAttachment β circleKanVertex n := by
+  let : circleKan.{0}.obj.KanComplex := circleKan.{0}.property
+  let : circleKan.{0}.obj.IsConnected := circleKan_isConnected
+  let x₀ := circleKanVertex
+  let β := singularClassifier circleKan.{0}.obj x₀
+  let : (SSet.mapFundamentalGroupoid β).IsEquivalence :=
+    isEquivalence_mapFundamentalGroupoid_singularClassifyingMap circleKan.{0}.obj x₀
+  let α := pulledBackSingularClassifier circleKan.{0}.obj x₀
+  let S₀ := circleKanExactDominatedStage
+  have hg : simplicialGeometricWeakEquivalences S₀.map :=
+    (exists_geometricWeakEquivalence_circleKan.{0}).choose_spec
+  let : S₀.source.Finite := S₀.finite
+  have hWall := normalizedCoverWallObstruction_eq_zero_of_finite_weakEquivalence circleKan.{0}
+    isCompactObject_circleKan α S₀.map hg
+  obtain ⟨N, hN⟩ := SSet.hasDimensionLT_of_finite (X := S₀.source)
+  let : S₀.source.HasDimensionLT N := hN
+  let n := max N 2
+  have hn : 2 ≤ n := le_max_right _ _
+  let S : DominatedConnectedWallStage α x₀ n :=
+    { source := S₀.source
+      finite := S₀.finite
+      model := S₀.model
+      pathConnected := S₀.pathConnected
+      map := S₀.map
+      simplyConnectedCover := S₀.simplyConnectedCover
+      relCoverHomologyZero := fun k _ ↦ (isZero_homotopyCofiber_iff_mappingCylinderPair S₀.map α k).1
+        (isZero_homotopyCofiber_of_geometric hg α k)
+      basepoint := S₀.basepoint
+      basePath := S₀.basePath
+      bijectivePiOne := S₀.bijectivePiOne
+      homotopySection := S₀.homotopySection
+      homotopySection_spec := S₀.homotopySection_spec }
+  obtain ⟨e, _⟩ := exists_coverNormalizedChainComplexMap_homotopyEquiv_of_geometric hg α
+  have hBound k (hk : N ≤ k) : Subsingleton ((coverNormalizedChainComplex (S₀.map ≫ α)).X k) :=
+    coverNormalizedChainComplex_subsingleton_of_hasDimensionLT (S₀.map ≫ α) N k hk
+  let P := coverNormalizedChainComplex (S₀.map ≫ α)
+  have hFinite := coverNormalizedChainComplex_moduleFinite (S₀.map ≫ α)
+  have hFree := coverNormalizedChainComplex_moduleFree (S₀.map ≫ α)
+  let _ := hFree
+  have hα := bijective_mapHomotopyCategory_pulledBackSingularClassifier circleKan.{0}.obj x₀
+  let : PathConnectedSpace (toTop.obj S.source) := S.pathConnected
+  obtain ⟨k₀, _⟩ := realizedToSimplicialPiOneBridge circleKan.{0}.obj S.map S.basepoint S.bijectivePiOne
+  let T := nullStabilizedDominatedStage α x₀ hα hn S k₀ PUnit.{1}
+  let : T.source.HasDimensionLT (n + 1) := by
+    change (NullCellStabilization.nullCellStabilization S.source k₀ n PUnit.{1}).HasDimensionLT (n + 1)
+    have h := NullCellStabilization.hasDimensionLT S.source k₀ n PUnit.{1} N
+    rwa [max_eq_right ((le_max_left N 2).trans (Nat.le_succ n))] at h
+  let : T.source.Finite := T.finite
+  let C := coverNormalizedChainComplex (T.map ≫ α)
+  have hSrc : HasBoundedFreeCoverModel (T.map ≫ α) (n + 1) :=
+    ⟨C, ⟨HomotopyEquiv.refl C⟩, coverNormalizedChainComplex_moduleFinite (T.map ≫ α),
+      coverNormalizedChainComplex_moduleFree (T.map ≫ α),
+      coverNormalizedChainComplex_subsingleton_of_hasDimensionLT (T.map ≫ α) (n + 1)⟩
+  refine ⟨n, hn, terminalClosure_of_boundedFreeCoverModel_of_obstructionZero circleKan.{0}
+    isCompactObject_circleKan x₀ β n hn P e.symm hFinite (fun i ↦ by infer_instance)
+    (fun i hi ↦ hBound i ((le_max_left N 2).trans (by omega))) hWall T hSrc⟩
 
 end
 
