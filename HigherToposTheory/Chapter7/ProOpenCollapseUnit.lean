@@ -2,6 +2,11 @@ module
 
 public import HigherToposTheory.Chapter7.ProOpenInverseImage
 
+import HigherToposTheory.Chapter6.HomotopyCategoryEvaluation
+import all HigherToposTheory.Chapter5.CorrespondenceHomotopyCategories
+import all HigherToposTheory.Chapter7.PosetConeCofinality
+import HigherToposTheory.Chapter6.ZeroTopoiLocales
+
 import HigherToposTheory.Chapter7.LeftAdjointableFullSubcategories
 import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
@@ -46,7 +51,7 @@ open CartesianMonoidalCategory (fst)
 open HigherToposTheory.PointwiseKanExtension
 open LeanFormalizations.Quasicategories
 open SSet.HomotopyCategory (homMk)
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 namespace HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
 
@@ -625,6 +630,336 @@ theorem exists_pullbackUnitAtStages
   obtain ⟨adj, adj', hAdj, hAdj', hIso⟩ := 𝓕.exists_pullbackUnitComparison η hη
   refine ⟨asIso (pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)), fun F U ↦ ?_⟩
   exact 𝓕.pullbackUnitComparison_eval η adj adj' hAdj hAdj' F U
+
+/-! ### Restriction to smaller compact opens -/
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem collageLegAtStage_comp_restriction
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    {K K' : CompactOpen 𝓕.core} {U : CompactOpen X}
+    (h : K ≤ 𝓕.trace U) (h' : K' ≤ K) :
+    let G := 𝓕.extensionDiagram (compactOpensInclusion X ≫ sheafDiagram F)
+    let e : Edge _ _ := posetRestrictionEdge G (target_le_target.2 h')
+    homMk (𝓕.collageLegAtStage F K h) ≫
+      homMk (e.ofEq (𝓕.compactOpenExtension_evalAtVertex K F).symm
+        (𝓕.compactOpenExtension_evalAtVertex K' F).symm) =
+      homMk (𝓕.collageLegAtStage F K' (h'.trans h)) := by
+  intro G e
+  have ha : (target K : MonotoneCollage 𝓕.trace) ≤ source U := target_le_source.2 h
+  have hb : (target K' : MonotoneCollage 𝓕.trace) ≤ target K := target_le_target.2 h'
+  obtain ⟨t⟩ := (nerve.nonempty_compStruct_iff (homOfLE ha).op (homOfLE hb).op
+    (homOfLE (hb.trans ha)).op).2 rfl
+  let t' := t.map G
+  exact HomotopyCategory.homMk_comp_homMk
+    (Edge.CompStruct.mk t'.simplex t'.d₂ t'.d₀ t'.d₁)
+
+private theorem collageTargetDiagram
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+    functionSpaceVertexEquiv _ spaces.{u} (𝓕.targetNerve ≫
+      𝓕.extensionDiagram (compactOpensInclusion X ≫ sheafDiagram F)) =
+      ((a (X := X) ≫ 𝓕.LC ≫ (compactOpenSheaves 𝓕.core spaces.{u}).ι).app (op ⦋0⦌)) F := by
+  rw [𝓕.compactOpenExtension_ι,
+    reassoc_of% coherentSheafRestriction_ι]
+  change _ = ((MonoidalClosed.pre 𝓕.targetNerve).app spaces.{u}).app (op ⦋0⦌)
+    (𝓕.extension.app (op ⦋0⦌)
+      (((MonoidalClosed.pre (compactOpensInclusion X)).app spaces.{u}).app (op ⦋0⦌) F.val))
+  rw [show F.val = functionSpaceVertexEquiv _ spaces.{u} (sheafDiagram F) from
+    (Equiv.apply_symm_apply _ _).symm, functionSpaceVertexEquiv_pre,
+    ← functionSpaceVertexEquiv_pre 𝓕.targetNerve, CompactOpenFilter.extensionDiagram,
+    Equiv.apply_symm_apply]
+
+private theorem pulledCompactDiagram
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+    functionSpaceVertexEquiv _ spaces.{u} (compactOpensInclusion 𝓕.core ≫
+      sheafDiagram (𝓕.L.app (op ⦋0⦌) F)) =
+      ((𝓕.L ≫ 𝓕.b ≫ (compactOpenSheaves 𝓕.core spaces.{u}).ι).app (op ⦋0⦌)) F := by
+  rw [coherentSheafRestriction_ι, ← functionSpaceVertexEquiv_pre]
+  have h : functionSpaceVertexEquiv _ spaces.{u} (sheafDiagram (𝓕.L.app (op ⦋0⦌) F)) =
+      (𝓕.L.app (op ⦋0⦌) F).val := Equiv.apply_symm_apply _ _
+  rw [h]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 500000 in
+private theorem pullbackComparison_restriction
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    {K K' : CompactOpen 𝓕.core} (h : K' ≤ K)
+    (m : (mapHomotopyCategory (a (X := X)) ⋙ mapHomotopyCategory 𝓕.LC).obj
+        (HomotopyCategory.mk F) ⟶
+      (mapHomotopyCategory 𝓕.L ⋙ mapHomotopyCategory 𝓕.b).obj (HomotopyCategory.mk F)) :
+    let G := 𝓕.extensionDiagram (compactOpensInclusion X ≫ sheafDiagram F)
+    let e := posetRestrictionEdge G (target_le_target.2 h)
+    let F' := 𝓕.L.app (op ⦋0⦌) F
+    homMk (e.ofEq (𝓕.compactOpenExtension_evalAtVertex K F).symm
+      (𝓕.compactOpenExtension_evalAtVertex K' F).symm) ≫
+      (mapHomotopyCategory (compactEval K')).map m ≫
+      eqToHom (congrArg HomotopyCategory.mk (coherentSheafRestriction_evalAtVertex K' F')) =
+    (mapHomotopyCategory (compactEval K)).map m ≫
+      eqToHom (congrArg HomotopyCategory.mk (coherentSheafRestriction_evalAtVertex K F')) ≫
+      homMk (sheafRestriction F' h) := by
+  intro G e F'
+  let i := (compactOpenSheaves 𝓕.core spaces.{u}).ι
+  let eK := evalAtVertex (posetOpVertex K) spaces.{u}
+  let eK' := evalAtVertex (posetOpVertex K') spaces.{u}
+  let x := ((a (X := X) ≫ 𝓕.LC).app (op ⦋0⦌)) F
+  let y := 𝓕.b.app (op ⦋0⦌) F'
+  let g := 𝓕.targetNerve ≫ G
+  let g' := compactOpensInclusion 𝓕.core ≫ sheafDiagram F'
+  let r := nerve.edgeMk (homOfLE h).op
+  obtain ⟨σ, hσ⟩ := exists_natTrans_evalAtVertex (C := spaces.{u}) r
+  have hx := hσ g (i.app (op ⦋0⦌) x) (𝓕.collageTargetDiagram F)
+  have hy := hσ g' (i.app (op ⦋0⦌) y) (𝓕.pulledCompactDiagram F)
+  have hx' : σ.app (HomotopyCategory.mk (i.app (op ⦋0⦌) x)) =
+      homMk (e.ofEq (𝓕.compactOpenExtension_evalAtVertex K F).symm
+        (𝓕.compactOpenExtension_evalAtVertex K' F).symm) := by
+    refine hx.trans (eqToHom_homMk_eqToHom _ _ ?_ _ _)
+    change (r.map g).edge = e.edge
+    dsimp only [r, g, e]
+    rw [posetRestrictionEdge, Edge.map_edge, Edge.map_edge]
+    exact congrArg (G.app (op ⦋1⦌)) (ComposableArrows.ext₁ rfl rfl (Subsingleton.elim _ _))
+  have hy' : σ.app (HomotopyCategory.mk (i.app (op ⦋0⦌) y)) =
+      eqToHom (congrArg HomotopyCategory.mk (coherentSheafRestriction_evalAtVertex K F')) ≫
+        homMk (sheafRestriction F' h) ≫
+        eqToHom (congrArg HomotopyCategory.mk (coherentSheafRestriction_evalAtVertex K' F').symm) := by
+    refine hy.trans ?_
+    have he : r.map g' = sheafRestriction F' h := by
+      apply Edge.ext
+      dsimp only [r, g']
+      rw [sheafRestriction, Edge.map_edge, Edge.map_edge]
+      exact congrArg ((sheafDiagram F').app (op ⦋1⦌))
+        (ComposableArrows.ext₁ rfl rfl (Subsingleton.elim _ _))
+    rw [he]
+  let m' : HomotopyCategory.mk (i.app (op ⦋0⦌) x) ⟶
+      HomotopyCategory.mk (i.app (op ⦋0⦌) y) := (mapHomotopyCategory i).map m
+  have hn := σ.naturality m'
+  rw [hx', hy'] at hn
+  have hmap (V : CompactOpen 𝓕.core) :
+      (mapHomotopyCategory (compactEval V)).map m =
+        (mapHomotopyCategory (evalAtVertex
+          (show (nerve (CompactOpen 𝓕.core)ᵒᵖ) _⦋0⦌ from nerveEquiv.symm (op V))
+          spaces.{u})).map m' :=
+    IntervalCorrespondence.mapHomotopyCategory_comp_map i (evalAtVertex (posetOpVertex V) spaces.{u})
+      (x := x) (y := y) m
+  rw [← hmap K, ← hmap K'] at hn
+  have hn' := congrArg (· ≫
+    eqToHom (congrArg HomotopyCategory.mk (coherentSheafRestriction_evalAtVertex K' F'))) hn.symm
+  simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] using hn'
+
+set_option backward.isDefEq.respectTransparency false in
+/-- At every compact-open neighborhood of `K`, the original mixed collage leg identifies with
+the chosen sheaf unit followed by the actual restriction from the ambient open's trace to `K`. -/
+theorem exists_pullbackUnitAtNeighborhoods
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u})) (hη : η.IsUnit) :
+    ∃ c : mapHomotopyCategory (coherentSheafRestriction X spaces.{u}) ⋙
+        mapHomotopyCategory 𝓕.compactOpenExtension ≅
+      mapHomotopyCategory (sheafPullback 𝓕.inclusion) ⋙
+        mapHomotopyCategory (coherentSheafRestriction 𝓕.core spaces.{u}),
+      ∀ (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+        (K : CompactOpen 𝓕.core) (U : CompactOpen X) (h : K ≤ 𝓕.trace U),
+        let F' := (sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F
+        let ev := (compactOpenSheaves 𝓕.core spaces.{u}).ι ≫
+          evalAtVertex (posetOpVertex K) spaces.{u}
+        homMk (𝓕.collageLegAtStage F K h) ≫
+          (mapHomotopyCategory ev).map (c.hom.app (HomotopyCategory.mk F)) ≫
+          eqToHom (congrArg HomotopyCategory.mk
+            (by exact coherentSheafRestriction_evalAtVertex K F')) =
+          homMk (𝓕.chosenPullbackUnitAtStage η F U) ≫ homMk (sheafRestriction F' h) := by
+  obtain ⟨c, hc⟩ := 𝓕.exists_pullbackUnitAtStages η hη
+  refine ⟨c, fun F K U h ↦ ?_⟩
+  dsimp only
+  rw [← reassoc_of% 𝓕.collageLegAtStage_comp_restriction F
+      (le_rfl : 𝓕.trace U ≤ 𝓕.trace U) h]
+  have hn := congrArg (homMk (𝓕.collageLegAtStage F (𝓕.trace U) (U := U) le_rfl) ≫ ·)
+    (𝓕.pullbackComparison_restriction F h (c.hom.app (HomotopyCategory.mk F)))
+  refine hn.trans ?_
+  simpa only [Category.assoc] using
+    congrArg (· ≫ homMk (sheafRestriction ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F) h))
+      (hc F U)
+
+omit [Small.{u} X] in
+section
+
+/-- Ambient compact opens whose traces contain `K`. -/
+abbrev Neighborhood (K : CompactOpen 𝓕.core) :=
+  posetSub (fun U : CompactOpen X ↦ K ≤ 𝓕.trace U)
+
+/-- Shrinking `K` enlarges its diagram of ambient compact-open neighborhoods. -/
+def neighborhoodIncl {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    𝓕.Neighborhood K →o 𝓕.Neighborhood K' :=
+  ⟨fun U ↦ ⟨U.1, h.trans U.2⟩, fun _ _ h ↦ h⟩
+
+private def neighborhoodSource (K : CompactOpen 𝓕.core) :
+    𝓕.Neighborhood K →o MonotoneCollage 𝓕.trace :=
+  ⟨fun U ↦ source U.1, fun _ _ h ↦ source_le_source.2 h⟩
+
+private abbrev NeighborhoodNerve (K : CompactOpen 𝓕.core) := nerve (𝓕.Neighborhood K)ᵒᵖ
+
+private def neighborhoodAboveIso (K : CompactOpen 𝓕.core) :
+    𝓕.Neighborhood K ≃o posetSubAbove (IsSource 𝓕.trace) (target K) where
+  toFun U := ⟨source U.1, U.2, U.1, rfl⟩
+  invFun U := ⟨U.2.2.choose, by
+    have h := U.2.1
+    rw [← U.2.2.choose_spec] at h
+    exact h⟩
+  left_inv U := by
+    have h : ∃ v, source v = (source U.1 : MonotoneCollage 𝓕.trace) := ⟨U.1, rfl⟩
+    have hs := h.choose_spec
+    injection hs with hs
+    exact Subtype.ext hs
+  right_inv U := Subtype.ext U.2.2.choose_spec
+  map_rel_iff' := Iff.rfl
+
+private def neighborhoodCone (K : CompactOpen 𝓕.core) :
+    simplicialJoin (𝓕.NeighborhoodNerve K) (Δ[0] : SSet.{u + 1}) ⟶ nerve (MonotoneCollage 𝓕.trace)ᵒᵖ :=
+  simplicialJoinBifunctor.map ((nerveOpOrderIso (𝓕.neighborhoodAboveIso K)).hom ×ₘ
+    𝟙 (Δ[0] : SSet.{u + 1})) ≫ posetCocone (IsSource 𝓕.trace) (target K)
+
+private theorem neighborhoodCone_base (K : CompactOpen 𝓕.core) :
+    simplicialJoinInl _ _ ≫ 𝓕.neighborhoodCone K =
+      CategoryTheory.nerveMap (𝓕.neighborhoodSource K).monotone.functor.op := by
+  rw [neighborhoodCone, ← Category.assoc, joinInl_map, Category.assoc, posetCocone_inl]
+  rfl
+
+private theorem neighborhoodCone_apex (K : CompactOpen 𝓕.core) :
+    simplicialJoinInr _ _ ≫ 𝓕.neighborhoodCone K =
+      SSet.const (posetOpVertex (target K)) := by
+  rw [neighborhoodCone, ← Category.assoc, joinInr_map, Category.id_comp, posetCocone_inr]
+
+private def posetOpJoin {A B : SSet.{u + 1}} {P : Type (u + 1)} [PartialOrder P]
+    (f : A ⟶ nerve Pᵒᵖ) (g : B ⟶ nerve Pᵒᵖ)
+    (h : ∀ x y, ((g.app (op ⦋0⦌) y).obj 0).unop ≤ ((f.app (op ⦋0⦌) x).obj 0).unop) :
+    simplicialJoin A B ⟶ nerve Pᵒᵖ :=
+  let d : Pᵒᵖ ⥤ Pᵒᵈ := { obj x := OrderDual.toDual x.unop, map f := homOfLE (leOfHom f.unop) }
+  let e : Pᵒᵈ ⥤ Pᵒᵖ := { obj x := op (OrderDual.ofDual x), map f := (homOfLE (leOfHom f)).op }
+  (nervePosetJoinHomEquiv A B Pᵒᵈ).symm ⟨(f ≫ CategoryTheory.nerveMap d, g ≫ CategoryTheory.nerveMap d), h⟩ ≫ CategoryTheory.nerveMap e
+
+private theorem posetOpJoin_inl {A B : SSet.{u + 1}} {P : Type (u + 1)} [PartialOrder P]
+    (f : A ⟶ nerve Pᵒᵖ) (g : B ⟶ nerve Pᵒᵖ) (h) :
+    simplicialJoinInl A B ≫ posetOpJoin f g h = f := by
+  rw [posetOpJoin, ← Category.assoc, nervePosetJoinHomEquiv_symm_inl, Category.assoc, nerveMap_comp]
+  rw [show _ ⋙ _ = 𝟭 Pᵒᵖ from CategoryTheory.Functor.ext (fun _ ↦ rfl)
+    fun _ _ _ ↦ Subsingleton.elim _ _, show CategoryTheory.nerveMap (𝟭 Pᵒᵖ) = 𝟙 _ from rfl, Category.comp_id]
+
+private theorem posetOpJoin_inr {A B : SSet.{u + 1}} {P : Type (u + 1)} [PartialOrder P]
+    (f : A ⟶ nerve Pᵒᵖ) (g : B ⟶ nerve Pᵒᵖ) (h) :
+    simplicialJoinInr A B ≫ posetOpJoin f g h = g := by
+  rw [posetOpJoin, ← Category.assoc, nervePosetJoinHomEquiv_symm_inr, Category.assoc, nerveMap_comp]
+  rw [show _ ⋙ _ = 𝟭 Pᵒᵖ from CategoryTheory.Functor.ext (fun _ ↦ rfl)
+    fun _ _ _ ↦ Subsingleton.elim _ _, show CategoryTheory.nerveMap (𝟭 Pᵒᵖ) = 𝟙 _ from rfl, Category.comp_id]
+
+private def restrictionNerveEdge {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    Edge (posetOpVertex (target (f := 𝓕.trace) K)) (posetOpVertex (target K')) :=
+  nerve.edgeMk (homOfLE (target_le_target.2 h)).op
+
+private theorem restrictionNerveEdge_le {K K' : CompactOpen 𝓕.core} (h : K' ≤ K)
+    (y : (Δ[1] : SSet.{u + 1}) _⦋0⦌) :
+    (((yonedaEquiv.symm (𝓕.restrictionNerveEdge h).edge).app (op ⦋0⦌) y).obj 0).unop ≤
+      target K := by
+  obtain ⟨j, rfl⟩ := stdSimplex.obj₀Equiv.symm.surjective y
+  fin_cases j
+  · exact le_rfl
+  · exact target_le_target.2 h
+
+private def neighborhoodConeRestriction {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    simplicialJoin (𝓕.NeighborhoodNerve K) (Δ[1] : SSet.{u + 1}) ⟶
+      nerve (MonotoneCollage 𝓕.trace)ᵒᵖ :=
+  posetOpJoin (CategoryTheory.nerveMap (𝓕.neighborhoodSource K).monotone.functor.op)
+    (yonedaEquiv.symm (𝓕.restrictionNerveEdge h).edge) fun x y ↦
+      (𝓕.restrictionNerveEdge_le h y).trans (target_le_source.2 ((x.obj 0).unop).2)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodConeRestriction_base {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    simplicialJoinInl _ _ ≫ 𝓕.neighborhoodConeRestriction h =
+      CategoryTheory.nerveMap (𝓕.neighborhoodSource K).monotone.functor.op :=
+  posetOpJoin_inl _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodConeRestriction_apex {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    simplicialJoinInr _ _ ≫ 𝓕.neighborhoodConeRestriction h =
+      yonedaEquiv.symm (𝓕.restrictionNerveEdge h).edge :=
+  posetOpJoin_inr _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodConeRestriction_source {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    simplicialJoinBifunctor.map (𝟙 (𝓕.NeighborhoodNerve K) ×ₘ stdSimplex.δ (1 : Fin 2)) ≫
+      𝓕.neighborhoodConeRestriction h = 𝓕.neighborhoodCone K := by
+  apply nerve_join_hom_ext
+  · intro x
+    rw [← Category.assoc, joinInl_map, Category.id_comp, 𝓕.neighborhoodConeRestriction_base,
+      𝓕.neighborhoodCone_base]
+  · intro y
+    rw [← Category.assoc, joinInr_map, Category.assoc, 𝓕.neighborhoodConeRestriction_apex,
+      Edge.δ_one_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, 𝓕.neighborhoodCone_apex]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem neighborhoodConeRestriction_target {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    simplicialJoinBifunctor.map (𝟙 (𝓕.NeighborhoodNerve K) ×ₘ stdSimplex.δ (0 : Fin 2)) ≫
+      𝓕.neighborhoodConeRestriction h =
+    simplicialJoinBifunctor.map (CategoryTheory.nerveMap (𝓕.neighborhoodIncl h).monotone.functor.op ×ₘ
+      𝟙 (Δ[0] : SSet.{u + 1})) ≫ 𝓕.neighborhoodCone K' := by
+  apply nerve_join_hom_ext
+  · intro x
+    rw [← Category.assoc, joinInl_map, Category.id_comp, 𝓕.neighborhoodConeRestriction_base,
+      ← Category.assoc, joinInl_map, Category.assoc, 𝓕.neighborhoodCone_base, nerveMap_comp]
+    exact ComposableArrows.ext₀ rfl
+  · intro y
+    rw [← Category.assoc, joinInr_map, Category.assoc, 𝓕.neighborhoodConeRestriction_apex,
+      Edge.δ_zero_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, ← Category.assoc, joinInr_map,
+      Category.id_comp, 𝓕.neighborhoodCone_apex]
+
+end
+
+private theorem neighborhoodCone_isColimit
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) (K : CompactOpen 𝓕.core) :
+    IsColimitDiagram (𝓕.neighborhoodCone K ≫ 𝓕.extensionDiagram F₀) := by
+  let e := nerveOpOrderIso (𝓕.neighborhoodAboveIso K)
+  rw [neighborhoodCone, Category.assoc]
+  exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso e.hom) _).1
+    (𝓕.isColimitDiagram_extensionDiagram F₀ _)
+
+private theorem neighborhoodCone_base_comp
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) (K : CompactOpen 𝓕.core) :
+    simplicialJoinInl _ _ ≫ 𝓕.neighborhoodCone K ≫ 𝓕.extensionDiagram F₀ =
+      CategoryTheory.nerveMap (posetSubIncl (fun U : CompactOpen X ↦ K ≤ 𝓕.trace U)) ≫ F₀ := by
+  rw [← Category.assoc, 𝓕.neighborhoodCone_base]
+  refine Eq.trans ?_ (congrArg (CategoryTheory.nerveMap (posetSubIncl _) ≫ ·)
+    (𝓕.sourceOrderHom_comp_extensionDiagram F₀))
+  rw [← Category.assoc, nerveMap_comp]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A restriction of compact opens gives a coherent map of the original collage cocones. Its
+base is the original section diagram on the smaller index, and its apex edge is the restriction
+edge of the collage. -/
+theorem exists_neighborhoodCocone_restriction
+    (F₀ : nerve (CompactOpen X)ᵒᵖ ⟶ spaces.{u}) {K K' : CompactOpen 𝓕.core} (h : K' ≤ K) :
+    let J := nerve (𝓕.Neighborhood K)ᵒᵖ
+    let J' := nerve (𝓕.Neighborhood K')ᵒᵖ
+    let k := CategoryTheory.nerveMap (𝓕.neighborhoodIncl h).monotone.functor.op
+    let G := 𝓕.extensionDiagram F₀
+    ∃ (q : simplicialJoin J (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})
+      (q' : simplicialJoin J' (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u})
+      (w : simplicialJoin J (Δ[1] : SSet.{u + 1}) ⟶ spaces.{u}),
+      IsColimitDiagram q ∧ IsColimitDiagram q' ∧
+      simplicialJoinInl _ _ ≫ w =
+        CategoryTheory.nerveMap (posetSubIncl (fun U : CompactOpen X ↦ K ≤ 𝓕.trace U)) ≫ F₀ ∧
+      simplicialJoinBifunctor.map (𝟙 J ×ₘ stdSimplex.δ (1 : Fin 2)) ≫ w = q ∧
+      simplicialJoinBifunctor.map (𝟙 J ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ w =
+        simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫ q' ∧
+      simplicialJoinInr _ _ ≫ w =
+        yonedaEquiv.symm (posetRestrictionEdge G (target_le_target.2 h)).edge := by
+  refine ⟨𝓕.neighborhoodCone K ≫ 𝓕.extensionDiagram F₀,
+    𝓕.neighborhoodCone K' ≫ 𝓕.extensionDiagram F₀,
+    𝓕.neighborhoodConeRestriction h ≫ 𝓕.extensionDiagram F₀,
+    𝓕.neighborhoodCone_isColimit F₀ K, 𝓕.neighborhoodCone_isColimit F₀ K', ?_, ?_, ?_, ?_⟩
+  · rw [← Category.assoc, 𝓕.neighborhoodConeRestriction_base, ← 𝓕.neighborhoodCone_base,
+      Category.assoc, 𝓕.neighborhoodCone_base_comp]
+  · rw [← Category.assoc, 𝓕.neighborhoodConeRestriction_source]
+  · rw [← Category.assoc, 𝓕.neighborhoodConeRestriction_target, Category.assoc]
+  · rw [← Category.assoc, 𝓕.neighborhoodConeRestriction_apex, posetRestrictionEdge, Edge.map_edge,
+      ← SSet.yonedaEquiv_symm_comp]
+    rfl
 
 end
 

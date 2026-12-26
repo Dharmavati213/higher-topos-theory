@@ -9,4 +9,5 @@ example : List Lean.Name :=
     ``collapsePrecompositionUnit_evalSource, ``tracePrecompositionUnit,
     ``tracePrecompositionUnit_isUnit, ``tracePrecompositionUnit_eval,
     ``compactOpenUnit, ``compactOpenUnit_isUnit, ``chosenPullbackUnitAtStage,
-    ``collageLegAtStage, ``exists_pullbackUnitAtStages]
+    ``collageLegAtStage, ``exists_pullbackUnitAtStages, ``exists_pullbackUnitAtNeighborhoods,
+    ``Neighborhood, ``neighborhoodIncl, ``exists_neighborhoodCocone_restriction]

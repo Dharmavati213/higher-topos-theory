@@ -11,7 +11,7 @@ import HigherToposTheory.Chapter7.ProOpenCollapseUnit
 
 open CategoryTheory Opposite SSet TopologicalSpace PrimeSpectrum
 open SSet.HomotopyCategory (homMk)
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 namespace HigherToposTheory.ProOpenSheafRestriction.CollapseUnitExamples
 
@@ -115,5 +115,30 @@ example [Fact (Nat.Prime 2)]
     trace_primeOpen_eq_top 2 3 Nat.prime_three (by decide), trace_primeOpen_has_generic 2,
     (pullSections_iff 2 2 _).2 le_rfl, fun h ↦ ?_⟩
   exact trace_primeOpen_ne_top 2 (top_unique ((pullSections_iff 2 2 ⊤).1 h))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting from the whole core to the generic trace adds the literal stage `D(2)`
+to the index. The cocone comparison is a single join simplex over the original base. -/
+example [Fact (Nat.Prime 2)] (F₀ : nerve (CompactOpen SpecZ)ᵒᵖ ⟶ spaces.{0}) :
+    let 𝓕 := liftedSpecZFilter 2
+    let K := 𝓕.trace (primeOpen 2)
+    let J := nerve (𝓕.Neighborhood (⊤ : CompactOpen 𝓕.core))ᵒᵖ
+    let J' := nerve (𝓕.Neighborhood K)ᵒᵖ
+    (¬ (⊤ : CompactOpen 𝓕.core) ≤ 𝓕.trace (primeOpen 2)) ∧
+      ∃ (stage : 𝓕.Neighborhood K)
+        (q' : simplicialJoin J' (Δ[0] : SSet.{1}) ⟶ spaces.{0})
+        (w : simplicialJoin J (Δ[1] : SSet.{1}) ⟶ spaces.{0}),
+        stage.1 = primeOpen 2 ∧ IsColimitDiagram q' ∧
+        simplicialJoinBifunctor.map (𝟙 J ×ₘ stdSimplex.δ (0 : Fin 2)) ≫ w =
+          simplicialJoinBifunctor.map (nerveMap
+            (𝓕.neighborhoodIncl (show K ≤ ⊤ from le_top)).monotone.functor.op ×ₘ
+              𝟙 (Δ[0] : SSet.{1})) ≫ q' := by
+  let 𝓕 := liftedSpecZFilter 2
+  let K := 𝓕.trace (primeOpen 2)
+  have h : K ≤ (⊤ : CompactOpen 𝓕.core) := le_top
+  obtain ⟨q, q', w, hq, hq', hb, hs, ht, ha⟩ := 𝓕.exists_neighborhoodCocone_restriction F₀ h
+  refine ⟨fun htop ↦ trace_primeOpen_ne_top 2 (top_unique ?_), ⟨primeOpen 2, le_rfl⟩,
+    q', w, rfl, hq', ht⟩
+  exact fun x hx ↦ htop hx
 
 end HigherToposTheory.ProOpenSheafRestriction.CollapseUnitExamples
