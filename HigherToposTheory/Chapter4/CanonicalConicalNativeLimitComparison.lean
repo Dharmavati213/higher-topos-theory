@@ -21,24 +21,21 @@ open CartesianMonoidalCategory (toUnit)
 open LeanFormalizations.Quasicategories.EnrichedOver (constant)
 open scoped Simplicial MonoidalClosed HigherToposTheory.BifibrantHomotopyKanComparison
 
-namespace HigherToposTheory.SimplicialPresheaf
-
-open EnrichedFunctorCategory StrictEnrichedCocone
-open LocallyFibrantHomotopyKanComplete EnrichedModel
-
 noncomputable section
 
 universe u
 
 set_option backward.isDefEq.respectTransparency false
 
-local instance : ModelCategory SSet.{u} := kanQuillenModelCategory
-local instance : IsMonoidalModelCategory SSet.{u} :=
-  isMonoidalModelCategory_of_isExcellent isExcellentModelCategory_kan
-local instance (priority := 2000) : EnrichedCategory SSet.{u} SSet.{u} :=
-  MonoidalClosed.enrichedCategorySelf _
-local instance (priority := 2000) : EnrichedOrdinaryCategory SSet.{u} SSet.{u} :=
-  MonoidalClosed.enrichedOrdinaryCategorySelf _
+attribute [local instance 2000] HigherToposTheory.SimplicialPresheaf.limitEnrichment
+  HigherToposTheory.SimplicialPresheaf.limitOrdinaryEnrichment
+attribute [local instance] HigherToposTheory.kanQuillenModelCategory
+  HigherToposTheory.kanQuillen_isMonoidalModelCategory
+
+namespace HigherToposTheory.SimplicialPresheaf
+
+open EnrichedFunctorCategory StrictEnrichedCocone
+open LocallyFibrantHomotopyKanComplete EnrichedModel
 
 variable (B : SmallSimplicialCategory.{u})
 
@@ -124,27 +121,11 @@ theorem conicalPresheafLimitIso_projection (Q : Presheaves B) (x : B) :
   erw [Adjunction.ofNatIsoLeft_counit, NatTrans.comp_app, Functor.whiskerLeft_app,
     Adjunction.comp_counit_app, component_comp]
 
-end
 end HigherToposTheory.SimplicialPresheaf
 
 namespace HigherToposTheory.StrictEnrichedCocone
 
 open EnrichedFunctorCategory SimplicialPresheaf
-
-noncomputable section
-
-universe u
-
-set_option backward.isDefEq.respectTransparency false
-
-local instance (priority := 2000) : EnrichedCategory SSet.{u} SSet.{u} :=
-  MonoidalClosed.enrichedCategorySelf _
-local instance (priority := 2000) : EnrichedOrdinaryCategory SSet.{u} SSet.{u} :=
-  MonoidalClosed.enrichedOrdinaryCategorySelf _
-
-local instance : ModelCategory SSet.{u} := kanQuillenModelCategory
-local instance : IsMonoidalModelCategory SSet.{u} :=
-  isMonoidalModelCategory_of_isExcellent EnrichedModel.isExcellentModelCategory_kan
 
 variable {I C : Type u} [SmallCategory I] [SmallCategory C] [SimplicialCategory I]
   [SimplicialCategory C] {F : EnrichedFunctor SSet.{u} I C}
@@ -280,5 +261,6 @@ theorem conicalReplacementMate_weakEquivalence_iff :
   exact (MorphismProperty.cancel_right_of_respectsIso simplicialGeometricWeakEquivalences
     (c.conicalReplacementMate W R) (conicalPresheafLimitIso B (of R.diagram)).hom).symm
 
-end
 end HigherToposTheory.StrictEnrichedCocone
+
+end
