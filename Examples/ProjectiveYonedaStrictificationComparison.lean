@@ -2,6 +2,7 @@ module
 
 import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
+import HigherToposTheory.Appendix.ProjectiveYonedaCommonLocalization
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter1.SimplicialHomotopyColimitRealization
@@ -274,6 +275,29 @@ example {f f' : projectivePresheafNerve I ⟶ nativeSpaces}
     (e := 𝟙 nativeSpaces) (SSet.categoricalEquivalences.of_isIso _)
     (by rw [Category.comp_id]; exact AreHomotopic.refl _)
   simpa only [Category.comp_id] using h
+
+private local instance : ModelCategory (ForgetEnrichment SSet.{0} P) :=
+  transportModelToForgetEnrichment P
+
+private abbrev walkingQuillen := realizationQuillenOnForgetEnrichment I tensor cotensor
+  coefficient simplicialModel coefficientCofibrant
+
+private def projectiveGeneratorArrow :=
+  (forgetEnrichmentEquiv P).inverse.map ((projectiveYonedaOnUnderlyingCategory B).map generatorArrow)
+
+set_option backward.isDefEq.respectTransparency false in
+example (hFull : walkingQuillen.rightDerived.Full) (hFaithful : walkingQuillen.rightDerived.Faithful) :
+    ∃ loc : LeftBousfieldLocalization (ForgetEnrichment SSet.{0} P),
+      modelWeakEquivalences loc.model projectiveGeneratorArrow ↔
+        IsIso (walkingQuillen.leftDerived.map ((weakEquivalences
+          (ForgetEnrichment SSet.{0} P)).Q.map projectiveGeneratorArrow)) := by
+  let W := (weakEquivalences (ForgetEnrichment SSet.{0} SSet.{0})).Localization
+  let e : W ≌ W := CategoryTheory.Equivalence.refl
+  obtain ⟨loc, hW, -⟩ := exists_commonWeightedLocalization I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant tensor cotensor coefficient simplicialModel
+    coefficientCofibrant SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory
+    e (Functor.rightUnitor _) hFull hFaithful
+  exact ⟨loc, by rw [hW]; rfl⟩
 
 end WeightedArrow
 

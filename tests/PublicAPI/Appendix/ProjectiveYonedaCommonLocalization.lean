@@ -1,0 +1,9 @@
+module
+
+import HigherToposTheory
+
+open HigherToposTheory.ProjectiveYoneda
+
+example : List Lean.Name :=
+  [``realizationAdjunctionOnForgetEnrichment, ``realizationQuillenOnForgetEnrichment,
+    ``realizationDerivedInverted_eq, ``exists_commonWeightedLocalization]
