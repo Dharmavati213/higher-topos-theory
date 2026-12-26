@@ -8,4 +8,5 @@ example : List Lean.Name :=
   [``collapsePrecompositionUnit, ``collapsePrecompositionUnit_isUnit,
     ``collapsePrecompositionUnit_evalSource, ``tracePrecompositionUnit,
     ``tracePrecompositionUnit_isUnit, ``tracePrecompositionUnit_eval,
-    ``compactOpenUnit, ``compactOpenUnit_isUnit]
+    ``compactOpenUnit, ``compactOpenUnit_isUnit, ``chosenPullbackUnitAtStage,
+    ``collageLegAtStage, ``exists_pullbackUnitAtStages]

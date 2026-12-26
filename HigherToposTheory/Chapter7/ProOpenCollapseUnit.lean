@@ -2,6 +2,12 @@ module
 
 public import HigherToposTheory.Chapter7.ProOpenInverseImage
 
+import HigherToposTheory.Chapter7.LeftAdjointableFullSubcategories
+import HigherToposTheory.Chapter5.AccessiblePresheafLocalization
+import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
+import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
+import all HigherToposTheory.Chapter7.SheafKSheafEquivalence
+
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
 import all HigherToposTheory.Chapter7.MonotoneCollage
 import all HigherToposTheory.Chapter6.SheafPlusCounitMate
@@ -35,7 +41,7 @@ This is part of the pro-open inverse image computation (Hub #4676 and #4112), to
 
 public section
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet TopologicalSpace
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet TopologicalSpace Topology
 open CartesianMonoidalCategory (fst)
 open HigherToposTheory.PointwiseKanExtension
 open LeanFormalizations.Quasicategories
@@ -400,5 +406,226 @@ private theorem compactOpenUnit_h :
     𝓕.compactOpenUnit.h ≫ (compactOpenSheaves X spaces.{u}).ι =
       (compactOpenSheaves X spaces.{u}).ι ▷ Δ[1] ≫ 𝓕.tracePrecompositionUnit.h :=
   𝓕.exists_compactOpenUnit.choose_spec.2
+
+/-! ### The comparison with the chosen sheaf inverse image -/
+
+noncomputable section
+
+private abbrev a := coherentSheafRestriction X spaces.{u}
+private abbrev b := coherentSheafRestriction 𝓕.core spaces.{u}
+private abbrev L := sheafPullback 𝓕.inclusion
+private abbrev R := sheafDirectImage 𝓕.inclusion spaces.{u}
+private abbrev LC := 𝓕.compactOpenExtension
+private abbrev RC := 𝓕.compactOpenTrace
+
+private theorem mapHomotopyCategory_comp_eq {A B C : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) :
+    mapHomotopyCategory (f ≫ g) = mapHomotopyCategory f ⋙ mapHomotopyCategory g :=
+  congrArg Cat.Hom.toFunctor (hoFunctor.map_comp f g)
+
+omit [Small.{u} X] in
+private theorem rightAdjointSquare :
+    mapHomotopyCategory 𝓕.R ⋙ mapHomotopyCategory (a (X := X)) =
+      mapHomotopyCategory 𝓕.b ⋙ mapHomotopyCategory 𝓕.RC := by
+  rw [← mapHomotopyCategory_comp_eq, ← mapHomotopyCategory_comp_eq,
+    𝓕.sheafDirectImage_coherentSheafRestriction]
+
+private theorem exists_pullbackUnitComparison
+    (η : AdjunctionUnitTransformation 𝓕.L 𝓕.R) (hη : η.IsUnit) :
+    ∃ (adj : mapHomotopyCategory 𝓕.LC ⊣ mapHomotopyCategory 𝓕.RC)
+      (adj' : mapHomotopyCategory 𝓕.L ⊣ mapHomotopyCategory 𝓕.R),
+      (∀ F, adj.unit.app (HomotopyCategory.mk F) = homMk (𝓕.compactOpenUnit.component F)) ∧
+      (∀ F, adj'.unit.app (HomotopyCategory.mk F) = homMk (η.component F)) ∧
+      IsIso (pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)) := by
+  obtain ⟨adj, hAdj⟩ := 𝓕.compactOpenUnit_isUnit.hasPointwiseCounit.exists_adjunction
+  obtain ⟨adj', hAdj'⟩ := hη.hasPointwiseCounit.exists_adjunction
+  have ca := categoricalEquivalences_coherentSheafRestriction X spaces.{u} exists_compactOpenLimit
+  have cb := categoricalEquivalences_coherentSheafRestriction 𝓕.core spaces.{u} exists_compactOpenLimit
+  obtain ⟨ffa⟩ := (categoricalEquivalences.fullyFaithful ca).ordinary
+  obtain ⟨ffb⟩ := (categoricalEquivalences.fullyFaithful cb).ordinary
+  let := ffa.full
+  let := ffa.faithful
+  let := ffb.full
+  let := ffb.faithful
+  let σ := eqToIso 𝓕.rightAdjointSquare
+  obtain ⟨i⟩ := 𝓕.areHomotopic_sheafPullback_coherentSheafRestriction.nonempty_mapHomotopyCategory_iso
+  have hp := isLeftAdjointable_of_fullyFaithful_vertical adj adj' σ (fun x ↦
+    ⟨(mapHomotopyCategory 𝓕.L).obj x, ⟨
+      (eqToIso (mapHomotopyCategory_comp_eq 𝓕.L 𝓕.b).symm ≪≫ i ≪≫
+        eqToIso (mapHomotopyCategory_comp_eq (a (X := X)) 𝓕.LC)).app x⟩⟩)
+  exact ⟨adj, adj', hAdj, hAdj', (isLeftAdjointable_iff_isIso_pushPullTransform adj adj' σ).1 hp⟩
+
+private abbrev compactEval {Y : Type (u + 1)} [TopologicalSpace Y] [QuasiSeparatedSpace Y]
+    [PrespectralSpace Y] (U : CompactOpen Y) :=
+  (compactOpenSheaves Y spaces.{u}).ι ≫ evalAtVertex (posetOpVertex U) spaces.{u}
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem compactOpenUnit_eval (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (U : CompactOpen X) :
+    ((𝓕.compactOpenUnit.component ((a (X := X)).app (op ⦋0⦌) F)).map (compactEval U)).edge =
+      (posetRestrictionEdge (𝓕.extensionDiagram (compactOpensInclusion X ≫ sheafDiagram F))
+        (target_le_source.2 (le_refl (𝓕.trace U)))).edge := by
+  let x := (a (X := X)).app (op ⦋0⦌) F
+  let i := (compactOpenSheaves X spaces.{u}).ι
+  have hx : i.app (op ⦋0⦌) x =
+      functionSpaceVertexEquiv _ spaces.{u} (compactOpensInclusion X ≫ sheafDiagram F) := by
+    change ((a (X := X)) ≫ i).app (op ⦋0⦌) F = _
+    rw [coherentSheafRestriction_ι]
+    change ((MonoidalClosed.pre (compactOpensInclusion X)).app spaces.{u}).app (op ⦋0⦌) F.val = _
+    rw [show F.val = functionSpaceVertexEquiv _ spaces.{u} (sheafDiagram F) from
+      (Equiv.apply_symm_apply _ _).symm, functionSpaceVertexEquiv_pre]
+  have hComponent : ((𝓕.compactOpenUnit.component x).map i).edge =
+      (𝓕.tracePrecompositionUnit.component (i.app (op ⦋0⦌) x)).edge := by
+    apply yonedaEquiv.symm.injective
+    rw [Edge.map_edge, ← SSet.yonedaEquiv_symm_comp,
+      AdjunctionUnitTransformation.component_yoneda, AdjunctionUnitTransformation.component_yoneda]
+    change vertexEvaluation x 𝓕.compactOpenUnit.h ≫ i =
+      vertexEvaluation (i.app (op ⦋0⦌) x) 𝓕.tracePrecompositionUnit.h
+    rw [← vertexEvaluation_postcomp, 𝓕.compactOpenUnit_h, vertexEvaluation_whiskerRight]
+  change (evalAtVertex (posetOpVertex U) spaces.{u}).app (op ⦋1⦌)
+    ((𝓕.compactOpenUnit.component x).map i).edge = _
+  rw [hComponent, hx]
+  exact 𝓕.tracePrecompositionUnit_eval _ U
+
+omit [Small.{u} X] in
+private theorem compactOpenTrace_eval (U : CompactOpen X) :
+    𝓕.RC ≫ compactEval U = compactEval (𝓕.trace U) := by
+  rw [compactEval, compactEval, reassoc_of% 𝓕.compactOpenTrace_ι, evalAtVertex_pre]
+  rfl
+
+omit [Small.{u} X] in
+private theorem coherentSheafRestriction_eval (U : CompactOpen X) :
+    a (X := X) ≫ compactEval U = sheafEvaluation spaces.{u} U.1 := by
+  rw [compactEval, coherentSheafRestriction_ι_assoc, ← Category.assoc, compactValues_evalAtVertex]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The inverse image unit evaluated at an ambient compact open, with target at its trace. -/
+def chosenPullbackUnitAtStage
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u}))
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (U : CompactOpen X) :
+    Edge (sheafValue F U.1)
+      (sheafValue ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F) (𝓕.trace U).1) :=
+  (sheafValueMap (η.component F) U.1).ofEq rfl
+    (sheafValue_sheafDirectImage 𝓕.inclusion _ U.1)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem pullbackUnitComparison_eval
+    (η : AdjunctionUnitTransformation 𝓕.L 𝓕.R)
+    (adj : mapHomotopyCategory 𝓕.LC ⊣ mapHomotopyCategory 𝓕.RC)
+    (adj' : mapHomotopyCategory 𝓕.L ⊣ mapHomotopyCategory 𝓕.R)
+    (hAdj : ∀ x, adj.unit.app (HomotopyCategory.mk x) =
+      homMk (𝓕.compactOpenUnit.component x))
+    (hAdj' : ∀ x, adj'.unit.app (HomotopyCategory.mk x) = homMk (η.component x))
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (U : CompactOpen X) :
+    let K := 𝓕.trace U
+    let m := (pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)).app (HomotopyCategory.mk F)
+    let e := posetRestrictionEdge (𝓕.extensionDiagram (compactOpensInclusion X ≫ sheafDiagram F))
+      (target_le_source.2 (le_refl K))
+    homMk (e.ofEq (𝓕.extensionDiagram_source _ U)
+      (𝓕.compactOpenExtension_evalAtVertex K F).symm) ≫
+      (mapHomotopyCategory (compactEval K)).map m ≫
+      eqToHom (congrArg HomotopyCategory.mk
+        (coherentSheafRestriction_evalAtVertex K (𝓕.L.app (op ⦋0⦌) F))) =
+      homMk (𝓕.chosenPullbackUnitAtStage η F U) := by
+  intro K m e
+  let evX := mapHomotopyCategory (compactEval U)
+  let evT := mapHomotopyCategory (compactEval K)
+  let y := HomotopyCategory.mk (𝓕.L.app (op ⦋0⦌) F)
+  let j := (eqToHom 𝓕.rightAdjointSquare).app y
+  have hMate := adj_homEquiv_pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)
+    (HomotopyCategory.mk F)
+  rw [Adjunction.homEquiv_unit, hAdj' F] at hMate
+  let x := (a (X := X)).app (op ⦋0⦌) F
+  change adj.unit.app (HomotopyCategory.mk x) ≫ (mapHomotopyCategory 𝓕.RC).map m =
+    (mapHomotopyCategory (a (X := X))).map (homMk (η.component F)) ≫ j at hMate
+  rw [hAdj x] at hMate
+  have hEval := congrArg evX.map hMate
+  simp only [Functor.map_comp] at hEval
+  have hTrace : mapHomotopyCategory 𝓕.RC ⋙ evX = evT := by
+    rw [← mapHomotopyCategory_comp_eq, 𝓕.compactOpenTrace_eval]
+  have hTraceMate :
+      evX.map ((mapHomotopyCategory 𝓕.RC).map m) ≫
+        eqToHom (Functor.congr_obj hTrace ((mapHomotopyCategory 𝓕.b).obj y)) =
+      eqToHom (Functor.congr_obj hTrace
+        ((mapHomotopyCategory (a (X := X)) ⋙ mapHomotopyCategory 𝓕.LC).obj
+          (HomotopyCategory.mk F))) ≫ evT.map m := by
+    simpa only [eqToHom_app, Functor.comp_map] using ((eqToHom hTrace).naturality m)
+  have h := congrArg (· ≫ eqToHom (Functor.congr_obj hTrace ((mapHomotopyCategory 𝓕.b).obj y))) hEval
+  simp only [Category.assoc, hTraceMate] at h
+  have hSource :
+      (evX.obj (HomotopyCategory.mk ((a (X := X)).app (op ⦋0⦌) F))) =
+      HomotopyCategory.mk (sheafValue F U.1) :=
+    congrArg HomotopyCategory.mk (coherentSheafRestriction_evalAtVertex U F)
+  have hTarget :
+      evT.obj ((mapHomotopyCategory 𝓕.b).obj y) =
+        HomotopyCategory.mk (sheafValue (𝓕.L.app (op ⦋0⦌) F) K.1) :=
+    congrArg HomotopyCategory.mk (coherentSheafRestriction_evalAtVertex K _)
+  have h' := congrArg (fun g ↦ eqToHom hSource.symm ≫ g ≫ eqToHom hTarget) h
+  simp only [Category.assoc] at h'
+  have hMixed := eqToHom_homMk_eqToHom
+    ((𝓕.compactOpenUnit.component x).map (compactEval U))
+    (e.ofEq (𝓕.extensionDiagram_source _ U) (𝓕.compactOpenExtension_evalAtVertex K F).symm)
+    (𝓕.compactOpenUnit_eval F U) hSource.symm
+    (Functor.congr_obj hTrace ((mapHomotopyCategory (a (X := X)) ⋙
+      mapHomotopyCategory 𝓕.LC).obj (HomotopyCategory.mk F)))
+  have hUnitEdge :
+      ((η.component F).map (a (X := X) ≫ compactEval U)).edge =
+        (𝓕.chosenPullbackUnitAtStage η F U).edge := by
+    rw [Edge.map_edge, coherentSheafRestriction_eval]
+    rfl
+  have hUnit := eqToHom_homMk_eqToHom
+    ((η.component F).map (a (X := X) ≫ compactEval U)) (𝓕.chosenPullbackUnitAtStage η F U)
+    hUnitEdge hSource.symm
+    ((congrArg evX.obj (Functor.congr_obj 𝓕.rightAdjointSquare y)).trans
+      ((Functor.congr_obj hTrace ((mapHomotopyCategory 𝓕.b).obj y)).trans hTarget))
+  have hMixedMap : evX.map (homMk (𝓕.compactOpenUnit.component x)) =
+      homMk ((𝓕.compactOpenUnit.component x).map (compactEval U)) := rfl
+  have hUnitMap : evX.map ((mapHomotopyCategory (a (X := X))).map (homMk (η.component F))) =
+      homMk ((η.component F).map (a (X := X) ≫ compactEval U)) := rfl
+  rw [hMixedMap, reassoc_of% hMixed, hUnitMap] at h'
+  dsimp only [j] at h'
+  rw [eqToHom_app, eqToHom_map, eqToHom_trans, eqToHom_trans, ← Category.assoc, hUnit] at h'
+  simpa only [Category.assoc] using h'
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The original collage leg from an ambient compact open to the extension value at a
+compact open contained in its trace. -/
+def collageLegAtStage
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (K : CompactOpen 𝓕.core) {U : CompactOpen X} (h : K ≤ 𝓕.trace U) :
+    Edge (sheafValue F U.1)
+      (((coherentSheafRestriction X spaces.{u} ≫ 𝓕.compactOpenExtension) ≫
+        (compactOpenSheaves 𝓕.core spaces.{u}).ι ≫ evalAtVertex (posetOpVertex K) spaces.{u}).app
+          (op ⦋0⦌) F) :=
+  (posetRestrictionEdge (𝓕.extensionDiagram (compactOpensInclusion X ≫ sheafDiagram F))
+    (target_le_source.2 h)).ofEq (𝓕.extensionDiagram_source _ U)
+      (𝓕.compactOpenExtension_evalAtVertex K F).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The canonical comparison between the compact-open extension and the chosen sheaf pullback
+carries the original mixed leg at every ambient compact open to the specified pullback unit
+evaluated at that open. The same natural isomorphism works at all stages and for all sheaves. -/
+theorem exists_pullbackUnitAtStages
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u})) (hη : η.IsUnit) :
+    ∃ c : mapHomotopyCategory (coherentSheafRestriction X spaces.{u}) ⋙
+        mapHomotopyCategory 𝓕.compactOpenExtension ≅
+      mapHomotopyCategory (sheafPullback 𝓕.inclusion) ⋙
+        mapHomotopyCategory (coherentSheafRestriction 𝓕.core spaces.{u}),
+      ∀ (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (U : CompactOpen X),
+        let K := 𝓕.trace U
+        let ev := (compactOpenSheaves 𝓕.core spaces.{u}).ι ≫
+          evalAtVertex (posetOpVertex K) spaces.{u}
+        homMk (𝓕.collageLegAtStage F K (U := U) le_rfl) ≫
+          (mapHomotopyCategory ev).map (c.hom.app (HomotopyCategory.mk F)) ≫
+          eqToHom (congrArg HomotopyCategory.mk (by
+            exact coherentSheafRestriction_evalAtVertex K
+              ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F))) =
+          homMk (𝓕.chosenPullbackUnitAtStage η F U) := by
+  obtain ⟨adj, adj', hAdj, hAdj', hIso⟩ := 𝓕.exists_pullbackUnitComparison η hη
+  refine ⟨asIso (pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)), fun F U ↦ ?_⟩
+  exact 𝓕.pullbackUnitComparison_eval η adj adj' hAdj hAdj' F U
+
+end
 
 end HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
