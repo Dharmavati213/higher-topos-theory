@@ -91,6 +91,19 @@ private theorem localFibrancyFromCover (P : Siteᵒᵖ ⥤ SSet.{0})
     (terminalIsTerminal (C := Siteᵒᵖ ⥤ SSet.{0}))
   exact ⟨sq.lift, sq.fac_left, hterm.hom_ext _ _⟩
 
+/-- The moving coefficient map is strict local acyclic, even though the supplied
+edge has no lift at the upper object. -/
+theorem movingCoefficient_strictLocalAcyclic : StrictLocalAcyclic topology f := by
+  apply (strictLocalAcyclic_iff_isLocalEquivalence_of_localHornLifts topology f localHorns
+    (localFibrancyFromCover G coherentIso_kanComplex)).2
+  apply LocalModelStructure.diagramWeakEquivalences_le_localEquivalences topology
+  intro T
+  obtain ⟨T⟩ := T
+  fin_cases T
+  · exact MorphismProperty.id_mem simplicialGeometricWeakEquivalences walk
+  · exact simplicialGeometricWeakEquivalences_of_isWeaklyContractible chosenVertex
+      (isWeaklyContractible_stdSimplex ⦋0⦌) coherentIso_isWeaklyContractible
+
 /-- The target at the upper object is the non-Kan standard interval. -/
 theorem not_pointwiseKan : ¬ (LTarget.obj (op (1 : Site))).KanComplex :=
   not_kanComplex_stdSimplex_one
