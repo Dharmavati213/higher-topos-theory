@@ -48,7 +48,10 @@ parts. Two inputs are isolated as named hypotheses:
   composite vertical functors by isomorphisms. This is the 3-simplex coherence of the
   homotopy-category comparisons in `rTop`. The comparison isomorphisms are built from private
   2-simplex data in `HigherToposTheory.Chapter7.ProperGeometricMorphisms`, so this module cannot
-  unfold them.
+  unfold them. The downstream module `HigherToposTheory.Chapter7.ToposSquareCoherence` proves this
+  input (`ToposSquareCoherence.toposPrismCoherence`) and states clause (4) with the grid input as
+  its only hypothesis
+  (`ToposSquareCoherence.isProperGeometricMorphism_comp_of_hasCompositionGrids`).
 
 Under those two hypotheses the remaining step, the mate algebra, is proved here without further
 assumptions:
@@ -270,7 +273,8 @@ theorem isLeftAdjointableToposSquare_prismOuterSquare (hP : IsCoherentToposPrism
 end Prism
 
 /-- The coherence of comparison isomorphisms in `rTop`: every prism `P : Δ[1] ⊗ Δ[2] ⟶ rTop.{u}` is
-coherent (`IsCoherentToposPrism`). This module uses it only as a hypothesis. -/
+coherent (`IsCoherentToposPrism`). This module uses it only as a hypothesis; it is proved as
+`ToposSquareCoherence.toposPrismCoherence` in `HigherToposTheory.Chapter7.ToposSquareCoherence`. -/
 @[expose] def ToposPrismCoherence : Prop :=
   ∀ P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u}, IsCoherentToposPrism P
 

@@ -40,10 +40,8 @@ inside `Fun(Δ[1], C)` satisfies three equivalent properties:
 
 Scope note: `IsAccessibleQuasicategory` and `IsPresentableQuasicategory` (`SlicePresentability.lean`)
 use the compact-generation accessibility characterization of HTT Proposition 5.4.2.2(3) (with local
-smallness) rather than the literal `Ind_κ` equivalence of printed HTT Definition 5.4.2.1 /
-Definition 5.5.0.1. Full ledger credit against printed Definitions 5.4.2.1 and 5.5.0.1 is
-conditional on the reverse equivalence HTT Proposition 5.4.2.2 `(3) ⇒ (1)` (Hub `#3041`,
-Book `#1515`).
+smallness). `Chapter5/StronglySaturatedLiteralPresentability` states the lemma with the `Ind_κ`
+accessibility of HTT Definition 5.4.2.1.
 -/
 
 public section
