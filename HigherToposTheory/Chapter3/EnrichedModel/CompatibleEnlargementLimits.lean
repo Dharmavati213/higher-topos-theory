@@ -7,8 +7,8 @@ public import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementRefl
 # Homotopy limits under a compatible model enlargement
 
 The shared model presentation gives the actual injective lifting tests at
-an original-universe rank. Together with preservation of original-small
-limits, this gives the top-cone comparison in
+an original-universe rank and detects preservation of original-small
+limits. This gives the top-cone comparison in
 [HTT Corollary A.3.6.18](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=923).
 -/
 
@@ -29,13 +29,61 @@ variable {S : Type u} {S' : Type u'} [Category.{w} S] [Category.{max w v} S']
   [CartesianMonoidalCategory S'] [SymmetricCategory S'] [ModelCategory S']
   {hS : IsExcellentModelCategory S} {hS' : IsExcellentModelCategory S'}
   {J : S ⥤ S'} [J.Monoidal] (h : CompatibleModelEnlargement hS hS' J)
+
+include h
+
+/-- Full faithfulness gives the limit universal property on maps from each
+old object. The images of the shared generators detect the comparison isomorphism. -/
+theorem preservesLimits : PreservesLimitsOfSize.{w, w} J := by
+  let := hS.isLocallyPresentable
+  let := hS'.isLocallyPresentable
+  let : HasLimitsOfSize.{w, w} S := hasLimitsOfSize_of_isLocallyPresentable
+  let : HasLimitsOfSize.{max w v, max w v} S' := hasLimitsOfSize_of_isLocallyPresentable
+  let : HasLimitsOfSize.{w, w} S' := hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+  let ff := h.core.fullyFaithful
+  refine { preservesLimitsOfShape := fun {_} _ ↦ { preservesLimit := fun {D} ↦ ?_ } }
+  let k := limit.post D J
+  have hbij (X : S) : Function.Bijective (fun f : J.obj X ⟶ J.obj (limit D) ↦ f ≫ k) := by
+    constructor
+    · intro f g e
+      apply ff.homEquiv.symm.injective
+      apply limit.hom_ext
+      intro i
+      apply ff.map_injective
+      have hi := congrArg (fun l ↦ l ≫ limit.π (D ⋙ J) i) e
+      simpa only [J.map_comp, Functor.FullyFaithful.homEquiv_symm_apply,
+        Functor.FullyFaithful.map_preimage, Category.assoc, k, limit.post_π] using hi
+    · intro f
+      let c : Cone D :=
+        { pt := X
+          π :=
+            { app := fun i ↦ ff.preimage (f ≫ limit.π (D ⋙ J) i)
+              naturality := by
+                intro i j e
+                apply ff.map_injective
+                simp only [Functor.const_obj_obj, Functor.const_obj_map, Category.id_comp,
+                  J.map_comp, Functor.FullyFaithful.map_preimage, Category.assoc]
+                exact congrArg (f ≫ ·) (limit.w (D ⋙ J) e).symm } }
+      refine ⟨J.map (limit.lift D c), ?_⟩
+      apply limit.hom_ext
+      intro i
+      rw [Category.assoc, limit.post_π, ← J.map_comp, limit.lift_π]
+      exact ff.map_preimage _
+  have hgen := h.core.imageGen_isStrongGenerator
+  have : Mono k := (hgen.isSeparating.mono_iff k).2 (by
+    rintro _ ⟨X⟩
+    exact (hbij X.1).1)
+  have : IsIso k := hgen.isIso_of_mono k (by
+    rintro _ ⟨X⟩
+    exact (hbij X.1).2)
+  exact preservesLimit_of_isIso_post (F := D) (G := J)
+
+variable
   [∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorLeft X)]
   [∀ X : S, PreservesColimit (Functor.empty.{0} S) (tensorRight X)]
   [∀ X : S', PreservesColimit (Functor.empty.{0} S') (tensorLeft X)]
   [∀ X : S', PreservesColimit (Functor.empty.{0} S') (tensorRight X)]
   [(weakEquivalences S).IsMonoidal] [(weakEquivalences S').IsMonoidal]
-
-include h
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The enlarged injective replacement induces a weak equivalence on strict
@@ -102,7 +150,6 @@ theorem exists_injectiveFibrantReplacement_changeBaseLift
 section Limits
 
 variable [HasLimitsOfSize.{w, w} S] [HasLimitsOfSize.{max w v, max w v} S']
-  [PreservesLimitsOfSize.{w, w} J]
 
 set_option backward.isDefEq.respectTransparency false in
 /-- Compatible change of base preserves original-small homotopy limit cones. -/
@@ -126,6 +173,7 @@ theorem preservesHomotopyLimit_changeBaseLift
   let := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
   let : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
     hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+  let := h.preservesLimits
   refine changeBaseLift_preservesHomotopyLimit_of_compatibleReplacements J ?_
     h.exists_injectiveFibrantReplacement_changeBaseLift
   intro X Y f hf
@@ -151,7 +199,7 @@ theorem preservesHomotopyLimit_topCone_changeBaseLift
   exact h.preservesHomotopyLimit_changeBaseLift hD
 
 /-- The localized top cone is a homotopy limit for a compatible enlargement
-that preserves original-small limits, for any chosen enlarged localization interval. -/
+and any chosen enlarged localization interval. -/
 theorem largeLocalizedDiagram_isHomotopyLimit_of_interval_of_preservesLimits
     [IsMonoidalModelCategory S] [HasLimitsOfSize.{0, 0} S]
     [MonoidalClosed S]
