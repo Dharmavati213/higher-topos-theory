@@ -10,4 +10,7 @@ example : List Lean.Name := [
   ``orbitOuterCommaIso,
   ``orbitOuterCommaIso_projection,
   ``orbitOuterComma_limit_iff,
-  ``exists_orbitOuterIteratedLimit]
+  ``exists_orbitOuterIteratedLimit,
+  ``orbitOuterCommaTriangle,
+  ``orbitOuterCommaTriangle_eq,
+  ``exists_orbitOuterPointwiseLimit]

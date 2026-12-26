@@ -85,5 +85,21 @@ example :
     exists_orbitOuterIteratedLimit R (circleLoopSpaceDiagram 2 (TopCat.of (wielandCircle 2 2))) hE
   exact ⟨c, hc, hLim⟩
 
+-- The leg from the level-zero identity is the opposite of the actual projection.
+example :
+    orbitOuterCommaTriangle R s triangle =
+      (nerve.edgeMk (ObjectProperty.homMk
+        (Over.homMk (I.map π₀) (Category.comp_id _)) : t ⟶ s).op).edge :=
+  orbitOuterCommaTriangle_eq R s triangle
+
+example :
+    ∃ c : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj
+        (nerve (CostructuredArrow (outerProjection I R) s)).op) ⟶ spaces.{0},
+      IsLimitDiagram c ∧ IsLimitDiagram (liftedConeMap (includeProbe I R s) ≫ c) := by
+  obtain ⟨_, _, hE⟩ := exists_orbitOuterRightExtension R
+  obtain ⟨c, _, _, hLim, hFiber, _⟩ := exists_orbitOuterPointwiseLimit R
+    (circleLoopSpaceDiagram 2 (TopCat.of (wielandCircle 2 2))) hE s
+  exact ⟨c, hLim, hFiber⟩
+
 end
 end HigherToposTheoryExamples.WielandOuterSieveRightKan
