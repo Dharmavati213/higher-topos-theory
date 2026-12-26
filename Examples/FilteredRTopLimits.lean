@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter6.FilteredRTopLimits
+import HigherToposTheory.Chapter6.RTopSmallLimits
 import HigherToposTheory.Chapter6.CartesianSectionsGeometricDetection
 import HigherToposTheory.Chapter6.ContinuousOrdinalDiagrams
 import HigherToposTheory.Chapter6.ClassifiedToposFibrations
@@ -14,11 +15,12 @@ import HigherToposTheory.Chapter2.CartesianFibrations
 import LeanFormalizations.Quasicategories.CartesianFibrationOpposite
 
 /-!
-# Examples for filtered limits of ∞-topoi
+# Examples for limits of ∞-topoi
 
 The constant tower `N(ℕ)ᵒᵖ → RTop` at the presheaf ∞-topos on a point has a limit in `RTop`, and
 that limit is also a limit in `Ĉat∞` (HTT Theorem 6.3.3.1, both in the filtered-poset form and
-in the general form for the small filtered ∞-category `N(ℕ)`).
+in the general form for the small filtered ∞-category `N(ℕ)`). A diagram `N(ℕ) → RTop`, a shape
+whose opposite is not filtered, also has a limit in `RTop` (HTT Corollary 6.3.4.7).
 -/
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory MonoidalClosed
@@ -104,5 +106,18 @@ example :
   let h := FilteredRTopLimits.rTop_admitsFilteredLimits_and_preservesFilteredLimits
     (isFiltered_nerve_of_isDirected (ULift.{2} ℕ))
   ⟨h.1 _, h.2⟩
+
+/-- HTT Corollary 6.3.4.7 beyond filtered shapes: a diagram `N(ℕ) → RTop` (indexed by `N(ℕ)`
+itself, whose opposite is not filtered) has a limit in `RTop`. -/
+example (d : nerve (ULift.{2} ℕ) ⟶ (rTop.{0} : SSet.{2})) :
+    ∃ q : simplicialLeftCone (nerve (ULift.{2} ℕ)) ⟶ (rTop.{0} : SSet.{2}),
+      simplicialLeftConeDiagram.app _ ≫ q = d ∧ IsLimitDiagram q :=
+  RTopSmallLimits.admitsSmallLimits_rTop d
+
+/-- The constant `N(ℕ)`-diagram at the presheaf ∞-topos on a point has a limit in `RTop`. -/
+example : ∃ q : simplicialLeftCone (nerve (ULift.{2} ℕ)) ⟶ (rTop.{0} : SSet.{2}),
+    simplicialLeftConeDiagram.app _ ≫ q = SSet.const (toposVertex presheafTopos) ∧
+      IsLimitDiagram q :=
+  RTopSmallLimits.admitsSmallLimits_rTop _
 
 end HigherToposTheory.Examples.FilteredRTopLimits
