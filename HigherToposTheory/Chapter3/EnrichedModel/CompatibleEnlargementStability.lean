@@ -623,9 +623,12 @@ structure SharedSmallCore {C : Type u} {C' : Type u'}
     letI : Fact (Cardinal.lift.{v, w} rank).IsRegular := ⟨Cardinal.IsRegular.lift rank_regular.out⟩
     generator.map F ≤ isCardinalPresentable C' (Cardinal.lift.{v, w} rank)
 
-attribute [instance] SharedSmallCore.rank_regular SharedSmallCore.generator_small
+attribute [instance] SharedSmallCore.generator_small
 
 namespace SharedSmallCore
+
+-- Enable rank regularity where a shared core supplies the rank.
+attribute [scoped instance] rank_regular
 
 variable {C : Type u} {C' : Type u'} [Category.{w} C] [Category.{max w v} C']
   [IsLocallyPresentable.{w} C] [HasColimitsOfSize.{max w v, max w v} C']
@@ -1026,6 +1029,7 @@ def SharedSmallCore.liftEnriched
     SharedSmallCore (changeBaseLift.{w, v} J) := by
   let : IsLocallyPresentable.{w} (EnrichedCat.{w, u, w} S) :=
     EnrichedCocompleteness.locallyPresentable
+  have : Fact h.rank.IsRegular := h.rank_regular
   have : Fact (Cardinal.lift.{v, w} h.rank).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
   have : PreservesColimitsOfSize.{w, w} J := h.preservesColimits
   have : Small.{w} (Option (Subtype h.generator)) :=
@@ -2143,6 +2147,7 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
   have := hS'.hasColimitsOfSize_enrichedCat
   let L := changeBaseLift.{w, v} J
   let hCoreL : SharedSmallCore L := h.core.liftEnriched
+  have : Fact hCoreL.rank.IsRegular := hCoreL.rank_regular
   have : PreservesColimitsOfSize.{w, w} L := hCoreL.preservesColimits
   -- Step 1: Choose a `w`-small regular cardinal `μ_test ≥ h.core.rank` dominating all endpoints of
   -- `h.I₀`, `h.J₀`, `𝟙_ S`, and a very good cylinder `P₀` of `𝟙_ S`.
@@ -2717,7 +2722,7 @@ theorem exists_uniform_small_stabilityCardinal_of_core_bound
   have := hS.isLocallyPresentable_enrichedCat
   have := hT.hasColimitsOfSize_enrichedCat
   let core := e.core.liftEnriched
-  have : Fact (Cardinal.lift.{v, w} core.rank).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+  have : Fact (Cardinal.lift.{v, w} core.rank).IsRegular := ⟨Cardinal.IsRegular.lift core.rank_regular.out⟩
   have : Fact (Cardinal.lift.{v, w} μ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
   have := core.isCardinalLocallyPresentable_target
   have hle : core.rank ≤ μ := he.trans hσ
