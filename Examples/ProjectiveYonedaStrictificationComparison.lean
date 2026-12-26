@@ -1,6 +1,7 @@
 module
 
 import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
+import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter2.CoherentNerveEdge
@@ -200,6 +201,27 @@ example :
       (op ⦋1⦌) edge).obj coherentIntervalTarget) = _
     rw [presentation_adjunct]
     exact congrArg coefficient.obj ((coherentNerveEdge_target _).symm.trans unitEdge.property.2)
+
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let H := realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant
+    let c := realizationYonedaCylinder I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant coefficientBifibrant
+    let e₀ := ((IntervalCorrespondence.intervalFace (U.obj I) 0) ≫ c.hom).app
+      (op ⦋1⦌) (ULift.up edge)
+    let e₁ := ((IntervalCorrespondence.intervalFace (U.obj I) 1) ≫ c.hom).app
+      (op ⦋1⦌) (ULift.up edge)
+    e₀ = H.sourceInclusion.app (op ⦋1⦌)
+      ((projectiveYonedaDiagram I).app (op ⦋1⦌) (ULift.up edge)) ∧
+    e₁ = H.targetInclusion.app (op ⦋1⦌)
+      ((projectiveYonedaCoefficientDiagram I coefficient coefficientBifibrant).app
+        (op ⦋1⦌) (ULift.up edge)) := by
+  dsimp only
+  let c := realizationYonedaCylinder I tensor cotensor coefficient simplicialModel
+    coefficientCofibrant coefficientBifibrant
+  exact ⟨congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up edge)) c.atSource,
+    congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up edge)) c.atTarget⟩
 
 end WeightedArrow
 
