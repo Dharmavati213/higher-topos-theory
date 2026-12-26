@@ -5,6 +5,11 @@ import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 public import HigherToposTheory.Chapter1.QuillenAdjunctionLocalization
 import HigherToposTheory.Chapter1.BousfieldLocalizationDerived
 import all HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import HigherToposTheory.Chapter5.CombinatorialModelPresentability
+import HigherToposTheory.Chapter5.DerivedQuillenHomotopyCategories
+import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
+import all HigherToposTheory.Chapter5.LocalizationUniversalProperty
+import HigherToposTheory.Chapter7.LeftAdjointableSquares
 import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
@@ -261,5 +266,135 @@ theorem exists_commonWeightedLocalization
     ((modelWeakEquivalences loc.model).map (weakEquivalences (U P)).Q) (W[N]).Localization
   exact ⟨loc, hwM, hwN, hCombLoc, ⟨TP, hT⟩, hLM, jM, jN, hEqM ⟨hFull, hFaithful⟩, hEqN,
     ⟨ff.preimageIso compare⟩⟩
+
+open HigherToposTheory.SplitUniverseQuillen
+open ObjectPresentation (nerve bifibrantNerveToLocalization)
+open LeanFormalizations.Quasicategories EquivalenceCylinderBoundaryReduction
+
+private theorem homotopyCategoryComparison {A B : SSet.{u + 1}} [B.Quasicategory]
+    {f g : A ⟶ B} (h : AreHomotopic f g) :
+    Nonempty (mapHomotopyCategory f ≅ mapHomotopyCategory g) := by
+  obtain ⟨H, h₀, h₁, hH⟩ := exists_equivalenceCylinder_of_homotopic h
+  let η := simplicialHomotopyOfCylinder H h₀ h₁
+  refine ⟨homotopyNatIsoOfHomotopy η fun x ↦ ?_⟩
+  apply (isIso_homMk_iff_same_edge _).1
+  have he : (Edge.ofSimplicialObjectHomotopy η.toSimplicialObjectHomotopy x).edge =
+      cylinderEdge H x := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [simplicialHomotopy_component_yoneda η, cylinderEdge, Equiv.symm_apply_apply]
+    rfl
+  rw [he]
+  exact (isEquivalenceCylinder_iff H).1 hH x
+
+set_option hygiene false in
+local notation "BN" => ObjectPresentation.nerve.{u, u + 1}
+
+private theorem realizationLeftDerivedComparison
+    {D : Type (u + 1)} [Category.{u} D] [EnrichedOrdinaryCategory SSet.{u} D] [ModelCategory D]
+    [HasColimitsOfShape (Discrete (Index K)) D]
+    [HasColimitsOfShape (Discrete (Index K × Index K)) D] [HasCoequalizers D]
+    (T : EnrichedTensors SSet.{u} D) (S : EnrichedCotensors SSet.{u} D)
+    (g : EnrichedFunctor SSet.{u} (Index K) D) (hD : IsSimplicialModelCategory.{u} D)
+    (hg : ∀ x, IsCofibrant (g.obj x))
+    {f : projectivePresheafNerve K ⟶ BN (BifibrantCategory D)}
+    (hf : (realizationDerivedAdjunctionOnNerves K T S g hD hg).IsAssociatedLeft f) :
+    Nonempty (bifibrantNerveToLocalization
+        (forgetIsSimplicialModel (E := Pr (Index K))
+          (strictPresheafModel_isCombinatorial_leftProper_simplicial (Index K)).2.2) ⋙
+        (realizationQuillenOnForgetEnrichment K T S g hD hg).leftDerived ≅
+      mapHomotopyCategory f ⋙ bifibrantNerveToLocalization (forgetIsSimplicialModel hD)) := by
+  let H := realizationDerivedAdjunctionOnNerves K T S g hD hg
+  let : (projectivePresheafNerve K).Quasicategory := H.sourceQuasicategory
+  let : (BN (BifibrantCategory D)).Quasicategory := H.targetQuasicategory
+  obtain ⟨_, hr⟩ := H.exists_isAssociatedRight H.cartesian
+  obtain ⟨⟨P, hP⟩, ⟨Q, hQ⟩⟩ := And.intro hf hr
+  obtain ⟨α, -⟩ := ObjectPresentation.exists_derivedFunctor_comparison_onNerves
+    (adj := realizationForgetAdjunction K T S g) (realizationForgetQuillen K T S g hD hg)
+    (realizationObjectAdjunction T g S)
+    (forgetIsSimplicialModel (E := Pr (Index K))
+      (strictPresheafModel_isCombinatorial_leftProper_simplicial (Index K)).2.2)
+    (forgetIsSimplicialModel hD) P hP Q hQ
+  exact ⟨α⟩
+
+/-- The ordinary equivalence induced by a categorical equivalence of the actual native targets. -/
+def weightedTargetHomotopyEquivalence {e : BN (BifibrantCategory M) ⟶ BN (BifibrantCategory N)}
+    (hM : IsSimplicialModelCategory.{u} M) (hN : IsSimplicialModelCategory.{u} N)
+    (he : categoricalEquivalences e) : (W[M]).Localization ≌ (W[N]).Localization := by
+  let kM := bifibrantNerveToLocalization (forgetIsSimplicialModel hM)
+  let kN := bifibrantNerveToLocalization (forgetIsSimplicialModel hN)
+  let : (BN (BifibrantCategory M)).Quasicategory :=
+    CombinatorialModelPresentability.bifibrantNerve_quasicategory M (forgetIsSimplicialModel hM)
+  let : (BN (BifibrantCategory N)).Quasicategory :=
+    CombinatorialModelPresentability.bifibrantNerve_quasicategory N (forgetIsSimplicialModel hN)
+  let : (mapHomotopyCategory e).IsEquivalence :=
+    isEquivalence_hoFunctor_map_of_categoricalEquivalences he
+  exact kM.asEquivalence.symm.trans ((mapHomotopyCategory e).asEquivalence.trans kN.asEquivalence)
+
+/-- The coherent comparison of the two actual derived transitions induces an ordinary
+comparison on the weak-equivalence localizations, under the same target equivalence. -/
+theorem nonempty_weightedDerivedComparison
+    (hBifM : ∀ x, Bifibrant M (gM.obj x)) (hBifN : ∀ x, Bifibrant N (gN.obj x))
+    (hPresentable : IsPresentableQuasicategory.{u, u + 1} (BN (BifibrantCategory N)))
+    {e : BN (BifibrantCategory M) ⟶ BN (BifibrantCategory N)} (he : categoricalEquivalences e)
+    (hGenerators : AreHomotopic (projectiveYonedaCoefficientDiagram K gM hBifM ≫ e)
+      (projectiveYonedaCoefficientDiagram K gN hBifN)) :
+    Nonempty ((qM).leftDerived ⋙ (weightedTargetHomotopyEquivalence hM hN he).functor ≅
+      (qN).leftDerived) := by
+  let HM := realizationDerivedAdjunctionOnNerves K TM SM gM hM hgM
+  let HN := realizationDerivedAdjunctionOnNerves K TN SN gN hN hgN
+  let : (projectivePresheafNerve K).Quasicategory := HM.sourceQuasicategory
+  let : (BN (BifibrantCategory M)).Quasicategory := HM.targetQuasicategory
+  let : (BN (BifibrantCategory N)).Quasicategory := HN.targetQuasicategory
+  obtain ⟨f, hf⟩ := HM.exists_isAssociatedLeft HM.cocartesian
+  obtain ⟨g, hg⟩ := HN.exists_isAssociatedLeft HN.cocartesian
+  have h := areHomotopic_realizationDerived_comp_of_generators K TM SM gM hM hgM hBifM
+    TN SN gN hN hgN hBifN hf hg hPresentable he hGenerators
+  obtain ⟨θ⟩ := homotopyCategoryComparison h
+  obtain ⟨a⟩ := realizationLeftDerivedComparison K TM SM gM hM hgM hf
+  obtain ⟨b⟩ := realizationLeftDerivedComparison K TN SN gN hN hgN hg
+  let kP := bifibrantNerveToLocalization (forgetIsSimplicialModel (E := Pr (Index K))
+    (strictPresheafModel_isCombinatorial_leftProper_simplicial (Index K)).2.2)
+  let kM := bifibrantNerveToLocalization (forgetIsSimplicialModel hM)
+  let kN := bifibrantNerveToLocalization (forgetIsSimplicialModel hN)
+  let : (mapHomotopyCategory e).IsEquivalence := isEquivalence_hoFunctor_map_of_categoricalEquivalences he
+  let E := weightedTargetHomotopyEquivalence hM hN he
+  let eComp : kM ⋙ E.functor ≅ mapHomotopyCategory e ⋙ kN :=
+    kM.asEquivalence.funInvIdAssoc (mapHomotopyCategory e ⋙ kN)
+  let compare : kP ⋙ ((qM).leftDerived ⋙ E.functor) ≅ kP ⋙ (qN).leftDerived :=
+    (Functor.associator _ _ _).symm ≪≫ Functor.isoWhiskerRight a E.functor ≪≫
+    Functor.associator _ _ _ ≪≫ Functor.isoWhiskerLeft _ eComp ≪≫
+    (Functor.associator _ _ _).symm ≪≫
+    Functor.isoWhiskerRight ((IntervalCorrespondence.mapHomotopyCategoryCompIso f e).symm ≪≫ θ) kN ≪≫
+    b.symm
+  let ff := (kP.asEquivalence.congrLeft (E := (W[N]).Localization)).symm.fullyFaithfulFunctor
+  exact ⟨ff.preimageIso compare⟩
+
+/-- Coherent agreement on the canonical projective generators produces a single source
+localization for both actual weighted Quillen adjunctions. Their localized left derived
+functors compare under the equivalence induced by the specified native target map. -/
+theorem exists_commonWeightedLocalization_of_generators
+    (hCombM : IsCombinatorialModelCategory.{u} M)
+    (hBifM : ∀ x, Bifibrant M (gM.obj x)) (hBifN : ∀ x, Bifibrant N (gN.obj x))
+    (hPresentable : IsPresentableQuasicategory.{u, u + 1} (BN (BifibrantCategory N)))
+    {e : BN (BifibrantCategory M) ⟶ BN (BifibrantCategory N)} (he : categoricalEquivalences e)
+    (hGenerators : AreHomotopic (projectiveYonedaCoefficientDiagram K gM hBifM ≫ e)
+      (projectiveYonedaCoefficientDiagram K gN hBifN))
+    (hFull : (qM).rightDerived.Full) (hFaithful : (qM).rightDerived.Faithful) :
+    ∃ loc : LeftBousfieldLocalization (U (Pr (Index K))),
+      modelWeakEquivalences loc.model = (qM).leftDerivedInverted ∧
+      modelWeakEquivalences loc.model = (qN).leftDerivedInverted ∧
+      (letI := loc.model; IsCombinatorialModelCategory.{u} (U (Pr (Index K)))) ∧
+      (letI := loc.model; IsSimplicialModelCategory.{u} (U (Pr (Index K)))) ∧
+      (letI := loc.model; IsLeftProper (U (Pr (Index K)))) ∧
+      (letI := loc.model
+       ∃ jM : IsQuillenAdjunction (realizationAdjunctionOnForgetEnrichment K TM SM gM),
+       ∃ jN : IsQuillenAdjunction (realizationAdjunctionOnForgetEnrichment K TN SN gN),
+         jM.leftDerived.IsEquivalence ∧ jN.leftDerived.IsEquivalence ∧
+           Nonempty (jM.leftDerived ⋙ (weightedTargetHomotopyEquivalence hM hN he).functor ≅
+             jN.leftDerived)) := by
+  obtain ⟨comparison⟩ := nonempty_weightedDerivedComparison K TM SM gM hM hgM TN SN gN hN hgN
+    hBifM hBifN hPresentable he hGenerators
+  exact exists_commonWeightedLocalization K TM SM gM hM hgM TN SN gN hN hgN hCombM
+    (weightedTargetHomotopyEquivalence hM hN he) comparison hFull hFaithful
 
 end HigherToposTheory.ProjectiveYoneda

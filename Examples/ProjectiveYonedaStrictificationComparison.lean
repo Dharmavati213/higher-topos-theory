@@ -256,6 +256,12 @@ private local instance : ModelCategory (ForgetEnrichment SSet.{0} SSet.{0}) :=
 
 private abbrev nativeSpaces := ObjectPresentation.nerve (BifibrantCategory SSet.{0})
 
+private theorem nativeSpacesPresentable : IsPresentableQuasicategory.{0, 1} nativeSpaces :=
+  isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial SSet.{0}
+    (isCombinatorialModelCategory_forgetEnrichment SSet.{0}
+      SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory)
+    (forgetIsSimplicialModel simplicialModel)
+
 -- Compare two actual left transitions on the presheaf nerve of the walking arrow.
 set_option backward.isDefEq.respectTransparency false in
 example {f f' : projectivePresheafNerve I ⟶ nativeSpaces}
@@ -264,14 +270,9 @@ example {f f' : projectivePresheafNerve I ⟶ nativeSpaces}
     (hf' : (realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient simplicialModel
       coefficientCofibrant).IsAssociatedLeft f') :
     AreHomotopic f f' := by
-  have hPresentable : IsPresentableQuasicategory.{0, 1} nativeSpaces :=
-    isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial SSet.{0}
-      (isCombinatorialModelCategory_forgetEnrichment SSet.{0}
-        SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory)
-      (forgetIsSimplicialModel simplicialModel)
   have h := areHomotopic_realizationDerived_comp_of_generators I tensor cotensor coefficient
     simplicialModel coefficientCofibrant coefficientBifibrant tensor cotensor coefficient
-    simplicialModel coefficientCofibrant coefficientBifibrant hf hf' hPresentable
+    simplicialModel coefficientCofibrant coefficientBifibrant hf hf' nativeSpacesPresentable
     (e := 𝟙 nativeSpaces) (SSet.categoricalEquivalences.of_isIso _)
     (by rw [Category.comp_id]; exact AreHomotopic.refl _)
   simpa only [Category.comp_id] using h
@@ -291,12 +292,12 @@ example (hFull : walkingQuillen.rightDerived.Full) (hFaithful : walkingQuillen.r
       modelWeakEquivalences loc.model projectiveGeneratorArrow ↔
         IsIso (walkingQuillen.leftDerived.map ((weakEquivalences
           (ForgetEnrichment SSet.{0} P)).Q.map projectiveGeneratorArrow)) := by
-  let W := (weakEquivalences (ForgetEnrichment SSet.{0} SSet.{0})).Localization
-  let e : W ≌ W := CategoryTheory.Equivalence.refl
-  obtain ⟨loc, hW, -⟩ := exists_commonWeightedLocalization I tensor cotensor coefficient
+  obtain ⟨loc, hW, -⟩ := exists_commonWeightedLocalization_of_generators I tensor cotensor coefficient
     simplicialModel coefficientCofibrant tensor cotensor coefficient simplicialModel
     coefficientCofibrant SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory
-    e (Functor.rightUnitor _) hFull hFaithful
+    coefficientBifibrant coefficientBifibrant nativeSpacesPresentable
+    (e := 𝟙 nativeSpaces) (SSet.categoricalEquivalences.of_isIso _)
+    (by rw [Category.comp_id]; exact AreHomotopic.refl _) hFull hFaithful
   exact ⟨loc, by rw [hW]; rfl⟩
 
 end WeightedArrow
