@@ -2,12 +2,14 @@ module
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter4.SpacesLimitExistence
+import HigherToposTheory.Chapter6.ConnectivityLocalization
 import HigherToposTheory.Chapter6.ConnectivityUniverseLift
 import HigherToposTheory.Chapter6.GeneralizedHypercoverings
 import HigherToposTheory.Chapter6.Hypercoverings
 import HigherToposTheory.Chapter6.InfinityToposIsSemitopos
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.HypercoverRealization
+import HigherToposTheory.Chapter7.InfinityToposConnectivityAmbient
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.SkyscraperSheaves
 import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
@@ -120,6 +122,19 @@ example :
   exact not_isIso_twoToOne ((isTruncatedMorphism_neg_two_iff_isIso _).1
     ((IndAmbient.isTruncatedMorphism_liftEdge_iff _ _).1
       ((isTruncatedMorphism_neg_two_iff_isIso e).2 he)))
+
+/-- The effective-epimorphism test by discrete targets applies to the
+two-to-one map of presheaves in ambient universe `2`. -/
+example : ∀ T : P _⦋0⦌, IsTruncatedObject 0 T → Function.Injective
+    fun φ : HomotopyCategory.mk _ ⟶ HomotopyCategory.mk T ↦ homMk cover ≫ φ := by
+  have hP : IsInfinityTopos.{0, 2} P := InfinityToposIsSemitopos.isInfinityTopos_presheaves _
+  let : ((SSet.uliftFunctor.{2, 1}).obj spaces.{0}).Quasicategory :=
+    (LeanFormalizations.Quasicategories.quasicategory_ulift_iff _).2 inferInstance
+  have hEff := (IndAmbient.isEffectiveEpimorphism_liftEdge_iff.{1, 2} _).2
+    isEffectiveEpimorphism_twoToOne
+  exact (hP.connectivityAmbient_anyUniverse.isEffectiveEpimorphism_iff_injective cover).1
+    (hEff.map_of_leftExact_leftAdjoint (isLeftExact_of_isIso eval.inv)
+      (isQuasicategoryLeftAdjoint_of_iso eval.symm))
 
 /-- **Positive witness 1 (non-trivial Čech hypercovering in `spaces.{0}`).**
 The Čech nerve of `twoToOne : discreteKan Bool ⟶ discreteKan PUnit` is an effective hypercovering
