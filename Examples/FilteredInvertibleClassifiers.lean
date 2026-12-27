@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter3.EnrichedModel.FilteredInvertibleClassifiers
+import HigherToposTheory.Chapter3.EnrichedModel.ImageInvertibleClassifiers
 import HigherToposTheory.Chapter3.EnrichedModel.TrivialExcellentModelCategory
 import Mathlib.CategoryTheory.Limits.Shapes.Preorder.Fin
 import Mathlib.CategoryTheory.Monoidal.Closed.Types
@@ -87,6 +88,44 @@ example :
       rw [Subsingleton.elim u (𝟙 (0 : Fin 2)), diagram.map_id, Category.comp_id] at h
       exact h))
   · decide
+
+/-- A prescribed classifier with distinct endpoints factors through a finitely
+presentable-stage presentation. Its two endpoints remain distinct at the image stage. -/
+example : ∃ (Y : A) (g : arrow ⟶ Y) (q : Y ⟶ walkingIsomorphism (Type)),
+    g ≫ q = inclusion ∧ IsIso (localizedClassifiedEdge g) ∧
+      g.obj WalkingArrow.Obj.source ≠ g.obj WalkingArrow.Obj.target := by
+  let excellent := isExcellentModelCategory_trivial (Type)
+  let := excellent.preservesColimits_tensorLeft
+  let := excellent.preservesColimits_tensorRight
+  let := excellent.hasColimitsOfSize_enrichedCat
+  let := localPointsAccessible
+  let : IsCardinalPresentable (𝟙_ (Type)) Cardinal.aleph0 :=
+    (hasCardinalLT_of_finite (PUnit : Type) Cardinal.aleph0 le_rfl).isCardinalPresentable
+  let P := ObjectProperty.singleton (PUnit : Type)
+  let : ObjectProperty.Small.{0} P := inferInstance
+  let : Small.{0} (Option (Subtype P)) :=
+    small_of_injective ((equivShrink.{0} (Subtype P)).optionCongr).injective
+  let : IsCardinalLocallyPresentable A Cardinal.aleph0 :=
+    (IsCardinalLocallyPresentable.iff_exists_isStrongGenerator _ _).2
+      ⟨ObjectProperty.ofObj (generatorFamily P), inferInstance,
+        generatorFamily_isStrongGenerator Types.isStrongGenerator_punit, by
+          rintro _ ⟨_ | K⟩
+          · exact point_isCardinalPresentable Cardinal.aleph0
+          · have : IsCardinalPresentable K.val Cardinal.aleph0 := by
+              have hK := (ObjectProperty.singleton_iff _ _).1 K.property
+              rw [← hK]
+              exact (hasCardinalLT_of_finite (PUnit : Type) Cardinal.aleph0 le_rfl).isCardinalPresentable
+            exact walking_isCardinalPresentable Cardinal.aleph0 K.val⟩
+  let : IsIso (localizedClassifiedEdge inclusion) := isIso_localizedClassifiedEdge_walkingArrowToIsomorphism
+  obtain ⟨Y, g, q, hg, hIso⟩ := exists_image_factorization_of_invertibleClassifier
+    (𝟭 A) Cardinal.aleph0 (fun Y _ ↦ ⟨Y, ⟨Iso.refl _⟩⟩) inclusion
+  refine ⟨Y, g, q, hg, hIso, ?_⟩
+  intro h
+  have hs := congrArg (fun F : arrow ⟶ walkingIsomorphism (Type) ↦ F.obj WalkingArrow.Obj.source) hg
+  have ht := congrArg (fun F : arrow ⟶ walkingIsomorphism (Type) ↦ F.obj WalkingArrow.Obj.target) hg
+  change q.obj (g.obj WalkingArrow.Obj.source) = WalkingIsomorphismObject.source at hs
+  change q.obj (g.obj WalkingArrow.Obj.target) = WalkingIsomorphismObject.target at ht
+  cases hs.symm.trans ((congrArg q.obj h).trans ht)
 
 end
 
