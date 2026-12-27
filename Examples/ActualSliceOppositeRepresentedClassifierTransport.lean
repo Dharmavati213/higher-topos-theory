@@ -47,19 +47,21 @@ theorem exists_actualSliceOppositeRepresentedClassifierTransport_finiteInclusion
         (SSet.const (q.app (op ⦋0⦌) w) : (Δ[0] : SSet.{2}) ⟶ catInfinity.{1}.op)
       ∃ (i : T ⟶ P) (f : T ⟶ (Over.pullback b).obj Q) (M : Over S)
         (g₀ : M ⟶ Q) (g₁ : M ⟶ Q') (z : T ⟶ (Over.pullback b).obj M)
-        (s : T ⟶ (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj X))),
+        (s : P ⟶ (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj X))),
+        RightFibrationPointwiseEquivalence s ∧
         f.left ≫ pullback.fst Q.hom b ≫ pullback.fst π q = (i ≫ m).left ≫ pullback.fst p' χ' ≫ t ∧
         SimplicialHomotopicOver (z ≫ (Over.pullback b).map g₀) f ∧
-        z ≫ (Over.pullback b).map g₁ = s ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion X) := by
+        z ≫ (Over.pullback b).map g₁ = i ≫ s ≫
+          (Over.pullback b).map (lTopInverseImageCoefficientInclusion X) := by
   obtain ⟨ψ, hψ, h⟩ := Examples.ActualSliceRawRepresentedGraph.exists_rawRepresentedGraphComparison_finiteInclusion
   refine ⟨ψ, hψ, ?_⟩
   intro B S U a T K b k d P q w Q χ D X Q' χ' w' p' m t π
   dsimp only at h
   obtain ⟨d', m', _, _, _, _⟩ := h
   let i : T ⟶ P := d' ≫ m'
-  obtain ⟨f, M, g₀, g₁, z, s, hF, _, _, _, hL, hR⟩ :=
+  obtain ⟨f, M, g₀, g₁, z, s, hF, _, _, _, hL, hR, hs⟩ :=
     exists_actualSliceOppositeRepresentedClassifier_transport ψ K
-  refine ⟨i, i ≫ f, M, g₀, g₁, i ≫ z, i ≫ s, ?_, ?_, ?_⟩
+  refine ⟨i, i ≫ f, M, g₀, g₁, i ≫ z, s, hs, ?_, ?_, ?_⟩
   · change (i.left ≫ f.left) ≫ pullback.fst Q.hom b ≫ pullback.fst π q =
       (i.left ≫ m.left) ≫ pullback.fst p' χ' ≫ t
     simpa only [Category.assoc] using congrArg (i.left ≫ ·) hF

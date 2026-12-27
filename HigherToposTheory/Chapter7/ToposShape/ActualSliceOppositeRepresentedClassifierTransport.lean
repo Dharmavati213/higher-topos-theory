@@ -8,6 +8,9 @@ import all HigherToposTheory.Chapter7.ToposShape.ActualSliceLiteralCoefficientCo
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
 import all HigherToposTheory.Chapter7.ToposShape.LTopSliceCoefficients
 import all HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceStrictClassifierMap
+import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
+import HigherToposTheory.Chapter2.HFinalInvariance
 
 /-!
 # The actual represented source in the opposite inverse-image chart
@@ -53,93 +56,6 @@ private theorem lTopOpVertex_actualSliceRawClassifierCoefficient
   change catInfinity.vertexEquiv.symm (⟨D.1, _⟩ : SmallQuasicategory.{u + 1}) = z.val
   exact Equiv.symm_apply_apply catInfinity.vertexEquiv z.val
 
-set_option maxHeartbeats 550000 in
-set_option backward.isDefEq.respectTransparency false in
-private theorem isInverseImageOpEdge_opposite_lTopProjectedEdge
-    (g : (Δ[1] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op) :
-    isInverseImageOpEdge (g ≫ lTopOppositeClassifier.{u}) := by
-  let v := SSet.opFunctor.map LTop.{u}.ι
-  let e := g ≫ v
-  have hV (n : Fin 2) : SSet.opObjEquiv (edgeVertex e n) ∈ LTop.{u}.obj (op ⦋0⦌) := by
-    exact (SSet.opObjEquiv (edgeVertex g n)).property
-  have hMem : SSet.yonedaEquiv
-      (opEdgeMap e ≫ SSet.opFunctorCompOpFunctorIso.hom.app catInfinity.{u + 1}) ∈
-        LTop.{u}.obj (op ⦋1⦌) := by
-    rw [yonedaEquiv_opEdgeMap_comp_opOpIso]
-    exact (SSet.opObjEquiv (SSet.yonedaEquiv g)).property
-  have h := (isInverseImageOpEdge_op_catInfinityOpposite_iff e (hV 0) (hV 1)).2 hMem
-  have hq : lTopOppositeClassifier.{u} = v ≫ classifierOppositeMap.{u + 1} := by
-    unfold lTopOppositeClassifier classifierOppositeMap
-    exact SSet.opFunctor.map_comp _ _
-  rw [hq, ← Category.assoc]
-  exact h
-
-set_option maxHeartbeats 700000 in
-set_option backward.isDefEq.respectTransparency false in
-private theorem overVertexEdge_postcomp_eqToHom_of_point
-    {X Y : SSet.{v}} (p : (Δ[0] : SSet.{v}) ⟶ X) (f : X ⟶ Y) (w : Y _⦋0⦌)
-    (h : p ≫ f = SSet.const w) (x : (simplicialOvercategory p) _⦋0⦌) :
-    overVertexEdge w (((simplicialOvercategoryPostcomp p f ≫
-      eqToHom (congrArg simplicialOvercategory h)).app (op ⦋0⦌)) x) =
-        ((simplicialJoinStdIso 0 0).inv ≫ (simplicialOvercategoryVertexEquiv p x).val) ≫ f := by
-  have hEq : ∀ {p₁ p₂ : (Δ[0] : SSet.{v}) ⟶ Y} (H : p₁ = p₂)
-      (y : (simplicialOvercategory p₁) _⦋0⦌),
-      (simplicialOvercategoryVertexEquiv p₂
-        ((eqToHom (congrArg simplicialOvercategory H)).app (op ⦋0⦌) y)).val =
-          (simplicialOvercategoryVertexEquiv p₁ y).val := by rintro _ _ rfl _; rfl
-  dsimp only [overVertexEdge]
-  change (simplicialJoinStdIso 0 0).inv ≫
-    (simplicialOvercategoryVertexEquiv (SSet.const w) ((eqToHom
-      (congrArg simplicialOvercategory h)).app (op ⦋0⦌)
-        ((simplicialOvercategoryPostcomp p f).app (op ⦋0⦌) x))).val = _
-  rw [hEq h, simplicialOvercategoryVertexEquiv_apply_val, ← SSet.yonedaEquiv_symm_comp,
-    simplicialOvercategoryHomEquiv_postcomp, ← simplicialOvercategoryVertexEquiv_apply_val,
-    Category.assoc]
-
-set_option maxHeartbeats 1050000 in
-set_option backward.isDefEq.respectTransparency false in
-private theorem isInverseImageOpEdge_actualSliceOppositeRepresentedVertex
-    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
-    let B := sliceClassifierSpaces.{u}
-    let b := actualSliceOppositeBase ψ
-    let k : B _⦋0⦌ := ULift.up K
-    let d : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const k
-    let p := simplicialOvercategoryProjection (d ≫ b)
-    let Q := (Over.pullback b).obj (Over.mk p)
-    let χ := actualSliceRawClassifierDiagram ψ
-    let D := actualSliceRawClassifierCoefficient ψ K
-    let χ' := χ ≫ classifierOppositeMap
-    let w' := categoricalClassifierVertex (oppositeCoefficient D)
-    let p' := simplicialOvercategoryProjection (SSet.const w' : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
-    let m := actualSliceClassifierForgetToRawCoefficient ψ K ≫ classifierCoefficientOppositeMap χ D
-    ∀ x : Q.left _⦋0⦌,
-      isInverseImageOpEdge (overVertexEdge w' ((pullback.fst p' χ').app (op ⦋0⦌)
-        (m.left.app (op ⦋0⦌) x))) := by
-  intro B b k d p Q χ D χ' w' p' m x
-  let v := SSet.opFunctor.map LTop.{u}.ι
-  let w := categoricalClassifierVertex D
-  let q := simplicialOvercategoryProjection (SSet.const w : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
-  let g := actualSliceClassifierForgetToRawCoefficient ψ K
-  let G := classifierCoefficientOppositeMap χ D
-  let y := (pullback.fst p b).app (op ⦋0⦌) x
-  let z := g.left.app (op ⦋0⦌) x
-  let eL : (Δ[1] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op :=
-    (simplicialJoinStdIso 0 0).inv ≫ (simplicialOvercategoryVertexEquiv (d ≫ b) y).val
-  let h : (d ≫ b) ≫ v = SSet.const w :=
-    (Category.assoc _ _ _).trans (actualSliceRawClassifierPoint_eq ψ K)
-  let f := simplicialOvercategoryPostcomp (d ≫ b) v ≫ eqToHom (congrArg simplicialOvercategory h)
-  have hGF : g.left ≫ pullback.fst q χ = pullback.fst p b ≫ f := pullback.lift_fst _ _ _
-  have hCoord := congrArg (fun s : Q.left ⟶ simplicialOvercategory
-    (SSet.const w : Δ[0] ⟶ catInfinity.{u + 1}.op) ↦ s.app (op ⦋0⦌) x) hGF
-  change (pullback.fst q χ).app (op ⦋0⦌) z = f.app (op ⦋0⦌) y at hCoord
-  have hEdge : overVertexEdge w ((pullback.fst q χ).app (op ⦋0⦌) z) = eL ≫ v := by
-    rw [hCoord]
-    exact overVertexEdge_postcomp_eqToHom_of_point (d ≫ b) v w h y
-  change isInverseImageOpEdge (overVertexEdge w' ((pullback.fst p' χ').app (op ⦋0⦌)
-    (G.left.app (op ⦋0⦌) z)))
-  rw [classifierCoefficientOppositeMap_vertex χ D z, hEdge, Category.assoc]
-  exact isInverseImageOpEdge_opposite_lTopProjectedEdge eL
-
 /-- The pullback of the categorical coefficient represented by a geometric classifier point after taking opposites. -/
 abbrev lTopOppositeRepresentedCoefficientAt
     (w : ((LTop.{u} : SSet.{u + 2}).op) _⦋0⦌) :
@@ -184,9 +100,107 @@ theorem actualSliceOppositeClassifierPoint_eq
   rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hVertex
   exact hVertex.symm
 
+set_option backward.isDefEq.respectTransparency false in
+private theorem actualSliceRestrictedOppositeSpan
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
+    let w := (actualSliceOppositeBase ψ).app (op ⦋0⦌) (ULift.up K)
+    let Q := lTopOppositeRepresentedCoefficientAt w
+    let Pred := lTopOppositeRepresentedCoefficientAtPredicate w
+    let X := (actualSliceRawClassifierCoefficient ψ K).1
+    Nonempty (RestrictedRightFibrationSpan (vertexRestrictionInclusion Q Pred)
+      (lTopInverseImageCoefficientInclusion X)) := by
+  intro w Q Pred X
+  have h := lTopOpVertex_actualSliceRawClassifierCoefficient ψ K
+  change lTopOpVertex X _ = w at h
+  change Nonempty (RestrictedRightFibrationSpan
+    (vertexRestrictionInclusion (lTopOppositeRepresentedCoefficientAt w)
+      (lTopOppositeRepresentedCoefficientAtPredicate w)) (lTopInverseImageCoefficientInclusion X))
+  rw [← h]
+  exact (rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span X
+    (isInfinityTopos_actualSliceRawClassifierCoefficient ψ K)).2.1
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem simplicialOvercategoryHomEquiv_postcomp_eqToHom
+    {K A C D : SSet.{v}} {p : K ⟶ C} {f : C ⟶ D} {q : K ⟶ D}
+    (h : p ≫ f = q) (s : A ⟶ simplicialOvercategory p) :
+    (simplicialOvercategoryHomEquiv q A (s ≫ simplicialOvercategoryPostcomp p f ≫
+      eqToHom (congrArg simplicialOvercategory h))).val =
+      (simplicialOvercategoryHomEquiv p A s).val ≫ f := by
+  rw [← Category.assoc, simplicialOvercategory_eqToHom_homEquiv h, simplicialOvercategoryHomEquiv_postcomp]
+
 set_option maxHeartbeats 1000000 in
 set_option backward.isDefEq.respectTransparency false in
-private theorem exists_actualSliceRestrictedOppositeImage
+private theorem actualSliceOpposite_raw_projection_eq
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
+    let B := sliceClassifierSpaces.{u}
+    let b := actualSliceOppositeBase ψ
+    let k : B _⦋0⦌ := ULift.up K
+    let d : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const k
+    let p := simplicialOvercategoryProjection (d ≫ b)
+    let q := lTopOppositeClassifier.{u}
+    let w := b.app (op ⦋0⦌) k
+    let χ := actualSliceRawClassifierDiagram ψ
+    let D := actualSliceRawClassifierCoefficient ψ K
+    let χ' := χ ≫ classifierOppositeMap
+    let w' := categoricalClassifierVertex (oppositeCoefficient D)
+    let p' := simplicialOvercategoryProjection (SSet.const w' : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+    let m := actualSliceClassifierForgetToRawCoefficient ψ K ≫ classifierCoefficientOppositeMap χ D
+    let h := actualSliceOppositeClassifierPoint_eq ψ K
+    let t := eqToHom (congrArg (fun y : (catInfinity.{u + 1}.op) _⦋0⦌ ↦
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) h)
+    let e := congrArg (· ≫ q) (SSet.const_comp k b) |>.trans (SSet.const_comp w q)
+    m.left ≫ pullback.fst p' χ' ≫ t = pullback.fst p b ≫
+      simplicialOvercategoryPostcomp (d ≫ b) q ≫ eqToHom (congrArg simplicialOvercategory e) := by
+  intro B b k d p q w χ D χ' w' p' m h t e
+  let v := SSet.opFunctor.map LTop.{u}.ι
+  let σ := classifierOppositeMap.{u + 1}
+  let c := categoricalClassifierVertex D
+  let p₀ := simplicialOvercategoryProjection (SSet.const c : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+  let g := actualSliceClassifierForgetToRawCoefficient ψ K
+  let G := classifierCoefficientOppositeMap χ D
+  let e₀ : (d ≫ b) ≫ v = SSet.const c :=
+    (Category.assoc _ _ _).trans (actualSliceRawClassifierPoint_eq ψ K)
+  let e₁ := classifierOppositeMap_coeffPoint D
+  let f₀ := simplicialOvercategoryPostcomp (d ≫ b) v ≫ eqToHom (congrArg simplicialOvercategory e₀)
+  let f₁ := simplicialOvercategoryPostcomp (SSet.const c) σ ≫ eqToHom (congrArg simplicialOvercategory e₁)
+  have hq : v ≫ σ = q := by
+    unfold v σ q classifierOppositeMap lTopOppositeClassifier
+    exact (SSet.opFunctor.map_comp _ _).symm
+  have h₀ : g.left ≫ pullback.fst p₀ χ = pullback.fst p b ≫ f₀ := pullback.lift_fst _ _ _
+  have h₁ : G.left ≫ pullback.fst p' χ' = pullback.fst p₀ χ ≫ f₁ := pullback.lift_fst _ _ _
+  have h₂ : m.left ≫ pullback.fst p' χ' ≫ t = ((pullback.fst p b ≫ f₀) ≫ f₁) ≫ t := by
+    change (g.left ≫ G.left) ≫ pullback.fst p' χ' ≫ t = _
+    simp only [Category.assoc, ← Category.assoc G.left, h₁, ← Category.assoc g.left, h₀]
+  rw [h₂]
+  apply (simplicialOvercategoryHomEquiv (SSet.const (q.app (op ⦋0⦌) w)) _).injective
+  apply Subtype.ext
+  have eh : (SSet.const w' : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op) =
+      SSet.const (q.app (op ⦋0⦌) w) := congrArg SSet.const h
+  change (simplicialOvercategoryHomEquiv _ _ (_ ≫ eqToHom (congrArg simplicialOvercategory eh))).val = _
+  rw [simplicialOvercategory_eqToHom_homEquiv eh, simplicialOvercategoryHomEquiv_postcomp_eqToHom e,
+    simplicialOvercategoryHomEquiv_postcomp_eqToHom e₁, simplicialOvercategoryHomEquiv_postcomp_eqToHom e₀,
+    Category.assoc, hq]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem simplicialOvercategoryPostcomp_source_eqToHom
+    {K X Y : SSet.{v}} {x y : K ⟶ X} (h : x = y) (f : X ⟶ Y) :
+    eqToHom (congrArg simplicialOvercategory h) ≫ simplicialOvercategoryPostcomp y f =
+      simplicialOvercategoryPostcomp x f ≫
+        eqToHom (congrArg simplicialOvercategory (congrArg (· ≫ f) h)) := by
+  subst y
+  simp
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_literalRestrictedCoefficientPostcompAt
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
+    HasLTopRestrictedCoefficientPostcompAt ((actualSliceOppositeBase ψ).app (op ⦋0⦌) (ULift.up K)) := by
+  rw [← lTopOpVertex_actualSliceRawClassifierCoefficient ψ K]
+  exact (rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span _
+    (isInfinityTopos_actualSliceRawClassifierCoefficient ψ K)).2.2
+
+set_option maxHeartbeats 900000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_actualSliceLiteralRestrictedLeg
     (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
     let B := sliceClassifierSpaces.{u}
     let b := actualSliceOppositeBase ψ
@@ -208,93 +222,57 @@ private theorem exists_actualSliceRestrictedOppositeImage
     let h := actualSliceOppositeClassifierPoint_eq ψ K
     let t := eqToHom (congrArg (fun y : (catInfinity.{u + 1}.op) _⦋0⦌ ↦
       simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) h)
-    let π := simplicialOvercategoryProjection (SSet.const (q.app (op ⦋0⦌) w) :
-      (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+    let π := simplicialOvercategoryProjection (SSet.const (q.app (op ⦋0⦌) w) : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
     ∃ F : P ⟶ (Over.pullback b).obj Q',
+      RightFibrationPointwiseEquivalence F ∧
       (F ≫ (Over.pullback b).map (vertexRestrictionInclusion Q Pred)).left ≫
         pullback.fst Q.hom b ≫ pullback.fst π q = m.left ≫ pullback.fst p' χ' ≫ t := by
   intro B b k d p P q w Q Pred Q' χ D χ' w' p' m h t π
-  let v := q.app (op ⦋0⦌) w
-  have hProjection : t ≫ π = p' :=
-    simplicialOvercategory_eqToHom_projection (congrArg SSet.const h)
-  have hχ : χ' = b ≫ q := by
-    have hq : q = SSet.opFunctor.map LTop.{u}.ι ≫ classifierOppositeMap := by
-      change SSet.opFunctor.map (LTop.{u}.ι ≫ catInfinityOpposite.{u + 1}) = _
-      exact SSet.opFunctor.map_comp _ _
-    change (b ≫ SSet.opFunctor.map LTop.{u}.ι) ≫ classifierOppositeMap = _
-    rw [Category.assoc, hq]
-  let r := m.left ≫ pullback.fst p' χ'
-  have hr : r ≫ p' = P.hom ≫ χ' := by
-    have hm : m.left ≫ pullback.snd p' χ' = P.hom := m.w
-    change m.left ≫ pullback.fst p' χ' ≫ p' = _
-    rw [pullback.condition, ← Category.assoc, hm]
-  let g : P.left ⟶ Q.left := pullback.lift (r ≫ t) (P.hom ≫ b) (by
-    change (r ≫ t) ≫ π = (P.hom ≫ b) ≫ q
-    rw [Category.assoc, hProjection, hr, hχ, Category.assoc])
-  have hg₀ : g ≫ pullback.fst π q = r ≫ t := pullback.lift_fst _ _ _
-  have hg₁ : g ≫ Q.hom = P.hom ≫ b := pullback.lift_snd _ _ _
-  have hRet {y₀ y₁ : (catInfinity.{u + 1}.op) _⦋0⦌} (e : y₀ = y₁)
-      (z : (simplicialOvercategory (SSet.const y₀ : Δ[0] ⟶ catInfinity.{u + 1}.op)) _⦋0⦌) :
-      overVertexEdge y₁ ((eqToHom (congrArg (fun (y : (catInfinity.{u + 1}.op) _⦋0⦌) ↦
-        simplicialOvercategory (SSet.const y : Δ[0] ⟶ catInfinity.{u + 1}.op)) e)).app (op ⦋0⦌) z) =
-        overVertexEdge y₀ z := by
-    subst y₁
-    simp
-  have hgMem (x : P.left _⦋0⦌) : Pred (g.app (op ⦋0⦌) x) := by
-    change isInverseImageOpEdge (overVertexEdge v ((pullback.fst π q).app (op ⦋0⦌) (g.app (op ⦋0⦌) x)))
-    have hVert := congrArg (fun f : P.left ⟶ simplicialOvercategory
-      (SSet.const v : Δ[0] ⟶ catInfinity.{u + 1}.op) ↦ f.app (op ⦋0⦌) x) hg₀
-    change (pullback.fst π q).app (op ⦋0⦌) (g.app (op ⦋0⦌) x) =
-      t.app (op ⦋0⦌) (r.app (op ⦋0⦌) x) at hVert
-    rw [hVert]
-    change isInverseImageOpEdge (overVertexEdge v (t.app (op ⦋0⦌) (r.app (op ⦋0⦌) x)))
-    rw [show t = _ from rfl, hRet h]
-    exact isInverseImageOpEdge_actualSliceOppositeRepresentedVertex ψ K x
-  have hRange : Subcomplex.range g ≤ vertexSubcomplex Q.left Pred := by
-    rintro ⟨n⟩ _ ⟨x, rfl⟩ k'
-    rw [← NatTrans.naturality_apply g k'.op x]
-    exact hgMem _
-  let g' : P.left ⟶ Q'.left := Subcomplex.lift g hRange
-  have hg' : g' ≫ Q'.hom = P.hom ≫ b := by
-    change g' ≫ (vertexSubcomplex Q.left Pred).ι ≫ Q.hom = _
-    rw [Subcomplex.lift_ι_assoc, hg₁]
-  let F : P ⟶ (Over.pullback b).obj Q' := Over.homMk
-    (pullback.lift g' P.hom hg') (pullback.lift_snd _ _ _)
-  refine ⟨F, ?_⟩
-  let ι := vertexRestrictionInclusion Q Pred
-  have hInc : ((Over.pullback b).map ι).left ≫ pullback.fst Q.hom b = pullback.fst Q'.hom b ≫ ι.left :=
+  let S := (LTop.{u} : SSet.{u + 2}).op
+  let U := Over.pullback b
+  let d₀ : (Δ[0] : SSet.{u + 2}) ⟶ S := SSet.const w
+  have hd : d ≫ b = d₀ := SSet.const_comp k b
+  let p₀ := simplicialOvercategoryProjection d₀
+  let E : Over.mk p ≅ Over.mk p₀ :=
+    Over.isoMk (eqToIso (congrArg simplicialOvercategory hd))
+      (simplicialOvercategory_eqToHom_projection hd)
+  obtain ⟨f, hf, hfe⟩ := exists_literalRestrictedCoefficientPostcompAt ψ K
+  let F : P ⟶ U.obj Q' := (U.mapIso E).hom ≫ U.map f
+  let : S.Quasicategory := quasicategory_op (X := (LTop.{u} : SSet.{u + 2}))
+  have h₀ : rightFibrations (Over.mk p).hom :=
+    (isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _)
+  have h₁ : rightFibrations (Over.mk p₀).hom :=
+    (isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _)
+  obtain ⟨R⟩ := actualSliceRestrictedOppositeSpan ψ K
+  have h₂ : rightFibrations Q'.hom := R.restrictedSourceRightFibration
+  have hPull {A : Over S} (hA : rightFibrations A.hom) : rightFibrations (U.obj A).hom :=
+    rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hA
+  have hpw : RightFibrationPointwiseEquivalence F :=
+    rightFibrationPointwiseEquivalence_comp (hPull h₀) (hPull h₁) (hPull h₂)
+      (rightFibrationPointwiseEquivalence_of_iso (U.mapIso E))
+      (rightFibrationPointwiseEquivalence_baseChange b h₁ h₂ hf)
+  refine ⟨F, hpw, ?_⟩
+  let i := vertexRestrictionInclusion Q Pred
+  have hpull {A C : Over S} (j : A ⟶ C) :
+      (U.map j).left ≫ pullback.fst C.hom b = pullback.fst A.hom b ≫ j.left :=
     pullback.lift_fst _ _ _
-  change (F.left ≫ ((Over.pullback b).map ι).left) ≫ pullback.fst Q.hom b ≫ pullback.fst π q = _
-  rw [Category.assoc, ← Category.assoc (((Over.pullback b).map ι).left), hInc,
-    Category.assoc, ← Category.assoc F.left]
-  change (pullback.lift g' P.hom hg' ≫ pullback.fst Q'.hom b) ≫
-    (vertexSubcomplex Q.left Pred).ι ≫ pullback.fst π q = _
-  rw [pullback.lift_fst, Subcomplex.lift_ι_assoc, hg₀]
-  rfl
-
-set_option backward.isDefEq.respectTransparency false in
-private theorem actualSliceRestrictedOppositeSpan
-    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
-    let w := (actualSliceOppositeBase ψ).app (op ⦋0⦌) (ULift.up K)
-    let Q := lTopOppositeRepresentedCoefficientAt w
-    let Pred := lTopOppositeRepresentedCoefficientAtPredicate w
-    let X := (actualSliceRawClassifierCoefficient ψ K).1
-    Nonempty (RestrictedRightFibrationSpan (vertexRestrictionInclusion Q Pred)
-      (lTopInverseImageCoefficientInclusion X)) := by
-  intro w Q Pred X
-  have h := lTopOpVertex_actualSliceRawClassifierCoefficient ψ K
-  change lTopOpVertex X _ = w at h
-  change Nonempty (RestrictedRightFibrationSpan
-    (vertexRestrictionInclusion (lTopOppositeRepresentedCoefficientAt w)
-      (lTopOppositeRepresentedCoefficientAtPredicate w)) (lTopInverseImageCoefficientInclusion X))
-  rw [← h]
-  exact (rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span X
-    (isInfinityTopos_actualSliceRawClassifierCoefficient ψ K)).2
+  have hF : F ≫ U.map i = U.map (E.hom ≫ f ≫ i) := by
+    simp only [F, Functor.mapIso_hom, Functor.map_comp, Category.assoc]
+  have hE : E.hom.left = eqToHom (congrArg simplicialOvercategory hd) := rfl
+  have hCast : (E.hom ≫ f ≫ i).left ≫ pullback.fst π q =
+      simplicialOvercategoryPostcomp (d ≫ b) q ≫ eqToHom (congrArg simplicialOvercategory
+        ((congrArg (· ≫ q) hd).trans (SSet.const_comp w q))) := by
+    change (E.hom.left ≫ (f ≫ i).left) ≫ pullback.fst π q = _
+    rw [Category.assoc, hfe, hE, ← Category.assoc, simplicialOvercategoryPostcomp_source_eqToHom hd q,
+      Category.assoc, eqToHom_trans]
+  rw [← Category.assoc, hF, hpull, Category.assoc, hCast]
+  exact (actualSliceOpposite_raw_projection_eq ψ K).symm
 
 /-- A comparison of the full represented source with the opposite marked inverse-image
 coefficient. The left comparison has the literal opposite classifier arrow coordinate,
 and the right comparison is the inclusion of the restricted map. Both use one middle
-map over the original space diagram. -/
+map over the original space diagram. The map to the restricted marked
+coefficient is a pointwise equivalence. -/
 @[expose] def HasActualSliceOppositeRepresentedClassifierTransport
     (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2}))
     (K : spaces.{u} _⦋0⦌) : Prop :=
@@ -326,7 +304,8 @@ map over the original space diagram. -/
       f.left ≫ pullback.fst Q.hom b ≫ pullback.fst π q = m.left ≫ pullback.fst p' χ' ≫ t ∧
       rightFibrations M.hom ∧ RightFibrationPointwiseEquivalence g₀ ∧ RightFibrationPointwiseEquivalence g₁ ∧
       SimplicialHomotopicOver (z ≫ (Over.pullback b).map g₀) f ∧
-      z ≫ (Over.pullback b).map g₁ = s ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion X)
+      z ≫ (Over.pullback b).map g₁ = s ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion X) ∧
+      RightFibrationPointwiseEquivalence s
 
 set_option maxHeartbeats 750000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -339,9 +318,64 @@ theorem exists_actualSliceOppositeRepresentedClassifier_transport
   unfold HasActualSliceOppositeRepresentedClassifierTransport
   intro S B b k d P q w Q χ D X Q' χ' w' p' m h t π
   obtain ⟨R⟩ := actualSliceRestrictedOppositeSpan ψ K
-  obtain ⟨F, hF⟩ := exists_actualSliceRestrictedOppositeImage ψ K
-  obtain ⟨z, s, hL, hR⟩ := R.exists_map_transport b F
-  exact ⟨_, R.middle, R.left, R.right, z, s, hF, R.middleRightFibration, R.leftEquivalence, R.rightEquivalence, hL, hR⟩
+  obtain ⟨F, hFpw, hF⟩ := exists_actualSliceLiteralRestrictedLeg ψ K
+  obtain ⟨z, s, hL, hR, hs⟩ := R.exists_map_transport b F
+  let : S.Quasicategory := quasicategory_op (X := (LTop.{u} : SSet.{u + 2}))
+  have hP : rightFibrations P.hom := rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
+  have hQ' : rightFibrations (lTopInverseImageCoeffProj X) :=
+    rightFibrations_lTopInverseImageCoeffProj X (isInfinityTopos_actualSliceRawClassifierCoefficient ψ K)
+  exact ⟨_, R.middle, R.left, R.right, z, s, hF, R.middleRightFibration, R.leftEquivalence,
+    R.rightEquivalence, hL, hR, hs hP hQ' hFpw⟩
+
+set_option maxHeartbeats 700000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Along a pointwise equivalence to the restricted marked inverse-image
+coefficient, the literal classifier map is a pointwise equivalence exactly
+when the image of its identity vertex is final. -/
+theorem rightFibrationPointwiseEquivalence_actualSliceClassifierSliceMap_iff_isFinal_markedImage
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
+    let B := sliceClassifierSpaces.{u}
+    let b := actualSliceOppositeBase ψ
+    let k : B _⦋0⦌ := ULift.up K
+    let d : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const k
+    let P := (Over.pullback b).obj (Over.mk (simplicialOvercategoryProjection (d ≫ b)))
+    let X := (actualSliceRawClassifierCoefficient ψ K).1
+    let Q := (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj X))
+    let f := actualSliceClassifierSliceMap ψ K
+    ∀ s : P ⟶ Q, RightFibrationPointwiseEquivalence s →
+      (RightFibrationPointwiseEquivalence f ↔
+        IsFinal Q.left ((f ≫ s).left.app (op ⦋0⦌) (overcategoryVertex (Edge.id k)))) := by
+  intro B b k d P X Q f s hs
+  let v := overcategoryVertex (Edge.id k)
+  let S₀ := Over.mk (simplicialOvercategoryProjection d)
+  let : B.Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
+  let : ((LTop.{u} : SSet.{u + 2}).op).Quasicategory := quasicategory_op
+  have h₀ : rightFibrations S₀.hom :=
+    (isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _)
+  have hP : rightFibrations P.hom := rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
+  have hQ : rightFibrations Q.hom := rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
+    (rightFibrations_lTopInverseImageCoeffProj X (isInfinityTopos_actualSliceRawClassifierCoefficient ψ K))
+  let : InnerFibration P.hom := ⟨rightFibrations_le_innerFibrations _ hP⟩
+  let : InnerFibration Q.hom := ⟨rightFibrations_le_innerFibrations _ hQ⟩
+  let : (simplicialOvercategory d).Quasicategory := quasicategory_simplicialOvercategory d
+  let : P.left.Quasicategory := quasicategory_of_innerFibration P.hom
+  let : Q.left.Quasicategory := quasicategory_of_innerFibration Q.hom
+  have hE := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence s hP hQ).1 hs
+  have hFin : IsFinal P.left (f.left.app (op ⦋0⦌) v) ↔
+      IsFinal Q.left ((f ≫ s).left.app (op ⦋0⦌) v) := by
+    let w := f.left.app (op ⦋0⦌) v
+    change IsFinal P.left w ↔ IsFinal Q.left (s.left.app (op ⦋0⦌) w)
+    exact ((SimplicialMap.isHFinal_iff_isFinal w).symm.trans
+      (SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence hE w).symm).trans
+      (SimplicialMap.isHFinal_iff_isFinal _)
+  refine ⟨fun hf ↦ hFin.1 ?_, fun h ↦
+    rightFibrationPointwiseEquivalence_actualSliceClassifierSliceMap_of_isFinal_identity_image ψ K (hFin.2 h)⟩
+  have hfE := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence f h₀ hP).1 hf
+  exact (SimplicialMap.isHFinal_iff_isFinal _).1
+    ((SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence hfE v).2
+      ((SimplicialMap.isHFinal_iff_isFinal v).2 (isFinal_overcategoryVertex_id k)))
 
 end
 end HigherToposTheory.ToposShape

@@ -748,8 +748,8 @@ theorem exists_actualSliceOppositeInverseImageCoefficient_transport
     exact mem_LTop_overVertexEdge_of_inverseImage_coefficient b D isInfinityTopos_spaces.{u}
       (r.left.app (op ⦋0⦌) x) hx.1 hx.2
   obtain ⟨R⟩ := (rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span
-    spaces.{u} isInfinityTopos_spaces.{u}).2
-  obtain ⟨m, t, hL, hR⟩ := R.exists_map_transport b r'
+    spaces.{u} isInfinityTopos_spaces.{u}).2.1
+  obtain ⟨m, t, hL, hR, _⟩ := R.exists_map_transport b r'
   rw [hr'] at hL
   exact ⟨r, H, R.middle, R.left, R.right, m, t, R.leftEquivalence, R.rightEquivalence, hL, hR⟩
 

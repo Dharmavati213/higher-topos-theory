@@ -1946,7 +1946,9 @@ private theorem RestrictedRightFibrationSpan.exists_map_transport
       (t : A ⟶ (Over.pullback d).obj Q'),
       SimplicialHomotopicOver (m ≫ (Over.pullback d).map R.left)
         (s ≫ (Over.pullback d).map i) ∧
-      m ≫ (Over.pullback d).map R.right = t ≫ (Over.pullback d).map j := by
+      m ≫ (Over.pullback d).map R.right = t ≫ (Over.pullback d).map j ∧
+      (rightFibrations A.hom → rightFibrations Q'.hom → RightFibrationPointwiseEquivalence s →
+        RightFibrationPointwiseEquivalence t) := by
   let U := Over.pullback d
   let f := U.map R.restrictedLeft
   have h₁ : rightFibrations (U.obj R.restrictedMiddle).hom :=
@@ -1955,9 +1957,9 @@ private theorem RestrictedRightFibrationSpan.exists_map_transport
     rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _) R.restrictedSourceRightFibration
   have hf : RightFibrationPointwiseEquivalence f := rightFibrationPointwiseEquivalence_baseChange d
     R.restrictedRightFibration R.restrictedSourceRightFibration R.restrictedLeftEquivalence
-  obtain ⟨g, _, H⟩ := ((rightFibrationPointwiseEquivalence_tfae f h₁ h₂).out 1 2).1 hf
+  obtain ⟨g, H', H⟩ := ((rightFibrationPointwiseEquivalence_tfae f h₁ h₂).out 1 2).1 hf
   let r := s ≫ g
-  refine ⟨r ≫ U.map R.inclusion, r ≫ U.map R.restrictedRight, ?_, ?_⟩
+  refine ⟨r ≫ U.map R.inclusion, r ≫ U.map R.restrictedRight, ?_, ?_, ?_⟩
   · have h : SimplicialHomotopicOver ((r ≫ f) ≫ U.map i) (s ≫ U.map i) := by
       simpa only [r, Category.assoc, Category.comp_id] using homotopicOver_postcompose (H.precomp s) (U.map i)
     have hC : U.map R.restrictedLeft ≫ U.map i = U.map R.inclusion ≫ U.map R.left := by
@@ -1968,6 +1970,16 @@ private theorem RestrictedRightFibrationSpan.exists_map_transport
   · have hC : U.map R.restrictedRight ≫ U.map j = U.map R.inclusion ≫ U.map R.right :=
       ((U.map_comp _ _).symm.trans (congrArg U.map R.rightSquare)).trans (U.map_comp _ _)
     exact (Category.assoc _ _ _).trans ((congrArg (r ≫ ·) hC.symm).trans (Category.assoc _ _ _).symm)
+  · intro hA hQ' hs
+    have hgInv : HasSimplicialHomotopyInverseOver g := ⟨f, H, H'⟩
+    have hg : RightFibrationPointwiseEquivalence g :=
+      ((rightFibrationPointwiseEquivalence_tfae g h₂ h₁).out 2 1).1 hgInv
+    have h₃ : rightFibrations (U.obj Q').hom :=
+      rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hQ'
+    have hRight : RightFibrationPointwiseEquivalence (U.map R.restrictedRight) :=
+      rightFibrationPointwiseEquivalence_baseChange d R.restrictedRightFibration hQ' R.restrictedRightEquivalence
+    exact rightFibrationPointwiseEquivalence_comp hA h₁ h₃
+      (rightFibrationPointwiseEquivalence_comp hA h₂ h₁ hs hg) hRight
 
 private def lTopRestrictedCoefficientSpanType (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X) :=
   let S := (LTop.{u} : SSet.{u + 2}).op
@@ -1983,13 +1995,31 @@ private def lTopRestrictedCoefficientSpanType (X : SSet.{u + 1}) (hX : IsInfinit
   RestrictedRightFibrationSpan (vertexRestrictionInclusion Q₁ Pred₁)
     (vertexRestrictionInclusion Q₃ (isInverseImageCoeffVertex X))
 
+private def HasLTopRestrictedCoefficientPostcompAt (v : ((LTop.{u} : SSet.{u + 2}).op) _⦋0⦌) : Prop :=
+  let S := (LTop.{u} : SSet.{u + 2}).op
+  let B := catInfinity.{u + 1}.op
+  let q := lTopOppositeClassifier.{u}
+  let c := q.app (op ⦋0⦌) v
+  let d : (Δ[0] : SSet.{u + 2}) ⟶ S := SSet.const v
+  let π := simplicialOvercategoryProjection (SSet.const c : (Δ[0] : SSet.{u + 2}) ⟶ B)
+  let Q := (Over.pullback q).obj (Over.mk π)
+  let Pred : Q.left _⦋0⦌ → Prop := fun x ↦ isInverseImageOpEdge (overVertexEdge c
+    ((pullback.fst π q).app (op ⦋0⦌) x))
+  let P' := Over.mk ((vertexSubcomplex Q.left Pred).ι ≫ Q.hom)
+  ∃ f : Over.mk (simplicialOvercategoryProjection d) ⟶ P',
+    RightFibrationPointwiseEquivalence f ∧
+    (f ≫ vertexRestrictionInclusion Q Pred).left ≫ pullback.fst π q =
+      simplicialOvercategoryPostcomp d q ≫
+        eqToHom (congrArg simplicialOvercategory (SSet.const_comp v q))
+
 set_option maxHeartbeats 600000 in
 private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span (X : SSet.{u + 1})
     (hX : IsInfinityTopos.{u, u + 1} X) :
     RightFibrationZigzag
       (Over.mk (simplicialOvercategoryProjection
         (SSet.const (lTopOpVertex X hX) : (Δ[0] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op)))
-      (Over.mk (lTopInverseImageCoeffProj X)) ∧ Nonempty (lTopRestrictedCoefficientSpanType X hX) := by
+      (Over.mk (lTopInverseImageCoeffProj X)) ∧ Nonempty (lTopRestrictedCoefficientSpanType X hX) ∧
+      HasLTopRestrictedCoefficientPostcompAt (lTopOpVertex X hX) := by
   let S := (LTop.{u} : SSet.{u + 2}).op
   let B := catInfinity.{u + 1}.op
   let q := lTopOppositeClassifier.{u}
@@ -2367,7 +2397,7 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
     · exact rightFibrationPointwiseEquivalence_comp hR_P12 hR_P2 hR_P3 hf₂' hf₂₃
     · rw [Category.assoc, hf₂₃_comm, ← Category.assoc, hc₂, Category.assoc]
   -- Bridge 1: `P₀ ⟶ P₁` via `q : S ⟶ B`
-  have hZig01 : RightFibrationZigzag P₀ P₁ := by
+  have hPost01 : HasLTopRestrictedCoefficientPostcompAt (lTopOpVertex X hX) := by
     let postQ : simplicialOvercategory (SSet.const vX : (Δ[0] : SSet.{u + 2}) ⟶ S) ⟶
         simplicialOvercategory (SSet.const (q.app (op ⦋0⦌) vX) : (Δ[0] : SSet.{u + 2}) ⟶ B) :=
       simplicialOvercategoryPostcomp (SSet.const vX) q ≫
@@ -2428,7 +2458,12 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
       change Subcomplex.lift toQ1 hToQ1_mem ≫ (vertexSubcomplex Q₁.left Pred₁).ι ≫ Q₁.hom = π₀
       rw [Subcomplex.lift_ι_assoc]
       exact pullback.lift_snd postQ π₀ hPostProj)
-    refine .of_pointwise hR_P0 hR_P1 toP1 fun s ↦ ?_
+    have hToP : (toP1 ≫ vertexRestrictionInclusion Q₁ Pred₁).left ≫ pullback.fst π₁_B q = postQ := by
+      change (Subcomplex.lift toQ1 hToQ1_mem ≫ (vertexSubcomplex Q₁.left Pred₁).ι) ≫
+        pullback.fst π₁_B q = postQ
+      rw [Subcomplex.lift_ι]
+      exact pullback.lift_fst postQ π₀ hPostProj
+    refine ⟨toP1, fun s ↦ ?_, hToP⟩
     let sv : S _⦋0⦌ := SSet.yonedaEquiv s
     have hsEq : SSet.const sv = s := by
       apply SSet.yonedaEquiv.injective; rw [SSet.yonedaEquiv_const]
@@ -2853,7 +2888,9 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
       (hasSimplicialHomotopyInverse_of_isIso e0.inv) hCompHE
     exact hasSimplicialHomotopyInverse_of_comp_right_v
       (hasSimplicialHomotopyInverse_of_isIso e1.hom) h2
-  exact ⟨hZig01.trans (hZig12.1.trans hZig23), hZig12.2⟩
+  obtain ⟨f, hf, hfe⟩ := hPost01
+  have hZig01 : RightFibrationZigzag P₀ P₁ := .of_pointwise hR_P0 hR_P1 f hf
+  exact ⟨hZig01.trans (hZig12.1.trans hZig23), hZig12.2, f, hf, hfe⟩
 
 set_option maxHeartbeats 400000 in
 /-- **Theorem A.** For every `u`-small ∞-topos `X`, the point overcategory `(LTop.{u}.op)_{/ v_X^op}`
