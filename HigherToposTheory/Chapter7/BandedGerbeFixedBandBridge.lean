@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter7.RelativeBandFunctor
 
 import HigherToposTheory.Chapter2.CartesianMorphisms
 import HigherToposTheory.Chapter2.RightFibrationEquivalences
+import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
 import HigherToposTheory.Chapter6.ConstantConeShapes
 import HigherToposTheory.Chapter6.HomotopyGroupMapLaws
 import HigherToposTheory.Chapter6.ProductDiagramLegs
@@ -16,6 +17,9 @@ import HigherToposTheory.Chapter6.SphereHomotopyGroupsTruncation
 import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
 import HigherToposTheory.Chapter7.ToposCohomologyGroups
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
+import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
+-- The private nerve unit formulas compute its values on vertices and edges.
+import all HigherToposTheory.Chapter2.NCategories
 -- These private facets reduce the projection through `SlicePullback.overMap`
 -- and the component predicate `compositionSummandOfHomPred`.
 import all HigherToposTheory.Chapter7.ArrowsOverEdge
@@ -62,7 +66,8 @@ open HigherToposTheory.ToposCohomologyGroups
 open HigherToposTheory.UndercategoryMappingFiber
 open LeanFormalizations.Quasicategories
   (HasSimplicialHomotopyInverse IsFinal arrowEndpoint componentSubcomplex
-    exists_edge_of_homotopyCategory_hom leftMappingSpace leftMappingSpaceMap)
+    exists_edge_of_homotopyCategory_hom leftMappingSpace leftMappingSpaceMap
+    simplicialJoinNondegenerateEmbedding)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod SSet.modelCategoryQuillen
 
@@ -1536,6 +1541,112 @@ theorem inducedSliceEndOfBanding_coefficient_formula {X : SSet.{u + 1}}
     canonicalSphereHomotopyGroupTotalMap hX bK'.piData bx'.piData hQ' hlim₀' hlim₁' ≫
       J_x.map bx'.iso.hom ≫ π_x at h
   rw [ha, h, ← J_K.map_comp_assoc, Iso.hom_inv_id, J_K.map_id, Category.id_comp]
+
+/-! ## Relative circle apex marks in degree one -/
+
+/-- The relative circle cotensor is computed as a limit of the circle
+with its constant map to the base of the gerbe. -/
+abbrev relativeCircleShape : SSet.{u + 1} :=
+  simplicialJoin (∂Δ[2] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1})
+
+/-- Collapse the circle to the source and the cone point to the target
+of the arrow presenting a relative gerbe. -/
+def relativeCircleShapeProjection : relativeCircleShape.{u} ⟶ (Δ[1] : SSet.{u + 1}) :=
+  simplicialJoinBifunctor.map
+      (stdSimplex.isTerminalObj₀.from (∂Δ[2] : SSet.{u + 1}) ×ₘ 𝟙 (Δ[0] : SSet.{u + 1})) ≫
+    (simplicialJoinStdIso 0 0).hom
+
+/-- The coherent family of relative circle diagrams on degree-one gerbes. -/
+def relativeCircleDiagram (X : SSet.{u + 1}) [X.Quasicategory] :
+    relativeCircleShape.{u} ⟶ (ihom (unbandedGerbes X 1 : SSet.{u + 1})).obj X :=
+  relativeCircleShapeProjection ≫
+    curry ((β_ (unbandedGerbes X 1 : SSet.{u + 1}) (Δ[1] : SSet.{u + 1})).hom ≫
+      uncurry (unbandedGerbesIncl X 1))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A coherent choice of limits of the relative circle diagrams. -/
+theorem exists_relativeCircleLimitCone {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    ∃ q : simplicialLeftCone relativeCircleShape.{u} ⟶
+        (ihom (unbandedGerbes X 1 : SSet.{u + 1})).obj X,
+      simplicialLeftConeDiagram.app relativeCircleShape.{u} ≫ q = relativeCircleDiagram X ∧
+      IsLimitDiagram q ∧
+      ∀ f : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌, IsLimitDiagram (q ≫ evalAtVertex f X) := by
+  let : relativeCircleShape.{u}.Finite :=
+    ⟨Finite.of_injective _ (simplicialJoinNondegenerateEmbedding
+      (∂Δ[2] : SSet.{u + 1}) (Δ[0] : SSet.{u + 1})).injective⟩
+  exact exists_pointwiseLimitDiagram (relativeCircleDiagram X) fun f ↦
+    hX.connectivityAmbient.exists_isLimitDiagram _ (relativeCircleDiagram X ≫ evalAtVertex f X)
+
+/-- The limit apex of the relative circle, coherently in the gerbe. -/
+def relativeCircleApexMap {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    (unbandedGerbes X 1 : SSet.{u + 1}) ⟶ X :=
+  (SSet.functionSpaceVertexEquiv _ _).symm
+    (limitConeApex (exists_relativeCircleLimitCone hX).choose)
+
+/-- For marking a degree-one gerbe by a map from its relative circle apex to
+a fixed coefficient, the classifier lands in the nerve of the homotopy
+category of the topos. -/
+def relativeCircleMarkingClassifier {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    (unbandedGerbes X 1 : SSet.{u + 1}) ⟶ nerve X.HomotopyCategory :=
+  relativeCircleApexMap hX ≫ nerveAdjunction.unit.app X
+
+/-- The chosen limit cone computes the value of the apex map at a gerbe. -/
+theorem relativeCircleApexMap_vertex {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (f : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌) :
+    (relativeCircleApexMap hX).app (op ⦋0⦌) f =
+      limitConeApex ((exists_relativeCircleLimitCone hX).choose ≫ evalAtVertex f X) := by
+  unfold relativeCircleApexMap
+  rw [← evalAtVertex_app_functionSpaceVertexEquiv, Equiv.apply_symm_apply]
+  exact (SSet.yonedaEquiv_comp _ _).symm.trans (congrArg SSet.yonedaEquiv (Category.assoc _ _ _))
+
+theorem relativeCircleMarkingClassifier_obj {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (f : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌) :
+    (functorOfMapToNerve (relativeCircleMarkingClassifier hX)).obj (HomotopyCategory.mk f) =
+      HomotopyCategory.mk ((relativeCircleApexMap hX).app (op ⦋0⦌) f) := by
+  rw [functorOfMapToNerve_obj_mk]
+  exact nerveAdjunction_unit_vertex _
+
+/-- The classifier sends the original coherent edge to its map of relative
+circle apexes in the homotopy category. -/
+theorem relativeCircleMarkingClassifier_map_edge {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    eqToHom (relativeCircleMarkingClassifier_obj hX f).symm ≫
+      (functorOfMapToNerve (relativeCircleMarkingClassifier hX)).map (homMk s) ≫
+        eqToHom (relativeCircleMarkingClassifier_obj hX g) =
+      homMk (s.map (relativeCircleApexMap hX)) := by
+  have hmap := SSet.Truncated.HomotopyCategory.descOfTruncation_map_homMk
+    ((SSet.truncation 2).map (relativeCircleMarkingClassifier hX)) s
+  change (functorOfMapToNerve (relativeCircleMarkingClassifier hX)).map (homMk s) =
+    nerve.homEquiv (s.map (relativeCircleMarkingClassifier hX)) at hmap
+  rw [hmap]
+  suffices h : ComposableArrows.mk₁ (nerve.homEquiv (s.map (relativeCircleMarkingClassifier hX))) =
+      ComposableArrows.mk₁ (homMk (s.map (relativeCircleApexMap hX))) by
+    obtain ⟨_, _, h⟩ := (Arrow.mk_eq_mk_iff _ _).1 (congrArg ComposableArrows.arrowEquiv h)
+    change nerve.homEquiv (s.map (relativeCircleMarkingClassifier hX)) =
+      eqToHom _ ≫ homMk (s.map (relativeCircleApexMap hX)) ≫ eqToHom _ at h
+    rw [h]
+    have cancelTransport {a a' b b' : X.HomotopyCategory}
+        (ha : a' = a) (hb : b' = b) (k : a ⟶ b) :
+        eqToHom ha.symm ≫ (eqToHom ha ≫ k ≫ eqToHom hb.symm) ≫ eqToHom hb = k := by
+      subst a' b'
+      simp
+    exact cancelTransport (relativeCircleMarkingClassifier_obj hX f)
+      (relativeCircleMarkingClassifier_obj hX g) _
+  refine (nerve.mk₁_homEquiv_apply _).trans ?_
+  have h : (s.map (relativeCircleMarkingClassifier hX)).edge =
+      ComposableArrows.mk₁ (homMk (Edge.mk' (s.map (relativeCircleApexMap hX)).edge)) :=
+    nerveAdjunction_unit_edge _
+  refine (congrArg (fun x : ComposableArrows X.HomotopyCategory 1 ↦ ComposableArrows.mk₁ x.hom) h).trans ?_
+  rw [ComposableArrows.mk₁_hom]
+  have mk_hom {x y : X _⦋0⦌} (t : Edge x y) :
+      ComposableArrows.mk₁ (homMk (Edge.mk' t.edge)) = ComposableArrows.mk₁ (homMk t) := by
+    obtain ⟨_, rfl, rfl⟩ := t
+    rfl
+  exact mk_hom _
 
 end
 

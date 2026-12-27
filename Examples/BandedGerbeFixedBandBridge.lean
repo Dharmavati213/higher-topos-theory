@@ -6,26 +6,32 @@ import all Examples.ConnectiveMorphisms
 import all Examples.SpacesEffectiveEpimorphisms
 import all Examples.BandedGerbeIdentityEquivalence
 import all Examples.EilenbergMacLaneObjects
+import all Examples.RelativeBandMappingComparison
 
 /-!
 # Coefficient transport on moving gerbes
 
 A constant self-map of the degree-one gerbe `B(ℤ/2)` exercises the full
-coefficient transport formula.
+coefficient transport formula. The coherent gerbe square over `B(ℤ/2) ⟶ 1` also
+exercises the relative circle apex classifier.
 -/
 
 open CategoryTheory HigherToposTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory.BandedGerbeCompatibility
 open HigherToposTheory.BandedGerbeFixedBandBridge
 open HigherToposTheory.BandedGerbeLemma
+open HigherToposTheory.BandedGerbeMappingEquivalence
 open HigherToposTheory.BandedGerbeMappingSpaces
 open HigherToposTheory.Examples.BandedGerbeIdentityEquivalence
 open HigherToposTheory.Examples.ConnectiveMorphisms
 open HigherToposTheory.Examples.EilenbergMacLaneObjects
 open HigherToposTheory.Examples.SpacesEffectiveEpimorphisms
+open HigherToposTheory.Examples.RelativeBandMappingComparison
+open HigherToposTheory.GerbeCohomologyClassification
+open HigherToposTheory.RelativeBandFunctor
 open HigherToposTheory.LowDegreeNonabelianCohomologyDim
-open HigherToposTheory.ToposCohomologyGroups
 open HigherToposTheory.UndercategoryMappingFiber
+open HigherToposTheory.ToposCohomologyGroups
 open HigherToposTheoryExamples.GeometricMorphismHomotopyDimension (spacesTopos)
 open LeanFormalizations.Quasicategories
   (IsFinal arrowEndpoint exists_edge_of_homotopyCategory_hom)
@@ -112,5 +118,32 @@ theorem witness_B_Z2_nonidentity_coefficient_transport :
   rw [Category.assoc]
   exact inducedSliceEndOfBanding_coefficient_formula spacesTopos hConn A hq hl hp₁ hp₂
     hq hl hp₁ hp₂ band band (homMk e) rfl P hQ hlQ hl₀ hl₁
+
+/-- The relative circle classifier acts on the degree-one gerbe square over
+`B(ℤ/2) ⟶ 1`, with its original coherent edge in the formula. -/
+theorem witness_relativeCircleClassifier_over_B2 :
+    let hX := isInfinityTopos_spaces.{0}
+    let p := unbandedGerbesTarget spaces.{0} 1
+    let F := functorOfMapToNerve (relativeCircleMarkingClassifier hX)
+    ∃ (f g : (unbandedGerbes spaces.{0} 1 : SSet.{1}) _⦋0⦌) (s : Edge f g),
+      (s.map p).edge = (spacesEdge (toPt B2)).edge ∧
+      ¬ IsFinal spaces.{0} (p.app (op ⦋0⦌) f) ∧
+      IsFinal spaces.{0} (p.app (op ⦋0⦌) g) ∧
+      eqToHom (relativeCircleMarkingClassifier_obj hX f).symm ≫ F.map (homMk s) ≫
+        eqToHom (relativeCircleMarkingClassifier_obj hX g) =
+          homMk (s.map (relativeCircleApexMap hX)) := by
+  intro hX p F
+  let gFull : (arrowClassFullSubcategory (relativeNGerbeArrows spaces.{0} 1) : SSet.{1}) _⦋0⦌ :=
+    ⟨gerbeArrowB2, (mem_fullSubcategory_obj_zero _ _).2 isRelativeNGerbe_gerbeArrowB2⟩
+  let g : (unbandedGerbes spaces.{0} 1 : SSet.{1}) _⦋0⦌ :=
+    ⟨gFull, mem_unbandedGerbes_zero 1 gFull⟩
+  have hg : p.app (op ⦋0⦌) g = ptVert :=
+    overcategoryArrow_app_arrowEndpoint_one ptVert gerbeSliceB2
+  have hp := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge p).1
+    (isRightFibration_unbandedGerbesTarget hX 1)).1
+  obtain ⟨f, s, hf, hs, -⟩ := hp.exists_cartesian_edge
+    ((spacesEdge (toPt B2)).ofEq rfl hg.symm)
+  exact ⟨f, g, s, hs, hf.symm ▸ not_isFinal_xB2, hg.symm ▸ isFinal_pt,
+    relativeCircleMarkingClassifier_map_edge hX s⟩
 
 end HigherToposTheory.Examples.BandedGerbeFixedBandBridge
