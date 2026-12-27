@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
+import HigherToposTheory.Chapter7.CoherentSpaceProperMaps
 import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
@@ -183,6 +184,14 @@ private theorem gaussFiberCounitMoving :
     exact ⟨fun _ ↦ isIso_of_reflects_iso _ (mapHomotopyCategory (sheafPullback i)),
       fun _ ↦ inferInstance⟩
   exact ⟨(h ⊤).2 gaussCounitMoving.1, fun hc ↦ gaussCounitMoving.2 ((h chart).1 hc)⟩
+
+/-- The calibrated map on the bounded Gauss family is geometrically proper, and the
+rational-open subterminal still has a noninvertible counit after restriction to the Gauss fiber. -/
+private theorem gaussMapProper_noninvertibleFiberCounit :
+    ProperGeometricMorphisms.IsProperGeometricMorphism (sheafGeometricMorphism p) ∧
+      ¬ IsIso (fiberCounitWithMate chart) := by
+  let : SpectralSpace Fiber := (boundedFiberHomeo 2).isOpenEmbedding.spectralSpace
+  exact ⟨calibration.isProperGeometricMorphism_pointMap rationalTopology_fiber, gaussFiberCounitMoving.2⟩
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
