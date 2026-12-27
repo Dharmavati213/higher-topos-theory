@@ -23,4 +23,8 @@ example : List Lean.Name :=
     ``isFixedBandComponent_relativeCircle_iff,
     ``relativeCircleDiagram_atVertex,
     ``exists_relativeCircleLimitCone_in_slice,
-    ``exists_relativeCircleApex_in_slice]
+    ``exists_relativeCircleApex_in_slice,
+    ``relativeCircleLimitCone_onEdge,
+    ``relativeCircleLimitCone_onEdge_base_diagram,
+    ``relativeCircleLimitCone_onEdge_isLimit,
+    ``relativeCircleApexMap_edge_eq_coneApex]

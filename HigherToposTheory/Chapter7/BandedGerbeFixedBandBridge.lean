@@ -15,6 +15,7 @@ import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.SphereHomotopyGroupsTruncation
 import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
+import HigherToposTheory.Chapter7.LocalSectionsEffectiveEpimorphisms
 import HigherToposTheory.Chapter7.ToposCohomologyGroups
 import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
@@ -25,7 +26,8 @@ import all HigherToposTheory.Chapter6.LimitsInSlices
 -- These private facets reduce the projection through `SlicePullback.overMap`
 -- and the component predicate `compositionSummandOfHomPred`.
 import all HigherToposTheory.Chapter7.ArrowsOverEdge
--- The edge formula identifies the chosen representative with the supplied edge.
+-- The private formulas identify the chosen edge representative and compute the
+-- arrow represented by the vertex of a function space.
 import all HigherToposTheory.Chapter7.BandedGerbeCompatibility
 import all HigherToposTheory.Chapter7.BandedGerbeMappingSpaces
 
@@ -1827,6 +1829,62 @@ theorem exists_relativeCircleApex_in_slice {X : SSet.{u + 1}} [X.Quasicategory]
   refine ⟨q, hq, hlim, ?_⟩
   rw [relativeCircleApexMap_vertex, ← hamb]
   exact limitConeApex_overcategoryAmbientCone _ _
+
+/-- Restrict the coherent relative circle limit cone to a gerbe edge. -/
+def relativeCircleLimitCone_onEdge {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    simplicialLeftCone relativeCircleShape.{u} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
+  (exists_relativeCircleLimitCone hX).choose ≫ (pre (SSet.yonedaEquiv.symm s.edge)).app X
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem relativeCircleLimitCone_onEdge_base {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    simplicialLeftConeDiagram.app relativeCircleShape.{u} ≫ relativeCircleLimitCone_onEdge hX s =
+      relativeCircleDiagram X ≫ (pre (SSet.yonedaEquiv.symm s.edge)).app X := by
+  rw [relativeCircleLimitCone_onEdge, ← Category.assoc, (exists_relativeCircleLimitCone hX).choose_spec.1]
+
+set_option backward.isDefEq.respectTransparency false in
+theorem relativeCircleLimitCone_onEdge_isLimit {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    IsLimitDiagram (relativeCircleLimitCone_onEdge hX s) := by
+  apply isLimitDiagram_functor_of_pointwise
+  intro x
+  rw [relativeCircleLimitCone_onEdge, Category.assoc, pre_app_comp_evalAtVertex]
+  exact (exists_relativeCircleLimitCone hX).choose_spec.2.2 _
+
+set_option backward.isDefEq.respectTransparency false in
+theorem relativeCircleLimitCone_onEdge_base_diagram {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    simplicialLeftConeDiagram.app relativeCircleShape.{u} ≫ relativeCircleLimitCone_onEdge hX s =
+      relativeCircleShapeProjection ≫
+        curry ((β_ (Δ[1] : SSet.{u + 1}) (Δ[1] : SSet.{u + 1})).hom ≫
+          uncurry (SSet.yonedaEquiv.symm s.edge ≫ unbandedGerbesIncl X 1)) := by
+  rw [relativeCircleLimitCone_onEdge_base, relativeCircleDiagram, Category.assoc, curry_pre_app,
+    BraidedCategory.braiding_naturality_left_assoc, ← uncurry_natural_left]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Restricting the coherent relative circle cone recovers the original
+edge's map on apexes, as a literal edge of the topos. -/
+theorem relativeCircleApexMap_edge_eq_coneApex {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    (arrowVertexEdge (limitConeApex (relativeCircleLimitCone_onEdge hX s))).edge =
+      (s.map (relativeCircleApexMap hX)).edge := by
+  let v := limitConeApex (exists_relativeCircleLimitCone hX).choose
+  let e := SSet.yonedaEquiv.symm s.edge
+  have hv : limitConeApex (relativeCircleLimitCone_onEdge hX s) =
+      (SSet.functionSpaceVertexEquiv _ _) (e ≫ relativeCircleApexMap hX) := by
+    have hv' := SSet.functionSpaceVertexEquiv_pre e (relativeCircleApexMap hX)
+    change ((pre e).app X).app (op ⦋0⦌) ((SSet.functionSpaceVertexEquiv _ _)
+      ((SSet.functionSpaceVertexEquiv _ _).symm v)) = _ at hv'
+    rw [Equiv.apply_symm_apply] at hv'
+    exact (SSet.yonedaEquiv_comp _ _).trans hv'
+  rw [hv, arrowVertexEdge_edge_eq, BandedGerbeCompatibility.arrowVertexEquiv_functionSpaceVertexEquiv,
+    SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Edge.map_edge]
 
 end
 
