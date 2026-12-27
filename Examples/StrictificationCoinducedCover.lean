@@ -4,7 +4,9 @@ import HigherToposTheory.Chapter1.SpacesComponents
 import HigherToposTheory.Chapter4.KanQuillenConeMappingTests
 import HigherToposTheory.Chapter4.OrdinaryWeightedCofibrantCover
 import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
-import HigherToposTheory.Chapter4.StrictificationCoinducedCover
+import HigherToposTheory.Chapter4.StrictificationCoinducedCompression
+import HigherToposTheory.Chapter4.StrictificationFreeCellAttachment
+import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 import Mathlib.CategoryTheory.SingleObj
 import Mathlib.CategoryTheory.Yoneda
 import Mathlib.Data.ZMod.Basic
@@ -80,6 +82,13 @@ private theorem transfer_nontrivial {F G : I ⥤ SSet.{0}} (a : F ⟶ G)
     apply (cancel_mono (π₀Functor.map (a.app j))).1
     rw [h, e, Category.id_comp, Category.comp_id]
 
+private theorem weighted_flip_moves : π₀Functor.map (weighted.strict.map flip) ≠ 𝟙 _ := by
+  obtain ⟨q, hq⟩ := strictification_exists_weakCover seed
+    (𝟙 coherent) kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible
+    coherentCofibrant (fun x ↦ by rw [component_id]; infer_instance)
+  change weighted.strict ⟶ seed at q
+  exact fun h ↦ flip_moves ((transfer_nontrivial q (hq j)).1 h)
+
 /-- Relative coinduction of one ambient factor of the actual comparison gives a
 strict bifibrant factorization. The nonidentity element squares literally to
 the identity and acts nontrivially on components of the intermediate value.
@@ -122,10 +131,6 @@ theorem weightedInvolution_has_coinducedBifibrantFactorization :
     exact ⟨(cofibration_iff _).1 ((SSet.modelCategoryQuillen.cofibration_iff _).2
       (mono_of_mono (i.app j) (coordinate chosen.target j d.p (𝟙 j)))),
       (weakEquivalences SSet.{0}).of_postcomp _ _ (hp j).2 hcomp⟩
-  obtain ⟨q, hq⟩ := strictification_exists_weakCover seed
-    (𝟙 coherent) kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible
-    coherentCofibrant (fun x ↦ by rw [component_id]; infer_instance)
-  change weighted.strict ⟶ seed at q
   refine ⟨d.Z, d.i, d.p, d.fac, hfac, fun k ↦ ?_, ?_, ?_, ?_⟩
   · let := chosen.fibrant k
     let := ((mem_trivialFibrations_iff _).1 (hp k)).1
@@ -133,9 +138,47 @@ theorem weightedInvolution_has_coinducedBifibrantFactorization :
       isFibrant_of_fibration (p.app k), hi k, hp k⟩
   · change Q.map flip ≫ Q.map flip = 𝟙 _
     rw [← Q.map_comp, flip_sq, Q.map_id]
-  · exact fun h ↦ flip_moves ((transfer_nontrivial q (hq j)).1
-      ((transfer_nontrivial i ((mem_trivialCofibrations_iff _).1 (hi j)).2).2 h))
+  · exact fun h ↦ weighted_flip_moves
+      ((transfer_nontrivial i ((mem_trivialCofibrations_iff _).1 (hi j)).2).2 h)
   · exact exists_factorSection chosen.η j d.fac d.hi.1 hb
+
+/-- Factoring the actual weighted comparison in the strict projective
+diagram model supplies compatible compression. The compressed diagram is
+bifibrant over the chosen target, with the same strict moving involution. -/
+theorem weightedInvolution_has_projectivelyCompressedCover :
+    ∃ (Q : I ⥤ SSet.{0}) (i : weighted.strict ⟶ Q) (p : Q ⟶ chosen.target),
+      i ≫ p = chosen.η ∧
+      (∀ k, (IsCofibrant (Q.obj k) ∧ IsFibrant (Q.obj k)) ∧
+        trivialCofibrations SSet.{0} (i.app k) ∧ trivialFibrations SSet.{0} (p.app k)) ∧
+      Q.map flip ≫ Q.map flip = 𝟙 _ ∧ π₀Functor.map (Q.map flip) ≠ 𝟙 _ ∧
+      ∃ S : Compression (i ≫ p) (a := i.app j) (b := p.app j) rfl,
+        ∀ g : j ⟶ j, compressedMap S.sectionMap g = Q.map g := by
+  let _ : ModelCategory (I ⥤ SSet.{0}) := projectiveKanQuillenModelCategory I
+  let d := factorizationData (trivialCofibrations (I ⥤ SSet.{0}))
+    (fibrations (I ⥤ SSet.{0})) chosen.η
+  have hi : (projectiveFibrations I SSet.{0}).llp d.i := by
+    intro _ _ p hp
+    have hp' : fibrations (I ⥤ SSet.{0}) p := by
+      rwa [projectiveKanQuillenModelCategory_fibrations]
+    exact hasLiftingProperty_of_wfs d.i p d.hi hp'
+  have hpF : projectiveFibrations I SSet.{0} d.p := by
+    rw [← projectiveKanQuillenModelCategory_fibrations]
+    exact d.hp
+  have ha := trivialCofibrations_app_of_projectiveFibrations_llp hi j
+  have hb : trivialFibrations SSet.{0} (d.p.app j) := by
+    refine ⟨hpF j, (weakEquivalences SSet.{0}).of_precomp _ _ ha.2 ?_⟩
+    rw [← NatTrans.comp_app, d.fac]
+    exact (weakEquivalence_iff _).1 (chosen.weakEquivalence j)
+  let S := compressionOfFactorization d.i d.p
+  have hS := S.bifibrantCover (weighted.cofibrant j) (chosen.fibrant j) ha hb
+  refine ⟨d.Z, d.i, d.p, d.fac, ?_, ?_, ?_, ⟨S, compressionOfFactorization_map d.i d.p⟩⟩
+  · intro k
+    have hk : k = j := Subsingleton.elim _ _
+    subst k
+    exact hS j
+  · rw [← d.Z.map_comp, flip_sq, d.Z.map_id]
+  · exact fun h ↦ weighted_flip_moves
+      ((transfer_nontrivial d.i ((mem_trivialCofibrations_iff _).1 ha).2).2 h)
 
 end
 
