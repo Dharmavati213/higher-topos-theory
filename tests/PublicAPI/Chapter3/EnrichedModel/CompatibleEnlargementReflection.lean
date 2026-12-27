@@ -3,7 +3,10 @@ module
 import HigherToposTheory
 
 example : List Lean.Name :=
-  [ ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.enrichedCells_rlp_changeBaseLift_iff
+  [ ``HigherToposTheory.EnrichedModel.enrichedCells_rlp_changeBaseLift
+  , ``HigherToposTheory.EnrichedModel.enrichedCofibrations_of_changeBaseLift
+  , ``HigherToposTheory.EnrichedModel.enrichedWeakEquivalences_of_changeBaseLift
+  , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.enrichedCells_rlp_changeBaseLift_iff
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.cofibrations_of_changeBaseLift
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.cofibrations_changeBaseLift_iff
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.trivialFibrations_changeBaseLift_iff

@@ -494,7 +494,7 @@ private theorem lifted_pointToWalkingIsoMap_trivialCofibration :
 
 /-- **Check 1 (Positive moving reflection of cofibrations and trivial cofibrations)**:
 starting from the direct `Cat_{Type 1}` proof `lifted_pointToWalkingIsoMap_trivialCofibration`,
-`cofibrations_of_changeBaseLift` and `trivialCofibrations_of_changeBaseLift` reflect that
+`enrichedCofibrations_of_changeBaseLift` and `trivialCofibrations_of_changeBaseLift` reflect that
 `pointToWalkingIsoMap : [0] ⟶ [1]~` is an enriched cofibration AND an enriched trivial cofibration
 in `Cat_{Type 0}`. -/
 example :
@@ -507,8 +507,24 @@ example :
   have hcof1 : enrichedCofibrations (Type 1)
       ((changeBaseLift.{0, 1} uliftFunctor.{1, 0}).map pointToWalkingIsoMap) :=
     (isExcellentModelCategory_trivial (Type 1)).enrichedModel_cofibrations ▸ htc1.1
-  exact ⟨compatibleModelEnlargement_type.{0, 1}.cofibrations_of_changeBaseLift hcof1,
-         compatibleModelEnlargement_type.{0, 1}.trivialCofibrations_of_changeBaseLift htc1⟩
+  let J := uliftFunctor.{1, 0}
+  have hJ : trivialFibrations (Type 0) ≤ (trivialFibrations (Type 1)).inverseImage J :=
+    fun _ _ f hf ↦ (compatibleModelEnlargement_type.{0, 1}.trivialFibrations_map_iff f).2 hf
+  exact ⟨enrichedCofibrations_of_changeBaseLift J
+    (fullyFaithful_changeBaseLift J fullyFaithful_uliftFunctor.{0, 1}) hJ hcof1,
+    compatibleModelEnlargement_type.{0, 1}.trivialCofibrations_of_changeBaseLift htc1⟩
+
+/-- The image of a point misses one object strictly. Its localized isomorphism witness
+descends from the two-object target along the Type universe lift. -/
+example : enrichedWeakEquivalences (Type 0) pointToWalkingIsoMap := by
+  let h := compatibleModelEnlargement_type.{0, 1}
+  let J := uliftFunctor.{1, 0}
+  have hJ {X Y : Type 0} (f : X ⟶ Y) (hf : WeakEquivalence f) : WeakEquivalence (J.map f) :=
+    (weakEquivalence_iff _).2 ((h.weakEquivalences_map_iff f).2 ((weakEquivalence_iff _).1 hf))
+  have hw := lifted_pointToWalkingIsoMap_trivialCofibration.2
+  rw [(isExcellentModelCategory_trivial (Type 1)).enrichedModel_weakEquivalences] at hw
+  exact enrichedWeakEquivalences_of_changeBaseLift J hJ h.localizedMap_map_bijective
+    (fun _ _ f hf ↦ (h.weakEquivalences_map_iff f).1 hf) hw
 
 private theorem walkingIsoToPointMap_trivialFibration :
     letI := (isExcellentModelCategory_trivial (Type 0)).enrichedModel
