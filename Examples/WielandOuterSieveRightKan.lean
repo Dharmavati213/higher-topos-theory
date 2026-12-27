@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.WielandOuterSieveRightKan
+import HigherToposTheory.Chapter7.WielandOuterSieveCounitLimit
 import HigherToposTheory.Chapter7.WielandLoopSpacePresheaf
 import HigherToposTheory.Chapter4.SpacesLimitExistence
 
@@ -112,6 +112,25 @@ example :
   obtain ⟨c, _, _, hLim, hFiber, _⟩ := exists_orbitOuterPointwiseLimit R
     (circleLoopSpaceDiagram 2 (TopCat.of (wielandCircle 2 2))) hE s
   exact ⟨c, hLim, hFiber⟩
+
+-- The canonical counit cone and the supplied period-four loop cone compare
+-- in the strict slice over the total factorization diagram.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    ∃ (q : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve (Total I R)).op) ⟶ spaces.{0})
+      (hq : simplicialLeftConeDiagram.app _ ≫ q = loops),
+      IsLimitDiagram q ∧
+      ∃ (d : simplicialLeftCone ((SSet.uliftFunctor.{1,0}).obj (nerve (Total I R)).op) ⟶ spaces.{0})
+        (hd : simplicialLeftConeDiagram.app _ ≫ d = loops)
+        (e : (simplicialOvercategory loops).Edge
+          ((simplicialOvercategoryVertexEquiv loops).symm ⟨q, hq⟩)
+          ((simplicialOvercategoryVertexEquiv loops).symm ⟨d, hd⟩)),
+        IsIso (HomotopyCategory.homMk (e.map (simplicialOvercategoryProjection loops))) := by
+  let F := circleLoopSpaceDiagram 2 (TopCat.of (wielandCircle 2 2))
+  obtain ⟨_, hE, _⟩ := exists_orbitOuterRightExtension R
+  obtain ⟨q, d, hq, hd, hqLim, hdLim, _⟩ := exists_orbitOuterIteratedLimit R F hE
+  obtain ⟨_, _, c, hcLim, e, he⟩ := exists_orbitOuterCounitLimitComparison R F hE q hq hqLim d hd hdLim
+  exact ⟨c.target, c.target_base, hcLim, d, hd, e, he⟩
 
 end
 end HigherToposTheoryExamples.WielandOuterSieveRightKan
