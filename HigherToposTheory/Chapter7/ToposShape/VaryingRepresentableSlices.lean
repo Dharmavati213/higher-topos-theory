@@ -97,8 +97,13 @@ namespace RepresentableSliceArrowFamily
 variable {A : SSet.{u + 2}} {d : A ⟶ spacesLifted.{u}}
 
 /-- The source diagram of topoi of the universal arrows. -/
-def sliceDiagram (W : RepresentableSliceArrowFamily d) : A ⟶ (rTop.{u} : SSet.{u + 2}) :=
+@[expose] def sliceDiagram (W : RepresentableSliceArrowFamily d) : A ⟶ (rTop.{u} : SSet.{u + 2}) :=
   W.arrows ≫ pullback.snd _ _
+
+/-- The slice diagram is the source projection of the chosen universal arrows. -/
+theorem sliceDiagram_eq (W : RepresentableSliceArrowFamily d) :
+    W.sliceDiagram = W.arrows ≫ pullback.snd (arrowEndpoint proSpacesLifted.{u} 0) coherentShapeFunctor.{u} :=
+  rfl
 
 /-- Every stage of the source diagram is equivalent to the slice over the corresponding space. -/
 theorem nonempty_stage_iso (hK : FixedSliceRepresentability.{u})

@@ -380,6 +380,25 @@ def relativeLinkToArrowsFromFiber {C D : SSet.{v}} (F : C ⟶ D)
     (linkProjection F y) (by
       rw [Category.assoc, overcategoryToFixedTargetArrowFiber_source, pullback.condition])
 
+theorem relativeLinkToArrowsFromFiber_source {C D : SSet.{v}} (F : C ⟶ D)
+    (y : (Δ[0] : SSet.{v}) ⟶ D) :
+    relativeLinkToArrowsFromFiber F y ≫ pullback.fst (arrowsFromTarget F) y ≫
+      pullback.snd (arrowEndpoint D 0) F = linkProjection F y :=
+  (isPullback_fiber F y).lift_snd _ _ _
+
+theorem relativeLinkToArrowsFromFiber_arrow {C D : SSet.{v}} (F : C ⟶ D)
+    (y : (Δ[0] : SSet.{v}) ⟶ D) :
+    relativeLinkToArrowsFromFiber F y ≫ pullback.fst (arrowsFromTarget F) y ≫
+      pullback.fst (arrowEndpoint D 0) F =
+    pullback.fst (simplicialOvercategoryProjection y) F ≫
+      overcategoryToFixedTargetArrowFiber y ≫ pullback.fst (arrowEndpoint D 1) y := by
+  have h := congrArg (· ≫ pullback.fst (arrowEndpoint D 1) y)
+    ((isPullback_fiber F y).lift_fst (pullback.fst _ _ ≫ overcategoryToFixedTargetArrowFiber y)
+      (linkProjection F y) (by
+        rw [Category.assoc, overcategoryToFixedTargetArrowFiber_source, pullback.condition]))
+  simpa only [relativeLinkToArrowsFromFiber, Category.assoc, pullback.map, pullback.lift_fst,
+    Category.comp_id] using h
+
 private theorem isFinal_relativeLinkToArrowsFromFiber
     {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D)
     (y : (Δ[0] : SSet.{v}) ⟶ D) {a : (relativeLink F y) _⦋0⦌} (ha : IsFinal _ a) :

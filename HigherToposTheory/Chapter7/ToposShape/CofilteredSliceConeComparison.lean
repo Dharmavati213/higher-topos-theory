@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter5.DiagramSliceConeComparison
 public import HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
+public import HigherToposTheory.Chapter5.UniversalArrowFamilyConeComparison
 import HigherToposTheory.Chapter6.AdjunctionCounits
 public import HigherToposTheory.Chapter7.ToposShape.VaryingRepresentableSlices
 public import HigherToposTheory.Chapter7.ToposShape.CofilteredProSpacePresentation
@@ -73,16 +74,42 @@ theorem liftedCone_apex :
   change ULift.up (P.cone.app (op ⦋0⦌) (simplicialLeftConeVertex K)) = ULift.up x
   exact congrArg ULift.up P.cone_apex
 
+/-- The coherent slice arrows reindexed along the actual small presentation. -/
+@[expose] def presentationArrows (W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u})) :
+    P.sliceIndex.liftedIndex ⟶ arrowsFrom coherentShapeFunctor.{u} :=
+  (SSet.uliftFunctor.{u + 2, u + 1}).map P.diagram ≫ W.arrows
+
+theorem presentationArrows_source (W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u})) :
+    let L := receiveCofilteredSliceLimit P.sliceIndex W.supplyReceiver
+    P.presentationArrows W ≫ pullback.snd (arrowEndpoint proSpacesLifted.{u} 0) coherentShapeFunctor.{u} =
+      simplicialLeftConeDiagram.app P.sliceIndex.liftedIndex ≫ L.cone := by
+  intro L
+  rw [L.cone_base, CofilteredSpaceDiagram.inducedRTopDiagram_eq]
+  change (U.map P.diagram ≫ W.arrows) ≫
+    pullback.snd (arrowEndpoint proSpacesLifted.{u} 0) coherentShapeFunctor.{u} = U.map P.diagram ≫ W.sliceDiagram
+  rw [Category.assoc (U.map P.diagram), W.sliceDiagram_eq]
+
+theorem presentationArrows_target (W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u})) :
+    P.presentationArrows W ≫ arrowsFromTarget coherentShapeFunctor.{u} =
+      simplicialLeftConeDiagram.app P.sliceIndex.liftedIndex ≫ P.liftedCone := by
+  rw [P.liftedCone_base]
+  change (U.map P.diagram ≫ W.arrows) ≫ arrowsFromTarget coherentShapeFunctor.{u} =
+    U.map P.diagram ≫ spacesToProSpacesLifted.{u}
+  rw [Category.assoc (U.map P.diagram), W.target, Category.id_comp]
+
+theorem presentationArrows_universal (W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u}))
+    (a : P.sliceIndex.liftedIndex _⦋0⦌) :
+    IsFiberFinal (arrowsFromTarget coherentShapeFunctor.{u}) ((P.presentationArrows W).app (op ⦋0⦌) a) :=
+  W.universal ((U.map P.diagram).app (op ⦋0⦌) a)
+
 /-- The counit on the actual diagram of the two native limit cones. -/
-def slicePresentationCylinder (W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u})) :
+@[expose] def slicePresentationCylinder (W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u})) :
     let L := receiveCofilteredSliceLimit P.sliceIndex W.supplyReceiver
     SSet.Homotopy ((simplicialLeftConeDiagram.app _ ≫ L.cone) ≫ coherentShapeFunctor.{u})
-      (simplicialLeftConeDiagram.app _ ≫ P.liftedCone) := by
-  intro L
-  rw [L.cone_base, CofilteredSpaceDiagram.inducedRTopDiagram_eq, P.liftedCone_base, Category.assoc]
-  exact SliceClassification.homotopyPrecomp (U.map P.diagram)
-    (show SSet.Homotopy (W.sliceDiagram ≫ coherentShapeFunctor.{u}) spacesToProSpacesLifted.{u} from
-      (Category.id_comp spacesToProSpacesLifted.{u}) ▸ W.counit)
+      (simplicialLeftConeDiagram.app _ ≫ P.liftedCone) :=
+  coherentArrowFamilyCylinder coherentShapeFunctor.{u} (P.presentationArrows W)
+    (P.presentationArrows_source W) (P.presentationArrows_target W)
+
 
 end CofilteredProSpacePresentation
 
