@@ -16,6 +16,7 @@ import HigherToposTheory.Chapter6.LocalizationPrecomposition
 import HigherToposTheory.Chapter6.SpacesSubobjectClassifier
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import HigherToposTheory.Chapter7.InjectivelyFibrantMapping
+import HigherToposTheory.Chapter7.PostnikovTowerLimits
 import all HigherToposTheory.Chapter5.LocalizationUnitCriterion
 import all HigherToposTheory.Chapter7.PostnikovTowerConvergence
 import all HigherToposTheory.Chapter7.PostnikovTowerExtension
@@ -1091,18 +1092,15 @@ theorem isNConnective_of_iso_truncationSquare
     (hcomp.mono (WithBot.coe_le_coe.2 (WithTop.coe_le_coe.2 (Nat.le_succ m))))
 
 /-- In an ∞-topos, any `m`-truncation localization morphism (`m : ℕ`) is `(m + 1)`-connective
-(adapted from `@Yonoha`, `#3225#issuecomment-8043570301`). -/
+(wrapper around `IsInfinityTopos.isNConnective_succ_of_isLocalizationMorphism`; adapted from
+`@Yonoha`, `#3225#issuecomment-8043570301`). -/
 theorem finite_truncation_unit_isNConnective
     (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ)
     {a A : X _⦋0⦌} (ta : Edge a A)
     (ha : IsLocalizationMorphism (truncatedObjectProperty (m : ℤ) X)
       (SSet.yonedaEquiv.symm ta.edge)) :
-    IsNConnective (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) ta := by
-  have h := hX.isNConnective_of_isLocalizationMorphism (n := (m : ℤ))
-    (by omega) ha
-  rw [show (m : ℤ) + 1 = ((m + 1 : ℕ) : ℤ) by omega,
-    connectivityDegreeOfInt_natCast] at h
-  exact h
+    IsNConnective (((m + 1 : ℕ) : WithTop ℕ) : WithBot (WithTop ℕ)) ta :=
+  hX.isNConnective_succ_of_isLocalizationMorphism m ha
 
 /-- A Kan fibration `p : Y ⟶ Z` admitting an invertible `m`-truncation comparison square in
 `spaces.{u}` has the strict right lifting property against every boundary inclusion
@@ -1375,48 +1373,22 @@ theorem injectivelyFibrant_transition_fibration
   rwa [matchingMap_π] at hcomp
 
 /-- Every stage `R(j)` of an injectively fibrant inverse sequence `R : ℕᵒᵖ ⥤ SSet.{u}` is a Kan
-complex (proved at stage `0` via the empty matching diagram at `0`, and inductively via
-`injectivelyFibrant_transition_fibration`). -/
+complex (transported via `AsSmall.equiv` and `injectiveFibrations_whiskerLeft_of_adjunction` from
+`kanComplex_obj_of_isInjectivelyFibrant`). -/
 theorem injectivelyFibrant_stage_kanComplex
     (R : ℕᵒᵖ ⥤ SSet.{u}) (hR : IsInjectivelyFibrant R) (j : ℕ) :
     (R.obj (op j)).KanComplex := by
-  induction j with
-  | zero =>
-    let T := (Functor.const ℕᵒᵖ).obj (⊤_ SSet.{u})
-    let t : IsTerminal T := Functor.isTerminalConst ℕᵒᵖ terminalIsTerminal
-    let q := t.from R
-    let hJ : HasForwardArrows ℕ := ⟨fun f ↦ leOfHom f, fun f ↦ Subsingleton.elim _ _⟩
-    have hf := (injectiveFibrations_iff_relativeMatchingMap hJ q).1 hR 0
-    have hEmpty : IsEmpty ((properIncoming (0 : ℕ)).FullSubcategory)ᵒᵖ :=
-      ⟨fun x ↦ x.unop.property (Nat.eq_zero_of_le_zero (leOfHom x.unop.obj.hom))⟩
-    have hTermR : IsTerminal (limit (matchingDiagram (0 : ℕ) R)) :=
-      IsTerminal.ofUniqueHom
-        (fun X ↦ (limit.isLimit _).lift
-          { pt := X
-            π := { app := fun j ↦ (hEmpty.false j).elim
-                   naturality := fun j _ _ ↦ (hEmpty.false j).elim } })
-        (fun _ _ ↦ (limit.isLimit _).hom_ext fun j ↦ (hEmpty.false j).elim)
-    have hTermT : IsTerminal (limit (matchingDiagram (0 : ℕ) T)) :=
-      IsTerminal.ofUniqueHom
-        (fun X ↦ (limit.isLimit _).lift
-          { pt := X
-            π := { app := fun j ↦ (hEmpty.false j).elim
-                   naturality := fun j _ _ ↦ (hEmpty.false j).elim } })
-        (fun _ _ ↦ (limit.isLimit _).hom_ext fun j ↦ (hEmpty.false j).elim)
-    have hT : IsIso (matchingMap (0 : ℕ) T) := by
-      have hEq : matchingMap (0 : ℕ) T = (terminalIsTerminal.uniqueUpToIso hTermT).hom :=
-        hTermT.hom_ext _ _
-      rw [hEq]
-      infer_instance
-    have hcomp1 : HomotopicalAlgebra.Fibration (relativeMatchingMap (0 : ℕ) q ≫
-        pullback.snd (matchingMap (0 : ℕ) T) ((matchingFunctor (0 : ℕ)).map q)) :=
-      inferInstance
-    have hm : HomotopicalAlgebra.Fibration (matchingMap (0 : ℕ) R) := by
-      simpa only [relativeMatchingMap_snd] using hcomp1
-    exact (HomotopicalAlgebra.isFibrant_iff_of_isTerminal (matchingMap (0 : ℕ) R) hTermR).2 hm
-  | succ j ih =>
-    exact @HomotopicalAlgebra.isFibrant_of_fibration _ _ _ _ _ _ _
-      (R.map (homOfLE (Order.le_succ j)).op) (injectivelyFibrant_transition_fibration R hR j) ih
+  let e : ℕᵒᵖ ≌ AsSmall.{u} ℕᵒᵖ := AsSmall.equiv
+  have hR' : IsInjectivelyFibrant (e.inverse ⋙ R) := by
+    have h := injectiveFibrations_whiskerLeft_of_adjunction e.symm.toAdjunction hR
+    have hEq :
+        Functor.whiskerLeft e.inverse
+          ((Functor.isTerminalConst ℕᵒᵖ (terminalIsTerminal (C := SSet.{u}))).from R) =
+        (Functor.isTerminalConst (AsSmall.{u} ℕᵒᵖ) (terminalIsTerminal (C := SSet.{u}))).from
+          (e.inverse ⋙ R) :=
+      (Functor.isTerminalConst (AsSmall.{u} ℕᵒᵖ) (terminalIsTerminal (C := SSet.{u}))).hom_ext _ _
+    simpa [IsInjectivelyFibrant, hEq] using h
+  exact kanComplex_obj_of_isInjectivelyFibrant hR' (e.functor.obj (op j))
 
 /-- Combined injectively fibrant inverse-sequence projection fibration: every projection
 `c.pt ⟶ R(k)` of a limiting cone over an injectively fibrant inverse sequence is a Kan
