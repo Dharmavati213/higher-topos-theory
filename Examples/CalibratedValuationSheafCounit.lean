@@ -9,7 +9,7 @@ import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
-import HigherToposTheory.Chapter7.RationalChartSheafRestriction
+import HigherToposTheory.Chapter7.SpaceRationalChartReadback
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Topology.Sheaves.SheafOfFunctions
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
@@ -28,6 +28,7 @@ the actual counit after passing to the point square over the Gauss seminorm.
 -/
 
 open CategoryTheory Set Topology TopologicalSpace SSet NNReal
+open LeanFormalizations.Quasicategories (IsFinal)
 open HigherToposTheory HigherToposTheory.BoundedSpectrum
 open HigherToposTheory.CalibratedValuativeQuotient HigherToposTheory.ClosedComplementSubtopos
 open HigherToposTheory.GaussInfinityValuationErratum HigherToposTheory.GaussPolynomialCompletion
@@ -371,6 +372,72 @@ private theorem gaussChart_traceRationalReadback_moving :
     refine ⟨Z, f, 𝟙 Z, ?_⟩
     let VZ := (Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj Z.unop.val
     exact ((gaussChart_sectionsUnique VZ).uniq _).trans ((gaussChart_sectionsUnique VZ).uniq _).symm
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A leg of the actual rational trace diagram sees the chart subterminal's final
+section value. The ambient enlargement at the same index has no sections. -/
+private theorem gaussChart_spaceTrace_moving :
+    ∃ R : calibration.RationalWidenings rationalTopology_fiber
+        (coord 2) [1, coord 2] (infChartAdmits 2),
+      IsFinal spaces.{0} (((simplicialRightConeDiagram.app _ ≫
+        calibration.spaceRationalWideningTraceReadback rationalTopology_fiber
+          rawChart (coord 2) [1, coord 2] (infChartAdmits 2) (openSubterminal chart)).app
+            (op ⦋0⦌)) (nerveVertex (AsSmall.up.obj (op R)))) ∧
+      IsEmpty ((sheafSections (openSubterminal chart)
+        (Homeomorph.ulift.{1, 0}.opensCongr.symm R.val)) _⦋0⦌) := by
+  let K : Opens (TopCat.of Fiber) := CalibrationData.rationalOpen rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)
+  let R : calibration.RationalWidenings rationalTopology_fiber
+      (coord 2) [1, coord 2] (infChartAdmits 2) := ⟨_, 1, Nat.one_pos, rfl⟩
+  let W := ((calibration.rationalWideningInclusion rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)).obj (op R)).unop
+  have htop : R.val = ⊤ := by
+    apply top_le_iff.mp
+    intro x _
+    exact W.property ⟨etaBounded 2, eta_mem_chart,
+      (gaussMap_eq_gaussPoint _).trans (gaussMap_eq_gaussPoint _).symm⟩
+  refine ⟨R, ?_, isEmpty_sheafSections_openSubterminal ?_⟩
+  · have he := spaceChartWideReadback_trace_stage (nativeMap gaussMap)
+      rawChart K (openSubterminal chart) W
+    have hfin : IsFinal spaces.{0} (sheafValue (openSubterminal chart)
+        (Homeomorph.ulift.{1, 0}.opensCongr.symm (W.val ⊓ rawChart))) :=
+      isFinal_sheafValue_openSubterminal (fun z hz ↦ (show z.down ∈ W.val ⊓ rawChart from hz).2)
+    have ht := he.symm ▸ hfin
+    unfold CalibrationData.spaceRationalWideningTraceReadback
+    simp only [← simplicialRightConeDiagram.naturality_assoc, Functor.id_map]
+    exact ht
+  · rw [htop]
+    exact fun h ↦ origin_notMem_chart (h (Opens.mem_top _))
+
+set_option maxHeartbeats 500000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The direct-image neighborhood of the literal Gauss image gives the same local
+section value as the trace of the ambient whole-fiber open. -/
+private theorem gaussChart_spaceDirectImage_moving :
+    let b := openChartMap (nativeMap gaussMap) rawChart
+    let K := (Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj rawChart
+    let V : RankOneImageNeighborhoods b K := ⟨⊤, fun _ _ ↦ Opens.mem_top _⟩
+    IsFinal spaces.{0} (((simplicialRightConeDiagram.app _ ≫
+      spaceDirectImageReadback b K (spaceChartRestriction (X := TopCat.of Fiber) (C := spaces.{0}) rawChart (openSubterminal chart))).app
+        (op ⦋0⦌)) (nerveVertex (AsSmall.up.obj (op V)))) := by
+  dsimp only
+  rw [spaceDirectImageReadback_stage]
+  let W : WideNeighborhoods (nativeMap gaussMap) rawChart := ⟨⊤, fun _ _ ↦ Opens.mem_top _⟩
+  have h := spaceChartWideReadback_trace_stage (nativeMap gaussMap) rawChart rawChart
+    (openSubterminal chart) W
+  rw [spaceWideNeighborhoodReadback_stage] at h
+  have he : ((Opens.map (openChartMap (nativeMap gaussMap) rawChart)).obj ⊤) =
+      ((Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj W.val) := by
+    ext x
+    exact iff_of_true (Opens.mem_top _) (Opens.mem_top _)
+  change IsFinal spaces.{0} (sheafValue (spaceChartRestriction (X := TopCat.of Fiber) (C := spaces.{0}) rawChart (openSubterminal chart))
+    (Homeomorph.ulift.{1, 0}.opensCongr.symm ((Opens.map
+      (openChartMap (nativeMap gaussMap) rawChart)).obj ⊤)))
+  change sheafValue (spaceChartRestriction (X := TopCat.of Fiber) rawChart (openSubterminal chart))
+    (Homeomorph.ulift.{1, 0}.opensCongr.symm
+      ((Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj W.val)) = _ at h
+  rw [he, h]
+  exact isFinal_sheafValue_openSubterminal (fun z hz ↦ (show z.down ∈ (⊤ : Opens Fiber) ⊓ rawChart from hz).2)
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
