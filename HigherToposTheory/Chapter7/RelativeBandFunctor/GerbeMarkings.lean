@@ -134,6 +134,53 @@ theorem sliceRightAdjointConstantIso_hom_projection {R : X.HomotopyCategory ⥤
     (constantSliceRepresentableEquiv hq hlim h₁ h₂ (R.obj (HomotopyCategory.mk A))).apply_symm_apply
       (adj.counit.app (HomotopyCategory.mk A))
 
+set_option maxHeartbeats 650000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The right-adjoint comparison with the constant coefficient preserves its group structure. -/
+theorem isMonHom_sliceRightAdjointConstantIso
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)).HomotopyCategory]
+    [GrpObj (HomotopyCategory.mk A)]
+    {R : X.HomotopyCategory ⥤
+      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)).HomotopyCategory}
+    (adj : SSet.mapHomotopyCategory (simplicialOvercategoryProjection
+      (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) ⊣ R) :
+    letI : PreservesLimits R := adj.rightAdjoint_preservesLimits
+    letI : R.Monoidal := Functor.Monoidal.ofChosenFiniteProducts R
+    letI := R.grpObjObj (G := HomotopyCategory.mk A)
+    letI := constantSliceGrpObj hq hlim h₁ h₂
+    IsMonHom (sliceRightAdjointConstantIso hq hlim h₁ h₂ adj).hom := by
+  let : PreservesLimits R := adj.rightAdjoint_preservesLimits
+  let : R.Monoidal := Functor.Monoidal.ofChosenFiniteProducts R
+  let := R.grpObjObj (G := HomotopyCategory.mk A)
+  let := constantSliceGrpObj hq hlim h₁ h₂
+  let J := SSet.mapHomotopyCategory (simplicialOvercategoryProjection
+    (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X))
+  let e := sliceRightAdjointConstantIso hq hlim h₁ h₂ adj
+  let X_A := HomotopyCategory.mk A
+  let X_yA := HomotopyCategory.mk (overcategoryVertex p₁)
+  let π : J.obj X_yA ⟶ X_A := eqToHom (congrArg HomotopyCategory.mk
+    (simplicialOvercategoryProjection_overcategoryVertex p₁)) ≫ homMk p₂
+  have hπ : J.map e.hom ≫ π = adj.counit.app X_A :=
+    sliceRightAdjointConstantIso_hom_projection hq hlim h₁ h₂ adj
+  refine isMonHom_of_comp_mul e fun {W} a b ↦ ?_
+  let repr := constantSliceRepresentableEquiv hq hlim h₁ h₂ W
+  let hom := adj.homEquiv W X_A
+  have hMul (u v : W ⟶ X_yA) : repr (u * v) = repr u * repr v := by
+    exact constantSliceGrpObj_mul_comp hq hlim h₁ h₂ u v
+  have hIso (u : W ⟶ R.obj X_A) : repr (u ≫ e.hom) = hom.symm u := by
+    change J.map (u ≫ e.hom) ≫ π = J.map u ≫ adj.counit.app X_A
+    rw [J.map_comp, Category.assoc, hπ]
+  have hHom_mul (u v : J.obj W ⟶ X_A) : hom (u * v) = hom u * hom v := by
+    change adj.unit.app W ≫ R.map (u * v) =
+      (adj.unit.app W ≫ R.map u) * (adj.unit.app W ≫ R.map v)
+    rw [R.map_mul, MonObj.comp_mul]
+  apply repr.injective
+  rw [hIso, hMul, hIso, hIso]
+  apply hom.injective
+  rw [Equiv.apply_symm_apply, hHom_mul, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+
 end
 
 /-- The existing comparison of sphere truncations, applied to two presentations
