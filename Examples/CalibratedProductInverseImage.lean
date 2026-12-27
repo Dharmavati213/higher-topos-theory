@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.CompactOpenInverseImageUnit
+import HigherToposTheory.Chapter7.PresheafInverseImageUnit
 import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
@@ -169,6 +169,25 @@ private theorem calibratedProduct_counit_readback_moving :
   · exact spaceDirectImageReadback_of_isIso_counit productMap productChart productAdjunction F
       ((isColimitDiagram_spaceDirectImageReadback_iff productMap productChart hc _).2
         (isColimitDiagram_spaceWideNeighborhoodReadback_saturated productMap productChart hSat _)) hε
+
+/-- The prescribed unit at the left rational open is the actual mixed
+restriction. Its preimage contains the first raw point and omits the second. -/
+private theorem calibratedProduct_presheaf_unit_mixed :
+    let B := (openSubterminal leftOpen).val
+    let j := preimageOpens p.hom
+    let G := (functionSpaceVertexEquiv _ spaces.{0}).symm
+      ((preimageCollageExtension p).app (op ⦋0⦌) B)
+    ULift.up false ∈ j leftOpen ∧ ULift.up true ∉ j leftOpen ∧
+      (((prescribedPresheafInverseImageUnit p).component B).map
+        (evalAtVertex (posetOpVertex leftOpen) spaces.{0})).edge =
+      ((nerve.edgeMk ((homOfLE
+        (MonotoneCollage.target_le_source.2 (le_refl (j leftOpen)))).op)).map G).edge := by
+  dsimp only
+  refine ⟨?_, ?_, prescribedPresheafInverseImageUnit_eval p _ leftOpen⟩
+  · change ULift.up (data.point false) ∈ leftOpen
+    exact calibratedProduct_sheafification_unit_moving.2.1
+  · change ULift.up (data.point true) ∉ leftOpen
+    exact calibratedProduct_sheafification_unit_moving.2.2.1
 
 end
 
