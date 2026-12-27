@@ -8,6 +8,7 @@ example : List Lean.Name := [
   ``point_rankOneSection,
   ``rankOneSection_specializes,
   ``rationalOpen,
+  ``rationalDomains_isBasis,
   ``image_rationalDomain,
   ``rationalWidening,
   ``isWideNeighborhood_rationalWidening,
@@ -17,4 +18,7 @@ example : List Lean.Name := [
   ``rationalWideningReadback,
   ``rationalWideningInclusion_final,
   ``rationalWideningReadbackEquiv,
-  ``overconvergent_of_rationalWideningReadback]
+  ``overconvergent_of_rationalWideningReadback,
+  ``overconvergent_iff_rationalWideningReadback,
+  ``isIso_pointMap_setCounit_iff_rationalWideningReadback,
+  ``pointMap_setPullback_mem_essImage_iff_rationalWideningReadback]

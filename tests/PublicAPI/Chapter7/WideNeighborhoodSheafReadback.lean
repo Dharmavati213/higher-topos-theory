@@ -10,4 +10,5 @@ example : List Lean.Name := [
   ``wideNeighborhoodReadback,
   ``isWideNeighborhood_iff_exists_preimage,
   ``isWideNeighborhood_iff_compact_cover,
-  ``overconvergent_of_wideNeighborhoodReadback]
+  ``overconvergent_of_wideNeighborhoodReadback,
+  ``wideNeighborhoodReadback_of_overconvergent]

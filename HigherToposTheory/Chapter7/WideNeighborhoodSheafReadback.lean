@@ -16,8 +16,10 @@ member of a cover.
 The readback is the restriction cocone on the original opens. The criterion uses its being
 a colimit for a basis of domains. This is the section condition of de Jong and van der Put,
 [Étale Cohomology of Rigid Analytic Spaces, §2.3](https://ems.press/content/serial-article-files/25781#page=7),
-in its wide-neighborhood formulation. Comparison with their particular rational
-enlargements requires identifying the enlargement family on the chart.
+in its wide-neighborhood formulation. Readback on a basis implies the stalk criterion.
+Conversely, overconvergent stalks give readback on compact opens by finite shrinking
+and the generic germ comparison. The rational enlargements on a calibrated chart
+are treated in `CalibratedRationalOverconvergence`.
 -/
 
 public section
@@ -168,5 +170,211 @@ theorem overconvergent_of_wideNeighborhoodReadback (hc : IsClosedMap p)
     have hxV : p x ∈ V := hη (p x) ▸ hηV
     refine ⟨F.presheaf.germ _ x hxV s, ?_⟩
     rw [← ConcreteCategory.comp_apply, F.presheaf.germ_stalkSpecializes]
+
+variable (F : X.Sheaf (Type u))
+
+private def germAgreement {Z : TopCat.{u}} (F : Z.Presheaf (Type u)) {U V : Opens Z}
+    (s : F.obj (op U)) (t : F.obj (op V)) : Opens Z :=
+  ⨆ W : {W : Opens Z // ∃ (i : W ⟶ U) (j : W ⟶ V), F.map i.op s = F.map j.op t}, W.val
+
+private theorem mem_germAgreement {Z : TopCat.{u}} (F : Z.Presheaf (Type u)) {U V : Opens Z}
+    (s : F.obj (op U)) (t : F.obj (op V)) (x : Z) :
+    x ∈ germAgreement F s t ↔
+      ∃ (hxU : x ∈ U) (hxV : x ∈ V), F.germ U x hxU s = F.germ V x hxV t := by
+  constructor
+  · intro h
+    obtain ⟨W, hxW⟩ := Opens.mem_iSup.1 h
+    obtain ⟨i, j, hj⟩ := W.property
+    exact ⟨i.le hxW, j.le hxW, F.germ_ext _ hxW i j hj⟩
+  · rintro ⟨hxU, hxV, h⟩
+    obtain ⟨W, hxW, i, j, hW⟩ := F.germ_eq x hxU hxV s t h
+    exact Opens.mem_iSup.2 ⟨⟨W, i, j, hW⟩, hxW⟩
+
+private theorem germ_eq_of_same_generic (hF : Overconvergent p η hgen F)
+    {x z : X} (e : p z = p x) {U V : Opens X}
+    (hxU : x ∈ U) (hxV : x ∈ V) (hzU : z ∈ U) (hzV : z ∈ V)
+    (s : F.presheaf.obj (op U)) (t : F.presheaf.obj (op V))
+    (hg : F.presheaf.germ U z hzU s = F.presheaf.germ V z hzV t) :
+    F.presheaf.germ U x hxU s = F.presheaf.germ V x hxV t := by
+  apply ((overconvergent_iff_bijective p η hgen F).1 hF x).1
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    F.presheaf.germ_stalkSpecializes, F.presheaf.germ_stalkSpecializes]
+  have h := congrArg (F.presheaf.stalkSpecializes (hgen z)) hg
+  rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply,
+    F.presheaf.germ_stalkSpecializes, F.presheaf.germ_stalkSpecializes] at h
+  have hm : η (p z) ∈ germAgreement F.presheaf s t :=
+    (mem_germAgreement _ _ _ _).2 ⟨_, _, h⟩
+  rw [e] at hm
+  exact ((mem_germAgreement _ _ _ _).1 hm).choose_spec.choose_spec
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem wideReadback_injective (hF : Overconvergent p η hgen F)
+    (K : Opens X) (V W : WideNeighborhoods p K)
+    (s : F.presheaf.obj (op V.val)) (t : F.presheaf.obj (op W.val))
+    (h : F.presheaf.map (homOfLE (V.property.le p)).op s =
+      F.presheaf.map (homOfLE (W.property.le p)).op t) :
+    ∃ (J : WideNeighborhoods p K) (i : J.val ⟶ V.val) (j : J.val ⟶ W.val),
+      F.presheaf.map i.op s = F.presheaf.map j.op t := by
+  let E := germAgreement F.presheaf s t
+  have hE : IsWideNeighborhood p K E := by
+    rintro x ⟨z, hz, he⟩
+    have hxV := V.property ⟨z, hz, he⟩
+    have hxW := W.property ⟨z, hz, he⟩
+    have hzV := V.property.le p hz
+    have hzW := W.property.le p hz
+    have hh := congrArg (F.presheaf.germ K z hz) h
+    rw [F.presheaf.germ_res_apply, F.presheaf.germ_res_apply] at hh
+    exact (mem_germAgreement _ _ _ _).2 ⟨hxV, hxW,
+      germ_eq_of_same_generic p η hgen F hF he hxV hxW hzV hzW s t hh⟩
+  let i : E ⟶ V.val := homOfLE fun x hx ↦ ((mem_germAgreement _ _ _ x).1 hx).choose
+  let j : E ⟶ W.val := homOfLE fun x hx ↦ ((mem_germAgreement _ _ _ x).1 hx).choose_spec.choose
+  refine ⟨⟨E, hE⟩, i, j, ?_⟩
+  apply TopCat.Presheaf.section_ext F E
+  intro x hx
+  rw [F.presheaf.germ_res_apply, F.presheaf.germ_res_apply]
+  exact ((mem_germAgreement _ _ _ x).1 hx).choose_spec.choose_spec
+
+variable [CompactSpace X] [PrespectralSpace X] [QuasiSeparatedSpace X] [T2Space Y]
+
+include hη in
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_local_readback (hc : IsClosedMap p) (hF : Overconvergent p η hgen F)
+    {K : Opens X} (hK : IsCompact (K : Set X)) (s : F.presheaf.obj (op K))
+    {y : Y} (hy : y ∈ p '' (K : Set X)) :
+    ∃ (U : Opens Y) (_ : y ∈ U) (t : F.presheaf.obj (op ((Opens.map p).obj U))),
+      ∀ (x : X) (hx : x ∈ K) (hu : p x ∈ U),
+        F.presheaf.germ K x hx s = F.presheaf.germ _ x hu t := by
+  let G := (TopCat.Presheaf.pushforward (Type u) p).obj F.presheaf
+  obtain ⟨z, hz, he⟩ := hy
+  have hz' : η y ∈ K := by
+    rw [← he]
+    exact (hgen z).mem_open K.isOpen hz
+  obtain ⟨a, ha⟩ := (stalkPushforward_generic_bijective p η hgen hη hc F hF y).2
+    (F.presheaf.germ K (η y) hz' s)
+  obtain ⟨U, hU, t, ht⟩ := G.exists_germ_eq a
+  rw [← ht, ← ConcreteCategory.comp_apply] at ha
+  erw [TopCat.Presheaf.stalkPushforward_germ] at ha
+  let V := (Opens.map p).obj U
+  let E := germAgreement F.presheaf s t
+  have hEy : ∀ x ∈ K, p x = y → x ∈ E := by
+    intro x hx he
+    have hu : p x ∈ U := he.symm ▸ (hη y ▸ hU)
+    have het : p (η y) = p x := (hη y).trans he.symm
+    exact (mem_germAgreement _ _ _ _).2 ⟨hx, hu,
+      germ_eq_of_same_generic p η hgen F hF het hx hu hz' hU s t ha.symm⟩
+  let B : Opens Y := ⟨(p '' ((K : Set X) \ E))ᶜ,
+    ((hK.diff E.isOpen).image p.hom.continuous).isClosed.isOpen_compl⟩
+  let U' := U ⊓ B
+  have hyB : y ∈ B := fun ⟨x, hx, he⟩ ↦ hx.2 (hEy x hx.1 he)
+  let i : (Opens.map p).obj U' ⟶ V := (Opens.map p).map (homOfLE inf_le_left)
+  refine ⟨U', ⟨hη y ▸ hU, hyB⟩, F.presheaf.map i.op t, ?_⟩
+  intro x hx hu
+  have hxE : x ∈ E := by
+    by_contra hn
+    exact hu.2 ⟨x, ⟨hx, hn⟩, rfl⟩
+  rw [F.presheaf.germ_res_apply]
+  exact ((mem_germAgreement _ _ _ _).1 hxE).choose_spec.choose_spec
+
+include hη in
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_wide_extension [RegularSpace Y] (hc : IsClosedMap p)
+    (hF : Overconvergent p η hgen F)
+    {K : Opens X} (hK : IsCompact (K : Set X)) (s : F.presheaf.obj (op K)) :
+    ∃ (V : WideNeighborhoods p K) (t : F.presheaf.obj (op V.val)),
+      s = F.presheaf.map (homOfLE (V.property.le p)).op t := by
+  classical
+  let G := (TopCat.Sheaf.pushforward (Type u) p).obj F
+  let T := p '' (K : Set X)
+  have hT : IsCompact T := hK.image p.hom.continuous
+  have hlocal (y : T) : ∃ (U : Opens Y) (_ : y.val ∈ U)
+      (t : G.presheaf.obj (op U)),
+      ∀ (x : X) (hx : x ∈ K) (hu : p x ∈ U),
+        F.presheaf.germ K x hx s = F.presheaf.germ _ x hu t :=
+    exists_local_readback p η hgen hη F hc hF hK s y.property
+  choose U hyU t ht using hlocal
+  have hsmall (y : T) : ∃ W : Opens Y, y.val ∈ W ∧ closure (W : Set Y) ⊆ U y := by
+    obtain ⟨W, hWo, hyW, hW⟩ := isCompact_singleton.exists_isOpen_closure_subset
+      ((U y).isOpen.mem_nhdsSet.mpr (singleton_subset_iff.mpr (hyU y)))
+    exact ⟨⟨W, hWo⟩, hyW (mem_singleton _), hW⟩
+  choose W hyW hW using hsmall
+  obtain ⟨J, hJ⟩ := hT.elim_finite_subcover (fun y ↦ (W y : Set Y))
+    (fun y ↦ (W y).isOpen) (fun y hy ↦ mem_iUnion.2 ⟨⟨y, hy⟩, hyW ⟨y, hy⟩⟩)
+  let E (i j : J) := germAgreement G.presheaf (t i.val) (t j.val)
+  let B (i j : J) : Set Y := (closure (W i.val : Set Y) ∩ closure (W j.val : Set Y)) \ E i j
+  have hB (i j : J) : IsClosed (B i j) :=
+    (isClosed_closure.inter isClosed_closure).inter (E i j).isOpen.isClosed_compl
+  let A : Opens Y := ⟨(⋃ i : J, ⋃ j : J, B i j)ᶜ,
+    (isClosed_iUnion_of_finite fun i ↦ isClosed_iUnion_of_finite (hB i)).isOpen_compl⟩
+  have hTA : T ⊆ A := by
+    intro y hy hB'
+    obtain ⟨i, hi⟩ := mem_iUnion.1 hB'
+    obtain ⟨j, hj⟩ := mem_iUnion.1 hi
+    have hiU : y ∈ U i.val := hW i.val hj.1.1
+    have hjU : y ∈ U j.val := hW j.val hj.1.2
+    obtain ⟨x, hx, he⟩ := hy
+    have hxη : η y ∈ K := by rw [← he]; exact (hgen x).mem_open K.isOpen hx
+    have hiη : p (η y) ∈ U i.val := by rw [hη y]; exact hiU
+    have hjη : p (η y) ∈ U j.val := by rw [hη y]; exact hjU
+    apply hj.2
+    have hgi : G.presheaf.germ (U i.val) (p (η y)) hiη (t i.val) =
+        G.presheaf.germ (U j.val) (p (η y)) hjη (t j.val) := by
+      apply (stalkPushforward_generic_bijective p η hgen hη hc F hF y).1
+      let P := (TopCat.Presheaf.pushforward (Type u) p).obj F.presheaf
+      change F.presheaf.stalkPushforward (Type u) p (η y) (P.germ _ _ hiη (t i.val)) =
+        F.presheaf.stalkPushforward (Type u) p (η y) (P.germ _ _ hjη (t j.val))
+      rw [← ConcreteCategory.comp_apply, ← ConcreteCategory.comp_apply]
+      erw [TopCat.Presheaf.stalkPushforward_germ, TopCat.Presheaf.stalkPushforward_germ]
+      exact (ht i.val (η y) hxη hiη).symm.trans (ht j.val (η y) hxη hjη)
+    have hm : p (η y) ∈ E i j := (mem_germAgreement _ _ _ _).2 ⟨hiη, hjη, hgi⟩
+    rwa [hη y] at hm
+  let O (i : J) := W i.val ⊓ A
+  let f (i : J) : O i ⟶ U i.val :=
+    homOfLE fun _ h ↦ hW i.val (subset_closure h.1)
+  let r (i : J) := G.presheaf.map (f i).op (t i.val)
+  have hcompat : TopCat.Presheaf.IsCompatible G.presheaf O r := by
+    intro i j
+    apply TopCat.Presheaf.section_ext G (O i ⊓ O j)
+    intro y hy
+    have he : y ∈ E i j := by
+      by_contra hn
+      exact hy.1.2 (mem_iUnion.2 ⟨i, mem_iUnion.2 ⟨j,
+        ⟨⟨subset_closure hy.1.1, subset_closure hy.2.1⟩, hn⟩⟩⟩)
+    simp only [r, G.presheaf.germ_res_apply]
+    exact ((mem_germAgreement _ _ _ _).1 he).choose_spec.choose_spec
+  obtain ⟨b, hb, -⟩ := G.existsUnique_gluing O r hcompat
+  let V := (Opens.map p).obj (⨆ i, O i)
+  have hwide : IsWideNeighborhood p K V := by
+    rintro x ⟨z, hz, he⟩
+    have hpx : p x ∈ T := ⟨z, hz, he⟩
+    obtain ⟨i, hiJ, hi⟩ := mem_iUnion₂.1 (hJ hpx)
+    exact Opens.mem_iSup.2 ⟨⟨i, hiJ⟩, hi, hTA hpx⟩
+  refine ⟨⟨V, hwide⟩, b, ?_⟩
+  apply TopCat.Presheaf.section_ext F K
+  intro x hx
+  have hxV := hwide.le p hx
+  obtain ⟨i, hi⟩ := Opens.mem_iSup.1 hxV
+  have hgb : F.presheaf.germ _ x hi (r i) = F.presheaf.germ V x hxV b := by
+    have hbi : F.presheaf.map ((Opens.map p).map (homOfLE (le_iSup O i))).op b = r i := hb i
+    have h := congrArg (F.presheaf.germ ((Opens.map p).obj (O i)) x hi) hbi.symm
+    exact h.trans (F.presheaf.germ_res_apply ((Opens.map p).map (homOfLE (le_iSup O i))) x hi b)
+  rw [F.presheaf.germ_res_apply, ← hgb]
+  change _ = F.presheaf.germ ((Opens.map p).obj (O i)) x hi
+    (F.presheaf.map ((Opens.map p).map (f i)).op (t i.val))
+  rw [F.presheaf.germ_res_apply]
+  exact ht i.val x hx ((f i).le hi)
+
+include hη in
+set_option backward.isDefEq.respectTransparency false in
+/-- Overconvergence in terms of the actual generization maps implies the
+wide-neighborhood colimit formula on every compact open. -/
+theorem wideNeighborhoodReadback_of_overconvergent [RegularSpace Y]
+    (hc : IsClosedMap p) (hF : Overconvergent p η hgen F)
+    (K : Opens X) (hK : IsCompact (K : Set X)) :
+    Nonempty (IsColimit (wideNeighborhoodReadback p F.presheaf K)) := by
+  refine ⟨Types.FilteredColimit.isColimitOf _ _ (fun s ↦ ?_) (fun U V s t h ↦ ?_)⟩
+  · obtain ⟨V, t, ht⟩ := exists_wide_extension p η hgen hη F hc hF hK s
+    exact ⟨op V, t, ht⟩
+  · obtain ⟨J, f, g, hf⟩ := wideReadback_injective p η hgen F hF K U.unop V.unop s t h
+    exact ⟨op J, (homOfLE f.le).op, (homOfLE g.le).op, hf⟩
 
 end HigherToposTheory.SpectralQuotientSheafDescent

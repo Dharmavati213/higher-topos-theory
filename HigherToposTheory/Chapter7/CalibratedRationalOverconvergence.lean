@@ -19,6 +19,10 @@ Rank-one realization identifies the image of the original rational domain with i
 weak real inequalities. A strict real comparison implies the enlarged raw
 inequalities at every refinement. Conversely, compactness off a wide neighborhood
 gives a single power excluding the whole complement.
+
+For compact rational domains, the canonical restriction cocones detect the actual
+set-valued generization maps, the adjunction counit, and the essential image of
+Mathlib's inverse image along the calibrated map.
 -/
 
 public section
@@ -65,6 +69,73 @@ theorem rankOneSection_specializes (x : X) :
 /-- The literal open determined by an admitted rational domain. -/
 @[expose] def rationalOpen (d : A) (bs : List A) (ha : Admits d bs) : Opens X :=
   ⟨domain v d bs, hTop ▸ isOpen_domain v ha⟩
+
+section RationalBasis
+
+open scoped Pointwise
+
+omit [PseudoMetricSpace A] [IsTopologicalRing A] in
+include hTop in
+/-- The admitted rational domains are a basis of the given raw chart topology. -/
+theorem rationalDomains_isBasis :
+    Opens.IsBasis {U | ∃ d bs ha, rationalOpen (v := v) hTop d bs ha = U} := by
+  have he : ((↑) : Opens X → Set X) '' {U | ∃ d bs ha, rationalOpen (v := v) hTop d bs ha = U} =
+      gens v := by
+    ext U
+    constructor
+    · rintro ⟨_, ⟨d, bs, ha, rfl⟩, rfl⟩
+      exact ⟨d, bs, ha, rfl⟩
+    · rintro ⟨d, bs, ha, rfl⟩
+      exact ⟨rationalOpen hTop d bs ha, ⟨d, bs, ha, rfl⟩, rfl⟩
+  change IsTopologicalBasis _
+  rw [he]
+  refine isTopologicalBasis_of_subbasis_of_finiteInter hTop ⟨?_, ?_⟩
+  · refine ⟨1, [], admits_unit (e := 1) (by simp), ?_⟩
+    ext x
+    simp [domain]
+  · rintro _ ⟨d, bs, hd, rfl⟩ _ ⟨e, cs, he, rfl⟩
+    let ns := (d :: bs).flatMap fun a ↦ (e :: cs).map (a * ·)
+    have hp : {a | a ∈ ns} = {a | a ∈ d :: bs} * {a | a ∈ e :: cs} := by
+      ext a
+      simp only [mem_ofPred_eq, Set.mem_mul, ns, List.mem_flatMap, List.mem_map]
+    have ha : Admits (d * e) ns := by
+      apply top_le_iff.mp
+      calc
+        (⊤ : Ideal A) = Ideal.span {a | a ∈ ns} := by rw [hp, ← Ideal.span_mul_span, hd, he, ← Ideal.one_eq_top, mul_one]
+        _ ≤ _ := Ideal.span_mono fun a ha ↦ List.mem_cons_of_mem _ ha
+    refine ⟨d * e, ns, ha, ?_⟩
+    ext x
+    simp only [domain, mem_ofPred_eq, AddValuation.map_mul, mem_inter_iff]
+    constructor
+    · rintro ⟨hn, hb⟩
+      have hd' : v x d ≠ ⊤ := fun h ↦ hn (by rw [h, WithTop.top_add])
+      have he' : v x e ≠ ⊤ := fun h ↦ hn (by rw [h, WithTop.add_top])
+      refine ⟨⟨hd', fun b hb' ↦ ?_⟩, ⟨he', fun c hc' ↦ ?_⟩⟩
+      · apply (WithTop.add_le_add_iff_right he').1
+        have h := hb (b * e) (List.mem_flatMap.2 ⟨b, List.mem_cons_of_mem _ hb',
+          List.mem_map.2 ⟨e, List.mem_cons_self, rfl⟩⟩)
+        simpa only [AddValuation.map_mul] using h
+      · apply (WithTop.add_le_add_iff_left hd').1
+        have h := hb (d * c) (List.mem_flatMap.2 ⟨d, List.mem_cons_self,
+          List.mem_map.2 ⟨c, List.mem_cons_of_mem _ hc', rfl⟩⟩)
+        simpa only [AddValuation.map_mul] using h
+    · rintro ⟨⟨hd', hb⟩, ⟨he', hc⟩⟩
+      refine ⟨WithTop.add_ne_top.2 ⟨hd', he'⟩, ?_⟩
+      intro a ha'
+      obtain ⟨b, hb', hm⟩ := List.mem_flatMap.1 ha'
+      obtain ⟨c, hc', rfl⟩ := List.mem_map.1 hm
+      rw [(v x).map_mul]
+      have hdb : v x d ≤ v x b := by
+        rcases List.mem_cons.1 hb' with rfl | h
+        · exact le_rfl
+        · exact hb b h
+      have hec : v x e ≤ v x c := by
+        rcases List.mem_cons.1 hc' with rfl | h
+        · exact le_rfl
+        · exact hc c h
+      exact add_le_add hdb hec
+
+end RationalBasis
 
 omit [TopologicalSpace X] in
 include realize in
@@ -300,7 +371,6 @@ set_option backward.isDefEq.respectTransparency false in
 /-- On the calibrated rational chart, the classical rational readback condition
 implies the mounted generization-stalk condition. -/
 theorem overconvergent_of_rationalWideningReadback [CompactSpace X]
-    (hB : Opens.IsBasis {U | ∃ d bs ha, rationalOpen (v := v) hTop d bs ha = U})
     (F : (TopCat.of X).Sheaf (Type u))
     (hF : ∀ d bs ha,
       Nonempty (IsColimit (D.rationalWideningReadback hTop d bs ha F.presheaf))) :
@@ -308,8 +378,54 @@ theorem overconvergent_of_rationalWideningReadback [CompactSpace X]
       (D.rankOneSection_specializes hTop realize) F := by
   let p := nativeMap (D.pointMap hTop)
   apply overconvergent_of_wideNeighborhoodReadback p _ _ (D.point_rankOneSection realize)
-    (D.continuous_point hTop).isClosedMap hB F
+    (D.continuous_point hTop).isClosedMap (rationalDomains_isBasis (v := v) hTop) F
   rintro _ ⟨d, bs, ha, rfl⟩
   exact (hF d bs ha).map (D.rationalWideningReadbackEquiv hTop realize d bs ha F.presheaf)
+
+/-- The original rational readback and generization-stalk definitions agree
+on a calibrated chart presented by compact rational domains. -/
+theorem overconvergent_iff_rationalWideningReadback
+    [CompactSpace X] [PrespectralSpace X] [QuasiSeparatedSpace X]
+    (hCompact : ∀ d bs, Admits d bs → IsCompact (domain v d bs))
+    (F : (TopCat.of X).Sheaf (Type u)) :
+    Overconvergent (nativeMap (D.pointMap hTop)) (D.rankOneSection realize)
+        (D.rankOneSection_specializes hTop realize) F ↔
+      ∀ d bs ha,
+        Nonempty (IsColimit (D.rationalWideningReadback hTop d bs ha F.presheaf)) := by
+  refine ⟨fun h d bs ha ↦ ?_, D.overconvergent_of_rationalWideningReadback hTop realize F⟩
+  have hc := (D.continuous_point hTop).isClosedMap
+  have hWide := wideNeighborhoodReadback_of_overconvergent (nativeMap (D.pointMap hTop))
+    (D.rankOneSection realize) (D.rankOneSection_specializes hTop realize)
+    (D.point_rankOneSection realize) F hc h (rationalOpen (v := v) hTop d bs ha) (hCompact d bs ha)
+  exact hWide.map (D.rationalWideningReadbackEquiv hTop realize d bs ha F.presheaf).symm
+
+include realize in
+/-- The classical readback condition detects invertibility of the actual set-valued
+counit along the calibrated map. -/
+theorem isIso_pointMap_setCounit_iff_rationalWideningReadback
+    [CompactSpace X] [PrespectralSpace X] [QuasiSeparatedSpace X]
+    (hCompact : ∀ d bs, Admits d bs → IsCompact (domain v d bs))
+    (F : (TopCat.of X).Sheaf (Type u)) :
+    IsIso ((TopCat.Sheaf.pullbackPushforwardAdjunction (Type u)
+        (nativeMap (D.pointMap hTop))).counit.app F) ↔
+      ∀ d bs ha,
+        Nonempty (IsColimit (D.rationalWideningReadback hTop d bs ha F.presheaf)) :=
+  (counit_isIso_iff _ _ (D.rankOneSection_specializes hTop realize)
+    (D.point_rankOneSection realize) (D.continuous_point hTop).isClosedMap F).trans
+    (D.overconvergent_iff_rationalWideningReadback hTop realize hCompact F)
+
+include realize in
+/-- The classical rational readback condition describes the essential image of the
+actual inverse image on sheaves of sets. -/
+theorem pointMap_setPullback_mem_essImage_iff_rationalWideningReadback
+    [CompactSpace X] [PrespectralSpace X] [QuasiSeparatedSpace X]
+    (hCompact : ∀ d bs, Admits d bs → IsCompact (domain v d bs))
+    (F : (TopCat.of X).Sheaf (Type u)) :
+    (TopCat.Sheaf.pullback (Type u) (nativeMap (D.pointMap hTop))).essImage F ↔
+      ∀ d bs ha,
+        Nonempty (IsColimit (D.rationalWideningReadback hTop d bs ha F.presheaf)) :=
+  (mem_essImage_pullback_iff _ _ (D.rankOneSection_specializes hTop realize)
+    (D.point_rankOneSection realize) (D.continuous_point hTop).isClosedMap F).trans
+    (D.overconvergent_iff_rationalWideningReadback hTop realize hCompact F)
 
 end HigherToposTheory.CalibratedValuativeQuotient.CalibrationData
