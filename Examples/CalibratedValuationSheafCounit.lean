@@ -2,6 +2,8 @@ module
 
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
+import HigherToposTheory.Chapter7.CalibratedValuationCellLike
+import HigherToposTheory.Chapter7.IrreducibleSheafShapeComparison
 import HigherToposTheory.Chapter7.CoherentSpaceProperMaps
 import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
@@ -155,9 +157,8 @@ private def fiberCounitWithMate (U : Opens (ULift.{1} Fiber)) :=
       ((pushPullTransform adjJ adjI (pointFiberDirectImageIso gaussMap gaussPoint).hom).app F) ≫
     adjR.counit.app ((mapHomotopyCategory (sheafPullback i)).obj F)
 
-private theorem gaussFiberCounitMoving :
-    IsIso (fiberCounitWithMate ⊤) ∧ ¬ IsIso (fiberCounitWithMate chart) := by
-  let e := (IsEmbedding.subtypeVal :
+private def wholeGaussFiberHomeo : (gaussMap ⁻¹' {gaussPoint} : Set Fiber) ≃ₜ Fiber := by
+  exact (IsEmbedding.subtypeVal :
       IsEmbedding (fiberInclusion gaussMap gaussPoint)).toHomeomorphOfSurjective (by
     intro x
     have hx : gaussMap x = gaussPoint := by
@@ -167,6 +168,10 @@ private theorem gaussFiberCounitMoving :
         ((fiberValuation_calibratedSeminorm 2 x.val f).trans
           (fiberValuation_calibratedSeminorm 2 (etaPoint 2) f).symm)
     exact ⟨⟨x, hx⟩, rfl⟩)
+
+private theorem gaussFiberCounitMoving :
+    IsIso (fiberCounitWithMate ⊤) ∧ ¬ IsIso (fiberCounitWithMate chart) := by
+  let e := wholeGaussFiberHomeo
   have he : (e : C(_, _)) = fiberInclusion gaussMap gaussPoint :=
     ContinuousMap.ext fun _ ↦ rfl
   have hFF : SimplicialMap.IsFullyFaithful (sheafPullback i) := by
@@ -198,6 +203,28 @@ private theorem gaussMapProper_noninvertibleFiberCounit :
   have : IsIso (pushPullTransform adjJ adjI (pointFiberDirectImageIso gaussMap gaussPoint).hom) :=
     (isLeftAdjointable_iff_isIso_pushPullTransform adjJ adjI _).1 h
   exact ⟨hp, fun _ ↦ gaussFiberCounitMoving.2 (by unfold fiberCounitWithMate; infer_instance)⟩
+
+private theorem gaussFiberTrivialShape :
+    HasTrivialSheafShape (ULift.{1} (gaussMap ⁻¹' {gaussPoint} : Set Fiber)) := by
+  let : IrreducibleSpace Fiber := SpectralValuativeQuotient.irred_of_generic (etaBounded 2)
+    (fun x ↦ by
+      have h := IsInducing.induced (Subtype.val : Fiber → RawGaussFiber 2)
+      exact h.specializes_iff.mp (etaPoint_specializes 2 x.val))
+  let : IrreducibleSpace (gaussMap ⁻¹' {gaussPoint} : Set Fiber) :=
+    wholeGaussFiberHomeo.irreducibleSpace_iff.2 inferInstance
+  let : IrreducibleSpace (ULift.{1} (gaussMap ⁻¹' {gaussPoint} : Set Fiber)) :=
+    Homeomorph.ulift.irreducibleSpace_iff.2 inferInstance
+  exact IrreducibleSpaceShape.hasTrivialSheafShape_of_irreducible
+
+/-- The projection of the actual Gauss fiber to the point has fully faithful inverse
+image. Its counit still distinguishes the rational-open subterminal from the whole
+fiber, as the former excludes the origin refinement. -/
+private theorem gaussFiber_fullyFaithfulAndMovingCounit :
+    SimplicialMap.IsFullyFaithful (sheafPullback r) ∧
+      ¬ IsIso (adjR.counit.app ((mapHomotopyCategory (sheafPullback i)).obj
+        (HomotopyCategory.mk (openSubterminal chart)))) :=
+  ⟨(hasTrivialSheafShape_iff_isFullyFaithful_sheafPullback r).1 gaussFiberTrivialShape,
+    gaussMapProper_noninvertibleFiberCounit.2⟩
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
