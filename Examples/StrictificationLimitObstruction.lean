@@ -4,7 +4,8 @@ import HigherToposTheory.Chapter1.WalkingArrowProductNoncofibrancy
 import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 import HigherToposTheory.Chapter1.SimplicialModelCategoryOpposite
 import HigherToposTheory.Chapter4.StrictDiagramMappingPath
-import HigherToposTheory.Chapter4.StrictificationCoinducedCover
+import HigherToposTheory.Chapter4.StrictificationCoinducedCompression
+import HigherToposTheory.Chapter4.StrictificationProjectivePresheafCover
 import HigherToposTheory.Chapter4.OrdinaryWeightedCofibrantCover
 import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
 import Mathlib.Data.ZMod.Basic
@@ -815,6 +816,78 @@ theorem actualWeightedInvolution_relativeCoinduction_can_lose_cofibrancy :
       (𝟙 (⊤_ D)) := ⟨initial.hom_ext _ _⟩
   exact relativeInvolution_can_lose_cofibrancy chosen.η (weighted.cofibrant o) (chosen.fibrant o)
     (chosen.weakEquivalence o) sq.lift
+
+private theorem epi_of_projectiveTrivialFibration {B C : D} (p : B ⟶ C)
+    (hp : trivialFibrations D p) : Epi p := by
+  have hf : projectiveFibrations Index SSet.{0} p := by
+    rw [← projectiveKanQuillenModelCategory_fibrations]
+    exact hp.1
+  have hw : diagramWeakEquivalences Index SSet.{0} p := by
+    rw [← projectiveKanQuillenModelCategory_weakEquivalences]
+    exact hp.2
+  let : ∀ k : Index, Epi (p.app k) := fun k ↦ by
+    let : ∀ d : SimplexCategoryᵒᵖ, Epi ((p.app k).app d) := fun d ↦ by
+      apply (epi_iff_surjective _).2
+      intro v
+      let i := initial.to (stdSimplex.obj d.unop)
+      have hi : cofibrations SSet.{0} i := (cofibration_iff _).1
+        ((SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance)
+      let _ := hasLiftingProperty_of_wfs i (p.app k) hi (show trivialFibrations SSet.{0} (p.app k)
+        from ⟨hf k, hw k⟩)
+      let sq : CommSq (initial.to _) i (p.app k) (SSet.yonedaEquiv.symm v) :=
+        ⟨initial.hom_ext _ _⟩
+      have he := congrArg SSet.yonedaEquiv sq.fac_right
+      rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv.apply_symm_apply] at he
+      exact ⟨SSet.yonedaEquiv sq.lift, he⟩
+    exact NatTrans.epi_of_epi_app (p.app k)
+  exact NatTrans.epi_of_epi_app p
+
+/-- Over the same actual weighted target, product-index factorization repairs
+the noncofibrant coinduced cover. The repair is bifibrant, retains a moving
+strict involution, and supplies a compatible compression for its composite
+comparison to the original chosen target. -/
+theorem actualWeightedInvolution_has_projectiveBifibrantRepair :
+    ∃ (B : D) (a : weighted.strict.obj o ⟶ B) (b : B ⟶ chosen.target.obj o)
+      (h : a ≫ b = chosen.η.app o),
+      let Q := relative chosen.target o b
+      let p := toTarget chosen.target o b
+      ¬ IsCofibrant (Q.obj o) ∧
+      ∃ (K : BG ⥤ D) (i : weighted.strict ⟶ K) (r : K ⟶ Q),
+        i ≫ r = lift chosen.η o a h ∧ i ≫ (r ≫ p) = chosen.η ∧
+        (∀ k, (IsCofibrant (K.obj k) ∧ IsFibrant (K.obj k)) ∧
+          trivialCofibrations D (i.app k) ∧ trivialFibrations D (r.app k) ∧
+          trivialFibrations D ((r ≫ p).app k)) ∧
+        K.map swap ≫ K.map swap = 𝟙 _ ∧ K.map swap ≠ 𝟙 _ ∧
+        ∃ S : Compression (i ≫ (r ≫ p)) (a := i.app o) (b := (r ≫ p).app o) rfl,
+          ∀ g : o ⟶ o, compressedMap S.sectionMap g = K.map g := by
+  obtain ⟨B, a, b, h, _, _, _, hp, _, hmove, hnc, _⟩ :=
+    actualWeightedInvolution_relativeCoinduction_can_lose_cofibrancy
+  let Q := relative chosen.target o b
+  let p := toTarget chosen.target o b
+  let l := lift chosen.η o a h
+  have hQ (k : BG) : IsFibrant (Q.obj k) := by
+    let _ := chosen.fibrant k
+    let _ := ((mem_trivialFibrations_iff _).1 (hp k)).1
+    exact isFibrant_of_fibration (p.app k)
+  have hl (k : BG) : WeakEquivalence (l.app k) := by
+    apply (weakEquivalence_iff _).2
+    apply (weakEquivalences D).of_postcomp _ _ (hp k).2
+    rw [← NatTrans.comp_app, lift_toTarget]
+    exact (weakEquivalence_iff _).1 (chosen.weakEquivalence k)
+  obtain ⟨K, i, r, fac, hK⟩ :=
+    exists_bifibrantCover_of_projectiveKanQuillen l weighted.cofibrant hQ hl
+  have fac' : i ≫ (r ≫ p) = chosen.η := by
+    rw [← Category.assoc, fac, lift_toTarget]
+  refine ⟨B, a, b, h, hnc, K, i, r, fac, fac', fun k ↦ ?_, ?_, ?_,
+    ⟨compressionOfFactorization i (r ≫ p), compressionOfFactorization_map i (r ≫ p)⟩⟩
+  · obtain ⟨hk, hi, hr⟩ := hK k
+    exact ⟨hk, hi, hr, (trivialFibrations D).comp_mem _ _ hr (hp k)⟩
+  · rw [← K.map_comp, swap_sq, K.map_id]
+  · let _ := epi_of_projectiveTrivialFibration (r.app o) (hK o).2.2
+    intro e
+    apply hmove
+    apply (cancel_epi (r.app o)).1
+    rw [← r.naturality, e, Category.id_comp, Category.comp_id]
 
 end Coinduction
 
