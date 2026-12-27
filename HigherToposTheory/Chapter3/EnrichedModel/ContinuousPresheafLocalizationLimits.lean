@@ -1,6 +1,6 @@
 module
 
-public import HigherToposTheory.Chapter3.EnrichedModel.EnlargedEnrichedModelLocalizationLimits
+public import HigherToposTheory.Chapter3.EnrichedModel.EnlargedEnrichedModelIntervalIndependence
 public import HigherToposTheory.Chapter3.EnrichedModel.PresentableUniverseCartesianColimits
 public import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementCoreConstruction
 
@@ -51,7 +51,8 @@ variable [IsMonoidalModelCategory S] [(weakEquivalences S).IsMonoidal] [Monoidal
 /-- The literal localized diagram of the original projectively fibrant
 objects has a homotopy limit in the generated enriched-category model on
 the continuous-presheaf enlargement. Its transported interval is a
-cofibration followed by a weak equivalence in that model. -/
+cofibration followed by a weak equivalence in that model. The conclusion
+also holds for every other localization interval in the same model. -/
 theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit_continuousPresheaves
     (𝒜 : Type a) [Category.{w} 𝒜] [EnrichedOrdinaryCategory S 𝒜] [ModelCategory 𝒜]
     (hA : IsCombinatorialModelCategory.{w} 𝒜) (hAe : IsEnrichedModelCategory S 𝒜)
@@ -89,7 +90,9 @@ theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit_continuou
       Cofibration (liftLocalizationInterval.{w, max (w + 1) a} J i) ∧
         WeakEquivalence (liftLocalizationEquivalence.{w, max (w + 1) a} J e) ∧
         IsHomotopyLimit (topCone (largeLocalizedDiagram.{w, max (w + 1) a} J hAe C hP
-          (liftLocalizationInterval.{w, max (w + 1) a} J i))) := by
+          (liftLocalizationInterval.{w, max (w + 1) a} J i))) ∧
+        ∀ I : EnrichedLocalizationInterval.{max (w + 1) a, (max (w + 1) a) + 1} V,
+          IsHomotopyLimit (topCone (largeLocalizedDiagram.{w, max (w + 1) a} J hAe C hP I.i)) := by
   let V := (isContinuous.{w, max (w + 1) a} S ρ).FullSubcategory
   let J := toContinuousPresheaves.{w, max (w + 1) a} S ρ
   let M := EnrichedCat.{max (w + 1) a, (max (w + 1) a) + 1, max (w + 1) a} V
@@ -112,7 +115,25 @@ theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit_continuou
   let := preservesColimitsOfSize_tensorLeft.{w, a} S ρ hS.preservesColimits_tensorLeft
   let := preservesColimitsOfSize_tensorRight.{w, a} S ρ hS.preservesColimits_tensorLeft
   let core : SharedSmallCore.{w, max (w + 1) a} L := (sharedSmallCore.{w, a} S ρ).liftEnriched
-  exact ⟨core, hS.largeLocalizedDiagram_isHomotopyLimit_imageModel J core
-    (fullyFaithful_toContinuousPresheaves S ρ) 𝒜 hA hAe C hP i e he hi hwe hb⟩
+  obtain ⟨κ, _, hκ, G, hG, hleft, hright, hI, hJ, hi', hwe', hlim⟩ :=
+    hS.largeLocalizedDiagram_isHomotopyLimit_imageModel J core
+      (fullyFaithful_toContinuousPresheaves S ρ) 𝒜 hA hAe C hP i e he hi hwe hb
+  refine ⟨core, κ, inferInstance, hκ, G, hG, hleft, hright, hI, hJ, hi', hwe', hlim, ?_⟩
+  let := core.imageModelStructure κ hκ G hG hleft hright hI hJ
+  obtain ⟨_, hSmall, hCof, hTriv⟩ := core.imageModelStructure_generators κ hκ G hG hleft hright hI hJ
+  let G' := fun b ↦ SharedSmallCore.imageGenerators.{w, max (w + 1) a} L (G b)
+  let (b : Bool) : IsSmall.{max (w + 1) a} (G' b) := by
+    have := hSmall b
+    exact ⟨small_max_of_small.{w, max (w + 1) a}⟩
+  have hI' : (G' true).rlp = trivialFibrations M := by
+    rw [← rlp_weakSaturation.{max (w + 1) a}, ← hCof, cofibrations_rlp]
+  have hJ' : (G' false).rlp = fibrations M := by
+    rw [← rlp_weakSaturation.{max (w + 1) a}, ← hTriv, trivialCofibrations_rlp]
+  let I₀ : EnrichedLocalizationInterval.{max (w + 1) a, (max (w + 1) a) + 1} V :=
+    ⟨_, _, _, liftLocalizationInterval_comp_liftLocalizationEquivalence.{w, max (w + 1) a} J i e he,
+      hi', hwe'⟩
+  intro I
+  exact (largeLocalizedDiagram_isHomotopyLimit_iff_interval_of_model.{w, max (w + 1) a}
+    J hAe C hP hI' hJ' I₀ I).1 hlim
 
 end HigherToposTheory.EnrichedModel
