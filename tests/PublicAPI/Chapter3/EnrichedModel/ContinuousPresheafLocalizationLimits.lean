@@ -1,4 +1,7 @@
 import HigherToposTheory
 
-#check HigherToposTheory.EnrichedModel.isLocallyPresentable_enrichedContinuousPresheaves
-#check HigherToposTheory.EnrichedModel.IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit_continuousPresheaves
+open HigherToposTheory.EnrichedModel
+
+example : List Lean.Name :=
+  [``isLocallyPresentable_enrichedContinuousPresheaves,
+    ``IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit_continuousPresheaves]
