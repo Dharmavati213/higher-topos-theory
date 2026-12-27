@@ -1,12 +1,15 @@
 module
 
 import HigherToposTheory.Chapter1.TrivialModelStructure
+import HigherToposTheory.Chapter3.EnrichedModel.ImageClassifierReflection
 import HigherToposTheory.Chapter3.EnrichedModel.ImageModelLocalization
+import HigherToposTheory.Chapter3.EnrichedModel.TrivialExcellentModelCategory
 import Mathlib.CategoryTheory.Limits.Preserves.Ulift
+import Mathlib.CategoryTheory.Monoidal.Closed.Types
 
 /-! # Comparing localized Homs across a universe lift -/
 
-open CategoryTheory Limits HomotopicalAlgebra MorphismProperty
+open CategoryTheory Limits MonoidalCategory HomotopicalAlgebra MorphismProperty
 open HigherToposTheory HigherToposTheory.EnrichedModel
 
 namespace ImageModelLocalizationExamples
@@ -53,6 +56,44 @@ example :
   have h : f = g := Q.map_injective ((lift_mk_bijective PUnit Bool).1 eq)
   have he := congrArg (fun a : (PUnit : Type) ⟶ Bool ↦ a PUnit.unit) h
   cases he
+
+section Classifier
+
+attribute [local instance] enrichedCategory
+
+local instance : (weakEquivalences (Type)).IsMonoidal := weakEquivalences_isMonoidal_trivial _
+local instance : (weakEquivalences (Type 1)).IsMonoidal := weakEquivalences_isMonoidal_trivial _
+local instance : lift.Monoidal := Functor.Monoidal.ofChosenFiniteProducts uliftFunctor.{1, 0}
+
+private abbrev arrow : EnrichedCat.{0, 1, 0} (Type) := walkingArrow (𝟙_ (Type))
+private abbrev classifier : arrow ⟶ walkingIsomorphism (Type) := walkingArrowToIsomorphism (Type)
+
+private def originalIso :
+    toHo (walkingIsomorphism (Type)) (classifier.obj WalkingArrow.Obj.source) ≅
+      toHo (walkingIsomorphism (Type)) (classifier.obj WalkingArrow.Obj.target) := by
+  let : IsIso (localizedClassifiedEdge classifier) := isIso_localizedClassifiedEdge_walkingArrowToIsomorphism
+  exact asIso (localizedClassifiedEdge classifier)
+
+/-- A prescribed inverse between distinct endpoints of the universe-lifted classifier
+is reflected with its inverse map preserved. -/
+example :
+    let K := imageHomotopyComparison lift liftWeakEquivalences (walkingIsomorphism (Type))
+    let targetIso := K.mapIso originalIso
+    ∃ sourceIso : toHo (walkingIsomorphism (Type)) (classifier.obj WalkingArrow.Obj.source) ≅
+        toHo (walkingIsomorphism (Type)) (classifier.obj WalkingArrow.Obj.target),
+      sourceIso.hom = localizedClassifiedEdge classifier ∧ K.map sourceIso.inv = targetIso.inv ∧
+        classifier.obj WalkingArrow.Obj.source ≠ classifier.obj WalkingArrow.Obj.target := by
+  intro K targetIso
+  have ht : targetIso.hom = localizedClassifiedEdge (liftLocalizationInterval.{0, 1} lift classifier) :=
+    imageHomotopyComparison_map_classifiedEdge lift liftWeakEquivalences classifier
+  obtain ⟨i, hi, hi'⟩ := exists_source_iso_of_imageClassifierIso lift liftWeakEquivalences
+    lift_mk_bijective classifier targetIso ht
+  refine ⟨i, hi, hi', ?_⟩
+  intro h
+  change WalkingIsomorphismObject.source = WalkingIsomorphismObject.target at h
+  cases h
+
+end Classifier
 
 end
 
