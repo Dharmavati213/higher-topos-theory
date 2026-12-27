@@ -338,16 +338,20 @@ private theorem yonedaCoefficients :
   simp only [eqToHom_refl, Category.comp_id]
   rfl
 
--- On the original moving Yoneda diagram, the weighted counit is invertible
--- using the reflector inverse to the actual projective strictification.
 set_option backward.isDefEq.respectTransparency false in
-example :
+set_option maxHeartbeats 1000000 in
+private theorem walkingCounit
+    (g : EnrichedFunctor SSet.{0} (realizationSingularCategory I) P)
+    (hg : ∀ x, Bifibrant P (g.obj x)) (hcof : ∀ x, IsCofibrant (g.obj x))
+    (hgen :
+      let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory :=
+        CombinatorialModelPresentability.bifibrantNerve_quasicategory P
+          (forgetIsSimplicialModel yonedaSimplicialModel)
+      AreHomotopic (projectiveYonedaCoefficientDiagram (M := P) I g hg) (projectiveYonedaDiagram I)) :
     IsIso (realizationQuillenOnForgetEnrichment I yonedaTensors yonedaCotensors
-      yoneda yonedaSimplicialModel yonedaCofibrant).derivedAdjunction.counit ∧
-    (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up source) ≠
-      (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up target) := by
+      g yonedaSimplicialModel hcof).derivedAdjunction.counit := by
   let h := realizationDerivedAdjunctionOnNerves I yonedaTensors yonedaCotensors
-    yoneda yonedaSimplicialModel yonedaCofibrant
+    g yonedaSimplicialModel hcof
   let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory := h.targetQuasicategory
   let : (projectivePresheafNerve I).Quasicategory := h.sourceQuasicategory
   let s := projectiveYonedaStrictification I
@@ -356,35 +360,54 @@ example :
     (categoricalEquivalences_iff_exists_inverse s).1 hs.categoricalEquivalences
   have hsL := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hsL
   have hLs := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hLs
-  refine ⟨weightedDerivedCounit_of_presheafReflector I yonedaTensors yonedaCotensors
-    yoneda yonedaSimplicialModel yonedaCofibrant yonedaBifibrant ?_
-    (isQuasicategoryLeftAdjoint_of_areHomotopic_id hLs hsL) ((SimplicialMap.isGeometricEquivalence_iff _).1 hs).1 ?_, ?_⟩
-  · exact isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial P
+  have hPresentable : IsPresentableQuasicategory.{0, 1}
+      (ObjectPresentation.nerve (BifibrantCategory P)) :=
+    isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial P
       (isCombinatorialModelCategory_forgetEnrichment P
         (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1)
       (forgetIsSimplicialModel yonedaSimplicialModel)
-  · rw [yonedaCoefficients, ← projectiveYonedaDiagram_comp_strictification, Category.assoc]
+  have hExt : AreHomotopic (projectiveYonedaDiagram I) (printedYonedaEmbedding I ≫ L) := by
+    rw [← projectiveYonedaDiagram_comp_strictification, Category.assoc]
     simpa only [Category.comp_id] using (hsL.comp_left (projectiveYonedaDiagram I)).symm
+  exact weightedDerivedCounit_of_presheafReflector I yonedaTensors yonedaCotensors
+    g yonedaSimplicialModel hcof hg hPresentable
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id hLs hsL) ((SimplicialMap.isGeometricEquivalence_iff _).1 hs).1
+    (hgen.trans hExt)
+
+-- The counit for the original Yoneda coefficients uses the reflector
+-- inverse to the actual projective strictification.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    IsIso (realizationQuillenOnForgetEnrichment I yonedaTensors yonedaCotensors
+      yoneda yonedaSimplicialModel yonedaCofibrant).derivedAdjunction.counit ∧
+    (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up source) ≠
+      (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up target) := by
+  refine ⟨walkingCounit yoneda yonedaBifibrant yonedaCofibrant ?_, ?_⟩
+  · rw [yonedaCoefficients]
+    exact AreHomotopic.refl _
   · rw [yonedaCoefficients]
     intro he
-    exact strictifiedEndpoints_distinct (congrArg (s.app (op ⦋0⦌)) he)
-
+    exact strictifiedEndpoints_distinct (congrArg ((projectiveYonedaStrictification I).app (op ⦋0⦌)) he)
 
 -- The rectification of the moving Yoneda diagram still has distinct
--- endpoints in the nerve of the original projective model.
+-- endpoints and has invertible weighted counit in the original projective model.
 set_option backward.isDefEq.respectTransparency false in
 example :
     ∃ (g : EnrichedFunctor SSet.{0} (realizationSingularCategory I) P)
-      (hg : ∀ x, Bifibrant P (g.obj x)),
+      (hg : ∀ x, Bifibrant P (g.obj x)) (hcof : ∀ x, IsCofibrant (g.obj x)),
       let d : U.obj I ⟶ projectivePresheafNerve I :=
         projectiveYonedaCoefficientDiagram (M := P) I g hg
+      IsIso (realizationQuillenOnForgetEnrichment I yonedaTensors yonedaCotensors
+        g yonedaSimplicialModel hcof).derivedAdjunction.counit ∧
       d.app (op ⦋0⦌) (ULift.up source) ≠ d.app (op ⦋0⦌) (ULift.up target) := by
   let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory :=
     CombinatorialModelPresentability.bifibrantNerve_quasicategory P
       (forgetIsSimplicialModel yonedaSimplicialModel)
   obtain ⟨g, hg, h⟩ := exists_bifibrantCoefficients_of_combinatorial yonedaSimplicialModel
     (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1 (projectiveYonedaDiagram I)
-  refine ⟨g, hg, ?_⟩
+  have hcof (x) : IsCofibrant (g.obj x) :=
+    (isCofibrant_forgetEnrichment_iff P _).1 (hg x).1
+  refine ⟨g, hg, hcof, walkingCounit g hg hcof h, ?_⟩
   dsimp only
   intro he
   have h' := h.comp_right (projectiveYonedaStrictification I)

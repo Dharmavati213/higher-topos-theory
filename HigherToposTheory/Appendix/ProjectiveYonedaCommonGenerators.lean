@@ -5,6 +5,7 @@ import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import all HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
 import HigherToposTheory.Chapter4.DiagramExistenceTransport
 import HigherToposTheory.Chapter4.StrictEnrichedSupportedChunkCover
+import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 import all HigherToposTheory.Chapter4.StrictEnrichedDiagramUncurrying
 import all HigherToposTheory.Chapter1.StrictSimplicialDiagrams
 
@@ -20,13 +21,14 @@ actual enriched action, as in the ordinary-index comparison.
 public section
 
 open CategoryTheory EnrichedCategory HomotopicalAlgebra MonoidalCategory MonoidalClosed
-  MorphismProperty Opposite SSet
+  Limits MorphismProperty Opposite SSet
 open LeanFormalizations.Quasicategories
 open scoped Simplicial SimplicialSelfEnrichment
 
 namespace HigherToposTheory.ProjectiveYoneda
 
 open CombinatorialModelPresentability PresheafModels SplitUniverseQuillen
+open EnrichedPresheafWeightedRealization
 open StrictSimplicialDiagrams EnrichedModel EnrichedFunctorCategory
 open ObjectPresentation (nerve)
 open HigherToposTheory.ModelStructureChange (enrichedNerveMap)
@@ -217,6 +219,58 @@ theorem exists_bifibrantCoefficients_of_combinatorial
     exact coefficient_after_wholeNerveIso g (hF F) hg
   rw [hread] at ha
   exact ⟨g, hg, (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 ha⟩
+
+section CommonChoice
+
+local notation "Idx" => realizationSingularCategory
+local notation "Pr" => EnrichedPresheaf V
+
+variable {M N : Type (u + 1)}
+  [Category.{u} M] [EnrichedOrdinaryCategory V M] [ModelCategory M]
+  [Category.{u} N] [EnrichedOrdinaryCategory V N] [ModelCategory N]
+
+local instance : ModelCategory (U M) := transportModelToForgetEnrichment M
+local instance : ModelCategory (U N) := transportModelToForgetEnrichment N
+local instance (K : SSet.{u}) : ModelCategory (Pr (Idx K)) := (strictPresheafModel (Idx K)).model
+local instance (K : SSet.{u}) : ModelCategory (U (Pr (Idx K))) :=
+  transportModelToForgetEnrichment (Pr (Idx K))
+
+/-- The reflector of the first native bifibrant nerve supplies a common small
+site. Rectification in the two original models gives the bifibrant coefficient
+diagrams there. The first original weighted derived counit is invertible. -/
+theorem exists_commonBifibrantCoefficients
+    (T : EnrichedTensors V M) (S : EnrichedCotensors V M)
+    (hM : IsSimplicialModelCategory.{u} M) (hN : IsSimplicialModelCategory.{u} N)
+    (hCombM : IsCombinatorialModelCategory.{u} M) (hCombN : IsCombinatorialModelCategory.{u} N)
+    (e : BN (BifibrantCategory M) ⟶ BN (BifibrantCategory N)) :
+    let : IsLocallyPresentable.{u} M := hCombM.isLocallyPresentable
+    ∃ (K : SSet.{u}) (_ : K.Quasicategory)
+      (gM : EnrichedFunctor V (Idx K) M) (gN : EnrichedFunctor V (Idx K) N)
+      (hBifM : ∀ x, Bifibrant M (gM.obj x)) (hBifN : ∀ x, Bifibrant N (gN.obj x))
+      (hCofM : ∀ x, IsCofibrant (gM.obj x)),
+      IsIso (realizationQuillenOnForgetEnrichment K T S gM hM hCofM).derivedAdjunction.counit ∧
+      functionSpaceIsoClass (projectiveYonedaCoefficientDiagram K gM hBifM ≫ e) =
+        functionSpaceIsoClass (projectiveYonedaCoefficientDiagram K gN hBifN) := by
+  let : IsLocallyPresentable.{u} M := hCombM.isLocallyPresentable
+  let : (BN (BifibrantCategory M)).Quasicategory :=
+    CombinatorialModelPresentability.bifibrantNerve_quasicategory M (forgetIsSimplicialModel hM)
+  let : (BN (BifibrantCategory N)).Quasicategory :=
+    CombinatorialModelPresentability.bifibrantNerve_quasicategory N (forgetIsSimplicialModel hN)
+  have hP := isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial M
+    (isCombinatorialModelCategory_forgetEnrichment M hCombM) (forgetIsSimplicialModel hM)
+  obtain ⟨K, hK, L, R, hLR, hR, -⟩ :=
+    ElementaryToposCartesianClosed.exists_presheafLocalization_of_isPresentable hP
+  obtain ⟨gM, hBifM, hMgen⟩ := exists_bifibrantCoefficients_of_combinatorial
+    hM hCombM (printedYonedaEmbedding K ≫ L)
+  obtain ⟨gN, hBifN, hNgen⟩ := exists_bifibrantCoefficients_of_combinatorial
+    hN hCombN ((printedYonedaEmbedding K ≫ L) ≫ e)
+  have hCofM (x) : IsCofibrant (gM.obj x) :=
+    (isCofibrant_forgetEnrichment_iff M _).1 (hBifM x).1
+  exact ⟨K, hK, gM, gN, hBifM, hBifN, hCofM,
+    weightedDerivedCounit_of_presheafReflector K T S gM hM hCofM hBifM hP hLR hR hMgen,
+    (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 ((hMgen.comp_right e).trans hNgen.symm)⟩
+
+end CommonChoice
 
 end
 end HigherToposTheory.ProjectiveYoneda
