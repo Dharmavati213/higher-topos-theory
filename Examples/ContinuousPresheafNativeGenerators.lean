@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter3.EnrichedModel.ContinuousPresheafNativeGenerators
+import HigherToposTheory.Chapter3.EnrichedModel.ContinuousPresheafNativeModel
 import HigherToposTheory.Chapter1.HomotopyLimitFinalDiagram
 import HigherToposTheory.Chapter3.EnrichedModel.InvertibilityFibrantReduction
 import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackCone
@@ -69,8 +70,8 @@ example (hS : IsExcellentModelCategory S)
     (homotopyObject (homotopyBase S) (C := EnrichedModel.point S) PUnit.unit)
   exact PEmpty.elim (show PEmpty from x)
 
-/-- The cospan collapsing each walking isomorphism onto the point has the
-same specified homotopy-limit cone after transfer to the native model. -/
+/-- Collapsing the walking isomorphism onto the point gives a native weak
+equivalence and a homotopy-limit cospan in the generated model. -/
 example {T : Type u} [Category.{0} T] [CartesianMonoidalCategory T] [SymmetricCategory T]
     [ModelCategory T] [(weakEquivalences T).IsMonoidal]
     [∀ X : T, PreservesColimit (Functor.empty.{0} T) (tensorLeft X)]
@@ -99,22 +100,20 @@ example {T : Type u} [Category.{0} T] [CartesianMonoidalCategory T] [SymmetricCa
       κ hκ G hG hleft hright hI hJ
     letI := preservesColimit_empty_tensorLeft.{0, v} T ρ hT.preservesColimits_tensorLeft
     letI := preservesColimit_empty_tensorRight.{0, v} T ρ hT.preservesColimits_tensorLeft
-    ∀ (native : ModelCategory M)
-      (_ : letI := native; cofibrations M = enrichedCofibrations V)
-      (_ : letI := native; weakEquivalences M = enrichedWeakEquivalences V)
-      (core : SharedSmallCore.{0, max 1 v} L)
-      (μ : Cardinal.{0}) [Fact μ.IsRegular] (_ : core.rank ≤ μ)
+    ∀ (core : SharedSmallCore.{0, max 1 v} L)
+      (μ : Cardinal.{0}) [Fact μ.IsRegular] (hμ : core.rank ≤ μ)
       (H : Bool → MorphismProperty (EnrichedCat.{0, u, 0} T))
-      (_ : ∀ b, Small.{0} (H b).toSet)
-      (_ : ∀ b (g : (H b).toSet), IsCardinalPresentable g.val.left μ)
-      (_ : ∀ b (g : (H b).toSet), IsCardinalPresentable g.val.right μ)
-      (_ : (H true).rlp = trivialFibrations (EnrichedCat.{0, u, 0} T))
-      (_ : (H false).rlp = fibrations (EnrichedCat.{0, u, 0} T)),
+      (hH : ∀ b, Small.{0} (H b).toSet)
+      (hL : ∀ b (g : (H b).toSet), IsCardinalPresentable g.val.left μ)
+      (hR : ∀ b (g : (H b).toSet), IsCardinalPresentable g.val.right μ)
+      (hI' : (H true).rlp = trivialFibrations (EnrichedCat.{0, u, 0} T))
+      (hJ' : (H false).rlp = fibrations (EnrichedCat.{0, u, 0} T)),
       let f := L.map (walkingIsomorphismToPoint T)
       let c := PullbackCone.mk (f := f) (g := f) (𝟙 _) (𝟙 _)
-      (letI := native; IsHomotopyLimit c) ∧ ¬ Function.Injective f.obj := by
+      letI := core.imageModelStructure μ hμ H hH hL hR hI' hJ'
+      IsHomotopyLimit c ∧ enrichedWeakEquivalences V f ∧ ¬ Function.Injective f.obj := by
   dsimp only
-  intro native hC hW core μ _ hμ H hH hL hR hI' hJ'
+  intro core μ _ hμ H hH hL hR hI' hJ'
   let V := (isContinuous.{0, max 1 v} T ρ).FullSubcategory
   let M := EnrichedCat.{max 1 v, (max 1 v) + 1, max 1 v} V
   let F := toContinuousPresheaves.{0, max 1 v} T ρ
@@ -143,8 +142,9 @@ example {T : Type u} [Category.{0} T] [CartesianMonoidalCategory T] [SymmetricCa
     cases j with
     | none => change WeakEquivalence (𝟙 _ ≫ f); infer_instance
     | some j => cases j <;> change WeakEquivalence (𝟙 _) <;> infer_instance
-  refine ⟨hT.isHomotopyLimit_continuousPresheaves_of_nativeClasses.{0, u, v}
-    ρ κ hκ G hG hleft hright hI hJ native hC hW core μ hμ H hH hL hR hI' hJ' hc, ?_⟩
+  obtain ⟨_, hW⟩ := hT.imageModelStructure_nativeClasses_continuousPresheaves.{0, u, v}
+    ρ κ hκ G hG hleft hright hI hJ core μ hμ H hH hL hR hI' hJ'
+  refine ⟨hc, hW ▸ (weakEquivalence_iff f).1 inferInstance, ?_⟩
   intro hInjective
   exact walkingIsomorphism_source_ne_target T
     (congrArg ULift.down
