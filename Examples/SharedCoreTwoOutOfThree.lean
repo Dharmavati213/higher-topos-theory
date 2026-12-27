@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreModelComparison
+import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreModelExcellence
 import HigherToposTheory.Chapter1.TrivialModelStructure
 import Mathlib.CategoryTheory.Presentable.Type
 
@@ -162,5 +162,13 @@ example :
     exact Bool.noConfusion hx
   exact ⟨hc.2 trivial, hf.2 trivial, fun h ↦ hn (hw.1 h),
     fun h ↦ hn (ha.1 h).2, fun h ↦ hn (ht.1 h).2⟩
+
+/-- The finite-generator model has ordinary filtered-colimit closure in the
+full enlarged universe, even though its generators come from small sets. -/
+example :
+    letI := actualModel
+    (weakEquivalences Enlarged).IsStableUnderFilteredColimits.{1, 1} :=
+  core.imageModelStructure_weakEquivalences_filtered_of_aleph0 κ le_rfl
+    genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations rfl
 
 end HigherToposTheory.Examples.SharedCoreTwoOutOfThree
