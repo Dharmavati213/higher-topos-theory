@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 public import HigherToposTheory.Chapter3.BicartesianDualClassification
 public import HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 public import HigherToposTheory.Chapter5.SliceAdjunction
@@ -17,10 +18,13 @@ public import HigherToposTheory.Chapter6.YonedaPullbackDetection
 public import HigherToposTheory.Chapter7.SheafLimits
 
 import HigherToposTheory.Chapter2.CartesianBaseChangePreservation
+import HigherToposTheory.Chapter3.CartesianExponentials
+import HigherToposTheory.Chapter5.AdjunctionTriangleComponents
 import HigherToposTheory.Chapter6.LTopCoherentNerve
 import HigherToposTheory.Chapter6.LeftExactPresheafExtensions
 import HigherToposTheory.Chapter6.PresheafLeftExactness
 import HigherToposTheory.Chapter6.ToposSectionProperties
+import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
 
 /-!
@@ -41,10 +45,16 @@ morphisms `LargeUniverseToposSheaves.largeGeometricMorphism`
   independence from the choice of classifier (`isLTopSheaf_iff_of_classifier`), and the left-exact
   restriction functors `lTopSheafRestriction hX : lTopSheaves ⟶ largeSheaves X`.
 - [HTT Definition 6.3.5.22](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=648)
-  (April 9, 2017, printed p. 630): the relative Cartesian correspondence over `X ⊗ Δ[1]` for a
-  Cartesian-edge-preserving morphism of Cartesian fibrations, the induced base-change natural
-  transformation `etaleSliceComparison f` in `LTop`, the adjunct comparison transformation
-  `lTopBaseChangeComparison f : f̂^* F_X ⟶ F_Y` via the counit of `f̂^* ⊣ f̂_*`, the concrete
+  (April 9, 2017, printed p. 630): the relative Cartesian correspondence over `X ⊗ Δ[1]` for
+  `relSlicePhi f : Fun(Δ¹, X) ⟶ X ×_Y Fun(Δ¹, Y)`, the certified classifying base-change natural
+  transformation `etaleSliceComparison f` in `LTop` (`classifies_etaleSliceComparison`,
+  `areHomotopic_etaleSliceComparison`), the direct-image comparison `lTopDirectImageComparison f`
+  (characterized publicly by `lTopDirectImageComparison_h_ι` and
+  `uncurry_lTopDirectImageComparison_h_ι`), the adjunct comparison transformation
+  `lTopBaseChangeComparison f : f̂^* F_X ⟶ F_Y` certified in the functor quasicategory
+  `Fun(lTopSheaves, largeSheaves Y)` (`lTopBaseChangeComparison_adjunct`,
+  `areHomotopic_lTopBaseChangeComparison_of_functorCategory_eq`,
+  `isPullbackSquare_inducedLTopSquare_iff_of_areHomotopic`), the concrete
   `lTopUniversalMorphismSystem`, and `IsUniversalLTopSheafMorphism`.
 - [HTT Remark 6.3.5.23](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=648)
   (April 9, 2017, printed p. 630): unconditional closure of `IsUniversalLTopSheafMorphism` under
@@ -1690,38 +1700,79 @@ theorem isLTopMorphism_arrowSliceMap {X Y : SSet.{u + 1}}
     exact Eq.mp (congrArg (fun m ↦ IsLimitDiagram m) (Category.assoc _ _ _)) hstep
   exact ⟨hCol, hFin⟩
 
-/-- The opposite-flip map `(U X)ᵒᵖ ⊗ Δ[1] ⟶ (U (X ⊗ Δ[1]))ᵒᵖ`, mapping `0 ∈ Δ[1]` to `ι₁` and
-`1 ∈ Δ[1]` to `ι₀`. -/
-private def flipTensorOp (X : SSet.{u + 1}) :
-    ((SSet.uliftFunctor.{u + 2, u + 1}).obj X).op ⊗ (Δ[1] : SSet.{u + 2}) ⟶
+/-- The canonical opposite-flip isomorphism
+`(U X)ᵒᵖ ⊗ Δ[1] ≅ (U (X ⊗ Δ[1]))ᵒᵖ`, sending `0 ∈ Δ[1]` to `(U ι₁)ᵒᵖ` and `1 ∈ Δ[1]` to
+`(U ι₀)ᵒᵖ`. -/
+@[expose] def flipTensorOpIso (X : SSet.{u + 1}) :
+    ((SSet.uliftFunctor.{u + 2, u + 1}).obj X).op ⊗ (Δ[1] : SSet.{u + 2}) ≅
       ((SSet.uliftFunctor.{u + 2, u + 1}).obj (X ⊗ (Δ[1] : SSet.{u + 1}))).op where
-  app d := ↾fun ⟨x, t⟩ ↦
-    opObjEquiv.symm (ULift.up ⟨(opObjEquiv x).down,
-      stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk
-        ⟨fun i ↦ ((stdSimplex.objEquiv t).toOrderHom i.rev).rev, fun i j hij ↦
-          Fin.rev_le_rev.2 ((stdSimplex.objEquiv t).toOrderHom.monotone (Fin.rev_le_rev.2 hij))⟩)⟩)
-  naturality d d' f := by
-    ext ⟨x, t⟩
-    apply opObjEquiv.injective
-    apply ULift.ext
+  hom :=
+    { app := fun d ↦ ↾fun ⟨x, t⟩ ↦
+        opObjEquiv.symm (ULift.up ⟨(opObjEquiv x).down,
+          stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk
+            ⟨fun i ↦ ((stdSimplex.objEquiv t).toOrderHom i.rev).rev, fun i j hij ↦
+              Fin.rev_le_rev.2 ((stdSimplex.objEquiv t).toOrderHom.monotone (Fin.rev_le_rev.2 hij))⟩)⟩)
+      naturality := fun d d' f ↦ by
+        ext ⟨x, t⟩
+        apply opObjEquiv.injective
+        apply ULift.ext
+        apply Prod.ext
+        · rfl
+        · apply stdSimplex.objEquiv.injective
+          ext i
+          change (((stdSimplex.objEquiv t).toOrderHom (f.unop.toOrderHom i.rev)).rev : ℕ) =
+            (((stdSimplex.objEquiv t).toOrderHom ((f.unop.toOrderHom i.rev).rev.rev)).rev : ℕ)
+          rw [Fin.rev_rev] }
+  inv :=
+    { app := fun d ↦ ↾fun z ↦
+        let p := (opObjEquiv z).down
+        (opObjEquiv.symm (ULift.up p.1),
+          stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk
+            ⟨fun i ↦ ((stdSimplex.objEquiv p.2).toOrderHom i.rev).rev, fun i j hij ↦
+              Fin.rev_le_rev.2
+                ((stdSimplex.objEquiv p.2).toOrderHom.monotone (Fin.rev_le_rev.2 hij))⟩))
+      naturality := fun d d' f ↦ by
+        ext z
+        apply Prod.ext
+        · rfl
+        · apply stdSimplex.objEquiv.injective
+          ext i
+          change (((stdSimplex.objEquiv (opObjEquiv z).down.2).toOrderHom
+              ((f.unop.toOrderHom i.rev.rev).rev)).rev : ℕ) =
+            (((stdSimplex.objEquiv (opObjEquiv z).down.2).toOrderHom
+              ((f.unop.toOrderHom i).rev)).rev : ℕ)
+          rw [Fin.rev_rev] }
+  hom_inv_id := by
+    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; rintro ⟨x, t⟩
     apply Prod.ext
     · rfl
     · apply stdSimplex.objEquiv.injective
       ext i
-      change (((stdSimplex.objEquiv t).toOrderHom (f.unop.toOrderHom i.rev)).rev : ℕ) =
-        (((stdSimplex.objEquiv t).toOrderHom ((f.unop.toOrderHom i.rev).rev.rev)).rev : ℕ)
-      rw [Fin.rev_rev]
+      change ((((stdSimplex.objEquiv t).toOrderHom i.rev.rev).rev).rev : ℕ) =
+        ((stdSimplex.objEquiv t).toOrderHom i : ℕ)
+      rw [Fin.rev_rev, Fin.rev_rev]
+  inv_hom_id := by
+    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro z
+    apply opObjEquiv.injective; apply ULift.ext; apply Prod.ext
+    · rfl
+    · apply stdSimplex.objEquiv.injective
+      ext i
+      change ((((stdSimplex.objEquiv (opObjEquiv z).down.2).toOrderHom i.rev.rev).rev).rev : ℕ) =
+        ((stdSimplex.objEquiv (opObjEquiv z).down.2).toOrderHom i : ℕ)
+      rw [Fin.rev_rev, Fin.rev_rev]
 
-private theorem ι₀_comp_flipTensorOp (X : SSet.{u + 1}) :
-    SSet.ι₀ ≫ flipTensorOp X =
+@[reassoc (attr := simp)]
+theorem ι₀_comp_flipTensorOpIso_hom (X : SSet.{u + 1}) :
+    SSet.ι₀ ≫ (flipTensorOpIso X).hom =
       opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map (SSet.ι₁ : X ⟶ X ⊗ Δ[1])) := by
   apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x
   apply opObjEquiv.injective; apply ULift.ext; apply Prod.ext
   · rfl
   · apply stdSimplex.objEquiv.injective; ext i; rfl
 
-private theorem ι₁_comp_flipTensorOp (X : SSet.{u + 1}) :
-    SSet.ι₁ ≫ flipTensorOp X =
+@[reassoc (attr := simp)]
+theorem ι₁_comp_flipTensorOpIso_hom (X : SSet.{u + 1}) :
+    SSet.ι₁ ≫ (flipTensorOpIso X).hom =
       opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map (SSet.ι₀ : X ⟶ X ⊗ Δ[1])) := by
   apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x
   apply opObjEquiv.injective; apply ULift.ext; apply Prod.ext
@@ -1753,20 +1804,512 @@ private theorem classifiesLargeCartesian_pullback {E S T : SSet.{v + 1}} {p : E 
     (pullbackCompIso ambientUniversalProjection.{v}.hom (oppositeOfClassifier χ) u).symm
   exact CartesianFibrationsEquivalent.of_iso iso (pullbackCompIso_inv_snd _ _ _)
 
-private theorem exists_homotopy_of_areHomotopic {A B : SSet.{v}} [B.Quasicategory]
-    {f g : A ⟶ B} (h : AreHomotopic f g) : Nonempty (SSet.Homotopy f g) := by
+private theorem isIso_homEdge_of_isIso_homMk {A B : SSet.{v}} [B.Quasicategory]
+    {f g : A ⟶ B} (H : SSet.Homotopy f g)
+    (hIso : IsIso (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H)))
+    (x : A _⦋0⦌) : IsIso (SSet.HomotopyCategory.homMk (homEdge H x)) := by
   let : (functorSimplicialSet A B).Quasicategory := functorSimplicialSet_quasicategory A B
-  rw [AreHomotopic] at h
-  obtain ⟨iso⟩ := h
-  obtain ⟨e, -⟩ := exists_homMk_eq iso.hom
-  exact ⟨functorSimplicialSetEdgeEquiv f g e⟩
+  let e := (functorSimplicialSetEdgeEquiv f g).symm H
+  have hMap : IsIso (SSet.HomotopyCategory.homMk (e.map (evalAtVertex x B))) := by
+    let F := SSet.mapHomotopyCategory (evalAtVertex x B)
+    rcases hIso with ⟨⟨inv_e, hl, hr⟩⟩
+    exact ⟨⟨F.map inv_e,
+      (F.map_comp (SSet.HomotopyCategory.homMk e) inv_e).symm.trans
+        ((congrArg F.map hl).trans (F.map_id _)),
+      (F.map_comp inv_e (SSet.HomotopyCategory.homMk e)).symm.trans
+        ((congrArg F.map hr).trans (F.map_id _))⟩⟩
+  have he : (e.map (evalAtVertex x B)).edge = (homEdge H x).edge := by
+    apply SSet.yonedaEquiv.symm.injective
+    refine Eq.trans ?_ (homEdge_yoneda H x).symm
+    refine (SSet.yonedaEquiv_symm_comp (X := (ihom A).obj B) e.edge (evalAtVertex x B)).symm.trans
+      ((comp_evalAtVertex x _).trans (congrArg (lift (SSet.const x) (𝟙 _) ≫ ·) ?_))
+    exact Equiv.apply_symm_apply (functorSimplicialSetSimplexEquiv A B ⦋1⦌) H.h
+  have key {a b a' b' : B _⦋0⦌} (e₁ : SSet.Edge a b) (e₂ : SSet.Edge a' b')
+      (h : e₁.edge = e₂.edge) (he₁ : IsIso (SSet.HomotopyCategory.homMk e₁)) :
+      IsIso (SSet.HomotopyCategory.homMk e₂) := by
+    obtain rfl : a = a' := e₁.src_eq.symm.trans ((congrArg (B.δ 1) h).trans e₂.src_eq)
+    obtain rfl : b = b' := e₁.tgt_eq.symm.trans ((congrArg (B.δ 0) h).trans e₂.tgt_eq)
+    rwa [← SSet.Edge.ext h]
+  exact key _ _ he hMap
 
-private def relSlicePhi {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) :
+private theorem homEdge_comp_of_compStruct {A B : SSet.{v}} [B.Quasicategory]
+    {f g h : A ⟶ B} {H₁ : SSet.Homotopy f g} {H₂ : SSet.Homotopy g h} {H₃ : SSet.Homotopy f h}
+    (t : SSet.Edge.CompStruct ((functorSimplicialSetEdgeEquiv f g).symm H₁)
+      ((functorSimplicialSetEdgeEquiv g h).symm H₂) ((functorSimplicialSetEdgeEquiv f h).symm H₃))
+    (x : A _⦋0⦌) :
+    SSet.HomotopyCategory.homMk (homEdge H₁ x) ≫ SSet.HomotopyCategory.homMk (homEdge H₂ x) =
+      SSet.HomotopyCategory.homMk (homEdge H₃ x) := by
+  let T := functorSimplicialSetSimplexEquiv A B ⦋2⦌ t.simplex
+  have hT (i : Fin 3) (s : (functorSimplicialSet A B) _⦋1⦌) (H : A ⊗ (Δ[1] : SSet.{v}) ⟶ B)
+      (h : (functorSimplicialSet A B).δ i t.simplex = s)
+      (hs : s = (functorSimplicialSetSimplexEquiv A B ⦋1⦌).symm H) :
+      (A ◁ stdSimplex.δ i) ≫ T = H := by
+    have := functorSimplicialSetSimplexEquiv_naturality A B (SimplexCategory.δ i) t.simplex
+    refine this.symm.trans ?_
+    change functorSimplicialSetSimplexEquiv A B ⦋1⦌ ((functorSimplicialSet A B).δ i t.simplex) = H
+    rw [h, hs, Equiv.apply_symm_apply]
+  exact SSet.HomotopyCategory.homMk_comp_homMk (simplicialHomotopy_components_compStruct x T H₁ H₂ H₃
+    (hT 2 _ _ t.d₂ rfl) (hT 0 _ _ t.d₀ rfl) (hT 1 _ _ t.d₁ rfl))
+
+private def sqLeft : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ Δ[2] where
+  app d := ↾fun ⟨a, b⟩ ↦
+    stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk
+      ⟨fun i ↦ if (stdSimplex.objEquiv a).toOrderHom i = 0 then
+          (if (stdSimplex.objEquiv b).toOrderHom i = 0 then 0 else 1)
+        else 2,
+       fun i j hij ↦ by
+        have ha : (stdSimplex.objEquiv a).toOrderHom i ≤ (stdSimplex.objEquiv a).toOrderHom j :=
+          (stdSimplex.objEquiv a).toOrderHom.monotone hij
+        have hb : (stdSimplex.objEquiv b).toOrderHom i ≤ (stdSimplex.objEquiv b).toOrderHom j :=
+          (stdSimplex.objEquiv b).toOrderHom.monotone hij
+        by_cases haj : (stdSimplex.objEquiv a).toOrderHom j = 0
+        · have hai : (stdSimplex.objEquiv a).toOrderHom i = 0 :=
+            le_antisymm (ha.trans haj.le) (Fin.zero_le _)
+          simp only [hai, haj, ↓reduceIte]
+          by_cases hbj : (stdSimplex.objEquiv b).toOrderHom j = 0
+          · have hbi : (stdSimplex.objEquiv b).toOrderHom i = 0 :=
+              le_antisymm (hb.trans hbj.le) (Fin.zero_le _)
+            simp [hbi, hbj]
+          · simp only [hbj, ↓reduceIte]
+            split_ifs <;> decide
+        · simp only [haj, ↓reduceIte]
+          exact Fin.le_last _⟩)
+  naturality _ _ _ := by
+    ext ⟨a, b⟩
+    apply stdSimplex.objEquiv.injective
+    ext i
+    rfl
+
+private def sqRight : (Δ[1] : SSet.{v}) ⊗ Δ[1] ⟶ Δ[2] where
+  app d := ↾fun ⟨a, b⟩ ↦
+    stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk
+      ⟨fun i ↦ if (stdSimplex.objEquiv a).toOrderHom i = 0 then 0
+        else (if (stdSimplex.objEquiv b).toOrderHom i = 0 then 1 else 2),
+       fun i j hij ↦ by
+        have ha : (stdSimplex.objEquiv a).toOrderHom i ≤ (stdSimplex.objEquiv a).toOrderHom j :=
+          (stdSimplex.objEquiv a).toOrderHom.monotone hij
+        have hb : (stdSimplex.objEquiv b).toOrderHom i ≤ (stdSimplex.objEquiv b).toOrderHom j :=
+          (stdSimplex.objEquiv b).toOrderHom.monotone hij
+        by_cases hai : (stdSimplex.objEquiv a).toOrderHom i = 0
+        · simp only [hai, ↓reduceIte]
+          exact Fin.zero_le _
+        · have haj : (stdSimplex.objEquiv a).toOrderHom j ≠ 0 := by
+            intro h; exact hai (le_antisymm (ha.trans h.le) (Fin.zero_le _))
+          simp only [hai, haj, ↓reduceIte]
+          by_cases hbj : (stdSimplex.objEquiv b).toOrderHom j = 0
+          · have hbi : (stdSimplex.objEquiv b).toOrderHom i = 0 :=
+              le_antisymm (hb.trans hbj.le) (Fin.zero_le _)
+            simp [hbi, hbj]
+          · simp only [hbj, ↓reduceIte]
+            split_ifs <;> decide⟩)
+  naturality _ _ _ := by
+    ext ⟨a, b⟩
+    apply stdSimplex.objEquiv.injective
+    ext i
+    rfl
+
+private theorem isIso_homMk_of_edge_const {B : SSet.{v}} [B.Quasicategory]
+    {a b : B _⦋0⦌} (e : SSet.Edge a b) (y : B _⦋0⦌)
+    (he : SSet.yonedaEquiv.symm e.edge = SSet.const y) :
+    IsIso (SSet.HomotopyCategory.homMk e) := by
+  have he' : e.edge = (SSet.Edge.id y).edge := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [he]
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply]
+    exact congrArg (fun φ : ⦋1⦌ ⟶ ⦋0⦌ ↦ B.map φ.op y)
+      (by apply SimplexCategory.Hom.ext; ext1; funext i; exact Subsingleton.elim (α := Fin 1) _ _)
+  have ha : a = y := e.src_eq.symm.trans ((congrArg (B.δ 1) he').trans (SSet.Edge.id y).src_eq)
+  have hb : b = y := e.tgt_eq.symm.trans ((congrArg (B.δ 0) he').trans (SSet.Edge.id y).tgt_eq)
+  subst ha; subst hb
+  rw [SSet.Edge.ext he', SSet.HomotopyCategory.homMk_id]
+  infer_instance
+
+private theorem areHomotopic_of_comp_isIso_left {A B : SSet.{v}} [B.Quasicategory]
+    {f g h : A ⟶ B} {H₀ : SSet.Homotopy f g} {H₁ : SSet.Homotopy g h} {H₂ : SSet.Homotopy f h}
+    (hComp : SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H₀) ≫
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv g h).symm H₁) =
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f h).symm H₂))
+    (hIso : IsIso (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H₀))) :
+    AreHomotopic H₂.h H₁.h := by
+  let : (functorSimplicialSet A B).Quasicategory := functorSimplicialSet_quasicategory A B
+  obtain ⟨t⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
+    hComp
+  let T := functorSimplicialSetSimplexEquiv A B ⦋2⦌ t.simplex
+  have hT (i : Fin 3) (s : (functorSimplicialSet A B) _⦋1⦌) (H : A ⊗ (Δ[1] : SSet.{v}) ⟶ B)
+      (h : (functorSimplicialSet A B).δ i t.simplex = s)
+      (hs : s = (functorSimplicialSetSimplexEquiv A B ⦋1⦌).symm H) :
+      (A ◁ stdSimplex.δ i) ≫ T = H := by
+    have := functorSimplicialSetSimplexEquiv_naturality A B (SimplexCategory.δ i) t.simplex
+    refine this.symm.trans ?_
+    change functorSimplicialSetSimplexEquiv A B ⦋1⦌ ((functorSimplicialSet A B).δ i t.simplex) = H
+    rw [h, hs, Equiv.apply_symm_apply]
+  let m₀ : A ⊗ (Δ[1] : SSet.{v}) ⟶ B := H₀.h
+  let m₁ : A ⊗ (Δ[1] : SSet.{v}) ⟶ B := H₁.h
+  let m₂ : A ⊗ (Δ[1] : SSet.{v}) ⟶ B := H₂.h
+  have hT2 : (A ◁ stdSimplex.δ (2 : Fin 3)) ≫ T = m₀ := hT 2 _ _ t.d₂ rfl
+  have hT0 : (A ◁ stdSimplex.δ (0 : Fin 3)) ≫ T = m₁ := hT 0 _ _ t.d₀ rfl
+  have hT1 : (A ◁ stdSimplex.δ (1 : Fin 3)) ≫ T = m₂ := hT 1 _ _ t.d₁ rfl
+  have hSq0 : SSet.ι₀ ≫ sqLeft.{v} = stdSimplex.δ (1 : Fin 3) := by
+    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro a
+    apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+    have h0 : (stdSimplex.objEquiv ((SSet.ι₀.app d a).2)).toOrderHom i = 0 := rfl
+    change (if (stdSimplex.objEquiv a).toOrderHom i = 0 then
+        (if (stdSimplex.objEquiv ((SSet.ι₀.app d a).2)).toOrderHom i = 0 then (0 : Fin 3) else 1)
+      else 2) = (SimplexCategory.δ (1 : Fin 3)).toOrderHom ((stdSimplex.objEquiv a).toOrderHom i)
+    simp only [h0, ↓reduceIte]
+    rcases fin_two_cases ((stdSimplex.objEquiv a).toOrderHom i) with ha | ha <;>
+      simp only [ha, ↓reduceIte] <;> decide
+  have hSq1 : SSet.ι₁ ≫ sqLeft.{v} = stdSimplex.δ (0 : Fin 3) := by
+    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro a
+    apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+    have h1 : (stdSimplex.objEquiv ((SSet.ι₁.app d a).2)).toOrderHom i = 1 := rfl
+    change (if (stdSimplex.objEquiv a).toOrderHom i = 0 then
+        (if (stdSimplex.objEquiv ((SSet.ι₁.app d a).2)).toOrderHom i = 0 then (0 : Fin 3) else 1)
+      else 2) = (SimplexCategory.δ (0 : Fin 3)).toOrderHom ((stdSimplex.objEquiv a).toOrderHom i)
+    simp only [h1, show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte]
+    rcases fin_two_cases ((stdSimplex.objEquiv a).toOrderHom i) with ha | ha <;>
+      simp only [ha, ↓reduceIte] <;> decide
+  let K : SSet.Homotopy m₂ m₁ :=
+    { h := (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) ≫ T
+      h₀ := by
+        change SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) ≫ T = m₂
+        have h : SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) =
+            A ◁ (SSet.ι₀ ≫ sqLeft.{v}) := by
+          rw [← Category.assoc]
+          apply CartesianMonoidalCategory.hom_ext
+          · simp
+          · simp only [Category.assoc, whiskerLeft_snd]
+            apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; rintro ⟨x, a⟩
+            rfl
+        calc SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) ≫ T
+            = (SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v})) ≫ T := by
+              simp only [Category.assoc]
+          _ = (A ◁ (SSet.ι₀ ≫ sqLeft.{v})) ≫ T := congrArg (· ≫ T) h
+          _ = m₂ := by rw [hSq0, hT1]
+      h₁ := by
+        change SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) ≫ T = m₁
+        have h : SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) =
+            A ◁ (SSet.ι₁ ≫ sqLeft.{v}) := by
+          rw [← Category.assoc]
+          apply CartesianMonoidalCategory.hom_ext
+          · simp
+          · simp only [Category.assoc, whiskerLeft_snd]
+            apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; rintro ⟨x, a⟩
+            rfl
+        calc SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) ≫ T
+            = (SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v})) ≫ T := by
+              simp only [Category.assoc]
+          _ = (A ◁ (SSet.ι₁ ≫ sqLeft.{v})) ≫ T := congrArg (· ≫ T) h
+          _ = m₁ := by rw [hSq1, hT0]
+      rel := ((SSet.Subcomplex.isInitialBot (X := A ⊗ (Δ[1] : SSet.{v}))).isInitialObj
+        (tensorRight (Δ[1] : SSet.{v}))).hom_ext _ _ }
+  refine areHomotopic_of_homotopy K fun ⟨x, k⟩ ↦ ?_
+  have hk : k = stdSimplex.obj₀Equiv.symm (stdSimplex.obj₀Equiv k) :=
+    (Equiv.symm_apply_apply stdSimplex.obj₀Equiv k).symm
+  rcases fin_two_cases (stdSimplex.obj₀Equiv k) with hk0 | hk1
+  · have hEdge : (homEdge K ⟨x, k⟩).edge = (homEdge H₀ x).edge := by
+      apply SSet.yonedaEquiv.symm.injective
+      refine (homEdge_yoneda K ⟨x, k⟩).trans ?_
+      refine Eq.trans ?_ (homEdge_yoneda H₀ x).symm
+      change lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+          (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) ≫ T =
+        lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ m₀
+      have hMap : lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+          (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) =
+          lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ (A ◁ stdSimplex.δ (2 : Fin 3)) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · simp only [Category.assoc, whiskerLeft_fst, lift_fst]
+          exact SSet.const_comp (x, k) (fst A (Δ[1] : SSet.{v}))
+        · simp only [Category.assoc, whiskerLeft_snd]
+          apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro b
+          apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+          have hki : (stdSimplex.objEquiv
+              ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 0 := by
+            change (stdSimplex.objEquiv ((SSet.const k).app d b)).toOrderHom i = 0
+            rw [hk, hk0]; rfl
+          change (if (stdSimplex.objEquiv
+              ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 0 then
+              (if (stdSimplex.objEquiv b).toOrderHom i = 0 then (0 : Fin 3) else 1)
+            else 2) =
+            (SimplexCategory.δ (2 : Fin 3)).toOrderHom ((stdSimplex.objEquiv b).toOrderHom i)
+          simp only [hki, ↓reduceIte]
+          rcases fin_two_cases ((stdSimplex.objEquiv b).toOrderHom i) with hb | hb <;>
+            simp only [hb, ↓reduceIte] <;> decide
+      calc lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+            (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) ≫ T
+          = (lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+              (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v})) ≫ T := by
+            simp only [Category.assoc]
+        _ = (lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ (A ◁ stdSimplex.δ (2 : Fin 3))) ≫ T :=
+            congrArg (· ≫ T) hMap
+        _ = lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ m₀ := by
+            rw [Category.assoc, hT2]
+    have key {a b a' b' : B _⦋0⦌} (e₁ : SSet.Edge a b) (e₂ : SSet.Edge a' b')
+        (he : e₁.edge = e₂.edge) (he₂ : IsIso (SSet.HomotopyCategory.homMk e₂)) :
+        IsIso (SSet.HomotopyCategory.homMk e₁) := by
+      obtain rfl : a = a' := e₁.src_eq.symm.trans ((congrArg (B.δ 1) he).trans e₂.src_eq)
+      obtain rfl : b = b' := e₁.tgt_eq.symm.trans ((congrArg (B.δ 0) he).trans e₂.tgt_eq)
+      rwa [SSet.Edge.ext he]
+    exact key _ _ hEdge (isIso_homEdge_of_isIso_homMk H₀ hIso x)
+  · refine isIso_homMk_of_edge_const (homEdge K ⟨x, k⟩)
+      (T.app (op ⦋0⦌) (x, stdSimplex.obj₀Equiv.symm 2)) ?_
+    refine (homEdge_yoneda K ⟨x, k⟩).trans ?_
+    have hMap : lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+        (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v}) =
+        SSet.const (x, stdSimplex.obj₀Equiv.symm (2 : Fin 3)) := by
+      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro b
+      apply Prod.ext
+      · rfl
+      · apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+        have hki : (stdSimplex.objEquiv
+            ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 1 := by
+          change (stdSimplex.objEquiv ((SSet.const k).app d b)).toOrderHom i = 1
+          rw [hk, hk1]; rfl
+        change (if (stdSimplex.objEquiv
+            ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 0 then
+            (if (stdSimplex.objEquiv b).toOrderHom i = 0 then (0 : Fin 3) else 1)
+          else 2) = _
+        rw [hki]; rfl
+    calc lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫ K.h
+        = (lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+            (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqLeft.{v})) ≫ T := by
+          dsimp only [K]; simp only [Category.assoc]
+      _ = SSet.const (x, stdSimplex.obj₀Equiv.symm (2 : Fin 3)) ≫ T := congrArg (· ≫ T) hMap
+      _ = SSet.const (T.app (op ⦋0⦌) (x, stdSimplex.obj₀Equiv.symm 2)) := SSet.const_comp _ _
+
+private theorem areHomotopic_of_comp_isIso_right {A B : SSet.{v}} [B.Quasicategory]
+    {f g h : A ⟶ B} {H₀ : SSet.Homotopy f g} {H₁ : SSet.Homotopy g h} {H₂ : SSet.Homotopy f h}
+    (hComp : SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H₀) ≫
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv g h).symm H₁) =
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f h).symm H₂))
+    (hIso : IsIso (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv g h).symm H₁))) :
+    AreHomotopic H₀.h H₂.h := by
+  let : (functorSimplicialSet A B).Quasicategory := functorSimplicialSet_quasicategory A B
+  obtain ⟨t⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
+    hComp
+  let T := functorSimplicialSetSimplexEquiv A B ⦋2⦌ t.simplex
+  have hT (i : Fin 3) (s : (functorSimplicialSet A B) _⦋1⦌) (H : A ⊗ (Δ[1] : SSet.{v}) ⟶ B)
+      (h : (functorSimplicialSet A B).δ i t.simplex = s)
+      (hs : s = (functorSimplicialSetSimplexEquiv A B ⦋1⦌).symm H) :
+      (A ◁ stdSimplex.δ i) ≫ T = H := by
+    have := functorSimplicialSetSimplexEquiv_naturality A B (SimplexCategory.δ i) t.simplex
+    refine this.symm.trans ?_
+    change functorSimplicialSetSimplexEquiv A B ⦋1⦌ ((functorSimplicialSet A B).δ i t.simplex) = H
+    rw [h, hs, Equiv.apply_symm_apply]
+  let m₀ : A ⊗ (Δ[1] : SSet.{v}) ⟶ B := H₀.h
+  let m₁ : A ⊗ (Δ[1] : SSet.{v}) ⟶ B := H₁.h
+  let m₂ : A ⊗ (Δ[1] : SSet.{v}) ⟶ B := H₂.h
+  have hT2 : (A ◁ stdSimplex.δ (2 : Fin 3)) ≫ T = m₀ := hT 2 _ _ t.d₂ rfl
+  have hT0 : (A ◁ stdSimplex.δ (0 : Fin 3)) ≫ T = m₁ := hT 0 _ _ t.d₀ rfl
+  have hT1 : (A ◁ stdSimplex.δ (1 : Fin 3)) ≫ T = m₂ := hT 1 _ _ t.d₁ rfl
+  have hSq0 : SSet.ι₀ ≫ sqRight.{v} = stdSimplex.δ (2 : Fin 3) := by
+    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro a
+    apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+    have h0 : (stdSimplex.objEquiv ((SSet.ι₀.app d a).2)).toOrderHom i = 0 := rfl
+    change (if (stdSimplex.objEquiv a).toOrderHom i = 0 then (0 : Fin 3)
+      else (if (stdSimplex.objEquiv ((SSet.ι₀.app d a).2)).toOrderHom i = 0 then 1 else 2)) =
+      (SimplexCategory.δ (2 : Fin 3)).toOrderHom ((stdSimplex.objEquiv a).toOrderHom i)
+    simp only [h0, ↓reduceIte]
+    rcases fin_two_cases ((stdSimplex.objEquiv a).toOrderHom i) with ha | ha <;>
+      simp only [ha, ↓reduceIte] <;> decide
+  have hSq1 : SSet.ι₁ ≫ sqRight.{v} = stdSimplex.δ (1 : Fin 3) := by
+    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro a
+    apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+    have h1 : (stdSimplex.objEquiv ((SSet.ι₁.app d a).2)).toOrderHom i = 1 := rfl
+    change (if (stdSimplex.objEquiv a).toOrderHom i = 0 then (0 : Fin 3)
+      else (if (stdSimplex.objEquiv ((SSet.ι₁.app d a).2)).toOrderHom i = 0 then 1 else 2)) =
+      (SimplexCategory.δ (1 : Fin 3)).toOrderHom ((stdSimplex.objEquiv a).toOrderHom i)
+    simp only [h1, show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte]
+    rcases fin_two_cases ((stdSimplex.objEquiv a).toOrderHom i) with ha | ha <;>
+      simp only [ha, ↓reduceIte] <;> decide
+  let K : SSet.Homotopy m₀ m₂ :=
+    { h := (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) ≫ T
+      h₀ := by
+        change SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) ≫ T = m₀
+        have h : SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) =
+            A ◁ (SSet.ι₀ ≫ sqRight.{v}) := by
+          rw [← Category.assoc]
+          apply CartesianMonoidalCategory.hom_ext
+          · simp
+          · simp only [Category.assoc, whiskerLeft_snd]
+            apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; rintro ⟨x, a⟩
+            rfl
+        calc SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) ≫ T
+            = (SSet.ι₀ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v})) ≫ T := by
+              simp only [Category.assoc]
+          _ = (A ◁ (SSet.ι₀ ≫ sqRight.{v})) ≫ T := congrArg (· ≫ T) h
+          _ = m₀ := by rw [hSq0, hT2]
+      h₁ := by
+        change SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) ≫ T = m₂
+        have h : SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) =
+            A ◁ (SSet.ι₁ ≫ sqRight.{v}) := by
+          rw [← Category.assoc]
+          apply CartesianMonoidalCategory.hom_ext
+          · simp
+          · simp only [Category.assoc, whiskerLeft_snd]
+            apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; rintro ⟨x, a⟩
+            rfl
+        calc SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) ≫ T
+            = (SSet.ι₁ ≫ (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v})) ≫ T := by
+              simp only [Category.assoc]
+          _ = (A ◁ (SSet.ι₁ ≫ sqRight.{v})) ≫ T := congrArg (· ≫ T) h
+          _ = m₂ := by rw [hSq1, hT1]
+      rel := ((SSet.Subcomplex.isInitialBot (X := A ⊗ (Δ[1] : SSet.{v}))).isInitialObj
+        (tensorRight (Δ[1] : SSet.{v}))).hom_ext _ _ }
+  refine areHomotopic_of_homotopy K fun ⟨x, k⟩ ↦ ?_
+  have hk : k = stdSimplex.obj₀Equiv.symm (stdSimplex.obj₀Equiv k) :=
+    (Equiv.symm_apply_apply stdSimplex.obj₀Equiv k).symm
+  rcases fin_two_cases (stdSimplex.obj₀Equiv k) with hk0 | hk1
+  · refine isIso_homMk_of_edge_const (homEdge K ⟨x, k⟩)
+      (T.app (op ⦋0⦌) (x, stdSimplex.obj₀Equiv.symm 0)) ?_
+    refine (homEdge_yoneda K ⟨x, k⟩).trans ?_
+    have hMap : lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+        (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) =
+        SSet.const (x, stdSimplex.obj₀Equiv.symm (0 : Fin 3)) := by
+      apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro b
+      apply Prod.ext
+      · rfl
+      · apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+        have hki : (stdSimplex.objEquiv
+            ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 0 := by
+          change (stdSimplex.objEquiv ((SSet.const k).app d b)).toOrderHom i = 0
+          rw [hk, hk0]; rfl
+        change (if (stdSimplex.objEquiv
+            ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 0 then
+            (0 : Fin 3)
+          else (if (stdSimplex.objEquiv b).toOrderHom i = 0 then 1 else 2)) = _
+        rw [hki]; rfl
+    calc lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫ K.h
+        = (lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+            (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v})) ≫ T := by
+          dsimp only [K]; simp only [Category.assoc]
+      _ = SSet.const (x, stdSimplex.obj₀Equiv.symm (0 : Fin 3)) ≫ T := congrArg (· ≫ T) hMap
+      _ = SSet.const (T.app (op ⦋0⦌) (x, stdSimplex.obj₀Equiv.symm 0)) := SSet.const_comp _ _
+  · have hEdge : (homEdge K ⟨x, k⟩).edge = (homEdge H₁ x).edge := by
+      apply SSet.yonedaEquiv.symm.injective
+      refine (homEdge_yoneda K ⟨x, k⟩).trans ?_
+      refine Eq.trans ?_ (homEdge_yoneda H₁ x).symm
+      change lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+          (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) ≫ T =
+        lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ m₁
+      have hMap : lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+          (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) =
+          lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ (A ◁ stdSimplex.δ (0 : Fin 3)) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · simp only [Category.assoc, whiskerLeft_fst, lift_fst]
+          exact SSet.const_comp (x, k) (fst A (Δ[1] : SSet.{v}))
+        · simp only [Category.assoc, whiskerLeft_snd]
+          apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro b
+          apply stdSimplex.objEquiv.injective; apply SimplexCategory.Hom.ext; ext1; funext i
+          have hki : (stdSimplex.objEquiv
+              ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 1 := by
+            change (stdSimplex.objEquiv ((SSet.const k).app d b)).toOrderHom i = 1
+            rw [hk, hk1]; rfl
+          change (if (stdSimplex.objEquiv
+              ((SSet.const (X := (Δ[1] : SSet.{v})) (Y := A ⊗ (Δ[1] : SSet.{v})) (x, k)).app d b).2).toOrderHom i = 0 then
+              (0 : Fin 3)
+            else (if (stdSimplex.objEquiv b).toOrderHom i = 0 then 1 else 2)) =
+            (SimplexCategory.δ (0 : Fin 3)).toOrderHom ((stdSimplex.objEquiv b).toOrderHom i)
+          simp only [hki, show (1 : Fin 2) ≠ 0 by decide, ↓reduceIte]
+          rcases fin_two_cases ((stdSimplex.objEquiv b).toOrderHom i) with hb | hb <;>
+            simp only [hb, ↓reduceIte] <;> decide
+      calc lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+            (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v}) ≫ T
+          = (lift (SSet.const (x, k)) (𝟙 (Δ[1] : SSet.{v})) ≫
+              (α_ A (Δ[1] : SSet.{v}) Δ[1]).hom ≫ (A ◁ sqRight.{v})) ≫ T := by
+            simp only [Category.assoc]
+        _ = (lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ (A ◁ stdSimplex.δ (0 : Fin 3))) ≫ T :=
+            congrArg (· ≫ T) hMap
+        _ = lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ m₁ := by
+            rw [Category.assoc, hT0]
+    have key {a b a' b' : B _⦋0⦌} (e₁ : SSet.Edge a b) (e₂ : SSet.Edge a' b')
+        (he : e₁.edge = e₂.edge) (he₂ : IsIso (SSet.HomotopyCategory.homMk e₂)) :
+        IsIso (SSet.HomotopyCategory.homMk e₁) := by
+      obtain rfl : a = a' := e₁.src_eq.symm.trans ((congrArg (B.δ 1) he).trans e₂.src_eq)
+      obtain rfl : b = b' := e₁.tgt_eq.symm.trans ((congrArg (B.δ 0) he).trans e₂.tgt_eq)
+      rwa [SSet.Edge.ext he]
+    exact key _ _ hEdge (isIso_homEdge_of_isIso_homMk H₁ hIso x)
+
+private theorem exists_homotopy_areHomotopic_of_endpoints {A B : SSet.{v}} [B.Quasicategory]
+    {f₀ f₁ : A ⟶ B} (H_raw : A ⊗ (Δ[1] : SSet.{v}) ⟶ B)
+    (hHom0 : AreHomotopic f₀ (SSet.ι₀ ≫ H_raw))
+    (hHom1 : AreHomotopic (SSet.ι₁ ≫ H_raw) f₁) :
+    ∃ H : SSet.Homotopy f₀ f₁, AreHomotopic H_raw H.h := by
+  let : (functorSimplicialSet A B).Quasicategory := functorSimplicialSet_quasicategory A B
+  let g₀ : A ⟶ B := SSet.ι₀ ≫ H_raw
+  let g₁ : A ⟶ B := SSet.ι₁ ≫ H_raw
+  let H_mid : SSet.Homotopy g₀ g₁ :=
+    { h := H_raw
+      h₀ := rfl
+      h₁ := rfl
+      rel := ((SSet.Subcomplex.isInitialBot (X := A)).isInitialObj
+        (tensorRight (Δ[1] : SSet.{v}))).hom_ext _ _ }
+  rw [AreHomotopic] at hHom0 hHom1
+  obtain ⟨iso0⟩ := hHom0
+  obtain ⟨e₀, he₀⟩ := exists_homMk_eq iso0.hom
+  let H₀ : SSet.Homotopy f₀ g₀ := functorSimplicialSetEdgeEquiv f₀ g₀ e₀
+  have hIso0 : IsIso (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f₀ g₀).symm H₀)) := by
+    dsimp only [H₀]; rw [Equiv.symm_apply_apply, he₀]; infer_instance
+  obtain ⟨iso1⟩ := hHom1
+  obtain ⟨e₁, he₁⟩ := exists_homMk_eq iso1.hom
+  let H₁ : SSet.Homotopy g₁ f₁ := functorSimplicialSetEdgeEquiv g₁ f₁ e₁
+  have hIso1 : IsIso (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv g₁ f₁).symm H₁)) := by
+    dsimp only [H₁]; rw [Equiv.symm_apply_apply, he₁]; infer_instance
+  obtain ⟨e₀₁, he₀₁⟩ := exists_homMk_eq
+    (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f₀ g₀).symm H₀) ≫
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv g₀ g₁).symm H_mid))
+  obtain ⟨H₀₁, hH₀₁eq⟩ := (functorSimplicialSetEdgeEquiv f₀ g₁).symm.surjective e₀₁
+  rw [← hH₀₁eq] at he₀₁
+  have hH01 : AreHomotopic H₀₁.h H_mid.h := areHomotopic_of_comp_isIso_left he₀₁.symm hIso0
+  have hMid : H_mid.h = H_raw := rfl
+  rw [hMid] at hH01
+  obtain ⟨e_all, he_all⟩ := exists_homMk_eq
+    (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f₀ g₁).symm H₀₁) ≫
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv g₁ f₁).symm H₁))
+  obtain ⟨H_all, hHallEq⟩ := (functorSimplicialSetEdgeEquiv f₀ f₁).symm.surjective e_all
+  rw [← hHallEq] at he_all
+  have hHall : AreHomotopic H₀₁.h H_all.h := areHomotopic_of_comp_isIso_right he_all.symm hIso1
+  exact ⟨H_all, hH01.symm.trans hHall⟩
+
+/-- If two simplicial homotopies `H₁, H₂ : SSet.Homotopy f g` represent the same morphism in the
+homotopy category of the functor quasicategory `Fun(A, B)`, then their underlying cylinder maps
+`H₁.h, H₂.h : A ⊗ Δ[1] ⟶ B` are homotopic in `Fun(A ⊗ Δ[1], B)`. -/
+theorem areHomotopic_of_functorCategory_homMk_eq {A B : SSet.{v}} [B.Quasicategory]
+    {f g : A ⟶ B} {H₁ H₂ : SSet.Homotopy f g}
+    (hEq : SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H₁) =
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H₂)) :
+    AreHomotopic H₁.h H₂.h := by
+  let : (functorSimplicialSet A B).Quasicategory := functorSimplicialSet_quasicategory A B
+  let H_id : SSet.Homotopy f f := functorSimplicialSetEdgeEquiv f f (SSet.Edge.id _)
+  have hId : SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f f).symm H_id) =
+      𝟙 (SSet.HomotopyCategory.mk ((functorSimplicialSetVertexEquiv A B).symm f)) := by
+    dsimp only [H_id]
+    rw [Equiv.symm_apply_apply, SSet.HomotopyCategory.homMk_id]
+  have hComp : SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f f).symm H_id) ≫
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H₁) =
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f g).symm H₂) := by
+    rw [hId, Category.id_comp, hEq]
+  have hIso : IsIso (SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv f f).symm H_id)) := by
+    rw [hId]; infer_instance
+  exact (areHomotopic_of_comp_isIso_left hComp hIso).symm
+
+/-- The canonical Cartesian-edge-preserving morphism
+`Fun(Δ¹, X) ⟶ pullback (targetEval Y) f^*` induced by a geometric morphism
+`f : GeometricMorphism Y X`. -/
+@[expose] def relSlicePhi {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) :
     (ihom (Δ[1] : SSet.{u + 1})).obj X ⟶ pullback (targetEval Y) f.inverseImage :=
   pullback.lift ((ihom (Δ[1] : SSet.{u + 1})).map f.inverseImage) (targetEval X)
     (arrowEndpoint_postcomp (1 : Fin 2) f.inverseImage)
 
-private theorem relSlicePhi_snd {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) :
+@[reassoc (attr := simp)]
+theorem relSlicePhi_fst {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) :
+    relSlicePhi f ≫ pullback.fst (targetEval Y) f.inverseImage =
+      (ihom (Δ[1] : SSet.{u + 1})).map f.inverseImage :=
+  pullback.lift_fst _ _ _
+
+@[reassoc (attr := simp)]
+theorem relSlicePhi_snd {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) :
     relSlicePhi f ≫ pullback.snd (targetEval Y) f.inverseImage = targetEval X :=
   pullback.lift_snd _ _ _
 
@@ -2022,14 +2565,19 @@ private theorem exists_LTop_classifier_relSlice {X Y : SSet.{u + 1}}
 
 /-- **Base-change natural transformation on `LTop`.** For every geometric morphism
 `f : GeometricMorphism.{u, u + 1} Y X` (with inverse image `f^* : X ⟶ Y`), there is a natural
-transformation `etaleSliceFunctor f.targetTopos ⟹ (U f^*)ᵒᵖ ≫ etaleSliceFunctor f.sourceTopos`
-in `LTop.{u}`, induced by classifying the relative Cartesian correspondence of
-`Fun(Δ¹, X) ⟶ X ×_Y Fun(Δ¹, Y)` over `X ⊗ Δ[1]`. -/
+transformation `H : etaleSliceFunctor f.targetTopos ⟹ (U f^*)ᵒᵖ ≫ etaleSliceFunctor f.sourceTopos`
+in `LTop.{u}` whose opposite-flipped map `(flipTensorOpIso X).inv ≫ H.h` classifies the relative
+Cartesian correspondence `relCorrProj (pullback.snd (targetEval Y) f.inverseImage) (relSlicePhi f)`
+over `X ⊗ Δ[1]`. -/
 theorem exists_etaleSliceComparison {X Y : SSet.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} Y X) :
-    Nonempty (SSet.Homotopy (etaleSliceFunctor f.targetTopos)
-      (opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map f.inverseImage) ≫
-        etaleSliceFunctor f.sourceTopos)) := by
+    ∃ H : SSet.Homotopy (etaleSliceFunctor f.targetTopos)
+        (opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map f.inverseImage) ≫
+          etaleSliceFunctor f.sourceTopos),
+      ClassifiesLargeCartesianFibration
+        ((SSet.uliftFunctor.{u + 2, u + 1}).map
+          (relCorrProj (pullback.snd (targetEval Y) f.inverseImage) (relSlicePhi f)))
+        (oppositeOfClassifier (((flipTensorOpIso X).inv ≫ H.h) ≫ LTop.{u}.ι)) := by
   let U := SSet.uliftFunctor.{u + 2, u + 1}
   let p₁ := targetEval X
   let p₀ := pullback.snd (targetEval Y) f.inverseImage
@@ -2041,20 +2589,14 @@ theorem exists_etaleSliceComparison {X Y : SSet.{u + 1}}
     isCartesianFibration_of_isPullback (IsPullback.of_hasPullback (targetEval Y) f.inverseImage) hpY
   obtain ⟨χRel, hχRel⟩ := exists_LTop_classifier_relSlice f
   let H_raw : (U.obj X).op ⊗ (Δ[1] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}) :=
-    flipTensorOp X ≫ χRel
-  let H_mid : SSet.Homotopy (SSet.ι₀ ≫ H_raw) (SSet.ι₁ ≫ H_raw) :=
-    { h := H_raw
-      h₀ := rfl
-      h₁ := rfl
-      rel := ((SSet.Subcomplex.isInitialBot (X := (U.obj X).op)).isInitialObj
-        (tensorRight (Δ[1] : SSet.{u + 2}))).hom_ext _ _ }
+    (flipTensorOpIso X).hom ≫ χRel
   have hAt0 : ClassifiesLargeCartesianFibration (U.map p₁)
       (oppositeOfClassifier ((SSet.ι₀ ≫ H_raw) ≫ LTop.{u}.ι)) := by
     have hpb := classifiesLargeCartesian_pullback hχRel (U.map (SSet.ι₁ : X ⟶ X ⊗ Δ[1]))
     have hEqC : opFunctor.map (U.map (SSet.ι₁ : X ⟶ X ⊗ Δ[1])) ≫ χRel ≫ LTop.{u}.ι =
         (SSet.ι₀ ≫ H_raw) ≫ LTop.{u}.ι := by
       dsimp only [H_raw]
-      rw [← Category.assoc, ← Category.assoc, ι₀_comp_flipTensorOp]
+      rw [← Category.assoc, ← Category.assoc, ι₀_comp_flipTensorOpIso_hom]
     rw [hEqC] at hpb
     let iso1 : U.obj ((ihom (Δ[1] : SSet.{u + 1})).obj X) ≅
         pullback (U.map (relCorrProj p₀ Φ)) (U.map (SSet.ι₁ : X ⟶ X ⊗ Δ[1])) :=
@@ -2074,7 +2616,7 @@ theorem exists_etaleSliceComparison {X Y : SSet.{u + 1}}
     have hEqC : opFunctor.map (U.map (SSet.ι₀ : X ⟶ X ⊗ Δ[1])) ≫ χRel ≫ LTop.{u}.ι =
         (SSet.ι₁ ≫ H_raw) ≫ LTop.{u}.ι := by
       dsimp only [H_raw]
-      rw [← Category.assoc, ← Category.assoc, ι₁_comp_flipTensorOp]
+      rw [← Category.assoc, ← Category.assoc, ι₁_comp_flipTensorOpIso_hom]
     rw [hEqC] at hpb
     let iso0 : U.obj (pullback (targetEval Y) f.inverseImage) ≅
         pullback (U.map (relCorrProj p₀ Φ)) (U.map (SSet.ι₀ : X ⟶ X ⊗ Δ[1])) :=
@@ -2106,11 +2648,13 @@ theorem exists_etaleSliceComparison {X Y : SSet.{u + 1}}
   have hHom1 : AreHomotopic (SSet.ι₁ ≫ H_raw)
       (opFunctor.map (U.map f.inverseImage) ≫ etaleSliceFunctor f.sourceTopos) :=
     areHomotopic_LTop_classifiers hAt1 hAt1Target
-  obtain ⟨H₀⟩ := exists_homotopy_of_areHomotopic hHom0
-  obtain ⟨H₁⟩ := exists_homotopy_of_areHomotopic hHom1
-  obtain ⟨H₀₁, -⟩ := exists_homotopy_comp H₀ H_mid
-  obtain ⟨H_all, -⟩ := exists_homotopy_comp H₀₁ H₁
-  exact ⟨H_all⟩
+  obtain ⟨H_all, hEqRaw⟩ := exists_homotopy_areHomotopic_of_endpoints H_raw hHom0 hHom1
+  have hEqChi : AreHomotopic χRel ((flipTensorOpIso X).inv ≫ H_all.h) := by
+    have h := hEqRaw.comp_left (flipTensorOpIso X).inv
+    dsimp only [H_raw] at h
+    simpa only [Iso.inv_hom_id_assoc] using h
+  refine ⟨H_all, hχRel.of_areHomotopic (areHomotopic_oppositeOfClassifier_iff.2
+    (hEqChi.comp_right LTop.{u}.ι))⟩
 
 /-- The chosen base-change natural transformation
 `etaleSliceFunctor f.targetTopos ⟹ (U f^*)ᵒᵖ ≫ etaleSliceFunctor f.sourceTopos` in `LTop.{u}`. -/
@@ -2118,7 +2662,38 @@ def etaleSliceComparison {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} 
     SSet.Homotopy (etaleSliceFunctor f.targetTopos)
       (opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map f.inverseImage) ≫
         etaleSliceFunctor f.sourceTopos) :=
-  (exists_etaleSliceComparison f).some
+  (exists_etaleSliceComparison f).choose
+
+/-- **Classification certificate for `etaleSliceComparison`.** The opposite-flipped map
+`(flipTensorOpIso X).inv ≫ (etaleSliceComparison f).h` classifies the relative Cartesian
+correspondence `relCorrProj (pullback.snd (targetEval Y) f.inverseImage) (relSlicePhi f)` over
+`X ⊗ Δ[1]` in `LTop.{u}`. -/
+theorem classifies_etaleSliceComparison {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X) :
+    ClassifiesLargeCartesianFibration
+      ((SSet.uliftFunctor.{u + 2, u + 1}).map
+        (relCorrProj (pullback.snd (targetEval Y) f.inverseImage) (relSlicePhi f)))
+      (oppositeOfClassifier
+        (((flipTensorOpIso X).inv ≫ (etaleSliceComparison f).h) ≫ LTop.{u}.ι)) :=
+  (exists_etaleSliceComparison f).choose_spec
+
+/-- **Uniqueness up to homotopy of `etaleSliceComparison`.** Any natural transformation
+`H : etaleSliceFunctor f.targetTopos ⟹ (U f^*)ᵒᵖ ≫ etaleSliceFunctor f.sourceTopos` whose
+opposite-flipped map classifies the same relative Cartesian correspondence is homotopic to
+`(etaleSliceComparison f).h`. -/
+theorem areHomotopic_etaleSliceComparison {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X)
+    (H : SSet.Homotopy (etaleSliceFunctor f.targetTopos)
+      (opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map f.inverseImage) ≫
+        etaleSliceFunctor f.sourceTopos))
+    (hH : ClassifiesLargeCartesianFibration
+      ((SSet.uliftFunctor.{u + 2, u + 1}).map
+        (relCorrProj (pullback.snd (targetEval Y) f.inverseImage) (relSlicePhi f)))
+      (oppositeOfClassifier (((flipTensorOpIso X).inv ≫ H.h) ≫ LTop.{u}.ι))) :
+    AreHomotopic H.h (etaleSliceComparison f).h := by
+  have h := (areHomotopic_LTop_classifiers hH (classifies_etaleSliceComparison f)).comp_left
+    (flipTensorOpIso X).hom
+  simpa only [Iso.hom_inv_id_assoc] using h
 
 end GlobalEtaleSliceFunctors
 
@@ -2340,14 +2915,83 @@ def lTopDirectImageComparison {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u 
       rel := ((SSet.Subcomplex.isInitialBot (X := Sh)).isInitialObj
         (tensorRight (Δ[1] : SSet.{u + 2}))).hom_ext _ _ }
 
+set_option backward.isDefEq.respectTransparency false in
+/-- **Public characterizing equation for `lTopDirectImageComparison`.** Postcomposing
+`(lTopDirectImageComparison f).h` with the subcomplex inclusion `largeSheaves X ↪ printedPresheaves X`
+equals the curried evaluation of `lTopSheaves` along `(etaleSliceComparison f).h`. -/
+@[reassoc]
+theorem lTopDirectImageComparison_h_ι {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X) :
+    (lTopDirectImageComparison.{u} f).h ≫ (largeSheaves.{u} X).ι =
+      curry
+        (lift
+          (lift (fst (((SSet.uliftFunctor.{u + 2, u + 1}).obj X).op)
+              ((lTopSheaves.{u} : SSet.{u + 2}) ⊗ (Δ[1] : SSet.{u + 2})))
+            (snd _ _ ≫ snd _ _) ≫ (etaleSliceComparison.{u} f).h)
+          (snd _ _ ≫ fst _ _ ≫ lTopSheaves.{u}.ι) ≫
+        (ihom.ev (LTop.{u} : SSet.{u + 2})).app spaces.{u + 1}) := by
+  dsimp only [lTopDirectImageComparison]
+  exact Subcomplex.lift_ι _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Uncurried characterizing equation for `lTopDirectImageComparison`.** Uncurrying
+`(lTopDirectImageComparison f).h ≫ (largeSheaves X).ι` yields the evaluation of `lTopSheaves`
+along `(etaleSliceComparison f).h`, usable from downstream `module`s via plain public imports. -/
+theorem uncurry_lTopDirectImageComparison_h_ι {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X) :
+    uncurry ((lTopDirectImageComparison.{u} f).h ≫ (largeSheaves.{u} X).ι) =
+      lift
+        (lift (fst (((SSet.uliftFunctor.{u + 2, u + 1}).obj X).op)
+            ((lTopSheaves.{u} : SSet.{u + 2}) ⊗ (Δ[1] : SSet.{u + 2})))
+          (snd _ _ ≫ snd _ _) ≫ (etaleSliceComparison.{u} f).h)
+        (snd _ _ ≫ fst _ _ ≫ lTopSheaves.{u}.ι) ≫
+      (ihom.ev (LTop.{u} : SSet.{u + 2})).app spaces.{u + 1} := by
+  rw [lTopDirectImageComparison_h_ι, uncurry_curry]
+
+/-- Postcomposition of `lTopDirectImageComparison f` with `(largeGeometricMorphism f).inverseImage`,
+as a natural transformation
+`lTopSheafRestriction f.targetTopos ≫ f̂^* ⟹ lTopSheafRestriction f.sourceTopos ≫ (f̂_* ≫ f̂^*)`. -/
+@[expose] def lTopDirectImagePostcomp {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X) :
+    SSet.Homotopy
+      (lTopSheafRestriction.{u} f.targetTopos ≫ (largeGeometricMorphism.{u} f).inverseImage)
+      (lTopSheafRestriction.{u} f.sourceTopos ≫
+        largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage) where
+  h := (homotopyPostcomp (largeGeometricMorphism.{u} f).inverseImage
+    (lTopDirectImageComparison.{u} f)).h
+  h₀ := (homotopyPostcomp (largeGeometricMorphism.{u} f).inverseImage
+    (lTopDirectImageComparison.{u} f)).h₀
+  h₁ := ((homotopyPostcomp (largeGeometricMorphism.{u} f).inverseImage
+    (lTopDirectImageComparison.{u} f)).h₁).trans (Category.assoc _ _ _)
+  rel := ((SSet.Subcomplex.isInitialBot (X := (lTopSheaves.{u} : SSet.{u + 2}))).isInitialObj
+    (tensorRight (Δ[1] : SSet.{u + 2}))).hom_ext _ _
+
+/-- Precomposition of a counit `ε : f̂_* ≫ f̂^* ⟹ 𝟙 (largeSheaves Y)` with
+`lTopSheafRestriction f.sourceTopos`, as a natural transformation
+`lTopSheafRestriction f.sourceTopos ≫ (f̂_* ≫ f̂^*) ⟹ lTopSheafRestriction f.sourceTopos`. -/
+@[expose] def lTopCounitPrecomp {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X)
+    (ε : SSet.Homotopy
+      (largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage)
+      (𝟙 (largeSheaves.{u} Y : SSet.{u + 2}))) :
+    SSet.Homotopy
+      (lTopSheafRestriction.{u} f.sourceTopos ≫
+        largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage)
+      (lTopSheafRestriction.{u} f.sourceTopos) where
+  h := (homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε).h
+  h₀ := (homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε).h₀
+  h₁ := ((homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε).h₁).trans
+    (Category.comp_id _)
+  rel := ((SSet.Subcomplex.isInitialBot (X := (lTopSheaves.{u} : SSet.{u + 2}))).isInitialObj
+    (tensorRight (Δ[1] : SSet.{u + 2}))).hom_ext _ _
+
 /-- **Adjunct base-change comparison transformation (HTT Definition 6.3.5.22).**
 For every geometric morphism `f : GeometricMorphism.{u, u + 1} Y X`, composing
-`f̂^*(lTopDirectImageComparison f) : f̂^* F_X ⟶ f̂^* f̂_* F_Y` with the counit
-`ε_f : f̂^* f̂_* F_Y ⟶ F_Y` of the adjunction `f̂^* ⊣ f̂_*` (HTT Remark 6.3.5.18) yields a natural
-transformation `lTopBaseChangeComparison f : lTopSheaves ⊗ Δ[1] ⟶ largeSheaves Y` from
-`lTopSheafRestriction f.targetTopos ≫ (largeGeometricMorphism f).inverseImage` to
-`lTopSheafRestriction f.sourceTopos`, whose component at every sheaf `F` is adjunct to
-`lTopDirectImageComparison f` in the homotopy category. -/
+`lTopDirectImagePostcomp f : f̂^* F_X ⟶ f̂^* f̂_* F_Y` with `lTopCounitPrecomp f ε : f̂^* f̂_* F_Y ⟶ F_Y`
+for a counit `ε` of `f̂^* ⊣ f̂_*` (HTT Remark 6.3.5.18) in the functor quasicategory
+`Fun(lTopSheaves, largeSheaves Y)` yields a natural transformation
+`θ : lTopSheaves ⊗ Δ[1] ⟶ largeSheaves Y` certified both at the functor-quasicategory level
+(fixing the 2-cell of `inducedLTopSquare f α` up to homotopy) and objectwise at every sheaf `F`. -/
 theorem exists_lTopBaseChangeComparison {X Y : SSet.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} Y X) :
     ∃ θ : SSet.Homotopy
@@ -2356,6 +3000,12 @@ theorem exists_lTopBaseChangeComparison {X Y : SSet.{u + 1}}
       ∃ ε : SSet.Homotopy
           (largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage)
           (𝟙 (largeSheaves.{u} Y : SSet.{u + 2})),
+        (SSet.HomotopyCategory.homMk
+            ((functorSimplicialSetEdgeEquiv _ _).symm (lTopDirectImagePostcomp.{u} f)) ≫
+          SSet.HomotopyCategory.homMk
+            ((functorSimplicialSetEdgeEquiv _ _).symm (lTopCounitPrecomp.{u} f ε)) =
+          SSet.HomotopyCategory.homMk
+            ((functorSimplicialSetEdgeEquiv _ _).symm θ)) ∧
         (∀ (F : (lTopSheaves.{u} : SSet.{u + 2}) _⦋0⦌),
           SSet.HomotopyCategory.homMk
             ((homEdge (lTopDirectImageComparison.{u} f) F).map (largeGeometricMorphism.{u} f).inverseImage) ≫
@@ -2377,82 +3027,91 @@ theorem exists_lTopBaseChangeComparison {X Y : SSet.{u + 1}}
     (largeGeometricMorphism.{u} f).adjunction
   obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hAdj
   obtain ⟨ε, -, hBij⟩ := exists_counit η hη
-  let H₁ : SSet.Homotopy
-      (lTopSheafRestriction.{u} f.targetTopos ≫ (largeGeometricMorphism.{u} f).inverseImage)
-      (lTopSheafRestriction.{u} f.sourceTopos ≫
-        largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage) :=
-    { h := (homotopyPostcomp (largeGeometricMorphism.{u} f).inverseImage
-        (lTopDirectImageComparison.{u} f)).h
-      h₀ := (homotopyPostcomp (largeGeometricMorphism.{u} f).inverseImage
-        (lTopDirectImageComparison.{u} f)).h₀
-      h₁ := ((homotopyPostcomp (largeGeometricMorphism.{u} f).inverseImage
-        (lTopDirectImageComparison.{u} f)).h₁).trans (Category.assoc _ _ _)
-      rel := ((SSet.Subcomplex.isInitialBot (X := (lTopSheaves.{u} : SSet.{u + 2}))).isInitialObj
-        (tensorRight (Δ[1] : SSet.{u + 2}))).hom_ext _ _ }
-  let H₂ : SSet.Homotopy
-      (lTopSheafRestriction.{u} f.sourceTopos ≫
-        largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage)
-      (lTopSheafRestriction.{u} f.sourceTopos) :=
-    { h := (homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε).h
-      h₀ := (homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε).h₀
-      h₁ := ((homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε).h₁).trans
-        (Category.comp_id _)
-      rel := ((SSet.Subcomplex.isInitialBot (X := (lTopSheaves.{u} : SSet.{u + 2}))).isInitialObj
-        (tensorRight (Δ[1] : SSet.{u + 2}))).hom_ext _ _ }
-  obtain ⟨θ, hθ⟩ := exists_homotopy_comp H₁ H₂
-  refine ⟨θ, ε, fun F ↦ ?_, hBij⟩
-  have h1 : homEdge H₁ F =
+  let : (functorSimplicialSet (lTopSheaves.{u} : SSet.{u + 2})
+      (largeSheaves.{u} Y : SSet.{u + 2})).Quasicategory :=
+    functorSimplicialSet_quasicategory (lTopSheaves.{u} : SSet.{u + 2})
+      (largeSheaves.{u} Y : SSet.{u + 2})
+  obtain ⟨e, he⟩ := exists_homMk_eq
+    (SSet.HomotopyCategory.homMk
+        ((functorSimplicialSetEdgeEquiv _ _).symm (lTopDirectImagePostcomp.{u} f)) ≫
+      SSet.HomotopyCategory.homMk
+        ((functorSimplicialSetEdgeEquiv _ _).symm (lTopCounitPrecomp.{u} f ε)))
+  obtain ⟨θ, rfl⟩ := (functorSimplicialSetEdgeEquiv _ _).symm.surjective e
+  obtain ⟨t⟩ := LeanFormalizations.Quasicategories.ArrowHomotopyComparison.compStruct_of_homMk_comp_eq
+    he.symm
+  refine ⟨θ, ε, he.symm, fun F ↦ ?_, hBij⟩
+  have h1 : homEdge (lTopDirectImagePostcomp.{u} f) F =
       (homEdge (lTopDirectImageComparison.{u} f) F).map (largeGeometricMorphism.{u} f).inverseImage := by
     apply SSet.Edge.ext; apply SSet.yonedaEquiv.symm.injective
-    refine (homEdge_yoneda H₁ F).trans ?_
+    refine (homEdge_yoneda (lTopDirectImagePostcomp.{u} f) F).trans ?_
     exact (homEdge_yoneda (homotopyPostcomp _ (lTopDirectImageComparison.{u} f)) F).symm.trans
       (congrArg (SSet.yonedaEquiv.symm ∘ SSet.Edge.edge)
         (homEdge_homotopyPostcomp (largeGeometricMorphism.{u} f).inverseImage
           (lTopDirectImageComparison.{u} f) F))
-  have h2 : homEdge H₂ F = homEdge ε ((lTopSheafRestriction.{u} f.sourceTopos).app (op ⦋0⦌) F) := by
+  have h2 : homEdge (lTopCounitPrecomp.{u} f ε) F =
+      homEdge ε ((lTopSheafRestriction.{u} f.sourceTopos).app (op ⦋0⦌) F) := by
     apply SSet.Edge.ext; apply SSet.yonedaEquiv.symm.injective
-    refine (homEdge_yoneda H₂ F).trans ?_
+    refine (homEdge_yoneda (lTopCounitPrecomp.{u} f ε) F).trans ?_
     exact (homEdge_yoneda (homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε) F).symm.trans
       (congrArg (SSet.yonedaEquiv.symm ∘ SSet.Edge.edge)
         (homEdge_homotopyPrecomp (lTopSheafRestriction.{u} f.sourceTopos) ε F))
   rw [← h1, ← h2]
-  exact hθ F
+  exact homEdge_comp_of_compStruct t F
+
+/-- The chosen base-change comparison homotopy
+`lTopSheafRestriction f.targetTopos ≫ f̂^* ⟹ lTopSheafRestriction f.sourceTopos`
+of HTT Definition 6.3.5.22. -/
+def lTopBaseChangeComparisonHomotopy {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X) :
+    SSet.Homotopy
+      (lTopSheafRestriction.{u} f.targetTopos ≫ (largeGeometricMorphism.{u} f).inverseImage)
+      (lTopSheafRestriction.{u} f.sourceTopos) :=
+  (exists_lTopBaseChangeComparison f).choose
 
 /-- The chosen base-change comparison transformation
 `lTopBaseChangeComparison f : lTopSheaves ⊗ Δ[1] ⟶ largeSheaves Y` of HTT Definition 6.3.5.22. -/
-def lTopBaseChangeComparison {X Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) :
+@[expose] def lTopBaseChangeComparison {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X) :
     (lTopSheaves.{u} : SSet.{u + 2}) ⊗ (Δ[1] : SSet.{u + 2}) ⟶
       (largeSheaves.{u} Y : SSet.{u + 2}) :=
-  (exists_lTopBaseChangeComparison f).choose.h
+  (lTopBaseChangeComparisonHomotopy f).h
 
 @[reassoc (attr := simp)]
 theorem lTopBaseChangeComparison_zero {X Y : SSet.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} Y X) :
     SSet.ι₀ ≫ lTopBaseChangeComparison.{u} f =
       lTopSheafRestriction.{u} f.targetTopos ≫ (largeGeometricMorphism.{u} f).inverseImage :=
-  (exists_lTopBaseChangeComparison f).choose.h₀
+  (lTopBaseChangeComparisonHomotopy f).h₀
 
 @[reassoc (attr := simp)]
 theorem lTopBaseChangeComparison_one {X Y : SSet.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} Y X) :
     SSet.ι₁ ≫ lTopBaseChangeComparison.{u} f =
       lTopSheafRestriction.{u} f.sourceTopos :=
-  (exists_lTopBaseChangeComparison f).choose.h₁
+  (lTopBaseChangeComparisonHomotopy f).h₁
 
-/-- The chosen base-change comparison `lTopBaseChangeComparison f` is adjunct in the homotopy
-category to `lTopDirectImageComparison f` via a counit `ε` of
-`(largeGeometricMorphism f).inverseImage ⊣ largeDirectImage f`. -/
+/-- **Functor-quasicategory and objectwise adjunctness of `lTopBaseChangeComparison f`.**
+The chosen base-change comparison `lTopBaseChangeComparisonHomotopy f` realizes the composite
+`lTopDirectImagePostcomp f ≫ lTopCounitPrecomp f ε` in the homotopy category of the functor
+quasicategory `Fun(lTopSheaves, largeSheaves Y)` (and hence also objectwise at every sheaf `F`)
+for a counit `ε` of `(largeGeometricMorphism f).inverseImage ⊣ largeDirectImage f`. -/
 theorem lTopBaseChangeComparison_adjunct {X Y : SSet.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} Y X) :
     ∃ ε : SSet.Homotopy
         (largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage)
         (𝟙 (largeSheaves.{u} Y : SSet.{u + 2})),
+      (SSet.HomotopyCategory.homMk
+          ((functorSimplicialSetEdgeEquiv _ _).symm (lTopDirectImagePostcomp.{u} f)) ≫
+        SSet.HomotopyCategory.homMk
+          ((functorSimplicialSetEdgeEquiv _ _).symm (lTopCounitPrecomp.{u} f ε)) =
+        SSet.HomotopyCategory.homMk
+          ((functorSimplicialSetEdgeEquiv _ _).symm (lTopBaseChangeComparisonHomotopy.{u} f))) ∧
       (∀ (F : (lTopSheaves.{u} : SSet.{u + 2}) _⦋0⦌),
         SSet.HomotopyCategory.homMk
           ((homEdge (lTopDirectImageComparison.{u} f) F).map (largeGeometricMorphism.{u} f).inverseImage) ≫
         SSet.HomotopyCategory.homMk
           (homEdge ε ((lTopSheafRestriction.{u} f.sourceTopos).app (op ⦋0⦌) F)) =
-        SSet.HomotopyCategory.homMk (homEdge (exists_lTopBaseChangeComparison f).choose F)) ∧
+        SSet.HomotopyCategory.homMk (homEdge (lTopBaseChangeComparisonHomotopy.{u} f) F)) ∧
       (∀ (a : (largeSheaves.{u} X : SSet.{u + 2}) _⦋0⦌)
          (b : (largeSheaves.{u} Y : SSet.{u + 2}) _⦋0⦌),
         Function.Bijective
@@ -2464,6 +3123,42 @@ theorem lTopBaseChangeComparison_adjunct {X Y : SSet.{u + 1}}
                 (((largeGeometricMorphism.{u} f).inverseImage).app (op ⦋0⦌) a) ⟶
                 SSet.HomotopyCategory.mk b)) :=
   (exists_lTopBaseChangeComparison f).choose_spec
+
+/-- Any two base-change homotopies realizing the functor-quasicategory composite
+`lTopDirectImagePostcomp f ≫ lTopCounitPrecomp f ε` for the same counit `ε` have homotopic
+underlying cylinder maps `lTopSheaves ⊗ Δ[1] ⟶ largeSheaves Y`. -/
+theorem areHomotopic_lTopBaseChangeComparison_of_functorCategory_eq {X Y : SSet.{u + 1}}
+    (f : GeometricMorphism.{u, u + 1} Y X)
+    (ε : SSet.Homotopy
+      (largeDirectImage.{u} f ≫ (largeGeometricMorphism.{u} f).inverseImage)
+      (𝟙 (largeSheaves.{u} Y : SSet.{u + 2})))
+    {θ₁ θ₂ : SSet.Homotopy
+      (lTopSheafRestriction.{u} f.targetTopos ≫ (largeGeometricMorphism.{u} f).inverseImage)
+      (lTopSheafRestriction.{u} f.sourceTopos)}
+    (h₁ : SSet.HomotopyCategory.homMk
+        ((functorSimplicialSetEdgeEquiv _ _).symm (lTopDirectImagePostcomp.{u} f)) ≫
+      SSet.HomotopyCategory.homMk
+        ((functorSimplicialSetEdgeEquiv _ _).symm (lTopCounitPrecomp.{u} f ε)) =
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv _ _).symm θ₁))
+    (h₂ : SSet.HomotopyCategory.homMk
+        ((functorSimplicialSetEdgeEquiv _ _).symm (lTopDirectImagePostcomp.{u} f)) ≫
+      SSet.HomotopyCategory.homMk
+        ((functorSimplicialSetEdgeEquiv _ _).symm (lTopCounitPrecomp.{u} f ε)) =
+      SSet.HomotopyCategory.homMk ((functorSimplicialSetEdgeEquiv _ _).symm θ₂)) :
+    AreHomotopic θ₁.h θ₂.h :=
+  areHomotopic_of_functorCategory_homMk_eq (h₁.symm.trans h₂)
+
+/-- Homotopic base-change comparison transformations `θ₁, θ₂ : lTopSheaves ⊗ Δ[1] ⟶ largeSheaves Y`
+induce pullback squares on the exact same morphisms `α : Δ[1] ⟶ lTopSheaves`. -/
+theorem isPullbackSquare_inducedLTopSquare_iff_of_areHomotopic {Y : SSet.{u + 1}}
+    {θ₁ θ₂ : (lTopSheaves.{u} : SSet.{u + 2}) ⊗ (Δ[1] : SSet.{u + 2}) ⟶
+      (largeSheaves.{u} Y : SSet.{u + 2})}
+    (hθ : AreHomotopic θ₁ θ₂)
+    (α : (Δ[1] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2})) :
+    IsPullbackSquare ((α ⊗ₘ 𝟙 (Δ[1] : SSet.{u + 2})) ≫ θ₁) ↔
+      IsPullbackSquare ((α ⊗ₘ 𝟙 (Δ[1] : SSet.{u + 2})) ≫ θ₂) :=
+  isLimitDiagram_iff_of_areHomotopic
+    ((hθ.comp_left (α ⊗ₘ 𝟙 (Δ[1] : SSet.{u + 2}))).comp_left horn22LeftConeIsoSquare.hom)
 
 /-- **HTT Definition 6.3.5.22 (concrete `UniversalMorphismSystem` on mounted `LTop`).**
 Wires mounted `LTop.{u}` (Definition 6.3.1.5), `lTopSheaves.{u}` (Notation 6.3.5.19),

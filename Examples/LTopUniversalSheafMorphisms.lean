@@ -28,13 +28,17 @@ mounted `LTop` / `LargeUniverseToposSheaves` formalization of HTT Notation `6.3.
    fails `IsLTopSheaf.{u}` (`not_isLTopSheaf_constEmpty`) because restricting along
    `etaleSliceFunctor isInfinityTopos_spaces.{u}` fails to preserve the empty limit in
    `(U spaces.{u})ᵒᵖ`.
-3. **Moving non-identity geometric morphism and base-change comparison (HTT Definition `6.3.5.22`)**:
+3. **Moving non-identity geometric morphism and certified base-change comparison (HTT Definition `6.3.5.22`)**:
    We instantiate `etaleSliceFunctor`, `isLTopMorphism_arrowSliceMap`, `etaleSliceComparison`,
-   `lTopSheafRestriction`, `isLeftExact_lTopSheafRestriction`, `lTopDirectImageComparison`,
-   `lTopBaseChangeComparison` (`_zero`, `_one`, `_adjunct`), and `inducedLTopSquare` (`_top`,
-   `_bottom`) on both the identity geometric morphism of `spaces.{u}` and a non-identity slice
-   geometric morphism `spacesOverBool.{u} ⟶ spaces.{u}` obtained from
-   `isInfinityTopos_targetEvalFiber` and `IsInfinityTopos.nonempty_geometricMorphism_to_spaces`.
+   `classifies_etaleSliceComparison`, `areHomotopic_etaleSliceComparison`, `lTopSheafRestriction`,
+   `isLeftExact_lTopSheafRestriction`, `lTopDirectImageComparison`, `lTopDirectImageComparison_h_ι`,
+   `uncurry_lTopDirectImageComparison_h_ι`, `lTopBaseChangeComparisonHomotopy`,
+   `lTopBaseChangeComparison` (`_zero`, `_one`, `_adjunct`),
+   `areHomotopic_lTopBaseChangeComparison_of_functorCategory_eq`,
+   `isPullbackSquare_inducedLTopSquare_iff_of_areHomotopic`, and `inducedLTopSquare` (`_top`,
+   `_bottom`) on both the identity geometric morphism of `spaces.{u}` and the non-identity slice
+   geometric morphism `sliceToSpacesGeometricMorphism : spacesOverBool.{u} ⟶ spaces.{u}` obtained
+   from `isInfinityTopos_targetEvalFiber` and `IsInfinityTopos.nonempty_geometricMorphism_to_spaces`.
 4. **HTT Remark `6.3.5.23` closure witnesses on `lTopSheaves.{u}`**:
    We invoke `isUniversalLTopSheafMorphism_const`, `isUniversalLTopSheafMorphism_of_isEquivalence`,
    `isUniversalLTopSheafMorphism_comp`, `isUniversalLTopSheafMorphism_left_iff_outer_of_right`,
@@ -43,8 +47,7 @@ mounted `LTop` / `LargeUniverseToposSheaves` formalization of HTT Notation `6.3.
    `isPullbackStableArrowClass_universalLTopSheafMorphisms`.
 5. **Moving non-identity relative Cartesian correspondence witness**:
    For the non-identity slice geometric morphism `sliceToSpacesGeometricMorphism : spacesOverBool ⟶ spaces`,
-   we construct the induced arrow-fibration map
-   `Φ : Fun(Δ¹, spaces) ⟶ pullback (targetEval spacesOverBool) f^*` and verify
+   we use `relSlicePhi` (`relSlicePhi_fst`, `relSlicePhi_snd`) and `flipTensorOpIso` and verify
    `isCartesianFibration_relCorrProj`, `relCorrPullbackZeroIso`, `relCorrPullbackOneIso`,
    `relCorrVertexFiberZeroIso`, and `relCorrVertexFiberOneIso`.
 -/
@@ -193,27 +196,58 @@ theorem example_isLTopMorphism_arrowSliceMap :
     (SSet.const (spaces.ofKan onePointSpace.{u}))
 
 /-- Positive witness exercising `lTopSheafRestriction`, `isLeftExact_lTopSheafRestriction`,
-`etaleSliceComparison`, `lTopDirectImageComparison`, `lTopBaseChangeComparison`, and
-`inducedLTopSquare` on both the identity geometric morphism of `spaces.{u}` and the non-identity
+`etaleSliceComparison`, `classifies_etaleSliceComparison`, `areHomotopic_etaleSliceComparison`,
+`lTopDirectImageComparison`, `lTopDirectImageComparison_h_ι`,
+`uncurry_lTopDirectImageComparison_h_ι`, `lTopBaseChangeComparisonHomotopy`,
+`lTopBaseChangeComparison` (`_zero`, `_one`, `_adjunct`),
+`areHomotopic_lTopBaseChangeComparison_of_functorCategory_eq`,
+`isPullbackSquare_inducedLTopSquare_iff_of_areHomotopic`, and `inducedLTopSquare` (`_top`,
+`_bottom`) on both the identity geometric morphism of `spaces.{u}` and the non-identity
 geometric morphism `sliceToSpacesGeometricMorphism`. -/
 theorem example_mounted_base_change_comparisons :
+    let f := sliceToSpacesGeometricMorphism.{u}
+    let fId := geometricMorphismId isInfinityTopos_spaces.{u}
+    let c := SSet.const constFinalLTopSheaf.{u}
     IsLeftExact (lTopSheafRestriction.{u} isInfinityTopos_spaces.{u}) ∧
     IsLeftExact (lTopSheafRestriction.{u} isInfinityTopos_spacesOverBool.{u}) ∧
-    SSet.ι₀ ≫ lTopBaseChangeComparison.{u} (geometricMorphismId isInfinityTopos_spaces.{u}) =
+    ClassifiesLargeCartesianFibration
+      ((SSet.uliftFunctor.{u + 2, u + 1}).map
+        (relCorrProj (pullback.snd (targetEval spacesOverBool.{u}) f.inverseImage) (relSlicePhi f)))
+      (oppositeOfClassifier
+        (((flipTensorOpIso spaces.{u}).inv ≫ (etaleSliceComparison.{u} f).h) ≫ LTop.{u}.ι)) ∧
+    AreHomotopic (etaleSliceComparison.{u} f).h (etaleSliceComparison.{u} f).h ∧
+    uncurry ((lTopDirectImageComparison.{u} f).h ≫ (largeSheaves.{u} spaces.{u}).ι) =
+      lift
+        (lift (fst (((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}).op)
+            ((lTopSheaves.{u} : SSet.{u + 2}) ⊗ (Δ[1] : SSet.{u + 2})))
+          (snd _ _ ≫ snd _ _) ≫ (etaleSliceComparison.{u} f).h)
+        (snd _ _ ≫ fst _ _ ≫ lTopSheaves.{u}.ι) ≫
+      (ihom.ev (LTop.{u} : SSet.{u + 2})).app spaces.{u + 1} ∧
+    SSet.ι₀ ≫ lTopBaseChangeComparison.{u} fId =
       lTopSheafRestriction.{u} isInfinityTopos_spaces.{u} ≫
-        (largeGeometricMorphism.{u} (geometricMorphismId isInfinityTopos_spaces.{u})).inverseImage ∧
-    SSet.ι₁ ≫ lTopBaseChangeComparison.{u} sliceToSpacesGeometricMorphism.{u} =
-      lTopSheafRestriction.{u} sliceToSpacesGeometricMorphism.{u}.sourceTopos ∧
-    SSet.ι₁ ≫ inducedLTopSquare.{u} sliceToSpacesGeometricMorphism.{u}
-        (SSet.const constFinalLTopSheaf.{u}) =
-      SSet.const constFinalLTopSheaf.{u} ≫
-        lTopSheafRestriction.{u} sliceToSpacesGeometricMorphism.{u}.sourceTopos :=
-  ⟨isLeftExact_lTopSheafRestriction.{u} isInfinityTopos_spaces.{u},
+        (largeGeometricMorphism.{u} fId).inverseImage ∧
+    SSet.ι₁ ≫ lTopBaseChangeComparison.{u} f =
+      lTopSheafRestriction.{u} f.sourceTopos ∧
+    SSet.ι₀ ≫ inducedLTopSquare.{u} f c =
+      c ≫ lTopSheafRestriction.{u} f.targetTopos ≫ (largeGeometricMorphism.{u} f).inverseImage ∧
+    SSet.ι₁ ≫ inducedLTopSquare.{u} f c =
+      c ≫ lTopSheafRestriction.{u} f.sourceTopos ∧
+    (IsPullbackSquare ((c ⊗ₘ 𝟙 (Δ[1] : SSet.{u + 2})) ≫ lTopBaseChangeComparison.{u} f) ↔
+      IsPullbackSquare ((c ⊗ₘ 𝟙 (Δ[1] : SSet.{u + 2})) ≫ (lTopBaseChangeComparisonHomotopy.{u} f).h)) := by
+  intro f fId c
+  have hCls := classifies_etaleSliceComparison.{u} f
+  have hUniq := areHomotopic_etaleSliceComparison.{u} f (etaleSliceComparison.{u} f) hCls
+  have _ := lTopDirectImageComparison_h_ι.{u} f
+  obtain ⟨ε, hFunEq, -, -⟩ := lTopBaseChangeComparison_adjunct.{u} f
+  have hHomθ := areHomotopic_lTopBaseChangeComparison_of_functorCategory_eq.{u} f ε hFunEq hFunEq
+  exact ⟨isLeftExact_lTopSheafRestriction.{u} isInfinityTopos_spaces.{u},
    isLeftExact_lTopSheafRestriction.{u} isInfinityTopos_spacesOverBool.{u},
-   lTopBaseChangeComparison_zero.{u} (geometricMorphismId isInfinityTopos_spaces.{u}),
-   lTopBaseChangeComparison_one.{u} sliceToSpacesGeometricMorphism.{u},
-   inducedLTopSquare_bottom.{u} sliceToSpacesGeometricMorphism.{u}
-     (SSet.const constFinalLTopSheaf.{u})⟩
+   hCls, hUniq, uncurry_lTopDirectImageComparison_h_ι.{u} f,
+   lTopBaseChangeComparison_zero.{u} fId,
+   lTopBaseChangeComparison_one.{u} f,
+   inducedLTopSquare_top.{u} f c,
+   inducedLTopSquare_bottom.{u} f c,
+   isPullbackSquare_inducedLTopSquare_iff_of_areHomotopic.{u} hHomθ c⟩
 
 /-! ### 4. HTT Remark 6.3.5.23 closure witnesses on mounted `lTopSheaves.{u}` -/
 
@@ -231,6 +265,8 @@ theorem example_constFinal_universal :
 `6.3.5.23` (equivalences, composition + left cancellation, and pullback stability in both
 orientations) plus `IsPullbackStableArrowClass`. -/
 theorem example_remark_6_3_5_23_closures
+    (α : (Δ[1] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2}))
+    (hα : IsEquivalenceEdge α)
     (σ : (Δ[2] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2}))
     (hfirst : IsUniversalLTopSheafMorphism.{u} (stdSimplex.δ (2 : Fin 3) ≫ σ))
     (hsecond : IsUniversalLTopSheafMorphism.{u} (stdSimplex.δ (0 : Fin 3) ≫ σ))
@@ -238,17 +274,19 @@ theorem example_remark_6_3_5_23_closures
     (hsq : IsPullbackSquare sq)
     (hbot : IsUniversalLTopSheafMorphism.{u} (SSet.ι₁ ≫ sq))
     (hright : IsUniversalLTopSheafMorphism.{u} (leftCylinderEndpoint 1 (Δ[1] : SSet.{u + 2}) ≫ sq)) :
+    IsUniversalLTopSheafMorphism.{u} α ∧
     IsUniversalLTopSheafMorphism.{u} (stdSimplex.δ (1 : Fin 3) ≫ σ) ∧
     IsUniversalLTopSheafMorphism.{u} (stdSimplex.δ (2 : Fin 3) ≫ σ) ∧
     IsUniversalLTopSheafMorphism.{u} (SSet.ι₀ ≫ sq) ∧
     IsUniversalLTopSheafMorphism.{u} (leftCylinderEndpoint 0 (Δ[1] : SSet.{u + 2}) ≫ sq) ∧
     IsPullbackStableArrowClass
       (show Set ((Δ[1] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2})) from
-        {α | IsUniversalLTopSheafMorphism.{u} α}) := by
+        {β | IsUniversalLTopSheafMorphism.{u} β}) := by
+  have heq := isUniversalLTopSheafMorphism_of_isEquivalence.{u} hα
   have hcomp := isUniversalLTopSheafMorphism_comp.{u} σ hfirst hsecond
   have hleft := isUniversalLTopSheafMorphism_of_comp_right.{u} σ hsecond hcomp
   have _ := (isUniversalLTopSheafMorphism_left_iff_outer_of_right.{u} σ hsecond).2 hcomp
-  exact ⟨hcomp, hleft,
+  exact ⟨heq, hcomp, hleft,
     isUniversalLTopSheafMorphism_of_pullback.{u} hsq hbot,
     isUniversalLTopSheafMorphism_of_pullback_vertical.{u} hsq hright,
     isPullbackStableArrowClass_universalLTopSheafMorphisms.{u}⟩
@@ -257,17 +295,14 @@ theorem example_remark_6_3_5_23_closures
 
 /-- For the non-identity slice geometric morphism
 `f = sliceToSpacesGeometricMorphism : spacesOverBool ⟶ spaces`, the relative correspondence
-projection `relCorrProj p₀ Φ` is a Cartesian fibration over `spaces.{u} ⊗ Δ[1]` whose pullbacks
-at `{0}` and `{1}` recover `pullback (targetEval spacesOverBool) f^*` and `Fun(Δ¹, spaces)`,
-respectively, with strict fiber isomorphisms at `onePointSpace`. -/
+projection `relCorrProj p₀ (relSlicePhi f)` is a Cartesian fibration over `spaces.{u} ⊗ Δ[1]`
+whose pullbacks at `{0}` and `{1}` recover `pullback (targetEval spacesOverBool) f^*` and
+`Fun(Δ¹, spaces)`, respectively, with strict fiber isomorphisms at `onePointSpace`. -/
 theorem example_moving_relCorrProj :
     let f := sliceToSpacesGeometricMorphism.{u}
     let p₁ := targetEval spaces.{u}
     let p₀ := pullback.snd (targetEval spacesOverBool.{u}) f.inverseImage
-    let Φ : (ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u} ⟶
-        pullback (targetEval spacesOverBool.{u}) f.inverseImage :=
-      pullback.lift ((ihom (Δ[1] : SSet.{u + 1})).map f.inverseImage) p₁
-        (arrowEndpoint_postcomp (1 : Fin 2) f.inverseImage)
+    let Φ := relSlicePhi f
     let pt : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u} := SSet.const (spaces.ofKan onePointSpace.{u})
     IsCartesianFibration (relCorrProj p₀ Φ) ∧
     Nonempty (pullback (relCorrProj p₀ Φ) (SSet.ι₀ : spaces.{u} ⟶ spaces.{u} ⊗ Δ[1]) ≅
@@ -277,7 +312,7 @@ theorem example_moving_relCorrProj :
     Nonempty (pullback (relCorrProj p₀ Φ) (pt ≫ SSet.ι₀) ≅ pullback p₀ pt) ∧
     Nonempty (pullback (relCorrProj p₀ Φ) (pt ≫ SSet.ι₁) ≅ pullback p₁ pt) := by
   intro f p₁ p₀ Φ pt
-  have hΦ : Φ ≫ p₀ = p₁ := pullback.lift_snd _ _ _
+  have hΦ : Φ ≫ p₀ = p₁ := relSlicePhi_snd f
   have hp₁ : IsCartesianFibration p₁ := isCartesianFibration_targetEval f.targetTopos
   have hpY : IsCartesianFibration (targetEval spacesOverBool.{u}) :=
     isCartesianFibration_targetEval f.sourceTopos
@@ -289,8 +324,7 @@ theorem example_moving_relCorrProj :
     intro e he
     refine isCartesianEdge_of_isPullback
       (IsPullback.of_hasPullback (targetEval spacesOverBool.{u}) f.inverseImage) (e ≫ Φ) ?_
-    rw [Category.assoc, show Φ ≫ pullback.fst (targetEval spacesOverBool.{u}) f.inverseImage =
-      (ihom (Δ[1] : SSet.{u + 1})).map f.inverseImage from pullback.lift_fst _ _ _]
+    rw [Category.assoc, relSlicePhi_fst]
     rw [isCartesianEdge_targetEval_iff_isPullbackSquare f.targetTopos] at he
     rw [isCartesianEdge_targetEval_iff_isPullbackSquare f.sourceTopos]
     rw [uncurry_natural_right e f.inverseImage]
