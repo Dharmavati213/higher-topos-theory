@@ -94,7 +94,7 @@ theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit_nativeCon
   have hI' : (G true).rlp = trivialFibrations S := by simpa [G] using hI
   have hJ' : (G false).rlp = fibrations S := by simpa [G] using hJ
   refine ⟨κ, inferInstance, hκ, G, hG, hleft, hright, hI', hJ', ?_⟩
-  obtain ⟨core, μ, _, hμ, H, hH, hL, hR, hI'', hJ'', hi', he', hc⟩ :=
+  obtain ⟨core, μ, _, hμ, H, hH, hL, hR, hI'', hJ'', hi', he', hc, _⟩ :=
     hS.largeLocalizedDiagram_isHomotopyLimit_continuousPresheaves
       ρ 𝒜 hA hAe C hP i e he hi hwe hb
   obtain ⟨hC, hW⟩ := hS.imageModelStructure_nativeClasses_continuousPresheaves.{w, u, v}
