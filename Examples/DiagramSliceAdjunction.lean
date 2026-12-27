@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter5.DiagramSliceAdjunctionResult
+import HigherToposTheory.Chapter5.DiagramSliceConeComparison
 import all HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 import HigherToposTheory.Chapter5.AdjunctionMappingSpaceComposition
 import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
@@ -379,6 +380,16 @@ example : ∃ m : Mate identityUnit supplied,
   exact ⟨m, chosenLimits_apex_nonconstant m,
     (chosenLimits m).categoricalEquivalences_diagramSliceComparison,
     (chosenLimits m).categoricalEquivalences_apexSliceComparison⟩
+
+/-- The original cone comparison applies to the moving transformation between the two
+walking-arrow diagrams. -/
+theorem exists_coneComparison_movingDiagrams :
+    (label 0 ≫ firstDiagram ≠ label 1 ≫ firstDiagram) ∧
+    (label 0 ≫ secondDiagram ≠ label 1 ≫ secondDiagram) ∧
+    Nonempty (Over.mk (simplicialOvercategoryProjection firstDiagram) ⟶
+      Over.mk (pullback.snd (simplicialOvercategoryProjection secondDiagram) (𝟙 W))) := by
+  obtain ⟨t⟩ := exists_postcomposition supplied
+  exact ⟨first_edge_nonconstant, second_edge_nonconstant, ⟨t.coneComparison (𝟙 W)⟩⟩
 
 end
 end DiagramSliceAdjunctionExamples
