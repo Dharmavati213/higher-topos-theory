@@ -1,5 +1,7 @@
 module
 
+import all HigherToposTheory.Chapter6.HomotopyGroupMapLaws
+import all HigherToposTheory.Chapter7.BandedGerbeCompatibility
 import all HigherToposTheory.Chapter7.RelativeBandFunctor
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.DescentBaseChange
@@ -10,6 +12,8 @@ import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMarkings
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory.BandedGerbeCompatibility HigherToposTheory.GerbeCohomologyClassification
+open LeanFormalizations.Quasicategories (boundaryLastVertex)
+open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod MonObj
 
 universe u
@@ -17,6 +21,29 @@ universe u
 namespace HigherToposTheory.RelativeBandFunctor
 
 noncomputable section
+
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem sphereGroupPresentationIso_self_hom {C : SSet.{u + 1}} [C.Quasicategory]
+    {hC : IsInfinityTopos.{u, u + 1} C} {m : ℕ} {y : C _⦋0⦌}
+    (D : SphereHomotopyGroupData hC m y) :
+    (sphereGroupPresentationIso D D).hom = 𝟙 _ := by
+  let : (sliceAt C y).Quasicategory := quasicategory_simplicialOvercategory _
+  let K := (∂Δ[m + 1 + 1] : SSet.{u + 1})
+  let : (simplicialOvercategory (SSet.const y : K ⟶ C)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let T := ((isTruncatedObject_neg_two_iff_isHFinal _).1
+    ((isTruncatedObject_neg_two_iff_isFinal _).2
+      (isFinal_coneSliceVertex D.hlim D.hq))).isTerminal_homotopyCategory.some
+  have hLim : (limitConeIso D.hq D.hlim D.hq D.hlim).hom = 𝟙 _ := T.hom_ext _ _
+  have hCot : (cotensorComparisonIso D.hq D.hlim D.hq D.hlim (boundaryLastVertex (m + 1))).hom =
+      𝟙 _ := by
+    simp only [cotensorComparisonIso, Iso.trans_hom, eqToIso.hom, homotopyCategoryMapIso, hLim,
+      homotopyCategoryMap_id_law, Category.id_comp, eqToHom_trans, eqToHom_refl]
+  have hTrunc := homMk_comp_sphereGroupPresentationIso D D
+  rw [D.homMk_transportedTruncation, hCot, Category.id_comp] at hTrunc
+  apply (((isLocalizationMorphism_zero_iff_bijective D.τ).1 D.hτ).2 D.t D.isTruncatedObject).injective
+  exact hTrunc.trans (Category.comp_id _).symm
 
 section
 
@@ -74,6 +101,30 @@ private def GerbeBandDescentData.bandingOfMarking :
     isMonHom_sliceRightAdjointConstantIso hq hl h₁ h₂ D.adj
   exact @isMonHom_comp' _ _ _ _ _ _ mπ mRA mP _ _ hδ
     (@isMonHom_comp' _ _ _ _ _ _ mRA mRB mP _ _ hRβ he)
+
+set_option maxHeartbeats 900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Descending the recovered banding returns the original marking. -/
+private theorem GerbeBandDescentData.markingOfBanding_bandingOfMarking :
+    letI := sliceHomotopyCart hX D.band.base
+    letI := G
+    D.markingOfBanding hq hl h₁ h₂ (D.bandingOfMarking hq hl h₁ h₂ G β hβ) = β := by
+  let := sliceHomotopyCart hX D.band.base
+  let := G
+  let R := SSet.mapHomotopyCategory D.r
+  let hA : IsTruncatedObject 0 A.val := (mem_fullSubcategory_obj_zero _ _).1 A.property
+  let e := sliceRightAdjointConstantIso hq hl h₁ h₂ D.adj
+  let c := sphereGroupPresentationIso D.piData D.piData
+  let q := c ≪≫ (D.δ.symm ≪≫ R.mapIso β ≪≫ e) ≪≫ e.symm
+  apply Iso.ext
+  apply (D.bijective_map_r D.band.isTruncatedObject_sliceVertex hA).injective
+  change R.map (D.descendMarking hA q).hom = R.map β.hom
+  rw [D.map_descendMarking_hom hA q]
+  have hc : c.hom = 𝟙 _ := sphereGroupPresentationIso_self_hom D.piData
+  simp only [q, Iso.trans_hom, Iso.symm_hom, Functor.mapIso_hom, hc,
+    Category.assoc, e.hom_inv_id]
+  change D.δ.hom ≫ 𝟙 (HomotopyCategory.mk D.t) ≫ D.δ.inv ≫ R.map β.hom ≫ 𝟙 _ = _
+  rw [Category.id_comp, Category.comp_id, D.δ.hom_inv_id_assoc]
 
 end
 
