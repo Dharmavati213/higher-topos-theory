@@ -1648,6 +1648,78 @@ theorem relativeCircleMarkingClassifier_map_edge {X : SSet.{u + 1}} [X.Quasicate
     rfl
   exact mk_hom _
 
+/-- The simplicial pullback of relative circle apex marks with target `A`.
+A degree-one fixed-band vertex is represented by a mark obtained from its
+group banding after relative discrete truncation. -/
+abbrev relativeCircleMarks {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (A : X.HomotopyCategory) : SSet.{u + 1} :=
+  bandedGerbesPullback 1 (relativeCircleMarkingClassifier hX) (Over.forget A)
+
+/-- A marked vertex determines a morphism from its relative circle apex to
+the fixed coefficient. -/
+def relativeCircleMarkOfVertex {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (A : X.HomotopyCategory)
+    (a : (relativeCircleMarks hX A) _⦋0⦌) :
+    let χ := relativeCircleMarkingClassifier hX
+    let f := (pullback.fst χ (nerveMap (Over.forget A))).app (op ⦋0⦌) a
+    HomotopyCategory.mk ((relativeCircleApexMap hX).app (op ⦋0⦌) f) ⟶ A := by
+  intro χ f
+  let fMark : Over A := ((pullback.snd χ (nerveMap (Over.forget A))).app (op ⦋0⦌) a).obj 0
+  have h : (functorOfMapToNerve χ).obj (HomotopyCategory.mk f) = fMark.left :=
+    congrArg (fun x : (nerve X.HomotopyCategory) _⦋0⦌ ↦ x.obj 0)
+      (ConcreteCategory.congr_hom
+        (NatTrans.congr_app (pullback.condition (f := χ) (g := nerveMap (Over.forget A))) (op ⦋0⦌)) a)
+  exact eqToHom ((relativeCircleMarkingClassifier_obj hX f).symm.trans h) ≫ fMark.hom
+
+set_option backward.isDefEq.respectTransparency false in
+/-- For the relative circle model, the actual marked component condition on
+the original coherent edge is equality of the two maps from its source apex
+to the fixed coefficient. -/
+theorem isFixedBandComponent_relativeCircle_iff {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (A : X.HomotopyCategory)
+    (a b : (relativeCircleMarks hX A) _⦋0⦌) :
+    letI : InnerFibration (unbandedGerbesTarget X 1) :=
+      ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge _).1
+        (isRightFibration_unbandedGerbesTarget hX 1)).1.innerFibration
+    letI : (unbandedGerbes X 1 : SSet.{u + 1}).Quasicategory :=
+      quasicategory_of_innerFibration (unbandedGerbesTarget X 1)
+    let χ := relativeCircleMarkingClassifier hX
+    let f := (pullback.fst χ (nerveMap (Over.forget A))).app (op ⦋0⦌) a
+    let g := (pullback.fst χ (nerveMap (Over.forget A))).app (op ⦋0⦌) b
+    ∀ (s : Edge f g),
+      isFixedBandComponent 1 χ (Over.forget A) a b
+        ((leftMappingSpaceComponentsEquiv f g).symm (homMk s)) ↔
+      homMk (s.map (relativeCircleApexMap hX)) ≫ relativeCircleMarkOfVertex hX A b =
+        relativeCircleMarkOfVertex hX A a := by
+  intro χ f g s
+  let : InnerFibration (unbandedGerbesTarget X 1) :=
+    ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge _).1
+      (isRightFibration_unbandedGerbesTarget hX 1)).1.innerFibration
+  let : (unbandedGerbes X 1 : SSet.{u + 1}).Quasicategory :=
+    quasicategory_of_innerFibration (unbandedGerbesTarget X 1)
+  refine (isFixedBandComponent_over_iff hX 1 A χ a b
+    ((leftMappingSpaceComponentsEquiv f g).symm (homMk s))).trans ?_
+  dsimp only
+  rw [Equiv.apply_symm_apply, ← relativeCircleMarkingClassifier_map_edge]
+  dsimp only [relativeCircleMarkOfVertex]
+  have compare {p q p' q' l r : X.HomotopyCategory}
+      (hp : p = p') (hq : q = q') (hl : p = l) (hr : q = r)
+      (k : p ⟶ q) (lMark : l ⟶ A) (rMark : r ⟶ A) :
+      eqToHom hl.symm ≫ k ≫ eqToHom hr ≫ rMark = lMark ↔
+        (eqToHom hp.symm ≫ k ≫ eqToHom hq) ≫ (eqToHom (hq.symm.trans hr) ≫ rMark) =
+          eqToHom (hp.symm.trans hl) ≫ lMark := by
+    subst p' q' l r
+    simp
+  have hMark (v : (relativeCircleMarks hX A) _⦋0⦌) :
+      (functorOfMapToNerve χ).obj (HomotopyCategory.mk
+        ((pullback.fst χ (nerveMap (Over.forget A))).app (op ⦋0⦌) v)) =
+        (((pullback.snd χ (nerveMap (Over.forget A))).app (op ⦋0⦌) v).obj 0).left :=
+    congrArg (fun x : (nerve X.HomotopyCategory) _⦋0⦌ ↦ x.obj 0)
+      (ConcreteCategory.congr_hom
+        (NatTrans.congr_app (pullback.condition (f := χ) (g := nerveMap (Over.forget A))) (op ⦋0⦌)) v)
+  exact compare (relativeCircleMarkingClassifier_obj hX f) (relativeCircleMarkingClassifier_obj hX g)
+    (hMark a) (hMark b) _ _ _
+
 end
 
 end HigherToposTheory.BandedGerbeFixedBandBridge
