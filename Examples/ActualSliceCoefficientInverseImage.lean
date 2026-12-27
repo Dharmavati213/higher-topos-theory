@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceCoefficientInverseImage
 
-open CategoryTheory MonoidalCategory MonoidalClosed Opposite SSet
+open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open CartesianMonoidalCategory LeanFormalizations.Quasicategories
 open HigherToposTheory HigherToposTheory.EtaleSliceFibration HigherToposTheory.SliceClassification
 open HigherToposTheory.ToposShape
@@ -20,12 +20,16 @@ theorem actualSliceCoefficient_inverseImage_emptyToPoint :
         (hl : l ≫ (ihom (C ⊗ C)).map (targetEval C) = swapFamily (fst C C ≫ j)),
       edgeEndpointPoint (actualSliceCoefficientBaseEdge j k) 0 ≠
         edgeEndpointPoint (actualSliceCoefficientBaseEdge j k) 1 ∧
-      IsInverseImageFunctor (actualSliceCoefficientFiberFunctor j l hl k 0) := by
+      IsInverseImageFunctor (actualSliceCoefficientFiberFunctor j l hl k 0) ∧
+      IsQuasicategoryLeftAdjoint
+        (pullback.fst (targetEval C) (edgeEndpointPoint (actualSliceCoefficientBaseEdge j k) 0) ≫
+          arrowEndpoint C 0) (actualSliceCoefficientFiberFunctor j l hl k 0) := by
   intro C E k
   obtain ⟨j, l, _, hj₀, hj₁, hl₀, hlp, hl, _, _, _, _⟩ :=
     exists_coherentActualSliceCoefficientSection.{0}
   refine ⟨j, l, hlp, ?_, isInverseImageFunctor_actualSliceCoefficientFiberFunctor
-    j l hj₀ hj₁ hl₀ hlp hl k⟩
+    j l hj₀ hj₁ hl₀ hlp hl k,
+    isQuasicategoryLeftAdjoint_actualSliceCoefficientFiberFunctor j l hj₀ hj₁ hl₀ hlp hl k⟩
   rw [actualSliceCoefficientBaseEdge_endpoint, actualSliceCoefficientBaseEdge_endpoint, hj₀]
   change SSet.const (X := (Δ[0] : SSet.{1})) k ≠
     SSet.const ((j ≫ targetEval C).app (op ⦋0⦌) k)

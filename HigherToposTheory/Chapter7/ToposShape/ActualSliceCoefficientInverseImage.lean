@@ -7,6 +7,9 @@ import all HigherToposTheory.Chapter6.SpacesDescent.OriginalCartesianMate
 import HigherToposTheory.Chapter6.SlicePresentability
 import all HigherToposTheory.Chapter7.ToposShape.LTopCoefficientFibrations
 import HigherToposTheory.Chapter6.LeftExactInfinityCategories
+import all HigherToposTheory.Chapter6.EtaleSliceFibration
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.AdjunctionComposition
 
 /-!
 # Inverse image in the actual coefficient family
@@ -129,6 +132,35 @@ theorem actualSliceCoefficientFiberFunctor_zero_fst
   unfold actualSliceCoefficientFiberFunctor actualSliceCoefficientCylinder
   rw [pullback.lift_fst, ← Category.assoc, hface, Category.assoc]
 
+private theorem actualSliceCoefficientFiberFunctor_one_comp_source
+    (j : spaces.{u} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u})
+    (l : (Δ[1] : SSet.{u + 1}) ⟶
+      (ihom (spaces.{u} ⊗ spaces.{u})).obj ((ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u}))
+    (hj₀ : j ≫ arrowEndpoint spaces.{u} 0 = 𝟙 _)
+    (hl₀ : stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd _ _ ≫ j))
+    (hlp : l ≫ (ihom (spaces.{u} ⊗ spaces.{u})).map (targetEval spaces.{u}) =
+      swapFamily (fst _ _ ≫ j))
+    (k : spaces.{u} _⦋0⦌) :
+    actualSliceCoefficientFiberFunctor j l hlp k 1 ≫
+        pullback.fst (targetEval spaces.{u}) (edgeEndpointPoint (actualSliceCoefficientBaseEdge j k) 1) ≫
+        arrowEndpoint spaces.{u} 0 = 𝟙 _ := by
+  let C := spaces.{u}
+  have he : IntervalCorrespondence.intervalFace C 1 ≫ actualSliceCoefficientCylinder l k = j := by
+    unfold actualSliceCoefficientCylinder
+    let m : C ⟶ C ⊗ C := lift (SSet.const k) (𝟙 C)
+    have hface : IntervalCorrespondence.intervalFace C 1 ≫ (m ▷ (Δ[1] : SSet.{u + 1})) =
+        m ≫ SSet.ι₁ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [IntervalCorrespondence.intervalFace,
+        SSet.ι₁, SSet.comp_const]
+    change IntervalCorrespondence.intervalFace C 1 ≫ (m ▷ (Δ[1] : SSet.{u + 1})) ≫
+      uncurry l = j
+    -- Reassociate only the whiskered family, leaving the endpoint explicit.
+    rw [← Category.assoc, hface, Category.assoc, uncurry_endpoint _ _ hl₀,
+      ← Category.assoc, lift_snd, Category.id_comp]
+  rw [← Category.assoc]
+  unfold actualSliceCoefficientFiberFunctor
+  rw [pullback.lift_fst, he, hj₀]
+
 private theorem actualSliceCoefficientFiberFunctor_one_categoricalEquivalence
     (j : spaces.{u} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u})
     (l : (Δ[1] : SSet.{u + 1}) ⟶
@@ -163,27 +195,11 @@ private theorem actualSliceCoefficientFiberFunctor_one_categoricalEquivalence
   apply SSet.categoricalEquivalences.of_postcomp _ s hs
   change SSet.categoricalEquivalences (actualSliceCoefficientFiberFunctor j l hlp k 1 ≫
     pullback.fst p z ≫ arrowEndpoint C 0)
-  have he : IntervalCorrespondence.intervalFace C 1 ≫ actualSliceCoefficientCylinder l k = j := by
-    unfold actualSliceCoefficientCylinder
-    let m : C ⟶ C ⊗ C := lift (SSet.const k) (𝟙 C)
-    have hface : IntervalCorrespondence.intervalFace C 1 ≫ (m ▷ (Δ[1] : SSet.{u + 1})) =
-        m ≫ SSet.ι₁ := by
-      apply CartesianMonoidalCategory.hom_ext <;> simp [IntervalCorrespondence.intervalFace,
-        SSet.ι₁, SSet.comp_const]
-    change IntervalCorrespondence.intervalFace C 1 ≫ (m ▷ (Δ[1] : SSet.{u + 1})) ≫
-      uncurry l = j
-    -- Reassociate only the whiskered family, leaving the endpoint explicit.
-    rw [← Category.assoc, hface, Category.assoc, uncurry_endpoint _ _ hl₀,
-      ← Category.assoc, lift_snd, Category.id_comp]
-  rw [← Category.assoc]
-  unfold actualSliceCoefficientFiberFunctor
-  rw [pullback.lift_fst, he, hj₀]
+  rw [actualSliceCoefficientFiberFunctor_one_comp_source j l hj₀ hl₀ hlp k]
   exact SSet.categoricalEquivalences.id_mem _
 
 set_option maxHeartbeats 800000 in
-/-- At every parameter vertex the actual cylinder gives an inverse image
-functor, with source the spaces and target the slice over the parameter. -/
-theorem isInverseImageFunctor_actualSliceCoefficientFiberFunctor
+private theorem exists_actualSliceCoefficient_homotopic_arrowPullback
     (j : spaces.{u} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u})
     (l : (Δ[1] : SSet.{u + 1}) ⟶
       (ihom (spaces.{u} ⊗ spaces.{u})).obj ((ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u}))
@@ -194,7 +210,12 @@ theorem isInverseImageFunctor_actualSliceCoefficientFiberFunctor
       swapFamily (fst _ _ ≫ j))
     (hl : IsCartesianEdge ((ihom (spaces.{u} ⊗ spaces.{u})).map (targetEval spaces.{u})) l)
     (k : spaces.{u} _⦋0⦌) :
-    IsInverseImageFunctor (actualSliceCoefficientFiberFunctor j l hlp k 0) := by
+    let a := actualSliceCoefficientBaseEdge j k
+    ∃ g : fixedTargetArrowFiber (edgeEndpointPoint a 1) ⟶
+        fixedTargetArrowFiber (edgeEndpointPoint a 0),
+      (arrowPullbackCorrespondence a).IsAssociatedRight g ∧
+        AreHomotopic (actualSliceCoefficientFiberFunctor j l hlp k 0)
+          (actualSliceCoefficientFiberFunctor j l hlp k 1 ≫ g) := by
   let C := spaces.{u}
   let p := targetEval C
   let a := actualSliceCoefficientBaseEdge j k
@@ -249,23 +270,128 @@ theorem isInverseImageFunctor_actualSliceCoefficientFiberFunctor
     actualSliceCoefficientFiberFunctor_one_categoricalEquivalence j l hj₀ hj₁ hl₀ hlp k
   let : (B 0).Quasicategory :=
     (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces.{u} (edgeVertex a 0)).quasicategory
-  let : (B 1).Quasicategory :=
-    (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces.{u} (edgeVertex a 1)).quasicategory
   obtain ⟨g, hg⟩ := exists_arrowPullbackFunctor hp a
-  obtain ⟨f, hf⟩ := exists_slicePullbackFunctor hp a
   have h₀ : SSet.categoricalEquivalences (𝟙 (B 0)) := SSet.categoricalEquivalences.id_mem _
   have hAssoc : (M.rechart (𝟙 (B 0)) (F 1) h₀ hF).IsAssociatedRight (F 0) := by
     refine ⟨⟨J, pullback.lift_snd _ _ _, ?_, hT⟩, hJ⟩
     simpa only [IntervalCorrespondence.sourceInclusion, IntervalCorrespondence.rechart,
       Category.id_comp] using hS
-  have hCompare : AreEquivalentFunctors (F 0) g := by
-    refine ⟨F 1, 𝟙 (B 0), hF, h₀, ?_⟩
-    exact M.areHomotopic_rechart_right hM h₀ hF hg hAssoc
+  refine ⟨g, hg, ?_⟩
+  simpa only [Category.comp_id] using M.areHomotopic_rechart_right hM h₀ hF hg hAssoc
+
+set_option maxHeartbeats 800000 in
+/-- At every parameter vertex the actual cylinder gives an inverse image
+functor, with source the spaces and target the slice over the parameter. -/
+theorem isInverseImageFunctor_actualSliceCoefficientFiberFunctor
+    (j : spaces.{u} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u})
+    (l : (Δ[1] : SSet.{u + 1}) ⟶
+      (ihom (spaces.{u} ⊗ spaces.{u})).obj ((ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u}))
+    (hj₀ : j ≫ arrowEndpoint spaces.{u} 0 = 𝟙 _)
+    (hj₁ : j ≫ targetEval spaces.{u} = SSet.const (spaces.ofKan onePointSpace.{u}))
+    (hl₀ : stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd _ _ ≫ j))
+    (hlp : l ≫ (ihom (spaces.{u} ⊗ spaces.{u})).map (targetEval spaces.{u}) =
+      swapFamily (fst _ _ ≫ j))
+    (hl : IsCartesianEdge ((ihom (spaces.{u} ⊗ spaces.{u})).map (targetEval spaces.{u})) l)
+    (k : spaces.{u} _⦋0⦌) :
+    IsInverseImageFunctor (actualSliceCoefficientFiberFunctor j l hlp k 0) := by
+  let C := spaces.{u}
+  let a := actualSliceCoefficientBaseEdge j k
+  let B (i : Fin 2) := fixedTargetArrowFiber (edgeEndpointPoint a i)
+  let F (i : Fin 2) : C ⟶ B i := actualSliceCoefficientFiberFunctor j l hlp k i
+  obtain ⟨g, hg, hHom⟩ :=
+    exists_actualSliceCoefficient_homotopic_arrowPullback j l hj₀ hj₁ hl₀ hlp hl k
+  obtain ⟨f, hf⟩ := exists_slicePullbackFunctor (isCartesianFibration_targetEval isInfinityTopos_spaces.{u}) a
+  let : (B 0).Quasicategory :=
+    (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces.{u} (edgeVertex a 0)).quasicategory
+  let : (B 1).Quasicategory :=
+    (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces.{u} (edgeVertex a 1)).quasicategory
+  have hF : SSet.categoricalEquivalences (F 1) :=
+    actualSliceCoefficientFiberFunctor_one_categoricalEquivalence j l hj₀ hj₁ hl₀ hlp k
+  have hComp : AreEquivalentFunctors (F 1 ≫ g) g :=
+    ⟨F 1, 𝟙 _, hF, SSet.categoricalEquivalences.id_mem _, by
+      rw [Category.comp_id]
+      exact AreHomotopic.refl _⟩
+  have hCompare := (AreEquivalentFunctors.of_areHomotopic hHom).trans hComp
   have hEq := (equivalent_to_strictFiberPullback a hg hf).trans hCompare.symm
   have hi := isInverseImageFunctor_slicePullback isInfinityTopos_spaces.{u} a hf
   let := quasicategory_simplicialOvercategory (edgeEndpointPoint a 0)
   let := quasicategory_simplicialOvercategory (edgeEndpointPoint a 1)
   exact ⟨hEq.preservesSmallColimits_iff.mp hi.1, hEq.isLeftExact_iff.mp hi.2⟩
+
+set_option maxHeartbeats 850000 in
+/-- Forgetting the structure map of the strict slice is left adjoint to the
+literal coefficient functor from the same bivariate Cartesian lift. -/
+theorem isQuasicategoryLeftAdjoint_actualSliceCoefficientFiberFunctor
+    (j : spaces.{u} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u})
+    (l : (Δ[1] : SSet.{u + 1}) ⟶
+      (ihom (spaces.{u} ⊗ spaces.{u})).obj ((ihom (Δ[1] : SSet.{u + 1})).obj spaces.{u}))
+    (hj₀ : j ≫ arrowEndpoint spaces.{u} 0 = 𝟙 _)
+    (hj₁ : j ≫ targetEval spaces.{u} = SSet.const (spaces.ofKan onePointSpace.{u}))
+    (hl₀ : stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd _ _ ≫ j))
+    (hlp : l ≫ (ihom (spaces.{u} ⊗ spaces.{u})).map (targetEval spaces.{u}) =
+      swapFamily (fst _ _ ≫ j))
+    (hl : IsCartesianEdge ((ihom (spaces.{u} ⊗ spaces.{u})).map (targetEval spaces.{u})) l)
+    (k : spaces.{u} _⦋0⦌) :
+    let a := actualSliceCoefficientBaseEdge j k
+    IsQuasicategoryLeftAdjoint
+      (pullback.fst (targetEval spaces.{u}) (edgeEndpointPoint a 0) ≫ arrowEndpoint spaces.{u} 0)
+      (actualSliceCoefficientFiberFunctor j l hlp k 0) := by
+  intro a
+  let C := spaces.{u}
+  let p := targetEval C
+  let A (i : Fin 2) := simplicialOvercategory (edgeEndpointPoint a i)
+  let B (i : Fin 2) := fixedTargetArrowFiber (edgeEndpointPoint a i)
+  let S (i : Fin 2) : B i ⟶ C := pullback.fst p (edgeEndpointPoint a i) ≫ arrowEndpoint C 0
+  let F (i : Fin 2) : C ⟶ B i := actualSliceCoefficientFiberFunctor j l hlp k i
+  let u (i : Fin 2) : A i ⟶ B i := overcategoryToFixedTargetArrowFiber _
+  have hp := isCartesianFibration_targetEval isInfinityTopos_spaces.{u}
+  let : (A 0).Quasicategory := quasicategory_simplicialOvercategory _
+  let : (A 1).Quasicategory := quasicategory_simplicialOvercategory _
+  let : (B 0).Quasicategory :=
+    (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces.{u} (edgeVertex a 0)).quasicategory
+  let : (B 1).Quasicategory :=
+    (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces.{u} (edgeVertex a 1)).quasicategory
+  have hu (i : Fin 2) : SSet.categoricalEquivalences (u i) :=
+    categoricalEquivalences_overcategoryToFixedTargetArrowFiber _
+  have hU (i : Fin 2) : u i ≫ S i = simplicialOvercategoryProjection (edgeEndpointPoint a i) :=
+    overcategoryToFixedTargetArrowFiber_source _
+  obtain ⟨g, hg, hF₀⟩ := exists_actualSliceCoefficient_homotopic_arrowPullback j l hj₀ hj₁ hl₀ hlp hl k
+  obtain ⟨f, hf⟩ := exists_slicePullbackFunctor hp a
+  obtain ⟨L, hLf, _, hLS⟩ := exists_leftAdjoint_slicewiseEquivalence_slicePullback isInfinityTopos_spaces.{u} a hf
+  have hR : AreHomotopic (f ≫ u 0) (u 1 ≫ g) := areHomotopic_slicePullback_arrowPullback hp a f hf g hg
+  obtain ⟨v₀, _, h₀₁, h₀₂⟩ := exists_homotopyInverse' (hu 0)
+  obtain ⟨v₁, _, h₁₁, h₁₂⟩ := exists_homotopyInverse' (hu 1)
+  have hF₁ : SSet.categoricalEquivalences (F 1) :=
+    actualSliceCoefficientFiberFunctor_one_categoricalEquivalence j l hj₀ hj₁ hl₀ hlp k
+  have hFS : F 1 ≫ S 1 = 𝟙 C :=
+    actualSliceCoefficientFiberFunctor_one_comp_source j l hj₀ hl₀ hlp k
+  obtain ⟨S', _, hS₁, hS₂⟩ := exists_homotopyInverse' hF₁
+  have hS : AreHomotopic S' (S 1) := by
+    have hA : S' ≫ F 1 ≫ S 1 = S' := by rw [hFS, Category.comp_id]
+    rw [← hA, ← Category.assoc]
+    simpa only [Category.id_comp] using hS₂.comp_right (S 1)
+  have hSF : IsQuasicategoryLeftAdjoint (S 1) (F 1) :=
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id hS₂ hS₁).of_areHomotopic_left hS
+  have hA := isQuasicategoryLeftAdjoint_comp v₀ L (u 0) f
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id h₀₂ h₀₁) hLf
+  have hAdj : IsQuasicategoryLeftAdjoint (v₀ ≫ L ≫ u 1 ≫ S 1)
+      (F 1 ≫ v₁ ≫ f ≫ u 0) := by
+    have hU₁ := isQuasicategoryLeftAdjoint_of_areHomotopic_id h₁₁ h₁₂
+    have hA' := isQuasicategoryLeftAdjoint_comp (v₀ ≫ L) (u 1) (f ≫ u 0) v₁ hA hU₁
+    simpa only [Category.assoc] using
+      isQuasicategoryLeftAdjoint_comp ((v₀ ≫ L) ≫ u 1) (S 1)
+        (v₁ ≫ f ≫ u 0) (F 1) hA' hSF
+  have hLeft : AreHomotopic (v₀ ≫ L ≫ u 1 ≫ S 1) (S 0) := by
+    have hConj := hLS.comp_left v₀
+    rw [← hU 1, ← hU 0] at hConj
+    exact hConj.trans (by
+      simpa only [Category.assoc, Category.id_comp] using h₀₂.comp_right (S 0))
+  have hRight : AreHomotopic (F 1 ≫ v₁ ≫ f ≫ u 0) (F 0) := by
+    have hA := (hR.comp_left v₁).comp_left (F 1)
+    have hB : AreHomotopic (F 1 ≫ v₁ ≫ u 1 ≫ g) (F 1 ≫ g) := by
+      simpa only [Category.assoc, Category.id_comp] using (h₁₂.comp_right g).comp_left (F 1)
+    exact hA.trans (hB.trans hF₀.symm)
+  exact (hAdj.of_areHomotopic_left hLeft).of_areHomotopic_right hRight
 
 end
 end HigherToposTheory.ToposShape
