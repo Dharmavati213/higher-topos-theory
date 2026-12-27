@@ -9,6 +9,8 @@ import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
+import HigherToposTheory.Chapter7.WideNeighborhoodSheafReadback
+import Mathlib.Topology.Sheaves.SheafOfFunctions
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import all HigherToposTheory.Chapter7.GaussInfinityValuationErratum
 
@@ -225,6 +227,32 @@ private theorem gaussFiber_fullyFaithfulAndMovingCounit :
         (HomotopyCategory.mk (openSubterminal chart)))) :=
   ⟨(hasTrivialSheafShape_iff_isFullyFaithful_sheafPullback r).1 gaussFiberTrivialShape,
     gaussMapProper_noninvertibleFiberCounit.2⟩
+
+open CategoryTheory.Limits Opposite
+open HigherToposTheory.SpectralQuotientSheafDescent
+open HigherToposTheory.SpectralValuativeQuotient (nativeMap)
+
+private def rawChart : Opens Fiber :=
+  ⟨ULift.up ⁻¹' (chart : Set (ULift.{1} Fiber)), chart.isOpen.preimage continuous_uliftUp⟩
+
+private abbrev setChartSheaf : (TopCat.of Fiber).Sheaf (Type) :=
+  ⟨TopCat.presheafToTypes (TopCat.of Fiber) fun x ↦ PLift (x ∈ rawChart),
+    TopCat.Presheaf.toTypes_isSheaf _ _⟩
+
+/-- The rational open has a section of its own subterminal, but no wide
+neighborhood of it has one, since each wide neighborhood contains the origin. -/
+private theorem gaussChart_wideReadback_moving :
+    Nonempty (setChartSheaf.presheaf.obj (op rawChart)) ∧
+      ¬ Nonempty (IsColimit
+        (wideNeighborhoodReadback (nativeMap gaussMap) setChartSheaf.presheaf rawChart)) := by
+  let s : setChartSheaf.presheaf.obj (op rawChart) := fun x ↦ ⟨x.property⟩
+  refine ⟨⟨s⟩, ?_⟩
+  rintro ⟨h⟩
+  obtain ⟨V, t, -⟩ := Types.jointly_surjective_of_isColimit h s
+  have horigin : origin ∈ V.unop.val := V.unop.property ⟨etaBounded 2, eta_mem_chart,
+    point_eta_eq_origin⟩
+  have hbad : origin ∈ rawChart := (t ⟨origin, horigin⟩).down
+  exact origin_notMem_chart hbad
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
