@@ -142,6 +142,43 @@ theorem GerbeBandDescentData.eq_iff_pullback_after_truncation {X : SSet.{u + 1}}
     apply (cancel_epi D.δ.inv).1
     exact (((isLocalizationMorphism_zero_iff_bijective D.τ).1 D.hτ).2 _ hR).injective hpq
 
+set_option maxHeartbeats 750000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A monoidal marking in the gerbe's slice descends to a monoidal marking of its band. -/
+private theorem GerbeBandDescentData.isMonHom_descendMarking {X : SSet.{u + 1}} [X.Quasicategory]
+    {hX : IsInfinityTopos.{u, u + 1} X} {m : ℕ}
+    {f : (unbandedGerbes X (m + 2) : SSet.{u + 1}) _⦋0⦌}
+    (D : GerbeBandDescentData hX m f) {A : (sliceAt X D.band.base) _⦋0⦌}
+    (hA : letI : (sliceAt X D.band.base).Quasicategory := quasicategory_simplicialOvercategory _
+      IsTruncatedObject 0 A)
+    (mA : letI := sliceHomotopyCart hX D.band.base; MonObj (HomotopyCategory.mk A))
+    (b : HomotopyCategory.mk D.t ≅
+      (SSet.mapHomotopyCategory D.r).obj (HomotopyCategory.mk A))
+    (hb :
+      letI := sliceHomotopyCart hX D.band.base
+      letI := D.piData.cartSlice
+      letI : PreservesLimits (SSet.mapHomotopyCategory D.r) := D.adj.rightAdjoint_preservesLimits
+      letI : (SSet.mapHomotopyCategory D.r).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+      letI := mA
+      let mRA := (SSet.mapHomotopyCategory D.r).monObjObj (X := HomotopyCategory.mk A)
+      @IsMonHom _ _ _ _ _ D.grpObj.toMonObj mRA b.hom) :
+    letI := sliceHomotopyCart hX D.band.base
+    @IsMonHom _ _ _ _ _ D.band.sliceGrpObj.toMonObj mA (D.descendMarking hA b).hom := by
+  let := sliceHomotopyCart hX D.band.base
+  let := D.piData.cartSlice
+  let R := SSet.mapHomotopyCategory D.r
+  let : PreservesLimits R := D.adj.rightAdjoint_preservesLimits
+  let : R.Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+  let := mA
+  let := D.band.sliceGrpObj
+  let mRB := R.monObjObj (X := HomotopyCategory.mk D.band.sliceVertex)
+  let mRA := R.monObjObj (X := HomotopyCategory.mk A)
+  apply D.isMonHom_of_map_r hA mA _
+  change @IsMonHom _ _ _ _ _ mRB mRA (R.map (D.descendMarking hA b).hom)
+  rw [D.map_descendMarking_hom hA b]
+  exact @isMonHom_comp' _ _ _ _ _ _ mRB D.grpObj.toMonObj mRA _ _ D.hδ_mon hb
+
+
 end
 
 end HigherToposTheory.RelativeBandFunctor
