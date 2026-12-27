@@ -41,7 +41,9 @@ open SSet
 
 noncomputable section
 
-private theorem rightAnodyne_whiskerLeft (A : SSet.{u}) {K L : SSet.{u}} {j : K ⟶ L}
+/-- The product `A ◁ j` of a simplicial set with a right anodyne map is right anodyne. This is
+the pushout-product of `j` with the monomorphism `∅ ⟶ A`. -/
+theorem rightAnodyneExtensions_whiskerLeft (A : SSet.{u}) {K L : SSet.{u}} {j : K ⟶ L}
     (hj : rightAnodyneExtensions j) : rightAnodyneExtensions (A ◁ j) :=
   rightAnodyneExtensions_cartesianPushoutProduct hj
     (Functor.PushoutObjObj.ofIsInitialLeft (curriedTensor SSet) (initial.to A) j initialIsInitial)
@@ -52,7 +54,7 @@ theorem rightFibrations_ihom_map (A : SSet.{u}) {X S : SSet.{u}} {p : X ⟶ S}
     (hp : rightFibrations p) : rightFibrations ((ihom A).map p) := by
   rintro _ _ _ @⟨n, k, hk⟩
   apply ((ihom.adjunction A).hasLiftingProperty_iff _ p).1
-  exact rightAnodyne_whiskerLeft A
+  exact rightAnodyneExtensions_whiskerLeft A
     (fun _ _ r hr ↦ hr _ (rightHornInclusions.intro k hk)) _ hp
 
 /-- The actual simplicial mapping space from an arbitrary slice object into a right fibration is Kan. -/
