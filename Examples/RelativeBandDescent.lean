@@ -15,6 +15,7 @@ import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSquareLift
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.BandMarkConstruction
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.FinalBandCoefficient
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.MarkedAmbientComponents
 
 /-!
 # Descended bands over a moving base
@@ -26,6 +27,7 @@ with the same base edge, slice factor, and ambient homotopy class.
 
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory HigherToposTheory.GerbeCohomologyClassification HigherToposTheory.RelativeBandFunctor
+open HigherToposTheory.BandedGerbeMappingSpaces
 open HigherToposTheory.Examples.ConnectiveMorphisms
 open HigherToposTheory.Examples.SpacesEffectiveEpimorphisms
 open HigherToposTheory.Examples.EilenbergMacLaneObjects
@@ -199,6 +201,53 @@ example :
       ((cancel_epi (eqToHom (bandToSource_obj a).symm)).1 (hk.trans hg.symm)))
 
 end
+
+/- The ambient representative of the moving square lies in the marked component
+for the classifier into the one-object discrete category. -/
+set_option maxHeartbeats 650000 in
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let p := unbandedGerbesTarget spaces.{0} 2
+    let terminalBand : Discrete PUnit.{2} := ⟨PUnit.unit⟩
+    let χ : (unbandedGerbes spaces.{0} 2 : SSet.{1}) ⟶ nerve (Discrete PUnit.{2}) :=
+      SSet.const (ComposableArrows.mk₀ terminalBand)
+    ∃ (f : (unbandedGerbes spaces.{0} 2 : SSet.{1}) _⦋0⦌) (s : Edge f pointGerbe),
+      ¬ IsFinal spaces.{0} (p.app (op ⦋0⦌) f) ∧
+      IsFinal spaces.{0} (p.app (op ⦋0⦌) pointGerbe) ∧
+      (s.map p).edge = (spacesEdge (toPt B2)).edge ∧
+      ∃ (μ : (functorOfMapToNerve χ).obj (HomotopyCategory.mk f) ⟶ terminalBand)
+        (ν : (functorOfMapToNerve χ).obj (HomotopyCategory.mk pointGerbe) ⟶ terminalBand),
+        let a := bandedGerbeVertexOfMark χ f μ
+        let b := bandedGerbeVertexOfMark χ pointGerbe ν
+        let proj := pullback.fst χ (nerveMap (Over.forget terminalBand))
+        let f' := proj.app (op ⦋0⦌) a
+        let g' := proj.app (op ⦋0⦌) b
+        let s' : Edge f' g' := s.ofEq (bandedGerbeVertexOfMark_fst χ f μ).symm
+          (bandedGerbeVertexOfMark_fst χ pointGerbe ν).symm
+        let ι := unbandedGerbesIncl spaces.{0} 2
+        ∃ c : π₀ (leftMappingSpace f' g'),
+          mapπ₀ (leftMappingSpaceMap ι f' g') c =
+            (leftMappingSpaceComponentsEquiv _ _).symm (homMk (s'.map ι)) ∧
+          isFixedBandComponent 2 χ (Over.forget terminalBand) a b c := by
+  intro p terminalBand χ
+  let hX := isInfinityTopos_spaces.{0}
+  obtain ⟨f, s, hf, hs⟩ := exists_movingSquare
+  let μ : (functorOfMapToNerve χ).obj (HomotopyCategory.mk f) ⟶ terminalBand := 𝟙 _
+  let ν : (functorOfMapToNerve χ).obj (HomotopyCategory.mk pointGerbe) ⟶ terminalBand := 𝟙 _
+  refine ⟨f, s, hf.symm ▸ not_isFinal_xB2, pointGerbe_base.symm ▸ isFinal_pt, hs, μ, ν, ?_⟩
+  intro a b proj f' g' s' ι
+  let : InnerFibration p := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge _).1
+    (isRightFibration_unbandedGerbesTarget hX 2)).1.innerFibration
+  let : (unbandedGerbes spaces.{0} 2 : SSet.{1}).Quasicategory :=
+    quasicategory_of_innerFibration p
+  let c := (leftMappingSpaceComponentsEquiv f' g').symm (homMk s')
+  have hAmbient : mapπ₀ (leftMappingSpaceMap ι f' g') c =
+      (leftMappingSpaceComponentsEquiv _ _).symm (homMk (s'.map ι)) := by
+    apply (leftMappingSpaceComponentsEquiv _ _).injective
+    rw [leftMappingSpaceComponentsEquiv_naturality, Equiv.apply_symm_apply]
+    rw [Equiv.apply_symm_apply, SSet.mapHomotopyCategory_map_homMk]
+  exact ⟨c, hAmbient, (isFixedBandComponent_of_ambientRepresentative_iff hX χ s μ ν c hAmbient).2
+    (Subsingleton.elim _ _)⟩
 
 end
 
