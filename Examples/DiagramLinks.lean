@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter5.DiagramLinks
 import HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
+import HigherToposTheory.Chapter5.UniversalArrowFamilyConeComparison
 import HigherToposTheory.Chapter6.ClassifyingObjectCharacterization.Core
 import HigherToposTheory.Chapter6.SpacesDescent.StrictTriangleOverEdge
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
@@ -10,6 +11,7 @@ import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory HigherToposTheory.PointwiseKanExtension
+open HigherToposTheory.DiagramSliceAdjunction
 open LeanFormalizations.Quasicategories (arrowEndpoint IsFinal leftJoinExtensions
   leftJoinExtensionsProjection overcategoryConeDiagram)
 open scoped Simplicial
@@ -104,5 +106,16 @@ theorem exists_thinFinalEdgeChart_walkingArrow :
     let z' := e.hom.app (op ⦋0⦌) z
     obtain ⟨k, h₁, _, ht, _⟩ := exists_coneMap_of_thinCommaVertex (𝟙 I) p z'
     exact ⟨z', hz.map_iso e, h₁, k, ht⟩
+
+/-- The coherent family over the whole walking arrow gives an equivalence
+of cones over its original apex. -/
+theorem coherentFamily_coneEquivalence_walkingArrow :
+    ∃ (k : I ⟶ arrowsFrom (𝟙 I)) (h : k ≫ arrowsFromTarget (𝟙 I) = 𝟙 I)
+      (t : Postcomposition (coherentArrowFamilyCylinder (𝟙 I) k rfl h)),
+      RightFibrationPointwiseEquivalence (t.coneComparison (𝟙 I)) := by
+  let : I.Quasicategory := quasicategory_stdSimplex 1
+  obtain ⟨k, hk, hf, _⟩ := exists_universalArrowFamily_walkingArrow
+  obtain ⟨t⟩ := exists_postcomposition (coherentArrowFamilyCylinder (𝟙 I) k rfl hk)
+  exact ⟨k, hk, t, coherentArrowFamilyCylinder_pointwiseConeEquivalence (𝟙 I) k rfl hk hf t⟩
 
 end Examples.DiagramLinks

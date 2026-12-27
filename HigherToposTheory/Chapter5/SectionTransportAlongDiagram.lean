@@ -59,6 +59,10 @@ def SectionTransportLift.target {f : X ⟶ Y} (P : SectionTransportLift s q h f)
   Over.homMk (pullback.lift (SSet.ι₁ ≫ P.cyl) s (by
     rw [Category.assoc, P.over, SSet.ι₁_comp_assoc, h.h₁])) (pullback.lift_snd _ _ _)
 
+theorem SectionTransportLift.target_left_fst {f : X ⟶ Y} (P : SectionTransportLift s q h f) :
+    P.target.left ≫ pullback.fst q b = SSet.ι₁ ≫ P.cyl :=
+  pullback.lift_fst _ _ _
+
 private def sectionTransportParameter {T : SSet.{v}} (t : K ⊗ T ⟶ X) :
     (K ⊗ (Δ[1] : SSet.{v})) ⊗ T ⟶ X ⊗ Δ[1] :=
   lift (lift (fst _ _ ≫ fst K Δ[1]) (snd _ _) ≫ t) (fst _ _ ≫ snd K Δ[1])

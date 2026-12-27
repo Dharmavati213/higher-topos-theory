@@ -56,6 +56,20 @@ theorem ambientSectionMap_over : ambientSectionMap p F x ≫
   rw [Category.assoc, simplicialUndercategoryChange_projection, ← Category.assoc,
     pullback.condition, Category.assoc]
 
+/-- Applying the ambient functor commutes with pulling the source fibration
+back along a map of diagrams. -/
+theorem ambientSectionMap_pullback {L : SSet.{v}} (i : L ⟶ K) :
+    (pullbackLeftPullbackSndIso
+      (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C)) p i).inv ≫
+      pullback.fst
+        (pullback.snd (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C)) p) i ≫
+      ambientSectionMap p F x =
+    ambientSectionMap (i ≫ p) F x := by
+  unfold ambientSectionMap
+  rw [← Category.assoc (pullback.fst (pullback.snd (sourceProjection x) p) i),
+    ← pullbackLeftPullbackSndIso_hom_fst]
+  simp only [Category.assoc, Iso.inv_hom_id_assoc]
+
 private theorem sectionSpacePullbackIso_apply {K S E T : SSet.{v}} (r : E ⟶ S) (a : K ⟶ S)
     (f : T ⟶ sectionSpace (pullback.snd r a) (𝟙 K)) :
     (sectionSpaceHomEquiv r a T (f ≫ (sectionSpacePullbackIso r a).hom)).val =
@@ -90,20 +104,19 @@ private theorem undercategoryProjection_leftFibration {C : SSet.{v}} [C.Quasicat
     (x : C _⦋0⦌) : leftFibrations (sourceProjection x) :=
   (isLeftFibration_iff_leftFibrations _).1 (isLeftFibration_simplicialUndercategoryProjection _)
 
-/-- The actual fixed-apex cone map is an equivalence when the same cylinder gives
-pointwise equivalences on the pulled-back representable left fibrations. -/
-theorem coneMap_fixedApex_isIso_of_sectionTransport [C.Quasicategory] [D.Quasicategory]
+/-- The actual fixed-apex cone map is an equivalence exactly when the same
+cylinder induces an equivalence of whole section spaces. -/
+theorem coneMap_fixedApex_isIso_iff_sectionTransport [C.Quasicategory] [D.Quasicategory]
     {d : K ⟶ D} {h : SSet.Homotopy (p ≫ F) d} (t : Postcomposition h)
     (L : SectionTransportLift
       (pullback.snd (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C)) p)
       (simplicialUndercategoryProjection (SSet.const (F.app (op ⦋0⦌) x) : (Δ[0] : SSet.{v}) ⟶ D)) h
-      (ambientSectionMap p F x))
-    (hv : ∀ v : (Δ[0] : SSet.{v}) ⟶ K,
-      HasSimplicialHomotopyInverse (vertexFiberMap _ _ L.target.left L.target.w v)) :
+      (ambientSectionMap p F x)) :
     IsIso (classOf (X := kanOvercategoryApexFiber p x)
       (Y := kanOvercategoryApexFiber d (F.app (op ⦋0⦌) x))
       (overcategoryApexFiberChange p x (𝟙 K) F (Category.id_comp (p ≫ F)) ≫
-        vertexFiberMap _ _ t.functor t.functor_projection (SSet.const (F.app (op ⦋0⦌) x)))) := by
+        vertexFiberMap _ _ t.functor t.functor_projection (SSet.const (F.app (op ⦋0⦌) x)))) ↔
+      HasSimplicialHomotopyInverse (sectionMapOfLift L.target) := by
   let y := F.app (op ⦋0⦌) x
   let a := p ≫ F
   let s := pullback.snd (sourceProjection x) p
@@ -149,7 +162,6 @@ theorem coneMap_fixedApex_isIso_of_sectionTransport [C.Quasicategory] [D.Quasica
     rw [show j.hom = classOf (X := U) (Y := SX) (sectionSpacePullbackIso (sourceProjection x) p).hom from
       kanClassIso_hom _, ← classOf_comp (Y := SX)]
     exact congrArg (classOf (X := U) (Y := S₀)) (joinRightMappingChange_eq_sectionMapOfLift p F x)
-  let : IsIso f₁ := L.isIso_classOf_sectionMap hs hq hv
   have hconj : ψ ≫ e₁.hom = e₀.hom ≫ inv c₀ ≫ c₁ := by
     rw [hψ, Category.assoc]
     exact span_conjugation eE e₀ e₁ hb₀ hb₁
@@ -157,12 +169,29 @@ theorem coneMap_fixedApex_isIso_of_sectionTransport [C.Quasicategory] [D.Quasica
     rw [Category.assoc, hconj, ← Category.assoc φ, hφ, Category.assoc]
     have hm' : m = j.inv ≫ f₀ := by rw [← hm, j.inv_hom_id_assoc]
     rw [hm', Category.assoc, hL]
-  let : IsIso ((φ ≫ ψ) ≫ e₁.hom) := by
-    rw [hi]
-    infer_instance
-  have hJ : IsIso (φ ≫ ψ) := IsIso.of_isIso_comp_right _ e₁.hom
   rw [classOf_comp (Y := C₀)]
-  exact hJ
+  change IsIso (φ ≫ ψ) ↔ _
+  rw [← isIso_comp_right_iff (φ ≫ ψ) e₁.hom, hi, isIso_comp_left_iff eX.hom, isIso_comp_left_iff j.inv]
+  exact isIso_classOf_iff_hasSimplicialHomotopyInverse (X := U) (Y := S₁) _
+
+/-- Pointwise equivalences of the pulled-back representable fibers make the
+actual fixed-apex cone map an equivalence. -/
+theorem coneMap_fixedApex_isIso_of_sectionTransport [C.Quasicategory] [D.Quasicategory]
+    {d : K ⟶ D} {h : SSet.Homotopy (p ≫ F) d} (t : Postcomposition h)
+    (L : SectionTransportLift
+      (pullback.snd (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C)) p)
+      (simplicialUndercategoryProjection (SSet.const (F.app (op ⦋0⦌) x) : (Δ[0] : SSet.{v}) ⟶ D)) h
+      (ambientSectionMap p F x))
+    (hv : ∀ v : (Δ[0] : SSet.{v}) ⟶ K,
+      HasSimplicialHomotopyInverse (vertexFiberMap _ _ L.target.left L.target.w v)) :
+    IsIso (classOf (X := kanOvercategoryApexFiber p x)
+      (Y := kanOvercategoryApexFiber d (F.app (op ⦋0⦌) x))
+      (overcategoryApexFiberChange p x (𝟙 K) F (Category.id_comp (p ≫ F)) ≫
+        vertexFiberMap _ _ t.functor t.functor_projection (SSet.const (F.app (op ⦋0⦌) x)))) := by
+  have hs := leftFibrations.pullback_snd (sourceProjection x) p (undercategoryProjection_leftFibration x)
+  have hq := undercategoryProjection_leftFibration (F.app (op ⦋0⦌) x)
+  exact (coneMap_fixedApex_isIso_iff_sectionTransport p F x t L).2
+    ((isIso_classOf_iff_hasSimplicialHomotopyInverse _).1 (L.isIso_classOf_sectionMap hs hq hv))
 
 /-- If each fixed-source cylinder lift is an equivalence on the strict fibers
 of the index, the actual comparison of cone categories passes the pointwise test. -/

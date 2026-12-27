@@ -108,6 +108,17 @@ theorem walking_arrow_cone_equivalence_by_section_transport :
   exact (isIso_classOf_iff_hasSimplicialHomotopyInverse (X := X) (Y := Y) m).1
     (IsIso.of_isIso_comp_right _ b)
 
+/-- The fixed-apex cone equivalence along the walking arrow also gives the
+equivalence on the actual lifted section map. -/
+theorem walking_arrow_section_equivalence_from_cones :
+    ∃ L : SectionTransportLift (pullback.snd q (endpoint 0)) q cylinder
+        (ambientSectionMap (endpoint 0) (𝟙 I) (point 0)),
+      HasSimplicialHomotopyInverse (sectionMapOfLift L.target) := by
+  obtain ⟨t, ht⟩ := walking_arrow_cone_equivalence_by_section_transport
+  obtain ⟨L⟩ := exists_sectionTransportLift (h := cylinder) q_leftFibration _
+    (ambientSectionMap_over (endpoint 0) (𝟙 I) (point 0))
+  exact ⟨L, (coneMap_fixedApex_isIso_iff_sectionTransport (endpoint 0) (𝟙 I) (point 0) t L).1 ht⟩
+
 /-- For the inclusion of the initial vertex, the final arrow to the other
 vertex is the nonidentity walking edge. Its cone map is an equivalence. -/
 theorem walking_arrow_final_comma_cone_equivalence :
