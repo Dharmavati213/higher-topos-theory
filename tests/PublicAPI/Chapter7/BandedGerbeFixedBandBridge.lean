@@ -13,4 +13,5 @@ example : List Lean.Name :=
     ``isBandedPullbackSquareComponent_postcompCartSquare_iff_arrowIdentityBandPred,
     ``isBandedPullbackSquareComponent_iff_compositionSummandOfHomPred,
     ``exists_fixedBandMappingSpaceEquiv_lemma_7_2_2_25,
-    ``exists_fixedBandMappingSpaceEquiv_relativeBand_lemma_7_2_2_25]
+    ``exists_fixedBandMappingSpaceEquiv_relativeBand_lemma_7_2_2_25,
+    ``inducedSliceEndOfBanding_coefficient_formula]

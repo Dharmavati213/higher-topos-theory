@@ -9,6 +9,7 @@ import HigherToposTheory.Chapter2.RightFibrationEquivalences
 import HigherToposTheory.Chapter6.ConstantConeShapes
 import HigherToposTheory.Chapter6.HomotopyGroupMapLaws
 import HigherToposTheory.Chapter6.ProductDiagramLegs
+import HigherToposTheory.Chapter6.SliceProducts
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter6.SliceTopoi
 import HigherToposTheory.Chapter6.SphereHomotopyGroupsTruncation
@@ -18,6 +19,8 @@ import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 -- These private facets reduce the projection through `SlicePullback.overMap`
 -- and the component predicate `compositionSummandOfHomPred`.
 import all HigherToposTheory.Chapter7.ArrowsOverEdge
+-- The edge formula identifies the chosen representative with the supplied edge.
+import all HigherToposTheory.Chapter7.BandedGerbeCompatibility
 import all HigherToposTheory.Chapter7.BandedGerbeMappingSpaces
 
 /-!
@@ -1457,6 +1460,82 @@ theorem exists_fixedBandMappingSpaceEquiv_relativeBand_lemma_7_2_2_25
     (finalBandObject hX ht_X A_comm) χ f_A g_A hf_A hg_A hχ_compat
 
 end FixedBandMappingEquivalence
+
+/-! ## Fixed coefficient transport along a supplied edge -/
+
+set_option maxHeartbeats 600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Compute the entire endomorphism of the discrete coefficient on a supplied
+slice edge and sphere cotensor, in every positive degree. -/
+theorem inducedSliceEndOfBanding_coefficient_formula {X : SSet.{u + 1}}
+    [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    {m : ℕ} {K' x' : X _⦋0⦌}
+    (hKconn : IsNConnectiveObject ((1 : WithTop ℕ) : WithBot (WithTop ℕ)) K')
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    [GrpObj (HomotopyCategory.mk A.val)]
+    {qK' : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqK' : simplicialJoinInr _ _ ≫ qK' = coprod.desc (SSet.const K') (SSet.const A.val))
+    (hlimK' : IsLimitDiagram qK')
+    {πK₁' : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qK')) K'}
+    {πK₂' : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qK')) A.val}
+    (hK₁' : SSet.yonedaEquiv.symm πK₁'.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qK')
+    (hK₂' : SSet.yonedaEquiv.symm πK₂'.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qK')
+    {qx' : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqx' : simplicialJoinInr _ _ ≫ qx' = coprod.desc (SSet.const x') (SSet.const A.val))
+    (hlimx' : IsLimitDiagram qx')
+    {πx₁' : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qx')) x'}
+    {πx₂' : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qx')) A.val}
+    (hx₁' : SSet.yonedaEquiv.symm πx₁'.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qx')
+    (hx₂' : SSet.yonedaEquiv.symm πx₂'.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qx')
+    (bK' : GerbeBanding hX m K' A hqK' hlimK' hK₁' hK₂')
+    (bx' : GerbeBanding hX m x' A hqx' hlimx' hx₁' hx₂')
+    (f' : HomotopyCategory.mk K' ⟶ HomotopyCategory.mk x')
+    {e' : Edge K' x'} (he' : homMk e' = f')
+    (P' : SlicePullback (SSet.const K') (SSet.const x') (SSet.yonedaEquiv.symm e'.edge))
+    {Q' : simplicialJoin (Δ[0] : SSet.{u + 1}) (∂Δ[m + 1 + 1] : SSet.{u + 1}) ⟶
+      (ihom (Δ[1] : SSet.{u + 1})).obj X}
+    (hQ' : simplicialJoinInr _ _ ≫ Q' = SSet.const (LeanFormalizations.Quasicategories.arrowVertexOfEdge e'))
+    (hlim' : IsLimitDiagram Q')
+    (hlim₀' : IsLimitDiagram (Q' ≫ arrowEndpoint X 0))
+    (hlim₁' : IsLimitDiagram (Q' ≫ arrowEndpoint X 1)) :
+    let J_K := SSet.mapHomotopyCategory (simplicialOvercategoryProjection
+      (SSet.const K' : (Δ[0] : SSet.{u + 1}) ⟶ X))
+    let J_x := SSet.mapHomotopyCategory (simplicialOvercategoryProjection
+      (SSet.const x' : (Δ[0] : SSet.{u + 1}) ⟶ X))
+    let θ := inducedSliceEndOfBanding hX A hqK' hlimK' hK₁' hK₂' hqx' hlimx' hx₁' hx₂' bK' bx' f'
+    let a := constantSliceHomEquiv hX hKconn ((mem_fullSubcategory_obj_zero _ _).1 A.property)
+      hqK' hlimK' hK₁' hK₂' hqK' hlimK' hK₁' hK₂' θ
+    let π_K := eqToHom (congrArg HomotopyCategory.mk
+      (simplicialOvercategoryProjection_overcategoryVertex πK₁')) ≫ homMk πK₂'
+    let π_x := eqToHom (congrArg HomotopyCategory.mk
+      (simplicialOvercategoryProjection_overcategoryVertex πx₁')) ≫ homMk πx₂'
+    J_K.map bK'.iso.hom ≫ π_K ≫ a =
+      canonicalSphereHomotopyGroupTotalMap hX bK'.piData bx'.piData hQ' hlim₀' hlim₁' ≫
+        J_x.map bx'.iso.hom ≫ π_x := by
+  intro J_K J_x θ a π_K π_x
+  let θ' := inducedSliceEndOfEdge hX A hqK' hlimK' hK₁' hK₂' hqx' hlimx' hx₁' hx₂'
+    bK' bx' P' hQ' hlim₀' hlim₁'
+  have hθ : θ = θ' :=
+    inducedSliceEndOfBanding_eq_of_edge hX hKconn A hqK' hlimK' hK₁' hK₂'
+      hqx' hlimx' hx₁' hx₂' bK' bx' f' he' P' hQ' hlim' hlim₀' hlim₁'
+  have ha : π_K ≫ a = J_K.map θ' ≫ π_K := by
+    dsimp only [π_K, a]
+    rw [Category.assoc, constantSliceHomEquiv_spec]
+    rw [← Category.assoc, ← Category.assoc]
+    rw [hθ]
+    simp only [sliceSourceHom, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+    rfl
+  have h := sliceSourceHom_inducedSliceEndOfEdge_comp hX A hqK' hlimK' hK₁' hK₂'
+    hqx' hlimx' hx₁' hx₂' bK' bx' P' hQ' hlim₀' hlim₁'
+  change J_K.map θ' ≫ π_K = J_K.map bK'.iso.inv ≫
+    canonicalSphereHomotopyGroupTotalMap hX bK'.piData bx'.piData hQ' hlim₀' hlim₁' ≫
+      J_x.map bx'.iso.hom ≫ π_x at h
+  rw [ha, h, ← J_K.map_comp_assoc, Iso.hom_inv_id, J_K.map_id, Category.id_comp]
 
 end
 
