@@ -1938,12 +1938,12 @@ private theorem homotopicOver_postcompose {S : SSet.{v}} {P Q R : Over S}
   simpa only [Category.id_comp] using homotopicOver_whisker (𝟙 P) r H
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem RestrictedRightFibrationSpan.exists_section_transport
+private theorem RestrictedRightFibrationSpan.exists_map_transport
     {S T : SSet.{v}} {P Q P' Q' : Over S} {i : P' ⟶ P} {j : Q' ⟶ Q}
     (R : RestrictedRightFibrationSpan i j) (d : T ⟶ S)
-    (s : Over.mk (𝟙 T) ⟶ (Over.pullback d).obj P') :
-    ∃ (m : Over.mk (𝟙 T) ⟶ (Over.pullback d).obj R.middle)
-      (t : Over.mk (𝟙 T) ⟶ (Over.pullback d).obj Q'),
+    {A : Over T} (s : A ⟶ (Over.pullback d).obj P') :
+    ∃ (m : A ⟶ (Over.pullback d).obj R.middle)
+      (t : A ⟶ (Over.pullback d).obj Q'),
       SimplicialHomotopicOver (m ≫ (Over.pullback d).map R.left)
         (s ≫ (Over.pullback d).map i) ∧
       m ≫ (Over.pullback d).map R.right = t ≫ (Over.pullback d).map j := by

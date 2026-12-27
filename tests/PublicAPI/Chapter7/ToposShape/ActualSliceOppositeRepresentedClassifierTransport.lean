@@ -1,0 +1,8 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.lTopOppositeRepresentedCoefficientAt
+#check HigherToposTheory.ToposShape.actualSliceOppositeClassifierPoint_eq
+#check HigherToposTheory.ToposShape.HasActualSliceOppositeRepresentedClassifierTransport
+#check HigherToposTheory.ToposShape.exists_actualSliceOppositeRepresentedClassifier_transport
