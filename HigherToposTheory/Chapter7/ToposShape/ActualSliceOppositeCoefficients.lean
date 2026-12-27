@@ -2,9 +2,10 @@ module
 
 public import HigherToposTheory.Chapter7.ToposShape.SpacesSliceClassifier
 public import HigherToposTheory.Chapter7.ToposShape.LTopCoefficientFibrations
+public import HigherToposTheory.Chapter3.CartesianClassifierSectionLimit
+public import HigherToposTheory.Chapter6.GrothendieckTopologies
 import HigherToposTheory.Chapter2.PullbackCategoricalEquivalence
 import HigherToposTheory.Chapter2.SliceEquivalences
-import HigherToposTheory.Chapter3.CartesianClassifierSectionLimit
 import HigherToposTheory.Chapter7.ToposShape.UniversalClassifierIdentityCoeff
 import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
 import all HigherToposTheory.Chapter3.CartesianClassifierCoefficientComparison
@@ -27,7 +28,7 @@ open HigherToposTheory.EtaleSliceFibration
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
 
-universe u
+universe u v
 namespace HigherToposTheory.ToposShape
 
 noncomputable section
@@ -78,9 +79,153 @@ private def actualSliceOppositeCoefficientBaseChange {T : SSet.{u + 2}}
   coefficientProjectionBaseChangeIso K lTopMarkedFibration.{u} b ≪≫
     (MarkedSSet.coefficientOverFunctor _ K).mapIso (actualSliceOppositeMarkedBaseChange b)
 
-private abbrev oppositeCoefficient.{w} (D : SmallQuasicategory.{w}) : SmallQuasicategory.{w} :=
+/-- The coefficient category at the actual opposite classifier point. -/
+abbrev oppositeCoefficient.{w} (D : SmallQuasicategory.{w}) : SmallQuasicategory.{w} :=
   catInfinity.vertexEquiv (opObjEquiv ( (opFunctor.map catInfinityOpposite.{w}).app
     (op ⦋0⦌) (categoricalClassifierVertex D)))
+
+/-- Take the opposites of the categories classified by an opposite diagram. -/
+abbrev classifierOppositeMap : catInfinity.{v}.op ⟶ catInfinity.{v}.op :=
+  SSet.opFunctor.map catInfinityOpposite.{v}
+
+private theorem classifierOppositeMap_coeffPoint (D : SmallQuasicategory.{v}) :
+    (SSet.const (categoricalClassifierVertex D) : (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op) ≫
+      classifierOppositeMap =
+    SSet.const (categoricalClassifierVertex (oppositeCoefficient D)) := by
+  rw [SSet.const_comp]
+  refine congrArg SSet.const ?_
+  dsimp only [oppositeCoefficient, categoricalClassifierVertex]
+  rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
+
+private def classifierCoefficientOppositePostcomp (D : SmallQuasicategory.{v}) :
+    simplicialOvercategory (SSet.const (categoricalClassifierVertex D) :
+      (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op) ⟶
+    simplicialOvercategory (SSet.const (categoricalClassifierVertex (oppositeCoefficient D)) :
+      (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op) :=
+  simplicialOvercategoryPostcomp _ classifierOppositeMap ≫
+    eqToHom (congrArg simplicialOvercategory (classifierOppositeMap_coeffPoint D))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem classifierCoefficientOppositePostcomp_projection (D : SmallQuasicategory.{v}) :
+    classifierCoefficientOppositePostcomp D ≫
+        simplicialOvercategoryProjection (SSet.const (categoricalClassifierVertex (oppositeCoefficient D))) =
+      simplicialOvercategoryProjection (SSet.const (categoricalClassifierVertex D)) ≫ classifierOppositeMap := by
+  have hEq : ∀ {p₁ p₂ : (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op} (h : p₁ = p₂),
+      eqToHom (congrArg simplicialOvercategory h) ≫ simplicialOvercategoryProjection p₂ =
+        simplicialOvercategoryProjection p₁ := by rintro _ _ rfl; simp
+  rw [classifierCoefficientOppositePostcomp, Category.assoc,
+    hEq (classifierOppositeMap_coeffPoint D), simplicialOvercategoryPostcomp_projection]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Postcomposition on represented coefficients along the classifier of
+opposite categories, over the same original base. -/
+def classifierCoefficientOppositeMap {B : SSet.{v + 1}}
+    (χ : B ⟶ catInfinity.{v}.op) (D : SmallQuasicategory.{v}) :
+    classifierCoefficientOver χ D ⟶
+      classifierCoefficientOver (χ ≫ classifierOppositeMap) (oppositeCoefficient D) := by
+  let a := simplicialOvercategoryProjection (SSet.const (categoricalClassifierVertex D) :
+    (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op)
+  let b := simplicialOvercategoryProjection (SSet.const (categoricalClassifierVertex (oppositeCoefficient D)) :
+    (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op)
+  let s := classifierCoefficientOppositePostcomp D
+  refine Over.homMk (pullback.lift (pullback.fst a χ ≫ s) (pullback.snd a χ) ?_) (pullback.lift_snd _ _ _)
+  change (pullback.fst a χ ≫ s) ≫ b = pullback.snd a χ ≫ χ ≫ classifierOppositeMap
+  have hs : s ≫ b = a ≫ classifierOppositeMap := classifierCoefficientOppositePostcomp_projection D
+  rw [Category.assoc, hs, pullback.condition_assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem classifierCoefficientOppositePostcomp_vertex (D : SmallQuasicategory.{v})
+    (x : (simplicialOvercategory (SSet.const (categoricalClassifierVertex D) :
+        (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op)) _⦋0⦌) :
+    overVertexEdge (categoricalClassifierVertex (oppositeCoefficient D))
+      ((classifierCoefficientOppositePostcomp D).app (op ⦋0⦌) x) =
+        overVertexEdge (categoricalClassifierVertex D) x ≫ classifierOppositeMap := by
+  let B := catInfinity.{v}.op
+  let v₀ := categoricalClassifierVertex D
+  let v₁ := categoricalClassifierVertex (oppositeCoefficient D)
+  let w : (Δ[0] : SSet.{v + 1}) ⟶ B := SSet.const v₀
+  let σ := classifierOppositeMap.{v}
+  have hEq : ∀ {p₁ p₂ : (Δ[0] : SSet.{v + 1}) ⟶ B} (h : p₁ = p₂)
+      (y : (simplicialOvercategory p₁) _⦋0⦌),
+      (simplicialOvercategoryVertexEquiv p₂
+        ((eqToHom (congrArg simplicialOvercategory h)).app (op ⦋0⦌) y)).val =
+          (simplicialOvercategoryVertexEquiv p₁ y).val := by rintro _ _ rfl _; rfl
+  dsimp only [overVertexEdge, classifierCoefficientOppositePostcomp]
+  change (simplicialJoinStdIso 0 0).inv ≫
+    (simplicialOvercategoryVertexEquiv (SSet.const v₁) ((eqToHom
+      (congrArg simplicialOvercategory (classifierOppositeMap_coeffPoint D))).app
+      (op ⦋0⦌) ((simplicialOvercategoryPostcomp w σ).app (op ⦋0⦌) x))).val = _
+  rw [hEq (classifierOppositeMap_coeffPoint D), simplicialOvercategoryVertexEquiv_apply_val, ← SSet.yonedaEquiv_symm_comp,
+    simplicialOvercategoryHomEquiv_postcomp, ← simplicialOvercategoryVertexEquiv_apply_val,
+    Category.assoc]
+
+
+set_option maxHeartbeats 850000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The literal opposite postcomposition induces equivalences on all
+represented coefficient fibers. -/
+theorem rightFibrationPointwiseEquivalence_classifierCoefficientOppositeMap
+    {B : SSet.{v + 1}} [B.Quasicategory] (χ : B ⟶ catInfinity.{v}.op) (D : SmallQuasicategory.{v}) :
+    RightFibrationPointwiseEquivalence (classifierCoefficientOppositeMap χ D) := by
+  let Cat := catInfinity.{v}.op
+  let q := classifierOppositeMap.{v}
+  let : Cat.Quasicategory := quasicategory_op
+  let x : (Δ[0] : SSet.{v + 1}) ⟶ Cat := SSet.const (categoricalClassifierVertex D)
+  let y : (Δ[0] : SSet.{v + 1}) ⟶ Cat := SSet.const (categoricalClassifierVertex (oppositeCoefficient D))
+  let a := simplicialOvercategoryProjection x
+  let b := simplicialOvercategoryProjection y
+  let f := classifierCoefficientOppositePostcomp D
+  let m := classifierCoefficientOppositeMap χ D
+  have hq : categoricalEquivalences q := (categoricalEquivalences_op_iff _).2 catInfinityOpposite_equivalence
+  have hCatF : categoricalEquivalences f := categoricalEquivalences.comp_mem _ _
+    (categoricalEquivalences_simplicialOvercategoryPostcomp x q hq)
+    (categoricalEquivalences.of_isIso (eqToHom
+      (congrArg simplicialOvercategory (classifierOppositeMap_coeffPoint D))))
+  have hfold : a ≫ q = f ≫ b := (classifierCoefficientOppositePostcomp_projection D).symm
+  have hbase : χ ≫ q = 𝟙 B ≫ (χ ≫ q) := (Category.id_comp _).symm
+  have hM₀ : m.left ≫ pullback.fst b (χ ≫ q) = pullback.fst a χ ≫ f := pullback.lift_fst _ _ _
+  have hM₁ : m.left ≫ pullback.snd b (χ ≫ q) = pullback.snd a χ ≫ 𝟙 B :=
+    m.w.trans (Category.comp_id _).symm
+  have hRa := isRightFibration_simplicialOvercategoryProjection x
+  have hRb := isRightFibration_simplicialOvercategoryProjection y
+  have hCat : categoricalEquivalences m.left :=
+    categoricalEquivalences_of_pullbackMap (IsPullback.of_hasPullback a χ).flip
+      (IsPullback.of_hasPullback b (χ ≫ q)).flip
+      (quasicategoryIsofibrations_of_isRightFibration hRa)
+      (quasicategoryIsofibrations_of_isRightFibration hRb)
+      hbase hfold (categoricalEquivalences.of_isIso _) hq hCatF hM₁ hM₀
+  have hP : rightFibrations (classifierCoefficientOver χ D).hom :=
+    rightFibrations.pullback_snd _ _ ((isRightFibration_iff_rightFibrations _).1 hRa)
+  have hP' : rightFibrations (classifierCoefficientOver (χ ≫ q) (oppositeCoefficient D)).hom :=
+    rightFibrations.pullback_snd _ _ ((isRightFibration_iff_rightFibrations _).1 hRb)
+  exact (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence m hP hP').2
+    (.of_categoricalEquivalences _ hCat)
+
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- On the raw represented section, taking the opposite retains the
+literal classifier arrow given by postcomposition. -/
+theorem classifierCoefficientOppositeMap_vertex
+    {B : SSet.{v + 1}} (χ : B ⟶ catInfinity.{v}.op) (D : SmallQuasicategory.{v})
+    (x : (classifierCoefficientOver χ D).left _⦋0⦌) :
+    let w := categoricalClassifierVertex D
+    let w' := categoricalClassifierVertex (oppositeCoefficient D)
+    let p := simplicialOvercategoryProjection (SSet.const w : (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op)
+    let p' := simplicialOvercategoryProjection (SSet.const w' : (Δ[0] : SSet.{v + 1}) ⟶ catInfinity.{v}.op)
+    let m := classifierCoefficientOppositeMap χ D
+    let q := classifierOppositeMap.{v}
+    overVertexEdge w' ((pullback.fst p' (χ ≫ q)).app (op ⦋0⦌) (m.left.app (op ⦋0⦌) x)) =
+      overVertexEdge w ((pullback.fst p χ).app (op ⦋0⦌) x) ≫ q := by
+  intro w w' p p' m q
+  have hMap : m.left ≫ pullback.fst p' (χ ≫ q) =
+      pullback.fst p χ ≫ classifierCoefficientOppositePostcomp D := pullback.lift_fst _ _ _
+  have hx := congrArg (fun h : (classifierCoefficientOver χ D).left ⟶
+      simplicialOvercategory (SSet.const w' : Δ[0] ⟶ catInfinity.{v}.op) ↦ h.app (op ⦋0⦌) x) hMap
+  change (pullback.fst p' (χ ≫ q)).app (op ⦋0⦌) (m.left.app (op ⦋0⦌) x) =
+    (classifierCoefficientOppositePostcomp D).app (op ⦋0⦌) ((pullback.fst p χ).app (op ⦋0⦌) x) at hx
+  rw [hx]
+  exact classifierCoefficientOppositePostcomp_vertex D _
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem rightFibrationZigzag_oppositeClassifierCoefficients.{w}
@@ -93,67 +238,24 @@ private theorem rightFibrationZigzag_oppositeClassifierCoefficients.{w}
       (Over.mk (MarkedSSet.coefficientProjection (catInfinity.lift (oppositeCoefficient D))
         (cartesianClassifierPullback (χ ≫ q)))) := by
   intro q
-  let Cat := catInfinity.{w}.op
-  let : Cat.Quasicategory := quasicategory_op
-  let x : (Δ[0] : SSet.{w + 1}) ⟶ Cat := SSet.const (categoricalClassifierVertex D)
-  let y : (Δ[0] : SSet.{w + 1}) ⟶ Cat := SSet.const (categoricalClassifierVertex (oppositeCoefficient D))
-  have hxy : x ≫ q = y := by
-    rw [SSet.const_comp]
-    refine congrArg SSet.const ?_
-    dsimp only [oppositeCoefficient, categoricalClassifierVertex]
-    rw [Equiv.symm_apply_apply, Equiv.symm_apply_apply]
-  let a := simplicialOvercategoryProjection x
-  let b := simplicialOvercategoryProjection y
-  let iso := eqToIso (congrArg (fun v : Δ[0] ⟶ Cat ↦ simplicialOvercategory v) hxy)
-  have isoProj {v₀ v₁ : (Δ[0] : SSet.{w + 1}) ⟶ Cat} (e : v₀ = v₁) :
-      (eqToIso (congrArg (fun v ↦ simplicialOvercategory v) e)).hom ≫
-        simplicialOvercategoryProjection v₁ = simplicialOvercategoryProjection v₀ := by
-    subst v₁
-    simp
-  let f := simplicialOvercategoryPostcomp x q ≫ iso.hom
+  let : catInfinity.{w}.op.Quasicategory := quasicategory_op
   let P := classifierCoefficientOver χ D
   let P' := classifierCoefficientOver (χ ≫ q) (oppositeCoefficient D)
   let Q := Over.mk (MarkedSSet.coefficientProjection (catInfinity.lift D) (cartesianClassifierPullback χ))
   let Q' := Over.mk (MarkedSSet.coefficientProjection (catInfinity.lift (oppositeCoefficient D))
     (cartesianClassifierPullback (χ ≫ q)))
-  have hq : categoricalEquivalences q := (categoricalEquivalences_op_iff _).2 catInfinityOpposite_equivalence
-  have hfold : a ≫ q = f ≫ b := by
-    change simplicialOvercategoryProjection x ≫ q =
-      (simplicialOvercategoryPostcomp x q ≫ iso.hom) ≫ simplicialOvercategoryProjection y
-    rw [Category.assoc, isoProj hxy, simplicialOvercategoryPostcomp_projection]
-  have hbase : χ ≫ q = 𝟙 B ≫ (χ ≫ q) := (Category.id_comp _).symm
-  let aMap := pullback.map a χ b (χ ≫ q) f (𝟙 B) q hfold hbase
-  have hM₀ : aMap ≫ pullback.fst b (χ ≫ q) = pullback.fst a χ ≫ f :=
-    pullback.lift_fst _ _ _
-  have hM₁ : aMap ≫ pullback.snd b (χ ≫ q) = pullback.snd a χ ≫ 𝟙 B :=
-    pullback.lift_snd _ _ _
-  let m : P ⟶ P' := Over.homMk aMap (hM₁.trans (Category.comp_id _))
-  have hRa := isRightFibration_simplicialOvercategoryProjection x
-  have hRb := isRightFibration_simplicialOvercategoryProjection y
-  have hCatF : categoricalEquivalences f := categoricalEquivalences.comp_mem _ _
-    (categoricalEquivalences_simplicialOvercategoryPostcomp x q hq)
-    (categoricalEquivalences.of_isIso iso.hom)
-  have hCat : categoricalEquivalences aMap :=
-    categoricalEquivalences_of_pullbackMap (IsPullback.of_hasPullback a χ).flip
-      (IsPullback.of_hasPullback b (χ ≫ q)).flip
-      (quasicategoryIsofibrations_of_isRightFibration hRa)
-      (quasicategoryIsofibrations_of_isRightFibration hRb)
-      hbase hfold (categoricalEquivalences.of_isIso _) hq
-      hCatF hM₁ hM₀
   have hP : rightFibrations P.hom := rightFibrations.pullback_snd _ _
-    ((isRightFibration_iff_rightFibrations _).1 hRa)
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
   have hP' : rightFibrations P'.hom := rightFibrations.pullback_snd _ _
-    ((isRightFibration_iff_rightFibrations _).1 hRb)
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
   have hQ : rightFibrations Q.hom :=
     MarkedSSet.rightFibrations_coefficientProjection _ _ (cartesianClassifierPullback_rlp χ)
   have hQ' : rightFibrations Q'.hom :=
     MarkedSSet.rightFibrations_coefficientProjection _ _ (cartesianClassifierPullback_rlp (χ ≫ q))
-  have hM : RightFibrationPointwiseEquivalence m :=
-    (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence m hP hP').2
-      (.of_categoricalEquivalences _ hCat)
   exact ((RightFibrationZigzag.of_pointwise hP hQ _
       (rightFibrationPointwiseEquivalence_classifierCoefficientPullbackMap χ D)).symm.trans
-    (RightFibrationZigzag.of_pointwise hP hP' m hM)).trans
+    (RightFibrationZigzag.of_pointwise hP hP' _
+      (rightFibrationPointwiseEquivalence_classifierCoefficientOppositeMap χ D))).trans
     (RightFibrationZigzag.of_pointwise hP' hQ' _
       (rightFibrationPointwiseEquivalence_classifierCoefficientPullbackMap (χ ≫ q) (oppositeCoefficient D)))
 
