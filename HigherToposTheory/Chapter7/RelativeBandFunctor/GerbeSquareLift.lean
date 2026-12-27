@@ -1,5 +1,6 @@
 module
 
+import all HigherToposTheory.Chapter7.RelativeBandFunctor
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CrossingEdges
 
@@ -176,6 +177,42 @@ private theorem exists_gerbeEdge_of_sliceIso {X : SSet.{u + 1}} [X.Quasicategory
     exact P.eq_factorOverEdge _ hw.symm
   exact hKey _ he (gerbeEdgeToArrowsOver s)
     ((gerbeEdgeToArrowsOver_map_toArrow s).trans hSquare)
+
+set_option maxHeartbeats 850000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The ambient homotopy class of a coherent gerbe square is its slice factor
+followed by the specified cartesian lift of the base edge. -/
+private theorem homMk_unbandedGerbeSquare_eq_sliceFactor_comp_cartesian
+    {X : SSet.{u + 1}} [X.Quasicategory] {n : ℕ}
+    {f g : (unbandedGerbes X n : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    let e := s.map (unbandedGerbesTarget X n)
+    ∀ (P : SlicePullback (SSet.const _) (SSet.const _) (SSet.yonedaEquiv.symm e.edge)),
+      homMk (s.map (unbandedGerbesIncl X n)) =
+        eqToHom (congrArg HomotopyCategory.mk (overcategoryArrow_unbandedGerbeSliceVertex f).symm) ≫
+          homotopyCategoryMap (overcategoryArrow (SSet.const ((unbandedGerbesTarget X n).app (op ⦋0⦌) f)))
+            (gerbeEdgeSliceMap s P) ≫
+          ArrowsOver.arrowMap e (homMk (P.overEdge (unbandedGerbeSliceVertex g))) ≫
+          eqToHom (congrArg HomotopyCategory.mk (overcategoryArrow_unbandedGerbeSliceVertex g)) := by
+  intro e P
+  let u := unbandedGerbeSliceVertex f
+  let v := unbandedGerbeSliceVertex g
+  let w := gerbeEdgeToArrowsOver s
+  let h₀ := overcategoryArrow_unbandedGerbeSliceVertex f
+  let h₁ := overcategoryArrow_unbandedGerbeSliceVertex g
+  have hEdge : s.map (unbandedGerbesIncl X n) = (w.map (ArrowsOver.toArrow e)).ofEq
+      ((ArrowsOver.ofSource_toArrow_app e u).trans h₀)
+      ((ArrowsOver.ofTarget_toArrow_app e v).trans h₁) :=
+    Edge.ext (gerbeEdgeToArrowsOver_map_toArrow s).symm
+  calc
+    _ = eqToHom (congrArg HomotopyCategory.mk h₀.symm) ≫
+        ArrowsOver.arrowMap e (homMk w) ≫ eqToHom (congrArg HomotopyCategory.mk h₁) := by
+      rw [hEdge, homMk_ofEq_aux, ← homotopyCategoryMap_homMk]
+      dsimp only [ArrowsOver.arrowMap]
+      simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans]
+    _ = _ := by
+      have hfactor : homotopyCategoryMap (ArrowsOver.ofSource e) (gerbeEdgeSliceMap s P) ≫
+          homMk (P.overEdge v) = homMk w := P.factorOverEdge_spec (homMk w)
+      rw [← hfactor, ArrowsOver.arrowMap_comp_ofSource, Category.assoc]
 
 end
 

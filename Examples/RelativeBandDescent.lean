@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter2.CartesianMorphisms
 import HigherToposTheory.Chapter6.ClassifyingObjects
 import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter7.ArrowsOverEdge
 import HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
 import HigherToposTheory.Chapter7.InfinityToposPoints
@@ -18,7 +19,7 @@ import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSquareLift
 
 The example pulls the trivial 2-gerbe over a point back to the classifying space of the
 two-element group. It also lifts the resulting slice isomorphism to a coherent edge
-with the same base edge and slice factor.
+with the same base edge, slice factor, and ambient homotopy class.
 -/
 
 open CategoryTheory Opposite SSet
@@ -101,14 +102,37 @@ example :
       IsFinal spaces.{0} (p.app (op ⦋0⦌) pointGerbe) ∧
       (s.map p).edge = (spacesEdge (toPt B2)).edge ∧
       ∃ (t : Edge f pointGerbe) (ht : t.map p = s.map p),
-        HEq (gerbeEdgeSliceMap t (ht.symm ▸ P)) (gerbeEdgeSliceMap s P) := by
+        HEq (gerbeEdgeSliceMap t (ht.symm ▸ P)) (gerbeEdgeSliceMap s P) ∧
+        homMk (t.map (unbandedGerbesIncl spaces.{0} 2)) =
+          homMk (s.map (unbandedGerbesIncl spaces.{0} 2)) := by
   intro p
   obtain ⟨f, s, hf, hs⟩ := exists_movingSquare
   let hX := isInfinityTopos_spaces.{0}
   obtain ⟨P⟩ := nonempty_slicePullback hX.connectivityAmbient.isCartesianFibration (s.map p)
   refine ⟨f, s, P, hf.symm ▸ not_isFinal_xB2, pointGerbe_base.symm ▸ isFinal_pt, hs, ?_⟩
-  exact exists_gerbeEdge_of_sliceIso hX (s.map p) P (gerbeEdgeSliceMap s P)
+  obtain ⟨t, ht, hfactor⟩ := exists_gerbeEdge_of_sliceIso hX (s.map p) P (gerbeEdgeSliceMap s P)
     (isIso_gerbeEdgeSliceMap hX s P)
+  refine ⟨t, ht, hfactor, ?_⟩
+  let S := p.app (op ⦋0⦌) f
+  let Y := p.app (op ⦋0⦌) pointGerbe
+  let readback (e : Edge S Y)
+      (Q : SlicePullback (SSet.const S) (SSet.const Y) (SSet.yonedaEquiv.symm e.edge))
+      (φ : HomotopyCategory.mk (unbandedGerbeSliceVertex f) ⟶
+        HomotopyCategory.mk (Q.functor.app (op ⦋0⦌) (unbandedGerbeSliceVertex pointGerbe))) :=
+    eqToHom (congrArg HomotopyCategory.mk (overcategoryArrow_unbandedGerbeSliceVertex f).symm) ≫
+      homotopyCategoryMap (overcategoryArrow (SSet.const S)) φ ≫
+      ArrowsOver.arrowMap e (homMk (Q.overEdge (unbandedGerbeSliceVertex pointGerbe))) ≫
+      eqToHom (congrArg HomotopyCategory.mk (overcategoryArrow_unbandedGerbeSliceVertex pointGerbe))
+  have hReadback (e : Edge S Y) (he : e = s.map p)
+      (φ : HomotopyCategory.mk (unbandedGerbeSliceVertex f) ⟶
+        HomotopyCategory.mk ((he.symm ▸ P : SlicePullback (SSet.const S) (SSet.const Y)
+          (SSet.yonedaEquiv.symm e.edge)).functor.app (op ⦋0⦌) (unbandedGerbeSliceVertex pointGerbe)))
+      (hφ : HEq φ (gerbeEdgeSliceMap s P)) :
+      readback e (he.symm ▸ P) φ = readback (s.map p) P (gerbeEdgeSliceMap s P) := by
+    subst e
+    exact congrArg (readback (s.map p) P) (eq_of_heq hφ)
+  exact (homMk_unbandedGerbeSquare_eq_sliceFactor_comp_cartesian t (ht.symm ▸ P)).trans
+    ((hReadback _ ht _ hfactor).trans (homMk_unbandedGerbeSquare_eq_sliceFactor_comp_cartesian s P).symm)
 
 end
 
