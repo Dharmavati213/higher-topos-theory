@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
 import HigherToposTheory.Chapter7.SpaceRationalChartReadback
+import HigherToposTheory.Chapter7.SaturatedChartCounit
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Topology.Sheaves.SheafOfFunctions
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
@@ -438,6 +439,37 @@ private theorem gaussChart_spaceDirectImage_moving :
       ((Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj W.val)) = _ at h
   rw [he, h]
   exact isFinal_sheafValue_openSubterminal (fun z hz ↦ (show z.down ∈ (⊤ : Opens Fiber) ⊓ rawChart from hz).2)
+
+private instance : NoetherianSpace Fiber := (boundedFiberHomeo 2).isInducing.noetherianSpace
+
+private theorem gauss_rationalImage_open : IsOpen (q '' (rawChart : Set Fiber)) :=
+  isOpen_discrete _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem gauss_saturatedHull_eq_top :
+    saturatedOpenHull q rawChart gauss_rationalImage_open = ⊤ := by
+  apply top_unique
+  intro x _
+  exact ⟨etaBounded 2, eta_mem_chart, Subsingleton.elim _ _⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The Gauss hull retains the origin omitted by the original rational open.
+Each original rational widening already gives this whole-fiber hull. -/
+private theorem gauss_rationalWidening_saturatedHull_moving :
+    let H := saturatedOpenHull q rawChart gauss_rationalImage_open
+    origin ∉ rawChart ∧ origin ∈ H ∧ IsCompact (H : Set Fiber) ∧
+      ∀ n, calibration.rationalWidening rationalTopology_fiber (coord 2) [1, coord 2]
+        (infChartAdmits 2) n = H := by
+  dsimp only
+  refine ⟨origin_notMem_chart, gauss_saturatedHull_eq_top.symm ▸ Opens.mem_top _,
+    isCompact_saturatedOpenHull q rawChart gauss_rationalImage_open
+      gaussCorestriction.continuous.isProperMap (NoetherianSpace.isCompact _), ?_⟩
+  intro n
+  rw [gauss_saturatedHull_eq_top]
+  apply top_unique
+  intro x _
+  exact calibration.isWideNeighborhood_rationalWidening rationalTopology_fiber (infChartAdmits 2) n
+    ⟨etaBounded 2, eta_mem_chart, (gaussMap_eq_gaussPoint _).trans (gaussMap_eq_gaussPoint x).symm⟩
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
