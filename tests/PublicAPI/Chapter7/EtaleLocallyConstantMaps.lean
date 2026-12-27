@@ -27,6 +27,7 @@ example : List Lean.Name :=
   , ``tensorAlpha
   , ``expMate
   , ``isIso_expMate_of_retract
+  , ``isIso_expMate_of_isCompactObject_of_finiteRealizations
   , ``exists_cover_of_section
   , ``exists_etale_charts_of_expMate
   ]

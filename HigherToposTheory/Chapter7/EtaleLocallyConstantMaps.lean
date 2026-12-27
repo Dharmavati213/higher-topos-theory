@@ -12,9 +12,11 @@ public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.LeftAdjointableSquares
 public import HigherToposTheory.Chapter7.SpacesEffectiveEpimorphisms
 public import HigherToposTheory.Chapter7.ToposSpaceTensoring
+public import LeanFormalizations.Quasicategories.KanReplacement
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
 import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
+import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
 import HigherToposTheory.Chapter3.OppositeFunctorSimplicialSets
 import HigherToposTheory.Chapter4.CoproductColimits
 import HigherToposTheory.Chapter4.OppositeLimitDiagrams
@@ -51,7 +53,8 @@ import Mathlib.CategoryTheory.Adjunction.Unique
 For the constant-sheaf inverse image of an ∞-topos, we construct the natural product comparison
 and its exponential mate on homotopy categories. The product comparison commutes with both
 chosen projections. The exponential mate at a retract is invertible whenever it is invertible
-at the ambient space. A section of a constant object also factors through constant points on an
+at the ambient space. For compact exponents this reduces invertibility to the realizations of
+finite simplicial sets. A section of a constant object also factors through constant points on an
 effective-epimorphic family. When the exponential mate is invertible at the chosen source,
 every chart identifies the restricted map with the constant image of a single map of spaces.
 These results are used in the compact-source case of
@@ -67,6 +70,9 @@ open HigherToposTheory.FilteredDiagonalBaseChange
 open HigherToposTheory.ElementaryToposCartesianClosed
 open LeanFormalizations.Quasicategories (IsFinal IsInitial arrowEndpoint
   exists_edge_of_homotopyCategory_hom quasicategory_op)
+open LeanFormalizations.Quasicategories (kanReplacement kanReplacementUnit
+  kanComplex_kanReplacement toKanHomotopyCategory
+  isIso_toKanHomotopyCategory_map_of_anodyneExtensions anodyneExtensions_kanReplacementUnit)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod
 
@@ -1498,6 +1504,39 @@ theorem isIso_expMate_of_retract {Y : SSet.{u + 1}}
       dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app, NatTrans.id_app, Functor.comp_obj]
       rw [← NatTrans.comp_app, hConjY, NatTrans.id_app])
     h2.symm h1.symm
+
+/-- Invertibility of the canonical exponential mate for realizations of finite simplicial sets
+implies its invertibility for every compact space. The retract is formed in the homotopy category
+of spaces using Kan replacement. -/
+theorem isIso_expMate_of_isCompactObject_of_finiteRealizations {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u})
+    (hFinite : ∀ Z : SSet.{u}, Z.Finite →
+      IsIso (expMate q (spaces.ofKan ⟨kanReplacement.obj Z, kanComplex_kanReplacement Z⟩)))
+    {K : spaces.{u} _⦋0⦌} (hK : IsCompactObject.{u + 1, u} K) :
+    IsIso (expMate q K) := by
+  obtain ⟨X, rfl⟩ := spaces.vertexEquiv.symm.surjective K
+  obtain ⟨Z, hZfin, ⟨r⟩⟩ := (isCompactObject_spaces_iff X).1 hK
+  let RZ : KanCat.{u} := ⟨kanReplacement.obj Z, kanComplex_kanReplacement Z⟩
+  let : X.obj.KanComplex := X.property
+  let : (kanReplacement.obj Z).KanComplex := RZ.property
+  have hη : IsIso (toKanHomotopyCategory.map (kanReplacementUnit.app Z)) :=
+    isIso_toKanHomotopyCategory_map_of_anodyneExtensions (anodyneExtensions_kanReplacementUnit Z)
+  let e : toKanHomotopyCategory.obj Z ≅ toKanHomotopyCategory.obj (kanReplacement.obj Z) :=
+    @asIso _ _ _ _ _ hη
+  obtain ⟨i, p, ⟨H⟩⟩ :=
+    (nonempty_retract_toKanHomotopyCategory_iff X.obj (kanReplacement.obj Z)).1
+      ⟨r.trans (Retract.ofIso e)⟩
+  let i' : X ⟶ RZ := ObjectProperty.homMk i
+  let p' : RZ ⟶ X := ObjectProperty.homMk p
+  let r' : Retract (HomotopyCategory.mk (spaces.ofKan X)) (HomotopyCategory.mk (spaces.ofKan RZ)) :=
+    { i := homMk (spacesEdgeOfHom i')
+      r := homMk (spacesEdgeOfHom p')
+      retract := by
+        refine (homMk_simplicialNerveEdge_comp i' p').trans ?_
+        refine ((homMk_spacesEdgeOfHom_eq_iff_homotopy (i' ≫ p') (𝟙 X)).2 ⟨H⟩).trans ?_
+        exact (congrArg homMk (simplicialNerveEdge_id X)).trans (HomotopyCategory.homMk_id _) }
+  have : IsIso (expMate q (spaces.ofKan RZ)) := hFinite Z hZfin
+  exact isIso_expMate_of_retract q r'
 
 end ExponentialComparison
 
