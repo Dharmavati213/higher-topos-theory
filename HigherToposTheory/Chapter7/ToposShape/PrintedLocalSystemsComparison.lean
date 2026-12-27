@@ -1,6 +1,7 @@
 module
 
-public import HigherToposTheory.Chapter7.ToposShape.AlgebraicLocalSystemsProjection
+public import HigherToposTheory.Chapter7.ToposShape.PrintedClassifierProSpaceLimit
+public import HigherToposTheory.Chapter7.ToposShape.SpacesSliceClassifier
 public import HigherToposTheory.Chapter7.ToposShape.CoherentLocalSystemsAdjunction
 import HigherToposTheory.Chapter6.CartesianClassifierUniqueness
 import HigherToposTheory.Chapter6.UniversalArrows
@@ -130,7 +131,8 @@ theorem nonempty_iso_coherentLocalSystems_printedLimit_of_universalArrows
     (W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u}))
     (hW : W.sliceDiagram = (SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop)
     {F : spaces.{u} ⟶ spaces.{u}} (hF : IsProSpace F)
-    (L : CofilteredRTopLimitCone (printedLocalSystemsDiagram F ψ')) :
+    (L : CofilteredRTopLimitCone ((SSet.uliftFunctor.{u + 2, u + 1}).map
+      (proSpaceClassifierProjection F) ≫ (SuppliedRepresentableSliceFunctor.ofLTop ψ').toRTop)) :
     Nonempty (HomotopyCategory.mk
       (coherentLocalSystemsFunctor.{u}.app (op ⦋0⦌) (ULift.up (proVertex F hF))) ≅
       HomotopyCategory.mk L.apex) := by
@@ -147,7 +149,8 @@ theorem nonempty_iso_coherentLocalSystems_printedLimit_of_universalArrows
   rw [hW] at hSlice
   have hFamily := hSlice.trans (areHomotopic_sliceFunctors_of_classifiesTargetEval hψ hψ')
   have hDiagram : AreHomotopic (T.sliceIndex.inducedRTopDiagram
-      coherentLocalSystemsSliceFamily.{u}.supplyReceiver) (U.map e ≫ printedLocalSystemsDiagram F ψ') := by
+      coherentLocalSystemsSliceFamily.{u}.supplyReceiver) (U.map e ≫ U.map (proSpaceClassifierProjection F) ≫
+        (SuppliedRepresentableSliceFunctor.ofLTop ψ').toRTop) := by
     change AreHomotopic (U.map (e ≫ proSpaceClassifierProjection F) ≫
       coherentLocalSystemsSliceFamily.{u}.sliceDiagram)
       (U.map e ≫ U.map (proSpaceClassifierProjection F) ≫
