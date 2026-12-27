@@ -313,6 +313,89 @@ private def bandDescentBaseChangeNatTrans {X : SSet.{u + 1}} [X.Quasicategory]
           simpa only [Category.assoc] using congrArg (fun k ↦ edge a ≫ k ≫ ε b) hNat2
         _ = _ := by rw [hCounitMap]; simp only [Category.assoc] }
 
+set_option maxHeartbeats 850000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The right adjoint to the source slice projection reflects monoid maps from
+the descended band into any discrete group object. -/
+private theorem GerbeBandDescentData.isMonHom_of_map_r {X : SSet.{u + 1}} [X.Quasicategory]
+    {hX : IsInfinityTopos.{u, u + 1} X} {m : ℕ}
+    {f : (unbandedGerbes X (m + 2) : SSet.{u + 1}) _⦋0⦌}
+    (D : GerbeBandDescentData hX m f)
+    {B : (sliceAt X D.band.base) _⦋0⦌}
+    (hB : letI : (sliceAt X D.band.base).Quasicategory := quasicategory_simplicialOvercategory _
+      IsTruncatedObject 0 B)
+    (mB : letI := sliceHomotopyCart hX D.band.base; MonObj (HomotopyCategory.mk B))
+    (φ : HomotopyCategory.mk D.band.sliceVertex ⟶ HomotopyCategory.mk B)
+    (hMap :
+      letI := sliceHomotopyCart hX D.band.base
+      letI := D.piData.cartSlice
+      letI : PreservesLimits (SSet.mapHomotopyCategory D.r) := D.adj.rightAdjoint_preservesLimits
+      letI : (SSet.mapHomotopyCategory D.r).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+      letI := D.band.sliceGrpObj
+      letI := mB
+      let mRA := (SSet.mapHomotopyCategory D.r).monObjObj (X := HomotopyCategory.mk D.band.sliceVertex)
+      let mRB := (SSet.mapHomotopyCategory D.r).monObjObj (X := HomotopyCategory.mk B)
+      @IsMonHom _ _ _ _ _ mRA mRB ((SSet.mapHomotopyCategory D.r).map φ)) :
+    letI := sliceHomotopyCart hX D.band.base
+    @IsMonHom _ _ _ _ _ D.band.sliceGrpObj.toMonObj mB φ := by
+  let S := D.band.base
+  let XS := sliceAt X S
+  let : XS.Quasicategory := quasicategory_simplicialOvercategory _
+  let hXS := isInfinityTopos_simplicialOvercategory hX S
+  let := sliceHomotopyCart hX S
+  let := D.piData.cartSlice
+  let mAf := D.band.sliceGrpObj.toMonObj
+  let : PreservesLimits (SSet.mapHomotopyCategory D.r) := D.adj.rightAdjoint_preservesLimits
+  let : (SSet.mapHomotopyCategory D.r).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+  let := discSliceCart hX S
+  let := discSliceBraided hX S
+  have : PreservesFiniteProducts (discreteObjectsInclusion XS) :=
+    preservesFiniteProducts_discreteObjectsInclusion hXS.connectivityAmbient.admitsFiniteColimits_op
+  let : (discreteObjectsInclusion XS).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+  let ιS := discreteObjectsInclusion XS
+  let rF := SSet.mapHomotopyCategory D.r
+  have hReflectDisc {X₀ : discreteObjectsCategory XS}
+      {u v : ιS.obj X₀ ⟶ HomotopyCategory.mk B}
+      (h : rF.map u = rF.map v) : u = v := by
+    let x₀ : (truncatedObjects 0 XS : SSet.{u + 1}) _⦋0⦌ := HomotopyCategory.objEquiv X₀
+    have hx₀_eq : ιS.obj X₀ = HomotopyCategory.mk x₀.val := by
+      rw [← HomotopyCategory.objEquiv.symm_apply_apply X₀]; rfl
+    have hx₀_trunc : IsTruncatedObject 0 x₀.val := (mem_fullSubcategory_obj_zero _ _).1 x₀.property
+    apply (cancel_epi (eqToHom hx₀_eq.symm)).1
+    apply (D.bijective_map_r hx₀_trunc hB).injective
+    change rF.map (eqToHom hx₀_eq.symm ≫ u) = rF.map (eqToHom hx₀_eq.symm ≫ v)
+    rw [rF.map_comp, rF.map_comp, h]
+  refine @IsMonHom.mk _ _ _ _ _ mAf mB φ ?_ ?_
+  · let eU : ιS.obj (𝟙_ (discreteObjectsCategory XS)) ≅ 𝟙_ XS.HomotopyCategory :=
+      (Functor.Monoidal.εIso ιS).symm
+    apply (cancel_epi eU.hom).1
+    apply hReflectDisc
+    rw [rF.map_comp, rF.map_comp, rF.map_comp]
+    congr 1
+    have h1 := hMap.one_hom
+    change (Functor.LaxMonoidal.ε rF ≫ rF.map (@MonObj.one _ _ _ _ mAf)) ≫ rF.map φ =
+      Functor.LaxMonoidal.ε rF ≫ rF.map (@MonObj.one _ _ _ _ mB) at h1
+    rw [Category.assoc] at h1
+    exact (cancel_epi (Functor.LaxMonoidal.ε rF)).1 h1
+  · let aDisc : discreteObjectsCategory XS := D.band.group.X
+    have haDisc_eq : ιS.obj aDisc = HomotopyCategory.mk D.band.sliceVertex := by
+      rw [← HomotopyCategory.objEquiv.symm_apply_apply aDisc]; rfl
+    let eP : ιS.obj (aDisc ⊗ aDisc) ≅
+        HomotopyCategory.mk D.band.sliceVertex ⊗ HomotopyCategory.mk D.band.sliceVertex :=
+      CartesianMonoidalCategory.prodComparisonIso ιS aDisc aDisc ≪≫
+        tensorIso (eqToIso haDisc_eq) (eqToIso haDisc_eq)
+    apply (cancel_epi eP.hom).1
+    apply hReflectDisc
+    rw [rF.map_comp, rF.map_comp, rF.map_comp, rF.map_comp]
+    congr 1
+    have h1 := hMap.mul_hom
+    change (Functor.LaxMonoidal.μ rF _ _ ≫ rF.map (@MonObj.mul _ _ _ _ mAf)) ≫ rF.map φ =
+      (rF.map φ ⊗ₘ rF.map φ) ≫ Functor.LaxMonoidal.μ rF _ _ ≫ rF.map (@MonObj.mul _ _ _ _ mB) at h1
+    have hNat := Functor.LaxMonoidal.μ_natural rF φ φ
+    apply (cancel_epi (Functor.LaxMonoidal.μ rF _ _)).1
+    have hComp := congrArg (· ≫ rF.map (@MonObj.mul _ _ _ _ mB)) hNat
+    simpa only [Category.assoc] using h1.trans (by simpa only [Category.assoc] using hComp)
+
 end
 
 end HigherToposTheory.RelativeBandFunctor
