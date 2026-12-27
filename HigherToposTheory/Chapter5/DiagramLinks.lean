@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter2.FiberFinalSubcomplex
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionExistence
 public import HigherToposTheory.Chapter5.SectionsOverFinitePosets
 import HigherToposTheory.Chapter2.ArrowBifibrations
@@ -36,7 +37,7 @@ public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open LeanFormalizations.Quasicategories
-  (arrowEndpoint curry_arrowEndpoint leftCylinderEndpoint sectionSpace functionSpaceDiagramPoint
+  (IsFinal arrowEndpoint curry_arrowEndpoint leftCylinderEndpoint sectionSpace functionSpaceDiagramPoint
     sectionSpaceHomEquiv IsKappaSmall)
 open scoped CategoryTheory.Prod Simplicial
 
@@ -149,9 +150,10 @@ section Links
 variable {C X : SSet.{u}} (J : C ⟶ X)
 
 /-- Triples `(c, x, J c ⟶ x)`. -/
-private abbrev arrowsFrom : SSet.{u} := pullback (arrowEndpoint X 0) J
+abbrev arrowsFrom : SSet.{u} := pullback (arrowEndpoint X 0) J
 
-private abbrev arrowsFromTarget : arrowsFrom J ⟶ X := pullback.fst _ _ ≫ arrowEndpoint X 1
+/-- The target of an arrow whose source lies over the given diagram. -/
+abbrev arrowsFromTarget : arrowsFrom J ⟶ X := pullback.fst _ _ ≫ arrowEndpoint X 1
 
 private theorem isCocartesianFibration_arrowsFromTarget [C.Quasicategory] [X.Quasicategory] :
     IsCocartesianFibration (arrowsFromTarget J) := by
@@ -369,6 +371,88 @@ theorem isColimitDiagram_linkEvaluation_diagrams
   exact (isColimitDiagram_functorSimplicialSet_iff _ fun b ↦ ⟨_, rfl, h b⟩).2 h
 
 end Links
+
+private theorem exists_final_arrowsFromTarget_fiber
+    {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D)
+    (y : D _⦋0⦌)
+    (h : ∃ a : (relativeLink F (SSet.const y : Δ[0] ⟶ D)) _⦋0⦌, IsFinal _ a) :
+    ∃ a : (pullback (arrowsFromTarget F) (SSet.const y : Δ[0] ⟶ D)) _⦋0⦌, IsFinal _ a := by
+  let b : (Δ[0] : SSet.{v}) ⟶ D := SSet.const y
+  let p := isPullback_fiber F b
+  let f : relativeLink F b ⟶ pullback (arrowsFromTarget F) b :=
+    p.lift (pullback.fst _ _ ≫ overcategoryToFixedTargetArrowFiber b)
+      (linkProjection F b) (by rw [Category.assoc, overcategoryToFixedTargetArrowFiber_source,
+        pullback.condition])
+  have hf : categoricalEquivalences f := categoricalEquivalences_link p
+  let : (relativeLink F b).Quasicategory := quasicategory_relativeLink F b
+  let : (pullback (arrowsFromTarget F) b).Quasicategory := quasicategory_fiber F b
+  obtain ⟨a, ha⟩ := h
+  refine ⟨f.app (op ⦋0⦌) a, ?_⟩
+  rw [← SimplicialMap.isHFinal_iff_isFinal]
+  exact (SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences f hf) a).2
+      ((SimplicialMap.isHFinal_iff_isFinal a).2 ha)
+
+/-- Final vertices in the pointwise right commas of a diagram assemble into a single family
+of arrows over the diagram, with a final vertex in each target fiber. -/
+theorem exists_arrowFamily_of_finalRelativeLinks
+    {C D A : SSet.{v}} [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D) (J : A ⟶ D)
+    (h : ∀ a : A _⦋0⦌, ∃ z : (relativeLink F
+      (SSet.const (J.app (op ⦋0⦌) a) : Δ[0] ⟶ D)) _⦋0⦌, IsFinal _ z) :
+    ∃ k : A ⟶ arrowsFrom F, k ≫ arrowsFromTarget F = J ∧
+      ∀ a : A _⦋0⦌, IsFiberFinal (arrowsFromTarget F) (k.app (op ⦋0⦌) a) := by
+  let q := arrowsFromTarget F
+  let p := pullback.snd q J
+  have hp := isCocartesianFibration_of_isPullback (IsPullback.of_hasPullback q J)
+    (isCocartesianFibration_arrowsFromTarget F)
+  have pb (a : A _⦋0⦌) : IsPullback
+      (pullback.fst p (SSet.const a : Δ[0] ⟶ A) ≫ pullback.fst q J)
+      (pullback.snd p (SSet.const a)) q (SSet.const (J.app (op ⦋0⦌) a)) := by
+    rw [← SSet.const_comp a J]
+    exact (IsPullback.of_hasPullback p (SSet.const a : Δ[0] ⟶ A)).paste_horiz
+      (IsPullback.of_hasPullback q J)
+  let iso (a : A _⦋0⦌) := (pb a).isoPullback
+  have hFinal (a : A _⦋0⦌) : ∃ z : (pullback p (SSet.const a : Δ[0] ⟶ A)) _⦋0⦌,
+      SimplicialMap.IsHFinal z := by
+    obtain ⟨z, hz⟩ := exists_final_arrowsFromTarget_fiber F _ (h a)
+    let : InnerFibration p := ⟨((isCocartesianFibration_iff_shared p).1 hp).1⟩
+    let : (pullback p (SSet.const a : Δ[0] ⟶ A)).Quasicategory :=
+      quasicategory_of_innerFibration (pullback.snd p (SSet.const a))
+    exact ⟨_, (SimplicialMap.isHFinal_iff_isFinal _).2 (hz.map_iso (iso a).symm)⟩
+  have he := hp.trivialKanFibrations_fiberFinalProjection hFinal
+  obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations he
+  let r := s ≫ (fiberFinalSubcomplex p).ι
+  have hr : r ≫ p = 𝟙 A := by simpa only [r, fiberFinalProjection, Category.assoc] using hs
+  let k := r ≫ pullback.fst q J
+  have hk : k ≫ q = J := by
+    change (r ≫ pullback.fst q J) ≫ q = J
+    rw [Category.assoc, pullback.condition, ← Category.assoc]
+    change (r ≫ p) ≫ J = J
+    rw [hr, Category.id_comp]
+  refine ⟨k, hk, fun a ↦ ?_⟩
+  have hra : p.app (op ⦋0⦌) (r.app (op ⦋0⦌) a) = a :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app hr (op ⦋0⦌)) a
+  have hka : q.app (op ⦋0⦌) (k.app (op ⦋0⦌) a) = J.app (op ⦋0⦌) a :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app hk (op ⦋0⦌)) a
+  have hmem : IsFiberFinal p (r.app (op ⦋0⦌) a) :=
+    (mem_fiberFinalSubcomplex_zero p _).1 (s.app (op ⦋0⦌) a).property
+  have hf := (isFiberFinal_iff p hra).1 hmem
+  apply (isFiberFinal_iff q hka).2
+  have ht := hf.map_iso (iso a)
+  convert ht using 1
+  apply SSet.yonedaEquiv.symm.injective
+  apply pullback.hom_ext
+  · simp only [yonedaEquiv_symm_comp, strictFiberVertex_fst]
+    apply SSet.yonedaEquiv.injective
+    rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    change k.app (op ⦋0⦌) a = ((iso a).hom ≫ pullback.fst _ _).app (op ⦋0⦌)
+      (strictFiberVertex p (r.app (op ⦋0⦌) a) hra)
+    rw [(pb a).isoPullback_hom_fst]
+    change k.app (op ⦋0⦌) a = (pullback.fst q J).app (op ⦋0⦌)
+      ((pullback.fst p _).app (op ⦋0⦌) (strictFiberVertex p (r.app (op ⦋0⦌) a) hra))
+    rw [strictFiberVertex_fst]
+    rfl
+  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
 
 end
 
