@@ -146,6 +146,20 @@ theorem isIso_compositeSheafInverseImageAdjunction_unit
     exact h
   exact @IsIso.of_isIso_comp_right _ _ _ _ _ u v hv huv
 
+/-- Before the two canonical equality transports, the composite of the
+presheaf unit and the sheafification unit is invertible. -/
+theorem isIso_compositePresheafInverseImage_unit
+    (hp : SimplicialMap.IsFullyFaithful (sheafPullback p.hom))
+    (B : (sheavesOfSpace Y spaces.{u} : SSet.{u + 1}).HomotopyCategory) :
+    IsIso ((prescribedPresheafInverseImageAdjunction p).unit.app ((hoSheafInclusion Y).obj B) ≫
+      (hoPreimage p).map ((preimageSheafificationAdjunction (X := X)).unit.app
+        ((hoPresheafInverseImage p).obj ((hoSheafInclusion Y).obj B)))) := by
+  have := isIso_compositeSheafInverseImageAdjunction_unit p hp B
+  have h := Functor.map_isIso (hoSheafInclusion Y)
+    ((compositeSheafInverseImageAdjunction p).unit.app B)
+  rw [map_compositeSheafInverseImageAdjunction_unit, ← Category.assoc] at h
+  exact @IsIso.of_isIso_comp_right _ _ _ _ _ _ _ (by infer_instance) h
+
 end
 
 end HigherToposTheory.SpectralQuotientSheafDescent
