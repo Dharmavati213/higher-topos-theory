@@ -158,6 +158,57 @@ private theorem rightFibrationZigzag_oppositeClassifierCoefficients.{w}
       (rightFibrationPointwiseEquivalence_classifierCoefficientPullbackMap (χ ≫ q) (oppositeCoefficient D)))
 
 set_option backward.isDefEq.respectTransparency false in
+/-- Equivalent target points give equivalent representable right fibrations
+over the same quasicategory. -/
+theorem rightFibrationZigzag_overcategory_of_homotopic_points
+    {C : SSet.{v}} [C.Quasicategory] {x₀ x₁ : C _⦋0⦌}
+    (h : AreHomotopic (SSet.const x₀ : (Δ[0] : SSet.{v}) ⟶ C) (SSet.const x₁)) :
+    RightFibrationZigzag
+      (Over.mk (simplicialOvercategoryProjection (SSet.const x₀ : (Δ[0] : SSet.{v}) ⟶ C)))
+      (Over.mk (simplicialOvercategoryProjection (SSet.const x₁ : (Δ[0] : SSet.{v}) ⟶ C))) := by
+  let x : (Δ[0] : SSet.{v}) ⟶ C := SSet.const x₀
+  let x' : (Δ[0] : SSet.{v}) ⟶ C := SSet.const x₁
+  let p := simplicialOvercategoryProjection x
+  let p' := simplicialOvercategoryProjection x'
+  obtain ⟨e, he₀, he₁, he⟩ := exists_equivalenceEdge_of_areHomotopic_const h
+  let T := Over.mk (simplicialOvercategoryProjection e)
+  let P := Over.mk p
+  let P' := Over.mk p'
+  have isoProj {z₀ z₁ : C _⦋0⦌} (h : z₀ = z₁) :
+      (eqToIso (congrArg (fun z ↦ simplicialOvercategory
+        (SSet.const z : (Δ[0] : SSet.{v}) ⟶ C)) h)).hom ≫
+        simplicialOvercategoryProjection (SSet.const z₁) =
+          simplicialOvercategoryProjection (SSet.const z₀) := by
+    subst z₁
+    simp
+  let e₀ := eqToIso (congrArg (fun z ↦ simplicialOvercategory
+    (SSet.const z : (Δ[0] : SSet.{v}) ⟶ C)) he₀)
+  let e₁ := eqToIso (congrArg (fun z ↦ simplicialOvercategory
+    (SSet.const z : (Δ[0] : SSet.{v}) ⟶ C)) he₁)
+  let f : T ⟶ P := Over.homMk (overEdgeToSource e ≫ e₀.hom) (by
+    change (overEdgeToSource e ≫ e₀.hom) ≫ p = simplicialOvercategoryProjection e
+    rw [Category.assoc, isoProj he₀, overEdgeToSource, simplicialOvercategoryRestrict_projection])
+  let f' : T ⟶ P' := Over.homMk (overEdgeToTarget e ≫ e₁.hom) (by
+    change (overEdgeToTarget e ≫ e₁.hom) ≫ p' = simplicialOvercategoryProjection e
+    rw [Category.assoc, isoProj he₁, overEdgeToTarget, simplicialOvercategoryRestrict_projection])
+  have hg₀ : categoricalEquivalences f.left := categoricalEquivalences.comp_mem _ _
+    (categoricalEquivalences_overEdgeToSource e) (categoricalEquivalences.of_isIso e₀.hom)
+  have hg₁ : categoricalEquivalences f'.left := categoricalEquivalences.comp_mem _ _
+    (categoricalEquivalences_overEdgeToTarget_of_invStruct_local e he)
+    (categoricalEquivalences.of_isIso e₁.hom)
+  have hT : rightFibrations T.hom := (isRightFibration_iff_rightFibrations _).1
+    (isRightFibration_simplicialOvercategoryProjection _)
+  have hP : rightFibrations P.hom := (isRightFibration_iff_rightFibrations _).1
+    (isRightFibration_simplicialOvercategoryProjection _)
+  have hP' : rightFibrations P'.hom := (isRightFibration_iff_rightFibrations _).1
+    (isRightFibration_simplicialOvercategoryProjection _)
+  exact (RightFibrationZigzag.of_pointwise hT hP f
+    ((rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hT hP).2
+      (.of_categoricalEquivalences _ hg₀))).symm.trans (RightFibrationZigzag.of_pointwise hT hP' f'
+    ((rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence _ hT hP').2
+      (.of_categoricalEquivalences _ hg₁)))
+
+set_option backward.isDefEq.respectTransparency false in
 private theorem rightFibrationZigzag_coefficient_of_equivalent_vertices.{w}
     {B : SSet.{w + 1}} (χ : B ⟶ catInfinity.{w}.op) (D D' : SmallQuasicategory.{w})
     (h : AreHomotopic (SSet.const (categoricalClassifierVertex D) : (Δ[0] : SSet.{w + 1}) ⟶ _)
@@ -171,49 +222,13 @@ private theorem rightFibrationZigzag_coefficient_of_equivalent_vertices.{w}
   let x' : (Δ[0] : SSet.{w + 1}) ⟶ Cat := SSet.const (categoricalClassifierVertex D')
   let p := simplicialOvercategoryProjection x
   let p' := simplicialOvercategoryProjection x'
-  obtain ⟨e, he₀, he₁, he⟩ := exists_equivalenceEdge_of_areHomotopic_const h
-  let E := Over.mk (simplicialOvercategoryProjection e)
   let P := Over.mk p
   let P' := Over.mk p'
-  have isoProj {z₀ z₁ : Cat _⦋0⦌} (h : z₀ = z₁) :
-      (eqToIso (congrArg (fun z ↦ simplicialOvercategory
-        (SSet.const z : (Δ[0] : SSet.{w + 1}) ⟶ Cat)) h)).hom ≫
-        simplicialOvercategoryProjection (SSet.const z₁) =
-          simplicialOvercategoryProjection (SSet.const z₀) := by
-    subst z₁
-    simp
-  let e₀ := eqToIso (congrArg (fun z ↦ simplicialOvercategory
-    (SSet.const z : (Δ[0] : SSet.{w + 1}) ⟶ Cat)) he₀)
-  let e₁ := eqToIso (congrArg (fun z ↦ simplicialOvercategory
-    (SSet.const z : (Δ[0] : SSet.{w + 1}) ⟶ Cat)) he₁)
-  let f : E ⟶ P := Over.homMk (overEdgeToSource e ≫ e₀.hom) (by
-    change (overEdgeToSource e ≫ e₀.hom) ≫ p = simplicialOvercategoryProjection e
-    rw [Category.assoc, isoProj he₀, overEdgeToSource, simplicialOvercategoryRestrict_projection])
-  let f' : E ⟶ P' := Over.homMk (overEdgeToTarget e ≫ e₁.hom) (by
-    change (overEdgeToTarget e ≫ e₁.hom) ≫ p' = simplicialOvercategoryProjection e
-    rw [Category.assoc, isoProj he₁, overEdgeToTarget, simplicialOvercategoryRestrict_projection])
-  have hg₀ : categoricalEquivalences f.left := categoricalEquivalences.comp_mem _ _
-    (categoricalEquivalences_overEdgeToSource e) (categoricalEquivalences.of_isIso e₀.hom)
-  have hg₁ : categoricalEquivalences f'.left := categoricalEquivalences.comp_mem _ _
-    (categoricalEquivalences_overEdgeToTarget_of_invStruct_local e he)
-    (categoricalEquivalences.of_isIso e₁.hom)
-  have hE : rightFibrations E.hom := (isRightFibration_iff_rightFibrations _).1
-    (isRightFibration_simplicialOvercategoryProjection _)
   have hP : rightFibrations P.hom := (isRightFibration_iff_rightFibrations _).1
     (isRightFibration_simplicialOvercategoryProjection _)
   have hP' : rightFibrations P'.hom := (isRightFibration_iff_rightFibrations _).1
     (isRightFibration_simplicialOvercategoryProjection _)
-  have hF := rightFibrationPointwiseEquivalence_baseChange χ hE hP
-    ((rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence f hE hP).2
-      (.of_categoricalEquivalences _ hg₀))
-  have hF' := rightFibrationPointwiseEquivalence_baseChange χ hE hP'
-    ((rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence f' hE hP').2
-      (.of_categoricalEquivalences _ hg₁))
-  have hZ := (RightFibrationZigzag.of_pointwise
-    (rightFibrations.pullback_snd _ _ hE) (rightFibrations.pullback_snd _ _ hP)
-    ((Over.pullback χ).map f) hF).symm.trans (RightFibrationZigzag.of_pointwise
-    (rightFibrations.pullback_snd _ _ hE) (rightFibrations.pullback_snd _ _ hP')
-    ((Over.pullback χ).map f') hF')
+  have hZ := (rightFibrationZigzag_overcategory_of_homotopic_points h).baseChange χ
   have hQ := MarkedSSet.rightFibrations_coefficientProjection (catInfinity.lift D)
     (cartesianClassifierPullback χ) (cartesianClassifierPullback_rlp χ)
   have hQ' := MarkedSSet.rightFibrations_coefficientProjection (catInfinity.lift D')

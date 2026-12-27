@@ -511,5 +511,53 @@ theorem exists_actualSliceGraphSections :
   obtain ⟨t, ht⟩ := exists_actualSliceGraphTriangle.{u} j l hj₀ hj₁ hl₀ hlq hl hcart
   exact ⟨j, l, t, hj₀, hj₁, hlq, hl, ht⟩
 
+private theorem pre_app_comp_pre_app {A B C E : SSet.{u}} (f : A ⟶ B) (g : B ⟶ C) :
+    (pre g).app E ≫ (pre f).app E = (pre (f ≫ g)).app E := by
+  have hPre {X Y : SSet.{u}} (h : X ⟶ Y) :
+      uncurry ((pre h).app E) = (h ▷ (ihom Y).obj E) ≫ (ihom.ev Y).app E := by
+    rw [← Category.id_comp ((pre h).app E), uncurry_pre_app, uncurry_id_eq_ev]
+  apply uncurry_injective
+  rw [uncurry_pre_app, hPre, hPre, ← Category.assoc, ← comp_whiskerRight]
+
+/-- Restricting the actual graph triangle to identity arrows gives a diagonal
+triangle for the same Cartesian coefficient cylinder. -/
+theorem actualSliceGraphTriangle_restrictIdentity {C : SSet.{u}} :
+    let I := (Δ[1] : SSet.{u})
+    let E := (ihom I).obj C
+    let a := arrowEndpoint C 0
+    let p := arrowEndpoint C 1
+    let r := lift a p
+    let d : C ⟶ E := curry (snd I C)
+    ∀ (j : C ⟶ E) (l : I ⟶ (ihom (C ⊗ C)).obj E)
+      (t : (Δ[2] : SSet.{u}) ⟶ (ihom E).obj E),
+      stdSimplex.δ 0 ≫ t = l ≫ (pre r).app E →
+      stdSimplex.δ 1 ≫ t = curry (actualSliceGraphCylinder j (𝟙 E)) →
+      stdSimplex.δ 2 ≫ t ≫ (ihom E).map p = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint a →
+      let t' := t ≫ (pre d).app E
+      stdSimplex.δ 0 ≫ t' = l ≫ (pre (lift (𝟙 C) (𝟙 C))).app E ∧
+      stdSimplex.δ 1 ≫ t' = actualSliceArrowCounit j ∧
+      stdSimplex.δ 2 ≫ t' ≫ (ihom C).map p = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint (𝟙 C) := by
+  intro I E a p r d j l t h₀ h₁ h₂ t'
+  have hd₀ : d ≫ a = 𝟙 C := by
+    change curry (snd I C) ≫ arrowEndpoint C 0 = _
+    rw [curry_arrowEndpoint, leftCylinderEndpoint, lift_snd]
+  have hd₁ : d ≫ p = 𝟙 C := by
+    change curry (snd I C) ≫ arrowEndpoint C 1 = _
+    rw [curry_arrowEndpoint, leftCylinderEndpoint, lift_snd]
+  have hr : d ≫ r = lift (𝟙 C) (𝟙 C) := by
+    change d ≫ lift a p = _
+    rw [CartesianMonoidalCategory.comp_lift, hd₀, hd₁]
+  refine ⟨?_, ?_, ?_⟩
+  · change stdSimplex.δ 0 ≫ t ≫ (pre d).app E = _
+    rw [← Category.assoc (stdSimplex.δ 0), h₀, Category.assoc, pre_app_comp_pre_app, hr]
+  · change stdSimplex.δ 1 ≫ t ≫ (pre d).app E = _
+    rw [← Category.assoc (stdSimplex.δ 1), h₁]
+    exact actualSliceGraphCylinder_restrictIdentity j
+  · change stdSimplex.δ 2 ≫ (t ≫ (pre d).app E) ≫ (ihom C).map p = _
+    have hNat : (pre d).app E ≫ (ihom C).map p = (ihom E).map p ≫ (pre d).app C :=
+      ((pre d).naturality p).symm
+    rw [Category.assoc t, hNat, ← Category.assoc t, ← Category.assoc (stdSimplex.δ 2),
+      h₂, Category.assoc, functionSpaceDiagramPoint_pre, hd₀]
+
 end
 end HigherToposTheory.ToposShape
