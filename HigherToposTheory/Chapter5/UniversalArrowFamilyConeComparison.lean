@@ -76,7 +76,7 @@ theorem exists_thinFinalArrow_readback {C D : SSet.{v}} [C.Quasicategory] [D.Qua
   intro b r s
   let P₀ (p : (Δ[0] : SSet.{v}) ⟶ D) := Function.Surjective ((overcategoryToFixedTargetArrowFiber p).app (op ⦋0⦌))
   have hsurj : P₀ b := (congrArg P₀ (SSet.yonedaEquiv_symm_zero y)).mp
-    (surjective_overcategoryToFixedTargetArrowFiber_vertex y)
+    (overcategoryToFixedTargetArrowFiber_surjective_vertices y)
   obtain ⟨z, hz, hz'⟩ := exists_finalRelativeLink_preimage F y hsurj w hw h
   let j := simplicialOvercategoryPullbackIsoShared b F
   let z' := j.hom.app (op ⦋0⦌) z
