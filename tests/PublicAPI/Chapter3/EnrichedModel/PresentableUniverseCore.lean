@@ -12,4 +12,4 @@ example : List Lean.Name :=
     ``isStrongGenerator_coreImage, ``isCardinalPresentable_coreImage,
     ``preservesColimitsOfShape_coreImage, ``isCardinalFiltered_coreImage,
     ``exists_cardinalFilteredCoreImagePresentation,
-    ``preservesColimitsOfSize_toContinuousPresheaves]
+    ``preservesColimitsOfSize_toContinuousPresheaves, ``sharedSmallCore, ``sharedSmallCore_rank]

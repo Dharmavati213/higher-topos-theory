@@ -1,11 +1,12 @@
 module
 
-import HigherToposTheory.Chapter3.EnrichedModel.PresentableUniverseCore
+import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementCoreConstruction
 
 /-! The continuous presheaf enlargement of `Type 0` in `Type 1`. -/
 
 open CategoryTheory
 open HigherToposTheory.PresentableUniverseCore
+open HigherToposTheory.EnrichedModel
 
 namespace HigherToposTheory.Examples.PresentableUniverseCore
 
@@ -40,6 +41,11 @@ example :
 
 example : Limits.PreservesColimitsOfSize.{0, 0} J :=
   preservesColimitsOfSize_toContinuousPresheaves.{0, 0} (Type 0) Cardinal.aleph0
+
+example :
+    letI := isCardinalLocallyPresentable_continuousPresheaves.{0, 0} (Type 0) Cardinal.aleph0
+    ∃ h : SharedSmallCore J, h.rank = Cardinal.aleph0 :=
+  ⟨sharedSmallCore.{0, 0} (Type 0) Cardinal.aleph0, sharedSmallCore_rank.{0, 0} (Type 0) Cardinal.aleph0⟩
 
 end
 
