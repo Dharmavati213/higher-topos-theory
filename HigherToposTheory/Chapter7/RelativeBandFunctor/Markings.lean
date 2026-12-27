@@ -1,0 +1,122 @@
+module
+
+import HigherToposTheory.Chapter6.TruncatedArrowSubcategories
+import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter7.BandedGerbeSliceDescent
+import HigherToposTheory.Chapter7.ConnectiveSliceTruncatedDescent
+import HigherToposTheory.Chapter7.GerbeCohomologyClassification
+import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
+
+import HigherToposTheory.Chapter2.CartesianMorphisms
+import HigherToposTheory.Chapter2.NerveTriangleLifts
+import HigherToposTheory.Chapter5.CorrespondenceHomotopyCategories
+import HigherToposTheory.Chapter5.PointwiseLimitDiagrams
+import HigherToposTheory.Chapter6.HomotopyCategoryEvaluation
+import HigherToposTheory.Chapter6.HomotopyGroupMapLaws
+import HigherToposTheory.Chapter6.LimitsInSlices
+import HigherToposTheory.Chapter6.SliceConnectivity
+import HigherToposTheory.Chapter6.SliceProjectionAdjoint
+import HigherToposTheory.Chapter6.SphereEvaluationFunctors
+import HigherToposTheory.Chapter6.ToposSectionProperties
+import HigherToposTheory.Chapter7.ArrowsOverEdge
+import HigherToposTheory.Chapter7.BandedGerbeCompatibility
+import HigherToposTheory.Chapter7.BandedGerbeEMAdapter
+import HigherToposTheory.Chapter7.BandedGerbeMappingSpaces
+import HigherToposTheory.Foundations.NaturalMonoidStructures
+import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
+import all HigherToposTheory.Chapter6.HomotopyGroupMapLaws
+import all HigherToposTheory.Chapter6.LimitsInSlices
+import all HigherToposTheory.Chapter6.SliceConnectivity
+import all HigherToposTheory.Chapter6.SlicePullbackSquares
+import all HigherToposTheory.Chapter7.BandedGerbeCompatibility
+import all HigherToposTheory.Chapter7.BandedGerbeEMAdapter
+import all HigherToposTheory.Chapter7.BandedGerbeSliceDescent
+import all HigherToposTheory.Chapter7.GerbeCohomologyClassification
+import all LeanFormalizations.Quasicategories.CylinderMappingComponents
+
+import all HigherToposTheory.Chapter7.RelativeBandFunctor
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
+public import HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.DescentBaseChange
+
+/-! # Descending a fixed band marking
+
+Descent identifies the marked band with the discrete coefficient in the base slice.
+-/
+
+public section
+
+open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed MorphismProperty
+  Opposite SSet
+open CartesianMonoidalCategory
+open HigherToposTheory.BandedGerbeCompatibility
+open HigherToposTheory.BandedGerbeMappingSpaces
+open HigherToposTheory.BandedGerbeSliceDescent
+open HigherToposTheory.ConnectiveSliceTruncatedDescent
+open HigherToposTheory.GerbeCohomologyClassification
+open HigherToposTheory.LowDegreeNonabelianCohomologyDim
+open LeanFormalizations.Quasicategories
+  (HasSimplicialHomotopyInverse IsFinal arrowEndpoint arrowVertexOfEdge
+    boundaryLastVertex componentSubcomplex componentSubcomplexMap componentSubcomplexMap_ι
+    componentSubcomplex_kanComplex cylinderMappingFiberComponentsEquiv_mk
+    cylinderMappingFiberHomEquiv cylinderMappingFiberVertexEquiv
+    cylinderToPrefixPointJoin_zero_comp_std exists_edge_of_homotopyCategory_hom
+    factors_componentSubcomplex_iff hasSimplicialHomotopyInverse_of_rlp_monomorphisms
+    leftMappingSpace leftMappingSpaceHomEquiv leftMappingSpaceHomEquiv_naturality
+    leftMappingSpaceMap leftMappingSpaceMap_comp leftMappingSpaceMap_homEquiv
+    leftMappingSpaceMap_id leftMappingSpaceToCylinderFiber
+    leftMappingSpaceToCylinderFiber_computation leftMappingSpace_kanComplex
+    mem_componentSubcomplex_iff mem_componentSubcomplex_obj_zero rightFibrations)
+open SSet.HomotopyCategory (homMk)
+open scoped Simplicial CategoryTheory.Prod SSet.modelCategoryQuillen MonObj
+
+universe u v
+
+namespace HigherToposTheory.RelativeBandFunctor
+
+noncomputable section
+
+/-- The comparison of a descended band with a discrete coefficient whose pullback realizes its
+relative homotopy group. -/
+def GerbeBandDescentData.descendMarking {X : SSet.{u + 1}} [X.Quasicategory]
+    {hX : IsInfinityTopos.{u, u + 1} X} {m : ℕ}
+    {f : (unbandedGerbes X (m + 2) : SSet.{u + 1}) _⦋0⦌}
+    (D : GerbeBandDescentData hX m f) {A : (sliceAt X D.band.base) _⦋0⦌}
+    (hA : letI : (sliceAt X D.band.base).Quasicategory := quasicategory_simplicialOvercategory _
+      IsTruncatedObject 0 A)
+    (b : HomotopyCategory.mk D.t ≅
+      (SSet.mapHomotopyCategory D.r).obj (HomotopyCategory.mk A)) :
+    HomotopyCategory.mk D.band.sliceVertex ≅ HomotopyCategory.mk A := by
+  let R := SSet.mapHomotopyCategory D.r
+  let H := D.bijective_map_r D.band.isTruncatedObject_sliceVertex hA
+  let K := D.bijective_map_r hA D.band.isTruncatedObject_sliceVertex
+  let e := D.δ ≪≫ b
+  let u := (Equiv.ofBijective _ H).symm e.hom
+  let v := (Equiv.ofBijective _ K).symm e.inv
+  have hu : R.map u = e.hom := (Equiv.ofBijective _ H).apply_symm_apply e.hom
+  have hv : R.map v = e.inv := (Equiv.ofBijective _ K).apply_symm_apply e.inv
+  refine ⟨u, v, ?_, ?_⟩
+  · apply (D.bijective_map_r D.band.isTruncatedObject_sliceVertex
+      D.band.isTruncatedObject_sliceVertex).injective
+    change R.map (u ≫ v) = R.map (𝟙 _)
+    rw [R.map_comp, R.map_id, hu, hv, e.hom_inv_id]
+  · apply (D.bijective_map_r hA hA).injective
+    change R.map (v ≫ u) = R.map (𝟙 _)
+    rw [R.map_comp, R.map_id, hu, hv, e.inv_hom_id]
+
+/-- Pulling the marking back along the gerbe recovers the given relative homotopy-group
+identification. -/
+theorem GerbeBandDescentData.map_descendMarking_hom {X : SSet.{u + 1}} [X.Quasicategory]
+    {hX : IsInfinityTopos.{u, u + 1} X} {m : ℕ}
+    {f : (unbandedGerbes X (m + 2) : SSet.{u + 1}) _⦋0⦌}
+    (D : GerbeBandDescentData hX m f) {A : (sliceAt X D.band.base) _⦋0⦌}
+    (hA : letI : (sliceAt X D.band.base).Quasicategory := quasicategory_simplicialOvercategory _
+      IsTruncatedObject 0 A)
+    (b : HomotopyCategory.mk D.t ≅
+      (SSet.mapHomotopyCategory D.r).obj (HomotopyCategory.mk A)) :
+    (SSet.mapHomotopyCategory D.r).map (D.descendMarking hA b).hom = D.δ.hom ≫ b.hom :=
+  (Equiv.ofBijective _ (D.bijective_map_r D.band.isTruncatedObject_sliceVertex hA)).apply_symm_apply _
+
+end
+
+end HigherToposTheory.RelativeBandFunctor
