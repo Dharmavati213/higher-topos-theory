@@ -20,6 +20,8 @@ import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
 import LeanFormalizations.Quasicategories.SimplicialJoinSmallness
 -- The private nerve unit formulas compute its values on vertices and edges.
 import all HigherToposTheory.Chapter2.NCategories
+-- Unfold the ambient diagram of a point slice when identifying its circle diagram.
+import all HigherToposTheory.Chapter6.LimitsInSlices
 -- These private facets reduce the projection through `SlicePullback.overMap`
 -- and the component predicate `compositionSummandOfHomPred`.
 import all HigherToposTheory.Chapter7.ArrowsOverEdge
@@ -67,7 +69,7 @@ open HigherToposTheory.UndercategoryMappingFiber
 open LeanFormalizations.Quasicategories
   (HasSimplicialHomotopyInverse IsFinal arrowEndpoint componentSubcomplex
     exists_edge_of_homotopyCategory_hom leftMappingSpace leftMappingSpaceMap
-    simplicialJoinNondegenerateEmbedding)
+    simplicialJoinAssociator simplicialJoinInl_comp_associator simplicialJoinNondegenerateEmbedding)
 open SSet.HomotopyCategory (homMk)
 open scoped Simplicial CategoryTheory.Prod SSet.modelCategoryQuillen
 
@@ -1719,6 +1721,112 @@ theorem isFixedBandComponent_relativeCircle_iff {X : SSet.{u + 1}} [X.Quasicateg
         (NatTrans.congr_app (pullback.condition (f := χ) (g := nerveMap (Over.forget A))) (op ⦋0⦌)) v)
   exact compare (relativeCircleMarkingClassifier_obj hX f) (relativeCircleMarkingClassifier_obj hX g)
     (hMark a) (hMark b) _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- At a gerbe, the relative circle diagram is the ambient diagram of
+the constant circle diagram in the slice over its base. -/
+theorem relativeCircleDiagram_atVertex {X : SSet.{u + 1}} [X.Quasicategory]
+    (f : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌) :
+    let S := (arrowEndpoint X 1).app (op ⦋0⦌) ((unbandedGerbesIncl X 1).app (op ⦋0⦌) f)
+    let v := overcategoryVertex (arrowVertexEdge ((unbandedGerbesIncl X 1).app (op ⦋0⦌) f))
+    relativeCircleDiagram X ≫ evalAtVertex f X =
+      overcategoryJoinDiagram (SSet.const S)
+        (SSet.const v : (∂Δ[2] : SSet.{u + 1}) ⟶ sliceAt X S) := by
+  intro S v
+  let ι := unbandedGerbesIncl X 1
+  let j := (stdSimplex.isTerminalObj₀.from (∂Δ[2] : SSet.{u + 1}))
+  have hconst : (SSet.const v : (∂Δ[2] : SSet.{u + 1}) ⟶ sliceAt X S) =
+      j ≫ SSet.yonedaEquiv.symm v := by
+    rw [SSet.yonedaEquiv_symm_zero, SSet.comp_const]
+  have hr : overcategoryJoinDiagram (SSet.const S) (SSet.yonedaEquiv.symm v) =
+      (simplicialJoinStdIso 0 0).hom ≫
+        SSet.yonedaEquiv.symm (arrowVertexEdge (ι.app (op ⦋0⦌) f)).edge := by
+    change ((simplicialOvercategoryHomEquiv (SSet.const S) (Δ[0] : SSet.{u + 1}))
+      (SSet.yonedaEquiv.symm v)).val = _
+    rw [← simplicialOvercategoryVertexEquiv_apply_val]
+    have hEdge : (overVertexEdgeStruct S v).edge = (arrowVertexEdge (ι.app (op ⦋0⦌) f)).edge :=
+      overVertexEdgeStruct_overcategoryVertex _
+    rw [← hEdge]
+    change _ = (simplicialJoinStdIso 0 0).hom ≫
+      SSet.yonedaEquiv.symm (SSet.yonedaEquiv (overVertexEdge S v))
+    rw [Equiv.symm_apply_apply, overVertexEdge, Iso.hom_inv_id_assoc]
+  rw [hconst, overcategoryJoinDiagram_comp, hr, ← Category.assoc]
+  change _ = relativeCircleShapeProjection ≫
+    SSet.yonedaEquiv.symm (arrowVertexEdge (ι.app (op ⦋0⦌) f)).edge
+  unfold relativeCircleDiagram
+  rw [Category.assoc, comp_evalAtVertex, uncurry_curry, ← Category.assoc (lift _ _)]
+  congr 1
+  rw [Category.assoc, lift_braiding_hom_assoc]
+  have hι : (SSet.const f : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫ ι =
+      SSet.yonedaEquiv.symm (ι.app (op ⦋0⦌) f) := by rw [SSet.const_comp, SSet.yonedaEquiv_symm_zero]
+  have hLift : lift (𝟙 (Δ[1] : SSet.{u + 1})) (SSet.const f) =
+      lift (𝟙 _) (stdSimplex.isTerminalObj₀.from _) ≫
+        ((Δ[1] : SSet.{u + 1}) ◁ (SSet.const f : (Δ[0] : SSet.{u + 1}) ⟶ _)) := by
+    apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.comp_const]
+  rw [hLift, Category.assoc, ← uncurry_natural_left, hι]
+  exact (Equiv.symm_apply_apply _ _).symm
+
+/-- A degree-one gerbe has a circle limit cone in its actual slice whose
+ambient cone is the coherent cone chosen for the marking classifier. -/
+theorem exists_relativeCircleLimitCone_in_slice {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (f : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌) :
+    let S := (arrowEndpoint X 1).app (op ⦋0⦌) ((unbandedGerbesIncl X 1).app (op ⦋0⦌) f)
+    let v := overcategoryVertex (arrowVertexEdge ((unbandedGerbesIncl X 1).app (op ⦋0⦌) f))
+    ∃ q : simplicialLeftCone (∂Δ[2] : SSet.{u + 1}) ⟶ sliceAt X S,
+      simplicialJoinInr _ _ ≫ q = SSet.const v ∧
+      overcategoryAmbientCone (SSet.const S) q =
+        (exists_relativeCircleLimitCone hX).choose ≫ evalAtVertex f X ∧
+      IsLimitDiagram q := by
+  intro S v
+  have h₁ := (exists_relativeCircleLimitCone hX).choose_spec.1
+  have hlim := (exists_relativeCircleLimitCone hX).choose_spec.2.2 f
+  refine exists_limitDiagram_overcategory _ _ ?_ hlim
+  change (simplicialLeftConeDiagram.app relativeCircleShape ≫
+    ((exists_relativeCircleLimitCone hX).choose ≫ evalAtVertex f X)) = _
+  rw [← Category.assoc, h₁]
+  exact relativeCircleDiagram_atVertex f
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem limitConeApex_overcategoryAmbientCone {X K L : SSet.{u + 1}} (p : L ⟶ X)
+    (q : simplicialLeftCone K ⟶ simplicialOvercategory p) :
+    limitConeApex (overcategoryAmbientCone p q) =
+      (simplicialOvercategoryProjection p).app (op ⦋0⦌) (limitConeApex q) := by
+  change SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ overcategoryAmbientCone p q) =
+    (simplicialOvercategoryProjection p).app (op ⦋0⦌) (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q))
+  rw [← SSet.yonedaEquiv_comp, overcategoryAmbientCone_eq]
+  congr 1
+  have aux (U V W : SSet.{u + 1}) :
+      LeanFormalizations.Quasicategories.simplicialJoinInl U
+          (LeanFormalizations.Quasicategories.simplicialJoin V W) ≫ (simplicialJoinAssociator U V W).inv =
+        LeanFormalizations.Quasicategories.simplicialJoinInl U V ≫
+          LeanFormalizations.Quasicategories.simplicialJoinInl
+            (LeanFormalizations.Quasicategories.simplicialJoin U V) W := by
+    rw [Iso.comp_inv_eq, Category.assoc, simplicialJoinInl_comp_associator,
+      LeanFormalizations.Quasicategories.simplicialJoinInl_naturality, Category.id_comp]
+  exact calc
+    _ = (simplicialJoinInl (Δ[0] : SSet.{u + 1}) K ≫ simplicialJoinInl _ L) ≫
+          overcategoryJoinDiagram p q :=
+      congrArg (· ≫ overcategoryJoinDiagram p q) (aux (Δ[0] : SSet.{u + 1}) K L)
+    _ = _ := by
+      rw [Category.assoc, simplicialJoinInl_overcategoryJoinDiagram, Category.assoc]
+      rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The pointwise relative circle apex has the projection of a genuine
+circle-cotensor limit in the slice as its vertex. -/
+theorem exists_relativeCircleApex_in_slice {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (f : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌) :
+    let S := (arrowEndpoint X 1).app (op ⦋0⦌) ((unbandedGerbesIncl X 1).app (op ⦋0⦌) f)
+    let v := overcategoryVertex (arrowVertexEdge ((unbandedGerbesIncl X 1).app (op ⦋0⦌) f))
+    ∃ q : simplicialLeftCone (∂Δ[2] : SSet.{u + 1}) ⟶ sliceAt X S,
+      simplicialJoinInr _ _ ≫ q = SSet.const v ∧ IsLimitDiagram q ∧
+      (relativeCircleApexMap hX).app (op ⦋0⦌) f =
+        (simplicialOvercategoryProjection (SSet.const S)).app (op ⦋0⦌) (limitConeApex q) := by
+  intro S v
+  obtain ⟨q, hq, hamb, hlim⟩ := exists_relativeCircleLimitCone_in_slice hX f
+  refine ⟨q, hq, hlim, ?_⟩
+  rw [relativeCircleApexMap_vertex, ← hamb]
+  exact limitConeApex_overcategoryAmbientCone _ _
 
 end
 

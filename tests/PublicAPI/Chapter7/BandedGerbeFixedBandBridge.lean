@@ -20,4 +20,7 @@ example : List Lean.Name :=
     ``relativeCircleMarkingClassifier_map_edge,
     ``relativeCircleMarks,
     ``relativeCircleMarkOfVertex,
-    ``isFixedBandComponent_relativeCircle_iff]
+    ``isFixedBandComponent_relativeCircle_iff,
+    ``relativeCircleDiagram_atVertex,
+    ``exists_relativeCircleLimitCone_in_slice,
+    ``exists_relativeCircleApex_in_slice]
