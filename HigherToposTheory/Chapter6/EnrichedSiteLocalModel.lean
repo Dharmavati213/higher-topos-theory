@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.CoherentRealizationComponents
 public import HigherToposTheory.Chapter1.CombinatorialModelCategory
 public import HigherToposTheory.Chapter1.EnrichedDiagramClassesComplete
 public import HigherToposTheory.Chapter1.PerfectModelRecognition
@@ -11,10 +12,14 @@ public import HigherToposTheory.Chapter2.SimplicialPresheafProjectiveModel
 public import HigherToposTheory.Chapter3.DiscreteEnrichmentColimits
 public import HigherToposTheory.Chapter6.LocalModelStructure.LocalEquivalences
 public import HigherToposTheory.Chapter6.LocalModelStructure.PushoutStability
+public import LeanFormalizations.Quasicategories.ComponentSubcomplex
 public import Mathlib.AlgebraicTopology.SimplicialSet.AnodyneExtensions.PushoutProduct
 public import Mathlib.AlgebraicTopology.SimplicialSet.Boundary
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.PullbackObjObj
 public import Mathlib.CategoryTheory.Monoidal.Closed.Basic
+public import Mathlib.CategoryTheory.Sites.Sieves.Functoriality
 
+import HigherToposTheory.Chapter1.KanFibrationComponentLifting
 import HigherToposTheory.Chapter1.KanModelStructure
 import HigherToposTheory.Chapter1.WeakSaturationMinimality
 import Mathlib.AlgebraicTopology.ModelCategory.Transport
@@ -23,11 +28,11 @@ import Mathlib.AlgebraicTopology.ModelCategory.Transport
 # Enriched-site local projective model structure and boundary/component receivers (Toward HTT 6.5.2.15)
 
 Toward [HTT Remark 6.5.2.15](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=689)
-(IAS April 9, 2017, printed p. 671 / PDF p. 689; Toën–Vezzosi, *Homotopical Algebraic Geometry I*,
-§3), this module formalizes the enriched local projective model structure on simplicial presheaves
-over a small simplicial category `T` equipped with a Grothendieck topology `τ` on its component
-category `hT = ComponentCategory.{u} T`, together with the native closed-monoidal relative-boundary
-and component-union receivers.
+(IAS April 9, 2017, printed p. 671 / PDF p. 689; cf. Toën–Vezzosi, *Homotopical Algebraic
+Geometry I*, §3, narrowed to the scope verified below), this module formalizes the enriched local
+projective model structure on simplicial presheaves over a small simplicial category `T` equipped
+with a Grothendieck topology `τ` on its component category `hT = ComponentCategory.{u} T`,
+together with the closed-monoidal relative-boundary and component-union receivers.
 
 ## Attribution
 
@@ -35,46 +40,67 @@ All mathematical constructions, receivers, and proof routes in this module follo
 contributions on Hub `#4085`:
 - Closed-monoidal relative-boundary comparison and vertex lifting criterion:
   adapted from `@Yonoha`'s verified receiver in
-  [Hub `#4085#issuecomment-8026493760`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4085#issuecomment-8026493760).
+  [Hub `#4085#issuecomment-8026493760`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4085#issuecomment-8026493760)
+  (implemented via Mathlib's `Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom` and
+  `HigherToposTheory.liftVertexInComponent`).
 - Component-union subcomplex and all-parameter unique lifting receiver:
   adapted from `@Yonoha`'s verified receiver in
   [Hub `#4085#issuecomment-8031321881`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4085#issuecomment-8031321881)
-  (using `LeanFormalizations.Quasicategories.SimplicialComponentCategory`, which adapts the
+  (implemented directly via pinned Shared `LeanFormalizations.Quasicategories.componentSubcomplex`,
+  using `LeanFormalizations.Quasicategories.SimplicialComponentCategory`, which adapts the
   Tau Ceti contributors' `PiZero.lean` under Apache-2.0).
 - Robust pulled-back Grothendieck topology `J₀` on `T₀`, degree-zero restriction `U`,
   saturated-sieve local lifting comparison, inverse-image perfection, and left-proper combinatorial
   enriched local projective model structure:
   formalizing `@Yonoha`'s proof route in
-  [Hub `#4085#issuecomment-8037823267`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4085#issuecomment-8037823267).
+  [Hub `#4085#issuecomment-8037823267`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4085#issuecomment-8037823267)
+  (reusing Book `HigherToposTheory.componentProjection` and Mathlib's `Sieve.functorPushforward` /
+  `Sieve.functorPullback`).
 
 ## Scope
 
 This module proves:
 1. **Closed-monoidal relative-boundary receiver** (`relativeBoundaryComparison`,
+   `relativeBoundaryComparison_eq_pullbackObjObj_π`,
    `hasLiftingProperty_iff_surjective_relativeBoundaryComparison`,
    `hasLiftingProperty_iff_surjective_relativeBoundaryComparison_vertices`,
    `fibration_relativeBoundaryComparison`, `exists_vertex_lift_iff_mem_range_mapπ₀`,
    `hasStrictLift_iff_mem_range_mapπ₀_relativeBoundaryComparison`).
 2. **Component-union & all-parameter unique lifting receiver** (`componentUnion`,
-   `componentUnionPiZeroEquiv`, `existsUnique_lift_componentUnion`,
+   `componentUnion_eq_componentSubcomplex`, `componentUnionPiZeroEquiv`,
+   `componentUnionPiZeroEquiv_eq_componentSubcomplexComponentsEquiv`,
+   `existsUnique_lift_componentUnion`,
    `existsUnique_lift_componentUnion_all_parameters`,
    `existsUnique_lift_componentUnion_stdSimplex_parameters`,
    `hasLiftingProperty_componentUnion_boundary_succ_parameters`,
    `not_hasLiftingProperty_bot_componentUnion_empty`).
 3. **Robust vertex topology & degree-zero restriction** (`vertexToComponentFunctor`,
-   `robustVertexTopology`, `sievePreimage_mem_robustVertexTopology_iff`,
+   `vertexToComponentFunctor_eq_componentProjection`, `sieveImage`,
+   `sieveImage_eq_functorPushforward`, `mem_sieveImage_iff`, `sievePreimage`,
+   `sievePreimage_eq_functorPullback`, `robustVertexTopology`,
+   `sievePreimage_mem_robustVertexTopology_iff`,
    `vertexEnrichmentCounit`, `degreeZeroRestriction`, `preservesColimitsOfSize_degreeZeroRestriction`).
-4. **Enriched local weak equivalences & HAG I Lemma 3.3.3 saturated-sieve criterion**
-   (`enrichedLocalWeakEquivalences`, `enrichedLocalWeakEquivalences_iff_hasLocalSimplicialLifts`,
+4. **Enriched local weak equivalences & strict boundary-lifting criterion for projective fibrations
+   between projectively fibrant presheaves** (`enrichedLocalWeakEquivalences`,
+   `enrichedLocalWeakEquivalences_iff_hasLocalSimplicialLifts`,
    `hasStrictLift_iff_of_homMk_eq`, `enrichedLocalWeakEquivalences_iff_sieveImage_mem`).
+   This strict boundary-lifting characterization applies specifically to projective fibrations
+   between projectively fibrant enriched presheaves (narrowed from the broader discussion in
+   Toën–Vezzosi, *HAG I*, §3.3).
 5. **Existence of the left-proper combinatorial enriched local projective model structure**
    (`isPerfectMorphismClass_enrichedLocalWeakEquivalences`,
-   `exists_simplicialDiagramLocalProjectiveModel`, `exists_enrichedLocalProjectiveModelCategory`).
+   `exists_simplicialDiagramLocalProjectiveModel`, `exists_enrichedLocalProjectiveModelCategory`),
+   constructed via `robustVertexTopology`, `degreeZeroRestriction`, inverse-image perfection
+   (HTT Corollary A.2.6.14), and HTT Proposition A.2.6.15.
 
-The full printed HTT Remark `6.5.2.15` equivalence `N(A°) ≃ Shv_J(N_hc(T^fib))^∧` remains open
-under `#4085` (requiring the unrestricted enriched prestack comparison `Θ` preserving
-representables and evaluation maps, general ∞-site sheafification, and hypercompletion comparison).
-Row `6.5.2.15` in `docs/ledger.csv` therefore remains `planned`.
+**Open scope (not proved here):**
+- Identifying this enriched local projective model structure as the left Bousfield localization at
+  hypercovers (cf. Toën–Vezzosi, *HAG I*, §3.4) remains open.
+- The equivalence with hypercomplete sheaves `N(A°) ≃ Shv_J(N_hc(T^fib))^∧` in HTT Remark
+  `6.5.2.15` remains open (requiring hypercover localization, the unrestricted enriched prestack
+  comparison `Θ` preserving representables and evaluation maps, general ∞-site sheafification, and
+  hypercompletion comparison).
+- Row `6.5.2.15` in `docs/ledger.csv` therefore remains `planned`.
 -/
 
 public section
@@ -107,25 +133,35 @@ lemma curry'_pre {A K E : C} (i : A ⟶ K) (f : K ⟶ E) :
 variable [HasPullbacks C]
 
 /-- The pullback target `E^A ×_{B^A} B^K` of the relative-boundary comparison map for
-`i : A ⟶ K` and `p : E ⟶ B`. -/
+`i : A ⟶ K` and `p : E ⟶ B`, definitionally equal to
+`(Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p).pt`. -/
 abbrev relativeBoundaryTarget {A K E B : C} (i : A ⟶ K) (p : E ⟶ B) : C :=
   pullback ((ihom A).map p) ((pre i).app B)
 
 /-- The canonical relative-boundary comparison morphism `E^K ⟶ E^A ×_{B^A} B^K` formed from
-restriction along `i` and postcomposition with `p`. -/
+restriction along `i` and postcomposition with `p`, implemented directly as Mathlib's
+pullback-hom projection
+`(Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p).π`. -/
 @[expose] def relativeBoundaryComparison {A K E B : C} (i : A ⟶ K) (p : E ⟶ B) :
     (ihom K).obj E ⟶ relativeBoundaryTarget i p :=
-  pullback.lift ((pre i).app E) ((ihom K).map p) ((pre i).naturality p).symm
+  (Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p).π
+
+/-- `relativeBoundaryComparison i p` agrees definitionally with Mathlib's pullback-hom projection
+`(Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p).π`. -/
+lemma relativeBoundaryComparison_eq_pullbackObjObj_π {A K E B : C} (i : A ⟶ K) (p : E ⟶ B) :
+    relativeBoundaryComparison i p =
+      (Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p).π :=
+  rfl
 
 @[reassoc (attr := simp)]
 lemma relativeBoundaryComparison_fst {A K E B : C} (i : A ⟶ K) (p : E ⟶ B) :
-    relativeBoundaryComparison i p ≫ pullback.fst _ _ = (pre i).app E := by
-  simp [relativeBoundaryComparison]
+    relativeBoundaryComparison i p ≫ pullback.fst _ _ = (pre i).app E :=
+  (Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p).π_fst
 
 @[reassoc (attr := simp)]
 lemma relativeBoundaryComparison_snd {A K E B : C} (i : A ⟶ K) (p : E ⟶ B) :
-    relativeBoundaryComparison i p ≫ pullback.snd _ _ = (ihom K).map p := by
-  simp [relativeBoundaryComparison]
+    relativeBoundaryComparison i p ≫ pullback.snd _ _ = (ihom K).map p :=
+  (Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p).π_snd
 
 /-- The point `𝟙_ C ⟶ E^A ×_{B^A} B^K` classifying a commuting square `a ≫ p = i ≫ b`. -/
 @[expose] def relativeBoundarySquarePoint {A K E B : C} (i : A ⟶ K) (p : E ⟶ B)
@@ -271,80 +307,9 @@ theorem hasStrictLift_iff_exists_relativeBoundaryComparison_vertex
 boundary comparison morphism `relativeBoundaryComparison i p` is a Kan fibration. -/
 theorem fibration_relativeBoundaryComparison {A K E B : SSet.{u}} (i : A ⟶ K) (p : E ⟶ B)
     [Mono i] [Fibration p] :
-    Fibration (relativeBoundaryComparison i p) := by
-  let sq := Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p
-  have hπ : Fibration sq.π := SSet.fibration_pullbackObjObjπ sq
-  have heq : relativeBoundaryComparison i p = sq.π := by
-    apply pullback.hom_ext
-    · rw [relativeBoundaryComparison_fst]; exact sq.π_fst.symm
-    · rw [relativeBoundaryComparison_snd]; exact sq.π_snd.symm
-  rwa [heq]
-
-/-- Lifting a `1`-simplex forward along a Kan fibration via the outer horn `Λ[1, 0]`. -/
-private lemma exists_vertex_lift_of_edge_forward {X Y : SSet.{u}} (q : X ⟶ Y) [Fibration q]
-    {y₁ y₂ : Y _⦋0⦌} (e : Y.Edge y₁ y₂) (x₁ : X _⦋0⦌) (hx₁ : q.app (op ⦋0⦌) x₁ = y₁) :
-    ∃ x₂ : X _⦋0⦌, q.app (op ⦋0⦌) x₂ = y₂ := by
-  have hsq : SSet.const x₁ ≫ q = (SSet.horn.{u} 1 0).ι ≫ SSet.yonedaEquiv.symm e.edge := by
-    apply SSet.horn.hom_ext
-    intro j hj
-    have hj1 : j = 1 := by fin_cases j <;> simp_all
-    subst hj1
-    rw [← SSet.horn.yonedaEquiv_ι (0 : Fin 2) 1 hj, ← SSet.yonedaEquiv_comp,
-      ← SSet.yonedaEquiv_comp, ← Category.assoc, ← Category.assoc, SSet.horn.ι_ι,
-      SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, e.src_eq,
-      SSet.yonedaEquiv_comp]
-    change q.app (op ⦋0⦌) (SSet.yonedaEquiv ((SSet.horn.ι (0 : Fin 2) 1 hj) ≫ SSet.const x₁)) = y₁
-    have hconst : (SSet.horn.ι (0 : Fin 2) 1 hj) ≫ SSet.const x₁ = SSet.const x₁ := by
-      ext d s; rfl
-    rw [hconst, SSet.yonedaEquiv_const, hx₁]
-  let sq : CommSq (SSet.const x₁) (SSet.horn.{u} 1 0).ι q (SSet.yonedaEquiv.symm e.edge) :=
-    ⟨hsq⟩
-  have hlift : HasLiftingProperty (SSet.horn.{u} 1 0).ι q :=
-    (SSet.modelCategoryQuillen.fibration_iff q).1 inferInstance _
-      (SSet.modelCategoryQuillen.horn_ι_mem_J 1 0)
-  let _ := hlift
-  refine ⟨X.δ 0 (SSet.yonedaEquiv sq.lift), ?_⟩
-  have h := congrArg (fun k : (Δ[1] : SSet.{u}) ⟶ Y ↦ Y.δ 0 (SSet.yonedaEquiv k)) sq.fac_right
-  rw [Equiv.apply_symm_apply, e.tgt_eq] at h
-  have hnat := ConcreteCategory.congr_hom (q.naturality (SimplexCategory.δ (0 : Fin 2)).op)
-    (SSet.yonedaEquiv sq.lift)
-  change q.app (op ⦋0⦌) (X.δ 0 (SSet.yonedaEquiv sq.lift)) =
-    Y.δ 0 (q.app (op ⦋1⦌) (SSet.yonedaEquiv sq.lift)) at hnat
-  rw [hnat, ← SSet.yonedaEquiv_comp]
-  exact h
-
-/-- Lifting a `1`-simplex backward along a Kan fibration via the outer horn `Λ[1, 1]`. -/
-private lemma exists_vertex_lift_of_edge_backward {X Y : SSet.{u}} (q : X ⟶ Y) [Fibration q]
-    {y₁ y₂ : Y _⦋0⦌} (e : Y.Edge y₁ y₂) (x₂ : X _⦋0⦌) (hx₂ : q.app (op ⦋0⦌) x₂ = y₂) :
-    ∃ x₁ : X _⦋0⦌, q.app (op ⦋0⦌) x₁ = y₁ := by
-  have hsq : SSet.const x₂ ≫ q = (SSet.horn.{u} 1 1).ι ≫ SSet.yonedaEquiv.symm e.edge := by
-    apply SSet.horn.hom_ext
-    intro j hj
-    have hj0 : j = 0 := by fin_cases j <;> simp_all
-    subst hj0
-    rw [← SSet.horn.yonedaEquiv_ι (1 : Fin 2) 0 hj, ← SSet.yonedaEquiv_comp,
-      ← SSet.yonedaEquiv_comp, ← Category.assoc, ← Category.assoc, SSet.horn.ι_ι,
-      SSet.stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, e.tgt_eq,
-      SSet.yonedaEquiv_comp]
-    change q.app (op ⦋0⦌) (SSet.yonedaEquiv ((SSet.horn.ι (1 : Fin 2) 0 hj) ≫ SSet.const x₂)) = y₂
-    have hconst : (SSet.horn.ι (1 : Fin 2) 0 hj) ≫ SSet.const x₂ = SSet.const x₂ := by
-      ext d s; rfl
-    rw [hconst, SSet.yonedaEquiv_const, hx₂]
-  let sq : CommSq (SSet.const x₂) (SSet.horn.{u} 1 1).ι q (SSet.yonedaEquiv.symm e.edge) :=
-    ⟨hsq⟩
-  have hlift : HasLiftingProperty (SSet.horn.{u} 1 1).ι q :=
-    (SSet.modelCategoryQuillen.fibration_iff q).1 inferInstance _
-      (SSet.modelCategoryQuillen.horn_ι_mem_J 1 1)
-  let _ := hlift
-  refine ⟨X.δ 1 (SSet.yonedaEquiv sq.lift), ?_⟩
-  have h := congrArg (fun k : (Δ[1] : SSet.{u}) ⟶ Y ↦ Y.δ 1 (SSet.yonedaEquiv k)) sq.fac_right
-  rw [Equiv.apply_symm_apply, e.src_eq] at h
-  have hnat := ConcreteCategory.congr_hom (q.naturality (SimplexCategory.δ (1 : Fin 2)).op)
-    (SSet.yonedaEquiv sq.lift)
-  change q.app (op ⦋0⦌) (X.δ 1 (SSet.yonedaEquiv sq.lift)) =
-    Y.δ 1 (q.app (op ⦋1⦌) (SSet.yonedaEquiv sq.lift)) at hnat
-  rw [hnat, ← SSet.yonedaEquiv_comp]
-  exact h
+    Fibration (relativeBoundaryComparison i p) :=
+  SSet.fibration_pullbackObjObjπ
+    (Functor.PullbackObjObj.ofHasPullback MonoidalClosed.internalHom i p)
 
 /-- For a Kan fibration `q : X ⟶ Y`, a vertex `y : Y _⦋0⦌` admits a strict preimage vertex along
 `q` if and only if its connected component lies in the image of `mapπ₀ q`. -/
@@ -355,21 +320,8 @@ theorem exists_vertex_lift_iff_mem_range_mapπ₀ {X Y : SSet.{u}} (q : X ⟶ Y)
   · rintro ⟨x, rfl⟩
     exact ⟨π₀.mk x, rfl⟩
   · rintro ⟨c, hc⟩
-    obtain ⟨x₀, rfl⟩ := π₀.mk_surjective c
-    have hrel : Relation.EqvGen (π₀Rel (X := Y)) (q.app (op ⦋0⦌) x₀) y :=
-      (π₀.mk_eq_mk_iff _ _).1 hc
-    have hstep : ∀ {a b : Y _⦋0⦌}, Relation.EqvGen (π₀Rel (X := Y)) a b →
-        ((∃ x : X _⦋0⦌, q.app (op ⦋0⦌) x = a) ↔ (∃ x : X _⦋0⦌, q.app (op ⦋0⦌) x = b)) := by
-      intro a b hr
-      induction hr with
-      | rel u v h =>
-          obtain ⟨e⟩ := h
-          exact ⟨fun ⟨x, hx⟩ ↦ exists_vertex_lift_of_edge_forward q e x hx,
-            fun ⟨x, hx⟩ ↦ exists_vertex_lift_of_edge_backward q e x hx⟩
-      | refl _ => exact Iff.rfl
-      | symm _ _ _ ih => exact ih.symm
-      | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
-    exact (hstep hrel).1 ⟨x₀, rfl⟩
+    obtain ⟨x, hx, -⟩ := HigherToposTheory.liftVertexInComponent q c hc
+    exact ⟨x, hx⟩
 
 /-- For a Kan fibration `p : E ⟶ B`, a boundary square `(u, v)` admits a strict simplicial lift if
 and only if the connected component of its classifying vertex lies in the image of
@@ -397,23 +349,19 @@ universe u
 variable {X A B K : SSet.{u}}
 
 /-- The subcomplex of `X` consisting of all simplices whose vertices lie in the selected set `S`
-of connected components of `X`. -/
-@[expose] def componentUnion (X : SSet.{u}) (S : Set (π₀ X)) : X.Subcomplex where
-  obj n := {x | ∀ v : n ⟶ op ⦋0⦌, π₀.mk (X.map v x) ∈ S}
-  map f := by
-    intro x hx v
-    rw [← Functor.map_comp_apply]
-    exact hx (f ≫ v)
+of connected components of `X`, implemented directly via the pinned Shared
+`LeanFormalizations.Quasicategories.componentSubcomplex`. -/
+@[expose] def componentUnion (X : SSet.{u}) (S : Set (π₀ X)) : X.Subcomplex :=
+  LeanFormalizations.Quasicategories.componentSubcomplex (X := X) (· ∈ S)
+
+/-- `componentUnion X S` agrees definitionally with the pinned Shared `componentSubcomplex`. -/
+lemma componentUnion_eq_componentSubcomplex (X : SSet.{u}) (S : Set (π₀ X)) :
+    componentUnion X S = LeanFormalizations.Quasicategories.componentSubcomplex (X := X) (· ∈ S) :=
+  rfl
 
 lemma mem_componentUnion_vertex (S : Set (π₀ X)) (x : X _⦋0⦌) :
-    x ∈ (componentUnion X S).obj (op ⦋0⦌) ↔ π₀.mk x ∈ S := by
-  constructor
-  · intro h
-    simpa using h (𝟙 _)
-  · intro h v
-    have he : v = 𝟙 _ := Subsingleton.elim _ _
-    subst v
-    simpa using h
+    x ∈ (componentUnion X S).obj (op ⦋0⦌) ↔ π₀.mk x ∈ S :=
+  LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero (· ∈ S) x
 
 lemma range_le_componentUnion_iff (g : B ⟶ X) (S : Set (π₀ X)) :
     Subcomplex.range g ≤ componentUnion X S ↔ ∀ q : π₀ B, mapπ₀ g q ∈ S := by
@@ -424,15 +372,14 @@ lemma range_le_componentUnion_iff (g : B ⟶ X) (S : Set (π₀ X)) :
   · intro h n y hy
     obtain ⟨b, rfl⟩ := hy
     intro v
-    have he := ConcreteCategory.congr_hom (g.naturality v) b
-    change g.app _ (B.map v b) = X.map v (g.app _ b) at he
+    have he := ConcreteCategory.congr_hom (g.naturality v.op) b
+    change g.app _ (B.map v.op b) = X.map v.op (g.app _ b) at he
     rw [← he]
-    exact h (π₀.mk (B.map v b))
+    exact h (π₀.mk (B.map v.op b))
 
 lemma mapπ₀_componentUnion_ι_mem (S : Set (π₀ X)) (q : π₀ (componentUnion X S).toSSet) :
-    mapπ₀ (componentUnion X S).ι q ∈ S := by
-  induction q using π₀.rec with
-  | mk b => exact (mem_componentUnion_vertex S b.val).1 b.property
+    mapπ₀ (componentUnion X S).ι q ∈ S :=
+  (LeanFormalizations.Quasicategories.componentSubcomplex_mem_range_mapπ₀_iff (· ∈ S) _).1 ⟨q, rfl⟩
 
 /-- Any commuting square from a `π₀`-surjective morphism `i : A ⟶ B` into the component-union
 inclusion `(componentUnion X S).ι` admits a unique diagonal lift. -/
@@ -531,64 +478,32 @@ theorem piZero_map_vertex_eq (n : ℕ) (x : X _⦋n⦌) (v w : op ⦋n⦌ ⟶ op
 
 lemma mem_componentUnion_iff_vertex (S : Set (π₀ X)) (n : ℕ) (x : X _⦋n⦌)
     (v : op ⦋n⦌ ⟶ op ⦋0⦌) :
-    x ∈ (componentUnion X S).obj (op ⦋n⦌) ↔ π₀.mk (X.map v x) ∈ S := by
-  refine ⟨fun h ↦ h v, fun h w ↦ ?_⟩
-  rwa [← piZero_map_vertex_eq n x v w]
-
-private def componentVertex (S : Set (π₀ X)) (x : X _⦋0⦌) (hx : π₀.mk x ∈ S) :
-    (componentUnion X S).toSSet _⦋0⦌ :=
-  ⟨x, (mem_componentUnion_vertex S x).2 hx⟩
-
-private lemma componentRel_lift (S : Set (π₀ X)) {x y : X _⦋0⦌}
-    (e : X.Edge x y) (hx : π₀.mk x ∈ S) (hy : π₀.mk y ∈ S) :
-    π₀.mk (componentVertex S x hx) = π₀.mk (componentVertex S y hy) := by
-  have he : e.edge ∈ (componentUnion X S).obj (op ⦋1⦌) :=
-    (mem_componentUnion_iff_vertex S 1 e.edge (SimplexCategory.δ (1 : Fin 2)).op).2 (by
-      change π₀.mk (X.δ 1 e.edge) ∈ S
-      rw [e.src_eq]
-      exact hx)
-  exact π₀.sound (Edge.mk ⟨e.edge, he⟩ (Subtype.ext e.src_eq) (Subtype.ext e.tgt_eq))
-
-private lemma componentEqvGen_lift (S : Set (π₀ X)) {x y : X _⦋0⦌}
-    (h : Relation.EqvGen (π₀Rel (X := X)) x y) :
-    ∀ (hx : π₀.mk x ∈ S) (hy : π₀.mk y ∈ S),
-      π₀.mk (componentVertex S x hx) = π₀.mk (componentVertex S y hy) := by
-  induction h with
-  | rel a b h => intro ha hb; obtain ⟨e⟩ := h; exact componentRel_lift S e ha hb
-  | refl a => intro ha hb; rfl
-  | symm a b _ ih => intro ha hb; exact (ih hb ha).symm
-  | trans a b c h₁ _ ih₁ ih₂ =>
-      intro ha hc
-      have hb : π₀.mk b ∈ S := by rwa [← (π₀.mk_eq_mk_iff a b).2 h₁]
-      exact (ih₁ ha hb).trans (ih₂ hb hc)
+    x ∈ (componentUnion X S).obj (op ⦋n⦌) ↔ π₀.mk (X.map v x) ∈ S :=
+  LeanFormalizations.Quasicategories.mem_componentSubcomplex_iff (· ∈ S) x v.unop
 
 theorem injective_mapπ₀_componentUnion_ι (S : Set (π₀ X)) :
-    Function.Injective (mapπ₀ (componentUnion X S).ι) := by
-  intro a b h
-  induction a using π₀.rec with
-  | mk a =>
-    induction b using π₀.rec with
-    | mk b =>
-      exact componentEqvGen_lift S ((π₀.mk_eq_mk_iff a.val b.val).1 h)
-        ((mem_componentUnion_vertex S a.val).1 a.property)
-        ((mem_componentUnion_vertex S b.val).1 b.property)
+    Function.Injective (mapπ₀ (componentUnion X S).ι) :=
+  LeanFormalizations.Quasicategories.componentSubcomplex_mapπ₀_injective (· ∈ S)
 
 /-- The connected components of `componentUnion X S` identify canonically with `S ⊆ π₀ X` via
-`mapπ₀ (componentUnion X S).ι`. -/
+`mapπ₀ (componentUnion X S).ι`, implemented directly as
+`LeanFormalizations.Quasicategories.componentSubcomplexComponentsEquiv`. -/
 @[expose] def componentUnionPiZeroEquiv (S : Set (π₀ X)) :
     π₀ (componentUnion X S).toSSet ≃ S :=
-  Equiv.ofBijective (fun q ↦ ⟨mapπ₀ (componentUnion X S).ι q, mapπ₀_componentUnion_ι_mem S q⟩)
-    ⟨fun _ _ h ↦ injective_mapπ₀_componentUnion_ι S (congrArg Subtype.val h), by
-      intro c
-      obtain ⟨x, hx⟩ := π₀.mk_surjective c.val
-      have hs : π₀.mk x ∈ S := by rw [hx]; exact c.property
-      exact ⟨π₀.mk (componentVertex S x hs), Subtype.ext hx⟩⟩
+  LeanFormalizations.Quasicategories.componentSubcomplexComponentsEquiv (X := X) (· ∈ S)
+
+/-- `componentUnionPiZeroEquiv S` agrees definitionally with
+`componentSubcomplexComponentsEquiv (· ∈ S)`. -/
+lemma componentUnionPiZeroEquiv_eq_componentSubcomplexComponentsEquiv (S : Set (π₀ X)) :
+    componentUnionPiZeroEquiv S =
+      LeanFormalizations.Quasicategories.componentSubcomplexComponentsEquiv (X := X) (· ∈ S) :=
+  rfl
 
 @[simp]
 lemma componentUnionPiZeroEquiv_apply_val (S : Set (π₀ X))
     (q : π₀ (componentUnion X S).toSSet) :
     (componentUnionPiZeroEquiv S q).val = mapπ₀ (componentUnion X S).ι q :=
-  rfl
+  LeanFormalizations.Quasicategories.componentSubcomplexComponentsEquiv_val (· ∈ S) q
 
 theorem existsUnique_lift_componentUnion_stdSimplex_parameters (S : Set (π₀ X)) (n m : ℕ)
     (i : A ⟶ (Δ[n] : SSet.{u})) [A.Nonempty]
@@ -657,13 +572,16 @@ abbrev vertexCategory : Cat.{u, u} :=
     (y : ComponentCategory.{u} T) : vertexCategory T := y
 
 /-- The full, identity-on-objects component functor `q : T₀ ⥤ ComponentCategory.{u} T` sending each
-`0`-simplex of a hom space to its connected component. -/
+`0`-simplex of a hom space to its connected component, implemented directly as the Book's
+`HigherToposTheory.componentProjection T`. -/
 @[expose] def vertexToComponentFunctor :
-    vertexCategory T ⥤ ComponentCategory.{u} T where
-  obj x := of (C := T) (ofVertex x)
-  map f := homMk (C := T) f
-  map_id x := homMk_id (C := T) (ofVertex x)
-  map_comp f g := (homMk_comp (C := T) f g).symm
+    vertexCategory T ⥤ ComponentCategory.{u} T :=
+  componentProjection T
+
+/-- `vertexToComponentFunctor T` agrees definitionally with `HigherToposTheory.componentProjection T`. -/
+lemma vertexToComponentFunctor_eq_componentProjection :
+    vertexToComponentFunctor T = componentProjection T :=
+  rfl
 
 @[simp]
 lemma vertexToComponentFunctor_obj (x : vertexCategory T) :
@@ -680,37 +598,51 @@ vertex. -/
 instance full_vertexToComponentFunctor : (vertexToComponentFunctor T).Full where
   map_surjective {x y} α := homMk_surjective (C := T) (ofVertex x) (ofVertex y) α
 
-/-- Direct image of a sieve on `vertexCategory T` along `vertexToComponentFunctor T`. Because the
-component functor is full and identity on objects, this direct image is already a sieve on
-`ComponentCategory.{u} T`. -/
+/-- Direct image of a sieve on `vertexCategory T` along `vertexToComponentFunctor T`, implemented
+directly as Mathlib's `Sieve.functorPushforward (vertexToComponentFunctor T) R`. -/
 @[expose] def sieveImage {x : vertexCategory T} (R : Sieve x) :
-    Sieve ((vertexToComponentFunctor T).obj x) where
-  arrows y β := ∃ f : componentToVertex y ⟶ x,
-    (vertexToComponentFunctor T).map f = β ∧ R.arrows f
-  downward_closed := by
-    rintro y z β ⟨f, rfl, hf⟩ γ
-    obtain ⟨g, rfl⟩ :=
-      (vertexToComponentFunctor T).map_surjective (X := componentToVertex z)
-        (Y := componentToVertex y) γ
-    refine ⟨g ≫ f, ?_, R.downward_closed hf g⟩
-    exact (vertexToComponentFunctor T).map_comp g f
+    Sieve ((vertexToComponentFunctor T).obj x) :=
+  Sieve.functorPushforward (vertexToComponentFunctor T) R
+
+/-- `sieveImage T R` agrees definitionally with Mathlib's `Sieve.functorPushforward`. -/
+lemma sieveImage_eq_functorPushforward {x : vertexCategory T} (R : Sieve x) :
+    sieveImage T R = Sieve.functorPushforward (vertexToComponentFunctor T) R :=
+  rfl
+
+/-- Because `vertexToComponentFunctor T` is full and identity on objects, an arrow `β` lies in
+`sieveImage T R` if and only if it is the image of some arrow `f` in `R`. -/
+lemma mem_sieveImage_iff {x : vertexCategory T} (R : Sieve x)
+    {y : ComponentCategory.{u} T} (β : y ⟶ (vertexToComponentFunctor T).obj x) :
+    (sieveImage T R).arrows β ↔
+      ∃ f : componentToVertex y ⟶ x,
+        (vertexToComponentFunctor T).map f = β ∧ R.arrows f := by
+  constructor
+  · rintro ⟨z, g, h, hg, rfl⟩
+    obtain ⟨h', rfl⟩ :=
+      (vertexToComponentFunctor T).map_surjective (X := componentToVertex y) (Y := z) h
+    exact ⟨h' ≫ g, (vertexToComponentFunctor T).map_comp h' g, R.downward_closed hg h'⟩
+  · rintro ⟨f, rfl, hf⟩
+    exact ⟨componentToVertex y, f, 𝟙 _, hf, (Category.id_comp _).symm⟩
 
 /-- Preimage (saturated pullback) of a sieve `V` on `ComponentCategory.{u} T` along
-`vertexToComponentFunctor T`. -/
+`vertexToComponentFunctor T`, implemented directly as Mathlib's
+`Sieve.functorPullback (vertexToComponentFunctor T) V`. -/
 @[expose] def sievePreimage {x : vertexCategory T}
-    (V : Sieve ((vertexToComponentFunctor T).obj x)) : Sieve x where
-  arrows _ f := V.arrows ((vertexToComponentFunctor T).map f)
-  downward_closed := by
-    intro y z f hf g
-    show V.arrows ((vertexToComponentFunctor T).map (g ≫ f))
-    rw [(vertexToComponentFunctor T).map_comp]
-    exact V.downward_closed hf ((vertexToComponentFunctor T).map g)
+    (V : Sieve ((vertexToComponentFunctor T).obj x)) : Sieve x :=
+  Sieve.functorPullback (vertexToComponentFunctor T) V
+
+/-- `sievePreimage T V` agrees definitionally with Mathlib's `Sieve.functorPullback`. -/
+lemma sievePreimage_eq_functorPullback {x : vertexCategory T}
+    (V : Sieve ((vertexToComponentFunctor T).obj x)) :
+    sievePreimage T V = Sieve.functorPullback (vertexToComponentFunctor T) V :=
+  rfl
 
 lemma sieveImage_pullback_sievePreimage {x y : vertexCategory T}
     (V : Sieve ((vertexToComponentFunctor T).obj x)) (a : y ⟶ x) :
     sieveImage T ((sievePreimage T V).pullback a) =
       V.pullback ((vertexToComponentFunctor T).map a) := by
   ext z β
+  rw [mem_sieveImage_iff]
   constructor
   · rintro ⟨f, rfl, hf⟩
     change V.arrows ((vertexToComponentFunctor T).map (f ≫ a)) at hf
@@ -734,6 +666,7 @@ the component-image `q(a^* R)` lies in `τ (of y)`. -/
   top_mem' x y a := by
     have htop : sieveImage T ((⊤ : Sieve x).pullback a) = ⊤ := by
       ext z β
+      rw [mem_sieveImage_iff]
       simp only [Sieve.top_apply, iff_true]
       obtain ⟨f, rfl⟩ :=
         (vertexToComponentFunctor T).map_surjective (X := componentToVertex z) (Y := y) β
@@ -745,16 +678,16 @@ the component-image `q(a^* R)` lies in `τ (of y)`. -/
     exact hR (b ≫ a)
   transitive' x R hR S hS y a := by
     refine τ.transitive (hR a) (sieveImage T (S.pullback a)) ?_
-    rintro z β ⟨b, rfl, hb⟩
+    intro z β hβ
+    obtain ⟨b, rfl, hb⟩ := (mem_sieveImage_iff T (R.pullback a) β).1 hβ
     refine τ.superset_covering ?_ (hS hb (𝟙 (componentToVertex z)))
     intro w γ hγ
-    obtain ⟨c, rfl, hc⟩ := hγ
+    obtain ⟨c, rfl, hc⟩ :=
+      (mem_sieveImage_iff T ((S.pullback (b ≫ a)).pullback (𝟙 (componentToVertex z))) γ).1 hγ
     change (S.pullback (b ≫ a)).arrows (c ≫ 𝟙 (componentToVertex z)) at hc
     rw [Category.comp_id] at hc
-    change (sieveImage T (S.pullback a)).arrows
-      ((vertexToComponentFunctor T).map c ≫ (vertexToComponentFunctor T).map b)
-    rw [← (vertexToComponentFunctor T).map_comp]
-    refine ⟨c ≫ b, rfl, ?_⟩
+    rw [Sieve.pullback_apply, mem_sieveImage_iff]
+    refine ⟨c ≫ b, (vertexToComponentFunctor T).map_comp c b, ?_⟩
     simpa [Sieve.pullback_apply, Category.assoc] using hc
 
 /-- Exact saturated-sieve theorem: the preimage `q⁻¹(V)` of a sieve `V` on `ComponentCategory T`
@@ -787,6 +720,8 @@ theorem mem_robustVertexTopology_iff_sieveImage_mem_of_saturated
       sieveImage T R ∈ τ ((vertexToComponentFunctor T).obj x) := by
   have heq : R = sievePreimage T (sieveImage T R) := by
     ext y f
+    change R.arrows f ↔ (sieveImage T R).arrows ((vertexToComponentFunctor T).map f)
+    rw [mem_sieveImage_iff]
     constructor
     · intro hf
       exact ⟨f, rfl, hf⟩
@@ -986,7 +921,7 @@ instance preservesColimitsOfSize_degreeZeroRestriction :
 
 end VertexTopology
 
-/-! ### Section 4: Enriched local weak equivalences, HAG I Lemma 3.3.3, and model structure -/
+/-! ### Section 4: Enriched local weak equivalences, strict boundary lifting, and local projective model structure -/
 
 section LocalProjectiveModel
 
@@ -1221,10 +1156,11 @@ theorem hasStrictLift_iff_of_homMk_eq {E D : SimplicialPresheafDiagram T} (p : E
   | symm _ _ _ ih => exact ih.symm
   | trans _ _ _ _ _ ih₁ ih₂ => exact ih₁.trans ih₂
 
-/-- **Toën–Vezzosi HAG I Lemma 3.3.3 component-topology criterion**: for a projective fibration
-`p : E ⟶ D` between projectively fibrant enriched presheaves on `(T, τ)`, `p` is an enriched
-local weak equivalence if and only if for every `x : T`, `n : ℕ`, and boundary square `(u, v)` at
-`x`, the component-image sieve of strict lifts belongs to `τ (of x)`. -/
+/-- **Component-topology strict boundary-lifting criterion** (cf. Toën–Vezzosi, *HAG I*, §3.3,
+narrowed here to projective fibrations between projectively fibrant enriched presheaves): for a
+projective fibration `p : E ⟶ D` between projectively fibrant enriched presheaves on `(T, τ)`,
+`p` is an enriched local weak equivalence if and only if for every `x : T`, `n : ℕ`, and boundary
+square `(u, v)` at `x`, the component-image sieve of strict lifts belongs to `τ (of x)`. -/
 theorem enrichedLocalWeakEquivalences_iff_sieveImage_mem
     (τ : GrothendieckTopology (ComponentCategory.{u} T))
     {E D : SimplicialPresheafDiagram T} (p : E ⟶ D)
@@ -1295,8 +1231,10 @@ theorem isPerfectMorphismClass_diagramLocalWeakEquivalences
     (robustVertexTopology T τ)).inverseImage (diagramDegreeZeroRestriction T)
 
 /-- **Existence of the left-proper combinatorial enriched local projective model structure on
-`SimplicialDiagramCategory (EnrichedCat.of SSet.{u} Tᵒᵖ)`** (HAG I Theorem 3.4.1 / Corollary 3.4.5
-via HTT Proposition A.2.6.15). -/
+`SimplicialDiagramCategory (EnrichedCat.of SSet.{u} Tᵒᵖ)`** (constructed via inverse-image
+perfection HTT A.2.6.14 and HTT Proposition A.2.6.15; identifying this model structure with the
+hypercover localization of Toën–Vezzosi, *HAG I*, §3.4, and the equivalence with hypercomplete
+sheaves remain open). -/
 theorem exists_simplicialDiagramLocalProjectiveModel
     (τ : GrothendieckTopology (ComponentCategory.{u} T)) :
     letI := kanQuillenModelCategory.{u}
@@ -1456,8 +1394,10 @@ private theorem hasLiftingProperty_map_of_equivalence {C D : Type*} [Category* C
   · rw [← Functor.map_comp, hsq.fac_right, hg']
 
 /-- **Existence of the left-proper combinatorial enriched local projective model structure on
-`SimplicialPresheafDiagram T`** (Toën–Vezzosi HAG I Theorem 3.4.1 / Corollary 3.4.5, transported
-from `SimplicialDiagramCategory` via `simplicialPresheafDiagramEquiv T`). -/
+`SimplicialPresheafDiagram T`** (transported from `SimplicialDiagramCategory` via
+`simplicialPresheafDiagramEquiv T`; identifying this model structure with the hypercover
+localization of Toën–Vezzosi, *HAG I*, §3.4, and the equivalence with hypercomplete sheaves remain
+open). -/
 theorem exists_enrichedLocalProjectiveModelCategory
     (τ : GrothendieckTopology (ComponentCategory.{u} T)) :
     ∃ M : ModelCategory (SimplicialPresheafDiagram T), letI := M

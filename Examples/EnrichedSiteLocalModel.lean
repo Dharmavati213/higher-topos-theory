@@ -10,7 +10,9 @@ import Mathlib.CategoryTheory.SingleObj
 Exercises the exported receivers and enriched local projective model structure of
 `HigherToposTheory.Chapter6.EnrichedSiteLocalModel` on concrete non-discrete enriched sites,
 positive witnesses, and sharp negative controls adapted from `@Yonoha`'s contributions on
-Hub `#4085`:
+Hub `#4085` (within the verified scope: strict boundary-lifting characterizes projective fibrations
+between projectively fibrant presheaves; hypercover localization and the equivalence with
+hypercomplete sheaves remain open):
 
 1. **One-object non-discrete `C₂`-enriched site control**
    ([`#4085#issuecomment-8026443555`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4085#issuecomment-8026443555)):
@@ -602,10 +604,12 @@ theorem singleArrowSieve_image_covers_but_not_robust :
         robustVertexTopology codiscSite codiscTopology objX := by
   constructor
   · intro u
-    rw [codiscHom_subsingleton u ((vertexToComponentFunctor codiscSite).map arrowF)]
+    rw [codiscHom_subsingleton u ((vertexToComponentFunctor codiscSite).map arrowF),
+      mem_sieveImage_iff]
     exact ⟨arrowF, rfl, Sieve.le_generate _ _ _ (Presieve.singleton_self arrowF)⟩
   · intro hrob
     have hg := hrob arrowG (𝟙 _)
+    rw [mem_sieveImage_iff] at hg
     rcases hg with ⟨u, -, ⟨z, w, h, hmem, heq⟩⟩
     cases hmem
     have hu : u = 𝟙 objY := rfl
@@ -717,6 +721,7 @@ theorem emptyAtXToTerminal_local_not_projective :
     intro a n u v hsq w
     obtain ⟨f, rfl⟩ := (vertexToComponentFunctor codiscSite).map_surjective
       (X := objY) (Y := a) w
+    rw [mem_sieveImage_iff]
     refine ⟨f, rfl, ?_⟩
     refine ⟨isTerminalTensorUnit.from _, isTerminalTensorUnit.hom_ext _ _,
       isTerminalTensorUnit.hom_ext _ _⟩
