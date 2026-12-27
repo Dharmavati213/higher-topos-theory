@@ -477,8 +477,12 @@ theorem folk_lifting_trivCof_fib {A B X Y : FolkCat} (I : A ⟶ B) (P : X ⟶ Y)
     simp only [Functor.map_comp, Category.assoc]
   exact { l := L, fac_left := hIL, fac_right := hLP }
 
-/-- Walking isomorphism: indiscrete groupoid on `Bool`. -/
-abbrev WalkingIso : Type 0 := Bool
+/-- Walking isomorphism: indiscrete two-object groupoid on a distinct carrier
+(isolated from `Bool` so `walkingIsoGroupoid` cannot collide with `Preorder.smallCategory Bool`). -/
+inductive WalkingIso : Type 0 where
+  | zero
+  | one
+  deriving DecidableEq
 
 instance walkingIsoGroupoid : Groupoid.{0} WalkingIso where
   Hom _ _ := PUnit
@@ -491,9 +495,9 @@ instance walkingIsoGroupoid : Groupoid.{0} WalkingIso where
   inv_comp _ := rfl
   comp_inv _ := rfl
 
-/-- Endpoint inclusion `• ↪ {false ≅ true}` into the walking isomorphism. -/
+/-- Endpoint inclusion `• ↪ {zero ≅ one}` into the walking isomorphism. -/
 def walkingIsoSource : FolkCat.of (Discrete PUnit.{1}) ⟶ FolkCat.of WalkingIso where
-  obj _ := false
+  obj _ := .zero
   map _ := PUnit.unit
   map_id _ := rfl
   map_comp _ _ := rfl
@@ -523,14 +527,14 @@ theorem folkFibrations_iff_rlp_walkingIso {X Y : FolkCat} (P : X ⟶ Y) :
       { obj _ := k, map _ := 𝟙 k, map_id _ := rfl, map_comp _ _ := (Category.id_comp _).symm }
     let vObj : WalkingIso → Y.Carrier := fun x ↦
       match x with
-      | false => P.obj k
-      | true => l
+      | .zero => P.obj k
+      | .one => l
     let vHom : ∀ a b : WalkingIso, vObj a ⟶ vObj b := fun a b ↦
       match a, b with
-      | false, false => 𝟙 (P.obj k)
-      | false, true => e.hom
-      | true, false => e.inv
-      | true, true => 𝟙 l
+      | .zero, .zero => 𝟙 (P.obj k)
+      | .zero, .one => e.hom
+      | .one, .zero => e.inv
+      | .one, .one => 𝟙 l
     let V : FolkCat.of WalkingIso ⟶ Y :=
       { obj := vObj
         map {a b} _ := vHom a b
@@ -541,17 +545,17 @@ theorem folkFibrations_iff_rlp_walkingIso {X Y : FolkCat} (P : X ⟶ Y) :
         change P.map (𝟙 k) = 𝟙 (P.obj k) ≫ 𝟙 (P.obj k) ≫ 𝟙 (P.obj k); simp)⟩
     have : sq.HasLift := hlift.sq_hasLift sq
     let L : WalkingIso ⥤ X.Carrier := sq.lift
-    have hk : L.obj false = k := Functor.congr_obj sq.fac_left ⟨PUnit.unit⟩
-    have hl : P.obj (L.obj true) = l := Functor.congr_obj sq.fac_right true
-    let stepIso : L.obj false ≅ L.obj true :=
-      L.mapIso ⟨(PUnit.unit : (false : WalkingIso) ⟶ true), PUnit.unit, rfl, rfl⟩
-    let d : k ≅ L.obj true := eqToIso hk.symm ≪≫ stepIso
-    refine ⟨L.obj true, hl, d, Iso.ext ?_⟩
-    have hfac := Functor.congr_hom sq.fac_right (X := (false : WalkingIso)) (Y := true) PUnit.unit
+    have hk : L.obj .zero = k := Functor.congr_obj sq.fac_left ⟨PUnit.unit⟩
+    have hl : P.obj (L.obj .one) = l := Functor.congr_obj sq.fac_right .one
+    let stepIso : L.obj .zero ≅ L.obj .one :=
+      L.mapIso ⟨(PUnit.unit : (.zero : WalkingIso) ⟶ .one), PUnit.unit, rfl, rfl⟩
+    let d : k ≅ L.obj .one := eqToIso hk.symm ≪≫ stepIso
+    refine ⟨L.obj .one, hl, d, Iso.ext ?_⟩
+    have hfac := Functor.congr_hom sq.fac_right (X := (.zero : WalkingIso)) (Y := .one) PUnit.unit
     dsimp [d, stepIso]
     rw [Functor.map_comp, eqToHom_map, Category.assoc]
     change eqToHom (congrArg P.obj hk.symm) ≫
-      ((sq.lift ≫ P).map (PUnit.unit : (false : WalkingIso) ⟶ true) ≫ eqToHom hl) = e.hom
+      ((sq.lift ≫ P).map (PUnit.unit : (.zero : WalkingIso) ⟶ .one) ≫ eqToHom hl) = e.hom
     rw [hfac]
     simp [V, vHom]
 
@@ -3437,19 +3441,23 @@ private theorem fanMidRight_piLift_fibration (G : Type 0) (g₀ : G) (X : FolkCa
     have := sq.w =≫ Pi.π Y i
     simpa [Category.assoc] using this
   let gi (i : Fin n) : FolkCat.of WalkingIso ⟶ Y i := g ≫ Pi.π Y i
-  let y (i : Fin n) : (Y i).Carrier := (gi i).obj true
-  let hx (i : Fin n) : (fanMidRight G X Y φ i).obj x = (gi i).obj false :=
+  let y (i : Fin n) : (Y i).Carrier := (gi i).obj .one
+  let hx (i : Fin n) : (fanMidRight G X Y φ i).obj x = (gi i).obj .zero :=
     Functor.congr_obj (hfac i) ⟨PUnit.unit⟩
-  let step (i : Fin n) : (gi i).obj false ≅ (gi i).obj true :=
-    (gi i).mapIso ⟨(PUnit.unit : (false : WalkingIso) ⟶ true), PUnit.unit, rfl, rfl⟩
+  let step (i : Fin n) : (gi i).obj .zero ≅ (gi i).obj .one :=
+    (gi i).mapIso ⟨(PUnit.unit : (.zero : WalkingIso) ⟶ .one), PUnit.unit, rfl, rfl⟩
   let ψ (i : Fin n) : (fanMidRight G X Y φ i).obj x ≅ y i := eqToIso (hx i) ≪≫ step i
   let x' : FanMid G X Y φ :=
     ⟨Sum.inr ⟨g₀, x.src, y, fun i ↦ fanMidIso i x ≪≫ ψ i⟩⟩
+  let lObj : WalkingIso → FanMid G X Y φ := fun b ↦
+    match b with
+    | .zero => x
+    | .one => x'
   let l : FolkCat.of WalkingIso ⟶ FanMidCat G X Y φ :=
-    { obj b := if b then x' else x
+    { obj := lObj
       map {a b} _ :=
         (eqToHom (by cases a <;> cases b <;> rfl) :
-          (if a then x' else x).src ⟶ (if b then x' else x).src)
+          (lObj a).src ⟶ (lObj b).src)
       map_id a := by cases a <;> rfl
       map_comp {a b c} _ _ := by
         cases a <;> cases b <;> cases c <;> exact (Category.id_comp (𝟙 x.src)).symm }
@@ -3464,18 +3472,18 @@ private theorem fanMidRight_piLift_fibration (G : Type 0) (g₀ : G) (X : FolkCa
       · rfl
     · cases a <;> cases b
       · change (fanMidIso i x).inv ≫ (φ i).map (𝟙 x.src) ≫ (fanMidIso i x).hom =
-          eqToHom (hx i) ≫ (gi i).map (𝟙 false) ≫ eqToHom (hx i).symm
+          eqToHom (hx i) ≫ (gi i).map (𝟙 WalkingIso.zero) ≫ eqToHom (hx i).symm
         simp; rfl
       · change (fanMidIso i x).inv ≫ (φ i).map (𝟙 x.src) ≫
             (fanMidIso i x ≪≫ ψ i).hom =
-          eqToHom (hx i) ≫ (gi i).map (PUnit.unit : (false : WalkingIso) ⟶ true) ≫ eqToHom rfl
+          eqToHom (hx i) ≫ (gi i).map (PUnit.unit : (.zero : WalkingIso) ⟶ .one) ≫ eqToHom rfl
         simp [ψ, step]
       · change (fanMidIso i x ≪≫ ψ i).inv ≫ (φ i).map (𝟙 x.src) ≫
             (fanMidIso i x).hom =
-          eqToHom rfl ≫ (gi i).map (PUnit.unit : (true : WalkingIso) ⟶ false) ≫ eqToHom (hx i).symm
+          eqToHom rfl ≫ (gi i).map (PUnit.unit : (.one : WalkingIso) ⟶ .zero) ≫ eqToHom (hx i).symm
         simp [ψ, step]
       · change (fanMidIso i x').inv ≫ (φ i).map (𝟙 x'.src) ≫ (fanMidIso i x').hom =
-          eqToHom rfl ≫ (gi i).map (𝟙 true) ≫ eqToHom rfl
+          eqToHom rfl ≫ (gi i).map (𝟙 WalkingIso.one) ≫ eqToHom rfl
         simp; rfl
 
 /-- Functorial action on `FanMidCat` induced by a strictly commuting fan morphism. -/
