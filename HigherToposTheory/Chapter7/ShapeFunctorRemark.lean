@@ -49,8 +49,8 @@ finality of `spaces` in `rTop` (`HigherToposTheory.Chapter6.FinalInfinityTopos`,
      with no auxiliary morphism to `spaces` in its signature, proved equivalent to the existing
      intrinsic predicate `ToposShape.IsIntrinsicShapeEquivalence p`
      (`isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence`).
-   * `isRTopShapeEquivalence_tfae` and companion `iff`s: equivalence with
-     `ToposShape.IsIntrinsicShapeEquivalence p`, with universal and existential
+   * `isRTopShapeEquivalence_tfae`, `isRTopShapeEquivalence_tfae_six`, and companion `iff`s:
+     equivalence with `ToposShape.IsIntrinsicShapeEquivalence p`, with universal and existential
      `ToposShape.IsShapeEquivalence p q`, with universal invertibility of `ToposShape.shapeMap`,
      and with edge invertibility under `shapeFunctorRTop`
      (`isIso_shapeFunctorRTop_map_homMk_iff_isRTopShapeEquivalence`).
@@ -838,9 +838,9 @@ theorem isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence {Y X : SSet.{u + 
   (isRTopShapeEquivalence_iff_isShapeEquivalence p (canonicalToSpaces p.targetTopos)).trans
     (ToposShape.isShapeEquivalence_iff_isIntrinsicShapeEquivalence p _)
 
-/-- Multi-way equivalence of all intrinsic, `shapeFunctorRTop`, and parameterized shape-equivalence
+/-- Six-way equivalence of all intrinsic, `shapeFunctorRTop`, and parameterized shape-equivalence
 formulations. -/
-theorem isRTopShapeEquivalence_tfae {Y X : SSet.{u + 1}}
+theorem isRTopShapeEquivalence_tfae_six {Y X : SSet.{u + 1}}
     (p : GeometricMorphism.{u, u + 1} Y X) :
     [IsRTopShapeEquivalence p,
       IsIso (ToposShape.shapeFunctorRTop.map
@@ -857,6 +857,20 @@ theorem isRTopShapeEquivalence_tfae {Y X : SSet.{u + 1}}
   tfae_have 1 ↔ 5 := isRTopShapeEquivalence_iff_forall_isIso_shapeMap p
   tfae_have 1 ↔ 6 := isRTopShapeEquivalence_iff_isIntrinsicShapeEquivalence p
   tfae_finish
+
+/-- Multi-way equivalence of all choice-free and parameterized shape-equivalence formulations. -/
+theorem isRTopShapeEquivalence_tfae {Y X : SSet.{u + 1}}
+    (p : GeometricMorphism.{u, u + 1} Y X) :
+    [IsRTopShapeEquivalence p,
+      IsIso (ToposShape.shapeFunctorRTop.map
+        (HomotopyCategory.homMk (geometricMorphismRTopEdge p))),
+      ∀ q : GeometricMorphism.{u, u + 1} X spaces.{u}, ToposShape.IsShapeEquivalence p q,
+      ∃ q : GeometricMorphism.{u, u + 1} X spaces.{u}, ToposShape.IsShapeEquivalence p q,
+      ∀ (qX : GeometricMorphism.{u, u + 1} X spaces.{u})
+        (qY : GeometricMorphism.{u, u + 1} Y spaces.{u}),
+        IsIso (ToposShape.shapeMap p qX qY)].TFAE :=
+  (isRTopShapeEquivalence_tfae_six p).subset
+    (List.subset_append_left _ [ToposShape.IsIntrinsicShapeEquivalence p])
 
 /-- An arbitrary edge `e : Edge x y` of `rTop.{u}` maps to an isomorphism under `shapeFunctorRTop`
 if and only if any geometric morphism `p` whose pushforward is homotopic to `edgePushforward e`
