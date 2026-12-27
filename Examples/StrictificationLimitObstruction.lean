@@ -4,6 +4,10 @@ import HigherToposTheory.Chapter1.WalkingArrowProductNoncofibrancy
 import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 import HigherToposTheory.Chapter1.SimplicialModelCategoryOpposite
 import HigherToposTheory.Chapter4.StrictDiagramMappingPath
+import HigherToposTheory.Chapter4.StrictificationCoinducedCover
+import HigherToposTheory.Chapter4.OrdinaryWeightedCofibrantCover
+import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
+import Mathlib.Data.ZMod.Basic
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerProjectiveSimplicial
 import Mathlib.CategoryTheory.ComposableArrows.Basic
@@ -573,6 +577,246 @@ theorem mappingPath_after_freeAttachment_loses_fibrancy :
     mt (P.isFibrant_middle_iff 1).1 hnf, mt (P.last_fibration_iff 1 (hY 1)).1 hnf⟩
 
 end FreeAttachment
+
+section Coinduction
+
+local instance : IsMonoidalModelCategory SSet.{0} := kanQuillen_isMonoidalModelCategory
+
+open HigherToposTheory.StrictificationCoinducedCover
+
+private abbrev BG := SingleObj (Multiplicative (ZMod 2))
+private abbrev o : BG := SingleObj.star _
+private abbrev swap : o ⟶ o := Multiplicative.ofAdd 1
+
+private theorem swap_sq : swap ≫ swap = 𝟙 o := by
+  change (1 : ZMod 2) + 1 = 0
+  decide
+
+private theorem swap_ne : swap ≠ 𝟙 o := one_ne_zero (α := ZMod 2)
+
+private theorem arrow_cases (g : o ⟶ o) : g = 𝟙 o ∨ g = swap :=
+  (show ∀ a : ZMod 2, a = 0 ∨ a = 1 by decide) (Multiplicative.toAdd g)
+
+private def collapse : regular ⟶ regular := terminal.from regular ≫ terminalSection
+
+private theorem collapse_idem : collapse ≫ collapse = collapse := by
+  have h : terminalSection ≫ terminal.from regular = 𝟙 (⊤_ D) := terminal.hom_ext _ _
+  unfold collapse
+  rw [Category.assoc, ← Category.assoc terminalSection, h, Category.id_comp]
+
+private def atVertex {X : D} (m : regular ⟶ X) : Vertices X :=
+  (m.app j).app _ (regularVertex (𝟙 j))
+
+private theorem collapse_vertex : atVertex collapse = regularVertex e := by
+  change (Sigma.ι (fun _ : j ⟶ j ↦ point) e).app _ _ = _
+  apply congrArg ((Sigma.ι (fun _ : j ⟶ j ↦ point) e).app (op ⦋0⦌))
+  apply SSet.stdSimplex.obj₀Equiv.injective
+  apply Fin.ext
+  omega
+
+private theorem atVertex_action {X : D} (m : regular ⟶ X) :
+    action X (atVertex m) = atVertex (collapse ≫ m) := by
+  rw [atVertex, ← commutes, regularVertex_moves]
+  change _ = (m.app j).app _ (atVertex collapse)
+  rw [collapse_vertex]
+
+private theorem atVertex_postcomp {X Y : D} (m : regular ⟶ X) (p : X ⟶ Y) :
+    atVertex (m ≫ p) = (p.app j).app _ (atVertex m) := rfl
+
+private theorem vertex_injective_of_cofibration {X Y : D} {f : X ⟶ Y} (hf : Cofibration f) :
+    Function.Injective ((f.app j).app (op ⦋0⦌)) := by
+  have hp : projectiveCofibrations Index SSet.{0} f := by
+    rw [← projectiveKanQuillenModelCategory_cofibrations]
+    exact (cofibration_iff _).1 hf
+  let : Mono (f.app j) := (SSet.modelCategoryQuillen.cofibration_iff _).1
+    ((injectiveCofibrations_iff f).1 (projectiveCofibrations_le_injectiveCofibrations f hp) j)
+  exact (mono_iff_injective _).1 inferInstance
+
+/-- Relative coinduction over a pointed value in the projective simplicial
+model on the walking idempotent can lose cofibrancy. There is a choice of
+pointwise trivial factorization whose coinduction satisfies the involution
+equation and has a nontrivial involution on vertices. -/
+theorem relativeInvolution_can_lose_cofibrancy {X Y : BG ⥤ D} (η : X ⟶ Y)
+    (hX : IsCofibrant (X.obj o)) (hY : IsFibrant (Y.obj o))
+    (hη : WeakEquivalence (η.app o)) (y : ⊤_ D ⟶ Y.obj o) :
+    ∃ (B : D) (a : X.obj o ⟶ B) (b : B ⟶ Y.obj o) (fac : a ≫ b = η.app o),
+      let Q := relative Y o b
+      (IsCofibrant B ∧ IsFibrant B) ∧ trivialCofibrations D a ∧ trivialFibrations D b ∧
+      (∀ k, trivialFibrations D ((toTarget Y o b).app k)) ∧
+      Q.map swap ≫ Q.map swap = 𝟙 _ ∧ Q.map swap ≠ 𝟙 _ ∧
+      ¬ IsCofibrant (Q.obj o) ∧ ¬ Cofibration ((lift η o a fac).app o) := by
+  let y₀ := terminal.from regular ≫ y
+  let y₁ := y₀ ≫ Y.map swap
+  let d := factorizationData (cofibrations D) (trivialFibrations D)
+    (coprod.desc (coprod.desc (η.app o) y₀) y₁)
+  let a := (coprod.inl ≫ coprod.inl) ≫ d.i
+  let k₀ : regular ⟶ d.Z := (coprod.inr ≫ coprod.inl) ≫ d.i
+  let k₁ : regular ⟶ d.Z := coprod.inr ≫ d.i
+  let _ : IsCofibrant (X.obj o) := hX
+  let _ : IsCofibrant regular := cofibrant_regular
+  let _ : Cofibration d.i := (cofibration_iff _).2 d.hi
+  have ha : Cofibration a := inferInstanceAs (Cofibration ((coprod.inl ≫ coprod.inl) ≫ d.i))
+  have hk₀ : Cofibration k₀ := inferInstanceAs (Cofibration ((coprod.inr ≫ coprod.inl) ≫ d.i))
+  let _ : IsCofibrant (X.obj o ⨿ regular) :=
+    isCofibrant_of_cofibration (coprod.inl : X.obj o ⟶ X.obj o ⨿ regular)
+  have hk₁ : Cofibration k₁ := inferInstanceAs (Cofibration (coprod.inr ≫ d.i))
+  have fa : a ≫ d.p = η.app o := by simp [a, Category.assoc, d.fac]
+  have f₀ : k₀ ≫ d.p = y₀ := by simp [k₀, Category.assoc, d.fac]
+  have f₁ : k₁ ≫ d.p = y₁ := by simp [k₁, Category.assoc, d.fac]
+  let _ := ((mem_trivialFibrations_iff _).1 d.hp).1
+  let _ := ((mem_trivialFibrations_iff _).1 d.hp).2
+  let _ := hη
+  let _ := ha
+  let _ := hY
+  have hB := isCofibrant_of_cofibration a
+  have ha' : WeakEquivalence a := weakEquivalence_of_postcomp_of_fac fa
+  let Q := relative Y o d.p
+  let p := toTarget Y o d.p
+  let c₀ := coordinate Y o d.p (𝟙 o)
+  let c₁ := coordinate Y o d.p swap
+  have base_fixed : collapse ≫ y₀ = y₀ := by simp [y₀]
+  have choose {s t : regular ⟶ d.Z} (hs : s ≫ d.p = y₀) (ht : t ≫ d.p = y₁) :
+      ∃ u : regular ⟶ Q.obj o, u ≫ p.app o = y₀ ∧ u ≫ c₀ = s ∧ u ≫ c₁ = t := by
+    classical
+    let coord (g : o ⟶ o) := if g = 𝟙 o then s else t
+    have hcoord (g : o ⟶ o) : coord g ≫ d.p = y₀ ≫ Y.map g := by
+      rcases arrow_cases g with hg | hg
+      · subst g
+        simpa [coord] using hs
+      · subst g
+        simpa [coord, swap_ne] using ht
+    refine ⟨pointwiseLift Y o d.p y₀ coord hcoord, pointwiseLift_toTarget _ _ _ _ _ _, ?_, ?_⟩
+    · simpa [c₀, coord] using pointwiseLift_coordinate Y o d.p y₀ coord hcoord (𝟙 o)
+    · simpa [c₁, coord, swap_ne] using pointwiseLift_coordinate Y o d.p y₀ coord hcoord swap
+  obtain ⟨u, pu, cu₀, cu₁⟩ := choose f₀ f₁
+  obtain ⟨v, pv, cv₀, cv₁⟩ := choose (by rw [Category.assoc, f₀, base_fixed]) f₁
+  obtain ⟨w, pw, cw₀, cw₁⟩ := choose f₀ (by rw [Category.assoc, f₁, ← Category.assoc, base_fixed])
+  have eqAfterCollapse {s t : regular ⟶ Q.obj o}
+      (hp : s ≫ p.app o = t ≫ p.app o)
+      (h₀ : collapse ≫ s ≫ c₀ = collapse ≫ t ≫ c₀)
+      (h₁ : collapse ≫ s ≫ c₁ = collapse ≫ t ≫ c₁) :
+      collapse ≫ s = collapse ≫ t := by
+    apply StrictificationCoinducedCover.hom_ext Y o d.p
+    · rw [Category.assoc, Category.assoc, hp]
+    · intro g
+      rcases arrow_cases g with hg | hg
+      · subst g
+        simpa only [Category.assoc] using h₀
+      · subst g
+        simpa only [Category.assoc] using h₁
+  have collapse_twice (k : regular ⟶ d.Z) : collapse ≫ collapse ≫ k = collapse ≫ k :=
+    (Category.assoc _ _ _).symm.trans (congrArg (fun f ↦ f ≫ k) collapse_idem)
+  have huv : collapse ≫ u = collapse ≫ v := by
+    apply eqAfterCollapse (pu.trans pv.symm)
+    · rw [cu₀, cv₀]
+      exact (collapse_twice k₀).symm
+    · rw [cu₁, cv₁]
+  have huv' : action (Q.obj o) (atVertex u) = action (Q.obj o) (atVertex v) := by
+    rw [atVertex_action, atVertex_action, huv]
+  have hvw : collapse ≫ v = collapse ≫ w := by
+    apply eqAfterCollapse (pv.trans pw.symm)
+    · rw [cv₀, cw₀]
+      exact collapse_twice k₀
+    · rw [cv₁, cw₁]
+      exact (collapse_twice k₁).symm
+  have hvw' : action (Q.obj o) (atVertex v) = action (Q.obj o) (atVertex w) := by
+    rw [atVertex_action, atVertex_action, hvw]
+  have distinct {k : regular ⟶ d.Z} (hk : Cofibration k) :
+      atVertex k ≠ atVertex (collapse ≫ k) := by
+    intro he
+    rw [atVertex_postcomp, collapse_vertex] at he
+    exact regularVertex_ne (vertex_injective_of_cofibration hk he)
+  have hdiff {s t : regular ⟶ Q.obj o} {c : Q.obj o ⟶ d.Z} {k : regular ⟶ d.Z}
+      (hk : Cofibration k) (hs : s ≫ c = k) (ht : t ≫ c = collapse ≫ k) :
+      atVertex s ≠ atVertex t := by
+    intro he
+    apply distinct hk
+    calc
+      atVertex k = atVertex (s ≫ c) := congrArg atVertex hs.symm
+      _ = atVertex (t ≫ c) := by rw [atVertex_postcomp, atVertex_postcomp, he]
+      _ = atVertex (collapse ≫ k) := congrArg atVertex ht
+  have hnc : ¬ IsCofibrant (Q.obj o) := by
+    intro h
+    rcases cofibrant_three_vertices h _ _ _ huv' hvw' with h' | h' | h'
+    · exact hdiff hk₀ cu₀ cv₀ h'
+    · exact hdiff hk₁ cu₁ cw₁ h'
+    · exact hdiff hk₀ cw₀ cv₀ h'.symm
+  refine ⟨d.Z, a, d.p, fa, ⟨hB, isFibrant_of_fibration d.p⟩,
+    ⟨(cofibration_iff _).1 ha, (weakEquivalence_iff _).1 ha'⟩, d.hp,
+    toTarget_trivialFibration Y o d.p d.hp, ?_, ?_, hnc, ?_⟩
+  · rw [← Q.map_comp, swap_sq, Q.map_id]
+  · intro h
+    have hc : c₀ = c₁ := by
+      have e := map_coordinate Y o d.p swap (𝟙 o)
+      simpa only [Q, h, Category.id_comp, Category.comp_id, c₀, c₁] using e
+    have hu' : k₀ = k₁ := by rw [← cu₀, ← cu₁, hc]
+    have hv' : collapse ≫ k₀ = k₁ := by rw [← cv₀, ← cv₁, hc]
+    exact distinct hk₀ (congrArg atVertex (hu'.trans hv'.symm))
+  · intro h
+    let := h
+    exact hnc (isCofibrant_of_cofibration ((lift η o a fa).app o))
+
+open HigherToposTheory.EnrichedFunctorCategory
+open HigherToposTheory.OrdinaryCofibrantStrictification
+open HigherToposTheory.OrdinaryWeightedCofibrantCover
+
+private abbrev terminalSeed : BG ⥤ D := (Functor.const BG).obj (⊤_ D)
+
+private abbrev terminalCoherent :=
+  (restriction D (coherentRealizationOrdinaryAugmentation BG)).obj
+    (EnrichedFunctorCategory.of (DiscreteIndex.enrich terminalSeed))
+
+private theorem terminalCoherent_cofibrant (x : coherentRealization.obj (nerve BG)) :
+    IsCofibrant (terminalCoherent.toEnrichedFunctor.obj x) := cofibrant_terminal
+
+private abbrev hModel := projectivePresheaf_isSimplicialModelCategory Index
+
+private theorem enrichedCondition : IsEnrichedModelCategory SSet.{0} D :=
+  isEnrichedModelCategory_iff_isSimplicialModelCategory.2 hModel
+
+private def cotensor : EnrichedCotensors SSet.{0} D := enrichedCondition.cotensored.some
+private def tensor : EnrichedTensors SSet.{0} D := enrichedCondition.tensored.some
+
+private theorem tensorCompatible : tensor.IsModelCompatible :=
+  (tensor.isLeftQuillenBifunctor_iff cotensor).1 (enrichedCondition.tensor tensor)
+
+private def weighted := strictification tensor cotensor tensorCompatible
+  terminalCoherent terminalCoherent_cofibrant
+
+private def chosen := weakFibrantDiagramReplacement hModel weighted.strict
+
+/-- The relative coinduction obstruction occurs over the actual chosen
+fibrant target of the weighted strictification of the terminal diagram.
+The two-element action still satisfies the strict involution equation and
+moves vertices of the coinduced value. -/
+theorem actualWeightedInvolution_relativeCoinduction_can_lose_cofibrancy :
+    ∃ (B : D) (a : weighted.strict.obj o ⟶ B) (b : B ⟶ chosen.target.obj o)
+      (fac : a ≫ b = chosen.η.app o),
+      let Q := relative chosen.target o b
+      (IsCofibrant B ∧ IsFibrant B) ∧ trivialCofibrations D a ∧ trivialFibrations D b ∧
+      (∀ k, trivialFibrations D ((toTarget chosen.target o b).app k)) ∧
+      Q.map swap ≫ Q.map swap = 𝟙 _ ∧ Q.map swap ≠ 𝟙 _ ∧
+      ¬ IsCofibrant (Q.obj o) ∧ ¬ Cofibration ((lift chosen.η o a fac).app o) := by
+  obtain ⟨q, hq⟩ := strictification_exists_weakCover terminalSeed (𝟙 terminalCoherent)
+    tensor cotensor tensorCompatible terminalCoherent_cofibrant
+    (fun x ↦ by rw [component_id]; infer_instance)
+  change weighted.strict ⟶ terminalSeed at q
+  have hq' : weakEquivalences D (terminal.from (weighted.strict.obj o)) := by
+    rw [terminal.hom_ext (terminal.from (weighted.strict.obj o)) (q.app o)]
+    exact (weakEquivalence_iff _).1 (hq o)
+  have hy : trivialFibrations D (terminal.from (chosen.target.obj o)) := by
+    let := chosen.fibrant o
+    refine ⟨mem_fibrations _, (weakEquivalences D).of_precomp (chosen.η.app o) _
+      ((weakEquivalence_iff _).1 (chosen.weakEquivalence o)) ?_⟩
+    rwa [terminal.hom_ext (chosen.η.app o ≫ terminal.from (chosen.target.obj o))
+      (terminal.from (weighted.strict.obj o))]
+  let := hasLiftingProperty_of_wfs _ _ ((cofibration_iff _).1 cofibrant_terminal) hy
+  let sq : CommSq (initial.to _) (initial.to (⊤_ D)) (terminal.from (chosen.target.obj o))
+      (𝟙 (⊤_ D)) := ⟨initial.hom_ext _ _⟩
+  exact relativeInvolution_can_lose_cofibrancy chosen.η (weighted.cofibrant o) (chosen.fibrant o)
+    (chosen.weakEquivalence o) sq.lift
+
+end Coinduction
 
 end
 
