@@ -1,0 +1,8 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.lTopCanonicalSectionPairInclusion
+#check HigherToposTheory.ToposShape.lTopCanonicalSectionPairInclusion_comp_arrow
+#check HigherToposTheory.ToposShape.rightFibrationPointwiseEquivalence_lTopCanonicalSectionPairInclusion
+#check HigherToposTheory.ToposShape.exists_fixedCanonicalSectionPair_comparison

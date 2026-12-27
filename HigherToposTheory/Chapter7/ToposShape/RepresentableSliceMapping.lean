@@ -3110,22 +3110,9 @@ private theorem rightFibrationPointwiseEquivalence_lTopSliceSectionComparison (K
   exact hasSimplicialHomotopyInverse_of_comp_right_v
     (hasSimplicialHomotopyInverse_of_isIso_v isoPairsFib.hom) hRHS
 
-/-- The assembled zigzag over `(LTop.{u}).op` connecting `(LTop.{u}.op)_{/ lTopOpVertex (spaceSliceTopos K) _}`
-to the pullback of `lTopOverInitialProj` along `lTopCartesianSpaceSection K`. -/
-theorem rightFibrationZigzag_lTopSlice_to_universalSections (K : spaces.{u} _⦋0⦌) :
-    RightFibrationZigzag
-      (Over.mk (simplicialOvercategoryProjection
-        (SSet.const (lTopOpVertex (spaceSliceTopos K) (isInfinityTopos_spaceSliceTopos K)) :
-          (Δ[0] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op)))
-      (Over.mk (pullback.snd lTopOverInitialProj.{u} (lTopCartesianSpaceSection K))) := by
-  -- Step 1: Theorem A (`LTopSliceCoefficients`)
-  have hA := rightFibrationZigzag_overcategory_lTopInverseImageCoeff
-    (spaceSliceTopos K) (isInfinityTopos_spaceSliceTopos K)
-  -- Step 2: Section comparison (`RightFibrationPointwiseEquivalence (lTopSliceSectionComparison K)`)
-  have hB : RightFibrationPointwiseEquivalence (lTopSliceSectionComparison K) :=
-    rightFibrationPointwiseEquivalence_lTopSliceSectionComparison K
-  -- Step 3: Pulling back `lTopArrowInitialEvalZero` along `lTopSpacesCoeffSection`
-  let secPb : Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpaceCoeffPointSection K).left) ⟶
+/-- A pair using the canonical spaces section gives a pair using a varying spaces
+coefficient by including that canonical section. -/
+def lTopCanonicalSectionPairInclusion (K : spaces.{u} _⦋0⦌) : Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpaceCoeffPointSection K).left) ⟶
       Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpacesEvalAt K).left ≫
         lTopInverseImageCoeffProj spaces.{u}) :=
     Over.homMk
@@ -3141,253 +3128,281 @@ theorem rightFibrationZigzag_lTopSlice_to_universalSections (K : spaces.{u} _⦋
             𝟙 (LTop.{u} : SSet.{u + 2}).op := Over.w lTopSpacesCoeffSection.{u}
         rw [hW]
         exact Category.comp_id _)
-  have hRF_secPb_dom : rightFibrations
+
+theorem rightFibrations_lTopCanonicalSectionPairProj (K : spaces.{u} _⦋0⦌) : rightFibrations
       (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpaceCoeffPointSection K).left) :=
     rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
       rightFibrations_lTopArrowInitialEvalZero.{u}
-  have hSecPE : RightFibrationPointwiseEquivalence secPb := by
-    intro s
-    have hRF_cod := rightFibrations_lTopSliceSectionPairsProj K
-    have : (Δ[0] : SSet.{u + 2}).KanComplex := LeanFormalizations.Quasicategories.kanComplex_standardPoint
-    have : (pullback (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpaceCoeffPointSection K).left) s).KanComplex :=
-      kanComplex_pullback_of_rightFibrations _ hRF_secPb_dom s
-    have : (pullback (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpacesEvalAt K).left ≫
-        lTopInverseImageCoeffProj spaces.{u}) s).KanComplex :=
-      kanComplex_pullback_of_rightFibrations _ hRF_cod s
-    -- Fiber of `secPb` over `s` is the pullback of the Kan fibration `(Arr^{init}_s ⟶ Coeff_0_s)` along
-    -- `lTopSpacesCoeffSection_s : Δ[0] ⟶ (Coeff(𝒮)_s)` (a homotopy equivalence between Kan complexes)!
-    let pInit := lTopArrowInitialEvalZero.{u}.left
-    let evK := (lTopSpacesEvalAt K).left
-    let pSp := lTopInverseImageCoeffProj spaces.{u}
-    let q0 := MarkedSSet.coefficientProjection (Δ[0] : SSet.{u + 2}) lTopMarkedFibration.{u}
-    let A_s := pullback lTopArrowInitialProj.{u} s
-    let B_s := pullback q0 s
-    let C_s := pullback pSp s
-    have hRF_A : rightFibrations lTopArrowInitialProj.{u} := rightFibrations_lTopArrowInitialProj.{u}
-    have hRF_B : rightFibrations q0 :=
-      MarkedSSet.rightFibrations_coefficientProjection _ _ rlp_lTopMarkedFibration.{u}
-    have hRF_C : rightFibrations pSp :=
-      rightFibrations_lTopInverseImageCoeffProj spaces.{u} isInfinityTopos_spaces.{u}
-    have : A_s.KanComplex := kanComplex_pullback_of_rightFibrations _ hRF_A s
-    have : B_s.KanComplex := kanComplex_pullback_of_rightFibrations _ hRF_B s
-    have : C_s.KanComplex := kanComplex_pullback_of_rightFibrations _ hRF_C s
-    let pInit_s : A_s ⟶ B_s := ((Over.pullback s).map lTopArrowInitialEvalZero.{u}).left
-    let evK_s : C_s ⟶ B_s := ((Over.pullback s).map (lTopSpacesEvalAt K)).left
-    let sec_s : (Δ[0] : SSet.{u + 2}) ⟶ C_s :=
-      pullback.lift (s ≫ lTopSpacesCoeffSection.{u}.left) (𝟙 Δ[0]) (by
-        have hW : lTopSpacesCoeffSection.{u}.left ≫ pSp = 𝟙 (LTop.{u} : SSet.{u + 2}).op :=
-          Over.w lTopSpacesCoeffSection.{u}
-        rw [Category.assoc, hW]
-        exact (Category.comp_id s).trans (Category.id_comp s).symm)
-    have hRF_pInit_s : rightFibrations pInit_s :=
-      rightFibrations.of_isPullback
-        (IsPullback.of_bot
-          (by
-            have hW : lTopArrowInitialEvalZero.{u}.left ≫ q0 = lTopArrowInitialProj.{u} :=
-              Over.w lTopArrowInitialEvalZero.{u}
-            rw [show pInit_s ≫ pullback.snd q0 s = pullback.snd lTopArrowInitialProj.{u} s from
-              pullback.lift_snd _ _ _, hW]
-            exact IsPullback.of_hasPullback lTopArrowInitialProj.{u} s)
-          (pullback.lift_fst _ _ _).symm
-          (IsPullback.of_hasPullback q0 s))
-        rightFibrations_lTopArrowInitialEvalZero.{u}
-    have : HomotopicalAlgebra.Fibration pInit_s :=
-      LeanFormalizations.Quasicategories.fibration_of_rightFibrations_of_kanComplex pInit_s hRF_pInit_s
-    -- `sec_s : Δ[0] ⟶ C_s` is a homotopy equivalence because `pSp` is a trivial Kan fibration!
-    have hSec_s : HasSimplicialHomotopyInverse sec_s := by
-      have hTriv_s : trivialKanFibrations (pullback.snd pSp s) := by
-        rw [trivialKanFibrations_eq_rlp_monomorphisms]
-        exact (MorphismProperty.monomorphisms SSet.{u + 2}).rlp.of_isPullback
-          (IsPullback.of_hasPullback pSp s)
-          (trivialKanFibrations_eq_rlp_monomorphisms ▸ trivialKanFibrations_lTopInverseImageCoeff_spaces.{u})
-      have hSndInv : HasSimplicialHomotopyInverse (pullback.snd pSp s) :=
-        (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
-          (categoricalEquivalence_of_rlp_monomorphisms (trivialKanFibrations_eq_rlp_monomorphisms ▸ hTriv_s))
-      have hSecSnd : sec_s ≫ pullback.snd pSp s = 𝟙 Δ[0] := pullback.lift_snd _ _ _
-      exact hasSimplicialHomotopyInverse_of_comp_right_v hSndInv
-        (by rw [hSecSnd]; exact hasSimplicialHomotopyInverse_of_isIso_v (𝟙 Δ[0]))
-    -- Apply `hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans` to `pInit_s` and `sec_s`!
-    have hPbMap := hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans
-      (p := pInit_s) (t := sec_s ≫ evK_s) (p' := pInit_s) (t' := evK_s)
-      sec_s (𝟙 A_s) (𝟙 B_s)
-      (by rw [Category.comp_id]) (by rw [Category.comp_id, Category.id_comp])
-      hSec_s (hasSimplicialHomotopyInverse_of_isIso_v (𝟙 A_s))
-      (hasSimplicialHomotopyInverse_of_isIso_v (𝟙 B_s))
-    -- Identify the two fibers with the two pullbacks over `B_s`!
-    have hWInit : pInit ≫ q0 = lTopArrowInitialProj.{u} := Over.w lTopArrowInitialEvalZero.{u}
-    have hWSp : (lTopSpaceCoeffPointSection K).left ≫ q0 = 𝟙 (LTop.{u} : SSet.{u + 2}).op :=
-      Over.w (lTopSpaceCoeffPointSection K)
-    have hWEvK : evK ≫ q0 = pSp := Over.w (lTopSpacesEvalAt K)
-    have hPInitFst : pInit_s ≫ pullback.fst q0 s = pullback.fst lTopArrowInitialProj.{u} s ≫ pInit :=
-      pullback.lift_fst _ _ _
-    have hEvKFst : evK_s ≫ pullback.fst q0 s = pullback.fst pSp s ≫ evK :=
-      pullback.lift_fst _ _ _
-    have hSecFst : sec_s ≫ pullback.fst pSp s = s ≫ lTopSpacesCoeffSection.{u}.left :=
-      pullback.lift_fst _ _ _
-    let fDom1 : pullback (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ⟶ A_s :=
-      pullback.lift
-        (pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫
-          pullback.fst pInit (lTopSpaceCoeffPointSection K).left)
-        (pullback.snd (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s)
+
+/-- Fixing the canonical spaces section preserves the strict vertex fibers up to
+homotopy equivalence. -/
+theorem rightFibrationPointwiseEquivalence_lTopCanonicalSectionPairInclusion
+    (K : spaces.{u} _⦋0⦌) : RightFibrationPointwiseEquivalence (lTopCanonicalSectionPairInclusion K) := by
+  let secPb := lTopCanonicalSectionPairInclusion K
+  change RightFibrationPointwiseEquivalence secPb
+  have hRF_secPb_dom := rightFibrations_lTopCanonicalSectionPairProj K
+  intro s
+  have hRF_cod := rightFibrations_lTopSliceSectionPairsProj K
+  have : (Δ[0] : SSet.{u + 2}).KanComplex := LeanFormalizations.Quasicategories.kanComplex_standardPoint
+  have : (pullback (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpaceCoeffPointSection K).left) s).KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ hRF_secPb_dom s
+  have : (pullback (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpacesEvalAt K).left ≫
+      lTopInverseImageCoeffProj spaces.{u}) s).KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ hRF_cod s
+  -- Fiber of `secPb` over `s` is the pullback of the Kan fibration `(Arr^{init}_s ⟶ Coeff_0_s)` along
+  -- `lTopSpacesCoeffSection_s : Δ[0] ⟶ (Coeff(𝒮)_s)` (a homotopy equivalence between Kan complexes)!
+  let pInit := lTopArrowInitialEvalZero.{u}.left
+  let evK := (lTopSpacesEvalAt K).left
+  let pSp := lTopInverseImageCoeffProj spaces.{u}
+  let q0 := MarkedSSet.coefficientProjection (Δ[0] : SSet.{u + 2}) lTopMarkedFibration.{u}
+  let A_s := pullback lTopArrowInitialProj.{u} s
+  let B_s := pullback q0 s
+  let C_s := pullback pSp s
+  have hRF_A : rightFibrations lTopArrowInitialProj.{u} := rightFibrations_lTopArrowInitialProj.{u}
+  have hRF_B : rightFibrations q0 :=
+    MarkedSSet.rightFibrations_coefficientProjection _ _ rlp_lTopMarkedFibration.{u}
+  have hRF_C : rightFibrations pSp :=
+    rightFibrations_lTopInverseImageCoeffProj spaces.{u} isInfinityTopos_spaces.{u}
+  have : A_s.KanComplex := kanComplex_pullback_of_rightFibrations _ hRF_A s
+  have : B_s.KanComplex := kanComplex_pullback_of_rightFibrations _ hRF_B s
+  have : C_s.KanComplex := kanComplex_pullback_of_rightFibrations _ hRF_C s
+  let pInit_s : A_s ⟶ B_s := ((Over.pullback s).map lTopArrowInitialEvalZero.{u}).left
+  let evK_s : C_s ⟶ B_s := ((Over.pullback s).map (lTopSpacesEvalAt K)).left
+  let sec_s : (Δ[0] : SSet.{u + 2}) ⟶ C_s :=
+    pullback.lift (s ≫ lTopSpacesCoeffSection.{u}.left) (𝟙 Δ[0]) (by
+      have hW : lTopSpacesCoeffSection.{u}.left ≫ pSp = 𝟙 (LTop.{u} : SSet.{u + 2}).op :=
+        Over.w lTopSpacesCoeffSection.{u}
+      rw [Category.assoc, hW]
+      exact (Category.comp_id s).trans (Category.id_comp s).symm)
+  have hRF_pInit_s : rightFibrations pInit_s :=
+    rightFibrations.of_isPullback
+      (IsPullback.of_bot
         (by
-          rw [Category.assoc, ← hWInit, ← Category.assoc (pullback.fst pInit _),
-            pullback.condition, Category.assoc, hWSp]
-          change pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫
-            pullback.snd pInit (lTopSpaceCoeffPointSection K).left ≫ 𝟙 _ = _
-          rw [Category.comp_id]
-          exact pullback.condition)
-    have hLiftDom1 : fDom1 ≫ pullback.fst lTopArrowInitialProj.{u} s =
-        pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫
-          pullback.fst pInit (lTopSpaceCoeffPointSection K).left :=
-      pullback.lift_fst _ _ _
-    have hPbDom : IsPullback fDom1
-        (pullback.snd (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s) pInit_s (sec_s ≫ evK_s) := by
-      refine ⟨⟨by
+          have hW : lTopArrowInitialEvalZero.{u}.left ≫ q0 = lTopArrowInitialProj.{u} :=
+            Over.w lTopArrowInitialEvalZero.{u}
+          rw [show pInit_s ≫ pullback.snd q0 s = pullback.snd lTopArrowInitialProj.{u} s from
+            pullback.lift_snd _ _ _, hW]
+          exact IsPullback.of_hasPullback lTopArrowInitialProj.{u} s)
+        (pullback.lift_fst _ _ _).symm
+        (IsPullback.of_hasPullback q0 s))
+      rightFibrations_lTopArrowInitialEvalZero.{u}
+  have : HomotopicalAlgebra.Fibration pInit_s :=
+    LeanFormalizations.Quasicategories.fibration_of_rightFibrations_of_kanComplex pInit_s hRF_pInit_s
+  -- `sec_s : Δ[0] ⟶ C_s` is a homotopy equivalence because `pSp` is a trivial Kan fibration!
+  have hSec_s : HasSimplicialHomotopyInverse sec_s := by
+    have hTriv_s : trivialKanFibrations (pullback.snd pSp s) := by
+      rw [trivialKanFibrations_eq_rlp_monomorphisms]
+      exact (MorphismProperty.monomorphisms SSet.{u + 2}).rlp.of_isPullback
+        (IsPullback.of_hasPullback pSp s)
+        (trivialKanFibrations_eq_rlp_monomorphisms ▸ trivialKanFibrations_lTopInverseImageCoeff_spaces.{u})
+    have hSndInv : HasSimplicialHomotopyInverse (pullback.snd pSp s) :=
+      (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
+        (categoricalEquivalence_of_rlp_monomorphisms (trivialKanFibrations_eq_rlp_monomorphisms ▸ hTriv_s))
+    have hSecSnd : sec_s ≫ pullback.snd pSp s = 𝟙 Δ[0] := pullback.lift_snd _ _ _
+    exact hasSimplicialHomotopyInverse_of_comp_right_v hSndInv
+      (by rw [hSecSnd]; exact hasSimplicialHomotopyInverse_of_isIso_v (𝟙 Δ[0]))
+  -- Apply `hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans` to `pInit_s` and `sec_s`!
+  have hPbMap := hasSimplicialHomotopyInverse_pullbackMap_of_kanCospans
+    (p := pInit_s) (t := sec_s ≫ evK_s) (p' := pInit_s) (t' := evK_s)
+    sec_s (𝟙 A_s) (𝟙 B_s)
+    (by rw [Category.comp_id]) (by rw [Category.comp_id, Category.id_comp])
+    hSec_s (hasSimplicialHomotopyInverse_of_isIso_v (𝟙 A_s))
+    (hasSimplicialHomotopyInverse_of_isIso_v (𝟙 B_s))
+  -- Identify the two fibers with the two pullbacks over `B_s`!
+  have hWInit : pInit ≫ q0 = lTopArrowInitialProj.{u} := Over.w lTopArrowInitialEvalZero.{u}
+  have hWSp : (lTopSpaceCoeffPointSection K).left ≫ q0 = 𝟙 (LTop.{u} : SSet.{u + 2}).op :=
+    Over.w (lTopSpaceCoeffPointSection K)
+  have hWEvK : evK ≫ q0 = pSp := Over.w (lTopSpacesEvalAt K)
+  have hPInitFst : pInit_s ≫ pullback.fst q0 s = pullback.fst lTopArrowInitialProj.{u} s ≫ pInit :=
+    pullback.lift_fst _ _ _
+  have hEvKFst : evK_s ≫ pullback.fst q0 s = pullback.fst pSp s ≫ evK :=
+    pullback.lift_fst _ _ _
+  have hSecFst : sec_s ≫ pullback.fst pSp s = s ≫ lTopSpacesCoeffSection.{u}.left :=
+    pullback.lift_fst _ _ _
+  let fDom1 : pullback (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ⟶ A_s :=
+    pullback.lift
+      (pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫
+        pullback.fst pInit (lTopSpaceCoeffPointSection K).left)
+      (pullback.snd (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s)
+      (by
+        rw [Category.assoc, ← hWInit, ← Category.assoc (pullback.fst pInit _),
+          pullback.condition, Category.assoc, hWSp]
+        change pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫
+          pullback.snd pInit (lTopSpaceCoeffPointSection K).left ≫ 𝟙 _ = _
+        rw [Category.comp_id]
+        exact pullback.condition)
+  have hLiftDom1 : fDom1 ≫ pullback.fst lTopArrowInitialProj.{u} s =
+      pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫
+        pullback.fst pInit (lTopSpaceCoeffPointSection K).left :=
+    pullback.lift_fst _ _ _
+  have hPbDom : IsPullback fDom1
+      (pullback.snd (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s) pInit_s (sec_s ≫ evK_s) := by
+    refine ⟨⟨by
+      apply pullback.hom_ext
+      · rw [Category.assoc, hPInitFst, ← Category.assoc fDom1, hLiftDom1, Category.assoc,
+          Category.assoc, Category.assoc sec_s, hEvKFst, ← Category.assoc sec_s, hSecFst,
+          Category.assoc, pullback.condition, ← Category.assoc, pullback.condition, Category.assoc]
+        rfl
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _⟩, ⟨PullbackCone.IsLimit.mk _
+      (fun c ↦ pullback.lift
+        (pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s) (by
+          have h := congrArg (· ≫ pullback.fst q0 s) c.condition
+          rw [Category.assoc, hPInitFst, Category.assoc, Category.assoc sec_s, hEvKFst,
+            ← Category.assoc sec_s, hSecFst, ← Category.assoc c.fst, ← Category.assoc c.snd] at h
+          simpa [lTopSpaceCoeffPointSection, Category.assoc] using h))
+        c.snd (by rw [pullback.lift_snd]))
+      (fun c ↦ by
         apply pullback.hom_ext
-        · rw [Category.assoc, hPInitFst, ← Category.assoc fDom1, hLiftDom1, Category.assoc,
-            Category.assoc, Category.assoc sec_s, hEvKFst, ← Category.assoc sec_s, hSecFst,
-            Category.assoc, pullback.condition, ← Category.assoc, pullback.condition, Category.assoc]
-          rfl
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _⟩, ⟨PullbackCone.IsLimit.mk _
-        (fun c ↦ pullback.lift
-          (pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s) (by
-            have h := congrArg (· ≫ pullback.fst q0 s) c.condition
-            rw [Category.assoc, hPInitFst, Category.assoc, Category.assoc sec_s, hEvKFst,
-              ← Category.assoc sec_s, hSecFst, ← Category.assoc c.fst, ← Category.assoc c.snd] at h
-            simpa [lTopSpaceCoeffPointSection, Category.assoc] using h))
-          c.snd (by rw [pullback.lift_snd]))
-        (fun c ↦ by
-          apply pullback.hom_ext
-          · simp [fDom1, Category.assoc]
-          · exact stdSimplex.isTerminalObj₀.hom_ext _ _)
-        (fun c ↦ pullback.lift_snd _ _ _)
-        (fun c m h1 h2 ↦ by
-          apply pullback.hom_ext
-          · apply pullback.hom_ext
-            · have h := congrArg (· ≫ pullback.fst lTopArrowInitialProj.{u} s) h1
-              simpa [fDom1, Category.assoc] using h
-            · have hL : pullback.lift
-                  (pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s)
-                    (by
-                      have h := congrArg (· ≫ pullback.fst q0 s) c.condition
-                      rw [Category.assoc, hPInitFst, Category.assoc, Category.assoc sec_s, hEvKFst,
-                        ← Category.assoc sec_s, hSecFst, ← Category.assoc c.fst, ← Category.assoc c.snd] at h
-                      simpa [lTopSpaceCoeffPointSection, Category.assoc] using h))
-                  c.snd (by rw [pullback.lift_snd]) ≫
-                  pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s =
-                  pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s) _ :=
-                pullback.lift_fst _ _ _
-              have hR : pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s)
+        · simp [fDom1, Category.assoc]
+        · exact stdSimplex.isTerminalObj₀.hom_ext _ _)
+      (fun c ↦ pullback.lift_snd _ _ _)
+      (fun c m h1 h2 ↦ by
+        apply pullback.hom_ext
+        · apply pullback.hom_ext
+          · have h := congrArg (· ≫ pullback.fst lTopArrowInitialProj.{u} s) h1
+            simpa [fDom1, Category.assoc] using h
+          · have hL : pullback.lift
+                (pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s)
                   (by
                     have h := congrArg (· ≫ pullback.fst q0 s) c.condition
                     rw [Category.assoc, hPInitFst, Category.assoc, Category.assoc sec_s, hEvKFst,
                       ← Category.assoc sec_s, hSecFst, ← Category.assoc c.fst, ← Category.assoc c.snd] at h
-                    simpa [lTopSpaceCoeffPointSection, Category.assoc] using h) ≫
-                  pullback.snd pInit (lTopSpaceCoeffPointSection K).left = c.snd ≫ s :=
-                pullback.lift_snd _ _ _
-              rw [hL, hR, Category.assoc, pullback.condition, ← Category.assoc, h2]
-          · rw [pullback.lift_snd]; exact h2)⟩⟩
-    let fCod1 : pullback (pullback.snd pInit evK ≫ pSp) s ⟶ A_s :=
-      pullback.lift
-        (pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.fst pInit evK)
-        (pullback.snd (pullback.snd pInit evK ≫ pSp) s)
-        (by
-          rw [Category.assoc, ← hWInit, ← Category.assoc (pullback.fst pInit _),
-            pullback.condition, Category.assoc, hWEvK]
-          exact pullback.condition)
-    let fCod2 : pullback (pullback.snd pInit evK ≫ pSp) s ⟶ C_s :=
-      pullback.lift
-        (pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.snd pInit evK)
-        (pullback.snd (pullback.snd pInit evK ≫ pSp) s)
-        (by rw [Category.assoc]; exact pullback.condition)
-    have hLiftCod1 : fCod1 ≫ pullback.fst lTopArrowInitialProj.{u} s =
-        pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.fst pInit evK :=
-      pullback.lift_fst _ _ _
-    have hLiftCod2 : fCod2 ≫ pullback.fst pSp s =
-        pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.snd pInit evK :=
-      pullback.lift_fst _ _ _
-    have hPbCod : IsPullback fCod1 fCod2 pInit_s evK_s := by
-      refine ⟨⟨by
-        apply pullback.hom_ext
-        · rw [Category.assoc, hPInitFst, ← Category.assoc fCod1, hLiftCod1, Category.assoc,
-            Category.assoc fCod2, hEvKFst, ← Category.assoc fCod2, hLiftCod2, Category.assoc,
-            pullback.condition]
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _⟩, ⟨PullbackCone.IsLimit.mk _
-        (fun c ↦ pullback.lift
-          (pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ pullback.fst pSp s) (by
-            have h := congrArg (· ≫ pullback.fst q0 s) c.condition
-            rw [Category.assoc, hPInitFst, Category.assoc, hEvKFst] at h
-            simpa [Category.assoc] using h))
-          (c.snd ≫ pullback.snd pSp s) (by rw [pullback.lift_snd_assoc, Category.assoc, pullback.condition, ← Category.assoc]))
-        (fun c ↦ by
-          apply pullback.hom_ext
-          · simp [fCod1, Category.assoc]
-          · exact stdSimplex.isTerminalObj₀.hom_ext _ _)
-        (fun c ↦ by
-          apply pullback.hom_ext
-          · simp [fCod2, Category.assoc]
-          · exact stdSimplex.isTerminalObj₀.hom_ext _ _)
-        (fun c m h1 h2 ↦ by
-          apply pullback.hom_ext
-          · apply pullback.hom_ext
-            · have h := congrArg (· ≫ pullback.fst lTopArrowInitialProj.{u} s) h1
-              simpa [fCod1, Category.assoc] using h
-            · have h := congrArg (· ≫ pullback.fst pSp s) h2
-              simpa [fCod2, Category.assoc] using h
-          · exact stdSimplex.isTerminalObj₀.hom_ext _ _)⟩⟩
-    have : ((Over.pullback s).obj
-        (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpaceCoeffPointSection K).left))).left.KanComplex :=
-      kanComplex_pullback_of_rightFibrations _ hRF_secPb_dom s
-    have : ((Over.pullback s).obj
-        (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpacesEvalAt K).left ≫
-          lTopInverseImageCoeffProj spaces.{u}))).left.KanComplex :=
-      kanComplex_pullback_of_rightFibrations _ hRF_cod s
-    have : (pullback (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left
-        (lTopSpaceCoeffPointSection K).left)).hom s).KanComplex :=
-      kanComplex_pullback_of_rightFibrations _ hRF_secPb_dom s
-    have : (pullback (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpacesEvalAt K).left ≫
-        lTopInverseImageCoeffProj spaces.{u})).hom s).KanComplex :=
-      kanComplex_pullback_of_rightFibrations _ hRF_cod s
-    have : (pullback pInit_s (sec_s ≫ evK_s)).KanComplex := kanComplex_of_iso_v hPbDom.isoPullback
-    have : (pullback pInit_s evK_s).KanComplex := kanComplex_of_iso_v hPbCod.isoPullback
-    have hComm : ((Over.pullback s).map secPb).left ≫ hPbCod.isoPullback.hom =
-        hPbDom.isoPullback.hom ≫
-          pullback.map pInit_s (sec_s ≫ evK_s) pInit_s evK_s (𝟙 A_s) sec_s (𝟙 B_s)
-            (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id]) := by
-      have hSecPbFst : ((Over.pullback s).map secPb).left ≫
-          pullback.fst (pullback.snd pInit evK ≫ pSp) s =
-          pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫ secPb.left :=
-        pullback.lift_fst _ _ _
-      have hSecLeftFst : secPb.left ≫ pullback.fst pInit evK =
-          pullback.fst pInit (lTopSpaceCoeffPointSection K).left :=
-        pullback.lift_fst _ _ _
-      have hSecLeftSnd : secPb.left ≫ pullback.snd pInit evK =
-          pullback.snd pInit (lTopSpaceCoeffPointSection K).left ≫ lTopSpacesCoeffSection.{u}.left :=
-        pullback.lift_snd _ _ _
-      have hCodFst := hPbCod.isoPullback_hom_fst
-      have hCodSnd := hPbCod.isoPullback_hom_snd
-      have hDomFst := hPbDom.isoPullback_hom_fst
-      have hDomSnd := hPbDom.isoPullback_hom_snd
+                    simpa [lTopSpaceCoeffPointSection, Category.assoc] using h))
+                c.snd (by rw [pullback.lift_snd]) ≫
+                pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s =
+                pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s) _ :=
+              pullback.lift_fst _ _ _
+            have hR : pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ s)
+                (by
+                  have h := congrArg (· ≫ pullback.fst q0 s) c.condition
+                  rw [Category.assoc, hPInitFst, Category.assoc, Category.assoc sec_s, hEvKFst,
+                    ← Category.assoc sec_s, hSecFst, ← Category.assoc c.fst, ← Category.assoc c.snd] at h
+                  simpa [lTopSpaceCoeffPointSection, Category.assoc] using h) ≫
+                pullback.snd pInit (lTopSpaceCoeffPointSection K).left = c.snd ≫ s :=
+              pullback.lift_snd _ _ _
+            rw [hL, hR, Category.assoc, pullback.condition, ← Category.assoc, h2]
+        · rw [pullback.lift_snd]; exact h2)⟩⟩
+  let fCod1 : pullback (pullback.snd pInit evK ≫ pSp) s ⟶ A_s :=
+    pullback.lift
+      (pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.fst pInit evK)
+      (pullback.snd (pullback.snd pInit evK ≫ pSp) s)
+      (by
+        rw [Category.assoc, ← hWInit, ← Category.assoc (pullback.fst pInit _),
+          pullback.condition, Category.assoc, hWEvK]
+        exact pullback.condition)
+  let fCod2 : pullback (pullback.snd pInit evK ≫ pSp) s ⟶ C_s :=
+    pullback.lift
+      (pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.snd pInit evK)
+      (pullback.snd (pullback.snd pInit evK ≫ pSp) s)
+      (by rw [Category.assoc]; exact pullback.condition)
+  have hLiftCod1 : fCod1 ≫ pullback.fst lTopArrowInitialProj.{u} s =
+      pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.fst pInit evK :=
+    pullback.lift_fst _ _ _
+  have hLiftCod2 : fCod2 ≫ pullback.fst pSp s =
+      pullback.fst (pullback.snd pInit evK ≫ pSp) s ≫ pullback.snd pInit evK :=
+    pullback.lift_fst _ _ _
+  have hPbCod : IsPullback fCod1 fCod2 pInit_s evK_s := by
+    refine ⟨⟨by
       apply pullback.hom_ext
-      · rw [Category.assoc, hCodFst, Category.assoc, pullback.lift_fst, Category.comp_id, hDomFst]
+      · rw [Category.assoc, hPInitFst, ← Category.assoc fCod1, hLiftCod1, Category.assoc,
+          Category.assoc fCod2, hEvKFst, ← Category.assoc fCod2, hLiftCod2, Category.assoc,
+          pullback.condition]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _⟩, ⟨PullbackCone.IsLimit.mk _
+      (fun c ↦ pullback.lift
+        (pullback.lift (c.fst ≫ pullback.fst lTopArrowInitialProj.{u} s) (c.snd ≫ pullback.fst pSp s) (by
+          have h := congrArg (· ≫ pullback.fst q0 s) c.condition
+          rw [Category.assoc, hPInitFst, Category.assoc, hEvKFst] at h
+          simpa [Category.assoc] using h))
+        (c.snd ≫ pullback.snd pSp s) (by rw [pullback.lift_snd_assoc, Category.assoc, pullback.condition, ← Category.assoc]))
+      (fun c ↦ by
         apply pullback.hom_ext
-        · rw [Category.assoc, hLiftCod1, ← Category.assoc, hSecPbFst, Category.assoc,
-            hSecLeftFst, hLiftDom1]
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-      · rw [Category.assoc, hCodSnd, Category.assoc, pullback.lift_snd]
-        conv_rhs => rw [← Category.assoc, hDomSnd]
+        · simp [fCod1, Category.assoc]
+        · exact stdSimplex.isTerminalObj₀.hom_ext _ _)
+      (fun c ↦ by
         apply pullback.hom_ext
-        · rw [Category.assoc, hLiftCod2, ← Category.assoc, hSecPbFst, Category.assoc,
-            hSecLeftSnd, Category.assoc, hSecFst, ← Category.assoc, pullback.condition, Category.assoc]
-        · exact stdSimplex.isTerminalObj₀.hom_ext _ _
-    have hR : HasSimplicialHomotopyInverse (((Over.pullback s).map secPb).left ≫ hPbCod.isoPullback.hom) := by
-      rw [hComm]
-      exact (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
-        (SSet.categoricalEquivalences.comp_mem _ _
-          (SSet.categoricalEquivalences.of_isIso _)
-          ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2 hPbMap))
-    exact hasSimplicialHomotopyInverse_of_comp_right_v
-      (hasSimplicialHomotopyInverse_of_isIso_v hPbCod.isoPullback.hom) hR
+        · simp [fCod2, Category.assoc]
+        · exact stdSimplex.isTerminalObj₀.hom_ext _ _)
+      (fun c m h1 h2 ↦ by
+        apply pullback.hom_ext
+        · apply pullback.hom_ext
+          · have h := congrArg (· ≫ pullback.fst lTopArrowInitialProj.{u} s) h1
+            simpa [fCod1, Category.assoc] using h
+          · have h := congrArg (· ≫ pullback.fst pSp s) h2
+            simpa [fCod2, Category.assoc] using h
+        · exact stdSimplex.isTerminalObj₀.hom_ext _ _)⟩⟩
+  have : ((Over.pullback s).obj
+      (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpaceCoeffPointSection K).left))).left.KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ hRF_secPb_dom s
+  have : ((Over.pullback s).obj
+      (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpacesEvalAt K).left ≫
+        lTopInverseImageCoeffProj spaces.{u}))).left.KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ hRF_cod s
+  have : (pullback (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left
+      (lTopSpaceCoeffPointSection K).left)).hom s).KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ hRF_secPb_dom s
+  have : (pullback (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left (lTopSpacesEvalAt K).left ≫
+      lTopInverseImageCoeffProj spaces.{u})).hom s).KanComplex :=
+    kanComplex_pullback_of_rightFibrations _ hRF_cod s
+  have : (pullback pInit_s (sec_s ≫ evK_s)).KanComplex := kanComplex_of_iso_v hPbDom.isoPullback
+  have : (pullback pInit_s evK_s).KanComplex := kanComplex_of_iso_v hPbCod.isoPullback
+  have hComm : ((Over.pullback s).map secPb).left ≫ hPbCod.isoPullback.hom =
+      hPbDom.isoPullback.hom ≫
+        pullback.map pInit_s (sec_s ≫ evK_s) pInit_s evK_s (𝟙 A_s) sec_s (𝟙 B_s)
+          (by rw [Category.comp_id, Category.id_comp]) (by rw [Category.comp_id]) := by
+    have hSecPbFst : ((Over.pullback s).map secPb).left ≫
+        pullback.fst (pullback.snd pInit evK ≫ pSp) s =
+        pullback.fst (pullback.snd pInit (lTopSpaceCoeffPointSection K).left) s ≫ secPb.left :=
+      pullback.lift_fst _ _ _
+    have hSecLeftFst : secPb.left ≫ pullback.fst pInit evK =
+        pullback.fst pInit (lTopSpaceCoeffPointSection K).left :=
+      pullback.lift_fst _ _ _
+    have hSecLeftSnd : secPb.left ≫ pullback.snd pInit evK =
+        pullback.snd pInit (lTopSpaceCoeffPointSection K).left ≫ lTopSpacesCoeffSection.{u}.left :=
+      pullback.lift_snd _ _ _
+    have hCodFst := hPbCod.isoPullback_hom_fst
+    have hCodSnd := hPbCod.isoPullback_hom_snd
+    have hDomFst := hPbDom.isoPullback_hom_fst
+    have hDomSnd := hPbDom.isoPullback_hom_snd
+    apply pullback.hom_ext
+    · rw [Category.assoc, hCodFst, Category.assoc, pullback.lift_fst, Category.comp_id, hDomFst]
+      apply pullback.hom_ext
+      · rw [Category.assoc, hLiftCod1, ← Category.assoc, hSecPbFst, Category.assoc,
+          hSecLeftFst, hLiftDom1]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    · rw [Category.assoc, hCodSnd, Category.assoc, pullback.lift_snd]
+      conv_rhs => rw [← Category.assoc, hDomSnd]
+      apply pullback.hom_ext
+      · rw [Category.assoc, hLiftCod2, ← Category.assoc, hSecPbFst, Category.assoc,
+          hSecLeftSnd, Category.assoc, hSecFst, ← Category.assoc, pullback.condition, Category.assoc]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hR : HasSimplicialHomotopyInverse (((Over.pullback s).map secPb).left ≫ hPbCod.isoPullback.hom) := by
+    rw [hComm]
+    exact (categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).1
+      (SSet.categoricalEquivalences.comp_mem _ _
+        (SSet.categoricalEquivalences.of_isIso _)
+        ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan _).2 hPbMap))
+  exact hasSimplicialHomotopyInverse_of_comp_right_v
+    (hasSimplicialHomotopyInverse_of_isIso_v hPbCod.isoPullback.hom) hR
+
+/-- The assembled zigzag over `(LTop.{u}).op` connecting `(LTop.{u}.op)_{/ lTopOpVertex (spaceSliceTopos K) _}`
+to the pullback of `lTopOverInitialProj` along `lTopCartesianSpaceSection K`. -/
+theorem rightFibrationZigzag_lTopSlice_to_universalSections (K : spaces.{u} _⦋0⦌) :
+    RightFibrationZigzag
+      (Over.mk (simplicialOvercategoryProjection
+        (SSet.const (lTopOpVertex (spaceSliceTopos K) (isInfinityTopos_spaceSliceTopos K)) :
+          (Δ[0] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op)))
+      (Over.mk (pullback.snd lTopOverInitialProj.{u} (lTopCartesianSpaceSection K))) := by
+  -- Step 1: Theorem A (`LTopSliceCoefficients`)
+  have hA := rightFibrationZigzag_overcategory_lTopInverseImageCoeff
+    (spaceSliceTopos K) (isInfinityTopos_spaceSliceTopos K)
+  -- Step 2: Section comparison (`RightFibrationPointwiseEquivalence (lTopSliceSectionComparison K)`)
+  have hB : RightFibrationPointwiseEquivalence (lTopSliceSectionComparison K) :=
+    rightFibrationPointwiseEquivalence_lTopSliceSectionComparison K
+  -- Step 3: Pulling back `lTopArrowInitialEvalZero` along `lTopSpacesCoeffSection`
+
+  let secPb := lTopCanonicalSectionPairInclusion K
+  have hRF_secPb_dom := rightFibrations_lTopCanonicalSectionPairProj K
+  have hSecPE := rightFibrationPointwiseEquivalence_lTopCanonicalSectionPairInclusion K
   -- Step 4: Universal sections zigzag (`LTopUniversalSections`)
   have hC := rightFibrationZigzag_arrowInitialPullback_overInitial (lTopSpaceCoeffPointSection K)
   exact ((hA.trans (RightFibrationZigzag.of_pointwise
