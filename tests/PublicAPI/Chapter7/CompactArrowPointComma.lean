@@ -29,5 +29,22 @@ example : List Lean.Name := [
   ``isPullbackSquare_compactArrowPointCommaEval_of_isCartesianEdge,
   ``isCofinal_compactArrowPointCommaSlice,
   ``isColimitDiagram_compactArrowPointCommaSourceCone,
-  ``exists_colimitDiagram_compactArrowPointComma_source
+  ``exists_colimitDiagram_compactArrowPointComma_source,
+  ``indexedArrowPointCommaFiberIso,
+  ``compactSliceSubcategory,
+  ``categoricalEquivalences_compactFiberChartComparison,
+  ``exists_final_sliceProjPullback_over_sliceInverseImage,
+  ``exists_compactSliceFiberRepresentingSpan,
+  ``arrowPointComma,
+  ``arrowPointCommaEval,
+  ``arrowPointCommaSlice,
+  ``arrowPointCommaBase,
+  ``isCocartesianFibration_arrowPointCommaBase,
+  ``isRightFibration_arrowPointCommaEval,
+  ``exists_final_arrowPointCommaBase_fiber,
+  ``trivialKanFibrations_fiberFinalProjection_arrowPointCommaBase,
+  ``exists_coherentTargetTestSection,
+  ``indexedArrowCoconeSpace,
+  ``exists_externalToIndexedCoconeSpan,
+  ``exists_compactCommaExternalToIndexedCoconeSpan
 ]

@@ -145,13 +145,20 @@ theorem moving_cartesian_transport :
 /-- The colimit cone uses the four-point domain at the exhibited object and the
 original three-point space at its apex. -/
 theorem moving_source_colimit :
-    ∃ c : simplicialRightCone (compactArrowPointComma Y F) ⟶ Y,
+    ¬ IsIso (homMk arrow) ∧ ∃ c : simplicialRightCone (compactArrowPointComma Y F) ⟶ Y,
       simplicialRightConeDiagram.app _ ≫ c = compactArrowPointCommaSource Y F ∧
       SSet.yonedaEquiv (y ≫ simplicialRightConeDiagram.app _ ≫ c) = A ∧
       c.app (op ⦋0⦌) (simplicialRightConeVertex _) = F ∧ IsColimitDiagram c := by
+  have hNonidentity : ¬ IsIso (homMk arrow) := by
+    intro h
+    let e := (spacesπ₀.mapIso (asIso (homMk arrow))).toEquiv
+    let e' : Fin 4 ≃ Fin 1 :=
+      (π₀DiscreteKanEquiv (Fin 4)).symm.trans (e.trans (π₀DiscreteKanEquiv (Fin 1)))
+    have hCard : 4 = 1 := by simpa using Fintype.card_congr e'
+    exact (by decide : ¬ (4 : ℕ) = 1) hCard
   obtain ⟨c, hd, hv, hc⟩ := exists_colimitDiagram_compactArrowPointComma_source
     isInfinityTopos_spaces F
-  refine ⟨c, hd, ?_, hv, hc⟩
+  refine ⟨hNonidentity, c, hd, ?_, hv, hc⟩
   change SSet.yonedaEquiv (y ≫ (simplicialRightConeDiagram.app (compactArrowPointComma Y F) ≫ c)) = A
   rw [hd, ← Category.assoc, y_slice, SSet.const_comp,
     simplicialOvercategoryProjection_overcategoryVertex, SSet.yonedaEquiv_const]
