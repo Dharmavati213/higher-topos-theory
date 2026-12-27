@@ -35,10 +35,13 @@ criterion of Proposition 6.2.3.20 (`HigherToposTheory.SiteSheafUniversalProperty
 can be generalized to an arbitrary small ∞-category `C` with a Grothendieck topology
 `J`, without assuming that `C` admits finite limits.
 
-An exact criterion for arbitrary (not necessarily hypercomplete) ∞-topoi `X` is
-supplied by G. Raptis and D. Schäppi, *Flat functors in higher topos theory*
+An exact flatness criterion for presheaves `P(C)` into an arbitrary (not
+necessarily hypercomplete) ∞-topos `X` is supplied by G. Raptis and D. Schäppi,
+*Flat functors in higher topos theory*
 ([arXiv:2208.13897](https://arxiv.org/pdf/2208.13897#page=4), Theorem 2.1 and
-Corollary 2.5, pp. 4–7), combined with HTT Lemma 6.2.3.19 and Proposition 6.2.3.20.
+Corollary 2.5, pp. 4–7). The passage from `P(C)` to an arbitrary Grothendieck
+topology `J` on `C` then follows by sheaf localization together with HTT Lemma
+6.2.3.19 (generalizing HTT Proposition 6.2.3.20).
 
 ## Part I: ∞-topos arbitrary-site flatness and universal property
 
@@ -46,7 +49,7 @@ Let `C` be an arbitrary small ∞-category (no finite limits assumed), `J` a
 Grothendieck topology on `C`, `L : P(C) → Shv(C)` a sheafification left adjoint,
 and `X` an ∞-topos (or more generally a target satisfying the Giraud axioms).
 Composition with `L ∘ j` defines the fully faithful functor
-`SiteSheafUniversalProperty.sheafYonedaRestriction L X : Fun^*(Shv(C), X) → Fun(C, X)`.
+`PresheafAmbient.sheafYonedaRestriction L X : Fun^*(Shv(C), X) → Fun(C, X)`.
 
 - `PreservesRepresentableFiniteLimits`: a functor `L_f : P(C) → X` preserves the
   limit cone in `P(C)` of `j ∘ g` for every finite simplicial set `K` and every
@@ -66,13 +69,15 @@ Composition with `L ∘ j` defines the fully faithful functor
   `isFlatOnRepresentableCones_iff_forall_extension` and
   `isFlatOnRepresentableCospansAndTerminal_iff_forall_extension`).
 - `mem_essImage_leftExactYonedaRestriction_arbitrarySource_iff` and
-  `mem_essImage_leftExactYonedaRestriction_arbitrarySource_cospan_iff`: essential image
-  for the trivial topology on an arbitrary small ∞-category `C`.
+  `mem_essImage_leftExactYonedaRestriction_arbitrarySource_cospan_iff`: **Raptis–Schäppi
+  Corollary 2.5** — presheaf flatness essential-image criterion for an arbitrary small
+  ∞-category `C` (trivial topology).
 - `mem_essImage_sheafYonedaRestriction_sheaves_arbitrarySite_iff`,
   `mem_essImage_sheafYonedaRestriction_sheaves_arbitrarySite_cospan_iff`, and
-  `sheafYonedaRestriction_universalProperty_arbitrarySite`: **HTT Remark 6.2.3.21 /
-  Raptis–Schäppi Corollary 2.5** — full faithfulness and essential image of
-  `sheafYonedaRestriction L X` without assuming finite limits in `C`.
+  `sheafYonedaRestriction_universalProperty_arbitrarySite`: **HTT Remark 6.2.3.21** —
+  full faithfulness and essential image of `sheafYonedaRestriction L X` for an arbitrary
+  site `(C, J)` without finite limits, combining the presheaf flatness criterion
+  (Raptis–Schäppi Corollary 2.5) with sheaf localization and HTT Lemma 6.2.3.19.
 - `isFlatOnRepresentableCones_and_coveringCondition_yoneda_comp`: `L ∘ j : C → Shv(C)`
   always lies in the essential image and satisfies both conditions for arbitrary `(C, J)`.
 - `isFlatOnRepresentableCones_iff_isLeftExact_of_admitsFiniteLimits`: recovers
@@ -799,7 +804,7 @@ theorem isFlatOnRepresentableCones_iff_cospansAndTerminal {A : SSet.{u}} [A.Quas
 
 /-! ### Essential image of `J` for arbitrary small ∞-categories (trivial and general topologies) -/
 
-/-- **Raptis–Schäppi Theorem 2.1 (trivial topology, arbitrary small source `C`).**
+/-- **Raptis–Schäppi Corollary 2.5 (presheaf flatness criterion, cospan + terminal form).**
 Without assuming `C` admits finite limits, a functor `f : C → X` into a Giraud target `X`
 lies in the essential image of `leftExactYonedaRestriction C X : Fun^*(P(C), X) → Fun(C, X)`
 if and only if `f` is flat on representable cospans and the terminal presheaf. -/
@@ -845,7 +850,8 @@ theorem mem_essImage_leftExactYonedaRestriction_arbitrarySource_cospan_iff
     obtain ⟨e⟩ := Quotient.exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hExt)
     exact ⟨HomotopyCategory.mk y, ⟨eqToIso hJ ≪≫ e⟩⟩
 
-/-- **Raptis–Schäppi Theorem 2.1 (trivial topology, all finite representable cones).** -/
+/-- **Raptis–Schäppi Corollary 2.5 (presheaf flatness criterion, all finite representable
+cones).** -/
 theorem mem_essImage_leftExactYonedaRestriction_arbitrarySource_iff
     {A : SSet.{u}} [A.Quasicategory]
     {X : SSet.{max (u + 1) w}} [X.Quasicategory]
@@ -861,11 +867,13 @@ theorem mem_essImage_leftExactYonedaRestriction_arbitrarySource_iff
     hColX hUnivX hDisX hEffX f).trans
       (isFlatOnRepresentableCones_iff_cospansAndTerminal hColX hUnivX hDisX hEffX f).symm
 
-/-- **HTT Remark 6.2.3.21 / Raptis–Schäppi Corollary 2.5 (essential image, cospan + terminal
-form).** Let `C` be an arbitrary small ∞-category (with no finite-limit assumption), `J` a
-Grothendieck topology on `C`, `L : P(C) → Shv(C)` a sheafification left adjoint, and `X` an
-arbitrary (not necessarily hypercomplete) ∞-topos. A functor `f : C → X` lies in the essential
-image of `sheafYonedaRestriction L X : Fun^*(Shv(C), X) → Fun(C, X)` if and only if:
+/-- **HTT Remark 6.2.3.21 (essential image for an arbitrary site `(C, J)`, cospan + terminal
+form).** Combining the presheaf flatness criterion (Raptis–Schäppi Corollary 2.5) with sheaf
+localization `L : P(C) → Shv(C)` and HTT Lemma 6.2.3.19, let `C` be an arbitrary small
+∞-category (with no finite-limit assumption), `J` a Grothendieck topology on `C`,
+`L : P(C) → Shv(C)` a sheafification left adjoint, and `X` an arbitrary (not necessarily
+hypercomplete) ∞-topos. A functor `f : C → X` lies in the essential image of
+`sheafYonedaRestriction L X : Fun^*(Shv(C), X) → Fun(C, X)` if and only if:
 1. `f` is flat on representable cospans and the terminal presheaf, and
 2. `f` satisfies `SiteSheafUniversalProperty.CoveringCondition J f` (every `J`-covering family
    maps to a jointly effective epimorphic family in `X`, including empty covers). -/
@@ -933,8 +941,9 @@ theorem mem_essImage_sheafYonedaRestriction_sheaves_arbitrarySite_cospan_iff
     obtain ⟨e'⟩ := Quotient.exact ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 hExt)
     exact ⟨HomotopyCategory.mk y, ⟨eqToIso hJ ≪≫ e'⟩⟩
 
-/-- **HTT Remark 6.2.3.21 / Raptis–Schäppi Corollary 2.5 (essential image, all finite
-representable cones).** -/
+/-- **HTT Remark 6.2.3.21 (essential image for an arbitrary site `(C, J)`, all finite
+representable cones).** Obtained from the presheaf flatness criterion (Raptis–Schäppi
+Corollary 2.5) together with sheaf localization and HTT Lemma 6.2.3.19. -/
 theorem mem_essImage_sheafYonedaRestriction_sheaves_arbitrarySite_iff
     {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C)
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
@@ -950,11 +959,12 @@ theorem mem_essImage_sheafYonedaRestriction_sheaves_arbitrarySite_iff
     (and_congr (isFlatOnRepresentableCones_iff_cospansAndTerminal hColX hUnivX hDisX hEffX f).symm
       Iff.rfl)
 
-/-- **HTT Remark 6.2.3.21 / Raptis–Schäppi Corollary 2.5 (full universal property for an
-arbitrary site `(C, J)` without finite limits).** Composition with `L ∘ j` defines a fully
-faithful functor `Fun^*(Shv(C), X) → Fun(C, X)` whose essential image consists of those
-`f : C → X` which are flat on representable cones (equivalently on the empty diagram and
-representable cospans) and carry every `J`-covering family to an effective epimorphism. -/
+/-- **HTT Remark 6.2.3.21 (full universal property for an arbitrary site `(C, J)` without
+finite limits).** Composition with `L ∘ j` defines a fully faithful functor
+`Fun^*(Shv(C), X) → Fun(C, X)` whose essential image consists of those `f : C → X` which are
+flat on representable cones (presheaf flatness criterion of Raptis–Schäppi Corollary 2.5,
+equivalently on the empty diagram and representable cospans) and carry every `J`-covering family
+to an effective epimorphism (sheaf localization together with HTT Lemma 6.2.3.19). -/
 theorem sheafYonedaRestriction_universalProperty_arbitrarySite
     {C : SSet.{u}} [C.Quasicategory] (J : InfinityGrothendieckTopology C)
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)

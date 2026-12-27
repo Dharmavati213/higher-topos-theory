@@ -23,9 +23,9 @@ import Mathlib.Data.ZMod.Defs
    We verify `erasedFalseTopology ≠ trivialInfinityGrothendieckTopology C`.
 3. **Positive arbitrary-site witness**: For a chosen sheafification
    `L : P(C) → Shv_{erasedFalse}(C)`, we apply
-   `sheafYonedaRestriction_universalProperty_arbitrarySite`,
-   `isFlatOnRepresentableCones_and_coveringCondition_yoneda_comp`, and
-   `mem_essImage_sheafYonedaRestriction_sheaves_arbitrarySite_cospan_iff` to `L ∘ j`.
+   `sheafYonedaRestriction_universalProperty_arbitrarySite` and
+   `isFlatOnRepresentableCones_and_coveringCondition_yoneda_comp` to `L ∘ j` (and
+   `mem_essImage_sheafYonedaRestriction_sheaves_arbitrarySite_iff` in item 4).
 4. **Negative empty-cover discriminator**: For `X = P(C)` (an ∞-topos), the Yoneda
    embedding `j : C → P(C)` satisfies `IsFlatOnRepresentableCones j` (via `𝟙 P(C)`) and lies
    in the essential image of `leftExactYonedaRestriction C P(C)`, yet FAILS
@@ -37,20 +37,21 @@ import Mathlib.Data.ZMod.Defs
 Adapted and extended from `@Yonoha` (Keima Akasaka)'s controls on Hub `#4088`
 (`#issuecomment-8030287995`, `#issuecomment-8037420335`, `#issuecomment-8042813063`):
 
-1. **Discrete `Bool` negative control**: `F₀ : Discrete Bool ⥤ Type` constant at `PUnit`
+1. **Discrete `Bool` negative control**: `F0 : Discrete Bool ⥤ Type` constant at `PUnit`
    (no terminal object in `Discrete Bool`). We verify `lan_readLabel` (reading back `false`
-   and `true` through `LeftExtension.coconeAt`), `not_subsingleton_terminal`, and
-   `¬ PreservesFiniteLimits (Ordinary.weight F₀)` via `Ordinary.preservesFiniteLimits_weight_iff`.
+   and `true` through `LeftExtension.coconeAt`), `not_subsingleton_terminal_discreteBool`, and
+   `not_preservesFiniteLimits_discreteBool : ¬ PreservesFiniteLimits (Ordinary.weight F0)` via
+   `Ordinary.preservesFiniteLimits_weight_iff`.
 2. **Moving 3-object poset positive control**: `ThreeSpan` (`0 → 1`, `0 → 2`, no arrow between
-   `1` and `2`, non-invertible arrows, no terminal object). For `F_span : ThreeSpan ⥤ Type`
-   constant at `PUnit`, `F_span.Elements` is cofiltered (initial object `0`), hence
-   `PreservesFiniteLimits (Ordinary.weight F_span)` by `Ordinary.preservesFiniteLimits_weight_iff`,
-   and we check `Ordinary.weightLimitIso_leg` on moving presheaves `P_span` and `Q_span`.
+   `1` and `2`, non-invertible arrows, no terminal object). For `FSpan : ThreeSpan ⥤ Type`
+   constant at `PUnit`, `FSpan.Elements` is cofiltered (initial object `0`), hence
+   `PreservesFiniteLimits (Ordinary.weight FSpan)` by `Ordinary.preservesFiniteLimits_weight_iff`,
+   and we check `Ordinary.weightLimitIso_leg` on moving presheaves `PSpan` and `QSpan`.
 3. **Groupoid `B C₂` positive vs negative control**: `SingleObj (Multiplicative (ZMod 2))`
-   has no terminal object. The regular `C₂`-action `F_reg` has cofiltered `Elements` and
-   satisfies `PreservesFiniteLimits (Ordinary.weight F_reg)`, whereas the trivial singleton
-   action `F_triv` fails `IsCofiltered F_triv.Elements` and fails
-   `PreservesFiniteLimits (Ordinary.weight F_triv)`.
+   has no terminal object. The regular `C₂`-action `FReg` has cofiltered `Elements` and
+   satisfies `PreservesFiniteLimits (Ordinary.weight FReg)`, whereas the trivial singleton
+   action `FTriv` fails `IsCofiltered FTriv.Elements` and fails
+   `PreservesFiniteLimits (Ordinary.weight FTriv)`.
 -/
 
 open CategoryTheory Limits MonoidalClosed Opposite SSet
