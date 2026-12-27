@@ -1755,33 +1755,14 @@ variable {S : Type u} {S' : Type u'} [Category.{w} S] [Category.{max w v} S']
   [∀ X : S', PreservesColimit (Functor.empty.{0} S') (tensorRight X)]
   [(weakEquivalences S').IsMonoidal]
 
-/-- **Universe-enlarged printed HTT Corollary A.3.6.18** (printed p. 905; Hub `#3707`).
-
-Let `S` be an excellent Cartesian model category, `𝒜` a combinatorial `S`-enriched model category,
-`A` a small partially ordered set with a largest element `⊤`, and `C : A ⥤ Cat_S` a diagram of
-small `S`-enriched categories (not assumed cofibrant) exhibiting `C(⊤)` as a homotopy colimit of
-`{C(a)}_{a < ⊤}`.
-
-Let `(S', J : S ⥤ S')` be a universe enlargement into an excellent Cartesian model category `S'`
-in universe `max w v` with `Small.{max w v} 𝒜` such that:
-1. `J` is strong monoidal and preserves `w`-small colimits;
-2. `changeBaseLift J : Cat_S ⥤ Cat_{S'}` preserves `w`-small homotopy limit cones at `⊤` in
-   `Aᵒᵖ ⥤ Cat_S`;
-3. there exists a **`w`-small** regular cardinal `κ_stab : Cardinal.{w}` such that homotopy limit
-   cones at `⊤` in `Aᵒᵖ ⥤ Cat_{S'}` are stable under `(max w v)`-small
-   `Cardinal.lift.{v, w} κ_stab`-filtered colimits.
-
-Then the large diagram `a ↦ (J_!(𝒜_f^{C_a}))[W_a⁻¹]` formed with the transported pushout
-attachment `liftLocalizationInterval J i` in `Aᵒᵖ ⥤ Cat_{S'}` exhibits its value at `⊤` as a
-homotopy limit of its restriction to `A₀ = A \ {⊤}`.
-
-Neither `hlift` nor `hstab` supplies A.3.5.1 interval recognition in `Cat_{S'}`; under the
-additional explicit cofibration and weak-equivalence preservation comparisons on `(i, e)`,
-`TransportedLocalizationInterval.lean` identifies `liftLocalizationInterval J i` as an A.3.5.1
-localization interval in `Cat_{S'}` and transfers the homotopy-limit conclusion to any A.3.5.1
-localization interval in `Cat_{S'}`. -/
-theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit
-    (hS : IsExcellentModelCategory S) (hS' : IsExcellentModelCategory S')
+omit [SymmetricCategory S'] [ModelCategory S'] [(weakEquivalences S').IsMonoidal] in
+/-- The cofinal chunk argument for the literal localized diagram uses the model on
+the enlarged category of enriched categories through the two top-cone comparisons. -/
+theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit_of_model
+    (hS : IsExcellentModelCategory S)
+    [HasInitial S'] [ModelCategory (EnrichedCat.{max w v, u', max w v} S')]
+    [HasColimitsOfSize.{max w v, max w v} (EnrichedCat.{max w v, u', max w v} S')]
+    [HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S')]
     (J : S ⥤ S') [J.Monoidal] [PreservesColimitsOfSize.{w, w} J]
     (𝒜 : Type a) [Category.{w} 𝒜] [EnrichedOrdinaryCategory S 𝒜] [ModelCategory 𝒜]
     [Small.{max w v} 𝒜]
@@ -1799,47 +1780,23 @@ theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit
       letI := hS.enrichedModel
       letI := hS.isLocallyPresentable_enrichedCat
       letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{w, u, w} S)
-      letI := hS'.enrichedModel
-      letI := hS'.isLocallyPresentable_enrichedCat
-      letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
-      letI : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
-        hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
       ∀ (D : Aᵒᵖ ⥤ EnrichedCat.{w, u, w} S),
         IsHomotopyLimit (topCone D) → IsHomotopyLimit (topCone (D ⋙ changeBaseLift.{w, v} J)))
     (hstab :
-      letI := hS'.enrichedModel
-      letI := hS'.isLocallyPresentable_enrichedCat
-      letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
-      letI : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
-        hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
       ∃ κ_stab : Cardinal.{w}, ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], κ_stab ≤ κ →
         letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
         ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)]
           (Z : I ⥤ Aᵒᵖ ⥤ EnrichedCat.{max w v, u', max w v} S') (c : Cocone Z),
           IsColimit c → (∀ j, IsHomotopyLimit (topCone (Z.obj j))) →
             IsHomotopyLimit (topCone c.pt)) :
-    letI := hS'.enrichedModel
-    letI := hS'.isLocallyPresentable_enrichedCat
-    letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
-    letI : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
-      hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
-    letI := hS'.hasColimitsOfSize_enrichedCat
     letI : PreservesColimitsOfSize.{0, 0} J := preservesSmallestColimits_of_preservesColimits J
     IsHomotopyLimit (topCone (largeLocalizedDiagram.{w, v} J hAe C hP
       (liftLocalizationInterval.{w, v} J i))) := by
-  let := hS'.enrichedModel
-  let := hS'.isLocallyPresentable_enrichedCat
-  have : HasLimitsOfSize.{max w v, max w v} (EnrichedCat.{max w v, u', max w v} S') :=
-    hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
-  have : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
-    hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
   have : IsLocallyPresentable.{w} S := hS.isLocallyPresentable
   have : HasColimitsOfSize.{w, w} S := inferInstance
   have : ∀ X : S, PreservesColimitsOfSize.{w, w} (tensorLeft X) := hS.preservesColimits_tensorLeft
   have : ∀ X : S, PreservesColimitsOfSize.{w, w} (tensorRight X) := hS.preservesColimits_tensorRight
   have : HasColimitsOfSize.{w, w} (EnrichedCat.{w, u, w} S) := hS.hasColimitsOfSize_enrichedCat
-  have : HasColimitsOfSize.{max w v, max w v} (EnrichedCat.{max w v, u', max w v} S') :=
-    hS'.hasColimitsOfSize_enrichedCat
   have : HasPushouts (EnrichedCat.{w, u, w} S) := inferInstance
   have : HasPushouts (EnrichedCat.{max w v, u', max w v} S') := inferInstance
   have : PreservesColimitsOfSize.{0, 0} J := preservesSmallestColimits_of_preservesColimits J
@@ -1927,6 +1884,88 @@ theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit
     exact isColimit_largeLocalizedDiagram_pointwise.{w, v} J i (C.obj a.unop) V hV hdir hexhaust
   -- Step 4: Apply `hlift` at each `p : P` and pass to the `Cardinal.lift κ`-filtered colimit.
   exact hstab' κ hκs_le P Z cZ hcZ fun p ↦ hlift _ (hlim (eP p).obj (eP p).property)
+
+/-- **Universe-enlarged printed HTT Corollary A.3.6.18** (printed p. 905; Hub `#3707`).
+
+Let `S` be an excellent Cartesian model category, `𝒜` a combinatorial `S`-enriched model category,
+`A` a small partially ordered set with a largest element `⊤`, and `C : A ⥤ Cat_S` a diagram of
+small `S`-enriched categories (not assumed cofibrant) exhibiting `C(⊤)` as a homotopy colimit of
+`{C(a)}_{a < ⊤}`.
+
+Let `(S', J : S ⥤ S')` be a universe enlargement into an excellent Cartesian model category `S'`
+in universe `max w v` with `Small.{max w v} 𝒜` such that:
+1. `J` is strong monoidal and preserves `w`-small colimits;
+2. `changeBaseLift J : Cat_S ⥤ Cat_{S'}` preserves `w`-small homotopy limit cones at `⊤` in
+   `Aᵒᵖ ⥤ Cat_S`;
+3. there exists a **`w`-small** regular cardinal `κ_stab : Cardinal.{w}` such that homotopy limit
+   cones at `⊤` in `Aᵒᵖ ⥤ Cat_{S'}` are stable under `(max w v)`-small
+   `Cardinal.lift.{v, w} κ_stab`-filtered colimits.
+
+Then the large diagram `a ↦ (J_!(𝒜_f^{C_a}))[W_a⁻¹]` formed with the transported pushout
+attachment `liftLocalizationInterval J i` in `Aᵒᵖ ⥤ Cat_{S'}` exhibits its value at `⊤` as a
+homotopy limit of its restriction to `A₀ = A \ {⊤}`.
+
+Neither `hlift` nor `hstab` supplies A.3.5.1 interval recognition in `Cat_{S'}`; under the
+additional explicit cofibration and weak-equivalence preservation comparisons on `(i, e)`,
+`TransportedLocalizationInterval.lean` identifies `liftLocalizationInterval J i` as an A.3.5.1
+localization interval in `Cat_{S'}` and transfers the homotopy-limit conclusion to any A.3.5.1
+localization interval in `Cat_{S'}`. -/
+theorem IsExcellentModelCategory.largeLocalizedDiagram_isHomotopyLimit
+    (hS : IsExcellentModelCategory S) (hS' : IsExcellentModelCategory S')
+    (J : S ⥤ S') [J.Monoidal] [PreservesColimitsOfSize.{w, w} J]
+    (𝒜 : Type a) [Category.{w} 𝒜] [EnrichedOrdinaryCategory S 𝒜] [ModelCategory 𝒜]
+    [Small.{max w v} 𝒜]
+    (hA : IsCombinatorialModelCategory.{w} 𝒜) (hAe : IsEnrichedModelCategory S 𝒜)
+    {A : Type w} [PartialOrder A] [OrderTop A] (C : A ⥤ EnrichedCat.{w, u, w} S)
+    [∀ a, ModelCategory (EnrichedFunctorCategory S (C.obj a) 𝒜)]
+    (hP : ∀ a, IsProjectiveModel S (C.obj a) 𝒜)
+    {E : EnrichedCat.{w, u, w} S} (i : walkingArrow (𝟙_ S) ⟶ E) (e : E ⟶ walkingIsomorphism S)
+    (he : i ≫ e = walkingArrowToIsomorphism S)
+    (hi : letI := hS.enrichedModel; Cofibration i)
+    (hwe : letI := hS.enrichedModel; WeakEquivalence e)
+    (hb : letI := hS.enrichedModel; letI := hS.hasColimitsOfSize_enrichedCat
+      IsHomotopyColimit (topCocone C))
+    (hlift :
+      letI := hS.enrichedModel
+      letI := hS.isLocallyPresentable_enrichedCat
+      letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{w, u, w} S)
+      letI := hS'.enrichedModel
+      letI := hS'.isLocallyPresentable_enrichedCat
+      letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
+      letI : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
+        hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+      ∀ (D : Aᵒᵖ ⥤ EnrichedCat.{w, u, w} S),
+        IsHomotopyLimit (topCone D) → IsHomotopyLimit (topCone (D ⋙ changeBaseLift.{w, v} J)))
+    (hstab :
+      letI := hS'.enrichedModel
+      letI := hS'.isLocallyPresentable_enrichedCat
+      letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
+      letI : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
+        hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+      ∃ κ_stab : Cardinal.{w}, ∀ (κ : Cardinal.{w}) [Fact κ.IsRegular], κ_stab ≤ κ →
+        letI : Fact (Cardinal.lift.{v, w} κ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+        ∀ (I : Type (max w v)) [SmallCategory I] [IsCardinalFiltered I (Cardinal.lift.{v, w} κ)]
+          (Z : I ⥤ Aᵒᵖ ⥤ EnrichedCat.{max w v, u', max w v} S') (c : Cocone Z),
+          IsColimit c → (∀ j, IsHomotopyLimit (topCone (Z.obj j))) →
+            IsHomotopyLimit (topCone c.pt)) :
+    letI := hS'.enrichedModel
+    letI := hS'.isLocallyPresentable_enrichedCat
+    letI := hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
+    letI : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
+      hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+    letI := hS'.hasColimitsOfSize_enrichedCat
+    letI : PreservesColimitsOfSize.{0, 0} J := preservesSmallestColimits_of_preservesColimits J
+    IsHomotopyLimit (topCone (largeLocalizedDiagram.{w, v} J hAe C hP
+      (liftLocalizationInterval.{w, v} J i))) := by
+  let := hS'.enrichedModel
+  let := hS'.isLocallyPresentable_enrichedCat
+  let := hS'.hasColimitsOfSize_enrichedCat
+  have : HasLimitsOfSize.{max w v, max w v} (EnrichedCat.{max w v, u', max w v} S') :=
+    hasLimitsOfSize_of_isLocallyPresentable (C := EnrichedCat.{max w v, u', max w v} S')
+  have : HasLimitsOfSize.{w, w} (EnrichedCat.{max w v, u', max w v} S') :=
+    hasLimitsOfSizeShrink.{w, w, max w v, max w v} _
+  exact hS.largeLocalizedDiagram_isHomotopyLimit_of_model J 𝒜 hA hAe C hP
+    i e he hi hwe hb hlift hstab
 
 end LargeCorollary
 
