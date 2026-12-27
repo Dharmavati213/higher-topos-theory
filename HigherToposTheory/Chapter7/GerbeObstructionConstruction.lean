@@ -102,13 +102,18 @@ Given an `∞`-topos `X : SSet.{u + 1}` with final object `t`, an integer `k = m
    Eilenberg–MacLane object `p : s ⟶ E = K(A, k + 1)` with a matching `BandedRelativeGerbe`
    structure `B_p` over `E` (`exists_eilenbergMacLane_bandedRelativeGerbe`).
 3. Form the Čech nerve `U_•` of the effective epimorphism `x ⟶ t`, and show via
-   `cechDescent_fiber_contractible` that at every simplicial degree `r`, the Cartesian
-   band-preserving summand of `Map_{X^{Δ[1]}}(x ×_t U_r → U_r, p)` is contractible (combining
-   `twoGerbe_section_comparison` over `U_r` with HTT Lemma 5.5.5.12 / 7.2.2.24 fiber contractibility).
-4. By small colimit descent for `U_• → t` (`SmallColimitDescent` / `ComponentSummandDescent`), the
-   Cartesian band-preserving summand of `Map_{X^{Δ[1]}}(x → t, p)` is itself contractible, yielding
-   a classifying Cartesian morphism `(x → t) ⟶ (s → E)` whose target `c : t ⟶ E` factors through
-   `p` if and only if `x` admits a global section (`IsInfinityTopos.gerbeObstructionClasses`).
+   `cechDescent_fiber_contractible` that at every simplicial degree `r`, the local fiber of the
+   Cartesian band-preserving summand of `Map_{X^{Δ[1]}}(x ×_t U_r → U_r, p)` is contractible
+   (combining `twoGerbe_section_comparison` over `U_r` with HTT Lemma 5.5.5.12 / 7.2.2.24 fiber
+   contractibility).
+4. Apply `exists_edge_of_colimit_componentSummand` along the colimit Čech décalage cone
+   `U_• → t` (lifting a section of the resulting trivial Kan fibration over `N(Δ)ᵒᵖ`) to obtain a
+   compatible descent edge `α : (x → t) ⟶ (s → E)` whose precomposition with every leg
+   `(x ×_t U_r → U_r) ⟶ (x → t)` lies in the Cartesian band-preserving summand. Evaluating at
+   degree `0` (where `U_0 → t` is an effective epimorphism) via
+   `isCartesianEdge_of_comp_effectiveEpimorphism` proves that `α` is itself Cartesian (a pullback
+   square in `X`), so its target edge `c : t ⟶ E` factors through `p` if and only if `x` admits a
+   global section (`IsInfinityTopos.gerbeObstructionClasses`).
 
 ## Main Results
 
