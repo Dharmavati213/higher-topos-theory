@@ -9,6 +9,7 @@ module
 public import HigherToposTheory.Chapter2.RightFibrationSimplexFiber
 public import LeanFormalizations.Quasicategories.SectionSpacePostcomposition
 public import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
+import LeanFormalizations.Quasicategories.OneSidedAnodyneProducts
 import LeanFormalizations.Quasicategories.RightAnodyneCylinderEndpoint
 import all LeanFormalizations.Quasicategories.EdgeTransportKanCriterion
 import all LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
@@ -42,11 +43,10 @@ open SSet
 noncomputable section
 
 /-- The product `A ◁ j` of a simplicial set with a right anodyne map is right anodyne. This is
-the pushout-product of `j` with the monomorphism `∅ ⟶ A`. -/
+the shared `rightAnodyneExtensions.whiskerLeft` with the simplicial set as first argument. -/
 theorem rightAnodyneExtensions_whiskerLeft (A : SSet.{u}) {K L : SSet.{u}} {j : K ⟶ L}
     (hj : rightAnodyneExtensions j) : rightAnodyneExtensions (A ◁ j) :=
-  rightAnodyneExtensions_cartesianPushoutProduct hj
-    (Functor.PushoutObjObj.ofIsInitialLeft (curriedTensor SSet) (initial.to A) j initialIsInitial)
+  LeanFormalizations.Quasicategories.rightAnodyneExtensions.whiskerLeft hj A
 
 /-- Postcomposition with a right fibration is a right fibration of simplicial
 function spaces (HTT Remark 4.1.1.2). -/
