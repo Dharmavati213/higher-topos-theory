@@ -2,6 +2,8 @@ module
 
 public import HigherToposTheory.Chapter7.VerdierMarkedRelativeLifting
 public import HigherToposTheory.Chapter7.VerdierSphereCoordinates
+public import HigherToposTheory.Chapter7.LocalHornLifting
+import HigherToposTheory.Chapter7.VerdierLocalHornRefinement
 import all HigherToposTheory.Chapter6.LocalModelStructure.SimplicialEnrichment
 import all HigherToposTheory.Chapter7.CoveringNerveSheafCriterion
 import all HigherToposTheory.Chapter7.RelativeNerveMappingSections
@@ -375,11 +377,8 @@ private theorem refinedArrow_pullback (a : Marked V) {w : Index A} (r : w ⟶ a.
   apply Subtype.ext
   exact markedPullback_val _ _
 
-/-- Lift a localized class along its actual replacement, with a strict marked
-refinement of the original stage. -/
-theorem markedReplacement_surj_refine
-    (hη : IsLocalEquivalence J η) (hF : ∀ T, (F.obj T).KanComplex)
-    (hG : ∀ T, (G.obj T).KanComplex) (a : Marked V)
+private theorem markedReplacement_surj_refine_of_strictPathTarget
+    (hη : StrictLocalAcyclic J (pathTarget η)) (a : Marked V)
     (y : SphereClasses n (mark a).hom.left (v ≫ η)) :
     ∃ (b : Marked V) (r : b ⟶ a) (x : SphereClasses n (mark b).hom.left v),
       (markedReplacement η).app (op b) x = (markedSource V n (v ≫ η)).map r.op y := by
@@ -388,7 +387,7 @@ theorem markedReplacement_surj_refine
   have sq : pulledPoint (mark a).hom.left v ≫ η = presheafTensorMapRight a.obj.left.obj.left k ≫ g.val :=
     g.property.symm
   obtain ⟨w, r, f, H, hr, hf, h₀, h₁, hp⟩ :=
-    exists_acyclic_relativeLift hη hF hG k (pulledPoint (mark a).hom.left v) g.val sq
+    exists_acyclic_relativeLift_of_strictPathTarget hη k (pulledPoint (mark a).hom.left v) g.val sq
   have hpoint : presheafTensorMapLeft r.hom.left Δ[0] ≫ pulledPoint (mark a).hom.left v =
       pulledPoint (r ≫ mark a).hom.left v := by
     apply NatTrans.ext
@@ -412,6 +411,57 @@ theorem markedReplacement_surj_refine
       ← Category.assoc (presheafTensorMapLeft r.hom.left Δ[0]), hpoint]
     rfl
 
+/-- Surjectivity up to strict marked refinement for a local equivalence
+between locally fibrant coefficients. The sphere and its fixed point are
+postcomposed with the original replacement map. -/
+theorem markedReplacement_surj_refine_of_locallyFibrant
+    (hη : IsLocalEquivalence J η) (hF : LocalHornLifts J (Limits.terminal.from F))
+    (hG : LocalHornLifts J (Limits.terminal.from G)) (a : Marked V)
+    (y : SphereClasses n (mark a).hom.left (v ≫ η)) :
+    ∃ (b : Marked V) (r : b ⟶ a) (x : SphereClasses n (mark b).hom.left v),
+      (markedReplacement η).app (op b) x = (markedSource V n (v ≫ η)).map r.op y :=
+  markedReplacement_surj_refine_of_strictPathTarget
+    (strictLocalAcyclic_pathTarget_of_locallyFibrant J η hF hG hη) a y
+
+/-- Lift a localized class along its actual replacement, with a strict marked
+refinement of the original stage. -/
+theorem markedReplacement_surj_refine
+    (hη : IsLocalEquivalence J η) (hF : ∀ T, (F.obj T).KanComplex)
+    (hG : ∀ T, (G.obj T).KanComplex) (a : Marked V)
+    (y : SphereClasses n (mark a).hom.left (v ≫ η)) :
+    ∃ (b : Marked V) (r : b ⟶ a) (x : SphereClasses n (mark b).hom.left v),
+      (markedReplacement η).app (op b) x = (markedSource V n (v ≫ η)).map r.op y :=
+  markedReplacement_surj_refine_of_strictPathTarget (strictLocalAcyclic_pathTarget J η hF hG hη) a y
+
+private theorem markedSphereRel_refine_of_strictPathTarget
+    (hη : StrictLocalAcyclic J (pathTarget η)) (a : Marked V)
+    (f g : SphereMaps n (mark a).hom.left v)
+    (h : SphereRel (postSphere f η) (postSphere g η)) :
+    ∃ (b : Marked V) (r : b ⟶ a), SphereRel (markedPullback r f) (markedPullback r g) := by
+  obtain ⟨top, bot, sq⟩ := exists_prescribedSphereSquare f g h
+  let B := sphereBoundary.{u} n
+  let : Mono B.ι := SSet.mono_pushoutProduct B
+  let : (((curriedTensor SSet.{u}).obj (QuotientSphere.{u} n)).obj Δ[1]).Finite :=
+    inferInstanceAs ((QuotientSphere.{u} n ⊗ (Δ[1] : SSet.{u})).Finite)
+  obtain ⟨w, r, H, _, hr, hl, _, _, _⟩ :=
+    exists_acyclic_relativeLift_of_strictPathTarget hη B.ι top.top bot sq
+  refine ⟨refinedMark a r hr, refinedArrow a r hr, ?_⟩
+  rw [refinedArrow_pullback, refinedArrow_pullback]
+  exact sphereRel_of_prescribedSphereLift r.hom.left top H hl
+
+/-- A fixed-side homotopy between the postcomposed spheres lifts along a local
+equivalence of locally fibrant coefficients after an acyclic marked refinement.
+The lifted cylinder has the restrictions of the original spheres as its two
+endpoints and fixes the restriction of the original point. -/
+theorem markedSphereRel_refine_of_locallyFibrant
+    (hη : IsLocalEquivalence J η) (hF : LocalHornLifts J (Limits.terminal.from F))
+    (hG : LocalHornLifts J (Limits.terminal.from G)) (a : Marked V)
+    (f g : SphereMaps n (mark a).hom.left v)
+    (h : SphereRel (postSphere f η) (postSphere g η)) :
+    ∃ (b : Marked V) (r : b ⟶ a), SphereRel (markedPullback r f) (markedPullback r g) :=
+  markedSphereRel_refine_of_strictPathTarget
+    (strictLocalAcyclic_pathTarget_of_locallyFibrant J η hF hG hη) a f g h
+
 /-- An equality of the actual replacement classes gives a fixed-side sphere
 homotopy and hence equality after an actual strict marked refinement. -/
 theorem markedReplacement_inj_refine
@@ -425,15 +475,11 @@ theorem markedReplacement_inj_refine
   obtain ⟨f, rfl⟩ := Quot.mk_surjective x
   obtain ⟨g, rfl⟩ := Quot.mk_surjective y
   change Quot.mk SphereRel (postSphere f η) = Quot.mk SphereRel (postSphere g η) at h
-  obtain ⟨top, bot, sq⟩ := exists_prescribedSphereSquare f g (sphereRel_of_class_eq h)
-  let B := sphereBoundary.{u} n
-  let : Mono B.ι := SSet.mono_pushoutProduct B
-  let : (((curriedTensor SSet.{u}).obj (QuotientSphere.{u} n)).obj Δ[1]).Finite :=
-    inferInstanceAs ((QuotientSphere.{u} n ⊗ (Δ[1] : SSet.{u})).Finite)
-  obtain ⟨w, r, H, _, hr, hl, _, _, _⟩ := exists_acyclic_relativeLift hη hF hG B.ι top.top bot sq
-  refine ⟨refinedMark a r hr, refinedArrow a r hr, ?_⟩
-  rw [markedSource_map_mk, markedSource_map_mk, refinedArrow_pullback, refinedArrow_pullback]
-  exact Quot.sound (sphereRel_of_prescribedSphereLift r.hom.left top H hl)
+  obtain ⟨b, r, hr⟩ := markedSphereRel_refine_of_strictPathTarget
+    (strictLocalAcyclic_pathTarget J η hF hG hη) a f g (sphereRel_of_class_eq h)
+  refine ⟨b, r, ?_⟩
+  rw [markedSource_map_mk, markedSource_map_mk]
+  exact Quot.sound hr
 
 
 end Marked

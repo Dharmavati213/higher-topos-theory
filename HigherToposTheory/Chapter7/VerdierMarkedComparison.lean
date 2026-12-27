@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter7.VerdierMarkedLifts
 public import HigherToposTheory.Chapter7.VerdierMarkedTarget
+public import HigherToposTheory.Chapter7.LocalHornLifting
 public import HigherToposTheory.Chapter7.HypercoverAugmentation
 public import HigherToposTheory.Chapter1.SimplicialModelMappingComponents
 public import HigherToposTheory.Chapter6.LocalModelStructure.FibrantLocality
@@ -13,7 +14,7 @@ import all HigherToposTheory.Chapter7.VerdierMarkedTarget
 /-!
 # DHI Theorem 8.6(c) on strict acyclic marks
 
-For pointwise Kan coefficients, the literal marked replacement computes
+For locally fibrant coefficients, the literal marked replacement computes
 the pointed homotopy groups of the original fibrant replacement. Each leg
 postcomposes the original sphere and uses the same representing path and
 the original augmentation. The localized target is reindexed from the
@@ -121,6 +122,20 @@ theorem mappingAugmentation (hG : letI := M; IsFibrant G)
   exact ⟨T.mappingKanComplex hT _ _, T.mappingKanComplex hT _ _,
     (isIso_derivedMappingInto_map_iff T hT G q).1 inferInstance⟩
 
+include hMcof hMw in
+/-- Equality of the marked replacement classes gives a single cylinder on the
+same strict marked stage. Both endpoints are the original postcomposed spheres,
+and the cylinder fixes the pulled-back point throughout. -/
+theorem sphereRel_of_markedReplacement_class_eq (hG : letI := M; IsFibrant G)
+    (η : F ⟶ G) {n : ℕ} (a : Marked V)
+    {f g : SphereMaps n (mark a).hom.left v}
+    (h : (markedReplacement η).app (op a) (Quot.mk _ f) =
+      (markedReplacement η).app (op a) (Quot.mk _ g)) :
+    SphereRel (postSphere f η) (postSphere g η) := by
+  let := (mappingAugmentation J M hMcof hMw hG (A.isHypercover _ a.obj.left.property)).2.1
+  rw [markedReplacement_app_mk, markedReplacement_app_mk] at h
+  exact sphereRel_of_class_eq h
+
 end Augmentation
 
 /-- Reindex the original target cocone along the opposite of the initial
@@ -157,6 +172,51 @@ theorem pointwiseKan_of_localFibrant : ∀ T, (G.obj T).KanComplex := by
   exact (congrFun bifibrantObjects_top_eq (G.obj T)).mp (kan_of_isFibrant_projective C G h T)
 
 
+private theorem localHornLifts_of_pointwiseKan {P : Cᵒᵖ ⥤ SSet.{u}}
+    (hP : ∀ T, (P.obj T).KanComplex) : LocalHornLifts J (terminal.from P) := by
+  intro n k
+  rw [locallyLift_iff_exists]
+  intro T a b _
+  refine ⟨⊤, J.top_mem T, fun W q _ => ?_⟩
+  obtain ⟨l, hl⟩ := (kanComplex_iff_hornFilling _).1 (hP (op W)) n k (a ≫ P.map q.op)
+  let hterm := IsTerminal.isTerminalObj ((evaluation Cᵒᵖ SSet.{u}).obj (op W)) _
+    (terminalIsTerminal (C := Cᵒᵖ ⥤ SSet.{u}))
+  exact ⟨l, hl, hterm.hom_ext _ _⟩
+
+variable {v} in
+include hMcof hMw hG in
+/-- Equality after the actual local-model fibrant replacement can be read back
+on one strict acyclic refinement of the original marked stage. The source
+presheaf need only have local horn lifts. -/
+theorem markedReplacement_inj_refine_of_locallyFibrant {n : ℕ}
+    (hη : IsLocalEquivalence J η) (hF : LocalHornLifts J (terminal.from F))
+    (a : Marked V) (x y : SphereClasses n (mark a).hom.left v)
+    (h : (markedReplacement η).app (op a) x = (markedReplacement η).app (op a) y) :
+    ∃ (b : Marked V) (r : b ⟶ a), (markedSource V n v).map r.op x =
+      (markedSource V n v).map r.op y := by
+  obtain ⟨f, rfl⟩ := Quot.mk_surjective x
+  obtain ⟨g, rfl⟩ := Quot.mk_surjective y
+  have hrel := sphereRel_of_markedReplacement_class_eq J M hMcof hMw hG η a h
+  have hGlocal := localHornLifts_of_pointwiseKan (J := J) (pointwiseKan_of_localFibrant M hMcof hMw hG)
+  obtain ⟨b, r, hr⟩ := markedSphereRel_refine_of_locallyFibrant hη hF hGlocal a f g hrel
+  refine ⟨b, r, ?_⟩
+  rw [markedSource_map_mk, markedSource_map_mk]
+  exact Quot.sound hr
+
+variable {v} in
+include hMcof hMw hG in
+/-- In every degree, a target cocone with bijective legs computes the source
+colimit via the actual replacement of a locally fibrant coefficient. -/
+def markedReplacement_isColimit_of_locallyFibrant {n : ℕ}
+    (hη : IsLocalEquivalence J η) (hF : LocalHornLifts J (terminal.from F))
+    (T : Cocone (markedSource V n (v ≫ η)))
+    (hT : ∀ a, Function.Bijective (T.ι.app (op a))) :
+    IsColimit ((Cocone.precompose (markedReplacement η)).obj T) :=
+  markedReplacement_isColimit η T hT
+    (markedReplacement_surj_refine_of_locallyFibrant hη hF
+      (localHornLifts_of_pointwiseKan (pointwiseKan_of_localFibrant M hMcof hMw hG)))
+    (markedReplacement_inj_refine_of_locallyFibrant M hMcof hMw η hG hη hF)
+
 section Positive
 
 variable (n : ℕ) (p : BaseMap X G _⦋0⦌)
@@ -187,28 +247,57 @@ def markedLocalCoordinates :
     markedPathTargetIso V n p (fun a => (aug a).2.1) (fun a => (aug a).2.2) d h₁
 
 
-variable (hη : IsLocalEquivalence J η) (hF : ∀ T, (F.obj T).KanComplex)
+variable (hη : IsLocalEquivalence J η)
+
+section LocallyFibrant
+
+variable (hF : LocalHornLifts J (terminal.from F))
 
 /-- The source colimit is computed on strict acyclic marks over V. Its legs
 are given by the actual replacement and transport along the one chosen path.
 The target cocone is the original localized cocone pulled back from the
 component overcategory. -/
-@[expose] def pointedMarkedLocalComparison : ColimitCocone (markedSource V (n + 1) v) := by
+@[expose] def pointedMarkedLocalComparison_of_locallyFibrant :
+    ColimitCocone (markedSource V (n + 1) v) := by
   let coords := markedLocalCoordinates M hMcof hMw η v hG n p d h₀ h₁
   let aug (a : Index A) := mappingAugmentation J M hMcof hMw hG (A.isHypercover _ a.property)
   let := (aug V).1
-  let hGpoint := pointwiseKan_of_localFibrant M hMcof hMw hG
   let t := markedTargetColimit V n p (fun a => (aug a).2.1) (fun a => (aug a).2.2)
   let T := (Cocone.precompose coords.hom).obj t.cocone
-  refine ⟨(Cocone.precompose (markedReplacement η)).obj T, ?_⟩
-  refine markedReplacement_isColimit η T (fun a => ?_)
-    (markedReplacement_surj_refine hη hF hGpoint) (fun a x y h => ?_)
-  · let e := (pointedTargetIso n p (fun a => (aug a).2.1) (fun a => (aug a).2.2) V).app
-      (op ((markedToComponents V).obj a))
-    change Function.Bijective (fun z => e.hom (coords.hom.app (op a) z))
-    exact e.toEquiv.bijective.comp (coords.app (op a)).toEquiv.bijective
-  · let := (aug a.obj.left).2.1
-    exact markedReplacement_inj_refine hη hF hGpoint a x y h
+  refine ⟨(Cocone.precompose (markedReplacement η)).obj T,
+    markedReplacement_isColimit_of_locallyFibrant M hMcof hMw η hG hη hF T (fun a => ?_)⟩
+  let e := (pointedTargetIso n p (fun a => (aug a).2.1) (fun a => (aug a).2.2) V).app
+    (op ((markedToComponents V).obj a))
+  change Function.Bijective (fun z => e.hom (coords.hom.app (op a) z))
+  exact e.toEquiv.bijective.comp (coords.app (op a)).toEquiv.bijective
+
+/-- The original sphere enters the chosen path coordinates after actual postcomposition. -/
+theorem pointedMarkedLocalComparison_of_locallyFibrant_leg
+    (a : Marked V) (f : SphereMaps (n + 1) (mark a).hom.left v) :
+    (pointedMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG n p d h₀ h₁ hη hF).cocone.ι.app
+        (op a) (Quot.mk _ f) =
+      (pointedLocalColimit M hMcof hMw hG n p V).cocone.ι.app
+        (op ((markedToComponents V).obj a))
+        ((markedLocalCoordinates M hMcof hMw η v hG n p d h₀ h₁).hom.app
+          (op a) (Quot.mk _ (postSphere f η))) := by
+  rfl
+
+/-- The positive-degree comparison for locally fibrant coefficients is bijective. -/
+theorem pointedMarkedLocalComparison_of_locallyFibrant_bijective
+    [HasColimit (markedSource V (n + 1) v)] :
+    Function.Bijective (colimit.desc (markedSource V (n + 1) v)
+      (pointedMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG n p d h₀ h₁ hη hF).cocone) := by
+  let T := pointedMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG n p d h₀ h₁ hη hF
+  exact ((colimit.isColimit _).coconePointUniqueUpToIso T.isColimit).toEquiv.bijective
+
+end LocallyFibrant
+
+variable (hF : ∀ T, (F.obj T).KanComplex)
+
+/-- The positive-degree comparison for pointwise Kan coefficients. -/
+@[expose] def pointedMarkedLocalComparison : ColimitCocone (markedSource V (n + 1) v) :=
+  pointedMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG n p d h₀ h₁ hη
+    (by exact localHornLifts_of_pointwiseKan hF)
 
 /-- The original colimit leg on a literal sphere applies the actual replacement
 before entering the chosen path coordinates. -/
@@ -226,15 +315,13 @@ cocone is bijective. The comparison itself supplies existence of the source coli
 theorem pointedMarkedLocalComparison_bijective [HasColimit (markedSource V (n + 1) v)] :
     Function.Bijective (colimit.desc (markedSource V (n + 1) v)
       (pointedMarkedLocalComparison M hMcof hMw η v hG n p d h₀ h₁ hη hF).cocone) :=
-  ((colimit.isColimit _).coconePointUniqueUpToIso
-    (pointedMarkedLocalComparison M hMcof hMw η v hG n p d h₀ h₁ hη hF).isColimit).toEquiv.bijective
+  pointedMarkedLocalComparison_of_locallyFibrant_bijective M hMcof hMw η v hG n p d h₀ h₁ hη
+    (localHornLifts_of_pointwiseKan hF)
 
 
 end Positive
 
 section Zero
-
-variable (hη : IsLocalEquivalence J η) (hF : ∀ T, (F.obj T).KanComplex)
 
 @[expose] def zeroMarkedTargetColimit (V : Index A) (G : Cᵒᵖ ⥤ SSet.{u}) :
     ColimitCocone ((markedToComponents V).op ⋙
@@ -244,26 +331,55 @@ variable (hη : IsLocalEquivalence J η) (hF : ∀ T, (F.obj T).KanComplex)
   exact Functor.Final.colimitCoconeComp (markedToComponents V).op
     ⟨constCocone _ _, isColimitConstCocone _ _⟩
 
+variable (hη : IsLocalEquivalence J η)
+
+section LocallyFibrant
+
+variable (hF : LocalHornLifts J (terminal.from F))
+
 /-- In degree zero the free vertex of the literal sphere gives the
 component comparison under the same actual replacement. -/
-@[expose] def zeroMarkedLocalComparison : ColimitCocone (markedSource V 0 v) := by
+@[expose] def zeroMarkedLocalComparison_of_locallyFibrant : ColimitCocone (markedSource V 0 v) := by
   let aug (a : Index A) := mappingAugmentation J M hMcof hMw hG (A.isHypercover _ a.property)
   let coords := markedZeroTargetIso (fun a => (aug a).2.1) (fun a => (aug a).2.2) V (v ≫ η)
   let T := (Cocone.precompose coords.hom).obj (zeroMarkedTargetColimit V G).cocone
-  let hGpoint := pointwiseKan_of_localFibrant M hMcof hMw hG
-  refine ⟨(Cocone.precompose (markedReplacement η)).obj T, ?_⟩
-  refine markedReplacement_isColimit η T (fun a => ?_)
-    (markedReplacement_surj_refine hη hF hGpoint) (fun a x y h => ?_)
-  · exact (coords.app (op a)).toEquiv.bijective
-  · let := (aug a.obj.left).2.1
-    exact markedReplacement_inj_refine hη hF hGpoint a x y h
+  exact ⟨(Cocone.precompose (markedReplacement η)).obj T,
+    markedReplacement_isColimit_of_locallyFibrant M hMcof hMw η hG hη hF T
+      (fun a => (coords.app (op a)).toEquiv.bijective)⟩
+
+/-- The degree-zero map out of any chosen source colimit is bijective. -/
+theorem zeroMarkedLocalComparison_of_locallyFibrant_bijective [HasColimit (markedSource V 0 v)] :
+    Function.Bijective (colimit.desc (markedSource V 0 v)
+      (zeroMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG hη hF).cocone) :=
+  ((colimit.isColimit _).coconePointUniqueUpToIso
+    (zeroMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG hη hF).isColimit).toEquiv.bijective
+
+/-- The actual zero-degree leg postcomposes the original sphere by the replacement. -/
+theorem zeroMarkedLocalComparison_of_locallyFibrant_leg
+    (a : Marked V) (f : SphereMaps 0 (mark a).hom.left v) :
+    (zeroMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG hη hF).cocone.ι.app
+        (op a) (Quot.mk _ f) =
+      markedZeroAugEquiv (v ≫ η)
+        (fun a => (mappingAugmentation J M hMcof hMw hG (A.isHypercover _ a.property)).2.1)
+        (fun a => (mappingAugmentation J M hMcof hMw hG (A.isHypercover _ a.property)).2.2)
+        a (Quot.mk _ (postSphere f η)) := by
+  rfl
+
+end LocallyFibrant
+
+variable (hF : ∀ T, (F.obj T).KanComplex)
+
+/-- The degree-zero comparison for pointwise Kan coefficients. -/
+@[expose] def zeroMarkedLocalComparison : ColimitCocone (markedSource V 0 v) :=
+  zeroMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG hη
+    (by exact localHornLifts_of_pointwiseKan hF)
 
 /-- The degree-zero map out of any chosen source colimit is bijective. -/
 theorem zeroMarkedLocalComparison_bijective [HasColimit (markedSource V 0 v)] :
     Function.Bijective (colimit.desc (markedSource V 0 v)
       (zeroMarkedLocalComparison M hMcof hMw η v hG hη hF).cocone) :=
-  ((colimit.isColimit _).coconePointUniqueUpToIso
-    (zeroMarkedLocalComparison M hMcof hMw η v hG hη hF).isColimit).toEquiv.bijective
+  zeroMarkedLocalComparison_of_locallyFibrant_bijective M hMcof hMw η v hG hη
+    (localHornLifts_of_pointwiseKan hF)
 
 /-- The actual zero-degree leg postcomposes the original sphere by the replacement. -/
 theorem zeroMarkedLocalComparison_leg (a : Marked V) (f : SphereMaps 0 (mark a).hom.left v) :
@@ -301,16 +417,17 @@ def RepresentsBasepoint.restrict {v : V.obj.left ⟶ F} {η : F ⟶ G} {p : Base
 
 /-- The constant zero-sphere at a strict mark maps to the component of the
 given original global point along the chosen representing edge. -/
-theorem zeroMarkedLocalComparison_constant (a : Marked V)
+theorem zeroMarkedLocalComparison_of_locallyFibrant_constant
+    (hFlocal : LocalHornLifts J (terminal.from F)) (a : Marked V)
     {p : BaseMap X G _⦋0⦌} (path : RepresentsBasepoint v η p) :
-    (zeroMarkedLocalComparison M hMcof hMw η v hG hη hF).cocone.ι.app
+    (zeroMarkedLocalComparison_of_locallyFibrant M hMcof hMw η v hG hη hFlocal).cocone.ι.app
         (op a) (Quot.mk _ (constantSphere 0 (mark a).hom.left v)) = π₀.mk p := by
   have hpost : postSphere (constantSphere 0 (mark a).hom.left v) η =
       constantSphere 0 (mark a).hom.left (v ≫ η) := by
     apply Subtype.ext
     change (presheafTensorFst _ _ ≫ (mark a).hom.left ≫ v) ≫ η = _
     simp only [constantSphere, Category.assoc]
-  rw [zeroMarkedLocalComparison_leg, hpost]
+  rw [zeroMarkedLocalComparison_of_locallyFibrant_leg, hpost]
   let aug (b : Index A) := mappingAugmentation J M hMcof hMw hG (A.isHypercover _ b.property)
   let := (aug a.obj.left).2.1
   let e := zeroAugEquiv (fun b => (aug b).2.2) a.obj.left
@@ -323,6 +440,14 @@ theorem zeroMarkedLocalComparison_constant (a : Marked V)
     mapπ₀ (simplicialPresheafMappingPrecomp G a.obj.left.obj.hom) (π₀.mk p)
   rw [mapπ₀_mk]
   exact π₀.sound (path.restrict (mark a))
+
+/-- The pointwise Kan comparison takes the constant zero-sphere to the given global component. -/
+theorem zeroMarkedLocalComparison_constant (a : Marked V)
+    {p : BaseMap X G _⦋0⦌} (path : RepresentsBasepoint v η p) :
+    (zeroMarkedLocalComparison M hMcof hMw η v hG hη hF).cocone.ι.app
+        (op a) (Quot.mk _ (constantSphere 0 (mark a).hom.left v)) = π₀.mk p :=
+  zeroMarkedLocalComparison_of_locallyFibrant_constant M hMcof hMw η v hG hη
+    (localHornLifts_of_pointwiseKan hF) a path
 
 end Zero
 
