@@ -206,4 +206,41 @@ private theorem inducedSliceEndOfBanding_eq_id_iff_cotensor_projection {X : SSet
   rw [← Category.assoc (J_K.map (homMk τ_K)), hComp]
   simp only [J_K.map_comp, J_x.map_comp, Category.assoc]
 
+set_option maxHeartbeats 600000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Changing the spherical limit cone conjugates the projected truncation by the
+comparison of the limit apices. -/
+private theorem map_sphereTransportedTruncation {X : SSet.{u + 1}} [X.Quasicategory]
+    {hX : IsInfinityTopos.{u, u + 1} X} {m : ℕ} {x : X _⦋0⦌}
+    (D : SphereHomotopyGroupData hX m x)
+    {q : simplicialJoin (Δ[0] : SSet.{u + 1}) (∂Δ[m + 1 + 1] : SSet.{u + 1}) ⟶ X}
+    (hq : simplicialJoinInr _ _ ≫ q = SSet.const x) (hlim : IsLimitDiagram q) :
+    let F := SSet.mapHomotopyCategory (simplicialOvercategoryProjection
+      (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X))
+    let k := boundaryLastVertex (m + 1)
+    let h₀ := projection_cotensorEvaluation_eq_limitConeApex q hq k
+    let h₁ := projection_cotensorEvaluation_eq_limitConeApex D.q D.hq k
+    F.map (homMk (D.transportedTruncation hq hlim)) =
+      eqToHom (congrArg HomotopyCategory.mk h₀) ≫
+        (limitConeApexIso hq hlim D.hq D.hlim).hom ≫
+        eqToHom (congrArg HomotopyCategory.mk h₁.symm) ≫
+        F.map (homMk D.τ) := by
+  intro F k h₀ h₁
+  let θ := (cotensorComparisonIso hq hlim D.hq D.hlim k).hom
+  have hθ := cotensorComparisonIso_projection hq hlim D.hq D.hlim k
+  change eqToHom (congrArg HomotopyCategory.mk h₀.symm) ≫ F.map θ ≫
+    eqToHom (congrArg HomotopyCategory.mk h₁) = _ at hθ
+  have h := congrArg (fun z ↦
+    eqToHom (congrArg HomotopyCategory.mk h₀) ≫ z ≫
+      eqToHom (congrArg HomotopyCategory.mk h₁.symm)) hθ
+  simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_trans, eqToHom_refl,
+    Category.id_comp, Category.comp_id] at h
+  calc
+    _ = F.map (θ ≫ homMk D.τ) :=
+      congrArg F.map (D.homMk_transportedTruncation hq hlim)
+    _ = F.map θ ≫ F.map (homMk D.τ) := F.map_comp _ _
+    _ = _ := by
+      rw [h]
+      simp only [Category.assoc]
+
 end HigherToposTheory.RelativeBandFunctor
