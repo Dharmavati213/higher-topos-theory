@@ -2,9 +2,11 @@ module
 
 public import HigherToposTheory.Chapter5.CompactSpacesFiniteRetracts
 public import HigherToposTheory.Chapter6.EffectiveEpimorphismBaseChange
+public import HigherToposTheory.Chapter6.EffectiveEpimorphismCriteria
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.FinalInfinityTopos
 public import HigherToposTheory.Chapter6.SliceGeometricMorphism
+public import HigherToposTheory.Chapter6.SliceTautologicalArrow
 public import HigherToposTheory.Chapter6.UniversalColimits
 public import HigherToposTheory.Chapter7.FilteredDiagonalBaseChange
 public import HigherToposTheory.Chapter7.LeftAdjointableSquares
@@ -19,15 +21,23 @@ import HigherToposTheory.Chapter4.OppositeLimitDiagrams
 import HigherToposTheory.Chapter5.AdjunctionComposition
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.AdjointColimitPreservation
+import HigherToposTheory.Chapter5.CompactArrowObjects
+import HigherToposTheory.Chapter5.CompactProjectiveSpaces
 import HigherToposTheory.Chapter5.LeftExactLimits
 import HigherToposTheory.Chapter5.SiftedColimitProducts
+import HigherToposTheory.Chapter5.SpacesEdgeTransport
 import HigherToposTheory.Chapter6.CanonicalTopologies
+import HigherToposTheory.Chapter6.ColimitTransformations
 import HigherToposTheory.Chapter6.CompactSubobjectStability.CompactColimitClosure
 import HigherToposTheory.Chapter6.ConnectiveMorphisms
 import HigherToposTheory.Chapter6.EffectiveEpimorphismPullbacks
 import HigherToposTheory.Chapter6.FilteredToposCartesianSections.ToposExactness
+import HigherToposTheory.Chapter6.GiraudAxiomsFromDescent
 import HigherToposTheory.Chapter6.InfinitySubobjects
+import HigherToposTheory.Chapter6.PullbackObjects
+import HigherToposTheory.Chapter6.SiteSheafUniversalProperty
 import HigherToposTheory.Chapter6.SliceConnectivity
+import HigherToposTheory.Chapter6.SliceCounitSquares
 import HigherToposTheory.Chapter6.SliceProducts
 import HigherToposTheory.Chapter6.SliceProjectionAdjoint
 import HigherToposTheory.Chapter6.SlicePullbackSquares
@@ -41,7 +51,10 @@ import Mathlib.CategoryTheory.Adjunction.Unique
 For the constant-sheaf inverse image of an ∞-topos, we construct the natural product comparison
 and its exponential mate on homotopy categories. The product comparison commutes with both
 chosen projections. The exponential mate at a retract is invertible whenever it is invertible
-at the ambient space. These comparisons are used in the compact-source case of
+at the ambient space. A section of a constant object also factors through constant points on an
+effective-epimorphic family. When the exponential mate is invertible at the chosen source,
+every chart identifies the restricted map with the constant image of a single map of spaces.
+These results are used in the compact-source case of
 [Martini–Wolf, Corollary B.3](https://arxiv.org/html/2209.05103).
 -/
 
@@ -1487,6 +1500,554 @@ theorem isIso_expMate_of_retract {Y : SSet.{u + 1}}
     h2.symm h1.symm
 
 end ExponentialComparison
+
+/-! ### Covering a section of a constant space -/
+
+private def pointsToSpace (N : KanCat.{u}) : (discreteKan (N.obj _⦋0⦌)).obj ⟶ N.obj where
+  app n := TypeCat.ofHom fun x ↦ N.obj.map (SimplexCategory.const n.unop ⦋0⦌ 0).op x
+  naturality n m g := by
+    ext x
+    change N.obj.map (SimplexCategory.const m.unop ⦋0⦌ 0).op x =
+      N.obj.map g (N.obj.map (SimplexCategory.const n.unop ⦋0⦌ 0).op x)
+    rw [← ConcreteCategory.comp_apply, ← Functor.map_comp]
+    rfl
+
+private theorem pointsToSpace_cover (N : KanCat.{u}) :
+    IsEffectiveEpimorphism (spacesEdgeOfHom (X := discreteKan (N.obj _⦋0⦌)) (Y := N)
+      (ObjectProperty.homMk (pointsToSpace N))) := by
+  let : N.obj.KanComplex := N.property
+  rw [← spacesEdge_eq_spacesEdgeOfHom (pointsToSpace N)]
+  apply (isEffectiveEpimorphism_spacesEdge_iff_surjective_mapπ₀ _).2
+  intro v
+  obtain ⟨x, rfl⟩ := π₀.mk_surjective v
+  refine ⟨π₀.mk x, ?_⟩
+  rw [mapπ₀_mk]
+  change π₀.mk (N.obj.map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op x) = _
+  rw [SimplexCategory.const_eq_id, op_id, N.obj.map_id_apply]
+
+private theorem exists_discreteCoproduct (A : Type u) :
+    ∃ c : simplicialRightCone (nerve (Discrete (ULift.{u + 1} A))) ⟶ spaces.{u},
+      simplicialJoinInl _ Δ[0] ≫ c = SSet.const (spaces.ofKan onePointSpace.{u}) ∧
+      IsColimitDiagram c ∧ colimitConeApex c = spaces.ofKan (discreteKan A) := by
+  obtain ⟨d, hd, hD, hA⟩ := exists_isColimitDiagram_const_onePointSpace (discreteKan A)
+  let i : nerve (Discrete (ULift.{u + 1} A)) ≅
+      (SSet.uliftFunctor.{u + 1, u}).obj (discreteKan A).obj :=
+    SiteSheafUniversalProperty.discreteNerveConstIso (Equiv.refl _)
+  refine ⟨simplicialRightConeFunctor.map i.hom ≫ d, ?_,
+    (isColimitDiagram_restrict_iff (isCofinal_of_isIso i.hom) d).1 hD, ?_⟩
+  · change simplicialRightConeDiagram.app _ ≫ _ = _
+    rw [← Category.assoc, ← simplicialRightConeDiagram.naturality, Category.assoc, hd, SSet.comp_const]
+  · change SSet.yonedaEquiv (simplicialRightConePoint.app _ ≫ _) = _
+    rw [← Category.assoc, ← simplicialRightConePoint.naturality, Category.assoc]
+    exact hA
+
+private theorem effectiveEpi_ofEq {Y : SSet.{u + 1}} {a b a' b' : Y _⦋0⦌}
+    (e : Edge a b) (ha : a = a') (hb : b = b') (he : IsEffectiveEpimorphism e) :
+    IsEffectiveEpimorphism (e.ofEq ha hb) := by
+  subst a'; subst b'
+  have h : e.ofEq rfl rfl = e := Edge.ext rfl
+  rwa [h]
+
+private theorem homMk_transport {Y : SSet.{u + 1}} {a b a' b' : Y _⦋0⦌}
+    (e : Edge a b) (ha : a = a') (hb : b = b') :
+    homMk (e.ofEq ha hb) =
+      eqToHom (congrArg HomotopyCategory.mk ha.symm) ≫
+        homMk e ≫ eqToHom (congrArg HomotopyCategory.mk hb) := by
+  subst a'; subst b'
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+  exact congrArg homMk (Edge.ext rfl)
+
+/-- A map into a constant space factors through constant points on an effective-epimorphic
+family over its source. The family is presented by a discrete coproduct cone, and the factorization
+uses each leg of that cone.
+
+The cover is the pullback of the image of the family of all points of the space. Universality of
+small coproducts identifies its summands with the individual pullbacks over those points. -/
+theorem exists_cover_of_section {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (N : KanCat.{u}) {t : Y _⦋0⦌}
+    (s : Edge t (q.inverseImage.app _ (spaces.ofKan N))) :
+    let := q.sourceTopos.quasicategory_ambient
+    let pt := spaces.ofKan onePointSpace.{u}
+    ∃ (I : Type u) (c : simplicialRightCone (nerve (Discrete (ULift.{u + 1} I))) ⟶ Y)
+      (p : Edge (colimitConeApex c) t),
+      IsColimitDiagram c ∧ IsEffectiveEpimorphism p ∧
+      ∀ j : (nerve (Discrete (ULift.{u + 1} I))) _⦋0⦌,
+        ∃ (b : HomotopyCategory.mk ((simplicialJoinInl _ Δ[0] ≫ c).app _ j) ⟶
+            HomotopyCategory.mk (q.inverseImage.app _ pt))
+          (v : HomotopyCategory.mk pt ⟶ HomotopyCategory.mk (spaces.ofKan N)),
+          homMk (joinConeLeg c j) ≫ homMk p ≫ homMk s =
+            b ≫ (mapHomotopyCategory q.inverseImage).map v := by
+  let := q.sourceTopos.quasicategory_ambient
+  let pt := spaces.ofKan onePointSpace.{u}
+  let Δ := q.inverseImage
+  let A := N.obj _⦋0⦌
+  let J := nerve (Discrete (ULift.{u + 1} A))
+  let i : J ≅ (SimplicialObject.const (Type (u + 1))).obj (ULift.{u + 1} A) :=
+    SiteSheafUniversalProperty.discreteNerveConstIso (Equiv.refl _)
+  let : FunctorToTypes.Small.{u} J := fun k ↦
+    small_of_injective (f := fun x ↦ (i.hom.app k x).down) (fun x y h ↦ by
+      have hi (z : J.obj k) : i.inv.app k (i.hom.app k z) = z :=
+        ConcreteCategory.congr_hom (congr_app i.hom_inv_id k) z
+      exact (hi x).symm.trans ((congrArg (i.inv.app k) (ULift.ext h)).trans (hi y)))
+  obtain ⟨cS, hbase, hcol, hapex⟩ := exists_discreteCoproduct A
+  let d := cS ≫ Δ
+  have hd : IsColimitDiagram d := q.adjunction.isColimitDiagram_comp _ hcol
+  have heApex : colimitConeApex d = Δ.app _ (spaces.ofKan (discreteKan A)) := by
+    change SSet.yonedaEquiv (simplicialJoinInr _ _ ≫ cS ≫ Δ) = _
+    rw [← Category.assoc, SSet.yonedaEquiv_comp]
+    exact congrArg (Δ.app _) hapex
+  let e := spacesEdgeOfHom (X := discreteKan A) (Y := N) (ObjectProperty.homMk (pointsToSpace N))
+  let eY := (e.map Δ).ofEq heApex.symm rfl
+  let hU := q.sourceTopos.hasSmallUniversalColimits J
+  let D := (simplexCategoryNerve.{u + 1}).op
+  let : FunctorToTypes.Small.{u} D := small_simplexCategoryNerve_op
+  let UΔ := q.sourceTopos.hasSmallUniversalColimits D
+  let CΔ := exists_isInfinityColimit_of_admitsSmallColimits q.sourceTopos.admitsSmallColimits D
+  obtain ⟨P, p, r, σ, hσ, hsq⟩ := exists_isPullbackSquare_isSquareWithSides hU.1 s eY
+  have heff : IsEffectiveEpimorphism eY := by
+    exact effectiveEpi_ofEq _ heApex.symm rfl
+      (q.adjunction.isEffectiveEpimorphism_map q.leftExact (pointsToSpace_cover N))
+  have hp : IsEffectiveEpimorphism p :=
+    heff.baseChange_of_isPullbackSquare UΔ CΔ hσ hsq.right.symm hsq.left.symm
+  let w := (arrowVertexEquiv Y).symm (SSet.yonedaEquiv.symm r.edge)
+  have hw (k : Fin 2) : (arrowEndpoint Y k).app _ w = if k = 0 then P else colimitConeApex d := by
+    fin_cases k
+    · exact (arrowVertexEdge w).src_eq.symm.trans (by
+        rw [arrowVertexEdge_edge_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply]; exact r.src_eq)
+    · exact (arrowVertexEdge w).tgt_eq.symm.trans (by
+        rw [arrowVertexEdge_edge_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply]; exact r.tgt_eq)
+  have hwt : (SSet.const w : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫ arrowEndpoint Y 1 =
+      simplicialJoinInr J Δ[0] ≫ d := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.const_comp, SSet.yonedaEquiv_const, hw]; rfl
+  obtain ⟨β, hβ, hβt, hβa, hβcol⟩ :=
+    exists_isCartesianTransformation_isColimitDiagram hU
+      (exists_isInfinityColimit_of_admitsSmallColimits q.sourceTopos.admitsSmallColimits J) hd
+      (SSet.const w) hwt
+  let c := β ≫ arrowEndpoint Y 0
+  have hcApex : colimitConeApex c = P := by
+    change SSet.yonedaEquiv (simplicialJoinInr J Δ[0] ≫ β ≫ arrowEndpoint Y 0) = _
+    rw [← Category.assoc, hβa, SSet.const_comp, SSet.yonedaEquiv_const, hw]; rfl
+  let p' := p.ofEq hcApex.symm rfl
+  refine ⟨A, c, p', hβcol, ?_, fun j ↦ ?_⟩
+  · exact effectiveEpi_ofEq _ hcApex.symm rfl hp
+  · let F := joinConeLeg β j
+    have hF : SSet.yonedaEquiv (simplicialJoinInr J Δ[0] ≫ β) = w := by
+      rw [hβa, SSet.yonedaEquiv_const]
+    have hTop : (joinConeLeg d j).edge = ((joinConeLeg cS j).map Δ).edge := by
+      rw [joinConeLeg_edge, Edge.map_edge, joinConeLeg_edge, ← SSet.yonedaEquiv_comp, Category.assoc]
+      rfl
+    have hLeg (k : Fin 2) : (F.map (arrowEndpoint Y k)).edge =
+        SSet.yonedaEquiv (joinConeLegMap j ≫ β ≫ arrowEndpoint Y k) := by
+      rw [Edge.map_edge, joinConeLeg_edge, ← SSet.yonedaEquiv_comp, Category.assoc]
+    have ha : ((simplicialJoinInl J Δ[0] ≫ cS).app _ j) = pt := by
+      have h := congrArg SSet.yonedaEquiv (congrArg ((SSet.const j : (Δ[0] : SSet.{u + 1}) ⟶ J) ≫ ·) hbase)
+      simp only [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const, SSet.comp_const] at h
+      exact h
+    let a : Edge pt (spaces.ofKan (discreteKan A)) := (joinConeLeg cS j).ofEq ha hapex
+    let b := (arrowVertexEdge ((simplicialJoinInl J Δ[0] ≫ β).app _ j)).ofEq rfl
+      (show (arrowEndpoint Y 1).app _ ((simplicialJoinInl J Δ[0] ≫ β).app _ j) = Δ.app _ pt from by
+        change ((simplicialJoinInl J Δ[0] ≫ β) ≫ arrowEndpoint Y 1).app _ j = _
+        rw [Category.assoc, hβt]
+        exact congrArg (Δ.app _) ha)
+    have hLegSq := (isSquareWithSides_uncurry_edge F).of_edge_eq
+      (xa' := b) (xb' := joinConeLeg c j)
+      (ac' := (a.map Δ).ofEq rfl heApex.symm) (bc' := r.ofEq hcApex.symm rfl)
+      rfl (hLeg 0).symm
+      (hTop.symm.trans (by rw [hLeg, hβt]; rfl))
+      (by change r.edge = (arrowVertexEdge _).edge; rw [hF, arrowVertexEdge_edge_eq,
+          Equiv.apply_symm_apply, Equiv.apply_symm_apply])
+    refine ⟨homMk b, homMk a ≫ homMk e, ?_⟩
+    have hFirst := hsq.homMk_comp_eq
+    have hSecond := hLegSq.homMk_comp_eq
+    rw [Functor.map_comp, mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk]
+    have hSecond' := congrArg
+      (fun k ↦ k ≫ eqToHom (congrArg HomotopyCategory.mk heApex)) hSecond
+    simp only [homMk_transport, eqToHom_refl, Category.id_comp, Category.comp_id,
+      Category.assoc, eqToHom_trans] at hSecond'
+    change homMk (joinConeLeg c j) ≫ homMk (p.ofEq hcApex.symm rfl) ≫ homMk s =
+      homMk b ≫ homMk (a.map Δ) ≫ homMk (e.map Δ)
+    rw [homMk_transport]
+    simp only [eqToHom_refl, Category.comp_id, Category.assoc]
+    rw [hFirst]
+    dsimp only [eY]
+    rw [homMk_transport]
+    simp only [eqToHom_refl, Category.comp_id]
+    rw [← Category.assoc (homMk b), hSecond']
+    simp only [Category.assoc]
+
+/-! ### Restriction of maps of constant objects to the charts -/
+
+private theorem uncurry_projection_face {A X : SSet.{v}}
+    (g : (Δ[1] : SSet.{v}) ⟶ (ihom A).obj X) (i : Fin 2) :
+    lift (𝟙 A) (SSet.const (stdSimplex.obj₀Equiv.symm i)) ≫ uncurry g =
+      transposeMap g ≫ arrowEndpoint X i := by
+  rw [arrowEndpoint_eq_evalAtVertex, comp_evalAtVertex, transposeMap, uncurry_curry,
+    ← Category.assoc]
+  congr 1
+
+private def rightProjectionHomotopy {X S : SSet.{v}} {f : S ⟶ X}
+    {c : simplicialLeftCone binaryProductShape.{v} ⟶ functorSimplicialSet (X ⊗ S) X}
+    (hc : IsTensoringCone f c) (s : S _⦋0⦌) :
+    SSet.Homotopy (tensorRight (tensoringFunctor c) s) (SSet.const (f.app _ s)) where
+  h := (lift (𝟙 X) (SSet.const s) ▷ Δ[1]) ≫ uncurry (rightProjectionNatTrans c)
+  h₀ := by
+    have h0 : SSet.ι₀ ≫ (lift (𝟙 X) (SSet.const s) ▷ (Δ[1] : SSet.{v})) =
+        lift (𝟙 X) (SSet.const s) ≫ SSet.ι₀ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀, SSet.comp_const]
+    rw [← Category.assoc, h0, Category.assoc]
+    congr 1
+    have he : lift (𝟙 (X ⊗ S)) (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) =
+        SSet.ι₀ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
+    rw [← he, uncurry_projection_face]
+    exact rightProjectionArrow_source c
+  h₁ := by
+    have h1 : SSet.ι₁ ≫ (lift (𝟙 X) (SSet.const s) ▷ (Δ[1] : SSet.{v})) =
+        lift (𝟙 X) (SSet.const s) ≫ SSet.ι₁ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁, SSet.comp_const]
+    have htgt : SSet.ι₁ ≫ uncurry (rightProjectionNatTrans c) = snd X S ≫ f := by
+      have he : lift (𝟙 (X ⊗ S)) (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) =
+          SSet.ι₁ := by
+        apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
+      rw [← he, uncurry_projection_face]
+      exact hc.rightProjectionArrow_target
+    rw [← Category.assoc, h1, Category.assoc, htgt, lift_snd_assoc, SSet.const_comp]
+    rfl
+  rel := by
+    apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; rintro ⟨⟨_, h⟩, _⟩
+    exact h.elim
+
+private theorem rightProjectionHomotopy_edge {X S : SSet.{v}} {f : S ⟶ X}
+    {c : simplicialLeftCone binaryProductShape.{v} ⟶ functorSimplicialSet (X ⊗ S) X}
+    (hc : IsTensoringCone f c) (s : S _⦋0⦌) (x : X _⦋0⦌) :
+    (Edge.ofSimplicialObjectHomotopy (rightProjectionHomotopy hc s).toSimplicialObjectHomotopy x).edge =
+      (rightProjectionEdge hc x s).edge := by
+  rw [edge_ofSimplicialObjectHomotopy_edge]
+  change SSet.yonedaEquiv (lift (SSet.const x) (𝟙 Δ[1]) ≫
+      (lift (𝟙 X) (SSet.const s) ▷ Δ[1]) ≫ uncurry (rightProjectionNatTrans c)) =
+    SSet.yonedaEquiv (rightProjectionNatTrans c ≫ evalAtVertex (x, s) X)
+  refine congrArg SSet.yonedaEquiv ?_
+  rw [← Category.assoc]
+  have hl : lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ (lift (𝟙 X) (SSet.const s) ▷ Δ[1]) =
+      lift (SSet.const (x, s)) (𝟙 Δ[1]) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · apply CartesianMonoidalCategory.hom_ext
+      · simp [SSet.comp_const]; rfl
+      · simp [SSet.comp_const]; rfl
+    · simp
+  rw [hl, ← comp_evalAtVertex]
+
+private abbrev point : spaces.{u} _⦋0⦌ := spaces.ofKan onePointSpace.{u}
+
+private def tensorProjection {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u})
+    (K : spaces.{u} _⦋0⦌) (x : Y _⦋0⦌) :
+    (mapHomotopyCategory (toposTensorRight q K)).obj (HomotopyCategory.mk x) ⟶
+      HomotopyCategory.mk (q.inverseImage.app _ K) :=
+  eqToHom (congrArg HomotopyCategory.mk
+      (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) K x)) ≫
+    homMk (rightProjectionEdge (isTensoringCone_tensoringCone_geometricMorphism q) x K)
+
+private theorem const_vertex {Y : SSet.{v}} (m x : Y _⦋0⦌) :
+    (SSet.const m : Y ⟶ Y).app (op ⦋0⦌) x = m := by
+  have h := congrArg SSet.yonedaEquiv (SSet.comp_const (SSet.const x : (Δ[0] : SSet.{v}) ⟶ Y) m)
+  simpa only [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] using h
+
+private theorem tensorProjection_eq {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K : spaces.{u} _⦋0⦌)
+    (x : Y _⦋0⦌) :
+    let := q.sourceTopos.quasicategory_ambient
+    (homotopyNatTransOfHomotopy (rightProjectionHomotopy
+      (isTensoringCone_tensoringCone_geometricMorphism q) K)).app (HomotopyCategory.mk x) ≫
+      eqToHom (congrArg HomotopyCategory.mk (const_vertex (q.inverseImage.app _ K) x)) =
+        tensorProjection q K x := by
+  let := q.sourceTopos.quasicategory_ambient
+  dsimp only
+  rw [homotopyNatTransOfHomotopy_app]
+  exact eqToHom_homMk_eq_homMk_eqToHom
+    (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) K x)
+    (const_vertex (q.inverseImage.app _ K) x)
+    (rightProjectionHomotopy_edge (isTensoringCone_tensoringCone_geometricMorphism q) K x)
+
+private theorem tensorProjection_naturality {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K : spaces.{u} _⦋0⦌) {x y : Y _⦋0⦌}
+    (f : HomotopyCategory.mk x ⟶ HomotopyCategory.mk y) :
+    (mapHomotopyCategory (toposTensorRight q K)).map f ≫ tensorProjection q K y =
+      tensorProjection q K x := by
+  let := q.sourceTopos.quasicategory_ambient
+  let m := q.inverseImage.app (op ⦋0⦌) K
+  let ρ := homotopyNatTransOfHomotopy (rightProjectionHomotopy
+    (isTensoringCone_tensoringCone_geometricMorphism q) K)
+  obtain ⟨e₀, he₀⟩ := exists_edge_of_homotopyCategory_hom f
+  let e : Edge x y := Edge.mk e₀.edge e₀.src_eq e₀.tgt_eq
+  have heq : homMk e = f := he₀
+  have he : (e.map (SSet.const m)).edge = (Edge.id m).edge := by
+    change Y.map (SimplexCategory.const ⦋1⦌ ⦋0⦌ 0).op m =
+      Y.map (SimplexCategory.σ (0 : Fin 1)).op m
+    have hσ : SimplexCategory.const ⦋1⦌ ⦋0⦌ 0 = SimplexCategory.σ (0 : Fin 1) := by
+      apply SimplexCategory.Hom.ext
+      apply OrderHom.ext
+      funext i
+      exact Subsingleton.elim (α := Fin 1) _ _
+    rw [hσ]
+  have hComm := eqToHom_homMk_eq_homMk_eqToHom (const_vertex m x) (const_vertex m y) he
+  rw [HomotopyCategory.homMk_id, Category.comp_id] at hComm
+  let P := mapHomotopyCategory (toposTensorRight q K)
+  have h : P.map (homMk e) ≫ ρ.app (HomotopyCategory.mk y) =
+      ρ.app (HomotopyCategory.mk x) ≫ homMk (e.map (SSet.const m)) := by
+    rw [← mapHomotopyCategory_map_homMk]; exact ρ.naturality (homMk e)
+  rw [← heq, ← tensorProjection_eq q K x, ← tensorProjection_eq q K y]
+  change P.map (homMk e) ≫ ρ.app (HomotopyCategory.mk y) ≫ _ =
+    ρ.app (HomotopyCategory.mk x) ≫ _
+  rw [← Category.assoc, h, Category.assoc, hComm]
+
+private theorem isIso_tensorProjection_of_isFinal {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K : spaces.{u} _⦋0⦌) {x : Y _⦋0⦌}
+    (hx : IsFinal Y x) : IsIso (tensorProjection q K x) := by
+  let := q.sourceTopos.quasicategory_ambient
+  let hc := isTensoringCone_tensoringCone_geometricMorphism q
+  have hprod : ∀ d : binaryProductShape.{u + 1} ⟶ Y,
+      ∃ c' : simplicialLeftCone binaryProductShape.{u + 1} ⟶ Y,
+        simplicialLeftConeDiagram.app binaryProductShape.{u + 1} ≫ c' = d ∧ IsLimitDiagram c' := by
+    intro d
+    obtain ⟨c, hc⟩ := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1
+      q.sourceTopos.admitsFiniteColimits_op binaryProductShape.{u + 1} d
+    exact ⟨(simplicialOvercategoryVertexEquiv d c).val,
+      (simplicialOvercategoryVertexEquiv d c).property,
+      (isInfinityLimit_iff_isLimitDiagram d c).1 hc⟩
+  let t := (tensoringFunctor_geometricMorphism q).app (op ⦋0⦌) (x, K)
+  let M := q.inverseImage.app (op ⦋0⦌) K
+  let l := homMk (leftProjectionEdge hc x K)
+  let r := homMk (rightProjectionEdge hc x K)
+  have hP := hc.isHoProduct_eval hprod x K
+  obtain ⟨ht⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hx).isTerminal_homotopyCategory
+  obtain ⟨k, hk⟩ := (hP M).2 (ht.from (HomotopyCategory.mk M), 𝟙 (HomotopyCategory.mk M))
+  have hkr : k ≫ r = 𝟙 _ := congrArg Prod.snd hk
+  have hrk : r ≫ k = 𝟙 (HomotopyCategory.mk t) := by
+    apply (hP t).1
+    refine Prod.ext (ht.hom_ext _ _) ?_
+    change (r ≫ k) ≫ r = (𝟙 _) ≫ r
+    rw [Category.assoc, hkr, Category.comp_id, Category.id_comp]
+  have : IsIso r := ⟨⟨k, hrk, hkr⟩⟩
+  change IsIso (eqToHom _ ≫ r)
+  infer_instance
+
+private theorem tensorAlpha_comp_tensorProjection {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K x : spaces.{u} _⦋0⦌) :
+    (tensorAlpha q K).hom.app (HomotopyCategory.mk x) ≫
+      tensorProjection q K (q.inverseImage.app _ x) =
+      (mapHomotopyCategory q.inverseImage).map (tensorProjection idGeomSpaces K x) := by
+  rw [tensorProjection, tensorProjection, ← Category.assoc, tensorAlpha_hom_app_eq,
+    Category.assoc, tensorCompHomotopy_rightProjection, Functor.map_comp, eqToHom_map]
+
+private theorem exists_lift_tensorProjection {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K : spaces.{u} _⦋0⦌)
+    (x : Y _⦋0⦌) {w : Y.HomotopyCategory}
+    (left : w ⟶ HomotopyCategory.mk x) (right : w ⟶ HomotopyCategory.mk (q.inverseImage.app _ K)) :
+    ∃ k : w ⟶ (mapHomotopyCategory (toposTensorRight q K)).obj (HomotopyCategory.mk x),
+      k ≫ tensorProjection q K x = right := by
+  let := q.sourceTopos.quasicategory_ambient
+  have hprod : ∀ d : binaryProductShape.{u + 1} ⟶ Y,
+      ∃ c' : simplicialLeftCone binaryProductShape.{u + 1} ⟶ Y,
+        simplicialLeftConeDiagram.app binaryProductShape.{u + 1} ≫ c' = d ∧ IsLimitDiagram c' := by
+    intro d
+    obtain ⟨c, hc⟩ := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1
+      q.sourceTopos.admitsFiniteColimits_op binaryProductShape.{u + 1} d
+    exact ⟨(simplicialOvercategoryVertexEquiv d c).val,
+      (simplicialOvercategoryVertexEquiv d c).property,
+      (isInfinityLimit_iff_isLimitDiagram d c).1 hc⟩
+  let hc := isTensoringCone_tensoringCone_geometricMorphism q
+  revert left right
+  induction w using HomotopyCategory.rec with
+  | mk w =>
+    intro left right
+    obtain ⟨k, hk⟩ := (hc.isHoProduct_eval hprod x K w).2 (left, right)
+    refine ⟨k ≫ eqToHom (congrArg HomotopyCategory.mk
+        (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) K x).symm), ?_⟩
+    rw [tensorProjection, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+    exact congrArg Prod.snd hk
+
+open HigherToposTheory.SliceClassification (sliceOver sliceProj structEdge homEdge exists_counit)
+
+private theorem map_sliceInverseImage_eq_of_tensorProjection {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K M : spaces.{u} _⦋0⦌) (U : Y _⦋0⦌)
+    {π : GeometricMorphism.{u, u + 1} (sliceOver U) Y}
+    (hπ : IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage)
+    {f g : HomotopyCategory.mk (q.inverseImage.app _ K) ⟶
+      HomotopyCategory.mk (q.inverseImage.app _ M)}
+    (h : tensorProjection q K U ≫ f = tensorProjection q K U ≫ g) :
+    (mapHomotopyCategory π.inverseImage).map f = (mapHomotopyCategory π.inverseImage).map g := by
+  let := q.sourceTopos.quasicategory_ambient
+  let := π.sourceTopos.quasicategory_ambient
+  let x := q.inverseImage.app (op ⦋0⦌) K
+  let y := q.inverseImage.app (op ⦋0⦌) M
+  let r := π.inverseImage
+  let L := mapHomotopyCategory (sliceProj U)
+  let R := mapHomotopyCategory r
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ
+  obtain ⟨ε, -, hε⟩ := exists_counit η hη
+  have hnat {i j : Y _⦋0⦌} (m : HomotopyCategory.mk i ⟶ HomotopyCategory.mk j) :
+      L.map (R.map m) ≫ homMk (homEdge ε j) = homMk (homEdge ε i) ≫ m := by
+    obtain ⟨e₀, he₀⟩ := exists_edge_of_homotopyCategory_hom m
+    let e : Edge i j := Edge.mk e₀.edge e₀.src_eq e₀.tgt_eq
+    have he : homMk e = m := he₀
+    rw [← he]
+    have h := (homotopyNatTransOfHomotopy ε).naturality (homMk e)
+    have hcomp : e.map (r ≫ sliceProj U) = (e.map r).map (sliceProj U) := Edge.ext rfl
+    have hId : e.map (𝟙 Y) = e := Edge.ext rfl
+    rw [homotopyNatTransOfHomotopy_app, homotopyNatTransOfHomotopy_app,
+      mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk, hcomp, hId] at h
+    change (mapHomotopyCategory (sliceProj U)).map
+        ((mapHomotopyCategory r).map (homMk e)) ≫ _ = _
+    rw [mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk]
+    exact h
+  obtain ⟨k, hk⟩ := exists_lift_tensorProjection q K U
+    (homMk (structEdge U (r.app (op ⦋0⦌) x))) (homMk (homEdge ε x))
+  apply (hε (r.app (op ⦋0⦌) x) y).1
+  change L.map (R.map f) ≫ homMk (homEdge ε y) =
+    L.map (R.map g) ≫ homMk (homEdge ε y)
+  rw [hnat, hnat, ← hk, Category.assoc, Category.assoc, h]
+
+private theorem exists_const_comparison_for_slice {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (U : Y _⦋0⦌)
+    (π : GeometricMorphism.{u, u + 1} (sliceOver U) Y) :
+    ∃ qU : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u},
+      Nonempty (mapHomotopyCategory q.inverseImage ⋙ mapHomotopyCategory π.inverseImage ≅
+        mapHomotopyCategory qU.inverseImage) := by
+  let := π.sourceTopos.quasicategory_ambient
+  obtain ⟨qU⟩ := π.sourceTopos.nonempty_geometricMorphism_to_spaces
+  obtain ⟨i⟩ := nonempty_natIso_of_areHomotopic (areHomotopic_inverseImage_to_spaces (π.comp q) qU)
+  exact ⟨qU, ⟨eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp _ _)).symm ≪≫ i⟩⟩
+
+private theorem exists_cover_of_point_from_expMate {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K M : spaces.{u} _⦋0⦌)
+    (f : Edge (q.inverseImage.app _ K) (q.inverseImage.app _ M))
+    [IsIso (expMate q K)] :
+    let := q.sourceTopos.quasicategory_ambient
+    let t := q.inverseImage.app (op ⦋0⦌) point.{u}
+    IsFinal Y t ∧
+      ∃ (I : Type u) (c : simplicialRightCone (nerve (Discrete (ULift.{u + 1} I))) ⟶ Y)
+        (p : Edge (colimitConeApex c) t),
+        IsColimitDiagram c ∧ IsEffectiveEpimorphism p ∧
+        ∀ j : (nerve (Discrete (ULift.{u + 1} I))) _⦋0⦌,
+          ∃ a : spaces.{u}.Edge K M,
+            tensorProjection q K ((simplicialJoinInl _ Δ[0] ≫ c).app _ j) ≫ homMk f =
+              tensorProjection q K ((simplicialJoinInl _ Δ[0] ≫ c).app _ j) ≫
+                (mapHomotopyCategory q.inverseImage).map (homMk a) := by
+  let := q.sourceTopos.quasicategory_ambient
+  let t := q.inverseImage.app (op ⦋0⦌) point.{u}
+  have ht : IsFinal Y t := q.leftExact.isFinal_image isFinal_onePointSpace
+  have hpt : IsFinal spaces.{u} point.{u} := isFinal_onePointSpace
+  have := isIso_tensorProjection_of_isFinal idGeomSpaces K hpt
+  let P := mapHomotopyCategory (toposTensorRight q K)
+  let PS := mapHomotopyCategory (spacesTensorRight K)
+  let F := mapHomotopyCategory q.inverseImage
+  let m := HomotopyCategory.mk M
+  let E := (spacesExp K).app (op ⦋0⦌) M
+  let θ := tensorAlpha q K
+  let A := spacesExpAdj K
+  let B := toposExpAdj q K
+  let g := (B.homEquiv (HomotopyCategory.mk t) (F.obj m)) (tensorProjection q K t ≫ homMk f)
+  have hiso : IsIso ((expMate q K).app m) := inferInstance
+  let s : HomotopyCategory.mk t ⟶ HomotopyCategory.mk (q.inverseImage.app _ E) :=
+    g ≫ inv ((expMate q K).app m)
+  have hs : s ≫ (expMate q K).app m = g := by simp [s]
+  have hEval : P.map s ≫ θ.inv.app (HomotopyCategory.mk E) ≫ F.map (A.counit.app m) =
+      tensorProjection q K t ≫ homMk f := by
+    have hm : P.map ((expMate q K).app m) ≫ B.counit.app (F.obj m) =
+        θ.inv.app (HomotopyCategory.mk E) ≫ F.map (A.counit.app m) :=
+      map_rightMate_comp_counit A B θ.inv m
+    rw [← hm, ← Functor.map_comp_assoc, hs]
+    exact map_homEquiv_comp_counit B _
+  obtain ⟨se, hse⟩ := exists_edge_of_homotopyCategory_hom s
+  have hCover (N : KanCat.{u}) (en : spaces.ofKan N = E) :
+      ∃ (I : Type u) (c : simplicialRightCone (nerve (Discrete (ULift.{u + 1} I))) ⟶ Y)
+        (p : Edge (colimitConeApex c) t),
+        IsColimitDiagram c ∧ IsEffectiveEpimorphism p ∧
+        ∀ j : (nerve (Discrete (ULift.{u + 1} I))) _⦋0⦌,
+          ∃ (b : HomotopyCategory.mk ((simplicialJoinInl _ Δ[0] ≫ c).app _ j) ⟶ HomotopyCategory.mk t)
+            (v : HomotopyCategory.mk point.{u} ⟶ HomotopyCategory.mk E),
+            b ≫ s = b ≫ F.map v := by
+    let s' := se.ofEq rfl (congrArg (q.inverseImage.app (op ⦋0⦌)) en.symm)
+    obtain ⟨I, c, p, hcol, hp, hcharts⟩ := exists_cover_of_section q N s'
+    refine ⟨I, c, p, hcol, hp, fun j ↦ ?_⟩
+    obtain ⟨b, v, hv⟩ := hcharts j
+    obtain ⟨t₀⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
+    have hb : homMk (joinConeLeg c j) ≫ homMk p = b := t₀.hom_ext _ _
+    let a := v ≫ eqToHom (congrArg HomotopyCategory.mk en)
+    refine ⟨b, a, ?_⟩
+    have he := congrArg (fun m ↦ m ≫ eqToHom
+      (congrArg HomotopyCategory.mk (congrArg (q.inverseImage.app (op ⦋0⦌)) en))) hv
+    simp only [s', homMk_transport, eqToHom_refl, Category.id_comp, Category.assoc,
+      eqToHom_trans, Category.comp_id] at he
+    rw [← Category.assoc (homMk (joinConeLeg c j)), hb, hse] at he
+    simpa only [a, Functor.map_comp, eqToHom_map, Category.assoc] using he
+  obtain ⟨I, c, p, hcol, hp, hcharts⟩ := hCover _ (spaces.ofKan_vertexEquiv E)
+  refine ⟨ht, I, c, p, hcol, hp, fun j ↦ ?_⟩
+  let U := (simplicialJoinInl _ Δ[0] ≫ c).app (op ⦋0⦌) j
+  obtain ⟨b, v, hv⟩ := hcharts j
+  let ρ := tensorProjection idGeomSpaces K point.{u}
+  let a₀ := inv ρ ≫ PS.map v ≫ A.counit.app m
+  obtain ⟨a, ha⟩ := exists_edge_of_homotopyCategory_hom a₀
+  refine ⟨a, ?_⟩
+  change tensorProjection q K U ≫ homMk f = tensorProjection q K U ≫ F.map (homMk a)
+  have hA : ρ ≫ homMk a = PS.map v ≫ A.counit.app m := by rw [ha]; simp [a₀]
+  have hθ := θ.inv.naturality v
+  change P.map (F.map v) ≫ θ.inv.app (HomotopyCategory.mk E) =
+    θ.inv.app (HomotopyCategory.mk point.{u}) ≫ F.map (PS.map v) at hθ
+  calc
+    _ = P.map b ≫ (tensorProjection q K t ≫ homMk f) := by
+      rw [← Category.assoc, tensorProjection_naturality q K b]
+    _ = P.map b ≫ P.map (F.map v) ≫ θ.inv.app (HomotopyCategory.mk E) ≫
+          F.map (A.counit.app m) := by
+      rw [← hEval, ← Functor.map_comp_assoc, hv, Functor.map_comp_assoc]
+    _ = P.map b ≫ θ.inv.app (HomotopyCategory.mk point.{u}) ≫ F.map (ρ ≫ homMk a) := by
+      have hFA : F.map (ρ ≫ homMk a) = F.map (PS.map v) ≫ F.map (A.counit.app m) := by
+        rw [hA, Functor.map_comp]
+      rw [hFA, ← Category.assoc (P.map (F.map v)), hθ]
+      simp only [Category.assoc]
+    _ = _ := by
+      have hρ := tensorAlpha_comp_tensorProjection q K point.{u}
+      change θ.hom.app (HomotopyCategory.mk point.{u}) ≫ tensorProjection q K t = F.map ρ at hρ
+      have hθρ : θ.inv.app (HomotopyCategory.mk point.{u}) ≫ F.map ρ =
+          tensorProjection q K t := by rw [← hρ, Iso.inv_hom_id_app_assoc]
+      rw [Functor.map_comp, ← Category.assoc (θ.inv.app _), hθρ, ← Category.assoc,
+        tensorProjection_naturality q K b]
+
+/-- If the canonical exponential mate is invertible for `K`, a map of constant objects with
+source `Δ K` is étale-locally the constant image of a map of spaces. On each chart the same
+natural isomorphism compares the two constant-object functors at both endpoints. -/
+theorem exists_etale_charts_of_expMate {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K M : spaces.{u} _⦋0⦌)
+    (f : Edge (q.inverseImage.app _ K) (q.inverseImage.app _ M))
+    [IsIso (expMate q K)] :
+    let := q.sourceTopos.quasicategory_ambient
+    let t := q.inverseImage.app (op ⦋0⦌) (spaces.ofKan onePointSpace.{u})
+    IsFinal Y t ∧
+      ∃ (I : Type u) (c : simplicialRightCone (nerve (Discrete (ULift.{u + 1} I))) ⟶ Y)
+        (p : Edge (colimitConeApex c) t),
+        IsColimitDiagram c ∧ IsEffectiveEpimorphism p ∧
+        ∀ j : (nerve (Discrete (ULift.{u + 1} I))) _⦋0⦌,
+          let U := (simplicialJoinInl _ Δ[0] ≫ c).app (op ⦋0⦌) j
+          ∃ (a : spaces.{u}.Edge K M) (π : GeometricMorphism.{u, u + 1} (sliceOver U) Y)
+            (qU : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u})
+            (i : mapHomotopyCategory q.inverseImage ⋙ mapHomotopyCategory π.inverseImage ≅
+              mapHomotopyCategory qU.inverseImage),
+            IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage ∧
+            i.hom.app (HomotopyCategory.mk K) ≫ (mapHomotopyCategory qU.inverseImage).map (homMk a) =
+              (mapHomotopyCategory π.inverseImage).map (homMk f) ≫ i.hom.app (HomotopyCategory.mk M) := by
+  let := q.sourceTopos.quasicategory_ambient
+  obtain ⟨ht, I, c, p, hcol, hp, hcharts⟩ := exists_cover_of_point_from_expMate q K M f
+  refine ⟨ht, I, c, p, hcol, hp, fun j ↦ ?_⟩
+  let U := (simplicialJoinInl _ Δ[0] ≫ c).app (op ⦋0⦌) j
+  obtain ⟨π, hπ, -⟩ := q.sourceTopos.exists_geometricMorphism_slice U
+  obtain ⟨qU, ⟨i⟩⟩ := exists_const_comparison_for_slice q U π
+  obtain ⟨a, ha⟩ := hcharts j
+  have h := map_sliceInverseImage_eq_of_tensorProjection q K M U hπ ha
+  refine ⟨a, π, qU, i, hπ, ?_⟩
+  exact (i.hom.naturality (homMk a)).symm.trans
+    (congrArg (· ≫ i.hom.app (HomotopyCategory.mk M)) h.symm)
 
 end
 
