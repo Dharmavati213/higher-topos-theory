@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter2.CartesianMorphisms
 import HigherToposTheory.Chapter6.ClassifyingObjects
+import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
 import HigherToposTheory.Chapter7.InfinityToposPoints
@@ -9,12 +10,15 @@ import all Examples.ConnectiveMorphisms
 import all Examples.SpacesEffectiveEpimorphisms
 import all HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import all Examples.EilenbergMacLaneObjects
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSquareLift
 
 /-!
 # Descended bands over a moving base
 
 The example pulls the trivial 2-gerbe over a point back to the classifying space of the
-two-element group.
+two-element group. It also lifts the resulting slice isomorphism to a coherent edge
+with the same base edge and slice factor.
 -/
 
 open CategoryTheory Opposite SSet
@@ -30,7 +34,8 @@ namespace HigherToposTheory.Examples.RelativeBandDescent
 
 noncomputable section
 
-private abbrev pointVertex : spaces.{0} _⦋0⦌ := spaces.ofKan (KanCat.of pt)
+private abbrev pointVertex : spaces.{0} _⦋0⦌ :=
+  spaces.ofKan (KanCat.of SpacesEffectiveEpimorphisms.pt)
 
 private theorem pointGerbe_mem :
     SSet.yonedaEquiv.symm (Edge.id pointVertex).edge ∈ relativeNGerbeArrows spaces.{0} 2 := by
@@ -50,8 +55,7 @@ private def pointGerbe :
   arrowClassPullbackVertex pointGerbe_mem
 
 private theorem pointGerbe_base :
-    (unbandedGerbesTarget spaces.{0} 2).app (op ⦋0⦌) pointGerbe =
-      spaces.ofKan (KanCat.of pt) := by
+    (unbandedGerbesTarget spaces.{0} 2).app (op ⦋0⦌) pointGerbe = pointVertex := by
   change (arrowClassPullbackTarget (relativeNGerbeArrows spaces.{0} 2)).app (op ⦋0⦌)
     (pointGerbe :
       (arrowClassPullbackSubcategory (relativeNGerbeArrows spaces.{0} 2) : SSet.{1}) _⦋0⦌) = _
@@ -86,6 +90,25 @@ theorem exists_descendedBands_over_B2_to_point :
     exact not_isFinal_xB2
   · have hbase := (relativeBandOfGerbe_base hX 0 pointGerbe).trans pointGerbe_base
     exact hbase.symm ▸ isFinal_pt
+
+set_option maxHeartbeats 800000 in
+example :
+    let p := unbandedGerbesTarget spaces.{0} 2
+    ∃ (f : (unbandedGerbes spaces.{0} 2 : SSet.{1}) _⦋0⦌) (s : Edge f pointGerbe)
+      (P : SlicePullback (SSet.const (p.app (op ⦋0⦌) f))
+        (SSet.const (p.app (op ⦋0⦌) pointGerbe)) (SSet.yonedaEquiv.symm (s.map p).edge)),
+      ¬ IsFinal spaces.{0} (p.app (op ⦋0⦌) f) ∧
+      IsFinal spaces.{0} (p.app (op ⦋0⦌) pointGerbe) ∧
+      (s.map p).edge = (spacesEdge (toPt B2)).edge ∧
+      ∃ (t : Edge f pointGerbe) (ht : t.map p = s.map p),
+        HEq (gerbeEdgeSliceMap t (ht.symm ▸ P)) (gerbeEdgeSliceMap s P) := by
+  intro p
+  obtain ⟨f, s, hf, hs⟩ := exists_movingSquare
+  let hX := isInfinityTopos_spaces.{0}
+  obtain ⟨P⟩ := nonempty_slicePullback hX.connectivityAmbient.isCartesianFibration (s.map p)
+  refine ⟨f, s, P, hf.symm ▸ not_isFinal_xB2, pointGerbe_base.symm ▸ isFinal_pt, hs, ?_⟩
+  exact exists_gerbeEdge_of_sliceIso hX (s.map p) P (gerbeEdgeSliceMap s P)
+    (isIso_gerbeEdgeSliceMap hX s P)
 
 end
 
