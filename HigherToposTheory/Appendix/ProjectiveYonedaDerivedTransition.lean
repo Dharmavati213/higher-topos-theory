@@ -15,7 +15,7 @@ import all HigherToposTheory.Chapter5.DerivedQuillenAdjunctionUniverse
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 import all HigherToposTheory.Chapter5.FibrantSimplicialCorrespondence
 import all HigherToposTheory.Chapter5.IntervalCorrespondenceOpposite
-import HigherToposTheory.Chapter5.OppositeFunctorHomotopies
+import all HigherToposTheory.Chapter5.ColimitPreservingSubcategoryCriteria
 import all HigherToposTheory.Chapter5.PrintedYonedaNaturality
 
 /-!
@@ -41,7 +41,7 @@ namespace HigherToposTheory.ProjectiveYoneda
 
 noncomputable section
 
-universe u
+universe u v
 
 set_option hygiene false in
 set_option quotPrecheck false in
@@ -110,7 +110,7 @@ private abbrev nativeNerveMap {B : SmallSimplicialCategory.{u}} {A : Type (u + 1
       ObjectPresentation.nerve.{u, u + 1} A :=
   liftedSimplicialNerveMap (D := U A) G
 
-private abbrev indexMap (K : SSet.{u}) : L.obj K ⟶ L.obj (N.obj (R K)) :=
+private abbrev indexMap (K : SSet.{u}) : L.obj K ⟶ L.obj ((N).obj (R K)) :=
   L.map (coherentRealizationAdjunction.homEquiv _ _ (presentation K))
 
 private theorem projectiveYonedaDiagram_original :
@@ -180,7 +180,7 @@ private theorem nativeNerveMap_postcomp {B : SmallSimplicialCategory.{u}}
 private def generatorPrism (hBif : ∀ x : R K, Bifibrant M (g.obj x)) :
     (SSet.uliftFunctor.{u + 1, u}).obj (simplicialNerveFunctor.{u}.obj (R K)) ⊗ (Δ[1] : W) ⟶
       ObjectPresentation.nerve.{u, u + 1} (ObjectPresentation.Collage.{u, u + 1, u + 1} F) :=
-  (liftCylinderIso.{u, u + 1} (N.obj (R K))).inv ≫
+  (liftCylinderIso.{u, u + 1} ((N).obj (R K))).inv ≫
     L.map (coherentCollageCylinder (𝟙 (R K))) ≫ nativeNerveMap (generatorCollage K T S g hBif)
 set_option backward.isDefEq.respectTransparency false in
 private theorem generatorPrism_source (hBif : ∀ x : R K, Bifibrant M (g.obj x)) :
@@ -223,8 +223,8 @@ private theorem originalTargetInclusion (hM : IsSimplicialModelCategory.{u} M)
   change _ ≫ (ObjectPresentation.correspondence F).targetInclusion = _
   exact congrArg (_ ≫ ·) (ObjectPresentation.correspondence_targetInclusion F)
 
-private theorem prism_over_of_faces {A B X : W} {C : IntervalCorrespondence A B}
-    {f : X ⟶ A} {g : X ⟶ B} {P : X ⊗ (Δ[1] : W) ⟶ C.total}
+private theorem prism_over_of_faces {A B X : SSet.{v}} {C : IntervalCorrespondence A B}
+    {f : X ⟶ A} {g : X ⟶ B} {P : X ⊗ (Δ[1] : SSet.{v}) ⟶ C.total}
     (h₀ : IntervalCorrespondence.intervalFace _ 0 ≫ P = f ≫ C.sourceInclusion)
     (h₁ : IntervalCorrespondence.intervalFace _ 1 ≫ P = g ≫ C.targetInclusion) :
     P ≫ C.projection = snd X Δ[1] := by
@@ -235,7 +235,7 @@ private theorem prism_over_of_faces {A B X : W} {C : IntervalCorrespondence A B}
   have h (j : Fin 2) :
       ((IntervalCorrespondence.intervalFace X j).app (op ⦋0⦌)) x =
         (x, stdSimplex.obj₀Equiv.symm j) := by
-    change (x, (Δ[1] : W).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
+    change (x, (Δ[1] : SSet.{v}).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
       (stdSimplex.obj₀Equiv.symm j)) = _
     simp [SimplexCategory.const_eq_id]
   have hproj₀ : C.sourceInclusion ≫ C.projection =
@@ -245,7 +245,7 @@ private theorem prism_over_of_faces {A B X : W} {C : IntervalCorrespondence A B}
       SSet.const (stdSimplex.obj₀Equiv.symm 1) := by
     simp only [Category.assoc, pullback.condition, SSet.comp_const]
   fin_cases i
-  · have eq := congrArg (fun m : X ⟶ (Δ[1] : W) ↦ m.app (op ⦋0⦌) x)
+  · have eq := congrArg (fun m : X ⟶ (Δ[1] : SSet.{v}) ↦ m.app (op ⦋0⦌) x)
       (calc
         IntervalCorrespondence.intervalFace X 0 ≫ P ≫ C.projection =
             (f ≫ C.sourceInclusion) ≫ C.projection := by rw [← Category.assoc, h₀]
@@ -254,10 +254,10 @@ private theorem prism_over_of_faces {A B X : W} {C : IntervalCorrespondence A B}
     change (P ≫ C.projection).app _ ((IntervalCorrespondence.intervalFace X 0).app _ x) = _ at eq
     rw [h] at eq
     exact eq.trans (by
-      change (Δ[1] : W).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
+      change (Δ[1] : SSet.{v}).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
         (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) = stdSimplex.obj₀Equiv.symm (0 : Fin 2)
       simp [SimplexCategory.const_eq_id])
-  · have eq := congrArg (fun m : X ⟶ (Δ[1] : W) ↦ m.app (op ⦋0⦌) x)
+  · have eq := congrArg (fun m : X ⟶ (Δ[1] : SSet.{v}) ↦ m.app (op ⦋0⦌) x)
       (calc
         IntervalCorrespondence.intervalFace X 1 ≫ P ≫ C.projection =
             (g ≫ C.targetInclusion) ≫ C.projection := by rw [← Category.assoc, h₁]
@@ -266,7 +266,7 @@ private theorem prism_over_of_faces {A B X : W} {C : IntervalCorrespondence A B}
     change (P ≫ C.projection).app _ ((IntervalCorrespondence.intervalFace X 1).app _ x) = _ at eq
     rw [h] at eq
     exact eq.trans (by
-      change (Δ[1] : W).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
+      change (Δ[1] : SSet.{v}).map (SimplexCategory.const ⦋0⦌ ⦋0⦌ 0).op
         (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) = stdSimplex.obj₀Equiv.symm (1 : Fin 2)
       simp [SimplexCategory.const_eq_id])
 
@@ -301,17 +301,28 @@ def realizationYonedaCylinder
         (ObjectPresentation.targetInclusion F)).symm
   exact ⟨P, prism_over_of_faces h₀ h₁, h₀, h₁⟩
 
+/-- The original coherent nerve action of a small enriched source in the object universe
+of its target. Each ambient simplex acts through the original enriched functor. -/
+def largerNerveMap {B : SmallSimplicialCategory.{u}} {A : Type (max u v)}
+    [EnrichedCategory V A] (G : EnrichedFunctor V B A) :
+    (SSet.uliftFunctor.{v, u}).obj ((N).obj B) ⟶ ObjectPresentation.nerve.{u, max u v} A where
+  app _ := ↾fun s ↦ s.down.comp V G
+  naturality _ _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro s
+    exact HigherToposTheory.EnrichedFunctor.comp_assoc _ _ _
+
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 600000 in
-private theorem nativeNerveMap_point {B : SmallSimplicialCategory.{u}}
-    {A : Type (u + 1)} [EnrichedCategory V A] (G : EnrichedFunctor V B A)
+private theorem largerNerveMap_point {B : SmallSimplicialCategory.{u}}
+    {A : Type (max u v)} [EnrichedCategory V A] (G : EnrichedFunctor V B A)
     {a b : B} (p : 𝟙_ V ⟶ (a ⟶[V] b)) :
-    (uliftStdIso.{u, u + 1} ⦋1⦌).inv ≫ L.map (coherentNerveEdgeOfPoint p).val ≫
-      nativeNerveMap G = originalNerveEdgeOfPoint.{u, u + 1} (p ≫ G.map a b) := by
+    (uliftStdIso.{u, v} ⦋1⦌).inv ≫ (SSet.uliftFunctor.{v, u}).map (coherentNerveEdgeOfPoint p).val ≫
+      largerNerveMap G = originalNerveEdgeOfPoint.{u, v} (p ≫ G.map a b) := by
   let e := coherentNerveEdgeOfPoint p
   let t := SSet.yonedaEquiv e.val
-  let d := (coherentNerveEdgeOfPoint (C := lifted.{u, u + 1} A) (b := G.obj a) (c := G.obj b)
-    (Functor.LaxMonoidal.ε L ≫ L.map (p ≫ G.map a b)))
+  let d := (coherentNerveEdgeOfPoint (C := lifted.{u, v} A) (b := G.obj a) (c := G.obj b)
+    (Functor.LaxMonoidal.ε (SSet.uliftFunctor.{v, u}) ≫ (SSet.uliftFunctor.{v, u}).map (p ≫ G.map a b)))
   let s := SSet.yonedaEquiv d.val
   let r := nerveSimplexEquiv (U A) (op ⦋1⦌) s
   apply SSet.yonedaEquiv.injective
@@ -345,25 +356,25 @@ private theorem nativeNerveMap_point {B : SmallSimplicialCategory.{u}}
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 500000 in
 private theorem liftedIdentityCollageCylinder_vertical {B : SmallSimplicialCategory.{u}}
-    {A : Type (u + 1)} [EnrichedCategory V A]
+    {A : Type (max u v)} [EnrichedCategory V A]
     (P Q : EnrichedFunctor V B A)
     (α : GradedNatTrans (𝟙_ (Center V)) P ((show B ⟶ B from 𝟙 _).comp V Q))
     (a : B) :
-    IntervalCorrespondence.intervalEdge (K := L.obj (N.obj B))
+    IntervalCorrespondence.intervalEdge (K := (SSet.uliftFunctor.{v, u}).obj ((N).obj B))
       (ULift.up ((coherentNerveVertexEquiv B).symm a)) ≫
-      (liftCylinderIso.{u, u + 1} (N.obj B)).inv ≫
-      L.map (coherentCollageCylinder (𝟙 B)) ≫
-      nativeNerveMap (SimplicialEnrichedCollage.desc (𝟙 B) P Q α) =
-    originalNerveEdgeOfPoint.{u, u + 1} (T := A) (a := P.obj a) (b := Q.obj a) (α.app a) := by
+      (liftCylinderIso.{u, v} ((N).obj B)).inv ≫
+      (SSet.uliftFunctor.{v, u}).map (coherentCollageCylinder (𝟙 B)) ≫
+      largerNerveMap (SimplicialEnrichedCollage.desc (𝟙 B) P Q α) =
+    originalNerveEdgeOfPoint.{u, v} (T := A) (a := P.obj a) (b := Q.obj a) (α.app a) := by
   let v := (coherentNerveVertexEquiv B).symm a
   let I := 𝟙 B
   let J := SimplicialEnrichedCollage.desc I P Q α
   let b := SimplicialEnrichedCollage.source I a
   let c := SimplicialEnrichedCollage.target I a
   let p : 𝟙_ V ⟶ (b ⟶[V] c) := SimplicialEnrichedCollage.mixedEdge I a
-  have h : IntervalCorrespondence.intervalEdge (K := L.obj (N.obj B)) (ULift.up v) ≫
-      (liftCylinderIso.{u, u + 1} (N.obj B)).inv =
-      (uliftStdIso.{u, u + 1} ⦋1⦌).inv ≫ L.map (IntervalCorrespondence.intervalEdge v) := by
+  have h : IntervalCorrespondence.intervalEdge (K := (SSet.uliftFunctor.{v, u}).obj ((N).obj B)) (ULift.up v) ≫
+      (liftCylinderIso.{u, v} ((N).obj B)).inv =
+      (uliftStdIso.{u, v} ⦋1⦌).inv ≫ (SSet.uliftFunctor.{v, u}).map (IntervalCorrespondence.intervalEdge v) := by
     apply SSet.hom_ext
     intro d
     apply ConcreteCategory.hom_ext
@@ -372,22 +383,22 @@ private theorem liftedIdentityCollageCylinder_vertical {B : SmallSimplicialCateg
   have he : (coherentCollageBridge I a).val =
       (coherentNerveEdgeOfPoint (C := simplicialCollage I) (b := b) (c := c) p).val := rfl
   have hv := coherentCollageCylinder_vertical I a
-  have hMap := congrArg (L).map (hv.trans he)
+  have hMap := congrArg (SSet.uliftFunctor.{v, u}).map (hv.trans he)
   rw [← Category.assoc, ← Category.assoc, h, Category.assoc, Category.assoc,
     ← Functor.map_comp_assoc, hMap]
-  refine (nativeNerveMap_point (B := simplicialCollage I) J (a := b) (b := c) p).trans ?_
-  exact congrArg (originalNerveEdgeOfPoint.{u, u + 1} (T := A) (a := P.obj a) (b := Q.obj a))
+  refine (largerNerveMap_point (B := simplicialCollage I) J (a := b) (b := c) p).trans ?_
+  exact congrArg (originalNerveEdgeOfPoint.{u, v} (T := A) (a := P.obj a) (b := Q.obj a))
     (SimplicialEnrichedCollage.mixedEdge_desc I P Q α a)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem generatorPrism_vertical (hBif : ∀ x : R K, Bifibrant M (g.obj x)) (a : R K) :
-    IntervalCorrespondence.intervalEdge (K := L.obj (N.obj (R K)))
+    IntervalCorrespondence.intervalEdge (K := L.obj ((N).obj (R K)))
       (ULift.up ((coherentNerveVertexEquiv (R K)).symm a)) ≫
       generatorPrism K T S g hBif =
     originalNerveEdgeOfPoint.{u, u + 1} (T := ObjectPresentation.Collage.{u, u + 1, u + 1} F)
       (a := (sourceGenerator K T S g).obj a) (b := (targetGenerator K T S g hBif).obj a)
       (generatorComparison K T S g hBif |>.app a) := by
-  exact liftedIdentityCollageCylinder_vertical (sourceGenerator K T S g)
+  exact liftedIdentityCollageCylinder_vertical.{u, u + 1} (sourceGenerator K T S g)
     (targetGenerator K T S g hBif) (generatorComparison K T S g hBif) a
 
 section MixedIso
@@ -399,41 +410,41 @@ attribute [local instance] ObjectPresentation.model liftedModel
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 900000 in
-private theorem originalMixedIso_isCocartesian {C D : Type (u + 1)}
+private theorem originalMixedIso_isCocartesian {C : Type (u + 1)} {D : Type v}
     [EnrichedCategory V C] [EnrichedCategory V D] [ModelCategory (U C)] [ModelCategory (U D)]
     {J : EnrichedFunctor V C D} {G : EnrichedFunctor V D C}
     {adj : J.forget ⊣ G.forget} (q : IsQuillenAdjunction adj)
     (hC : IsSimplicialModelCategory.{u} (U C)) (hD : IsSimplicialModelCategory.{u} (U D))
     (x : BifibrantCategory C) (y : BifibrantCategory D)
     (i : J.forget.obj (ForgetEnrichment.of V x.val) ≅ ForgetEnrichment.of V y.val) :
-    IsCocartesianEdge (ObjectPresentation.projection.{u, u + 1, u + 1} J)
-      (originalNerveEdgeOfPoint.{u, u + 1} (T := ObjectPresentation.Collage.{u, u + 1, u + 1} J)
+    IsCocartesianEdge (ObjectPresentation.projection.{u, u + 1, v} J)
+      (originalNerveEdgeOfPoint.{u, max (u + 1) v} (T := ObjectPresentation.Collage.{u, u + 1, v} J)
         (a := (ObjectPresentation.sourceInclusion J).obj x)
         (b := (ObjectPresentation.targetInclusion J).obj y) (ForgetEnrichment.homTo V i.hom)) := by
-  let Cₚ := ObjectPresentation.Objects.{u + 1} C
-  let Dₚ := ObjectPresentation.Objects.{u + 1} D
-  let Fₚ := ObjectPresentation.map.{u, u + 1, u + 1, u + 1, u + 1} J
-  let Gₚ := ObjectPresentation.map.{u, u + 1, u + 1, u + 1, u + 1} G
-  let F' := liftFunctor.{u, u + 1} Cₚ Fₚ
-  let q' := liftQuillen.{u, u + 1} Fₚ Gₚ
-    (ObjectPresentation.quillen.{u, u + 1, u + 1, u + 1, u + 1} q)
-  let hC' := (ObjectPresentation.homAxioms.{u, u + 1, u + 1} C hC).lift
-  let hD' := (ObjectPresentation.homAxioms.{u, u + 1, u + 1} D hD).lift
-  let x' := ObjectPresentation.sourceObjectEquiv.{u, u + 1, u + 1} x
-  let y' := ObjectPresentation.targetObjectEquiv.{u, u + 1, u + 1} y
-  let i' := (ordinaryEquiv.{u, u + 1} Dₚ).functor.mapIso
-    ((ObjectPresentation.ordinary.{u, u + 1, u + 1} D).functor.mapIso i)
-  let p : 𝟙_ W ⟶ (DerivedQuillenAdjunction.source F' x' ⟶[W] DerivedQuillenAdjunction.target F' y') :=
-    ForgetEnrichment.homTo W i'.hom
-  have hLift : (originalNerveEdgeOfPoint.{u, u + 1}
-        (T := ObjectPresentation.Collage.{u, u + 1, u + 1} J)
+  let Cₚ := ObjectPresentation.Objects.{max (u + 1) v} C
+  let Dₚ := ObjectPresentation.Objects.{max (u + 1) v} D
+  let Fₚ := ObjectPresentation.map.{u, u + 1, v, max (u + 1) v, max (u + 1) v} J
+  let Gₚ := ObjectPresentation.map.{u, v, u + 1, max (u + 1) v, max (u + 1) v} G
+  let F' := liftFunctor.{u, max (u + 1) v} Cₚ Fₚ
+  let q' := liftQuillen.{u, max (u + 1) v} Fₚ Gₚ
+    (ObjectPresentation.quillen.{u, u + 1, v, max (u + 1) v, max (u + 1) v} q)
+  let hC' := (ObjectPresentation.homAxioms.{u, u + 1, max (u + 1) v} C hC).lift
+  let hD' := (ObjectPresentation.homAxioms.{u, v, max (u + 1) v} D hD).lift
+  let x' := ObjectPresentation.sourceObjectEquiv.{u, u + 1, v} x
+  let y' := ObjectPresentation.targetObjectEquiv.{u, u + 1, v} y
+  let i' := (ordinaryEquiv.{u, max (u + 1) v} Dₚ).functor.mapIso
+    ((ObjectPresentation.ordinary.{u, v, max (u + 1) v} D).functor.mapIso i)
+  let p : 𝟙_ SSet.{max (u + 1) v} ⟶ (DerivedQuillenAdjunction.source F' x' ⟶[SSet.{max (u + 1) v}] DerivedQuillenAdjunction.target F' y') :=
+    ForgetEnrichment.homTo SSet.{max (u + 1) v} i'.hom
+  have hLift : (originalNerveEdgeOfPoint.{u, max (u + 1) v}
+        (T := ObjectPresentation.Collage.{u, u + 1, v} J)
         (a := (ObjectPresentation.sourceInclusion J).obj x)
         (b := (ObjectPresentation.targetInclusion J).obj y) (ForgetEnrichment.homTo V i.hom)) ≫
       (ObjectPresentation.proofTotalIso J).hom = (coherentNerveEdgeOfPoint p).val := by
     have hUp : (ObjectPresentation.totalIso J).hom =
-        originalNerveMap.{u, u + 1} _ (ObjectPresentation.collageUp J) := rfl
+        originalNerveMap.{u, max (u + 1) v} _ (ObjectPresentation.collageUp J) := rfl
     rw [ObjectPresentation.proofTotalIso, Iso.trans_hom, originalNerveEdgeOfPoint, Category.assoc,
-      hUp, ← Category.assoc ((nerveLiftIso.{u, u + 1} (ObjectPresentation.Collage J)).hom),
+      hUp, ← Category.assoc ((nerveLiftIso.{u, max (u + 1) v} (ObjectPresentation.Collage J)).hom),
       ← nerveLiftIso_naturality, Category.assoc]
     rw [SplitUniverseQuillen.totalIso, Iso.trans_hom, Iso.symm_hom, Iso.hom_inv_id_assoc]
     change _ ≫ simplicialNerveFunctor.map (liftFunctor _ (ObjectPresentation.collageUp J)) ≫
@@ -451,13 +462,13 @@ private theorem originalMixedIso_isCocartesian {C D : Type (u + 1)}
     (c := op (DerivedQuillenAdjunction.source F' x')) rfl rfl _).2
   rintro ⟨⟨z | z, hz⟩⟩ h0
   · exact ((by decide : (1 : Fin 2) ≠ 0) h0).elim
-  · let z' := ForgetEnrichment.of W z
+  · let z' := ForgetEnrichment.of SSet.{max (u + 1) v} z
     let : IsFibrant z' := hz.2
     let zCollage : DerivedQuillenAdjunction.collage F' := ⟨Sum.inr z, hz⟩
     have hPrecomp :
         simplicialCorrespondencePostcompose
           (M := NativeCoherentOpposite.O (DerivedQuillenAdjunction.collage F'))
-          (op zCollage) p = eHomWhiskerRight W i'.hom z' := by
+          (op zCollage) p = eHomWhiskerRight SSet.{max (u + 1) v} i'.hom z' := by
       rw [simplicialCorrespondencePostcompose_formula, eHomWhiskerRight]
       apply SSet.hom_ext
       intro d
@@ -474,7 +485,7 @@ section SectionComparison
 open IntervalCorrespondence AssociatedRelativeOvercategory
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem areHomotopic_of_cartesianCylinders {A B X : W} [A.Quasicategory]
+private theorem areHomotopic_of_cartesianCylinders {A B X : SSet.{v}} [A.Quasicategory]
     (C : IntervalCorrespondence A B) (hp : IsCartesianFibration C.projection)
     (f g : X ⟶ A) (j : X ⟶ B)
     (P : C.Cylinder (f ≫ C.sourceInclusion) (j ≫ C.targetInclusion))
@@ -509,7 +520,7 @@ private theorem areHomotopic_of_cartesianCylinders {A B X : W} [A.Quasicategory]
   exact (retract f).symm.trans ((h.comp_right r).trans (retract g))
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem areHomotopic_of_cocartesianCylinders {A B X : W} [B.Quasicategory]
+private theorem areHomotopic_of_cocartesianCylinders {A B X : SSet.{v}} [B.Quasicategory]
     (C : IntervalCorrespondence A B) (hp : IsCocartesianFibration C.projection)
     (j : X ⟶ A) (f g : X ⟶ B)
     (P : C.Cylinder (j ≫ C.sourceInclusion) (f ≫ C.targetInclusion))
@@ -538,7 +549,7 @@ private theorem areHomotopic_of_cocartesianCylinders {A B X : W} [B.Quasicategor
     exact (isCartesianEdge_oppositeProjection_iff C.projection _).2 (hJ (opObjEquiv x))
   obtain ⟨P', p⟩ := opposite P hP
   obtain ⟨Q', q⟩ := opposite Q hQ
-  exact areHomotopic_of_opFunctor_map
+  exact ColimitPreservingSubcategoryCriteria.areHomotopic_of_opFunctor_map
     (areHomotopic_of_cartesianCylinders C.opposite (C.isCartesianFibration_opposite_iff.2 hp)
       (opFunctor.map f) (opFunctor.map g) (opFunctor.map j) P' Q' p q)
 

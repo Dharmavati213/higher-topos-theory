@@ -411,8 +411,8 @@ open EnrichedFunctorCategory EnrichedPresheafWeightedRealization
 
 private abbrev weightedPresheaves (K : SSet.{u}) := EnrichedPresheaf SSet.{u} (RS K)
 
-variable (K : SSet.{u}) {M : Type (u + 1)}
-  [Category.{u} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
+variable (K : SSet.{u}) {M : Type v}
+  [Category.{w} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
   [HasColimitsOfShape (Discrete (RS K)) M]
   [HasColimitsOfShape (Discrete (RS K × RS K)) M] [HasCoequalizers M]
 
@@ -420,10 +420,10 @@ local instance : ModelCategory (EnrichedPresheaf SSet.{u} (RS K)) :=
   (strictPresheafModel (RS K)).model
 
 local instance : ModelCategory (ForgetEnrichment SSet.{u} (EnrichedPresheaf SSet.{u} (RS K))) :=
-  transportModelToForgetEnrichment (EnrichedPresheaf SSet.{u} (RS K))
+  CombinatorialModelPresentability.ForgetEnrichmentModelTransport.transportModelToForgetEnrichment (EnrichedPresheaf SSet.{u} (RS K))
 
 local instance : ModelCategory (ForgetEnrichment SSet.{u} M) :=
-  transportModelToForgetEnrichment M
+  CombinatorialModelPresentability.ForgetEnrichmentModelTransport.transportModelToForgetEnrichment M
 
 variable (T : EnrichedTensors SSet.{u} M) (S : EnrichedCotensors SSet.{u} M)
   (g : EnrichedFunctor SSet.{u} (RS K) M)
@@ -431,8 +431,8 @@ variable (T : EnrichedTensors SSet.{u} M) (S : EnrichedCotensors SSet.{u} M)
 set_option backward.isDefEq.respectTransparency false in
 omit [ModelCategory M] in
 private theorem leftMapForgets {X Y : ForgetEnrichment SSet.{u} (weightedPresheaves K)} (f : X ⟶ Y) :
-    (forgetEnrichmentEquiv M).functor.map ((realizationEnriched T g S).forget.map f) =
-      (realizationFunctor T g).map ((forgetEnrichmentEquiv (weightedPresheaves K)).functor.map f) := by
+    (CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv M).functor.map ((realizationEnriched T g S).forget.map f) =
+      (realizationFunctor T g).map ((CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv (weightedPresheaves K)).functor.map f) := by
   let m := ForgetEnrichment.homTo SSet.{u} f
   change (eHomEquiv SSet.{u}).symm (m ≫ realizationMap T g S
       (ForgetEnrichment.to SSet.{u} X) (ForgetEnrichment.to SSet.{u} Y)) =
@@ -446,8 +446,8 @@ set_option backward.isDefEq.respectTransparency false in
 omit [ModelCategory M] [HasColimitsOfShape (Discrete (RS K)) M]
   [HasColimitsOfShape (Discrete (RS K × RS K)) M] [HasCoequalizers M] in
 private theorem rightMapForgets {X Y : ForgetEnrichment SSet.{u} M} (f : X ⟶ Y) :
-    (forgetEnrichmentEquiv (weightedPresheaves K)).functor.map ((coefficientEnriched g).forget.map f) =
-      (coefficientFunctor g).map ((forgetEnrichmentEquiv M).functor.map f) := by
+    (CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv (weightedPresheaves K)).functor.map ((coefficientEnriched g).forget.map f) =
+      (coefficientFunctor g).map ((CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv M).functor.map f) := by
   let m := ForgetEnrichment.homTo SSet.{u} f
   let x := ForgetEnrichment.to SSet.{u} X
   let y := ForgetEnrichment.to SSet.{u} Y
@@ -472,8 +472,8 @@ private def realizationForgetAdjunction :
     (realizationEnriched T g S).forget ⊣ (coefficientEnriched g).forget := by
   let F := (realizationEnriched T g S).forget
   let G := (coefficientEnriched g).forget
-  let E := forgetEnrichmentEquiv (weightedPresheaves K)
-  let H := forgetEnrichmentEquiv M
+  let E := CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv (weightedPresheaves K)
+  let H := CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv M
   let q := realizationAdjunction T g
   let e (X : ForgetEnrichment SSet.{u} (weightedPresheaves K)) (Y : ForgetEnrichment SSet.{u} M) :
       (F.obj X ⟶ Y) ≃ (X ⟶ G.obj Y) :=
@@ -498,13 +498,13 @@ private def realizationForgetAdjunction :
     exact congrArg (_ ≫ ·) (rightMapForgets K g h).symm
 
 private theorem forgetIsSimplicialModel
-    {E : Type (u + 1)} [Category.{u} E] [EnrichedOrdinaryCategory SSet.{u} E] [ModelCategory E]
+    {E : Type v} [Category.{w} E] [EnrichedOrdinaryCategory SSet.{u} E] [ModelCategory E]
     (h : IsSimplicialModelCategory.{u} E) :
-    letI := transportModelToForgetEnrichment E
+    letI := CombinatorialModelPresentability.ForgetEnrichmentModelTransport.transportModelToForgetEnrichment E
     IsSimplicialModelCategory.{u} (ForgetEnrichment SSet.{u} E) := by
   obtain ⟨s, hS⟩ := h
-  exact ⟨transportTensorCotensorToForgetEnrichment E s,
-    transportTensorCotensorToForgetEnrichment_isModelCompatible E s hS⟩
+  exact ⟨CombinatorialModelPresentability.ForgetEnrichmentModelTransport.transportTensorCotensorToForgetEnrichment E s,
+    CombinatorialModelPresentability.ForgetEnrichmentModelTransport.transportTensorCotensorToForgetEnrichment_isModelCompatible E s hS⟩
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem realizationForgetQuillen
@@ -514,15 +514,38 @@ private theorem realizationForgetQuillen
   let q := realization_isQuillen_for_strictPresheafModel T g hM hg
   constructor
   · intro X Y f hf
-    change cofibrations M ((forgetEnrichmentEquiv M).functor.map
+    change cofibrations M ((CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv M).functor.map
       ((realizationEnriched T g S).forget.map f))
     rw [leftMapForgets]
     exact q.map_cofibration _ hf
   · intro X Y f hf
-    change trivialCofibrations M ((forgetEnrichmentEquiv M).functor.map
+    change trivialCofibrations M ((CombinatorialModelPresentability.ForgetEnrichmentModelTransport.forgetEnrichmentEquiv M).functor.map
       ((realizationEnriched T g S).forget.map f))
     rw [leftMapForgets]
     exact q.map_trivialCofibration _ hf
+
+end NativeWeightedAdjunction
+
+section NativeWeightedNerves
+
+open EnrichedFunctorCategory EnrichedPresheafWeightedRealization
+
+variable (K : SSet.{u}) {M : Type (u + 1)}
+  [Category.{u} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
+  [HasColimitsOfShape (Discrete (RS K)) M]
+  [HasColimitsOfShape (Discrete (RS K × RS K)) M] [HasCoequalizers M]
+
+local instance : ModelCategory (EnrichedPresheaf SSet.{u} (RS K)) :=
+  (strictPresheafModel (RS K)).model
+
+local instance : ModelCategory (ForgetEnrichment SSet.{u} (EnrichedPresheaf SSet.{u} (RS K))) :=
+  transportModelToForgetEnrichment (EnrichedPresheaf SSet.{u} (RS K))
+
+local instance : ModelCategory (ForgetEnrichment SSet.{u} M) :=
+  transportModelToForgetEnrichment M
+
+variable (T : EnrichedTensors SSet.{u} M) (S : EnrichedCotensors SSet.{u} M)
+  (g : EnrichedFunctor SSet.{u} (RS K) M)
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual derived weighted adjunction on the literal native bifibrant nerves. -/
@@ -554,7 +577,7 @@ def projectiveYonedaCoefficientDiagram
   (SSet.uliftFunctor.{u + 1, u}).map (coherentRealizationAdjunction.homEquiv _ _ (presentation K)) ≫
     liftedSimplicialNerveMap (D := B) G
 
-end NativeWeightedAdjunction
+end NativeWeightedNerves
 
 end
 

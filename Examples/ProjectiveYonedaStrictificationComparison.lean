@@ -5,6 +5,7 @@ import all HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
 import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
 import HigherToposTheory.Appendix.ProjectiveYonedaCommonLocalization
 import HigherToposTheory.Appendix.ProjectiveYonedaCommonGenerators
+import all HigherToposTheory.Appendix.ProjectiveYonedaUniverseTransport
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
@@ -14,6 +15,7 @@ import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.CombinatorialModelPresentabilityComplete
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 import HigherToposTheory.Chapter5.ModelNerveHomotopyCategory
+import HigherToposTheory.Chapter6.SlicePresentability
 
 /-!
 The projective Yoneda diagram of the walking arrow moves between distinct vertices.
@@ -308,6 +310,80 @@ example (hFull : walkingQuillen.rightDerived.Full) (hFaithful : walkingQuillen.r
     (by rw [Category.comp_id]; exact AreHomotopic.refl _) hFull hFaithful
   exact ⟨loc, by rw [hW]; rfl⟩
 
+
+private theorem nativeSpacesQuasicategory : nativeSpaces.Quasicategory :=
+  bifibrantNerve_quasicategory SSet.{0} (forgetIsSimplicialModel simplicialModel)
+
+-- The original nondegenerate edge still moves after transport to a larger simplicial universe.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let L := SSet.uliftFunctor.{2, 1}
+    let W := SSet.uliftFunctor.{2, 1}.obj nativeSpaces
+    let H := liftedWeightedAdjunction I tensor cotensor coefficient simplicialModel coefficientCofibrant
+    let d := ambientWeightedCoefficientDiagram.{0, 1, 0, 2} I coefficient coefficientBifibrant
+    let s := d.app (op ⦋1⦌) (ULift.up (ULift.up edge))
+    letI : W.Quasicategory := (quasicategory_ulift_iff _).2 nativeSpacesQuasicategory
+    (s.down.obj coherentIntervalSource).val = coefficient.obj a ∧
+    (s.down.obj coherentIntervalTarget).val = coefficient.obj b ∧
+    ∃ f, H.IsAssociatedLeft f ∧ AreHomotopic (L.map (projectiveYonedaDiagram I) ≫
+      ambientWeightedTransition.{0, 1, 0, 2} I f) d := by
+  let H := liftedWeightedAdjunction I tensor cotensor coefficient simplicialModel coefficientCofibrant
+  let := H.sourceQuasicategory
+  let := H.targetQuasicategory
+  obtain ⟨f, hf⟩ := H.exists_isAssociatedLeft H.cocartesian
+  refine ⟨?_, ?_, f, hf, ambientWeightedYoneda_areHomotopic.{0, 1, 0, 2} I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant coefficientBifibrant hf⟩
+  · change coefficient.obj (((coherentRealizationAdjunction.homEquiv _ _ (presentation I)).app
+      (op ⦋1⦌) edge).obj coherentIntervalSource) = _
+    rw [presentation_adjunct]
+    exact congrArg coefficient.obj ((coherentNerveEdge_source _).symm.trans unitEdge.property.1)
+  · change coefficient.obj (((coherentRealizationAdjunction.homEquiv _ _ (presentation I)).app
+      (op ⦋1⦌) edge).obj coherentIntervalTarget) = _
+    rw [presentation_adjunct]
+    exact congrArg coefficient.obj ((coherentNerveEdge_target _).symm.trans unitEdge.property.2)
+
+private theorem nativeSpacesLiftColimits :
+    PresheafAmbient.AdmitsSmallColimits.{0} (SSet.uliftFunctor.{1, 1}.obj nativeSpaces) := by
+  let : nativeSpaces.Quasicategory := nativeSpacesQuasicategory
+  let : (SSet.uliftFunctor.{1, 1}.obj nativeSpaces).Quasicategory :=
+    (quasicategory_ulift_iff _).2 inferInstance
+  have h : PresheafAmbient.AdmitsSmallColimits.{0} (SSet.uliftFunctor.{1, 1}.obj nativeSpaces) :=
+    admitsSmallColimits_of_categoricalEquivalences
+      (categoricalEquivalences.of_isIso (uliftFunctorSelfIso nativeSpaces).inv) nativeSpacesPresentable.2
+  exact @h
+
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let X := SSet.uliftFunctor.{1, 1}.obj nativeSpaces
+    let h : categoricalEquivalences (𝟙 X) := categoricalEquivalences.of_isIso _
+    let q := realization_isQuillen_for_strictPresheafModel tensor coefficient simplicialModel coefficientCofibrant
+    Nonempty (q.leftDerived ⋙ (originalWeightedTargetEquivalence simplicialModel simplicialModel h).functor ≅
+      q.leftDerived) := by
+  let X := SSet.uliftFunctor.{1, 1}.obj nativeSpaces
+  exact nonempty_originalWeightedDerivedComparison I tensor cotensor coefficient simplicialModel
+    coefficientCofibrant tensor cotensor coefficient simplicialModel coefficientCofibrant
+    coefficientBifibrant coefficientBifibrant (e := 𝟙 X) (categoricalEquivalences.of_isIso _)
+    nativeSpacesLiftColimits
+    (by rw [Category.comp_id]; exact AreHomotopic.refl _)
+
+set_option backward.isDefEq.respectTransparency false in
+example (hFull : walkingQuillen.rightDerived.Full) (hFaithful : walkingQuillen.rightDerived.Faithful) :
+    ∃ loc : LeftBousfieldLocalization (ForgetEnrichment SSet.{0} P),
+      IsIso ((modelWeakEquivalences loc.model).Q.map projectiveGeneratorArrow) ↔
+        IsIso (walkingQuillen.leftDerived.map ((weakEquivalences
+          (ForgetEnrichment SSet.{0} P)).Q.map projectiveGeneratorArrow)) := by
+  let X := SSet.uliftFunctor.{1, 1}.obj nativeSpaces
+  obtain ⟨loc, hW, -⟩ := exists_ambientCommonWeightedLocalization I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant tensor cotensor coefficient simplicialModel
+    coefficientCofibrant SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory
+    coefficientBifibrant coefficientBifibrant (e := 𝟙 X) (categoricalEquivalences.of_isIso _)
+    nativeSpacesLiftColimits (by rw [Category.comp_id]; exact AreHomotopic.refl _) hFull hFaithful
+  have h : modelWeakEquivalences loc.model projectiveGeneratorArrow ↔
+      IsIso ((modelWeakEquivalences loc.model).Q.map projectiveGeneratorArrow) := by
+    let : ModelCategory (ForgetEnrichment SSet.{0} P) := loc.model
+    exact (weakEquivalence_iff projectiveGeneratorArrow).symm.trans
+      (weakEquivalence_iff_localization_isIso projectiveGeneratorArrow)
+  exact ⟨loc, h.symm.trans (by rw [hW]; rfl)⟩
 
 open EnrichedPresheafEmbeddingComplete PresheafModels
 

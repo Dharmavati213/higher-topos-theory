@@ -14,7 +14,7 @@ import HigherToposTheory.Chapter7.LeftAdjointableSquares
 import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
-# Common localization for native weighted realizations
+# Common localization for weighted realizations
 
 Two weighted Quillen adjunctions on the canonical projective source induce a common left
 Bousfield localization when their derived left functors agree under a target equivalence
@@ -33,7 +33,7 @@ noncomputable section
 
 namespace HigherToposTheory.ProjectiveYoneda
 
-universe u
+universe u v w a b
 
 attribute [local instance] kanQuillenModelCategory
 set_option backward.isDefEq.respectTransparency false
@@ -46,24 +46,15 @@ set_option hygiene false in
 local notation "U" => ForgetEnrichment SSet.{u}
 
 variable (K : SSet.{u})
-variable {M N : Type (u + 1)}
-  [Category.{u} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
-  [Category.{u} N] [EnrichedOrdinaryCategory SSet.{u} N] [ModelCategory N]
-  [HasColimitsOfShape (Discrete (Index K)) M]
-  [HasColimitsOfShape (Discrete (Index K × Index K)) M] [HasCoequalizers M]
-  [HasColimitsOfShape (Discrete (Index K)) N]
-  [HasColimitsOfShape (Discrete (Index K × Index K)) N] [HasCoequalizers N]
 
 local instance : ModelCategory (EnrichedPresheaf SSet.{u} (realizationSingularCategory K)) :=
   (strictPresheafModel (realizationSingularCategory K)).model
 local instance : ModelCategory (ForgetEnrichment SSet.{u}
     (EnrichedPresheaf SSet.{u} (realizationSingularCategory K))) :=
   transportModelToForgetEnrichment (Pr (Index K))
-local instance : ModelCategory (ForgetEnrichment SSet.{u} M) := transportModelToForgetEnrichment M
-local instance : ModelCategory (ForgetEnrichment SSet.{u} N) := transportModelToForgetEnrichment N
 
-/-- The ordinary adjunction of the actual weighted enriched pair in the native model categories. -/
-def realizationAdjunctionOnForgetEnrichment {D : Type (u + 1)} [Category.{u} D]
+/-- The ordinary adjunction of the actual weighted enriched pair on forgetting enrichment. -/
+def realizationAdjunctionOnForgetEnrichment {D : Type v} [Category.{a} D]
     [EnrichedOrdinaryCategory SSet.{u} D]
     [HasColimitsOfShape (Discrete (Index K)) D]
     [HasColimitsOfShape (Discrete (Index K × Index K)) D] [HasCoequalizers D]
@@ -73,15 +64,37 @@ def realizationAdjunctionOnForgetEnrichment {D : Type (u + 1)} [Category.{u} D]
   exact realizationForgetAdjunction K T S g
 
 /-- The Quillen structure on the ordinary adjunction of the actual weighted enriched pair. -/
-theorem realizationQuillenOnForgetEnrichment {D : Type (u + 1)} [Category.{u} D]
+theorem realizationQuillenOnForgetEnrichment {D : Type v} [Category.{a} D]
     [EnrichedOrdinaryCategory SSet.{u} D] [ModelCategory D]
     [HasColimitsOfShape (Discrete (Index K)) D]
     [HasColimitsOfShape (Discrete (Index K × Index K)) D] [HasCoequalizers D]
     (T : EnrichedTensors SSet.{u} D) (S : EnrichedCotensors SSet.{u} D)
     (g : EnrichedFunctor SSet.{u} (Index K) D) (hD : IsSimplicialModelCategory.{u} D)
     (hg : ∀ x, IsCofibrant (g.obj x)) :
+    letI := CombinatorialModelPresentability.ForgetEnrichmentModelTransport.transportModelToForgetEnrichment D
     IsQuillenAdjunction (realizationAdjunctionOnForgetEnrichment K T S g) := by
   exact realizationForgetQuillen K T S g hD hg
+
+set_option hygiene false in
+local notation "qM" => realizationQuillenOnForgetEnrichment K TM SM gM hM hgM
+set_option hygiene false in
+local notation "qN" => realizationQuillenOnForgetEnrichment K TN SN gN hN hgN
+local notation "W[" C "]" => weakEquivalences (U C)
+
+section CommonSource
+
+variable {M : Type v} {N : Type w}
+  [Category.{a} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
+  [Category.{b} N] [EnrichedOrdinaryCategory SSet.{u} N] [ModelCategory N]
+  [HasColimitsOfShape (Discrete (Index K)) M]
+  [HasColimitsOfShape (Discrete (Index K × Index K)) M] [HasCoequalizers M]
+  [HasColimitsOfShape (Discrete (Index K)) N]
+  [HasColimitsOfShape (Discrete (Index K × Index K)) N] [HasCoequalizers N]
+
+local instance : ModelCategory (ForgetEnrichment SSet.{u} M) :=
+  ForgetEnrichmentModelTransport.transportModelToForgetEnrichment M
+local instance : ModelCategory (ForgetEnrichment SSet.{u} N) :=
+  ForgetEnrichmentModelTransport.transportModelToForgetEnrichment N
 
 variable (TM : EnrichedTensors SSet.{u} M) (SM : EnrichedCotensors SSet.{u} M)
   (gM : EnrichedFunctor SSet.{u} (Index K) M) (hM : IsSimplicialModelCategory.{u} M)
@@ -89,10 +102,6 @@ variable (TM : EnrichedTensors SSet.{u} M) (SM : EnrichedCotensors SSet.{u} M)
   (TN : EnrichedTensors SSet.{u} N) (SN : EnrichedCotensors SSet.{u} N)
   (gN : EnrichedFunctor SSet.{u} (Index K) N) (hN : IsSimplicialModelCategory.{u} N)
   (hgN : ∀ x, IsCofibrant (gN.obj x))
-
-local notation "qM" => realizationQuillenOnForgetEnrichment K TM SM gM hM hgM
-local notation "qN" => realizationQuillenOnForgetEnrichment K TN SN gN hN hgN
-local notation "W[" C "]" => weakEquivalences (U C)
 
 /-- A comparison of the actual total derived left functors identifies the maps they invert. -/
 theorem realizationDerivedInverted_eq
@@ -125,7 +134,7 @@ private theorem secondRightDerivedFullyFaithful
   exact ⟨Functor.Full.of_iso iso, Functor.Faithful.of_iso iso⟩
 
 omit [ModelCategory M] in
-private theorem nativeMate
+private theorem weightedEnrichedMate
     (T : EnrichedTensors SSet.{u} M) (S : EnrichedCotensors SSet.{u} M)
     (g : EnrichedFunctor SSet.{u} (Index K) M) (X : U (Pr (Index K))) (Z : U M) :
     IsIso (enrichedAdjunctionHom (realizationAdjunctionOnForgetEnrichment K T S g) X Z) := by
@@ -133,7 +142,7 @@ private theorem nativeMate
   let F := realizationEnriched T g S
   let G := coefficientEnriched g
   let E := forgetEnrichmentEquiv P
-  let H := forgetEnrichmentEquiv M
+  let H := ForgetEnrichmentModelTransport.forgetEnrichmentEquiv M
   let a := realizationForgetAdjunction K T S g
   let q := realizationAdjunction T g
   let p := E.functor.obj X
@@ -232,7 +241,7 @@ theorem exists_commonWeightedLocalization
   have hCombP : IsCombinatorialModelCategory.{u} (U P) :=
     isCombinatorialModelCategory_forgetEnrichment P hP.1
   have hCombMU : IsCombinatorialModelCategory.{u} (U M) :=
-    isCombinatorialModelCategory_forgetEnrichment M hCombM
+    ForgetEnrichmentModelTransport.isCombinatorialModelCategory_forgetEnrichment M hCombM
   have : IsLocallyPresentable.{u} (U P) := hCombP.isLocallyPresentable
   have : IsLocallyPresentable.{u} (U M) := hCombMU.isLocallyPresentable
   obtain ⟨TP, hTP⟩ := forgetIsSimplicialModel (E := P) hP.2.2
@@ -241,7 +250,7 @@ theorem exists_commonWeightedLocalization
   obtain ⟨I', J', _, _, hI', hJ', -, -⟩ := hCombMU.exists_generators
   obtain ⟨model, hcof, hw, -, ⟨I₀, hI₀s, hI₀⟩, ⟨J₀, hJ₀s, hJ₀⟩, hT, hLM, jM, hEqM⟩ :=
     exists_quillenAdjunctionLocalization.{u} TP TU hTP hTU hL I hI I' J' hI' hJ' (qM)
-      (nativeMate K TM SM gM)
+      (weightedEnrichedMate K TM SM gM)
   let : ModelCategory (U P) := original
   have hwM : modelWeakEquivalences model = first.leftDerivedInverted := by
     ext X Y f
@@ -268,11 +277,13 @@ theorem exists_commonWeightedLocalization
   exact ⟨loc, hwM, hwN, hCombLoc, ⟨TP, hT⟩, hLM, jM, jN, hEqM ⟨hFull, hFaithful⟩, hEqN,
     ⟨ff.preimageIso compare⟩⟩
 
+end CommonSource
+
 open HigherToposTheory.SplitUniverseQuillen
 open ObjectPresentation (nerve bifibrantNerveToLocalization)
 open LeanFormalizations.Quasicategories EquivalenceCylinderBoundaryReduction
 
-private theorem homotopyCategoryComparison {A B : SSet.{u + 1}} [B.Quasicategory]
+private theorem homotopyCategoryComparison {A B : SSet.{v}} [B.Quasicategory]
     {f g : A ⟶ B} (h : AreHomotopic f g) :
     Nonempty (mapHomotopyCategory f ≅ mapHomotopyCategory g) := by
   obtain ⟨H, h₀, h₁, hH⟩ := exists_equivalenceCylinder_of_homotopic h
@@ -286,6 +297,24 @@ private theorem homotopyCategoryComparison {A B : SSet.{u + 1}} [B.Quasicategory
     rfl
   rw [he]
   exact (isEquivalenceCylinder_iff H).1 hH x
+
+variable {M N : Type (u + 1)}
+  [Category.{u} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
+  [Category.{u} N] [EnrichedOrdinaryCategory SSet.{u} N] [ModelCategory N]
+  [HasColimitsOfShape (Discrete (Index K)) M]
+  [HasColimitsOfShape (Discrete (Index K × Index K)) M] [HasCoequalizers M]
+  [HasColimitsOfShape (Discrete (Index K)) N]
+  [HasColimitsOfShape (Discrete (Index K × Index K)) N] [HasCoequalizers N]
+
+local instance : ModelCategory (ForgetEnrichment SSet.{u} M) := transportModelToForgetEnrichment M
+local instance : ModelCategory (ForgetEnrichment SSet.{u} N) := transportModelToForgetEnrichment N
+
+variable (TM : EnrichedTensors SSet.{u} M) (SM : EnrichedCotensors SSet.{u} M)
+  (gM : EnrichedFunctor SSet.{u} (Index K) M) (hM : IsSimplicialModelCategory.{u} M)
+  (hgM : ∀ x, IsCofibrant (gM.obj x))
+  (TN : EnrichedTensors SSet.{u} N) (SN : EnrichedCotensors SSet.{u} N)
+  (gN : EnrichedFunctor SSet.{u} (Index K) N) (hN : IsSimplicialModelCategory.{u} N)
+  (hgN : ∀ x, IsCofibrant (gN.obj x))
 
 set_option hygiene false in
 local notation "BN" => ObjectPresentation.nerve.{u, u + 1}
