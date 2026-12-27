@@ -3,7 +3,7 @@ module
 import HigherToposTheory.Chapter6.EtaleParallelPairCommaIndex
 import Mathlib.CategoryTheory.Limits.Types.Colimits
 
-open CategoryTheory Limits Opposite
+open CategoryTheory Limits Opposite SSet
 open HigherToposTheory.PointwiseKanExtension (linkProjection)
 open scoped Simplicial
 
@@ -62,6 +62,29 @@ example :
   intro h
   exact endpoints_ne (eq_of_heq (CategoryTheory.Functor.hcongr_hom h
     (homOfLE (by decide : (0 : Fin 2) ≤ 1))))
+
+private abbrev ordinarySimplexDiagram :
+    SimplicialObjectIn (nerve (AsSmall.{0} SimplexCategory)ᵒᵖ) :=
+  (nerveOpIso (AsSmall.{0} SimplexCategory)).inv
+
+-- Evaluation on the printed index keeps the two outer-face endpoint edges distinct.
+example :
+    ((positiveIndexCollapse.{0} (SimplexCategory.δ 2) cut001 0 (by decide)).map
+        (colimitConeDiagram (positiveIndexCocone ordinarySimplexDiagram 1))).edge ≠
+      ((positiveIndexCollapse.{0} (SimplexCategory.δ 0) cut011 1 (by decide)).map
+        (colimitConeDiagram (positiveIndexCocone ordinarySimplexDiagram 1))).edge := by
+  rw [positiveIndexCollapse_evaluation, positiveIndexCollapse_evaluation]
+  have hmap : positiveIndexMap.{0} ≫ ordinarySimplexDiagram = nerveMap positiveToSimplex.{0} := by
+    simp only [ordinarySimplexDiagram, positiveIndexMap_eq]
+    exact (Category.assoc _ _ _).trans
+      ((congrArg (nerveMap positiveToSimplex.{0} ≫ ·)
+        (nerveOpIso (AsSmall.{0} SimplexCategory)).hom_inv_id).trans (Category.comp_id _))
+  rw [hmap, nerveMap_app_mk₁, nerveMap_app_mk₁]
+  intro h
+  have he : positiveToSimplex.map (endpoint 0) = positiveToSimplex.map (endpoint 1) :=
+    eq_of_heq (CategoryTheory.Functor.hcongr_hom h (homOfLE (by decide : (0 : Fin 2) ≤ 1)))
+  have hv := congrArg (fun f => f.unop.down.toOrderHom 0) he
+  exact (by decide : (0 : Fin 2) ≠ 1) hv
 
 -- The inner face preserves both cuts, and the degeneracy sends the identity to 001.
 example :

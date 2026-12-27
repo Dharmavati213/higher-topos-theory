@@ -3,6 +3,9 @@ module
 public import HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 import all HigherToposTheory.Chapter6.CoequalizerSimplicialResolution
 public import HigherToposTheory.Chapter4.CoproductColimits
+import HigherToposTheory.Chapter2.InnerFibrationsJoyal
+import HigherToposTheory.Chapter4.PointwiseKanExtensionEquivalences
+import HigherToposTheory.Chapter4.CofinalCategoricalEquivalences
 public import HigherToposTheory.Chapter5.PresheafSimplicialResolutionIndex
 public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
 import HigherToposTheory.Chapter4.CofinalComposition
@@ -461,6 +464,124 @@ theorem commaLinkCollapse_leg {m n : ℕ} {C : SSet.{u}} [C.Quasicategory]
       HomotopyCategory.homMk (colimitConeLeg q ((endpointCommaToLink m).app (op ⦋0⦌)
         (nerveVertex ((commaTransition α).obj (commaOne c))))) :=
   homMk_map_comp_homMk_colimitConeLeg q (commaLinkCollapse α c e h)
+
+open PointwiseKanExtension (linkEvaluation linkEvaluation_inl linkPostcomp linkPostcomp_projection
+  linkPostcomp_evaluation_assoc categoricalEquivalences_linkPostcomp)
+
+/-- The vertex of the printed opposite simplex nerve corresponding to degree `n`. -/
+abbrev positiveIndexPoint (n : ℕ) : (Δ[0] : SSet.{u}) ⟶ (simplexCategoryNerve.{u}).op :=
+  SSet.yonedaEquiv.symm (SSet.opObjEquiv.symm
+    (nerveVertex (AsSmall.up.obj ⦋n⦌ : AsSmall.{u} SimplexCategory)))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem endpointPoint_nerveOpIso (n : ℕ) :
+    nervePoint (endpointDegree.{u} n) ≫ (nerveOpIso.{u, u} (AsSmall.{u} SimplexCategory)).hom =
+      positiveIndexPoint.{u} n := by
+  apply SSet.yonedaEquiv.injective
+  simp only [nervePoint, positiveIndexPoint, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  apply SSet.opObjEquiv.injective
+  apply ComposableArrows.ext₀
+  exact nerveOpIso_hom_app_obj _ _ 0
+
+private theorem positiveIndex_square :
+    nerveMap positiveToSimplex.{u} ≫ (nerveOpIso.{u, u} (AsSmall.{u} SimplexCategory)).hom =
+      𝟙 (nerve PositiveIndex.{u}) ≫ positiveIndexMap.{u} :=
+  positiveIndexMap_eq.symm.trans (Category.id_comp _).symm
+
+/-- The canonical link comparison to the comma of the printed positive-index map. -/
+def endpointLinkToPositiveIndex (n : ℕ) :
+    endpointLink.{u} n ⟶ relativeLink positiveIndexMap (positiveIndexPoint n) :=
+  linkPostcomp positiveIndex_square (endpointPoint_nerveOpIso n)
+
+/-- The specified cone at degree `n`, evaluated on the literal printed relative link. -/
+abbrev positiveIndexCocone {C : SSet.{u}} (X : SimplicialObjectIn C) (n : ℕ) :
+    simplicialJoin (relativeLink positiveIndexMap (positiveIndexPoint n)) (Δ[0] : SSet.{u}) ⟶ C :=
+  linkEvaluation positiveIndexMap (positiveIndexPoint n) ≫ X
+
+/-- Pullback of the evaluated printed cone is the original ordinary-nerve evaluation. -/
+theorem positiveIndexCocone_compare {C : SSet.{u}} (X : SimplicialObjectIn C) (n : ℕ) :
+    simplicialJoinBifunctor.map (endpointLinkToPositiveIndex n ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
+      positiveIndexCocone X n =
+    linkEvaluation (nerveMap positiveToSimplex.{u}) (nervePoint (endpointDegree.{u} n)) ≫
+      (nerveOpIso.{u, u} (AsSmall.{u} SimplexCategory)).hom ≫ X := by
+  unfold endpointLinkToPositiveIndex
+  exact linkPostcomp_evaluation_assoc positiveIndex_square (endpointPoint_nerveOpIso n) X
+
+/-- The ordinary family restricts the actual printed colimit cone to a coproduct cone. -/
+theorem isColimitDiagram_positiveIndexCocone_iff {C : SSet.{u}} [C.Quasicategory]
+    (X : SimplicialObjectIn C) (n : ℕ) :
+    IsColimitDiagram (positiveIndexCocone X n) ↔ IsCoproductDiagram
+      (restrictEndpointCocone
+        (linkEvaluation (nerveMap positiveToSimplex.{u}) (nervePoint (endpointDegree.{u} n)) ≫
+          (nerveOpIso.{u, u} (AsSmall.{u} SimplexCategory)).hom ≫ X)) := by
+  have h : IsCofinal (endpointLinkToPositiveIndex.{u} n) := by
+    let e := nerveOpIso.{u, u} (AsSmall.{u} SimplexCategory)
+    let : ((nerve (AsSmall.{u} SimplexCategory)).op).Quasicategory :=
+      (innerFibration_nerve_iff_quasicategory e.inv).1 ⟨innerFibrations.of_isIso e.inv⟩
+    exact isCofinal_of_isCategoricalEquivalence (.of_categoricalEquivalences _
+      (categoricalEquivalences_linkPostcomp positiveIndex_square (endpointPoint_nerveOpIso n)
+        (MorphismProperty.id_mem _ _) (SSet.categoricalEquivalences.of_isIso _)))
+  have hc := isColimitDiagram_restrict_iff h (positiveIndexCocone X n)
+  rw [positiveIndexCocone_compare X n] at hc
+  exact hc.trans (isCoproductDiagram_restrictEndpointCocone_iff _).symm
+
+/-- The evaluated leg of the printed cone at the specified ordinary comma object. -/
+abbrev positiveIndexCoconeLeg {C : SSet.{u}} (X : SimplicialObjectIn C) {n : ℕ}
+    (x : EndpointComma.{u} n) :=
+  colimitConeLeg (positiveIndexCocone X n)
+    ((endpointCommaToLink n ≫ endpointLinkToPositiveIndex n).app (op ⦋0⦌) (nerveVertex x))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Transport of the cone along the comparison preserves its original leg simplices. -/
+theorem positiveIndexCoconeLeg_compare {C : SSet.{u}} (X : SimplicialObjectIn C)
+    {n : ℕ} (x : EndpointComma.{u} n) :
+    (positiveIndexCoconeLeg X x).edge =
+      (colimitConeLeg
+        (linkEvaluation (nerveMap positiveToSimplex.{u}) (nervePoint (endpointDegree.{u} n)) ≫
+          (nerveOpIso.{u, u} (AsSmall.{u} SimplexCategory)).hom ≫ X)
+        ((endpointCommaToLink n).app (op ⦋0⦌) (nerveVertex x))).edge := by
+  rw [← positiveIndexCocone_compare X n, colimitConeLeg_edge, colimitConeLeg_edge]
+  simp only [← Category.assoc, ← CategoryTheory.Functor.map_comp, prod_comp, Category.id_comp,
+    SSet.const_comp]
+  rfl
+
+/-- A collapsed cut gives the corresponding edge of the printed relative link. -/
+abbrev positiveIndexCollapse {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌) (e : Fin 2)
+    (h : α ≫ c = SimplexCategory.const ⦋m⦌ ⦋1⦌ e) :=
+  (commaLinkCollapse.{u} α c e h).map (endpointLinkToPositiveIndex m)
+
+/-- The collapse in the evaluated printed cone reads back the original endpoint edge. -/
+theorem positiveIndexCollapse_evaluation {C : SSet.{u}} (X : SimplicialObjectIn C)
+    {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌) (e : Fin 2)
+    (h : α ≫ c = SimplexCategory.const ⦋m⦌ ⦋1⦌ e) :
+    ((positiveIndexCollapse α c e h).map (colimitConeDiagram (positiveIndexCocone X m))).edge =
+      (positiveIndexMap ≫ X).app (op ⦋1⦌) (ComposableArrows.mk₁ (endpoint e)) := by
+  have hproj : endpointLinkToPositiveIndex.{u} m ≫
+      linkProjection positiveIndexMap (positiveIndexPoint m) =
+      linkProjection (nerveMap positiveToSimplex.{u}) (nervePoint (endpointDegree.{u} m)) := by
+    unfold endpointLinkToPositiveIndex
+    exact (linkPostcomp_projection positiveIndex_square (endpointPoint_nerveOpIso m)).trans
+      (Category.comp_id _)
+  have hdiag : endpointLinkToPositiveIndex m ≫ colimitConeDiagram (positiveIndexCocone X m) =
+      linkProjection (nerveMap positiveToSimplex.{u}) (nervePoint (endpointDegree.{u} m)) ≫
+        positiveIndexMap ≫ X := by
+    simp only [colimitConeDiagram, positiveIndexCocone, ← Category.assoc, linkEvaluation_inl, hproj]
+  change ((endpointLinkToPositiveIndex m ≫ colimitConeDiagram (positiveIndexCocone X m)).app
+    (op ⦋1⦌)) (commaLinkCollapse α c e h).edge = _
+  rw [hdiag]
+  exact congrArg ((positiveIndexMap ≫ X).app (op ⦋1⦌)) (commaLinkCollapse_projection.{u} α c e h)
+
+/-- The matching endpoint and the original zero leg form the collapse triangle in the
+evaluated printed cone. -/
+theorem positiveIndexCollapse_leg {C : SSet.{u}} [C.Quasicategory] (X : SimplicialObjectIn C)
+    {m n : ℕ} (α : ⦋m⦌ ⟶ ⦋n⦌) (c : ⦋n⦌ ⟶ ⦋1⦌) (e : Fin 2)
+    (h : α ≫ c = SimplexCategory.const ⦋m⦌ ⦋1⦌ e) :
+    HomotopyCategory.homMk ((positiveIndexCollapse α c e h).map
+        (colimitConeDiagram (positiveIndexCocone X m))) ≫
+      HomotopyCategory.homMk (positiveIndexCoconeLeg X (commaZero m)) =
+    HomotopyCategory.homMk
+      (positiveIndexCoconeLeg X ((commaTransition α).obj (commaOne c))) :=
+  homMk_map_comp_homMk_colimitConeLeg (positiveIndexCocone X m) (positiveIndexCollapse α c e h)
 
 end SimplicialComma
 

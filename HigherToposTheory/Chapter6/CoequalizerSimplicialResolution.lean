@@ -216,6 +216,12 @@ def positiveIndexMap :
     nerve PositiveIndex.{u} ⟶ (simplexCategoryNerve.{u}).op :=
   nerveMap positiveToSimplex ≫ (nerveOpIso (AsSmall.{u} SimplexCategory)).hom
 
+/-- The positive index map is the ordinary inclusion followed by the nerve-opposite isomorphism. -/
+theorem positiveIndexMap_eq : positiveIndexMap.{u} =
+    nerveMap positiveToSimplex.{u} ≫ (nerveOpIso (AsSmall.{u} SimplexCategory)).hom := by
+  unfold positiveIndexMap
+  rfl
+
 /-- Restricting the augmented nerve inclusion to the positive index gives the two-endpoint
 inclusion followed by simplex augmentation. -/
 theorem positiveIndexMap_square :
