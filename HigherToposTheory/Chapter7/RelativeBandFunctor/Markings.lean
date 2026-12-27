@@ -117,6 +117,31 @@ theorem GerbeBandDescentData.map_descendMarking_hom {X : SSet.{u + 1}} [X.Quasic
     (SSet.mapHomotopyCategory D.r).map (D.descendMarking hA b).hom = D.δ.hom ≫ b.hom :=
   (Equiv.ofBijective _ (D.bijective_map_r D.band.isTruncatedObject_sliceVertex hA)).apply_symm_apply _
 
+
+/-- Equality of maps out of the descended band can be checked in the source gerbe's slice,
+after the sphere truncation. -/
+theorem GerbeBandDescentData.eq_iff_pullback_after_truncation {X : SSet.{u + 1}} [X.Quasicategory]
+    {hX : IsInfinityTopos.{u, u + 1} X} {m : ℕ}
+    {f : (unbandedGerbes X (m + 2) : SSet.{u + 1}) _⦋0⦌}
+    (D : GerbeBandDescentData hX m f) {A : (sliceAt X D.band.base) _⦋0⦌}
+    (hA : letI : (sliceAt X D.band.base).Quasicategory := quasicategory_simplicialOvercategory _
+      IsTruncatedObject 0 A)
+    {p q : HomotopyCategory.mk D.band.sliceVertex ⟶ HomotopyCategory.mk A} :
+    p = q ↔
+      homMk D.τ ≫ D.δ.inv ≫ (SSet.mapHomotopyCategory D.r).map p =
+      homMk D.τ ≫ D.δ.inv ≫ (SSet.mapHomotopyCategory D.r).map q := by
+  constructor
+  · rintro rfl
+    rfl
+  · intro hpq
+    let : (sliceAt X D.band.base).Quasicategory := quasicategory_simplicialOvercategory _
+    let rD := SSet.mapHomotopyCategory D.r
+    have hR := isTruncatedObject_sliceRightAdjoint D.r D.hrAdj 0 _ hA
+    apply (D.bijective_map_r D.band.isTruncatedObject_sliceVertex hA).injective
+    change rD.map p = rD.map q
+    apply (cancel_epi D.δ.inv).1
+    exact (((isLocalizationMorphism_zero_iff_bijective D.τ).1 D.hτ).2 _ hR).injective hpq
+
 end
 
 end HigherToposTheory.RelativeBandFunctor
