@@ -1,6 +1,7 @@
 module
 
-import HigherToposTheory.Chapter7.PresheafInverseImageUnit
+import HigherToposTheory.Chapter7.SheafInverseImageCompositeUnit
+import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
@@ -188,6 +189,31 @@ private theorem calibratedProduct_presheaf_unit_mixed :
     exact calibratedProduct_sheafification_unit_moving.2.1
   · change ULift.up (data.point true) ∉ leftOpen
     exact calibratedProduct_sheafification_unit_moving.2.2.1
+
+/-- The composite adjunction unit is invertible on the subterminal of the
+left-hand spectrum point. Its transport is the actual chosen unit. -/
+private theorem calibratedProduct_composite_unit_moving :
+    let B := HomotopyCategory.mk (openSubterminal leftOpen)
+    let adj := (sheafPullback_isLeftAdjoint p.hom).nonempty_adjunction.some
+    ULift.up (data.point true) ∉ leftOpen ∧
+    IsIso ((compositeSheafInverseImageAdjunction p).unit.app B) ∧
+    (hoSheafInclusion (TopCat.of (ULift.{1} Y))).map (adj.unit.app B) =
+      (hoSheafInclusion (TopCat.of (ULift.{1} Y))).map
+        ((compositeSheafInverseImageAdjunction p).unit.app B) ≫
+      (hoSheafInclusion (TopCat.of (ULift.{1} Y))).map
+        ((mapHomotopyCategory (sheafDirectImage p.hom spaces.{0})).map
+          (((compositeSheafInverseImageAdjunction p).leftAdjointUniq adj).hom.app B)) := by
+  dsimp only
+  let e : Bool ≃ₜ Y := product_homeo laws
+  have he : uliftContinuousMap.{0, 1} (e : C(Bool, Y)) = p.hom :=
+    ContinuousMap.ext fun x ↦ congrArg ULift.up (calibratedMap_eq_product_homeo x.down).symm
+  have hp : SimplicialMap.IsFullyFaithful (sheafPullback p.hom) := by
+    rw [← he]
+    exact ((CellLikeFiberVsToposComparison.isToposCellLikeMap_iff _).1
+      (CellLikeFiberVsToposComparison.isToposCellLikeMap_of_homeomorph e)).2
+  exact ⟨calibratedProduct_sheafification_unit_moving.2.2.1,
+    isIso_compositeSheafInverseImageAdjunction_unit p hp _,
+    compositeSheafInverseImage_unit_transport p _ _⟩
 
 end
 
