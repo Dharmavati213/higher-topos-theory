@@ -1,41 +1,75 @@
 module
 
-public import HigherToposTheory.Chapter7.BandedGerbeMappingEquivalence
+public import HigherToposTheory.Chapter7.BandedGerbeIdentityEquivalence
+public import HigherToposTheory.Chapter7.BandedGerbeLemma72225
+public import HigherToposTheory.Chapter7.RelativeBandFunctor
+
+import HigherToposTheory.Chapter2.CartesianMorphisms
+import HigherToposTheory.Chapter2.RightFibrationEquivalences
+import HigherToposTheory.Chapter6.ConstantConeShapes
 import HigherToposTheory.Chapter6.HomotopyGroupMapLaws
+import HigherToposTheory.Chapter6.ProductDiagramLegs
+import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter6.SliceTopoi
+import HigherToposTheory.Chapter6.SphereHomotopyGroupsTruncation
 import HigherToposTheory.Chapter7.ArrowsOverEdgeFibres
+import HigherToposTheory.Chapter7.ToposCohomologyGroups
+import LeanFormalizations.Quasicategories.KanPullbackHomotopyEquivalence
+-- These private facets reduce the projection through `SlicePullback.overMap`
+-- and the component predicate `compositionSummandOfHomPred`.
 import all HigherToposTheory.Chapter7.ArrowsOverEdge
 import all HigherToposTheory.Chapter7.BandedGerbeMappingSpaces
-public import HigherToposTheory.Chapter7.RelativeBandFunctor
-import HigherToposTheory.Chapter6.ConstantConeShapes
-import HigherToposTheory.Chapter6.ProductDiagramLegs
-import HigherToposTheory.Chapter6.SphereHomotopyGroupsTruncation
-import HigherToposTheory.Chapter7.ToposCohomologyGroups
 
 /-!
-# Cartesian factorization for HTT Lemma 7.2.2.25
+# Marked-vertex agreement for HTT Lemma 7.2.2.25
 
-The fixed-band mapping comparison uses the Cartesian components of the ambient
-arrow mapping space. A representative arrow factors through the pullback square
-on its target edge. The simplicial mapping-space component remembers that
-factorization up to its homotopy class.
+For a pointed trivial gerbe and a marked target gerbe, compare the fixed-band
+mapping space with the identity-band summand of the ambient arrow mapping space.
+
+Every arrow homotopy class factors through a Cartesian square. On such a
+factorization, both band predicates force the slice morphism to be invertible.
+The remaining classifier premise says that the unique unbanded component
+preserves the two markings precisely when the slice morphism induces the identity
+on the band. The geometric slice pullback and its comparison data are constructed
+here. The marked mapping-space equivalence follows from the component agreement
+and the explicit identity-band summand equivalence.
+
+The construction applies in each positive degree, including degree one with an
+abelian coefficient band. See HTT Lemma 7.2.2.25, printed pages 733–734, and the
+mapping-space distinction explained in Hub #3662.
 -/
 
 public section
 
-open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite SSet
-open HigherToposTheory.BandedGerbeMappingEquivalence HigherToposTheory.BandedGerbeMappingSpaces
-open HigherToposTheory.GerbeCohomologyClassification HigherToposTheory.RelativeBandFunctor
+open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory
+  MorphismProperty Opposite SSet
+open HigherToposTheory.BandedGerbeArrowInvariance
+open HigherToposTheory.BandedGerbeBaseChange
+open HigherToposTheory.BandedGerbeCompatibility
+open HigherToposTheory.BandedGerbeIdentityEquivalence
+open HigherToposTheory.BandedGerbeLemma
+open HigherToposTheory.BandedGerbeLemma72225
+open HigherToposTheory.BandedGerbeMappingEquivalence
+open HigherToposTheory.BandedGerbeMappingSpaces
+open HigherToposTheory.BandedGerbeSliceDescent
+open HigherToposTheory.GerbeCohomologyClassification
+open HigherToposTheory.LowDegreeNonabelianCohomologyDim
+open HigherToposTheory.RelativeBandFunctor
+open HigherToposTheory.ToposCohomologyGroups
 open HigherToposTheory.UndercategoryMappingFiber
 open LeanFormalizations.Quasicategories
-  (arrowEndpoint exists_edge_of_homotopyCategory_hom leftMappingSpace leftMappingSpaceMap)
+  (HasSimplicialHomotopyInverse IsFinal arrowEndpoint componentSubcomplex
+    exists_edge_of_homotopyCategory_hom leftMappingSpace leftMappingSpaceMap)
 open SSet.HomotopyCategory (homMk)
-open scoped Simplicial CategoryTheory.Prod
+open scoped Simplicial CategoryTheory.Prod SSet.modelCategoryQuillen
 
 universe u
 
 namespace HigherToposTheory.BandedGerbeFixedBandBridge
 
 noncomputable section
+
+/-! ## Section 1: Unconditional arrow-category factorization and component transport -/
 
 section ArrowFactorization
 
@@ -270,7 +304,7 @@ theorem exists_postcompCartSquare_of_arrowHom [C.Quasicategory]
               ((ArrowsOver.ofSource h').app (op ⦋0⦌) K_S) = stdSimplex.obj₀Equiv.symm 0 := by
             have h1 := ConcreteCategory.congr_hom
               (NatTrans.congr_app (ArrowsOver.ofSource_toInterval h') (op ⦋0⦌)) K_S
-            exact h1.trans (const_app_zero _ _)
+            exact h1.trans (BandedGerbeMappingEquivalence.const_app_zero _ _)
           change stdSimplex.δ (1 : Fin 2) = SSet.yonedaEquiv.symm _
           rw [hsrc, SSet.yonedaEquiv_symm_zero, stdSimplex.δ_one_eq_const])
       (by
@@ -288,7 +322,7 @@ theorem exists_postcompCartSquare_of_arrowHom [C.Quasicategory]
               ((ArrowsOver.ofTarget h').app (op ⦋0⦌) g_slice) = stdSimplex.obj₀Equiv.symm 1 := by
             have h1 := ConcreteCategory.congr_hom
               (NatTrans.congr_app (ArrowsOver.ofTarget_toInterval h') (op ⦋0⦌)) g_slice
-            exact h1.trans (const_app_zero _ _)
+            exact h1.trans (BandedGerbeMappingEquivalence.const_app_zero _ _)
           change stdSimplex.δ (0 : Fin 2) = SSet.yonedaEquiv.symm _
           rw [htgt, SSet.yonedaEquiv_symm_zero, stdSimplex.δ_zero_eq_const])
   let φ := Ph.factorOverEdge (homMk c)
@@ -362,35 +396,9 @@ theorem compositionSummandOfHomPred_iff_arrowMappingAmbientToLeftMapping [C.Quas
 
 end ArrowFactorization
 
-/-- Forgetting a band marking sends a fixed-band component to a pullback-square
-component in the arrow category. -/
-theorem isPullbackSquareComponent_of_isBandedPullbackSquareComponent
-    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ)
-    {B B_A : Type (u + 1)} [Category.{u + 1} B] [Category.{u + 1} B_A]
-    (χ : (unbandedGerbes X n : SSet.{u + 1}) ⟶ nerve B) (F : B_A ⥤ B)
-    (f_A g_A : (bandedGerbesPullback n χ F) _⦋0⦌)
-    {c : π₀ (leftMappingSpace ((bandedGerbesIncl n χ F).app (op ⦋0⦌) f_A)
-      ((bandedGerbesIncl n χ F).app (op ⦋0⦌) g_A))}
-    (hc : isBandedPullbackSquareComponent n χ F f_A g_A c) :
-    isPullbackSquareComponent ((bandedGerbesIncl n χ F).app (op ⦋0⦌) f_A)
-      ((bandedGerbesIncl n χ F).app (op ⦋0⦌) g_A) c := by
-  let f_u := (pullback.fst χ (nerveMap F)).app (op ⦋0⦌) f_A
-  let g_u := (pullback.fst χ (nerveMap F)).app (op ⦋0⦌) g_A
-  obtain ⟨c_u, hc_u, _⟩ := hc
-  rw [← hc_u]
-  obtain ⟨v, rfl⟩ := π₀.mk_surjective c_u
-  let e := leftMappingSpaceUnbandedGerbesIso hX n f_u g_u
-  have h := ConcreteCategory.congr_hom
-    (NatTrans.congr_app (leftMappingSpaceUnbandedGerbesIso_hom_ι hX n f_u g_u) (op ⦋0⦌)) v
-  change (e.hom.app (op ⦋0⦌) v).val =
-    (leftMappingSpaceMap (unbandedGerbesIncl X n) f_u g_u).app (op ⦋0⦌) v at h
-  rw [mapπ₀_mk, ← h]
-  exact (LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero
-    (isPullbackSquareComponent ((unbandedGerbesIncl X n).app (op ⦋0⦌) f_u)
-      ((unbandedGerbesIncl X n).app (op ⦋0⦌) g_u)) _).1
-    (e.hom.app (op ⦋0⦌) v).property
+/-! ## Section 2: Marked-vertex agreement `hP` (uniform for `n = m + 1 ≥ 1`) -/
 
-section
+section MarkedVertexAgreement
 
 variable {X : SSet.{u + 1}} [X.Quasicategory]
 
@@ -467,7 +475,988 @@ noncomputable def SliceBandPullbackData.cartesianMonoidal {S Y : X _⦋0⦌}
       (isInfinityTopos_simplicialOvercategory d.geometricMorphism.sourceTopos _)
   exact CartesianMonoidalCategory.ofHasFiniteProducts
 
-end
+/-- Forgetting a band marking sends a fixed-band component to a pullback-square
+component in the arrow category. -/
+theorem isPullbackSquareComponent_of_isBandedPullbackSquareComponent
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ)
+    {B B_A : Type (u + 1)} [Category.{u + 1} B] [Category.{u + 1} B_A]
+    (χ : (unbandedGerbes X n : SSet.{u + 1}) ⟶ nerve B) (F : B_A ⥤ B)
+    (f_A g_A : (bandedGerbesPullback n χ F) _⦋0⦌)
+    {c : π₀ (leftMappingSpace ((bandedGerbesIncl n χ F).app (op ⦋0⦌) f_A)
+      ((bandedGerbesIncl n χ F).app (op ⦋0⦌) g_A))}
+    (hc : isBandedPullbackSquareComponent n χ F f_A g_A c) :
+    isPullbackSquareComponent ((bandedGerbesIncl n χ F).app (op ⦋0⦌) f_A)
+      ((bandedGerbesIncl n χ F).app (op ⦋0⦌) g_A) c := by
+  let f_u := (pullback.fst χ (nerveMap F)).app (op ⦋0⦌) f_A
+  let g_u := (pullback.fst χ (nerveMap F)).app (op ⦋0⦌) g_A
+  obtain ⟨c_u, hc_u, _⟩ := hc
+  rw [← hc_u]
+  obtain ⟨v, rfl⟩ := π₀.mk_surjective c_u
+  let e := leftMappingSpaceUnbandedGerbesIso hX n f_u g_u
+  have h := ConcreteCategory.congr_hom
+    (NatTrans.congr_app (leftMappingSpaceUnbandedGerbesIso_hom_ι hX n f_u g_u) (op ⦋0⦌)) v
+  change (e.hom.app (op ⦋0⦌) v).val =
+    (leftMappingSpaceMap (unbandedGerbesIncl X n) f_u g_u).app (op ⦋0⦌) v at h
+  rw [mapπ₀_mk, ← h]
+  exact (LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero
+    (isPullbackSquareComponent ((unbandedGerbesIncl X n).app (op ⦋0⦌) f_u)
+      ((unbandedGerbesIncl X n).app (op ⦋0⦌) g_u)) _).1
+    (e.hom.app (op ⦋0⦌) v).property
+
+
+/-- **Unconditional Level 3 → Level 2 slice-isomorphism extraction:**
+Any component in `isBandedPullbackSquareComponent` lying over `postcompCartSquare α g_slice b Ph φ`
+is automatically a pullback square, so `IsIso φ` holds unconditionally in `h(X_{/S})`. -/
+theorem isIso_of_isBandedPullbackSquareComponent_postcompCartSquare
+    (hX : IsInfinityTopos.{u, u + 1} X) (n : ℕ) {S Y : X _⦋0⦌}
+    {B B_A : Type (u + 1)} [Category.{u + 1} B] [Category.{u + 1} B_A]
+    (χ : (unbandedGerbes X n : SSet.{u + 1}) ⟶ nerve B) (φ_band : B_A ⥤ B)
+    (α : ArrowShape.{u + 1} ⟶ sliceAt X S)
+    (g_slice : (sliceAt X Y) _⦋0⦌)
+    (b : (Δ[0] : SSet.{u + 1}) ⟶ baseMappingAmbient S Y)
+    (Ph : SlicePullback (SSet.const S) (SSet.const Y)
+      (SSet.yonedaEquiv.symm (fiberTargetEdgeOfVertex b).edge))
+    (f_A g_A : (bandedGerbesPullback n χ φ_band) _⦋0⦌)
+    (hf_A : (bandedGerbesIncl n χ φ_band).app (op ⦋0⦌) f_A =
+      SSet.yonedaEquiv (targetPoint ≫ sectionArrow α))
+    (hg_A : (bandedGerbesIncl n χ φ_band).app (op ⦋0⦌) g_A =
+      (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice)
+    (φ : HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ α)) ⟶
+      HomotopyCategory.mk (Ph.functor.app (op ⦋0⦌) g_slice))
+    (hBanded : isBandedPullbackSquareComponent n χ φ_band f_A g_A
+      ((leftMappingSpaceComponentsEquiv _ _).symm
+        (eqToHom (congrArg HomotopyCategory.mk hf_A) ≫
+          postcompCartSquare α g_slice b Ph φ ≫
+          eqToHom (congrArg HomotopyCategory.mk hg_A.symm)))) :
+    IsIso φ := by
+  have hpb :=
+    isPullbackSquareComponent_of_isBandedPullbackSquareComponent hX n χ φ_band f_A g_A hBanded
+  let : InnerFibration (arrowEndpoint X 1) := arrowTarget_innerFibration
+  unfold isPullbackSquareComponent at hpb
+  rw [Equiv.apply_symm_apply, cartesianMorphisms_isIso_comp_iff,
+    cartesianMorphisms_comp_iff (cartesianMorphisms_of_isIso _)] at hpb
+  exact (cartesianMorphisms_postcompCartSquare_iff_isIso α g_slice b Ph φ).1 hpb
+
+/-- **Unconditional identity-band → slice-isomorphism extraction (`n = m + 1 ≥ 1`):**
+If `postcompCartSquare α g_slice b Ph φ` satisfies `#2301`'s `arrowIdentityBandPred`, then `IsIso φ`
+holds unconditionally in `h(X_{/S})`, combining `#2301`'s `arrowIdentityBandPred_postcompCartSquare_iff`
+and `#2293`'s `isIso_of_inducedSliceEndOfBanding_eq_id`. -/
+theorem isIso_of_arrowIdentityBandPred_postcompCartSquare
+    (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ) {S Y : X _⦋0⦌}
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+    [CartesianMonoidalCategory (sliceAt X S).HomotopyCategory]
+    [CartesianMonoidalCategory (sliceAt X Y).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (sliceAt X S))]
+    [BraidedCategory (discreteObjectsCategory (sliceAt X S))]
+    (πS : GeometricMorphism.{u, u + 1} (sliceAt X S) X)
+    (adjS : IsQuasicategoryLeftAdjoint
+      (simplicialOvercategoryProjection (SSet.const S : (Δ[0] : SSet.{u + 1}) ⟶ X))
+      πS.inverseImage)
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (A_comm : CommGrp (discreteObjectsCategory X))
+    (U_A_iso : A_comm.X ≅ HomotopyCategory.mk A)
+    {qS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqS : simplicialJoinInr _ _ ≫ qS = coprod.desc (SSet.const S) (SSet.const A.val))
+    (hlimS : IsLimitDiagram qS)
+    {πS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) S}
+    {πS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) A.val}
+    (hS₁ : SSet.yonedaEquiv.symm πS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qS)
+    (hS₂ : SSet.yonedaEquiv.symm πS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qS)
+    {qY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqY : simplicialJoinInr _ _ ≫ qY = coprod.desc (SSet.const Y) (SSet.const A.val))
+    (hlimY : IsLimitDiagram qY)
+    {πY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) Y}
+    {πY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) A.val}
+    (hY₁ : SSet.yonedaEquiv.symm πY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qY)
+    (hY₂ : SSet.yonedaEquiv.symm πY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qY)
+    (A_S : (truncatedObjects 0 (sliceAt X S) : SSet.{u + 1}) _⦋0⦌)
+    (hAS : A_S.val = overcategoryVertex πS₁)
+    (A_Y : (truncatedObjects 0 (sliceAt X Y) : SSet.{u + 1}) _⦋0⦌)
+    (hAY : A_Y.val = overcategoryVertex πY₁)
+    (α : ArrowShape.{u + 1} ⟶ sliceAt X S)
+    (hα₀ : UndercategoryMappingFiber.sourcePoint ≫ α = SSet.const (overcategoryVertex (Edge.id S)))
+    (hu_α : IsGerbe (m + 1) (SSet.yonedaEquiv (targetPoint ≫ α)))
+    (g_slice : (sliceAt X Y) _⦋0⦌)
+    (hg : IsGerbe (m + 1) g_slice)
+    {qKS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hqKS : simplicialJoinInr _ _ ≫ qKS =
+      coprod.desc (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α))) (SSet.const A_S.val))
+    (hlimKS : IsLimitDiagram qKS)
+    {πKS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      (SSet.yonedaEquiv (targetPoint ≫ α))}
+    {πKS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      A_S.val}
+    (hKS₁ : SSet.yonedaEquiv.symm πKS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qKS)
+    (hKS₂ : SSet.yonedaEquiv.symm πKS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qKS)
+    {qgY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X Y}
+    (hqgY : simplicialJoinInr _ _ ≫ qgY = coprod.desc (SSet.const g_slice) (SSet.const A_Y.val))
+    (hlimgY : IsLimitDiagram qgY)
+    {πgY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) g_slice}
+    {πgY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) A_Y.val}
+    (hgY₁ : SSet.yonedaEquiv.symm πgY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qgY)
+    (hgY₂ : SSet.yonedaEquiv.symm πgY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qgY)
+    (bandK :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX S) m
+        (SSet.yonedaEquiv (targetPoint ≫ α)) A_S hqKS hlimKS hKS₁ hKS₂)
+    (bandg :
+      letI : (sliceAt X Y).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_Y.val) :=
+        hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX Y) m
+        g_slice A_Y hqgY hlimgY hgY₁ hgY₂)
+    (b : (Δ[0] : SSet.{u + 1}) ⟶ baseMappingAmbient S Y)
+    (Ph : SlicePullback (SSet.const S) (SSet.const Y)
+      (SSet.yonedaEquiv.symm (fiberTargetEdgeOfVertex b).edge))
+    (φ_gm : GeometricMorphism.{u, u + 1} (sliceAt X S) (sliceAt X Y))
+    (hφ : φ_gm.inverseImage = Ph.functor)
+    {qgS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hqgS : simplicialJoinInr _ _ ≫ qgS =
+      coprod.desc (SSet.const (Ph.functor.app (op ⦋0⦌) g_slice)) (SSet.const A_S.val))
+    (hlimgS : IsLimitDiagram qgS)
+    {πgS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgS))
+      (Ph.functor.app (op ⦋0⦌) g_slice)}
+    {πgS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgS))
+      A_S.val}
+    (hgS₁ : SSet.yonedaEquiv.symm πgS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qgS)
+    (hgS₂ : SSet.yonedaEquiv.symm πgS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qgS)
+    [cartSliceGS : CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const (Ph.functor.app (op ⦋0⦌) g_slice) :
+        (Δ[0] : SSet.{u + 1}) ⟶ sliceAt X S)).HomotopyCategory]
+    (φ : HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ α)) ⟶
+      HomotopyCategory.mk (Ph.functor.app (op ⦋0⦌) g_slice))
+    (hPred :
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      arrowIdentityBandPred hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY
+        α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg
+        (postcompCartSquare α g_slice b Ph φ)) :
+    IsIso φ := by
+  let : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+  let : (sliceAt X Y).Quasicategory := quasicategory_simplicialOvercategory _
+  let := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+  have hEnd :
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      inducedSliceEndOfBanding φ_gm.sourceTopos A_S hqKS hlimKS hKS₁ hKS₂
+        hqgS hlimgS hgS₁ hgS₂ bandK
+        (gerbeBanding_slicePullback hX Ph φ_gm hφ hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+          A_S hAS A_Y hAY g_slice hqgY hlimgY hgY₁ hgY₂ bandg
+          hqgS hlimgS hgS₁ hgS₂ (cartSliceGS := cartSliceGS)) φ = 𝟙 _ :=
+    (arrowIdentityBandPred_postcompCartSquare_iff hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+      A_S hAS A_Y hAY α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg
+      b Ph φ_gm hφ hqgS hlimgS hgS₁ hgS₂ (cartSliceGS := cartSliceGS) φ).2 hPred
+  have hgrp :
+      grpObjOfDiscreteIso πS.sourceTopos A_S (commGrpInverseImage πS A_comm).toGrp
+        (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS) =
+      (hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂) :=
+    grpObjOfDiscreteIso_constantSlice_eq hX πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS
+  let bandK1 := gerbeBandingCastGrp πS.sourceTopos hgrp.symm bandK
+  let bandgS1 := gerbeBandingCastGrp πS.sourceTopos hgrp.symm
+    (gerbeBanding_slicePullback hX Ph φ_gm hφ hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+      A_S hAS A_Y hAY g_slice hqgY hlimgY hgY₁ hgY₂ bandg
+      hqgS hlimgS hgS₁ hgS₂ (cartSliceGS := cartSliceGS))
+  have ht_α : IsFinal (sliceAt X S)
+      (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)) := by
+    rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S
+  have hgS : IsGerbe (m + 1) (Ph.functor.app (op ⦋0⦌) g_slice) :=
+    hφ ▸ isGerbe_inverseImage φ_gm hg
+  have hEnd1 :
+      letI := grpObjOfDiscreteIso πS.sourceTopos A_S (commGrpInverseImage πS A_comm).toGrp
+        (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+      inducedSliceEndOfBanding πS.sourceTopos A_S hqKS hlimKS hKS₁ hKS₂
+        hqgS hlimgS hgS₁ hgS₂ bandK1 bandgS1 φ = 𝟙 _ := by
+    have hcast : ∀ {g₁ g₂ : GrpObj (HomotopyCategory.mk A_S.val)} (hg_eq : g₁ = g₂)
+        (b₁ : @GerbeBanding _ _ πS.sourceTopos _ m _ A_S g₂ _ hqKS hlimKS _ _ hKS₁ hKS₂)
+        (b₂ : @GerbeBanding _ _ πS.sourceTopos _ m _ A_S g₂ _ hqgS hlimgS _ _ hgS₁ hgS₂),
+        @inducedSliceEndOfBanding _ _ πS.sourceTopos _ m _ _ A_S g₁ _ hqKS hlimKS _ _ hKS₁ hKS₂
+          _ hqgS hlimgS _ _ hgS₁ hgS₂
+          (gerbeBandingCastGrp πS.sourceTopos hg_eq.symm b₁)
+          (gerbeBandingCastGrp πS.sourceTopos hg_eq.symm b₂) φ =
+        @inducedSliceEndOfBanding _ _ πS.sourceTopos _ m _ _ A_S g₂ _ hqKS hlimKS _ _ hKS₁ hKS₂
+          _ hqgS hlimgS _ _ hgS₁ hgS₂ b₁ b₂ φ := by
+      rintro _ _ rfl _ _; rfl
+    rw [hcast hgrp]
+    exact hEnd
+  exact isIso_of_inducedSliceEndOfBanding_eq_id πS.sourceTopos m α
+    (Ph.functor.app (op ⦋0⦌) g_slice) ht_α hu_α hgS A_S (commGrpInverseImage πS A_comm)
+    (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+    hqKS hlimKS hKS₁ hKS₂ hqgS hlimgS hgS₁ hgS₂ bandK1 bandgS1 φ hEnd1
+
+/-- **Fiberwise marked-vertex agreement on `postcompCartSquare` (all slice morphisms `φ`, without
+assuming `IsIso φ`):**
+Given a slice pullback `(Ph, φ_gm, hφ, qgS, ...)` over `b` satisfying the minimal classifier
+compatibility `hχ_fib` on slice isomorphisms, `isBandedPullbackSquareComponent` agrees with
+`arrowIdentityBandPred` on `postcompCartSquare α g_slice b Ph φ` for **every** slice morphism `φ`. -/
+theorem isBandedPullbackSquareComponent_postcompCartSquare_iff_arrowIdentityBandPred
+    (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ) {S Y : X _⦋0⦌}
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+    [CartesianMonoidalCategory (sliceAt X S).HomotopyCategory]
+    [CartesianMonoidalCategory (sliceAt X Y).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (sliceAt X S))]
+    [BraidedCategory (discreteObjectsCategory (sliceAt X S))]
+    (πS : GeometricMorphism.{u, u + 1} (sliceAt X S) X)
+    (adjS : IsQuasicategoryLeftAdjoint
+      (simplicialOvercategoryProjection (SSet.const S : (Δ[0] : SSet.{u + 1}) ⟶ X))
+      πS.inverseImage)
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (A_comm : CommGrp (discreteObjectsCategory X))
+    (U_A_iso : A_comm.X ≅ HomotopyCategory.mk A)
+    {qS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqS : simplicialJoinInr _ _ ≫ qS = coprod.desc (SSet.const S) (SSet.const A.val))
+    (hlimS : IsLimitDiagram qS)
+    {πS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) S}
+    {πS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) A.val}
+    (hS₁ : SSet.yonedaEquiv.symm πS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qS)
+    (hS₂ : SSet.yonedaEquiv.symm πS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qS)
+    {qY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqY : simplicialJoinInr _ _ ≫ qY = coprod.desc (SSet.const Y) (SSet.const A.val))
+    (hlimY : IsLimitDiagram qY)
+    {πY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) Y}
+    {πY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) A.val}
+    (hY₁ : SSet.yonedaEquiv.symm πY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qY)
+    (hY₂ : SSet.yonedaEquiv.symm πY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qY)
+    (A_S : (truncatedObjects 0 (sliceAt X S) : SSet.{u + 1}) _⦋0⦌)
+    (hAS : A_S.val = overcategoryVertex πS₁)
+    (A_Y : (truncatedObjects 0 (sliceAt X Y) : SSet.{u + 1}) _⦋0⦌)
+    (hAY : A_Y.val = overcategoryVertex πY₁)
+    (α : ArrowShape.{u + 1} ⟶ sliceAt X S)
+    (hα₀ : UndercategoryMappingFiber.sourcePoint ≫ α = SSet.const (overcategoryVertex (Edge.id S)))
+    (hu_α : IsGerbe (m + 1) (SSet.yonedaEquiv (targetPoint ≫ α)))
+    (g_slice : (sliceAt X Y) _⦋0⦌)
+    (hg : IsGerbe (m + 1) g_slice)
+    {qKS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hqKS : simplicialJoinInr _ _ ≫ qKS =
+      coprod.desc (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α))) (SSet.const A_S.val))
+    (hlimKS : IsLimitDiagram qKS)
+    {πKS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      (SSet.yonedaEquiv (targetPoint ≫ α))}
+    {πKS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      A_S.val}
+    (hKS₁ : SSet.yonedaEquiv.symm πKS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qKS)
+    (hKS₂ : SSet.yonedaEquiv.symm πKS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qKS)
+    {qgY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X Y}
+    (hqgY : simplicialJoinInr _ _ ≫ qgY = coprod.desc (SSet.const g_slice) (SSet.const A_Y.val))
+    (hlimgY : IsLimitDiagram qgY)
+    {πgY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) g_slice}
+    {πgY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) A_Y.val}
+    (hgY₁ : SSet.yonedaEquiv.symm πgY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qgY)
+    (hgY₂ : SSet.yonedaEquiv.symm πgY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qgY)
+    (bandK :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX S) m
+        (SSet.yonedaEquiv (targetPoint ≫ α)) A_S hqKS hlimKS hKS₁ hKS₂)
+    (bandg :
+      letI : (sliceAt X Y).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_Y.val) :=
+        hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX Y) m
+        g_slice A_Y hqgY hlimgY hgY₁ hgY₂)
+    {B : Type (u + 1)} [Category.{u + 1} B] (c₀ : B)
+    (χ : (unbandedGerbes X (m + 1) : SSet.{u + 1}) ⟶ nerve B)
+    (f_A g_A : (bandedGerbesPullback (m + 1) χ (Over.forget c₀)) _⦋0⦌)
+    (hf_A : (bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) f_A =
+      SSet.yonedaEquiv (targetPoint ≫ sectionArrow α))
+    (hg_A : (bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) g_A =
+      (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice)
+    (b : (Δ[0] : SSet.{u + 1}) ⟶ baseMappingAmbient S Y)
+    (Ph : SlicePullback (SSet.const S) (SSet.const Y)
+      (SSet.yonedaEquiv.symm (fiberTargetEdgeOfVertex b).edge))
+    (φ_gm : GeometricMorphism.{u, u + 1} (sliceAt X S) (sliceAt X Y))
+    (hφ : φ_gm.inverseImage = Ph.functor)
+    {qgS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hqgS : simplicialJoinInr _ _ ≫ qgS =
+      coprod.desc (SSet.const (Ph.functor.app (op ⦋0⦌) g_slice)) (SSet.const A_S.val))
+    (hlimgS : IsLimitDiagram qgS)
+    {πgS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgS))
+      (Ph.functor.app (op ⦋0⦌) g_slice)}
+    {πgS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgS))
+      A_S.val}
+    (hgS₁ : SSet.yonedaEquiv.symm πgS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qgS)
+    (hgS₂ : SSet.yonedaEquiv.symm πgS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qgS)
+    [cartSliceGS : CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const (Ph.functor.app (op ⦋0⦌) g_slice) :
+        (Δ[0] : SSet.{u + 1}) ⟶ sliceAt X S)).HomotopyCategory]
+    (hχ_fib :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      let f_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) f_A
+      let g_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) g_A
+      ∀ (φ : HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ α)) ⟶
+          HomotopyCategory.mk (Ph.functor.app (op ⦋0⦌) g_slice))
+        (hIso : IsIso φ),
+        let c_u := (existsUnique_unbandedGerbesComponent_postcompCartSquare_of_isIso hX (m + 1)
+          α g_slice b Ph f_u g_u hf_A hg_A φ hIso).choose
+        isFixedBandComponent (m + 1) χ (Over.forget c₀) f_A g_A c_u ↔
+          inducedSliceEndOfBanding φ_gm.sourceTopos A_S hqKS hlimKS hKS₁ hKS₂
+            hqgS hlimgS hgS₁ hgS₂ bandK
+            (gerbeBanding_slicePullback hX Ph φ_gm hφ hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+              A_S hAS A_Y hAY g_slice hqgY hlimgY hgY₁ hgY₂ bandg
+              hqgS hlimgS hgS₁ hgS₂ (cartSliceGS := cartSliceGS)) φ = 𝟙 _)
+    (φ : HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ α)) ⟶
+      HomotopyCategory.mk (Ph.functor.app (op ⦋0⦌) g_slice)) :
+    letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+    isBandedPullbackSquareComponent (m + 1) χ (Over.forget c₀) f_A g_A
+      ((leftMappingSpaceComponentsEquiv _ _).symm
+        (eqToHom (congrArg HomotopyCategory.mk hf_A) ≫
+          postcompCartSquare α g_slice b Ph φ ≫
+          eqToHom (congrArg HomotopyCategory.mk hg_A.symm))) ↔
+      arrowIdentityBandPred hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY
+        α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg
+        (postcompCartSquare α g_slice b Ph φ) := by
+  let := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+  constructor
+  · intro hBanded
+    have hIso : IsIso φ :=
+      isIso_of_isBandedPullbackSquareComponent_postcompCartSquare hX (m + 1) χ (Over.forget c₀)
+        α g_slice b Ph f_A g_A hf_A hg_A φ hBanded
+    have hEq := (isBandedPullbackSquareComponent_postcompCartSquare_iff_of_isIso hX (m + 1) c₀ χ
+      α g_slice b Ph f_A g_A hf_A hg_A φ hIso).1 hBanded
+    have hMark := isFixedBandComponent_over_iff hX (m + 1) c₀ χ f_A g_A
+      ((existsUnique_unbandedGerbesComponent_postcompCartSquare_of_isIso hX (m + 1)
+        α g_slice b Ph _ _ hf_A hg_A φ hIso).choose)
+    have hEnd := (hχ_fib φ hIso).1 (hMark.2 hEq)
+    exact (arrowIdentityBandPred_postcompCartSquare_iff hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+      A_S hAS A_Y hAY α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg
+      b Ph φ_gm hφ hqgS hlimgS hgS₁ hgS₂ (cartSliceGS := cartSliceGS) φ).1 hEnd
+  · intro hPred
+    have hIso : IsIso φ :=
+      isIso_of_arrowIdentityBandPred_postcompCartSquare hX m πS adjS A A_comm U_A_iso
+        hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY α hα₀ hu_α g_slice hg
+        hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg b Ph φ_gm hφ
+        hqgS hlimgS hgS₁ hgS₂ (cartSliceGS := cartSliceGS) φ hPred
+    have hEnd := (arrowIdentityBandPred_postcompCartSquare_iff hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+      A_S hAS A_Y hAY α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg
+      b Ph φ_gm hφ hqgS hlimgS hgS₁ hgS₂ (cartSliceGS := cartSliceGS) φ).2 hPred
+    have hMark := isFixedBandComponent_over_iff hX (m + 1) c₀ χ f_A g_A
+      ((existsUnique_unbandedGerbesComponent_postcompCartSquare_of_isIso hX (m + 1)
+        α g_slice b Ph _ _ hf_A hg_A φ hIso).choose)
+    have hEq := hMark.1 ((hχ_fib φ hIso).2 hEnd)
+    exact (isBandedPullbackSquareComponent_postcompCartSquare_iff_of_isIso hX (m + 1) c₀ χ
+      α g_slice b Ph f_A g_A hf_A hg_A φ hIso).2 hEq
+
+/-- **Exact marked-vertex agreement `hP` (HTT Lemma 7.2.2.25, uniform for all `n = m + 1 ≥ 1`):**
+For every component `c : π₀ (arrowMappingAmbient α g)`, the Level 3 fixed-band pullback-square
+predicate `RelativeBandFunctor.isBandedPullbackSquareComponent` evaluated along
+`q_arr = arrowMappingAmbientToLeftMapping α g ≫ eqToHom _` agrees with `#2301`'s
+`compositionSummandOfHomPred (sectionArrow α) g arrowIdentityBandPred`, given only the minimal
+fiberwise classifier-compatibility hypothesis `hχ_compat` on slice isomorphisms. -/
+theorem isBandedPullbackSquareComponent_iff_compositionSummandOfHomPred
+    (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ) {S Y : X _⦋0⦌}
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+    [CartesianMonoidalCategory (sliceAt X S).HomotopyCategory]
+    [CartesianMonoidalCategory (sliceAt X Y).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (sliceAt X S))]
+    [BraidedCategory (discreteObjectsCategory (sliceAt X S))]
+    (πS : GeometricMorphism.{u, u + 1} (sliceAt X S) X)
+    (adjS : IsQuasicategoryLeftAdjoint
+      (simplicialOvercategoryProjection (SSet.const S : (Δ[0] : SSet.{u + 1}) ⟶ X))
+      πS.inverseImage)
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (A_comm : CommGrp (discreteObjectsCategory X))
+    (U_A_iso : A_comm.X ≅ HomotopyCategory.mk A)
+    {qS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqS : simplicialJoinInr _ _ ≫ qS = coprod.desc (SSet.const S) (SSet.const A.val))
+    (hlimS : IsLimitDiagram qS)
+    {πS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) S}
+    {πS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) A.val}
+    (hS₁ : SSet.yonedaEquiv.symm πS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qS)
+    (hS₂ : SSet.yonedaEquiv.symm πS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qS)
+    {qY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqY : simplicialJoinInr _ _ ≫ qY = coprod.desc (SSet.const Y) (SSet.const A.val))
+    (hlimY : IsLimitDiagram qY)
+    {πY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) Y}
+    {πY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) A.val}
+    (hY₁ : SSet.yonedaEquiv.symm πY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qY)
+    (hY₂ : SSet.yonedaEquiv.symm πY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qY)
+    (A_S : (truncatedObjects 0 (sliceAt X S) : SSet.{u + 1}) _⦋0⦌)
+    (hAS : A_S.val = overcategoryVertex πS₁)
+    (A_Y : (truncatedObjects 0 (sliceAt X Y) : SSet.{u + 1}) _⦋0⦌)
+    (hAY : A_Y.val = overcategoryVertex πY₁)
+    (α : ArrowShape.{u + 1} ⟶ sliceAt X S)
+    (hα₀ : UndercategoryMappingFiber.sourcePoint ≫ α = SSet.const (overcategoryVertex (Edge.id S)))
+    (hu_α : IsGerbe (m + 1) (SSet.yonedaEquiv (targetPoint ≫ α)))
+    (g_slice : (sliceAt X Y) _⦋0⦌)
+    (hg : IsGerbe (m + 1) g_slice)
+    {qKS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hqKS : simplicialJoinInr _ _ ≫ qKS =
+      coprod.desc (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α))) (SSet.const A_S.val))
+    (hlimKS : IsLimitDiagram qKS)
+    {πKS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      (SSet.yonedaEquiv (targetPoint ≫ α))}
+    {πKS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      A_S.val}
+    (hKS₁ : SSet.yonedaEquiv.symm πKS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qKS)
+    (hKS₂ : SSet.yonedaEquiv.symm πKS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qKS)
+    {qgY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X Y}
+    (hqgY : simplicialJoinInr _ _ ≫ qgY = coprod.desc (SSet.const g_slice) (SSet.const A_Y.val))
+    (hlimgY : IsLimitDiagram qgY)
+    {πgY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) g_slice}
+    {πgY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) A_Y.val}
+    (hgY₁ : SSet.yonedaEquiv.symm πgY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qgY)
+    (hgY₂ : SSet.yonedaEquiv.symm πgY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qgY)
+    (bandK :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX S) m
+        (SSet.yonedaEquiv (targetPoint ≫ α)) A_S hqKS hlimKS hKS₁ hKS₂)
+    (bandg :
+      letI : (sliceAt X Y).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_Y.val) :=
+        hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX Y) m
+        g_slice A_Y hqgY hlimgY hgY₁ hgY₂)
+    {B : Type (u + 1)} [Category.{u + 1} B] (c₀ : B)
+    (χ : (unbandedGerbes X (m + 1) : SSet.{u + 1}) ⟶ nerve B)
+    (f_A g_A : (bandedGerbesPullback (m + 1) χ (Over.forget c₀)) _⦋0⦌)
+    (hf_A : (bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) f_A =
+      SSet.yonedaEquiv (targetPoint ≫ sectionArrow α))
+    (hg_A : (bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) g_A =
+      (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice)
+    (hχ_compat :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      let f_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) f_A
+      let g_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) g_A
+      ∀ (b : (Δ[0] : SSet.{u + 1}) ⟶ baseMappingAmbient S Y),
+        let d := sliceBandPullbackData hX g_slice A_S.val (fiberTargetEdgeOfVertex b)
+        letI := d.cartesianMonoidal
+        ∀ (φ : HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ α)) ⟶
+            HomotopyCategory.mk (d.pullback.functor.app (op ⦋0⦌) g_slice))
+          (hIso : IsIso φ),
+          let c_u := (existsUnique_unbandedGerbesComponent_postcompCartSquare_of_isIso hX (m + 1)
+            α g_slice b d.pullback f_u g_u hf_A hg_A φ hIso).choose
+          isFixedBandComponent (m + 1) χ (Over.forget c₀) f_A g_A c_u ↔
+            inducedSliceEndOfBanding d.geometricMorphism.sourceTopos A_S hqKS hlimKS hKS₁ hKS₂
+              d.cone_base d.cone_limit d.firstLeg_eq d.secondLeg_eq bandK
+              (gerbeBanding_slicePullback hX d.pullback d.geometricMorphism d.inverseImage_eq
+                hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+                A_S hAS A_Y hAY g_slice hqgY hlimgY hgY₁ hgY₂ bandg
+                d.cone_base d.cone_limit d.firstLeg_eq d.secondLeg_eq (cartSliceGS := d.cartesianMonoidal)) φ = 𝟙 _) :
+    letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+    let g := (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice
+    let q_arr : arrowMappingAmbient α g ⟶
+        leftMappingSpace
+          ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) f_A)
+          ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) g_A) :=
+      arrowMappingAmbientToLeftMapping α g ≫
+        (eqToIso (congrArg₂ leftMappingSpace hf_A.symm hg_A.symm)).hom
+    let Q_arr := arrowIdentityBandPred hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY
+      α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg
+    ∀ c : π₀ (arrowMappingAmbient α g),
+      isBandedPullbackSquareComponent (m + 1) χ (Over.forget c₀) f_A g_A (mapπ₀ q_arr c) ↔
+        compositionSummandOfHomPred (sectionArrow α) g Q_arr c := by
+  let := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+  dsimp only
+  intro c
+  let g := (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice
+  let F := leftMappingSpaceComponentsEquiv (SSet.yonedaEquiv (targetPoint ≫ sectionArrow α)) g
+    (mapπ₀ (arrowMappingAmbientToLeftMapping α g) c)
+  obtain ⟨b, hb⟩ := exists_postcompCartSquare_of_arrowHom α g_slice F
+  let d := sliceBandPullbackData hX g_slice A_S.val (fiberTargetEdgeOfVertex b)
+  let Ph := d.pullback
+  obtain ⟨φ, hF⟩ := hb Ph
+  have hq_eq : mapπ₀ (arrowMappingAmbientToLeftMapping α g ≫
+      (eqToIso (congrArg₂ leftMappingSpace hf_A.symm hg_A.symm)).hom) c =
+      (leftMappingSpaceComponentsEquiv _ _).symm
+        (eqToHom (congrArg HomotopyCategory.mk hf_A) ≫
+          postcompCartSquare α g_slice b Ph φ ≫
+          eqToHom (congrArg HomotopyCategory.mk hg_A.symm)) := by
+    apply (leftMappingSpaceComponentsEquiv _ _).injective
+    rw [Equiv.apply_symm_apply, mapπ₀_comp_apply]
+    change leftMappingSpaceComponentsEquiv _ _
+      (mapπ₀ (eqToHom (congrArg₂ leftMappingSpace hf_A.symm hg_A.symm))
+        (mapπ₀ (arrowMappingAmbientToLeftMapping α g) c)) = _
+    rw [leftMappingSpaceComponentsEquiv_mapπ₀_eqToHom hf_A.symm hg_A.symm, hF]
+  rw [hq_eq, compositionSummandOfHomPred_iff_arrowMappingAmbientToLeftMapping]
+  change _ ↔ arrowIdentityBandPred hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY
+    α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg F
+  rw [← hF]
+  exact isBandedPullbackSquareComponent_postcompCartSquare_iff_arrowIdentityBandPred hX m πS adjS
+    A A_comm U_A_iso hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY α hα₀ hu_α g_slice hg
+    hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK bandg c₀ χ f_A g_A hf_A hg_A
+    b Ph d.geometricMorphism d.inverseImage_eq d.cone_base d.cone_limit d.firstLeg_eq d.secondLeg_eq
+    (cartSliceGS := d.cartesianMonoidal) (hχ_compat b) φ
+
+end MarkedVertexAgreement
+
+/-! ## Section 3: Genuine fixed-band mapping-space equivalence for HTT Lemma 7.2.2.25 -/
+
+section FixedBandMappingEquivalence
+
+variable {X : SSet.{u + 1}} [X.Quasicategory]
+
+/-- **HTT Lemma 7.2.2.25 — Genuine fixed-band mapping-space equivalence (uniform for all
+`n = m + 1 ≥ 1`, retaining `n = 1`):**
+Given any `∞`-topos `X`, `n = m + 1 ≥ 1`, abelian group object `A` in `Disc(X)`, canonical slice
+section `α : id_S ⟶ K_S` over `S` with basepoint-fibre group isomorphism
+`iso_α : α^*(π_{m+1} K_S) ≅ A_S`, relative `(m + 1)`-gerbe `g_slice` in `X_{/Y}` banded by `A_Y`,
+and any relative band classifier `χ : Gerb_{m+1}(X) ⟶ N(B)` with fixed target band `c₀ : B` and
+banded vertices `f_A, g_A` of `Gerb^A_{m+1}(X)` over `targetPoint ≫ sectionArrow α` and
+`overcategoryArrow Y g_slice` satisfying the minimal fiberwise classifier compatibility
+`hχ_compat` on slice isomorphisms:
+
+1. **Marked-vertex agreement `hP`:** `isBandedPullbackSquareComponent (m + 1) χ (Over.forget c₀) f_A g_A (mapπ₀ q_arr c) ↔ compositionSummandOfHomPred (sectionArrow α) g Q_arr c` for all `c : π₀ (arrowMappingAmbient α g)`,
+2. **Comparison to the genuine fixed-band mapping space:** `bandedGerbesMappingSummandComparison hX (m + 1) χ (Over.forget c₀) f_A g_A q_arr : Z''_banded ⟶ leftMappingSpace f_A g_A` has a simplicial homotopy inverse,
+3. **Comparison to `Map_X(S, Ỹ)`:** `(LeanFormalizations.Quasicategories.componentSubcomplex P_banded).ι ≫ θ' ≫ ev₀ : Z''_banded ⟶ leftMappingSpace S Ỹ` has a simplicial homotopy inverse, and
+4. **Genuine fixed-band mapping-space equivalence:** there exists an explicit simplicial homotopy
+   equivalence `e : leftMappingSpace f_A g_A ⟶ leftMappingSpace S Ỹ`. -/
+theorem exists_fixedBandMappingSpaceEquiv_lemma_7_2_2_25
+    (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ) {S Y : X _⦋0⦌}
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+    [CartesianMonoidalCategory (sliceAt X S).HomotopyCategory]
+    [CartesianMonoidalCategory (sliceAt X Y).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (sliceAt X S))]
+    [BraidedCategory (discreteObjectsCategory (sliceAt X S))]
+    (πS : GeometricMorphism.{u, u + 1} (sliceAt X S) X)
+    (adjS : IsQuasicategoryLeftAdjoint
+      (simplicialOvercategoryProjection (SSet.const S : (Δ[0] : SSet.{u + 1}) ⟶ X))
+      πS.inverseImage)
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (A_comm : CommGrp (discreteObjectsCategory X))
+    (U_A_iso : A_comm.X ≅ HomotopyCategory.mk A)
+    {qS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqS : simplicialJoinInr _ _ ≫ qS = coprod.desc (SSet.const S) (SSet.const A.val))
+    (hlimS : IsLimitDiagram qS)
+    {πS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) S}
+    {πS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) A.val}
+    (hS₁ : SSet.yonedaEquiv.symm πS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qS)
+    (hS₂ : SSet.yonedaEquiv.symm πS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qS)
+    {qY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqY : simplicialJoinInr _ _ ≫ qY = coprod.desc (SSet.const Y) (SSet.const A.val))
+    (hlimY : IsLimitDiagram qY)
+    {πY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) Y}
+    {πY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) A.val}
+    (hY₁ : SSet.yonedaEquiv.symm πY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qY)
+    (hY₂ : SSet.yonedaEquiv.symm πY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qY)
+    (A_S : (truncatedObjects 0 (sliceAt X S) : SSet.{u + 1}) _⦋0⦌)
+    (hAS : A_S.val = overcategoryVertex πS₁)
+    (A_Y : (truncatedObjects 0 (sliceAt X Y) : SSet.{u + 1}) _⦋0⦌)
+    (hAY : A_Y.val = overcategoryVertex πY₁)
+    (α : ArrowShape.{u + 1} ⟶ sliceAt X S)
+    (hα₀ : UndercategoryMappingFiber.sourcePoint ≫ α = SSet.const (overcategoryVertex (Edge.id S)))
+    (hu_α : IsGerbe (m + 1) (SSet.yonedaEquiv (targetPoint ≫ α)))
+    {qKS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hqKS : simplicialJoinInr _ _ ≫ qKS =
+      coprod.desc (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α))) (SSet.const A_S.val))
+    (hlimKS : IsLimitDiagram qKS)
+    {πKS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      (SSet.yonedaEquiv (targetPoint ≫ α))}
+    {πKS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      A_S.val}
+    (hKS₁ : SSet.yonedaEquiv.symm πKS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qKS)
+    (hKS₂ : SSet.yonedaEquiv.symm πKS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qKS)
+    (piK_S :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      SphereHomotopyGroupData πS.sourceTopos m (SSet.yonedaEquiv (targetPoint ≫ α)))
+    (Pα : SlicePullback
+      (SSet.const (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)))
+      (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α)))
+      (SSet.yonedaEquiv.symm (edgeOfArrowShape α).edge))
+    (iso_α :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      (slicePullbackFibreFunctor Pα).obj (HomotopyCategory.mk piK_S.t) ≅
+        HomotopyCategory.mk A_S.val)
+    (hiso_α :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI : (simplicialOvercategory (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α)) :
+          (Δ[0] : SSet.{u + 1}) ⟶ sliceAt X S)).Quasicategory :=
+        quasicategory_simplicialOvercategory _
+      letI := piK_S.cartSlice
+      letI := piK_S.grpObj
+      letI := grpObjOfDiscreteIso πS.sourceTopos A_S (commGrpInverseImage πS A_comm).toGrp
+        (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+      letI : PreservesFiniteProducts (slicePullbackFibreFunctor Pα) :=
+        preservesFiniteProducts_slicePullbackFibreFunctor πS.sourceTopos
+          (by rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S) Pα
+      letI : (slicePullbackFibreFunctor Pα).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+      letI := (slicePullbackFibreFunctor Pα).monObjObj (HomotopyCategory.mk piK_S.t)
+      IsMonHom iso_α.hom)
+    (g_slice : (sliceAt X Y) _⦋0⦌)
+    (hg : IsGerbe (m + 1) g_slice)
+    {qgY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X Y}
+    (hqgY : simplicialJoinInr _ _ ≫ qgY = coprod.desc (SSet.const g_slice) (SSet.const A_Y.val))
+    (hlimgY : IsLimitDiagram qgY)
+    {πgY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) g_slice}
+    {πgY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) A_Y.val}
+    (hgY₁ : SSet.yonedaEquiv.symm πgY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qgY)
+    (hgY₂ : SSet.yonedaEquiv.symm πgY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qgY)
+    (bandg :
+      letI : (sliceAt X Y).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_Y.val) :=
+        hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX Y) m
+        g_slice A_Y hqgY hlimgY hgY₁ hgY₂)
+    {B : Type (u + 1)} [Category.{u + 1} B] (c₀ : B)
+    (χ : (unbandedGerbes X (m + 1) : SSet.{u + 1}) ⟶ nerve B)
+    (f_A g_A : (bandedGerbesPullback (m + 1) χ (Over.forget c₀)) _⦋0⦌)
+    (hf_A : (bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) f_A =
+      SSet.yonedaEquiv (targetPoint ≫ sectionArrow α))
+    (hg_A : (bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) g_A =
+      (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice)
+    (hχ_compat :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      let ht_α : IsFinal (sliceAt X S)
+          (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)) := by
+        rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S
+      let bandK_S := gerbeBandingCastGrp πS.sourceTopos
+        (grpObjOfDiscreteIso_constantSlice_eq hX πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+        (canonicalGerbeBandingOfPointIso πS.sourceTopos m ht_α hu_α A_S
+          (commGrpInverseImage πS A_comm)
+          (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+          hqKS hlimKS hKS₁ hKS₂ (edgeOfArrowShape α) piK_S Pα iso_α hiso_α)
+      let f_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) f_A
+      let g_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) g_A
+      ∀ (b : (Δ[0] : SSet.{u + 1}) ⟶ baseMappingAmbient S Y),
+        let d := sliceBandPullbackData hX g_slice A_S.val (fiberTargetEdgeOfVertex b)
+        letI := d.cartesianMonoidal
+        ∀ (φ : HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ α)) ⟶
+            HomotopyCategory.mk (d.pullback.functor.app (op ⦋0⦌) g_slice))
+          (hIso : IsIso φ),
+          let c_u := (existsUnique_unbandedGerbesComponent_postcompCartSquare_of_isIso hX (m + 1)
+            α g_slice b d.pullback f_u g_u hf_A hg_A φ hIso).choose
+          isFixedBandComponent (m + 1) χ (Over.forget c₀) f_A g_A c_u ↔
+            inducedSliceEndOfBanding d.geometricMorphism.sourceTopos A_S hqKS hlimKS hKS₁ hKS₂
+              d.cone_base d.cone_limit d.firstLeg_eq d.secondLeg_eq bandK_S
+              (gerbeBanding_slicePullback hX d.pullback d.geometricMorphism d.inverseImage_eq
+                hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+                A_S hAS A_Y hAY g_slice hqgY hlimgY hgY₁ hgY₂ bandg
+                d.cone_base d.cone_limit d.firstLeg_eq d.secondLeg_eq (cartSliceGS := d.cartesianMonoidal)) φ = 𝟙 _) :
+    letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+    letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+    let ht_α : IsFinal (sliceAt X S)
+        (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)) := by
+      rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S
+    let bandK_S :
+        letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+          hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+        GerbeBanding (isInfinityTopos_simplicialOvercategory hX S) m
+          (SSet.yonedaEquiv (targetPoint ≫ α)) A_S hqKS hlimKS hKS₁ hKS₂ :=
+      gerbeBandingCastGrp πS.sourceTopos
+        (grpObjOfDiscreteIso_constantSlice_eq hX πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+        (canonicalGerbeBandingOfPointIso πS.sourceTopos m ht_α hu_α A_S
+          (commGrpInverseImage πS A_comm)
+          (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+          hqKS hlimKS hKS₁ hKS₂ (edgeOfArrowShape α) piK_S Pα iso_α hiso_α)
+    let g := (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice
+    let q_arr : arrowMappingAmbient α g ⟶
+        leftMappingSpace
+          ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) f_A)
+          ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) g_A) :=
+      arrowMappingAmbientToLeftMapping α g ≫
+        (eqToIso (congrArg₂ leftMappingSpace hf_A.symm hg_A.symm)).hom
+    let Q_arr := arrowIdentityBandPred hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY
+      α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK_S bandg
+    let P_banded : π₀ (arrowMappingAmbient α g) → Prop :=
+      fun c ↦ isBandedPullbackSquareComponent (m + 1) χ (Over.forget c₀) f_A g_A (mapπ₀ q_arr c)
+    (∀ c, P_banded c ↔ compositionSummandOfHomPred (sectionArrow α) g Q_arr c) ∧
+    HasSimplicialHomotopyInverse
+      (bandedGerbesMappingSummandComparison hX (m + 1) χ (Over.forget c₀) f_A g_A q_arr) ∧
+    HasSimplicialHomotopyInverse
+      ((LeanFormalizations.Quasicategories.componentSubcomplex P_banded).ι ≫ arrowPrecompositionMap α g ≫
+        arrowMappingBaseToSourceMapping α hα₀ g) ∧
+    ∃ e : leftMappingSpace f_A g_A ⟶ leftMappingSpace S ((arrowEndpoint X 0).app (op ⦋0⦌) g),
+      HasSimplicialHomotopyInverse e := by
+  let := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+  let ht_α : IsFinal (sliceAt X S)
+      (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)) := by
+    rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S
+  let bandK_S :
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX S) m
+        (SSet.yonedaEquiv (targetPoint ≫ α)) A_S hqKS hlimKS hKS₁ hKS₂ :=
+    gerbeBandingCastGrp πS.sourceTopos
+      (grpObjOfDiscreteIso_constantSlice_eq hX πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+      (canonicalGerbeBandingOfPointIso πS.sourceTopos m ht_α hu_α A_S
+        (commGrpInverseImage πS A_comm)
+        (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+        hqKS hlimKS hKS₁ hKS₂ (edgeOfArrowShape α) piK_S Pα iso_α hiso_α)
+  let g := (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice
+  let q_arr : arrowMappingAmbient α g ⟶
+      leftMappingSpace
+        ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) f_A)
+        ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) g_A) :=
+    arrowMappingAmbientToLeftMapping α g ≫
+      (eqToIso (congrArg₂ leftMappingSpace hf_A.symm hg_A.symm)).hom
+  let Q_arr := arrowIdentityBandPred hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY
+    α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK_S bandg
+  let P_banded : π₀ (arrowMappingAmbient α g) → Prop :=
+    fun c ↦ isBandedPullbackSquareComponent (m + 1) χ (Over.forget c₀) f_A g_A (mapπ₀ q_arr c)
+  have hP : ∀ c, P_banded c ↔ compositionSummandOfHomPred (sectionArrow α) g Q_arr c :=
+    isBandedPullbackSquareComponent_iff_compositionSummandOfHomPred hX m πS adjS A A_comm U_A_iso
+      hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY α hα₀ hu_α g_slice hg
+      hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK_S bandg c₀ χ f_A g_A hf_A hg_A hχ_compat
+  have hSummand := (hasSimplicialHomotopyInverse_bandedGerbeMappingSummand hX m πS adjS
+    A A_comm U_A_iso hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY α hα₀ hu_α
+    hqKS hlimKS hKS₁ hKS₂ piK_S Pα iso_α hiso_α g_slice hg hqgY hlimgY hgY₁ hgY₂ bandg).1
+  have hq_triv : trivialKanFibrations q_arr :=
+    trivialKanFibrations.comp_mem _ _
+      (trivialKanFibrations_arrowMappingAmbientToLeftMapping α g)
+      (trivialKanFibrations.of_isIso _)
+  have hc_M : HasSimplicialHomotopyInverse
+      (bandedGerbesMappingSummandComparison hX (m + 1) χ (Over.forget c₀) f_A g_A q_arr) :=
+    hasSimplicialHomotopyInverse_bandedGerbesMappingSummandComparison hX (m + 1) χ (Over.forget c₀)
+      f_A g_A q_arr hq_triv
+  have : (leftMappingSpace ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) f_A)
+      ((bandedGerbesIncl (m + 1) χ (Over.forget c₀)).app (op ⦋0⦌) g_A)).KanComplex :=
+    LeanFormalizations.Quasicategories.leftMappingSpace_kanComplex _ _
+  have : (LeanFormalizations.Quasicategories.componentSubcomplex
+      (isBandedPullbackSquareComponent (m + 1) χ (Over.forget c₀) f_A g_A) : SSet.{u + 1}).KanComplex :=
+    LeanFormalizations.Quasicategories.componentSubcomplex_kanComplex _
+  have : (leftMappingSpace f_A g_A).KanComplex :=
+    isFibrant_of_fibration
+      (leftMappingSpaceBandedGerbesOverArrowIso hX (m + 1) χ (Over.forget c₀) f_A g_A).hom
+  have hOut := exists_simplicialHomotopyEquiv_of_bandedMappingSpaceComparison α hα₀ g Q_arr
+    hSummand P_banded hP
+    (bandedGerbesMappingSummandComparison hX (m + 1) χ (Over.forget c₀) f_A g_A q_arr) hc_M
+  exact ⟨hP, hc_M, hOut.1, hOut.2⟩
+
+/-- **Direct specialization to `Band(X) = RelativeBand hX` and `Band_A(X) = FixedBand hX ht_X A_comm`
+(HTT Notation 7.2.2.22 & Lemma 7.2.2.25, uniform for all `n = m + 1 ≥ 1`):**
+Instantiates `exists_fixedBandMappingSpaceEquiv_lemma_7_2_2_25` with `B := RelativeBand hX`,
+`c₀ := finalBandObject hX ht_X A_comm`, and `Over.forget c₀ = fixedBandForget hX ht_X A_comm`. -/
+theorem exists_fixedBandMappingSpaceEquiv_relativeBand_lemma_7_2_2_25
+    (hX : IsInfinityTopos.{u, u + 1} X) (m : ℕ) {t_X S Y : X _⦋0⦌}
+    (ht_X : IsFinal X t_X)
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+    [CartesianMonoidalCategory (sliceAt X S).HomotopyCategory]
+    [CartesianMonoidalCategory (sliceAt X Y).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (sliceAt X S))]
+    [BraidedCategory (discreteObjectsCategory (sliceAt X S))]
+    (πS : GeometricMorphism.{u, u + 1} (sliceAt X S) X)
+    (adjS : IsQuasicategoryLeftAdjoint
+      (simplicialOvercategoryProjection (SSet.const S : (Δ[0] : SSet.{u + 1}) ⟶ X))
+      πS.inverseImage)
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (A_comm : CommGrp (discreteObjectsCategory X))
+    (U_A_iso : A_comm.X ≅ HomotopyCategory.mk A)
+    {qS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqS : simplicialJoinInr _ _ ≫ qS = coprod.desc (SSet.const S) (SSet.const A.val))
+    (hlimS : IsLimitDiagram qS)
+    {πS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) S}
+    {πS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qS)) A.val}
+    (hS₁ : SSet.yonedaEquiv.symm πS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qS)
+    (hS₂ : SSet.yonedaEquiv.symm πS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qS)
+    {qY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ X}
+    (hqY : simplicialJoinInr _ _ ≫ qY = coprod.desc (SSet.const Y) (SSet.const A.val))
+    (hlimY : IsLimitDiagram qY)
+    {πY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) Y}
+    {πY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qY)) A.val}
+    (hY₁ : SSet.yonedaEquiv.symm πY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qY)
+    (hY₂ : SSet.yonedaEquiv.symm πY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qY)
+    (A_S : (truncatedObjects 0 (sliceAt X S) : SSet.{u + 1}) _⦋0⦌)
+    (hAS : A_S.val = overcategoryVertex πS₁)
+    (A_Y : (truncatedObjects 0 (sliceAt X Y) : SSet.{u + 1}) _⦋0⦌)
+    (hAY : A_Y.val = overcategoryVertex πY₁)
+    (α : ArrowShape.{u + 1} ⟶ sliceAt X S)
+    (hα₀ : UndercategoryMappingFiber.sourcePoint ≫ α = SSet.const (overcategoryVertex (Edge.id S)))
+    (hu_α : IsGerbe (m + 1) (SSet.yonedaEquiv (targetPoint ≫ α)))
+    {qKS : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hqKS : simplicialJoinInr _ _ ≫ qKS =
+      coprod.desc (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α))) (SSet.const A_S.val))
+    (hlimKS : IsLimitDiagram qKS)
+    {πKS₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      (SSet.yonedaEquiv (targetPoint ≫ α))}
+    {πKS₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qKS))
+      A_S.val}
+    (hKS₁ : SSet.yonedaEquiv.symm πKS₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qKS)
+    (hKS₂ : SSet.yonedaEquiv.symm πKS₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qKS)
+    (piK_S :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      SphereHomotopyGroupData πS.sourceTopos m (SSet.yonedaEquiv (targetPoint ≫ α)))
+    (Pα : SlicePullback
+      (SSet.const (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)))
+      (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α)))
+      (SSet.yonedaEquiv.symm (edgeOfArrowShape α).edge))
+    (iso_α :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      (slicePullbackFibreFunctor Pα).obj (HomotopyCategory.mk piK_S.t) ≅
+        HomotopyCategory.mk A_S.val)
+    (hiso_α :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI : (simplicialOvercategory (SSet.const (SSet.yonedaEquiv (targetPoint ≫ α)) :
+          (Δ[0] : SSet.{u + 1}) ⟶ sliceAt X S)).Quasicategory :=
+        quasicategory_simplicialOvercategory _
+      letI := piK_S.cartSlice
+      letI := piK_S.grpObj
+      letI := grpObjOfDiscreteIso πS.sourceTopos A_S (commGrpInverseImage πS A_comm).toGrp
+        (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+      letI : PreservesFiniteProducts (slicePullbackFibreFunctor Pα) :=
+        preservesFiniteProducts_slicePullbackFibreFunctor πS.sourceTopos
+          (by rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S) Pα
+      letI : (slicePullbackFibreFunctor Pα).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+      letI := (slicePullbackFibreFunctor Pα).monObjObj (HomotopyCategory.mk piK_S.t)
+      IsMonHom iso_α.hom)
+    (g_slice : (sliceAt X Y) _⦋0⦌)
+    (hg : IsGerbe (m + 1) g_slice)
+    {qgY : simplicialJoin (Δ[0] : SSet.{u + 1}) (twoPoints : SSet.{u + 1}) ⟶ sliceAt X Y}
+    (hqgY : simplicialJoinInr _ _ ≫ qgY = coprod.desc (SSet.const g_slice) (SSet.const A_Y.val))
+    (hlimgY : IsLimitDiagram qgY)
+    {πgY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) g_slice}
+    {πgY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{u + 1}) twoPoints ≫ qgY)) A_Y.val}
+    (hgY₁ : SSet.yonedaEquiv.symm πgY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ qgY)
+    (hgY₂ : SSet.yonedaEquiv.symm πgY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ qgY)
+    (bandg :
+      letI : (sliceAt X Y).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_Y.val) :=
+        hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX Y) m
+        g_slice A_Y hqgY hlimgY hgY₁ hgY₂)
+    (χ : (unbandedGerbes X (m + 1) : SSet.{u + 1}) ⟶ nerve (RelativeBand hX))
+    (f_A g_A : (bandedGerbesPullback (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm))) _⦋0⦌)
+    (hf_A : (bandedGerbesIncl (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm))).app (op ⦋0⦌) f_A =
+      SSet.yonedaEquiv (targetPoint ≫ sectionArrow α))
+    (hg_A : (bandedGerbesIncl (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm))).app (op ⦋0⦌) g_A =
+      (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice)
+    (hχ_compat :
+      letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+        hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+      let ht_α : IsFinal (sliceAt X S)
+          (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)) := by
+        rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S
+      let bandK_S := gerbeBandingCastGrp πS.sourceTopos
+        (grpObjOfDiscreteIso_constantSlice_eq hX πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+        (canonicalGerbeBandingOfPointIso πS.sourceTopos m ht_α hu_α A_S
+          (commGrpInverseImage πS A_comm)
+          (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+          hqKS hlimKS hKS₁ hKS₂ (edgeOfArrowShape α) piK_S Pα iso_α hiso_α)
+      let c₀ := finalBandObject hX ht_X A_comm
+      let f_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) f_A
+      let g_u := (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) g_A
+      ∀ (b : (Δ[0] : SSet.{u + 1}) ⟶ baseMappingAmbient S Y),
+        let d := sliceBandPullbackData hX g_slice A_S.val (fiberTargetEdgeOfVertex b)
+        letI := d.cartesianMonoidal
+        ∀ (φ : HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ α)) ⟶
+            HomotopyCategory.mk (d.pullback.functor.app (op ⦋0⦌) g_slice))
+          (hIso : IsIso φ),
+          let c_u := (existsUnique_unbandedGerbesComponent_postcompCartSquare_of_isIso hX (m + 1)
+            α g_slice b d.pullback f_u g_u hf_A hg_A φ hIso).choose
+          isFixedBandComponent (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm)) f_A g_A c_u ↔
+            inducedSliceEndOfBanding d.geometricMorphism.sourceTopos A_S hqKS hlimKS hKS₁ hKS₂
+              d.cone_base d.cone_limit d.firstLeg_eq d.secondLeg_eq bandK_S
+              (gerbeBanding_slicePullback hX d.pullback d.geometricMorphism d.inverseImage_eq
+                hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂
+                A_S hAS A_Y hAY g_slice hqgY hlimgY hgY₁ hgY₂ bandg
+                d.cone_base d.cone_limit d.firstLeg_eq d.secondLeg_eq (cartSliceGS := d.cartesianMonoidal)) φ = 𝟙 _) :
+    letI : (sliceAt X S).Quasicategory := quasicategory_simplicialOvercategory _
+    letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+    let ht_α : IsFinal (sliceAt X S)
+        (SSet.yonedaEquiv (UndercategoryMappingFiber.sourcePoint ≫ α)) := by
+      rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id S
+    let bandK_S :
+        letI : GrpObj (HomotopyCategory.mk A_S.val) :=
+          hAS.symm ▸ constantSliceGrpObj hqS hlimS hS₁ hS₂
+        GerbeBanding (isInfinityTopos_simplicialOvercategory hX S) m
+          (SSet.yonedaEquiv (targetPoint ≫ α)) A_S hqKS hlimKS hKS₁ hKS₂ :=
+      gerbeBandingCastGrp πS.sourceTopos
+        (grpObjOfDiscreteIso_constantSlice_eq hX πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+        (canonicalGerbeBandingOfPointIso πS.sourceTopos m ht_α hu_α A_S
+          (commGrpInverseImage πS A_comm)
+          (constantSliceDiscreteIso πS adjS A A_comm U_A_iso hqS hlimS hS₁ hS₂ A_S hAS)
+          hqKS hlimKS hKS₁ hKS₂ (edgeOfArrowShape α) piK_S Pα iso_α hiso_α)
+    let g := (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice
+    let q_arr : arrowMappingAmbient α g ⟶
+        leftMappingSpace
+          ((bandedGerbesIncl (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm))).app (op ⦋0⦌) f_A)
+          ((bandedGerbesIncl (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm))).app (op ⦋0⦌) g_A) :=
+      arrowMappingAmbientToLeftMapping α g ≫
+        (eqToIso (congrArg₂ leftMappingSpace hf_A.symm hg_A.symm)).hom
+    let Q_arr := arrowIdentityBandPred hX hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY
+      α g_slice hqKS hlimKS hKS₁ hKS₂ hqgY hlimgY hgY₁ hgY₂ bandK_S bandg
+    let P_banded : π₀ (arrowMappingAmbient α g) → Prop :=
+      fun c ↦ isBandedPullbackSquareComponent (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm))
+        f_A g_A (mapπ₀ q_arr c)
+    (∀ c, P_banded c ↔ compositionSummandOfHomPred (sectionArrow α) g Q_arr c) ∧
+    HasSimplicialHomotopyInverse
+      (bandedGerbesMappingSummandComparison hX (m + 1) χ (Over.forget (finalBandObject hX ht_X A_comm))
+        f_A g_A q_arr) ∧
+    HasSimplicialHomotopyInverse
+      ((LeanFormalizations.Quasicategories.componentSubcomplex P_banded).ι ≫ arrowPrecompositionMap α g ≫
+        arrowMappingBaseToSourceMapping α hα₀ g) ∧
+    ∃ e : leftMappingSpace f_A g_A ⟶ leftMappingSpace S ((arrowEndpoint X 0).app (op ⦋0⦌) g),
+      HasSimplicialHomotopyInverse e :=
+  exists_fixedBandMappingSpaceEquiv_lemma_7_2_2_25 hX m πS adjS A A_comm U_A_iso
+    hqS hlimS hS₁ hS₂ hqY hlimY hY₁ hY₂ A_S hAS A_Y hAY α hα₀ hu_α hqKS hlimKS hKS₁ hKS₂
+    piK_S Pα iso_α hiso_α g_slice hg hqgY hlimgY hgY₁ hgY₂ bandg
+    (finalBandObject hX ht_X A_comm) χ f_A g_A hf_A hg_A hχ_compat
+
+end FixedBandMappingEquivalence
 
 end
 
