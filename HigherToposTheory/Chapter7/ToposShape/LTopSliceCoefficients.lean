@@ -7,7 +7,7 @@ import HigherToposTheory.Chapter2.CartesianFibrations
 import HigherToposTheory.Chapter2.CartesianMappingFibers
 import HigherToposTheory.Chapter2.LeftFibrationEquivalences
 import HigherToposTheory.Chapter2.OvercategoryRightFibration
-import HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
+import all HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
 import HigherToposTheory.Chapter2.RightMappingComparison
 import HigherToposTheory.Chapter2.StrongFinality
 import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
@@ -1881,16 +1881,115 @@ private theorem isInverseImageCoeffVertex_fiber_edge (X : SSet.{u + 1})
   exact ⟨fun ⟨a, b⟩ ↦ ⟨hEq.preservesSmallColimits_iff.1 a, hEq.isLeftExact_iff.1 b⟩,
     fun ⟨a, b⟩ ↦ ⟨hEq.preservesSmallColimits_iff.2 a, hEq.isLeftExact_iff.2 b⟩⟩
 
-set_option maxHeartbeats 400000 in
-/-- **Theorem A.** For every `u`-small ∞-topos `X`, the point overcategory `(LTop.{u}.op)_{/ v_X^op}`
-is connected by a `RightFibrationZigzag` over `(LTop.{u}).op` to the inverse-image coefficient
-right fibration `lTopInverseImageCoeffProj X : lTopInverseImageCoeffSub X ⟶ LTopᵒᵖ`. -/
-theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff (X : SSet.{u + 1})
+private def vertexRestrictionInclusion {S : SSet.{v}} (P : Over S) (Pred : P.left _⦋0⦌ → Prop) :
+    Over.mk ((vertexSubcomplex P.left Pred).ι ≫ P.hom) ⟶ P :=
+  Over.homMk (vertexSubcomplex P.left Pred).ι rfl
+
+private theorem exists_vertexRestrictionMap {S : SSet.{v}} {P Q : Over S}
+    (hP : rightFibrations P.hom) (hQ : rightFibrations Q.hom)
+    (f : P ⟶ Q) (hf : RightFibrationPointwiseEquivalence f)
+    (PredP : P.left _⦋0⦌ → Prop) (PredQ : Q.left _⦋0⦌ → Prop)
+    (hPredQ : ∀ (e : Q.left _⦋1⦌),
+      Q.hom.app (op ⦋1⦌) e = Q.hom.app (op ⦋1⦌) (Q.left.σ 0 (Q.left.δ 1 e)) →
+      (PredQ (Q.left.δ 1 e) ↔ PredQ (Q.left.δ 0 e)))
+    (hMatch : ∀ x : P.left _⦋0⦌, PredP x ↔ PredQ (f.left.app (op ⦋0⦌) x)) :
+    let P' := Over.mk ((vertexSubcomplex P.left PredP).ι ≫ P.hom)
+    let Q' := Over.mk ((vertexSubcomplex Q.left PredQ).ι ≫ Q.hom)
+    ∃ f' : P' ⟶ Q', RightFibrationPointwiseEquivalence f' ∧
+      f' ≫ vertexRestrictionInclusion Q PredQ = vertexRestrictionInclusion P PredP ≫ f := by
+  refine ⟨_, rightFibrationPointwiseEquivalence_vertexSubcomplex_of_matching
+    hP hQ f hf PredP PredQ hPredQ hMatch, ?_⟩
+  apply Over.OverMorphism.ext
+  have hRange : Subcomplex.range ((vertexSubcomplex P.left PredP).ι ≫ f.left) ≤
+      vertexSubcomplex Q.left PredQ := by
+    rintro ⟨d⟩ _ ⟨σ, rfl⟩ k
+    change PredQ (Q.left.map k.op (f.left.app (op d) σ.val))
+    rw [← NatTrans.naturality_apply f.left k.op σ.val]
+    exact (hMatch _).1 (σ.property k)
+  change Subcomplex.lift ((vertexSubcomplex P.left PredP).ι ≫ f.left) hRange ≫
+    (vertexSubcomplex Q.left PredQ).ι = _
+  exact Subcomplex.lift_ι _ hRange
+
+/-- A span of right fibrations and its restriction to subcomplexes, with
+the two specified commuting inclusion squares. -/
+private structure RestrictedRightFibrationSpan {S : SSet.{v}} {P Q P' Q' : Over S}
+    (i : P' ⟶ P) (j : Q' ⟶ Q) where
+  middle : Over S
+  restrictedMiddle : Over S
+  inclusion : restrictedMiddle ⟶ middle
+  left : middle ⟶ P
+  right : middle ⟶ Q
+  restrictedLeft : restrictedMiddle ⟶ P'
+  restrictedRight : restrictedMiddle ⟶ Q'
+  middleRightFibration : rightFibrations middle.hom
+  restrictedRightFibration : rightFibrations restrictedMiddle.hom
+  restrictedSourceRightFibration : rightFibrations P'.hom
+  leftEquivalence : RightFibrationPointwiseEquivalence left
+  rightEquivalence : RightFibrationPointwiseEquivalence right
+  restrictedLeftEquivalence : RightFibrationPointwiseEquivalence restrictedLeft
+  restrictedRightEquivalence : RightFibrationPointwiseEquivalence restrictedRight
+  leftSquare : restrictedLeft ≫ i = inclusion ≫ left
+  rightSquare : restrictedRight ≫ j = inclusion ≫ right
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem homotopicOver_postcompose {S : SSet.{v}} {P Q R : Over S}
+    {f g : P ⟶ Q} (H : SimplicialHomotopicOver f g) (r : Q ⟶ R) :
+    SimplicialHomotopicOver (f ≫ r) (g ≫ r) := by
+  simpa only [Category.id_comp] using homotopicOver_whisker (𝟙 P) r H
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem RestrictedRightFibrationSpan.exists_section_transport
+    {S T : SSet.{v}} {P Q P' Q' : Over S} {i : P' ⟶ P} {j : Q' ⟶ Q}
+    (R : RestrictedRightFibrationSpan i j) (d : T ⟶ S)
+    (s : Over.mk (𝟙 T) ⟶ (Over.pullback d).obj P') :
+    ∃ (m : Over.mk (𝟙 T) ⟶ (Over.pullback d).obj R.middle)
+      (t : Over.mk (𝟙 T) ⟶ (Over.pullback d).obj Q'),
+      SimplicialHomotopicOver (m ≫ (Over.pullback d).map R.left)
+        (s ≫ (Over.pullback d).map i) ∧
+      m ≫ (Over.pullback d).map R.right = t ≫ (Over.pullback d).map j := by
+  let U := Over.pullback d
+  let f := U.map R.restrictedLeft
+  have h₁ : rightFibrations (U.obj R.restrictedMiddle).hom :=
+    rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _) R.restrictedRightFibration
+  have h₂ : rightFibrations (U.obj P').hom :=
+    rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _) R.restrictedSourceRightFibration
+  have hf : RightFibrationPointwiseEquivalence f := rightFibrationPointwiseEquivalence_baseChange d
+    R.restrictedRightFibration R.restrictedSourceRightFibration R.restrictedLeftEquivalence
+  obtain ⟨g, _, H⟩ := ((rightFibrationPointwiseEquivalence_tfae f h₁ h₂).out 1 2).1 hf
+  let r := s ≫ g
+  refine ⟨r ≫ U.map R.inclusion, r ≫ U.map R.restrictedRight, ?_, ?_⟩
+  · have h : SimplicialHomotopicOver ((r ≫ f) ≫ U.map i) (s ≫ U.map i) := by
+      simpa only [r, Category.assoc, Category.comp_id] using homotopicOver_postcompose (H.precomp s) (U.map i)
+    have hC : U.map R.restrictedLeft ≫ U.map i = U.map R.inclusion ≫ U.map R.left := by
+      exact ((U.map_comp _ _).symm.trans (congrArg U.map R.leftSquare)).trans (U.map_comp _ _)
+    have hE : (r ≫ f) ≫ U.map i = (r ≫ U.map R.inclusion) ≫ U.map R.left :=
+      (Category.assoc _ _ _).trans ((congrArg (r ≫ ·) hC).trans (Category.assoc _ _ _).symm)
+    exact hE ▸ h
+  · have hC : U.map R.restrictedRight ≫ U.map j = U.map R.inclusion ≫ U.map R.right :=
+      ((U.map_comp _ _).symm.trans (congrArg U.map R.rightSquare)).trans (U.map_comp _ _)
+    exact (Category.assoc _ _ _).trans ((congrArg (r ≫ ·) hC.symm).trans (Category.assoc _ _ _).symm)
+
+private def lTopRestrictedCoefficientSpanType (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X) :=
+  let S := (LTop.{u} : SSet.{u + 2}).op
+  let B := catInfinity.{u + 1}.op
+  let q := lTopOppositeClassifier.{u}
+  let w := q.app (op ⦋0⦌) (lTopOpVertex X hX)
+  let π := simplicialOvercategoryProjection (SSet.const w : (Δ[0] : SSet.{u + 2}) ⟶ B)
+  let Q₁ : Over S := (Over.pullback q).obj (Over.mk π)
+  let Pred₁ : Q₁.left _⦋0⦌ → Prop := fun h ↦
+    isInverseImageOpEdge (overVertexEdge w ((pullback.fst π q).app (op ⦋0⦌) h))
+  let Q₃ : Over S := Over.mk (MarkedSSet.coefficientProjection
+    ((SSet.uliftFunctor.{u + 2, u + 1}).obj X.op) lTopMarkedFibration.{u})
+  RestrictedRightFibrationSpan (vertexRestrictionInclusion Q₁ Pred₁)
+    (vertexRestrictionInclusion Q₃ (isInverseImageCoeffVertex X))
+
+set_option maxHeartbeats 600000 in
+private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span (X : SSet.{u + 1})
     (hX : IsInfinityTopos.{u, u + 1} X) :
     RightFibrationZigzag
       (Over.mk (simplicialOvercategoryProjection
         (SSet.const (lTopOpVertex X hX) : (Δ[0] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op)))
-      (Over.mk (lTopInverseImageCoeffProj X)) := by
+      (Over.mk (lTopInverseImageCoeffProj X)) ∧ Nonempty (lTopRestrictedCoefficientSpanType X hX) := by
   let S := (LTop.{u} : SSet.{u + 2}).op
   let B := catInfinity.{u + 1}.op
   let q := lTopOppositeClassifier.{u}
@@ -2075,18 +2174,18 @@ theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff (X : SSet.{u + 1
       hEqH.isLeftExact_iff.2 (hf0.2.comp hg0.2)⟩
   have hR_P1 : rightFibrations P₁.hom := rightFibrations_vertexSubcomplex_comp hR_Q1 (hPredClosed _)
   have hR_P2 : rightFibrations P₂.hom := rightFibrations_vertexSubcomplex_comp hR_Q2 (hPredClosed _)
-  -- Bridge 3: `P₂ ⟶ P₃` via `lTopCoeffComparison X hX`
-  have hZig23 : RightFibrationZigzag P₂ P₃ := by
-    let Q₃ : Over S := Over.mk (MarkedSSet.coefficientProjection K lTopMarkedFibration.{u})
-    have hR_Q3 : rightFibrations Q₃.hom :=
-      MarkedSSet.rightFibrations_coefficientProjection K lTopMarkedFibration.{u} rlp_lTopMarkedFibration.{u}
-    have hPW := rightFibrationPointwiseEquivalence_vertexSubcomplex_of_matching hR_Q2 hR_Q3
-      (lTopCoeffComparison X hX) (rightFibrationPointwiseEquivalence_lTopCoeffComparison X hX)
-      Pred₂ (isInverseImageCoeffVertex X) (isInverseImageCoeffVertex_fiber_edge X hX)
+  let Q₃ : Over S := Over.mk (MarkedSSet.coefficientProjection K lTopMarkedFibration.{u})
+  let Pred₃ := isInverseImageCoeffVertex X
+  have hR_Q3 : rightFibrations Q₃.hom :=
+    MarkedSSet.rightFibrations_coefficientProjection K _ rlp_lTopMarkedFibration.{u}
+  obtain ⟨f₂₃, hf₂₃, hf₂₃_comm⟩ :=
+    exists_vertexRestrictionMap hR_Q2 hR_Q3 (lTopCoeffComparison X hX)
+      (rightFibrationPointwiseEquivalence_lTopCoeffComparison X hX)
+      Pred₂ Pred₃ (isInverseImageCoeffVertex_fiber_edge X hX)
       (fun h ↦ (isInverseImageCoeffVertex_lTopCoeffComparison_iff X hX h).symm)
-    exact .of_pointwise hR_P2 hR_P3 _ hPW
-  -- Bridge 2: `P₁ ← P₁₂ → P₂` via an equivalence edge `eX : q(vX) ≃ wC` in `B = Cat∞ᵒᵖ`
-  have hZig12 : RightFibrationZigzag P₁ P₂ := by
+  have hZig23 : RightFibrationZigzag P₂ P₃ := .of_pointwise hR_P2 hR_P3 f₂₃ hf₂₃
+  -- Bridge 2 uses the equivalence between the two opposite coefficient vertices.
+  have hZig12 : RightFibrationZigzag P₁ P₂ ∧ Nonempty (lTopRestrictedCoefficientSpanType X hX) := by
     have hHomVert : AreHomotopic
         (SSet.const (q.app (op ⦋0⦌) vX) : (Δ[0] : SSet.{u + 2}) ⟶ B)
         (SSet.const wC) := by
@@ -2248,18 +2347,25 @@ theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff (X : SSet.{u + 1
       dsimp only [Pred₁₂] at he ⊢
       rw [hδ1]; rw [hδ0] at he
       exact hPredClosed _ e1 he
-    have hPW1 : RightFibrationPointwiseEquivalence _ :=
-      rightFibrationPointwiseEquivalence_vertexSubcomplex_of_matching hR_Q12 hR_Q1
-        ((Over.pullback q).map toSrc_B) hPW_src Pred₁₂ Pred₁
-        (fun e hDeg ↦ isInverseImageOpEdge_pullback_overcategory_fiber_edge q _ e hDeg)
-        (fun _ ↦ Iff.rfl)
-    have hPW2 : RightFibrationPointwiseEquivalence _ :=
-      rightFibrationPointwiseEquivalence_vertexSubcomplex_of_matching hR_Q12 hR_Q2
-        ((Over.pullback q).map toTgt_B) hPW_tgt Pred₁₂ Pred₂
-        (fun e hDeg ↦ isInverseImageOpEdge_pullback_overcategory_fiber_edge q _ e hDeg)
-        hMatch12
-    exact (RightFibrationZigzag.of_pointwise hR_P12 hR_P1 _ hPW1).symm.trans
-      (RightFibrationZigzag.of_pointwise hR_P12 hR_P2 _ hPW2)
+    let f₁ := (Over.pullback q).map toSrc_B
+    let f₂ := (Over.pullback q).map toTgt_B
+    obtain ⟨f₁', hf₁', hc₁⟩ := exists_vertexRestrictionMap hR_Q12 hR_Q1
+      f₁ hPW_src Pred₁₂ Pred₁
+      (fun e hDeg ↦ isInverseImageOpEdge_pullback_overcategory_fiber_edge q _ e hDeg)
+      (fun _ ↦ Iff.rfl)
+    obtain ⟨f₂', hf₂', hc₂⟩ := exists_vertexRestrictionMap hR_Q12 hR_Q2
+      f₂ hPW_tgt Pred₁₂ Pred₂
+      (fun e hDeg ↦ isInverseImageOpEdge_pullback_overcategory_fiber_edge q _ e hDeg)
+      hMatch12
+    refine ⟨(RightFibrationZigzag.of_pointwise hR_P12 hR_P1 f₁' hf₁').symm.trans
+      (RightFibrationZigzag.of_pointwise hR_P12 hR_P2 f₂' hf₂'), ?_⟩
+    refine ⟨⟨Q₁₂, P₁₂, vertexRestrictionInclusion Q₁₂ Pred₁₂,
+      f₁, f₂ ≫ lTopCoeffComparison X hX, f₁', f₂' ≫ f₂₃,
+      hR_Q12, hR_P12, hR_P1, hPW_src, ?_, hf₁', ?_, hc₁, ?_⟩⟩
+    · exact rightFibrationPointwiseEquivalence_comp hR_Q12 hR_Q2 hR_Q3 hPW_tgt
+        (rightFibrationPointwiseEquivalence_lTopCoeffComparison X hX)
+    · exact rightFibrationPointwiseEquivalence_comp hR_P12 hR_P2 hR_P3 hf₂' hf₂₃
+    · rw [Category.assoc, hf₂₃_comm, ← Category.assoc, hc₂, Category.assoc]
   -- Bridge 1: `P₀ ⟶ P₁` via `q : S ⟶ B`
   have hZig01 : RightFibrationZigzag P₀ P₁ := by
     let postQ : simplicialOvercategory (SSet.const vX : (Δ[0] : SSet.{u + 2}) ⟶ S) ⟶
@@ -2747,7 +2853,19 @@ theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff (X : SSet.{u + 1
       (hasSimplicialHomotopyInverse_of_isIso e0.inv) hCompHE
     exact hasSimplicialHomotopyInverse_of_comp_right_v
       (hasSimplicialHomotopyInverse_of_isIso e1.hom) h2
-  exact hZig01.trans (hZig12.trans hZig23)
+  exact ⟨hZig01.trans (hZig12.1.trans hZig23), hZig12.2⟩
+
+set_option maxHeartbeats 400000 in
+/-- **Theorem A.** For every `u`-small ∞-topos `X`, the point overcategory `(LTop.{u}.op)_{/ v_X^op}`
+is connected by a `RightFibrationZigzag` over `(LTop.{u}).op` to the inverse-image coefficient
+right fibration `lTopInverseImageCoeffProj X : lTopInverseImageCoeffSub X ⟶ LTopᵒᵖ`. -/
+theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff (X : SSet.{u + 1})
+    (hX : IsInfinityTopos.{u, u + 1} X) :
+    RightFibrationZigzag
+      (Over.mk (simplicialOvercategoryProjection
+        (SSet.const (lTopOpVertex X hX) : (Δ[0] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op)))
+      (Over.mk (lTopInverseImageCoeffProj X)) := by
+  exact (rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span X hX).1
 
 /-! ### Spaces corollary: `lTopInverseImageCoeffProj spaces.{u}` is a trivial Kan fibration -/
 
