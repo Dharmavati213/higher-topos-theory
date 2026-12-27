@@ -45,17 +45,11 @@ variable {X Y : Type (u + 1)} [TopologicalSpace X] [TopologicalSpace Y]
 
 /-- The largest open of the target whose inverse image is contained in `U`. -/
 def openOfFibersIn (p : C(X, Y)) (hp : IsClosedMap p) (U : Opens X) : Opens Y :=
-  ⟨(p '' (U : Set X)ᶜ)ᶜ, (hp _ U.isOpen.isClosed_compl).isOpen_compl⟩
+  ⟨Set.kernImage p U, isClosedMap_iff_kernImage.1 hp U.isOpen⟩
 
 theorem le_openOfFibersIn_iff (p : C(X, Y)) (hp : IsClosedMap p) (U : Opens X) (V : Opens Y) :
-    V ≤ openOfFibersIn p hp U ↔ preimageOpens p V ≤ U := by
-  classical
-  constructor
-  · intro h x hx
-    by_contra hxU
-    exact h hx ⟨x, hxU, rfl⟩
-  · rintro h y hy ⟨x, hx, rfl⟩
-    exact hx (h hy)
+    V ≤ openOfFibersIn p hp U ↔ preimageOpens p V ≤ U :=
+  (Set.preimage_kernImage (f := p) (V : Set Y) (U : Set X)).symm
 
 /-- The direct image of the open subterminal of `U` is the open subterminal of
 the locus of fibers contained in `U`. -/
@@ -136,12 +130,9 @@ theorem isIso_counit_openSubterminal_iff (p : C(X, Y)) (hp : IsClosedMap p)
   constructor
   · intro hUV x x' h hx
     have hxV : x ∈ V := hUV.symm ▸ hx
-    change p x ∈ openOfFibersIn p hp U at hxV
-    exact hVU (show p x' ∈ openOfFibersIn p hp U from h ▸ hxV)
+    exact hxV h.symm
   · intro h
-    apply le_antisymm hVU
-    rintro x hx ⟨x', hx', heq⟩
-    exact hx' (h heq.symm hx)
+    exact le_antisymm hVU fun _ hx _ heq ↦ h heq.symm hx
 
 end ClosedMap
 

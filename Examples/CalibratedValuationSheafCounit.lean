@@ -3,6 +3,8 @@ module
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
 import HigherToposTheory.Chapter7.GaussPolynomialCompletion
+import HigherToposTheory.Chapter7.PointFiberSheafCounit
+import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import all HigherToposTheory.Chapter7.GaussInfinityValuationErratum
 
@@ -13,7 +15,8 @@ On the bounded Gauss fiber of the 2-adic Tate disk, the rank-one Gauss point bel
 to the rational open `|T| ≥ 1`, while the bounded origin refinement is excluded.
 Both carry the same calibrated seminorm. The space-valued counit for the calibrated
 point map is therefore invertible on the whole-fiber subterminal and fails to be
-invertible on the subterminal of this rational open.
+invertible on the subterminal of this rational open. The same behavior is detected by
+the actual counit after passing to the point square over the Gauss seminorm.
 -/
 
 open CategoryTheory Set Topology TopologicalSpace SSet NNReal
@@ -106,7 +109,9 @@ private theorem point_eta_eq_origin : calibration.point (etaBounded 2) = calibra
     ((fiberValuation_calibratedSeminorm 2 (etaPoint 2) f).trans
       (fiberValuation_calibratedSeminorm 2 originPoint f).symm)
 
-private abbrev p := uliftContinuousMap.{0, 1} (calibration.pointMap rationalTopology_fiber)
+private abbrev gaussMap := calibration.pointMap rationalTopology_fiber
+
+private abbrev p := uliftContinuousMap.{0, 1} gaussMap
 
 private def adjunction :
     mapHomotopyCategory (sheafPullback p) ⊣ mapHomotopyCategory (sheafDirectImage p spaces.{0}) :=
@@ -119,6 +124,65 @@ private theorem gaussCounitMoving :
   have h := calibration.isIso_pointMap_counit_openSubterminal_iff rationalTopology_fiber adjunction
   exact ⟨(h ⊤).2 (by simp), fun hc ↦ origin_notMem_chart ((h chart).1 hc
     point_eta_eq_origin eta_mem_chart)⟩
+
+open _root_.HigherToposTheory.ClassicalProperBaseChangeBridge (pointInclusion fiberInclusion fiberToPoint)
+open _root_.HigherToposTheory.CellLikeFiberVsToposComparison
+  (isToposCellLikeMap_of_homeomorph isToposCellLikeMap_iff)
+
+private abbrev gaussPoint := calibration.point (etaBounded 2)
+
+private abbrev i := uliftContinuousMap.{0, 1} (fiberInclusion gaussMap gaussPoint)
+private abbrev j := uliftContinuousMap.{0, 1} (pointInclusion gaussPoint)
+private abbrev r := uliftContinuousMap.{0, 1} (fiberToPoint gaussMap gaussPoint)
+
+private def adjI :
+    mapHomotopyCategory (sheafPullback i) ⊣ mapHomotopyCategory (sheafDirectImage i spaces.{0}) :=
+  (sheafPullback_isLeftAdjoint i).nonempty_adjunction.some
+
+private def adjJ :
+    mapHomotopyCategory (sheafPullback j) ⊣ mapHomotopyCategory (sheafDirectImage j spaces.{0}) :=
+  (sheafPullback_isLeftAdjoint j).nonempty_adjunction.some
+
+private def adjR :
+    mapHomotopyCategory (sheafPullback r) ⊣ mapHomotopyCategory (sheafDirectImage r spaces.{0}) :=
+  (sheafPullback_isLeftAdjoint r).nonempty_adjunction.some
+
+private def fiberCounitWithMate (U : Opens (ULift.{1} Fiber)) :=
+  let F := HomotopyCategory.mk (openSubterminal.{0} U)
+  (mapHomotopyCategory (sheafPullback r)).map
+      ((pushPullTransform adjJ adjI (pointFiberDirectImageIso gaussMap gaussPoint).hom).app F) ≫
+    adjR.counit.app ((mapHomotopyCategory (sheafPullback i)).obj F)
+
+private theorem gaussFiberCounitMoving :
+    IsIso (fiberCounitWithMate ⊤) ∧ ¬ IsIso (fiberCounitWithMate chart) := by
+  let e := (IsEmbedding.subtypeVal :
+      IsEmbedding (fiberInclusion gaussMap gaussPoint)).toHomeomorphOfSurjective (by
+    intro x
+    have hx : gaussMap x = gaussPoint := by
+      apply Subtype.ext
+      funext f
+      exact congrArg (fun t : ℝ≥0 ↦ (t : ℝ))
+        ((fiberValuation_calibratedSeminorm 2 x.val f).trans
+          (fiberValuation_calibratedSeminorm 2 (etaPoint 2) f).symm)
+    exact ⟨⟨x, hx⟩, rfl⟩)
+  have he : (e : C(_, _)) = fiberInclusion gaussMap gaussPoint :=
+    ContinuousMap.ext fun _ ↦ rfl
+  have hFF : SimplicialMap.IsFullyFaithful (sheafPullback i) := by
+    change SimplicialMap.IsFullyFaithful
+      (sheafPullback (uliftContinuousMap.{0, 1} (fiberInclusion gaussMap gaussPoint)))
+    rw [← he]
+    exact ((isToposCellLikeMap_iff _).1 (isToposCellLikeMap_of_homeomorph e)).2
+  let : (mapHomotopyCategory (sheafPullback i)).ReflectsIsomorphisms :=
+    hFF.ordinary.some.reflectsIsomorphisms
+  have h (U : Opens (ULift.{1} Fiber)) : IsIso (fiberCounitWithMate U) ↔
+      IsIso (adjunction.counit.app (HomotopyCategory.mk (openSubterminal U))) := by
+    unfold fiberCounitWithMate
+    dsimp only
+    rw [pointFiber_counit gaussMap gaussPoint adjunction adjI adjJ adjR]
+    rw [isIso_comp_left_iff]
+    exact ⟨fun _ ↦ isIso_of_reflects_iso _ (mapHomotopyCategory (sheafPullback i)),
+      fun _ ↦ inferInstance⟩
+  exact ⟨(h ⊤).2 gaussCounitMoving.1, fun hc ↦ gaussCounitMoving.2 ((h chart).1 hc)⟩
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
