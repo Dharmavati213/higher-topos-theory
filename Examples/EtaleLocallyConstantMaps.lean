@@ -1,6 +1,9 @@
 module
 
 import HigherToposTheory.Chapter1.SpacesComponents
+public import HigherToposTheory.Chapter1.RealizedAdditiveCircle
+import HigherToposTheory.Chapter1.RealizedLiftingTests
+import LeanFormalizations.Quasicategories.FilteredUniverse
 import HigherToposTheory.Chapter6.SiteSheafUniversalProperty
 public import HigherToposTheory.Chapter6.SliceTautologicalArrow
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
@@ -162,6 +165,41 @@ public theorem exists_moving_twoPoint_constant_map :
     let i := eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp _ _)).symm ≪≫ i₀
     refine ⟨a, π, qU, i, hπ, ?_⟩
     exact (i.hom.naturality (homMk a)).symm.trans (congrArg (· ≫ i.hom.app K) hMap.symm)
+
+open CategoryTheory.MonoidalClosed HigherToposTheory.FilteredDiagonalBaseChange
+open LeanFormalizations.Quasicategories (kanReplacement kanReplacementUnit
+  kanComplex_kanReplacement anodyneExtensions_kanReplacementUnit nonDegenerate_ulift_iff)
+
+/-- The finite simplicial circle presents a compact space. In the slice of spaces over two
+points, the canonical right mate for the diagonal indexed by this circle is invertible. -/
+public theorem circle_diagonal_comparison_over_two_points :
+    let J := (SSet.uliftFunctor.{1, 0}).obj simplicialCircle
+    IsCompactObject.{1, 0} (spaces.ofKan
+      ⟨kanReplacement.obj simplicialCircle, kanComplex_kanReplacement simplicialCircle⟩) ∧
+    ∃ (q : GeometricMorphism.{0, 1} (sliceOver two) spaces.{0})
+      (RS : ((ihom J).obj spaces.{0}).HomotopyCategory ⥤ spaces.{0}.HomotopyCategory)
+      (RY : ((ihom J).obj (sliceOver two)).HomotopyCategory ⥤ (sliceOver two).HomotopyCategory)
+      (aS : mapHomotopyCategory (diagonalFunctor J spaces.{0}) ⊣ RS)
+      (aY : mapHomotopyCategory (diagonalFunctor J (sliceOver two)) ⊣ RY),
+      IsQuasicategoryLeftAdjoint (sliceProj two) q.inverseImage ∧
+      IsIso (rightMate aS aY (leftSquareIso J q.inverseImage).inv) := by
+  let J := (SSet.uliftFunctor.{1, 0}).obj simplicialCircle
+  have hZ : simplicialCircle.Finite := by
+    change (coequalizer (stdSimplex.δ (0 : Fin 2)) (stdSimplex.δ (1 : Fin 2))).Finite
+    exact SSet.finite_of_epi (coequalizer.π _ _)
+  have : J.Finite := ⟨Finite.of_surjective (α := simplicialCircle.N)
+    (fun s ↦ SSet.N.mk (ULift.up s.simplex)
+      ((nonDegenerate_ulift_iff simplicialCircle s.simplex).2 s.nonDegenerate))
+    (fun s ↦ ⟨SSet.N.mk s.simplex.down
+      ((nonDegenerate_ulift_iff simplicialCircle s.simplex.down).1 s.nonDegenerate), rfl⟩)⟩
+  let : FunctorToTypes.Small.{0} J := fun _ ↦ small_of_injective ULift.down_injective
+  let X : KanCat.{0} := ⟨kanReplacement.obj simplicialCircle, kanComplex_kanReplacement simplicialCircle⟩
+  have hX := @isCompactObject_spaces_of_finite simplicialCircle hZ X (kanReplacementUnit.app simplicialCircle)
+    (simplicialGeometricWeakEquivalences_of_anodyneExtensions
+      (anodyneExtensions_kanReplacementUnit simplicialCircle))
+  obtain ⟨q, hq, -⟩ := isInfinityTopos_spaces.exists_geometricMorphism_slice two
+  obtain ⟨RS, RY, aS, aY, hmate⟩ := exists_finiteDiagonalAdjunctions_with_isIso_mate q J
+  exact ⟨hX, q, RS, RY, aS, aY, hq, hmate⟩
 
 end
 
