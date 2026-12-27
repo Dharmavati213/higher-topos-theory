@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
+import HigherToposTheory.Chapter4.StrictificationTransfiniteLifts
 import HigherToposTheory.Chapter1.WalkingArrowProductNoncofibrancy
 import HigherToposTheory.Chapter1.EnrichedModelCategories
 import HigherToposTheory.Chapter1.ModelCategoryAxioms
@@ -322,6 +323,55 @@ theorem movingWeightedSpan_no_small_detector :
   have h := @detect WalkingSpan.left
   rw [hEq] at h
   exact no_small_detector_for_weak_maps_to_top G hG h
+
+/-- The countable extension still gives a strict bifibrant factorization in
+this model, where the actual target admits no small fibrancy detector. A
+singleton in the colimit lies in a stage, which suffices for lifting any
+nonempty value onto its target. -/
+theorem movingWeightedSpan_countableLiftExtension :
+    ∃ (H : WalkingSpan ⥤ L) (i : weighted.strict ⟶ H) (p : H ⟶ chosen.target),
+      i ≫ p = chosen.η ∧
+      (∀ j, trivialCofibrations L (i.app j) ∧ IsIso (p.app j) ∧
+        IsCofibrant (H.obj j) ∧ IsFibrant (H.obj j)) ∧
+      IsEmpty (H.obj WalkingSpan.left ≅ H.obj WalkingSpan.zero) := by
+  obtain ⟨H, i, p, T, fac, hi, hLift⟩ := exists_transfiniteLiftExtension chosen.η ℕ
+  have hpWeak (j : WalkingSpan) : WeakEquivalence (p.app j) := by
+    let := ((mem_trivialCofibrations_iff _).1 (hi j)).2
+    let := chosen.weakEquivalence j
+    exact weakEquivalence_of_precomp_of_fac (NatTrans.congr_app fac j)
+  have hpIso (j : WalkingSpan) : IsIso (p.app j) := by
+    suffices hback : chosen.target.obj j ≤ H.obj j from
+      ⟨⟨hback.hom, Subsingleton.elim _ _, Subsingleton.elim _ _⟩⟩
+    by_cases h : (H.obj j).Nonempty
+    · obtain ⟨x, hx⟩ := h
+      let F := T.F ⋙ (evaluation WalkingSpan L).obj j
+      have hc := isColimitOfPreserves ((evaluation WalkingSpan L).obj j) T.isColimit
+      let U : L := ⋃ n : ℕ, F.obj n
+      have upper : U ∈ upperBounds (Set.range F.obj) := by
+        rintro _ ⟨n, rfl⟩
+        exact Set.subset_iUnion (fun n ↦ F.obj n) n
+      have hsub : H.obj j ≤ U := (hc.desc (Preorder.coconeOfUpperBound F upper)).le
+      obtain ⟨n, hxn⟩ := Set.mem_iUnion.mp (hsub hx)
+      let a : point x ⟶ (T.F.obj n).obj j := (Set.singleton_subset_iff.2 hxn).hom
+      let g : point x ⟶ chosen.target.obj j :=
+        (Set.singleton_subset_iff.2 ((p.app j).le hx)).hom
+      have hg : trivialCofibrations L g :=
+        ⟨trivial, (weak_iff g).2 ⟨fun _ ↦ ⟨x, (p.app j).le hx⟩,
+          fun _ ↦ Set.singleton_nonempty x⟩⟩
+      obtain ⟨l, _, _⟩ := hLift n j g hg a (𝟙 _) ⟨Subsingleton.elim _ _⟩
+      exact l.le
+    · have hy : ¬ (chosen.target.obj j).Nonempty :=
+        fun hy ↦ h (((weak_iff _).1 (hpWeak j).mem).2 hy)
+      rw [Set.not_nonempty_iff_eq_empty.mp hy]
+      exact bot_le
+  refine ⟨H, i, p, fac, fun j ↦ ?_, ⟨fun e ↦ ?_⟩⟩
+  · let := hpIso j
+    let := chosen.fibrant j
+    exact ⟨hi j, hpIso j, allCofibrant _, isFibrant_of_fibration (p.app j)⟩
+  · obtain ⟨_, _, _, hmoves, _, _⟩ := movingWeightedSpan_no_small_detector
+    let := hpIso WalkingSpan.left
+    let := hpIso WalkingSpan.zero
+    exact hmoves.false ((asIso (p.app WalkingSpan.left)).symm ≪≫ e ≪≫ asIso (p.app WalkingSpan.zero))
 
 end
 
