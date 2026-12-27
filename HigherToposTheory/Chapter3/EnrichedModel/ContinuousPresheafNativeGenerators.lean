@@ -113,4 +113,76 @@ theorem IsExcellentModelCategory.boundedNativeGenerators_continuousPresheaves :
       (G true) (G false) hSourceC hBaseC hBaseJ hPreserve hCompare native hC hW μ hμ H hHSat hHpres
   exact ⟨hTests, hSat, hEndpoints⟩
 
+/-- For an original-small index, the generated homotopy-limit cone is a
+homotopy-limit cone in the supplied native enriched model. The same injective
+replacement works because the native tests descend at a lifted original rank. -/
+theorem IsExcellentModelCategory.isHomotopyLimit_continuousPresheaves_of_nativeClasses
+    {K : Type w} [SmallCategory K] :
+    let V := (isContinuous.{w, max (w + 1) v} S ρ).FullSubcategory
+    let F := toContinuousPresheaves.{w, max (w + 1) v} S ρ
+    let M := EnrichedCat.{max (w + 1) v, (max (w + 1) v) + 1, max (w + 1) v} V
+    let L := changeBaseLift.{w, max (w + 1) v} F
+    letI := hS.isLocallyPresentable
+    letI := hS.isLocallyPresentable_enrichedCat
+    letI := hS.enrichedModel
+    letI := isLocallyPresentable_continuousPresheaves.{w, v} S ρ
+    letI := isLocallyPresentable_enrichedContinuousPresheaves.{w, u, v} hS ρ
+    letI : HasLimitsOfSize.{max (w + 1) v, max (w + 1) v} M := hasLimitsOfSize_of_isLocallyPresentable
+    letI : HasLimitsOfSize.{w, w} M := hasLimitsOfSizeShrink.{w, w, max (w + 1) v, max (w + 1) v} _
+    letI := (sharedSmallCore.{w, v} S ρ).imageModelStructure κ hκ G hG hleft hright hI hJ
+    letI := imageModelStructure_weakEquivalences_isMonoidal ρ
+      hS.weakEquivalences_isStableUnderFilteredColimits hS.preservesColimits_tensorLeft
+      κ hκ G hG hleft hright hI hJ
+    letI := preservesColimit_empty_tensorLeft.{w, v} S ρ hS.preservesColimits_tensorLeft
+    letI := preservesColimit_empty_tensorRight.{w, v} S ρ hS.preservesColimits_tensorLeft
+    ∀ (native : ModelCategory M)
+      (_ : letI := native; cofibrations M = enrichedCofibrations V)
+      (_ : letI := native; weakEquivalences M = enrichedWeakEquivalences V)
+      (core : SharedSmallCore.{w, max (w + 1) v} L)
+      (μ : Cardinal.{w}) [Fact μ.IsRegular] (hμ : core.rank ≤ μ)
+      (H : Bool → MorphismProperty (EnrichedCat.{w, u, w} S))
+      (hH : ∀ b, Small.{w} (H b).toSet)
+      (hL : ∀ b (g : (H b).toSet), IsCardinalPresentable g.val.left μ)
+      (hR : ∀ b (g : (H b).toSet), IsCardinalPresentable g.val.right μ)
+      (hI' : (H true).rlp = trivialFibrations (EnrichedCat.{w, u, w} S))
+      (hJ' : (H false).rlp = fibrations (EnrichedCat.{w, u, w} S))
+      {P : K ⥤ M} {c : Cone P},
+      (letI := core.imageModelStructure μ hμ H hH hL hR hI' hJ'; IsHomotopyLimit c) →
+        (letI := native; IsHomotopyLimit c) := by
+  dsimp only
+  intro native hC hW core μ _ hμ H hH hL hR hI' hJ' P c hc
+  let V := (isContinuous.{w, max (w + 1) v} S ρ).FullSubcategory
+  let F := toContinuousPresheaves.{w, max (w + 1) v} S ρ
+  let M := EnrichedCat.{max (w + 1) v, (max (w + 1) v) + 1, max (w + 1) v} V
+  let L := changeBaseLift.{w, max (w + 1) v} F
+  let := hS.isLocallyPresentable
+  let := hS.isLocallyPresentable_enrichedCat
+  let := hS.enrichedModel
+  let := isLocallyPresentable_continuousPresheaves.{w, v} S ρ
+  let := isLocallyPresentable_enrichedContinuousPresheaves.{w, u, v} hS ρ
+  let : HasLimitsOfSize.{max (w + 1) v, max (w + 1) v} M := hasLimitsOfSize_of_isLocallyPresentable
+  let : HasLimitsOfSize.{w, w} M := hasLimitsOfSizeShrink.{w, w, max (w + 1) v, max (w + 1) v} _
+  let generated := core.imageModelStructure μ hμ H hH hL hR hI' hJ'
+  let ν := Order.succ (max (max ρ μ) Cardinal.aleph0.{w})
+  let : Fact ν.IsRegular := ⟨Cardinal.isRegular_succ (le_max_right _ _)⟩
+  have hρν : ρ ≤ ν := le_trans (le_max_left _ _) (le_trans (le_max_left _ _) (Order.le_succ _))
+  have hμν : μ ≤ ν := le_trans (le_max_right _ _) (le_trans (le_max_left _ _) (Order.le_succ _))
+  obtain ⟨hTests, hSat, hBound⟩ := hS.boundedNativeGenerators_continuousPresheaves.{w, u, v}
+    ρ κ hκ G hG hleft hright hI hJ native hC hW ν hρν (H false) (hH false) hJ'
+    (fun a ↦ ⟨isCardinalPresentable_monotone _ hμν _ (hL false a),
+      isCardinalPresentable_monotone _ hμν _ (hR false a)⟩)
+  have hReflect := hS.reflects_nativeEnrichedTrivialCofibrations_continuousPresheaves.{w, v, u}
+    ρ κ hκ G hG hleft hright hI hJ native hC hW
+  have hPreserve : trivialCofibrations (EnrichedCat.{w, u, w} S) ≤
+      (letI := generated; (trivialCofibrations M).inverseImage L) :=
+    fun _ _ f hf ↦ (core.imageModelStructure_map_iff μ hμ H hH hL hR hI' hJ' f).2.2.2.1.2 hf
+  have hWeak : (letI := generated; weakEquivalences M) ≤ (letI := native; weakEquivalences M) := by
+    intro X Y f hf
+    rw [hW]
+    exact hS.imageModelStructure_weakEquivalences_le_enrichedWeakEquivalences_continuousPresheaves.{w, u, v}
+      ρ κ hκ G hG hleft hright hI hJ core μ hμ H hH hL hR hI' hJ' f hf
+  exact isHomotopyLimit_of_injectiveFibrancyComparison generated native hWeak
+    (fun hQ ↦ core.isInjectivelyFibrant_of_boundedNativeGenerators generated native ν
+      (hμ.trans hμν) _ hSat hBound hReflect hPreserve hQ) hc
+
 end HigherToposTheory.EnrichedModel
