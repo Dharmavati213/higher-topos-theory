@@ -34,7 +34,26 @@ This file exercises the exported theorems of
      `normalizedQuotientHomotopy_zero`, `normalizedQuotientHomotopy_one`,
      `normalizedQuotientHomotopy_over`, `normalizedQuotientHomotopy_fixes_section`, and
      `normalizedQuotientHomotopy_natural` along `(0 : Fin 3) ≤ 1`.
-5. **Negative controls at `P = Fin 3, p = 2`**:
+5. **Two-sided enriched-cone isomorphism**:
+   - `enrichedConeIso_fin3`: verifies `coherentRelativeConeIsoNormalForm`, its base/apex
+     compatibility (`coherentRelativeConeIsoNormalForm_base`,
+     `coherentRelativeConeIsoNormalForm_apex`), explicit inverse formula
+     (`coherentRelativeConeIsoNormalForm_inv`), and forward Hom identification
+     (`coherentRelativeConeIsoNormalForm_hom_forward`) on `P = Fin 3`.
+6. **Direct comparison with `SubdivisionCollapseQuotient` (`Q^n`), `SubdivisionQuotientDeformation`,
+   `MixedPathQuotient`, and `mixedHomWeight`**:
+   - `subdivisionComparison_fin3`: verifies `isPullback_finiteOrdinalStraighteningToSubdivision`,
+     pullback compatibility of the section and deformation cylinder
+     (`finiteOrdinalComparisonDeformation_section_comp_toSubdivision`,
+     `finiteOrdinalComparisonDeformation_homotopy_comp_toSubdivision`), and the universal simplex
+     generator comparisons (`straighteningSimplexValue_comp_toSubdivision`,
+     `straighteningSimplexValue_comp_toSubdivision_projection`) across all `p : Fin 3`.
+   - `subdivisionReachContrast_fin3`: shows that `j_2` (`q = 0`) is an isomorphism and epimorphism
+     onto `Q^2`, whereas `j_1` (`q = 1 ≠ 0`) is neither surjective on vertices nor an epimorphism
+     (`isIso_finiteOrdinalStraighteningToSubdivision_iff`,
+     `epi_finiteOrdinalStraighteningToSubdivision_iff`,
+     `surjective_vertices_finiteOrdinalStraighteningToSubdivision_iff`).
+7. **Negative controls at `P = Fin 3, p = 2`**:
    - `not_iso_nerve_fin3`: `St_φ(N([2])ᵒᵖ)(op 2)` is not isomorphic to `nerve D` for any small
      category `D` (in particular not `nerve (Fin 3)`), via
      `isEmpty_finiteOrdinalStraightening_iso_nerve`.
@@ -161,6 +180,88 @@ theorem homotopy_equations_fin3 :
     normalizedQuotientHomotopy_over.{u} 2 0,
     normalizedQuotientHomotopy_fixes_section.{u} 2 0,
     normalizedQuotientHomotopy_natural.{u} (by decide : (0 : Fin 3) ≤ 1)⟩
+
+/-- Two-sided enriched-cone isomorphism witness on `P = Fin 3`, exercising
+`coherentRelativeConeIsoNormalForm`, its base/apex/inverse formulas, and its forward Hom action. -/
+theorem enrichedConeIso_fin3 (p : Fin 3) :
+    (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).hom ≫
+        (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).inv = 𝟙 _ ∧
+      (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).inv ≫
+        (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).hom = 𝟙 _ ∧
+      coherentRelativeConeBase (𝟙 (nerve (Fin 3)).op) (ordinaryOppositeAugmentation (Fin 3)) ≫
+          (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).hom =
+        SimplicialPresheaf.Correspondence.inclusion
+          (finiteOrdinalNormalPresheaf (OrderIso.refl (Fin 3))) ∧
+      (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).inv =
+        SimplicialPresheaf.Correspondence.map
+            (finiteOrdinalStraighteningIso (OrderIso.refl (Fin 3))).inv ≫
+          coherentStraighteningEvaluation (𝟙 (nerve (Fin 3)).op)
+            (ordinaryOppositeAugmentation (Fin 3)) ∧
+      LeanFormalizations.Quasicategories.RightMappingComparison.homMap
+          (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).hom
+          (congrArg (fun k ↦ k.obj (op p))
+            (coherentRelativeConeIsoNormalForm_base (OrderIso.refl (Fin 3))))
+          (coherentRelativeConeIsoNormalForm_apex (OrderIso.refl (Fin 3))) =
+        (finiteOrdinalStraighteningValueIso (OrderIso.refl (Fin 3)) p).hom :=
+  ⟨(coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).hom_inv_id,
+    (coherentRelativeConeIsoNormalForm (OrderIso.refl (Fin 3))).inv_hom_id,
+    coherentRelativeConeIsoNormalForm_base (OrderIso.refl (Fin 3)),
+    coherentRelativeConeIsoNormalForm_inv (OrderIso.refl (Fin 3)),
+    coherentRelativeConeIsoNormalForm_hom_forward (OrderIso.refl (Fin 3)) p⟩
+
+/-- Moving comparison witness on `P = Fin 3` connecting `St_φ(N([2])ᵒᵖ)(op p)` and `α_p` to
+Shared's `SubdivisionCollapseQuotient` (`Q^2`), `SubdivisionQuotientDeformation`,
+`MixedPathQuotient.toQuotient`, and Book's `mixedHomWeight`. -/
+theorem subdivisionComparison_fin3 (p : Fin 3) :
+    IsPullback (finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) p)
+        (SimplicialPresheafDiagram.component
+          ((relativeNerveStraighteningComparison (Fin 3)).app (finiteOrdinalOver (P := Fin 3)))
+          (op p))
+        (subdivisionQuotientProjection.{0}.app ⦋2⦌)
+        (finiteOrdinalBaseToStdSimplex (OrderIso.refl (Fin 3)) p) ∧
+      (finiteOrdinalComparisonDeformation (OrderIso.refl (Fin 3)) p).sectionMap ≫
+          finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) p =
+        finiteOrdinalBaseToStdSimplex (OrderIso.refl (Fin 3)) p ≫
+          SubdivisionCollapseQuotient.sectionMap.{0} 2 ∧
+      (finiteOrdinalComparisonDeformation (OrderIso.refl (Fin 3)) p).homotopy ≫
+          finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) p =
+        (finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) p ▷ (Δ[1] : SSet.{0})) ≫
+          SubdivisionCollapseQuotient.deformation.{0} 2 ∧
+      straighteningSimplexValue (finiteOrdinalOver (P := Fin 3))
+          (finiteOrdinalIdSimplex (OrderIso.refl (Fin 3))) p ≫
+          finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) p =
+        MixedPathQuotient.toQuotient.{0} p.rev ∧
+      straighteningSimplexValue (finiteOrdinalOver (P := Fin 3))
+          (finiteOrdinalIdSimplex (OrderIso.refl (Fin 3))) p ≫
+          finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) p ≫
+          subdivisionQuotientProjection.{0}.app ⦋2⦌ ≫ (stdSimplex.opIso ⦋2⦌).inv =
+        mixedHomWeight.{0} p :=
+  ⟨isPullback_finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) p,
+    finiteOrdinalComparisonDeformation_section_comp_toSubdivision (OrderIso.refl (Fin 3)) p,
+    finiteOrdinalComparisonDeformation_homotopy_comp_toSubdivision (OrderIso.refl (Fin 3)) p,
+    straighteningSimplexValue_comp_toSubdivision (OrderIso.refl (Fin 3)) p,
+    straighteningSimplexValue_comp_toSubdivision_projection (OrderIso.refl (Fin 3)) p⟩
+
+/-- Moving contrast on `P = Fin 3`: `j_2` (`q = 0`) is an isomorphism and epimorphism onto `Q^2`,
+whereas `j_1` (`q = 1 ≠ 0`) fails surjectivity on vertices and is not an epimorphism. -/
+theorem subdivisionReachContrast_fin3 :
+    IsIso (finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) (2 : Fin 3)) ∧
+      Epi (finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) (2 : Fin 3)) ∧
+      ¬ Epi (finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3)) (1 : Fin 3)) ∧
+      ¬ Function.Surjective ((finiteOrdinalStraighteningToSubdivision (OrderIso.refl (Fin 3))
+        (1 : Fin 3)).app (op ⦋0⦌)) :=
+  ⟨(isIso_finiteOrdinalStraighteningToSubdivision_iff (OrderIso.refl (Fin 3)) (2 : Fin 3)).2
+      (by decide),
+    (epi_finiteOrdinalStraighteningToSubdivision_iff (OrderIso.refl (Fin 3)) (2 : Fin 3)).2
+      (by decide),
+    fun h ↦ by
+      have h0 := (epi_finiteOrdinalStraighteningToSubdivision_iff (OrderIso.refl (Fin 3))
+        (1 : Fin 3)).1 h
+      exact absurd h0 (by decide),
+    fun h ↦ by
+      have h0 := (surjective_vertices_finiteOrdinalStraighteningToSubdivision_iff
+        (OrderIso.refl (Fin 3)) (1 : Fin 3)).1 h
+      exact absurd h0 (by decide)⟩
 
 /-- **Negative control (non-nerve)**: `St_φ(N([2])ᵒᵖ)(op 2)` is not isomorphic to `nerve D` for any
 small category `D` (and in particular not to `nerve (Fin 3)`). -/

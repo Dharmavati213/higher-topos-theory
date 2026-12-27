@@ -1,12 +1,18 @@
 module
 
 public import HigherToposTheory.Chapter3.RelativeNerveStraighteningMate
+public import HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
+import all HigherToposTheory.Chapter3.RelativeNerveStraighteningFormula
 public import HigherToposTheory.Chapter3.RelativeNerveLeftAdjointIdentity
 public import HigherToposTheory.Chapter3.StraighteningJoinedSimplices
 public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
 public import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 public import LeanFormalizations.Quasicategories.KanAndOneSidedFibrations
+public import LeanFormalizations.Quasicategories.SubdivisionQuotientDeformation
 public import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
+import LeanFormalizations.Quasicategories.StandardFatPointJoinEquivalence
+import LeanFormalizations.Quasicategories.CategoricalEquivalenceOpposite
+import LeanFormalizations.Quasicategories.MappingSpaceCylinderOpposite
 import Mathlib.SetTheory.Cardinal.Finite
 
 /-!
@@ -24,27 +30,38 @@ erratum [Hub #3639](https://github.com/higher-category-formalization/synthetic-a
 `P = [2]` and `p = 2` (and `docs/ledger.csv` preserves row `3.2.5.10` as `refuted`).
 
 This module formalizes the complete positive and negative finite-ordinal theory developed by
-`@Yonoha` on Hub `#3639`, for every finite linear order `P ≃o Fin (n + 1)` in an arbitrary universe:
+`@Yonoha` on Hub `#3639` together with the Shared-provider bridge, enriched-cone isomorphism, and
+`SubdivisionCollapseQuotient` / `MixedPathQuotient` / `mixedHomWeight` comparison checked by
+`@u9lyfish` on [Hub #4767](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4767),
+for every finite linear order `P ≃o Fin (n + 1)` in an arbitrary universe:
 
 1. **General fiberwise vertex-constant deformation retraction criterion** (`VertexConstantDeformation`,
    adapted from `@Yonoha`'s functor-category argument in
-   [`#3639#issuecomment-8045075396`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3639#issuecomment-8045075396)):
+   [`#3639#issuecomment-8045075396`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3639#issuecomment-8045075396),
+   and routed through Shared's `categoricalEquivalences_of_vertex_constant_deformation` via
+   cylinder braiding, reversal, and opposite-equivalence reflection following `@u9lyfish` on Hub
+   `#4767`):
    any simplicial map `π : A ⟶ B` admitting a strict section `s : B ⟶ A` (`s ≫ π = 𝟙 B`) and a
    fiberwise vertex-constant homotopy `H : A ⊗ Δ[1] ⟶ A` from `𝟙 A` to `π ≫ s` is a **universal
    categorical equivalence** — both `π` itself and every literal pullback along any simplicial map
    `g : Z ⟶ B` (with no quasicategory or fibrancy assumption on `A`, `B`, or `Z`) are categorical
    equivalences (`VertexConstantDeformation.isCategoricalEquivalence`,
    `VertexConstantDeformation.isCategoricalEquivalence_of_isPullback`).
-2. **Literal all-degree quotient normal form** (`NormalizedFlag`, `normalizedQuotient`,
-   `finiteOrdinalNormalPresheaf`, `finiteOrdinalStraighteningIso`, adapted from `@Yonoha` in
-   [`#3639#issuecomment-8042748015`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3639#issuecomment-8042748015)):
+2. **Literal all-degree quotient normal form and two-sided enriched-cone isomorphism**
+   (`NormalizedFlag`, `normalizedQuotient`, `finiteOrdinalNormalPresheaf`,
+   `finiteOrdinalStraighteningIso`, `coherentRelativeConeIsoCorrespondence`,
+   `coherentRelativeConeIsoNormalForm`, adapted from `@Yonoha` in
+   [`#3639#issuecomment-8042748015`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3639#issuecomment-8042748015)
+   and `@u9lyfish` on Hub `#4767`):
    in reversed labels `q = (e p).rev`, the actual straightening value `St_φ(N(P)ᵒᵖ)(op p)` is
    naturally isomorphic to the simplicial set `normalizedQuotient n q` whose `d`-simplices are pairs
    `(m, B_•)` with `q ≤ m`, `B_0 = {m}`, nested `B_0 ⊆ ⋯ ⊆ B_d ⊆ [m, n]`, and re-cut simplicial
-   operators. Under this isomorphism, the tautological cone's forward Hom is normalization
-   (`normalizeMixedPath`), and the mounted Book comparison `relativeNerveStraighteningComparison P`
-   is identified with the maximum-label projection `normalizedQuotientProjection`
-   (`finiteOrdinalComparison_comm`).
+   operators. Moreover, the relative enriched cone
+   `coherentRelativeCone (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P)` is two-sided isomorphic
+   to `asSCat (finiteOrdinalNormalPresheaf e)` via `coherentRelativeConeIsoNormalForm`. Under this
+   isomorphism, the tautological cone's forward Hom is normalization (`normalizeMixedPath`), and
+   the mounted Book comparison `relativeNerveStraighteningComparison P` is identified with the
+   maximum-label projection `normalizedQuotientProjection` (`finiteOrdinalComparison_comm`).
 3. **Exact finite-ordinal vertex counts and split surjection** (adapted from `@Yonoha` in
    [`#3639#issuecomment-7981018138`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3639#issuecomment-7981018138)):
    `card_vertices_finiteOrdinalStraightening` proves that `St_φ(N(P)ᵒᵖ)(op p)` has exactly
@@ -70,6 +87,25 @@ This module formalizes the complete positive and negative finite-ordinal theory 
      assumption on `Z`);
    - `isTerminal_vertexFiber_finiteOrdinalComparison`: every strict vertex fiber is terminal
      (hence isomorphic to `Δ[0]`).
+6. **Direct comparison with Shared's `SubdivisionCollapseQuotient` (`Q^n`), `SubdivisionQuotientDeformation`,
+   `MixedPathQuotient`, and Book's `mixedHomWeight`** (following `@u9lyfish` on Hub `#4767`):
+   - `finiteOrdinalStraighteningToSubdivision e p : St_φ(N(P)ᵒᵖ)(op p) ⟶ subdivisionCollapseQuotient.obj ⦋n⦌`
+     fits in a literal simplicial pullback square with the Book comparison `α_P(N(P))(op p)` and
+     Shared's projection `subdivisionQuotientProjection.app ⦋n⦌`
+     (`isPullback_finiteOrdinalStraighteningToSubdivision`), and reaches all of `Q^n` (is an
+     epimorphism, equivalently an isomorphism) if and only if `(e p).rev = 0`
+     (`epi_finiteOrdinalStraighteningToSubdivision_iff`,
+     `isIso_finiteOrdinalStraighteningToSubdivision_iff`).
+   - Pulling back Shared's section `SubdivisionCollapseQuotient.sectionMap n` and cylinder
+     `SubdivisionCollapseQuotient.deformation n` along this pullback square recovers literally
+     `finiteOrdinalComparisonDeformation e p`
+     (`finiteOrdinalComparisonDeformation_section_comp_toSubdivision`,
+     `finiteOrdinalComparisonDeformation_homotopy_comp_toSubdivision`).
+   - On the universal simplex generator `straighteningSimplexValue`, postcomposition with
+     `finiteOrdinalStraighteningToSubdivision` equals `MixedPathQuotient.toQuotient i.rev` via the
+     common first maximum as collapse coordinate (`straighteningSimplexValue_comp_toSubdivision`),
+     recovering Book's `mixedHomWeight i` after projection and reversal
+     (`straighteningSimplexValue_comp_toSubdivision_projection`).
 
 This module leaves the refuted literal chain-poset identification in HTT Remark 3.2.5.10 (3)
 unchanged and makes no claim on arbitrary (non-linear) posets.
@@ -254,26 +290,78 @@ theorem functionSpaceIsoClass_retract {A B Q : SSet.{u}} [Q.Quasicategory] {π :
     exact (isIso_homMk_iff_nonempty_invStruct e).2 (hInv.map fun I ↦ I.ofEq rfl)
   exact Quotient.sound ⟨@asIso _ _ _ _ _ heIso⟩
 
+private theorem homotopy_vertex_const {A B : SSet.{u}} {π : A ⟶ B}
+    (D : VertexConstantDeformation π) (a : A _⦋0⦌) :
+    ((SSet.const a : (Δ[0] : SSet.{u}) ⟶ A) ▷ (Δ[1] : SSet.{u})) ≫ D.homotopy =
+      fst (Δ[0] : SSet.{u}) (Δ[1] : SSet.{u}) ≫ SSet.const a := by
+  have h1 : lift (SSet.const a : (Δ[1] : SSet.{u}) ⟶ A) (𝟙 (Δ[1] : SSet.{u})) ≫ D.homotopy =
+      SSet.const a := by
+    apply SSet.yonedaEquiv.injective
+    change cylinderEdge D.homotopy a = SSet.yonedaEquiv (SSet.const a : (Δ[1] : SSet.{u}) ⟶ A)
+    rw [D.homotopy_vertex a]
+    exact congrArg (fun f : ⦋1⦌ ⟶ ⦋0⦌ ↦ A.map f.op a) (Subsingleton.elim _ _)
+  have hsec : snd (Δ[0] : SSet.{u}) (Δ[1] : SSet.{u}) ≫
+      lift (SSet.const a : (Δ[1] : SSet.{u}) ⟶ A) (𝟙 (Δ[1] : SSet.{u})) =
+      (SSet.const a : (Δ[0] : SSet.{u}) ⟶ A) ▷ (Δ[1] : SSet.{u}) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, lift_fst, SSet.comp_const, whiskerRight_fst, SSet.comp_const]
+    · rw [Category.assoc, lift_snd, Category.comp_id, whiskerRight_snd]
+  rw [← hsec, Category.assoc, h1, SSet.comp_const, SSet.comp_const]
+
+set_option backward.isDefEq.respectTransparency false in
 /-- A map admitting a fiberwise vertex-constant deformation retraction is a categorical equivalence
 in the Joyal model structure (`SSet.categoricalEquivalences`), with no quasicategory hypothesis on
-domain or codomain. -/
+domain or codomain.
+
+Reuses Shared's `categoricalEquivalences_of_vertex_constant_deformation` by braiding the cylinder,
+reversing the interval via `cylinderReverse`, and reflecting through `categoricalEquivalences_op_iff`
+(matching `MarkedQRealizationEquivalence`). -/
 theorem categoricalEquivalences {A B : SSet.{u}} {π : A ⟶ B}
     (D : VertexConstantDeformation π) : SSet.categoricalEquivalences π := by
-  intro Q _
-  constructor
-  · intro z₁ z₂ hz
-    obtain ⟨f₁, rfl⟩ := SSet.functionSpaceIsoClass_surjective B Q z₁
-    obtain ⟨f₂, rfl⟩ := SSet.functionSpaceIsoClass_surjective B Q z₂
-    rw [SSet.pre_functionSpaceIsoClass, SSet.pre_functionSpaceIsoClass] at hz
-    have h := congrArg ((hoFunctor ⋙ isomorphismClasses).map ((pre D.sectionMap).app Q)) hz
-    rw [SSet.pre_functionSpaceIsoClass, SSet.pre_functionSpaceIsoClass,
-      ← Category.assoc, ← Category.assoc, D.section_comp, Category.id_comp, Category.id_comp] at h
-    exact h
-  · intro z
-    obtain ⟨g, rfl⟩ := SSet.functionSpaceIsoClass_surjective A Q z
-    refine ⟨SSet.functionSpaceIsoClass (D.sectionMap ≫ g), ?_⟩
-    rw [SSet.pre_functionSpaceIsoClass]
-    exact (D.functionSpaceIsoClass_retract g).symm
+  let H : (Δ[1] : SSet.{u}) ⊗ A ⟶ A := (β_ (Δ[1] : SSet.{u}) A).hom ≫ D.homotopy
+  have flipTwice : (β_ A (Δ[1] : SSet.{u})).hom ≫ (β_ (Δ[1] : SSet.{u}) A).hom = 𝟙 _ :=
+    SymmetricCategory.symmetry A (Δ[1] : SSet.{u})
+  have h0 : leftCylinderEndpoint 0 A ≫ H = 𝟙 A := by
+    dsimp only [H]
+    rw [← ι₀_braiding_eq_leftCylinderEndpoint, Category.assoc, reassoc_of% flipTwice]
+    exact D.homotopy_zero
+  have h1 : leftCylinderEndpoint 1 A ≫ H = π ≫ D.sectionMap := by
+    dsimp only [H]
+    rw [← ι₁_braiding_eq_leftCylinderEndpoint, Category.assoc, reassoc_of% flipTwice]
+    exact D.homotopy_one
+  have hv (a : A _⦋0⦌) :
+      ((Δ[1] : SSet.{u}) ◁ (SSet.const a : (Δ[0] : SSet.{u}) ⟶ A)) ≫ H =
+        snd (Δ[1] : SSet.{u}) (Δ[0] : SSet.{u}) ≫ SSet.const a := by
+    dsimp only [H]
+    rw [← Category.assoc, BraidedCategory.braiding_naturality_right, Category.assoc,
+      D.homotopy_vertex_const a, CartesianMonoidalCategory.braiding_hom_fst_assoc]
+  apply (SSet.categoricalEquivalences_op_iff π).1
+  refine (categoricalEquivalences_of_vertex_constant_deformation
+    (p := SSet.opFunctor.map π) (s := SSet.opFunctor.map D.sectionMap) ?_
+    ((cylinderReverse A).hom ≫ SSet.opFunctor.map H) ?_ ?_ ?_).1
+  · rw [← Functor.map_comp, D.section_comp]
+    exact SSet.opFunctor.map_id _
+  · change leftCylinderEndpoint 0 A.op ≫ ((cylinderReverse A).hom ≫ SSet.opFunctor.map H) = _
+    rw [← Category.assoc, cylinderReverse_hom_endpoint, ← Functor.map_comp]
+    change SSet.opFunctor.map (leftCylinderEndpoint 1 A ≫ H) = _
+    rw [h1, Functor.map_comp]
+  · change leftCylinderEndpoint 1 A.op ≫ ((cylinderReverse A).hom ≫ SSet.opFunctor.map H) = _
+    rw [← Category.assoc, cylinderReverse_hom_endpoint, ← Functor.map_comp]
+    change SSet.opFunctor.map (leftCylinderEndpoint 0 A ≫ H) = _
+    rw [h0]
+    exact SSet.opFunctor.map_id _
+  · intro v
+    let w : A _⦋0⦌ := SSet.opObjEquiv v
+    let a : (Δ[0] : SSet.{u}) ⟶ A := SSet.const w
+    let e := (stdSimplex.opIso.{u} ⦋0⦌).inv
+    have h : e ≫ SSet.opFunctor.map a = SSet.const v := by
+      dsimp only [a, w]
+      rw [op_const, Equiv.symm_apply_apply, SSet.comp_const]
+    rw [← h, MonoidalCategory.whiskerLeft_comp, Category.assoc, ← Category.assoc
+      ((Δ[1] : SSet.{u}) ◁ SSet.opFunctor.map a), cylinderReverse_hom_natural,
+      Category.assoc _ (SSet.opFunctor.map ((Δ[1] : SSet.{u}) ◁ a)),
+      ← Functor.map_comp, hv w, Functor.map_comp]
+    rfl
 
 /-- A map admitting a fiberwise vertex-constant deformation retraction is a categorical equivalence
 in the Book's sense (`SimplicialMap.IsCategoricalEquivalence`). -/
@@ -2398,6 +2486,232 @@ def finiteOrdinalStraighteningValueIso (p : P) :
       SimplicialPresheafDiagram.component_id]
     rfl
 
+/-! ### Two-sided enriched-cone isomorphism (Hub `#4767`) -/
+
+set_option backward.isDefEq.respectTransparency false in
+/-- On any relative enriched cone, evaluation followed by the canonical cone section is the
+identity on `asSCat (coherentStraighteningPresheaf p φ)`. -/
+theorem coherentStraighteningEvaluation_section {X S : SSet.{u}} {B : SmallSimplicialCategory.{u}}
+    (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B) :
+    coherentStraighteningEvaluation p φ ≫ coherentStraighteningSection p φ =
+      𝟙 (asSCat (coherentStraighteningPresheaf p φ)) := by
+  let Q := coherentStraighteningPresheaf p φ
+  have hobj (x : asSCat Q) :
+      (coherentStraighteningEvaluation p φ ≫ coherentStraighteningSection p φ).obj x = x := by
+    cases x with
+    | some b =>
+      exact congrArg (fun k : B ⟶ asSCat Q ↦ k.obj b) (coherentStraighteningSection_base p φ)
+    | none =>
+      exact coherentStraighteningSection_apex p φ
+  refine EnrichedFunctor.ext SSet.{u} hobj fun x y ↦ ?_
+  cases x <;> cases y
+  case some.some x y =>
+    have hc : inclusion Q ≫
+        (coherentStraighteningEvaluation p φ ≫ coherentStraighteningSection p φ) = inclusion Q := by
+      rw [← Category.assoc, enrichedHomPresheafEvaluation_inclusion,
+        coherentStraighteningSection_base]
+    have h := homMap_comp (F := inclusion Q)
+      (G := coherentStraighteningEvaluation p φ ≫ coherentStraighteningSection p φ)
+      (H := inclusion Q) hc (a := x) (b := y) rfl rfl (hobj (old Q x)) (hobj (old Q y)) rfl rfl
+    change (𝟙 _ ≫ 𝟙 _) ≫
+        homMap (coherentStraighteningEvaluation p φ ≫ coherentStraighteningSection p φ)
+          (hobj (old Q x)) (hobj (old Q y)) = 𝟙 _ ≫ 𝟙 _ at h
+    change homMap (coherentStraighteningEvaluation p φ ≫ coherentStraighteningSection p φ)
+        (hobj (old Q x)) (hobj (old Q y)) = 𝟙 _
+    simpa only [Category.id_comp, Category.comp_id] using h
+  case some.none x =>
+    change (𝟙 _ ≫ (coherentStraighteningSection p φ).map
+        ((coherentRelativeConeBase p φ).obj x) (coherentRelativeConeApex p φ)) ≫ eqToHom _ = 𝟙 _
+    rw [Category.id_comp]
+    exact coherentStraighteningSection_forward p φ x
+  case none.some y =>
+    exact (reverseHomIsInitial Q y).hom_ext _ _
+  case none.none =>
+    exact (SimplicialPresheaf.Correspondence.apexHomIsTerminal (F := Q)).hom_ext _ _
+
+/-- **Two-sided correspondence isomorphism for any relative enriched cone**: the canonical cone
+section `coherentStraighteningSection p φ` and evaluation `coherentStraighteningEvaluation p φ`
+are mutual inverses. -/
+@[expose]
+def coherentRelativeConeIsoCorrespondence {X S : SSet.{u}} {B : SmallSimplicialCategory.{u}}
+    (p : X ⟶ S) (φ : coherentRealization.obj S ⟶ B) :
+    coherentRelativeCone p φ ≅ asSCat (coherentStraighteningPresheaf p φ) where
+  hom := coherentStraighteningSection p φ
+  inv := coherentStraighteningEvaluation p φ
+  hom_inv_id := coherentStraighteningSection_evaluation p φ
+  inv_hom_id := coherentStraighteningEvaluation_section p φ
+
+private theorem correspondence_map_identity {B : SmallSimplicialCategory.{u}}
+    (F : SimplicialPresheaf B) :
+    SimplicialPresheaf.Correspondence.map (𝟙 ({ presheaf := F } : SimplicialPresheafDiagram B)) =
+      𝟙 (asSCat F) := by
+  refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun x y ↦ ?_
+  cases x <;> cases y
+  case none.none => exact Category.comp_id _
+  case none.some _ => exact Category.comp_id _
+  case some.none a =>
+    change SimplicialPresheafDiagram.component
+      (𝟙 ({ presheaf := F } : SimplicialPresheafDiagram B)) a ≫ 𝟙 _ = 𝟙 _
+    rw [SimplicialPresheafDiagram.component_id, Category.comp_id]
+  case some.some _ _ => exact Category.comp_id _
+
+private theorem correspondence_map_compose {B : SmallSimplicialCategory.{u}}
+    {F G H : SimplicialPresheafDiagram B} (α : F ⟶ G) (β : G ⟶ H) :
+    SimplicialPresheaf.Correspondence.map (α ≫ β) =
+      SimplicialPresheaf.Correspondence.map α ≫ SimplicialPresheaf.Correspondence.map β := by
+  refine EnrichedFunctor.ext SSet.{u} (fun _ ↦ rfl) fun x y ↦ ?_
+  cases x <;> cases y
+  case none.none => exact Category.comp_id _
+  case none.some _ => exact Category.comp_id _
+  case some.none a =>
+    change SimplicialPresheafDiagram.component (α ≫ β) a ≫ 𝟙 _ =
+      SimplicialPresheafDiagram.component α a ≫ SimplicialPresheafDiagram.component β a
+    rw [SimplicialPresheafDiagram.component_comp, Category.comp_id]
+  case some.some _ _ => exact Category.comp_id _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem toNormalConeMap_hom_forward (p : P) :
+    homMap (toNormalConeMap e)
+        (congrArg (fun k : OrdinaryOppositeBase P ⟶ asSCat (finiteOrdinalNormalPresheaf e) ↦
+          k.obj (op p)) (toNormalConeMap_base e))
+        (toNormalConeMap_apex e) =
+      (finiteOrdinalStraighteningValueIso e p).hom := by
+  let pId := 𝟙 (nerve P).op
+  let φ := ordinaryOppositeAugmentation P
+  let F := finiteOrdinalNormalPresheaf e
+  let g : coherentStraighteningMarkedMaps pId φ F :=
+    ⟨toNormalConeMap e, toNormalConeMap_base e, toNormalConeMap_apex e⟩
+  let m := (coherentUnstraighteningHomEquiv pId φ (inclusion F) (apex F)).symm g
+  have hEq := (coherentUnstraighteningHomEquiv pId φ (inclusion F) (apex F)).apply_symm_apply g
+  have hComp := coherentStraighteningHomEquiv_mk_component φ pId ⟨F⟩ m (op p)
+  have hVal : (finiteOrdinalStraighteningValueIso e p).hom =
+      homMap (coherentUnstraighteningHomEquiv pId φ (inclusion F) (apex F) m).val
+        (congrArg (fun k : OrdinaryOppositeBase P ⟶ asSCat F ↦ k.obj (op p))
+          (coherentUnstraighteningHomEquiv pId φ (inclusion F) (apex F) m).property.1)
+        (coherentUnstraighteningHomEquiv pId φ (inclusion F) (apex F) m).property.2 :=
+    hComp
+  exact (homMap_congr_functor (congrArg Subtype.val hEq).symm _ _ _ _).trans hVal.symm
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem evaluation_comp_toNormalConeMap :
+    coherentStraighteningEvaluation (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P) ≫
+        toNormalConeMap e =
+      SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).hom := by
+  let pId := 𝟙 (nerve P).op
+  let φ := ordinaryOppositeAugmentation P
+  let Q := coherentStraighteningPresheaf pId φ
+  let F := finiteOrdinalNormalPresheaf e
+  let ev := coherentStraighteningEvaluation pId φ
+  have hobj (x : asSCat Q) :
+      (ev ≫ toNormalConeMap e).obj x =
+        (SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).hom).obj x := by
+    cases x with
+    | some b =>
+      exact congrArg (fun k : OrdinaryOppositeBase P ⟶ asSCat F ↦ k.obj b) (toNormalConeMap_base e)
+    | none =>
+      exact toNormalConeMap_apex e
+  refine EnrichedFunctor.ext SSet.{u} hobj fun x y ↦ ?_
+  cases x <;> cases y
+  case some.some x y =>
+    have hc : inclusion Q ≫ (ev ≫ toNormalConeMap e) = inclusion F := by
+      rw [← Category.assoc, enrichedHomPresheafEvaluation_inclusion, toNormalConeMap_base e]
+    have h := homMap_comp (F := inclusion Q) (G := ev ≫ toNormalConeMap e) (H := inclusion F)
+      hc (a := x) (b := y) rfl rfl (hobj (old Q x)) (hobj (old Q y)) rfl rfl
+    change (𝟙 _ ≫ 𝟙 _) ≫ homMap (ev ≫ toNormalConeMap e) (hobj (old Q x)) (hobj (old Q y)) =
+      𝟙 _ ≫ 𝟙 _ at h
+    change homMap (ev ≫ toNormalConeMap e) (hobj (old Q x)) (hobj (old Q y)) = 𝟙 _
+    simpa only [Category.id_comp, Category.comp_id] using h
+  case some.none x =>
+    change (𝟙 _ ≫ (toNormalConeMap e).map ((coherentRelativeConeBase pId φ).obj x)
+        (coherentRelativeConeApex pId φ)) ≫ eqToHom _ =
+      (finiteOrdinalStraighteningValueIso e x.unop).hom
+    rw [Category.id_comp]
+    exact toNormalConeMap_hom_forward e x.unop
+  case none.some y =>
+    exact (reverseHomIsInitial Q y).hom_ext _ _
+  case none.none =>
+    exact (SimplicialPresheaf.Correspondence.apexHomIsTerminal (F := F)).hom_ext _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem toNormalConeMap_eq_section_comp :
+    toNormalConeMap e =
+      coherentStraighteningSection (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P) ≫
+        SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).hom := by
+  rw [← evaluation_comp_toNormalConeMap e, ← Category.assoc,
+    coherentStraighteningSection_evaluation, Category.id_comp]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Two-sided enriched-cone isomorphism for finite linear orders** (Hub `#3639`, `#4767`,
+following `@u9lyfish`): for every finite linear order `P ≃o Fin (n + 1)`, the relative enriched
+cone `coherentRelativeCone (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P)` is isomorphic to
+`asSCat (finiteOrdinalNormalPresheaf e)`, with forward map `toNormalConeMap e` and inverse
+`SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).inv ≫
+coherentStraighteningEvaluation (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P)`. -/
+def coherentRelativeConeIsoNormalForm :
+    coherentRelativeCone (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P) ≅
+      asSCat (finiteOrdinalNormalPresheaf e) where
+  hom := toNormalConeMap e
+  inv := SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).inv ≫
+    coherentStraighteningEvaluation (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P)
+  hom_inv_id := by
+    let pId := 𝟙 (nerve P).op
+    let φ := ordinaryOppositeAugmentation P
+    let s := coherentStraighteningSection pId φ
+    let ev := coherentStraighteningEvaluation pId φ
+    have hcomp : SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).hom ≫
+        SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).inv =
+        𝟙 (asSCat (coherentStraighteningPresheaf pId φ)) := by
+      rw [← correspondence_map_compose, (finiteOrdinalStraighteningIso e).hom_inv_id]
+      exact correspondence_map_identity (coherentStraighteningPresheaf pId φ)
+    calc
+      toNormalConeMap e ≫ (SimplicialPresheaf.Correspondence.map
+          (finiteOrdinalStraighteningIso e).inv ≫ ev)
+        = (s ≫ SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).hom) ≫
+            (SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).inv ≫ ev) := by
+          rw [toNormalConeMap_eq_section_comp e]
+      _ = s ≫ (SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).hom ≫
+            SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).inv) ≫ ev := by
+          simp only [Category.assoc]
+      _ = s ≫ ev := by rw [hcomp, Category.id_comp]
+      _ = 𝟙 _ := coherentStraighteningSection_evaluation pId φ
+  inv_hom_id := by
+    rw [Category.assoc, evaluation_comp_toNormalConeMap e, ← correspondence_map_compose,
+      (finiteOrdinalStraighteningIso e).inv_hom_id]
+    exact correspondence_map_identity (finiteOrdinalNormalPresheaf e)
+
+/-- The enriched-cone isomorphism restricts on the old base to `inclusion`. -/
+theorem coherentRelativeConeIsoNormalForm_base :
+    coherentRelativeConeBase (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P) ≫
+        (coherentRelativeConeIsoNormalForm e).hom =
+      inclusion (finiteOrdinalNormalPresheaf e) :=
+  toNormalConeMap_base e
+
+/-- The enriched-cone isomorphism sends the relative-cone apex to the correspondence apex. -/
+theorem coherentRelativeConeIsoNormalForm_apex :
+    (coherentRelativeConeIsoNormalForm e).hom.obj
+        (coherentRelativeConeApex (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P)) =
+      apex (finiteOrdinalNormalPresheaf e) :=
+  toNormalConeMap_apex e
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Explicit formula for the inverse of `coherentRelativeConeIsoNormalForm`. -/
+theorem coherentRelativeConeIsoNormalForm_inv :
+    (coherentRelativeConeIsoNormalForm e).inv =
+      SimplicialPresheaf.Correspondence.map (finiteOrdinalStraighteningIso e).inv ≫
+        coherentStraighteningEvaluation (𝟙 (nerve P).op) (ordinaryOppositeAugmentation P) := by
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- On each forward Hom at `op p`, `coherentRelativeConeIsoNormalForm` recovers
+`(finiteOrdinalStraighteningValueIso e p).hom`. -/
+theorem coherentRelativeConeIsoNormalForm_hom_forward (p : P) :
+    homMap (coherentRelativeConeIsoNormalForm e).hom
+        (congrArg (fun k : OrdinaryOppositeBase P ⟶ asSCat (finiteOrdinalNormalPresheaf e) ↦
+          k.obj (op p)) (coherentRelativeConeIsoNormalForm_base e))
+        (coherentRelativeConeIsoNormalForm_apex e) =
+      (finiteOrdinalStraighteningValueIso e p).hom :=
+  toNormalConeMap_hom_forward e p
+
 /-! ## Section 4: Identification of the Book comparison and universal categorical equivalence -/
 
 set_option backward.isDefEq.respectTransparency false in
@@ -3169,6 +3483,738 @@ theorem not_kanFibrations_finiteOrdinalComparison {P : Type u} [LinearOrder P]
       ((relativeNerveStraighteningComparison P).app (finiteOrdinalOver (P := P)))
       (op (e.symm 2))) := fun hK ↦
   not_leftFibrations_finiteOrdinalComparison e ((kanFibrations_eq_left_inf_right.le _ hK).1)
+
+/-! ## Section 6: Direct comparison with `SubdivisionCollapseQuotient`, `MixedPathQuotient`, and `mixedHomWeight` (Hub `#4767`) -/
+
+open scoped Classical in
+/-- View a normalized flag `(m, B_•)` as a `d`-simplex in Mathlib's subdivision `sd Δ[n]`. -/
+@[expose]
+def NormalizedFlag.toSubdivision {n d : ℕ} {q : Fin (n + 1)} (x : NormalizedFlag n d q) :
+    (SimplexCategory.sd.{u}.obj ⦋n⦌) _⦋d⦌ where
+  obj j :=
+    ({ finset := (x.flag j).image ULift.up
+       nonempty := (x.flag_nonempty j).image ULift.up
+       comparable := fun _ _ ↦ le_total _ _ } :
+      PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))))
+  map {i j} h := homOfLE (show Finset.image ULift.up (x.flag i) ⊆ Finset.image ULift.up (x.flag j) from
+    Finset.image_subset_image (x.flag_mono (leOfHom h)))
+
+private theorem NormalizedFlag.mem_toSubdivision_iff {n d : ℕ} {q : Fin (n + 1)}
+    (x : NormalizedFlag n d q) (j : Fin (d + 1)) (k : Fin (n + 1)) :
+    ULift.up.{u} k ∈ (x.toSubdivision.obj j).finset ↔ k ∈ x.flag j := by
+  let s : PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))) := x.toSubdivision.{u}.obj j
+  change ULift.up.{u} k ∈ s.finset ↔ k ∈ x.flag j
+  dsimp only [s, NormalizedFlag.toSubdivision]
+  exact ⟨fun h ↦ by obtain ⟨a, ha, heq⟩ := Finset.mem_image.mp h; cases heq; exact ha,
+    fun h ↦ Finset.mem_image.mpr ⟨k, h, rfl⟩⟩
+
+private theorem NormalizedFlag.subdivisionMaximum_toSubdivision {n d : ℕ} {q : Fin (n + 1)}
+    (x : NormalizedFlag n d q) (j : Fin (d + 1)) :
+    subdivisionMaximum n (x.toSubdivision.{u}.obj j) = ULift.up (x.maxAt j) := by
+  let s : PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))) := x.toSubdivision.{u}.obj j
+  apply (Finset.max'_eq_iff s.finset s.nonempty _).mpr
+  refine ⟨(x.mem_toSubdivision_iff j _).2 (x.maxAt_mem j), fun ⟨a⟩ ha ↦ ?_⟩
+  exact x.le_maxAt_of_mem ((x.mem_toSubdivision_iff j a).1 ha)
+
+/-- Send each normalized flag `(m, B_•)` to its class in Shared's
+`subdivisionCollapseQuotient.obj ⦋n⦌` (`Q^n`).
+
+Simplicial naturality holds using the common first maximum `x.maxAt (θ 0)` as the
+`SubdivisionCollapse` coordinate. -/
+@[expose]
+def normalizedQuotientToSubdivision (n : ℕ) (q : Fin (n + 1)) :
+    normalizedQuotient.{u} n q ⟶ subdivisionCollapseQuotient.{u}.obj ⦋n⦌ where
+  app d := ↾fun z ↦ (SubdivisionCollapseQuotient.mk n).app d z.down.toSubdivision
+  naturality d₁ d₂ θ := by
+    apply ConcreteCategory.hom_ext
+    intro z
+    rcases d₁ with ⟨⟨d₁⟩⟩; rcases d₂ with ⟨⟨d₂⟩⟩
+    let x := z.down
+    change (SubdivisionCollapseQuotient.mk n).app (op ⦋d₂⦌) (x.restrict θ.unop).toSubdivision =
+      (SubdivisionCollapseQuotient.mk n).app (op ⦋d₂⦌)
+        ((SimplexCategory.sd.obj ⦋n⦌).map θ x.toSubdivision)
+    apply SubdivisionCollapseQuotient.mk_eq_iff.mpr
+    refine ⟨x.maxAt (θ.unop.toOrderHom 0), fun j ↦ ?_⟩
+    have hm1 : ULift.up.{u} (x.maxAt (θ.unop.toOrderHom 0)) ∈
+        ((x.restrict θ.unop).toSubdivision.{u}.obj j).finset :=
+      ((x.restrict θ.unop).mem_toSubdivision_iff j _).2 ((x.restrict θ.unop).cut_mem j)
+    have hm2 : ULift.up.{u} (x.maxAt (θ.unop.toOrderHom 0)) ∈
+        (((SimplexCategory.sd.obj ⦋n⦌).map θ x.toSubdivision.{u}).obj j).finset :=
+      (x.mem_toSubdivision_iff (θ.unop.toOrderHom j) _).2
+        (x.flag_mono (θ.unop.toOrderHom.monotone (Fin.zero_le j)) (x.maxAt_mem _))
+    refine ⟨hm1, hm2, fun k hk ↦ ?_⟩
+    rw [(x.restrict θ.unop).mem_toSubdivision_iff j k]
+    change k ∈ (x.flag (θ.unop.toOrderHom j)).filter (x.maxAt (θ.unop.toOrderHom 0) ≤ ·) ↔
+      ULift.up.{u} k ∈ (x.toSubdivision.{u}.obj (θ.unop.toOrderHom j)).finset
+    rw [x.mem_toSubdivision_iff (θ.unop.toOrderHom j) k, Finset.mem_filter]
+    exact ⟨And.left, fun h ↦ ⟨h, hk.le⟩⟩
+
+/-- Canonical inclusion `nerve (ReversedInterval n q) ⟶ Δ[n]` forgetting the lower bound `q ≤ ·`. -/
+@[expose]
+def reversedIntervalToStdSimplex (n : ℕ) (q : Fin (n + 1)) :
+    nerve (ReversedInterval.{u} n q) ⟶ (Δ[n] : SSet.{u}) where
+  app d := ↾fun a ↦ stdSimplex.objEquiv.symm (SimplexCategory.mkHom
+    { toFun := fun i ↦ (a.obj i).down.val
+      monotone' := fun _ _ h ↦ reversedInterval_le_of_hom (a.map (homOfLE h)) })
+  naturality _ _ _ := by
+    apply ConcreteCategory.hom_ext
+    intro a
+    apply stdSimplex.ext
+    intro j
+    rfl
+
+private theorem reversedIntervalToStdSimplex_apply {n d : ℕ} {q : Fin (n + 1)}
+    (a : (nerve (ReversedInterval.{u} n q)) _⦋d⦌) (j : Fin (d + 1)) :
+    ((reversedIntervalToStdSimplex.{u} n q).app (op ⦋d⦌) a) j = (a.obj j).down.val := rfl
+
+/-- The square comparing `normalizedQuotientProjection n q` with Shared's
+`subdivisionQuotientProjection.app ⦋n⦌` commutes. -/
+theorem normalizedQuotientToSubdivision_comm (n : ℕ) (q : Fin (n + 1)) :
+    normalizedQuotientToSubdivision.{u} n q ≫ subdivisionQuotientProjection.{u}.app ⦋n⦌ =
+      normalizedQuotientProjection.{u} n q ≫ reversedIntervalToStdSimplex.{u} n q := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro z
+  apply stdSimplex.ext
+  intro j
+  change ((subdivisionLastVertex.app ⦋n⦌).app (op ⦋d⦌) z.down.toSubdivision) j =
+    z.down.maxAt j
+  rw [subdivisionLastVertex_apply]
+  exact congrArg ULift.down (z.down.subdivisionMaximum_toSubdivision j)
+
+/-- Normalize any `d`-simplex of `sd Δ[n]` into a `NormalizedFlag n d 0` by cutting at its first
+maximum `m = max (c_0)`. -/
+private def normalizeSubdivisionFlag0 {n d : ℕ} (c : (SimplexCategory.sd.{u}.obj ⦋n⦌) _⦋d⦌) :
+    NormalizedFlag n d 0 :=
+  let s : Fin (d + 1) → PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))) :=
+    fun j ↦ c.obj j
+  { cut := (subdivisionMaximum n (s 0)).down
+    le_cut := Fin.zero_le _
+    flag := fun j ↦ ((s j).finset.image ULift.down).filter ((subdivisionMaximum n (s 0)).down ≤ ·)
+    flag_zero := by
+      ext a
+      simp only [Finset.mem_filter, Finset.mem_image, Finset.mem_singleton]
+      constructor
+      · rintro ⟨⟨⟨b⟩, hb, rfl⟩, hge⟩
+        exact le_antisymm ((s 0).finset.le_max' (ULift.up b) hb) hge
+      · rintro rfl
+        exact ⟨⟨subdivisionMaximum n (s 0), (s 0).finset.max'_mem (s 0).nonempty, rfl⟩, le_rfl⟩
+    flag_mono := fun i j hij a ha ↦ by
+      simp only [Finset.mem_filter, Finset.mem_image] at ha ⊢
+      rcases ha with ⟨⟨b, hb, rfl⟩, hge⟩
+      exact ⟨⟨b, (PartialOrder.NonemptyFiniteChains.le_iff (s i) (s j)).mp
+        (c.map (homOfLE hij)).le hb, rfl⟩, hge⟩
+    cut_le_mem := fun _ _ ha ↦ (Finset.mem_filter.mp ha).2 }
+
+private theorem normalizeSubdivisionFlag0_eq_of_collapse {n d : ℕ} {i : Fin (n + 1)}
+    {c₁ c₂ : (SimplexCategory.sd.{u}.obj ⦋n⦌) _⦋d⦌} (h : SubdivisionCollapse i c₁ c₂) :
+    normalizeSubdivisionFlag0 c₁ = normalizeSubdivisionFlag0 c₂ := by
+  let s₁ : Fin (d + 1) → PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))) :=
+    fun j ↦ c₁.obj j
+  let s₂ : Fin (d + 1) → PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))) :=
+    fun j ↦ c₂.obj j
+  have hm : subdivisionMaximum n (s₁ 0) = subdivisionMaximum n (s₂ 0) :=
+    congrArg ULift.up (congrArg (fun z : (Δ[n] : SSet.{u}) _⦋d⦌ ↦ z 0) h.lastVertex_eq)
+  have him : i ≤ (subdivisionMaximum n (s₁ 0)).down :=
+    (s₁ 0).finset.le_max' (ULift.up i) (h 0).1
+  apply NormalizedFlag.ext
+  · exact congrArg ULift.down hm
+  · funext j
+    change ((s₁ j).finset.image ULift.down).filter ((subdivisionMaximum n (s₁ 0)).down ≤ ·) =
+      ((s₂ j).finset.image ULift.down).filter ((subdivisionMaximum n (s₂ 0)).down ≤ ·)
+    rw [hm]
+    ext a
+    simp only [Finset.mem_filter, Finset.mem_image]
+    constructor
+    · rintro ⟨⟨⟨b⟩, hb, rfl⟩, hge⟩
+      refine ⟨⟨ULift.up b, ?_, rfl⟩, hge⟩
+      rcases eq_or_lt_of_le hge with heq | hlt
+      · have heq' : ULift.up b = subdivisionMaximum n (s₂ 0) := ULift.ext heq.symm
+        rw [heq']
+        exact (PartialOrder.NonemptyFiniteChains.le_iff (s₂ 0) (s₂ j)).mp
+          (c₂.map (homOfLE (Fin.zero_le j))).le ((s₂ 0).finset.max'_mem (s₂ 0).nonempty)
+      · exact ((h j).2.2 b (lt_of_le_of_lt (hm ▸ him) hlt)).1 hb
+    · rintro ⟨⟨⟨b⟩, hb, rfl⟩, hge⟩
+      refine ⟨⟨ULift.up b, ?_, rfl⟩, hge⟩
+      rcases eq_or_lt_of_le hge with heq | hlt
+      · have heq' : ULift.up b = subdivisionMaximum n (s₁ 0) :=
+          (ULift.ext heq.symm).trans hm.symm
+        rw [heq']
+        exact (PartialOrder.NonemptyFiniteChains.le_iff (s₁ 0) (s₁ j)).mp
+          (c₁.map (homOfLE (Fin.zero_le j))).le ((s₁ 0).finset.max'_mem (s₁ 0).nonempty)
+      · exact ((h j).2.2 b (lt_of_le_of_lt (hm ▸ him) hlt)).2 hb
+
+private theorem normalizeSubdivisionFlag0_toSubdivision {n d : ℕ}
+    (x : NormalizedFlag n d 0) :
+    normalizeSubdivisionFlag0 x.toSubdivision.{u} = x := by
+  let s : Fin (d + 1) → PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))) :=
+    fun j ↦ x.toSubdivision.{u}.obj j
+  have hm0 : (subdivisionMaximum n (s 0)).down = x.cut := by
+    rw [x.subdivisionMaximum_toSubdivision 0, x.maxAt_zero]
+  apply NormalizedFlag.ext
+  · exact hm0
+  · funext j
+    change ((s j).finset.image ULift.down).filter ((subdivisionMaximum n (s 0)).down ≤ ·) = x.flag j
+    rw [hm0]
+    ext a
+    simp only [Finset.mem_filter, Finset.mem_image]
+    constructor
+    · rintro ⟨⟨⟨b⟩, hb, rfl⟩, _⟩
+      exact (x.mem_toSubdivision_iff j b).1 hb
+    · intro ha
+      exact ⟨⟨ULift.up a, (x.mem_toSubdivision_iff j a).2 ha, rfl⟩, x.cut_le_mem j a ha⟩
+
+private theorem toSubdivision_normalizeSubdivisionFlag0_collapse {n d : ℕ}
+    (c : (SimplexCategory.sd.{u}.obj ⦋n⦌) _⦋d⦌) :
+    SubdivisionCollapse (subdivisionMaximum n (c.obj 0)).down
+      (normalizeSubdivisionFlag0 c).toSubdivision.{u} c := by
+  intro j
+  let s : Fin (d + 1) → PartialOrder.NonemptyFiniteChains (ULift.{u} (Fin (n + 1))) :=
+    fun k ↦ c.obj k
+  let x := normalizeSubdivisionFlag0 c
+  let m := (subdivisionMaximum n (s 0)).down
+  have hm1 : ULift.up.{u} m ∈ (x.toSubdivision.{u}.obj j).finset :=
+    (x.mem_toSubdivision_iff j m).2 (x.cut_mem j)
+  have hm2 : ULift.up.{u} m ∈ (s j).finset :=
+    (PartialOrder.NonemptyFiniteChains.le_iff (s 0) (s j)).mp
+      (c.map (homOfLE (Fin.zero_le j))).le ((s 0).finset.max'_mem (s 0).nonempty)
+  refine ⟨hm1, hm2, fun k hk ↦ ?_⟩
+  rw [x.mem_toSubdivision_iff j k]
+  change k ∈ ((s j).finset.image ULift.down).filter (m ≤ ·) ↔ ULift.up.{u} k ∈ (s j).finset
+  simp only [Finset.mem_filter, Finset.mem_image]
+  constructor
+  · rintro ⟨⟨⟨b⟩, hb, rfl⟩, _⟩; exact hb
+  · intro hk'; exact ⟨⟨ULift.up k, hk', rfl⟩, hk.le⟩
+
+/-- Inverse to `normalizedQuotientToSubdivision n 0`, descending `normalizeSubdivisionFlag0`
+through the collapse quotient. -/
+private def subdivisionToNormalizedQuotientZero (n : ℕ) :
+    subdivisionCollapseQuotient.{u}.obj ⦋n⦌ ⟶ normalizedQuotient.{u} n 0 :=
+  SubdivisionCollapseQuotient.desc
+    { app := fun _ ↦ ↾fun c ↦ ⟨normalizeSubdivisionFlag0 c⟩
+      naturality := fun d₁ d₂ θ ↦ by
+        apply ConcreteCategory.hom_ext
+        intro c
+        rcases d₁ with ⟨⟨d₁⟩⟩; rcases d₂ with ⟨⟨d₂⟩⟩
+        apply congrArg ULift.up
+        have hcol := (toSubdivision_normalizeSubdivisionFlag0_collapse c).restrict θ.unop
+        have h1 := normalizeSubdivisionFlag0_eq_of_collapse hcol
+        have h2 : normalizeSubdivisionFlag0
+            (((SimplexCategory.sd.obj ⦋n⦌).map θ (normalizeSubdivisionFlag0 c).toSubdivision.{u})) =
+            (normalizeSubdivisionFlag0 c).restrict θ.unop := by
+          let y := normalizeSubdivisionFlag0 c
+          have hcol' : SubdivisionCollapse (y.maxAt (θ.unop.toOrderHom 0))
+              (y.restrict θ.unop).toSubdivision.{u}
+              ((SimplexCategory.sd.obj ⦋n⦌).map θ y.toSubdivision.{u}) := by
+            intro j
+            refine ⟨((y.restrict θ.unop).mem_toSubdivision_iff j _).2 ((y.restrict θ.unop).cut_mem j),
+              (y.mem_toSubdivision_iff (θ.unop.toOrderHom j) _).2
+                (y.flag_mono (θ.unop.toOrderHom.monotone (Fin.zero_le j)) (y.maxAt_mem _)),
+              fun k hk ↦ ?_⟩
+            rw [(y.restrict θ.unop).mem_toSubdivision_iff j k]
+            change k ∈ (y.flag (θ.unop.toOrderHom j)).filter (y.maxAt (θ.unop.toOrderHom 0) ≤ ·) ↔
+              ULift.up.{u} k ∈ (y.toSubdivision.{u}.obj (θ.unop.toOrderHom j)).finset
+            rw [y.mem_toSubdivision_iff (θ.unop.toOrderHom j) k, Finset.mem_filter]
+            exact ⟨And.left, fun h ↦ ⟨h, hk.le⟩⟩
+          exact (normalizeSubdivisionFlag0_eq_of_collapse hcol').symm.trans
+            (normalizeSubdivisionFlag0_toSubdivision (y.restrict θ.unop))
+        exact h1.symm.trans h2 }
+    (fun _ _ _ _ h ↦ congrArg ULift.up (normalizeSubdivisionFlag0_eq_of_collapse h))
+
+/-- **Canonical isomorphism `normalizedQuotient n 0 ≅ Q^n`**: at `q = 0`, the normalized-flag
+quotient is literally isomorphic to Shared's `subdivisionCollapseQuotient.obj ⦋n⦌`. -/
+def normalizedQuotientZeroIsoSubdivision (n : ℕ) :
+    normalizedQuotient.{u} n 0 ≅ subdivisionCollapseQuotient.{u}.obj ⦋n⦌ where
+  hom := normalizedQuotientToSubdivision.{u} n 0
+  inv := subdivisionToNormalizedQuotientZero.{u} n
+  hom_inv_id := by
+    apply SSet.hom_ext
+    rintro ⟨⟨d⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro z
+    exact congrArg ULift.up (normalizeSubdivisionFlag0_toSubdivision z.down)
+  inv_hom_id := by
+    apply (cancel_epi (subdivisionCollapseQuotientMap.{u}.app ⦋n⦌)).1
+    rw [Category.comp_id, ← Category.assoc]
+    apply SSet.hom_ext
+    rintro ⟨⟨d⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro c
+    exact SubdivisionCollapseQuotient.mk_eq_iff.mpr
+      ⟨(subdivisionMaximum n (c.obj 0)).down, toSubdivision_normalizeSubdivisionFlag0_collapse c⟩
+
+@[simp]
+theorem normalizedQuotientZeroIsoSubdivision_hom (n : ℕ) :
+    (normalizedQuotientZeroIsoSubdivision.{u} n).hom = normalizedQuotientToSubdivision.{u} n 0 := by
+  rfl
+
+instance isIso_normalizedQuotientToSubdivision_zero (n : ℕ) :
+    IsIso (normalizedQuotientToSubdivision.{u} n 0) := by
+  rw [← normalizedQuotientZeroIsoSubdivision_hom]
+  infer_instance
+
+/-- **Simplicial pullback square for `normalizedQuotient n q` inside `Q^n`**: `normalizedQuotient n q`
+is literally the pullback of Shared's `subdivisionQuotientProjection.app ⦋n⦌ : Q^n ⟶ Δ[n]` along
+the upper-interval inclusion `nerve (ReversedInterval n q) ⟶ Δ[n]`. -/
+theorem isPullback_normalizedQuotientToSubdivision (n : ℕ) (q : Fin (n + 1)) :
+    IsPullback (normalizedQuotientToSubdivision.{u} n q)
+      (normalizedQuotientProjection.{u} n q)
+      (subdivisionQuotientProjection.{u}.app ⦋n⦌)
+      (reversedIntervalToStdSimplex.{u} n q) := by
+  refine IsPullback.of_isLimit (c := PullbackCone.mk (normalizedQuotientToSubdivision.{u} n q)
+    (normalizedQuotientProjection.{u} n q) (normalizedQuotientToSubdivision_comm.{u} n q)) ?_
+  refine PullbackCone.IsLimit.mk _ (fun s ↦ ?_) (fun s ↦ ?_) (fun s ↦ ?_) (fun s m hm₁ _ ↦ ?_)
+  · refine
+      { app := fun d ↦ ↾fun z ↦
+          let x0 := ((normalizedQuotientZeroIsoSubdivision.{u} n).inv.app d (s.fst.app d z)).down
+          have hcut : q ≤ x0.cut := by
+            rcases d with ⟨⟨d⟩⟩
+            have hcomm := congrArg (fun f : s.pt ⟶ (Δ[n] : SSet.{u}) ↦ (f.app (op ⦋d⦌) z) 0) s.condition
+            have hproj := congrArg (fun f : normalizedQuotient.{u} n 0 ⟶ (Δ[n] : SSet.{u}) ↦
+              (f.app (op ⦋d⦌) ⟨x0⟩) 0) (normalizedQuotientToSubdivision_comm.{u} n 0)
+            have hid : (normalizedQuotientToSubdivision.{u} n 0).app (op ⦋d⦌) ⟨x0⟩ =
+                s.fst.app (op ⦋d⦌) z := by
+              rw [← normalizedQuotientZeroIsoSubdivision_hom]
+              exact ConcreteCategory.congr_hom (NatTrans.congr_app
+                (normalizedQuotientZeroIsoSubdivision.{u} n).inv_hom_id (op ⦋d⦌)) (s.fst.app (op ⦋d⦌) z)
+            have hx0 : x0.cut = ((s.snd.app (op ⦋d⦌) z).obj 0).down.val := by
+              change ((subdivisionQuotientProjection.{u}.app ⦋n⦌).app (op ⦋d⦌)
+                ((normalizedQuotientToSubdivision.{u} n 0).app (op ⦋d⦌) ⟨x0⟩)) 0 =
+                x0.maxAt 0 at hproj
+              rw [hid, NormalizedFlag.maxAt_zero] at hproj
+              exact hproj.symm.trans hcomm
+            rw [hx0]
+            exact ((s.snd.app (op ⦋d⦌) z).obj 0).down.property
+          ⟨{ cut := x0.cut
+             le_cut := hcut
+             flag := x0.flag
+             flag_zero := x0.flag_zero
+             flag_mono := x0.flag_mono
+             cut_le_mem := x0.cut_le_mem }⟩
+        naturality := fun d₁ d₂ θ ↦ by
+          apply ConcreteCategory.hom_ext
+          intro z
+          apply congrArg ULift.up
+          have hnat := (s.fst ≫ (normalizedQuotientZeroIsoSubdivision.{u} n).inv).naturality_apply θ z
+          have hcut : ((normalizedQuotientZeroIsoSubdivision.{u} n).inv.app d₂
+              (s.fst.app d₂ (s.pt.map θ z))).down.cut =
+              (((normalizedQuotientZeroIsoSubdivision.{u} n).inv.app d₁
+                (s.fst.app d₁ z)).down.restrict θ.unop).cut :=
+            congrArg (fun u : ULift.{u} (NormalizedFlag n d₂.unop.len 0) ↦ u.down.cut) hnat
+          have hflag : ((normalizedQuotientZeroIsoSubdivision.{u} n).inv.app d₂
+              (s.fst.app d₂ (s.pt.map θ z))).down.flag =
+              (((normalizedQuotientZeroIsoSubdivision.{u} n).inv.app d₁
+                (s.fst.app d₁ z)).down.restrict θ.unop).flag :=
+            congrArg (fun u : ULift.{u} (NormalizedFlag n d₂.unop.len 0) ↦ u.down.flag) hnat
+          exact NormalizedFlag.ext hcut hflag }
+  · apply SSet.hom_ext
+    rintro ⟨⟨d⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro z
+    exact ConcreteCategory.congr_hom (NatTrans.congr_app
+      (normalizedQuotientZeroIsoSubdivision.{u} n).inv_hom_id (op ⦋d⦌)) (s.fst.app (op ⦋d⦌) z)
+  · apply SSet.hom_ext
+    rintro ⟨⟨d⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro z
+    refine ComposableArrows.ext (fun j ↦ ?_) (fun _ _ ↦ Subsingleton.elim _ _)
+    apply ULift.ext
+    apply Subtype.ext
+    let x0 := ((normalizedQuotientZeroIsoSubdivision.{u} n).inv.app (op ⦋d⦌)
+      (s.fst.app (op ⦋d⦌) z)).down
+    have hcomm := congrArg (fun f : s.pt ⟶ (Δ[n] : SSet.{u}) ↦ (f.app (op ⦋d⦌) z) j) s.condition
+    have hproj := congrArg (fun f : normalizedQuotient.{u} n 0 ⟶ (Δ[n] : SSet.{u}) ↦
+      (f.app (op ⦋d⦌) ⟨x0⟩) j) (normalizedQuotientToSubdivision_comm.{u} n 0)
+    have hid : (normalizedQuotientToSubdivision.{u} n 0).app (op ⦋d⦌) ⟨x0⟩ =
+        s.fst.app (op ⦋d⦌) z := by
+      rw [← normalizedQuotientZeroIsoSubdivision_hom]
+      exact ConcreteCategory.congr_hom (NatTrans.congr_app
+        (normalizedQuotientZeroIsoSubdivision.{u} n).inv_hom_id (op ⦋d⦌)) (s.fst.app (op ⦋d⦌) z)
+    change x0.maxAt j = ((s.snd.app (op ⦋d⦌) z).obj j).down.val
+    change ((subdivisionQuotientProjection.{u}.app ⦋n⦌).app (op ⦋d⦌)
+      ((normalizedQuotientToSubdivision.{u} n 0).app (op ⦋d⦌) ⟨x0⟩)) j =
+      x0.maxAt j at hproj
+    rw [hid] at hproj
+    exact hproj.symm.trans hcomm
+  · apply SSet.hom_ext
+    rintro ⟨⟨d⟩⟩
+    apply ConcreteCategory.hom_ext
+    intro z
+    have hw : normalizedQuotientWeaken.{u} (Fin.zero_le q) ≫
+        (normalizedQuotientZeroIsoSubdivision.{u} n).hom =
+        normalizedQuotientToSubdivision.{u} n q := by
+      rw [normalizedQuotientZeroIsoSubdivision_hom]
+      apply SSet.hom_ext
+      intro d'
+      apply ConcreteCategory.hom_ext
+      intro x'
+      rfl
+    have hm' : m ≫ normalizedQuotientWeaken.{u} (Fin.zero_le q) =
+        s.fst ≫ (normalizedQuotientZeroIsoSubdivision.{u} n).inv := by
+      rw [Iso.eq_comp_inv, Category.assoc, hw]
+      exact hm₁
+    have h := ConcreteCategory.congr_hom (NatTrans.congr_app hm' (op ⦋d⦌)) z
+    apply congrArg ULift.up
+    exact NormalizedFlag.ext
+      (congrArg (fun u : ULift.{u} (NormalizedFlag n d 0) ↦ u.down.cut) h)
+      (congrArg (fun u : ULift.{u} (NormalizedFlag n d 0) ↦ u.down.flag) h)
+
+/-- `normalizedQuotientToSubdivision n q` is surjective on vertices iff `q = 0`. -/
+theorem surjective_vertices_normalizedQuotientToSubdivision_iff (n : ℕ) (q : Fin (n + 1)) :
+    Function.Surjective ((normalizedQuotientToSubdivision.{u} n q).app (op ⦋0⦌)) ↔ q = 0 := by
+  constructor
+  · intro hsurj
+    let v0 : (normalizedQuotient.{u} n 0) _⦋0⦌ :=
+      ⟨{ cut := 0
+         le_cut := le_rfl
+         flag := fun _ ↦ {0}
+         flag_zero := rfl
+         flag_mono := fun _ _ _ ↦ Finset.Subset.rfl
+         cut_le_mem := fun _ _ hx ↦ le_of_eq (Finset.mem_singleton.mp hx).symm }⟩
+    obtain ⟨z, hz⟩ := hsurj ((normalizedQuotientToSubdivision.{u} n 0).app (op ⦋0⦌) v0)
+    have hproj := congrArg (fun y ↦ ((subdivisionQuotientProjection.{u}.app ⦋n⦌).app (op ⦋0⦌) y) 0) hz
+    have hL := congrArg (fun f : normalizedQuotient.{u} n q ⟶ (Δ[n] : SSet.{u}) ↦
+      (f.app (op ⦋0⦌) z) 0) (normalizedQuotientToSubdivision_comm.{u} n q)
+    have hR := congrArg (fun f : normalizedQuotient.{u} n 0 ⟶ (Δ[n] : SSet.{u}) ↦
+      (f.app (op ⦋0⦌) v0) 0) (normalizedQuotientToSubdivision_comm.{u} n 0)
+    have hcut : z.down.cut = 0 := by
+      have h1 : z.down.maxAt 0 = v0.down.maxAt 0 := hL.symm.trans (hproj.trans hR)
+      simpa only [NormalizedFlag.maxAt_zero] using h1
+    exact le_antisymm (hcut ▸ z.down.le_cut) (Fin.zero_le q)
+  · rintro rfl
+    exact (ConcreteCategory.bijective_of_isIso
+      ((normalizedQuotientToSubdivision.{u} n 0).app (op ⦋0⦌))).surjective
+
+/-- `normalizedQuotientToSubdivision n q` is an epimorphism iff `q = 0`. -/
+theorem epi_normalizedQuotientToSubdivision_iff (n : ℕ) (q : Fin (n + 1)) :
+    Epi (normalizedQuotientToSubdivision.{u} n q) ↔ q = 0 := by
+  constructor
+  · intro _
+    exact (surjective_vertices_normalizedQuotientToSubdivision_iff.{u} n q).1
+      ((epi_iff_surjective _).1 inferInstance)
+  · rintro rfl
+    infer_instance
+
+/-- `normalizedQuotientToSubdivision n q` is an isomorphism iff `q = 0`. -/
+theorem isIso_normalizedQuotientToSubdivision_iff (n : ℕ) (q : Fin (n + 1)) :
+    IsIso (normalizedQuotientToSubdivision.{u} n q) ↔ q = 0 := by
+  constructor
+  · intro _
+    exact (epi_normalizedQuotientToSubdivision_iff.{u} n q).1 inferInstance
+  · rintro rfl
+    infer_instance
+
+/-- **Pullback compatibility of the section**: `normalizedQuotientSection n q` maps to Shared's
+`SubdivisionCollapseQuotient.sectionMap n` (using the common first maximum `a_0` as collapse
+coordinate). -/
+theorem normalizedQuotientSection_comp_toSubdivision (n : ℕ) (q : Fin (n + 1)) :
+    normalizedQuotientSection.{u} n q ≫ normalizedQuotientToSubdivision.{u} n q =
+      reversedIntervalToStdSimplex.{u} n q ≫ SubdivisionCollapseQuotient.sectionMap.{u} n := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro a
+  let a' : ComposableArrows (ReversedInterval.{u} n q) d := a
+  change (SubdivisionCollapseQuotient.mk n).app (op ⦋d⦌) (sectionFlag a').toSubdivision =
+    (SubdivisionCollapseQuotient.mk n).app (op ⦋d⦌)
+      ((SubdivisionCollapseQuotient.lastVertexSection n).app (op ⦋d⦌)
+        ((reversedIntervalToStdSimplex.{u} n q).app (op ⦋d⦌) a'))
+  apply SubdivisionCollapseQuotient.mk_eq_iff.mpr
+  refine ⟨(a'.obj 0).down.val, fun j ↦ ?_⟩
+  have h0j : (a'.obj 0).down.val ≤ (a'.obj j).down.val :=
+    reversedInterval_le_of_hom (a'.map (homOfLE (Fin.zero_le j)))
+  have hL : ULift.up.{u} (a'.obj 0).down.val ∈ ((sectionFlag a').toSubdivision.{u}.obj j).finset :=
+    ((sectionFlag a').mem_toSubdivision_iff j _).2 (Finset.mem_Icc.mpr ⟨le_rfl, h0j⟩)
+  have hR : ULift.up.{u} (a'.obj 0).down.val ∈
+      (((SubdivisionCollapseQuotient.lastVertexSection n).app (op ⦋d⦌)
+        ((reversedIntervalToStdSimplex.{u} n q).app (op ⦋d⦌) a')).obj j).finset :=
+    Finset.mem_filter.mpr ⟨Finset.mem_univ _, h0j⟩
+  refine ⟨hL, hR, fun k hk ↦ ?_⟩
+  rw [(sectionFlag a').mem_toSubdivision_iff j k]
+  change k ∈ Finset.Icc (a'.obj 0).down.val (a'.obj j).down.val ↔
+    ULift.up.{u} k ∈ Finset.univ.filter (· ≤ ULift.up.{u} (a'.obj j).down.val)
+  simp only [Finset.mem_Icc, Finset.mem_filter, Finset.mem_univ, true_and]
+  exact ⟨And.right, fun hle ↦ ⟨hk.le, hle⟩⟩
+
+/-- **Pullback compatibility of the deformation cylinder**: `normalizedQuotientHomotopy n q` maps
+to Shared's `SubdivisionCollapseQuotient.deformation n` (using the common first maximum `x.cut` as
+collapse coordinate). -/
+theorem normalizedQuotientHomotopy_comp_toSubdivision (n : ℕ) (q : Fin (n + 1)) :
+    normalizedQuotientHomotopy.{u} n q ≫ normalizedQuotientToSubdivision.{u} n q =
+      (normalizedQuotientToSubdivision.{u} n q ▷ (Δ[1] : SSet.{u})) ≫
+        SubdivisionCollapseQuotient.deformation.{u} n := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  rintro ⟨⟨x⟩, ε₀⟩
+  let ε : Fin (d + 1) →o Fin 2 := (stdSimplex.objEquiv ε₀).toOrderHom
+  change (SubdivisionCollapseQuotient.mk n).app (op ⦋d⦌) (homotopyFlag x ε).toSubdivision =
+    (SubdivisionCollapseQuotient.mk n).app (op ⦋d⦌)
+      (SubdivisionCollapseQuotient.enlarge x.toSubdivision ε₀)
+  apply SubdivisionCollapseQuotient.mk_eq_iff.mpr
+  refine ⟨x.cut, fun j ↦ ?_⟩
+  have hL : ULift.up.{u} x.cut ∈ ((homotopyFlag x ε).toSubdivision.{u}.obj j).finset :=
+    ((homotopyFlag x ε).mem_toSubdivision_iff j x.cut).2 ((homotopyFlag x ε).cut_mem j)
+  have hmax : subdivisionMaximum n (x.toSubdivision.{u}.obj j) = ULift.up (x.maxAt j) :=
+    x.subdivisionMaximum_toSubdivision j
+  by_cases hj : ε j = 0
+  · have hR : ULift.up.{u} x.cut ∈
+        ((SubdivisionCollapseQuotient.enlarge x.toSubdivision.{u} ε₀).obj j).finset := by
+      change ULift.up.{u} x.cut ∈ (SubdivisionCollapseQuotient.enlargeSet (x.toSubdivision.{u}.obj j)
+        (ε j)).finset
+      simp only [SubdivisionCollapseQuotient.enlargeSet, hj, ↓reduceIte]
+      exact (x.mem_toSubdivision_iff j x.cut).2 (x.cut_mem j)
+    refine ⟨hL, hR, fun k _ ↦ ?_⟩
+    rw [(homotopyFlag x ε).mem_toSubdivision_iff j k]
+    change k ∈ (if ε j = 0 then x.flag j else Finset.Icc x.cut (x.maxAt j)) ↔
+      ULift.up.{u} k ∈ (SubdivisionCollapseQuotient.enlargeSet (x.toSubdivision.{u}.obj j) (ε j)).finset
+    simp only [SubdivisionCollapseQuotient.enlargeSet, hj, ↓reduceIte]
+    exact (x.mem_toSubdivision_iff j k).symm
+  · have hR : ULift.up.{u} x.cut ∈
+        ((SubdivisionCollapseQuotient.enlarge x.toSubdivision.{u} ε₀).obj j).finset := by
+      change ULift.up.{u} x.cut ∈ (SubdivisionCollapseQuotient.enlargeSet (x.toSubdivision.{u}.obj j)
+        (ε j)).finset
+      simp only [SubdivisionCollapseQuotient.enlargeSet, hj, ↓reduceIte, hmax,
+        SubdivisionCollapseQuotient.initialSegment]
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, x.cut_le_maxAt j⟩
+    refine ⟨hL, hR, fun k hk ↦ ?_⟩
+    rw [(homotopyFlag x ε).mem_toSubdivision_iff j k]
+    change k ∈ (if ε j = 0 then x.flag j else Finset.Icc x.cut (x.maxAt j)) ↔
+      ULift.up.{u} k ∈ (SubdivisionCollapseQuotient.enlargeSet (x.toSubdivision.{u}.obj j) (ε j)).finset
+    simp only [SubdivisionCollapseQuotient.enlargeSet, hj, ↓reduceIte, hmax]
+    change k ∈ Finset.Icc x.cut (x.maxAt j) ↔
+      ULift.up.{u} k ∈ Finset.univ.filter (· ≤ ULift.up.{u} (x.maxAt j))
+    simp only [Finset.mem_Icc, Finset.mem_filter, Finset.mem_univ, true_and]
+    exact ⟨And.right, fun hle ↦ ⟨hk.le, hle⟩⟩
+
+/-- **Comparison with `MixedPathQuotient`**: normalizing a mixed path and passing to `Q^n` is
+literally `MixedPathQuotient.toQuotient i.rev`, using the common first maximum as the collapse
+coordinate. -/
+theorem normalizeMixedPath_comp_toSubdivision {n : ℕ} (i : Fin (n + 1)) :
+    normalizeMixedPath.{u} i ≫ normalizedQuotientToSubdivision.{u} n i.rev =
+      MixedPathQuotient.toQuotient.{u} i.rev := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro w
+  change (SubdivisionCollapseQuotient.mk n).app (op ⦋d⦌) (normalizeMixedFlag w).toSubdivision =
+    (SubdivisionCollapseQuotient.mk n).app (op ⦋d⦌)
+      ((MixedPathQuotient.chain i.rev).app (op ⦋d⦌) w)
+  apply SubdivisionCollapseQuotient.mk_eq_iff.mpr
+  let m := (normalizeMixedFlag w).cut
+  refine ⟨m, fun j ↦ ?_⟩
+  have hm1 : ULift.up.{u} m ∈ ((normalizeMixedFlag w).toSubdivision.{u}.obj j).finset :=
+    ((normalizeMixedFlag w).mem_toSubdivision_iff j m).2 ((normalizeMixedFlag w).cut_mem j)
+  have hm0 : m ∈ mixedPathOldLabels (w.obj 0) :=
+    Finset.max'_mem (mixedPathOldLabels (w.obj 0)) (mixedPathOldLabels_nonempty (w.obj 0))
+  have hm2 : ULift.up.{u} m ∈ (pathPrefix (w.obj j)).finset :=
+    (mem_prefix (w.obj j) m).2
+      ((w.map (homOfLE (Fin.zero_le j))).hom.down.down ((mem_mixedPathOldLabels (w.obj 0) m).1 hm0))
+  refine ⟨hm1, hm2, fun k hk ↦ ?_⟩
+  rw [(normalizeMixedFlag w).mem_toSubdivision_iff j k]
+  change k ∈ (mixedPathOldLabels (w.obj j)).filter (m ≤ ·) ↔
+    ULift.up.{u} k ∈ (pathPrefix (w.obj j)).finset
+  rw [Finset.mem_filter, mem_mixedPathOldLabels, mem_prefix]
+  exact ⟨And.left, fun h ↦ ⟨h, hk.le⟩⟩
+
+section FiniteLinearOrderSubdivision
+
+variable {n : ℕ} {P : Type u} [LinearOrder P] (e : P ≃o Fin (n + 1))
+
+/-- The comparison map `j_p : St_φ(N(P)ᵒᵖ)(op p) ⟶ Q^n` into Shared's
+`SubdivisionCollapseQuotient`, defined via `finiteOrdinalStraighteningValueIso e p` followed by
+taking the normalized flag's class in `Q^n`. -/
+@[expose]
+def finiteOrdinalStraighteningToSubdivision (p : P) :
+    (finiteOrdinalStraightening (P := P)).value (op p) ⟶
+      subdivisionCollapseQuotient.{u}.obj ⦋n⦌ :=
+  (finiteOrdinalStraighteningValueIso e p).hom ≫
+    normalizedQuotientToSubdivision.{u} n (e p).rev
+
+/-- The inclusion of the opposite left-adjoint value `𝔉_{N(P)}(P)(p)ᵒᵖ` into `Δ[n]` induced by
+`leftAdjointValueOpIsoReversedInterval e p` and `reversedIntervalToStdSimplex n (e p).rev`. -/
+@[expose]
+def finiteOrdinalBaseToStdSimplex (p : P) :
+    ((leftAdjointObj (finiteOrdinalOver (P := P))).obj p).op ⟶ (Δ[n] : SSet.{u}) :=
+  (leftAdjointValueOpIsoReversedInterval e p).hom ≫
+    reversedIntervalToStdSimplex.{u} n (e p).rev
+
+/-- `finiteOrdinalBaseToStdSimplex e p` agrees with forgetting to `N(P)ᵒᵖ` via
+`leftAdjointValueToInput`, translating along `finiteOrdinalSimplexIso e`, and reversing `Δ[n]`. -/
+theorem finiteOrdinalBaseToStdSimplex_eq_toInput (p : P) :
+    finiteOrdinalBaseToStdSimplex e p =
+      opFunctor.map (leftAdjointValueToInput (finiteOrdinalOver (P := P)) p) ≫
+        opFunctor.map (finiteOrdinalSimplexIso e).inv ≫ (stdSimplex.opIso ⦋n⦌).hom := by
+  apply SSet.hom_ext
+  rintro ⟨⟨d⟩⟩
+  apply ConcreteCategory.hom_ext
+  intro s
+  apply stdSimplex.ext
+  intro j
+  let y : (nerve (Over p)).op _⦋d⦌ :=
+    (opFunctor.map (leftAdjointIdentityIso.hom.app p)).app (op ⦋d⦌) s
+  let t : ComposableArrows (Over p)ᵒᵖ d := (nerveOpIso (Over p)).inv.app (op ⦋d⦌) y
+  have hty : (nerveOpIso (Over p)).hom.app (op ⦋d⦌) t = y :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (nerveOpIso (Over p)).inv_hom_id (op ⦋d⦌)) y
+  have hobj_rev : (t.obj j).unop = (opObjEquiv y).obj j.rev := by
+    have h := nerveOpIso_hom_app_obj (Over p) t j.rev
+    rw [hty, Fin.rev_rev] at h
+    exact h.symm
+  have hleft : ((opObjEquiv y).obj j.rev).left =
+      (opObjEquiv ((opFunctor.map (leftAdjointValueToInput (finiteOrdinalOver (P := P)) p)).app
+        (op ⦋d⦌) s)).obj j.rev := by
+    have hpb : leftAdjointValueToInput (finiteOrdinalOver (P := P)) p =
+        leftAdjointIdentityIso.hom.app p ≫ nerveMap (Over.forget p) :=
+      (Category.comp_id _).symm.trans (isPullback_leftAdjointValue (finiteOrdinalOver (P := P)) p).w
+    exact (congrArg (fun f : (leftAdjointObj (finiteOrdinalOver (P := P))).obj p ⟶ nerve P ↦
+      (f.app (op ⦋d⦌) (opObjEquiv s)).obj j.rev) hpb).symm
+  change (e (t.obj j).unop.left).rev = _
+  rw [hobj_rev, hleft]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Simplicial pullback square for `j_p` and the Book comparison `α_p`** (Hub `#4767`):
+`St_φ(N(P)ᵒᵖ)(op p)` is the ordinary simplicial pullback of Shared's
+`subdivisionQuotientProjection.app ⦋n⦌ : Q^n ⟶ Δ[n]` along `finiteOrdinalBaseToStdSimplex e p`. -/
+theorem isPullback_finiteOrdinalStraighteningToSubdivision (p : P) :
+    IsPullback (finiteOrdinalStraighteningToSubdivision e p)
+      (SimplicialPresheafDiagram.component
+        ((relativeNerveStraighteningComparison P).app (finiteOrdinalOver (P := P))) (op p))
+      (subdivisionQuotientProjection.{u}.app ⦋n⦌)
+      (finiteOrdinalBaseToStdSimplex e p) := by
+  have hpb := isPullback_normalizedQuotientToSubdivision.{u} n (e p).rev
+  let eA := finiteOrdinalStraighteningValueIso e p
+  let eB := leftAdjointValueOpIsoReversedInterval e p
+  have htop : IsPullback eA.hom
+      (SimplicialPresheafDiagram.component
+        ((relativeNerveStraighteningComparison P).app (finiteOrdinalOver (P := P))) (op p))
+      (normalizedQuotientProjection.{u} n (e p).rev) eB.hom :=
+    IsPullback.of_horiz_isIso ⟨(finiteOrdinalComparison_comm e p).symm⟩
+  simpa only [finiteOrdinalStraighteningToSubdivision, finiteOrdinalBaseToStdSimplex] using
+    htop.paste_horiz hpb
+
+/-- `j_p : St_φ(N(P)ᵒᵖ)(op p) ⟶ Q^n` is surjective on vertices iff `(e p).rev = 0`
+(i.e. `p` is the largest element of `P`). -/
+theorem surjective_vertices_finiteOrdinalStraighteningToSubdivision_iff (p : P) :
+    Function.Surjective ((finiteOrdinalStraighteningToSubdivision e p).app (op ⦋0⦌)) ↔
+      (e p).rev = 0 := by
+  rw [← surjective_vertices_normalizedQuotientToSubdivision_iff.{u} n (e p).rev]
+  have hbij := ConcreteCategory.bijective_of_isIso
+    ((finiteOrdinalStraighteningValueIso e p).hom.app (op ⦋0⦌))
+  constructor
+  · intro h y
+    obtain ⟨x, hx⟩ := h y
+    exact ⟨(finiteOrdinalStraighteningValueIso e p).hom.app (op ⦋0⦌) x, hx⟩
+  · intro h y
+    obtain ⟨z, hz⟩ := h y
+    obtain ⟨x, rfl⟩ := hbij.surjective z
+    exact ⟨x, hz⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- `j_p : St_φ(N(P)ᵒᵖ)(op p) ⟶ Q^n` is an epimorphism (reaches all of `Q^n`) iff `(e p).rev = 0`. -/
+theorem epi_finiteOrdinalStraighteningToSubdivision_iff (p : P) :
+    Epi (finiteOrdinalStraighteningToSubdivision e p) ↔ (e p).rev = 0 := by
+  rw [← epi_normalizedQuotientToSubdivision_iff.{u} n (e p).rev]
+  constructor
+  · intro _
+    have h : (finiteOrdinalStraighteningValueIso e p).inv ≫
+        finiteOrdinalStraighteningToSubdivision e p =
+        normalizedQuotientToSubdivision.{u} n (e p).rev := by
+      rw [finiteOrdinalStraighteningToSubdivision, Iso.inv_hom_id_assoc]
+    rw [← h]
+    infer_instance
+  · intro _
+    rw [finiteOrdinalStraighteningToSubdivision]
+    infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+/-- `j_p : St_φ(N(P)ᵒᵖ)(op p) ⟶ Q^n` is an isomorphism iff `(e p).rev = 0`. -/
+theorem isIso_finiteOrdinalStraighteningToSubdivision_iff (p : P) :
+    IsIso (finiteOrdinalStraighteningToSubdivision e p) ↔ (e p).rev = 0 := by
+  rw [finiteOrdinalStraighteningToSubdivision, isIso_comp_left_iff]
+  exact isIso_normalizedQuotientToSubdivision_iff.{u} n (e p).rev
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Pulling back Shared's section `SubdivisionCollapseQuotient.sectionMap n` along the pullback
+square for `j_p` recovers `(finiteOrdinalComparisonDeformation e p).sectionMap`. -/
+theorem finiteOrdinalComparisonDeformation_section_comp_toSubdivision (p : P) :
+    (finiteOrdinalComparisonDeformation e p).sectionMap ≫
+        finiteOrdinalStraighteningToSubdivision e p =
+      finiteOrdinalBaseToStdSimplex e p ≫ SubdivisionCollapseQuotient.sectionMap.{u} n := by
+  change ((leftAdjointValueOpIsoReversedInterval e p).hom ≫
+        normalizedQuotientSection.{u} n (e p).rev ≫
+        (finiteOrdinalStraighteningValueIso e p).inv) ≫
+      ((finiteOrdinalStraighteningValueIso e p).hom ≫
+        normalizedQuotientToSubdivision.{u} n (e p).rev) = _
+  rw [Category.assoc, Category.assoc, ← Category.assoc (finiteOrdinalStraighteningValueIso e p).inv,
+    Iso.inv_hom_id, Category.id_comp, normalizedQuotientSection_comp_toSubdivision,
+    ← Category.assoc]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Pulling back Shared's cylinder `SubdivisionCollapseQuotient.deformation n` along the pullback
+square for `j_p` recovers `(finiteOrdinalComparisonDeformation e p).homotopy`. -/
+theorem finiteOrdinalComparisonDeformation_homotopy_comp_toSubdivision (p : P) :
+    (finiteOrdinalComparisonDeformation e p).homotopy ≫
+        finiteOrdinalStraighteningToSubdivision e p =
+      (finiteOrdinalStraighteningToSubdivision e p ▷ (Δ[1] : SSet.{u})) ≫
+        SubdivisionCollapseQuotient.deformation.{u} n := by
+  change (((finiteOrdinalStraighteningValueIso e p).hom ▷ (Δ[1] : SSet.{u})) ≫
+        normalizedQuotientHomotopy.{u} n (e p).rev ≫
+        (finiteOrdinalStraighteningValueIso e p).inv) ≫
+      ((finiteOrdinalStraighteningValueIso e p).hom ≫
+        normalizedQuotientToSubdivision.{u} n (e p).rev) = _
+  rw [Category.assoc, Category.assoc, ← Category.assoc (finiteOrdinalStraighteningValueIso e p).inv,
+    Iso.inv_hom_id, Category.id_comp, normalizedQuotientHomotopy_comp_toSubdivision,
+    ← Category.assoc, ← MonoidalCategory.comp_whiskerRight]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem straighteningSimplexValue_eq_localSimplexValue (i : Fin (n + 1)) :
+    straighteningSimplexValue (finiteOrdinalOver (P := P)) (finiteOrdinalIdSimplex e) i =
+      localSimplexValue e i := by
+  have hcone : straighteningSimplexCone (finiteOrdinalOver (P := P)) (finiteOrdinalIdSimplex e) =
+      localCone e := rfl
+  exact homMap_congr_functor hcone _ _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Universal simplex generator comparison with `MixedPathQuotient`**: on the universal simplex
+`finiteOrdinalIdSimplex e` of `N(P)`, postcomposing `straighteningSimplexValue` with `j_{e⁻¹(i)}`
+equals Shared's `MixedPathQuotient.toQuotient i.rev`. -/
+theorem straighteningSimplexValue_comp_toSubdivision (i : Fin (n + 1)) :
+    straighteningSimplexValue (finiteOrdinalOver (P := P)) (finiteOrdinalIdSimplex e) i ≫
+        finiteOrdinalStraighteningToSubdivision e (e.symm i) =
+      MixedPathQuotient.toQuotient.{u} i.rev := by
+  rw [straighteningSimplexValue_eq_localSimplexValue e i, finiteOrdinalStraighteningToSubdivision,
+    ← Category.assoc]
+  have h1 := toNormalDiagram_on_localSimplexValue e i
+  change localSimplexValue e i ≫ (finiteOrdinalStraighteningValueIso e (e.symm i)).hom = _ at h1
+  rw [h1, Category.assoc]
+  have htr : ∀ {q : Fin (n + 1)} (hq : i.rev = q),
+      eqToHom (congrArg (fun k : Fin (n + 1) ↦ normalizedQuotient.{u} n k) hq) ≫
+          normalizedQuotientToSubdivision.{u} n q =
+        normalizedQuotientToSubdivision.{u} n i.rev := by
+    rintro q rfl
+    exact Category.id_comp _
+  rw [htr (congrArg Fin.rev (e.apply_symm_apply i).symm)]
+  exact normalizeMixedPath_comp_toSubdivision.{u} i
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Recovery of Book's `mixedHomWeight`**: postcomposing
+`straighteningSimplexValue_comp_toSubdivision` with Shared's projection
+`subdivisionQuotientProjection.app ⦋n⦌` and the opposite-simplex reversal `(stdSimplex.opIso ⦋n⦌).inv`
+recovers Book's `mixedHomWeight i` literally. -/
+theorem straighteningSimplexValue_comp_toSubdivision_projection (i : Fin (n + 1)) :
+    straighteningSimplexValue (finiteOrdinalOver (P := P)) (finiteOrdinalIdSimplex e) i ≫
+        finiteOrdinalStraighteningToSubdivision e (e.symm i) ≫
+        subdivisionQuotientProjection.{u}.app ⦋n⦌ ≫ (stdSimplex.opIso ⦋n⦌).inv =
+      mixedHomWeight.{u} i := by
+  rw [← Category.assoc, ← Category.assoc, straighteningSimplexValue_comp_toSubdivision e i,
+    Category.assoc, mixedHomWeight_eq_lastVertex, MixedPathQuotient.toQuotient, Category.assoc,
+    ← NatTrans.comp_app_assoc, subdivisionCollapseQuotientMap_projection]
+
+end FiniteLinearOrderSubdivision
 
 end
 
