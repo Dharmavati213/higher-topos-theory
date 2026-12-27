@@ -28,6 +28,7 @@ example : List Lean.Name :=
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.isCardinalPresentable_obj_at_source_rank
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.isStrongGenerator_map
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.exists_core_of_source_rank
+  , ``HigherToposTheory.EnrichedModel.SharedSmallCore.enrichedWeakEquivalences_imagePresentation
   , ``HigherToposTheory.EnrichedModel.SharedSmallCore.exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement
   , ``HigherToposTheory.EnrichedModel.CompatibleModelEnlargement.preservesColimits
