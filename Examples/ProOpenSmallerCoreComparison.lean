@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ProOpenSmallerCoreComparison
+import HigherToposTheory.Chapter7.ProOpenNestedCollage
 import all Examples.ProOpenCollapseUnit
 import all Examples.ProOpenInverseImage
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
@@ -104,6 +104,29 @@ example (η : AdjunctionUnitTransformation (sheafPullback outer.inclusion)
     Subtype.ext (trace_primeOpen_eq_top 2 3 Nat.prime_three (by decide))
   have hTop := top_unique (h₃ ▸ outer.trace.monotone hle)
   exact trace_primeOpen_ne_top 2 (congrArg Subtype.val hTop)
+
+/-- The original nested collage compares colimits of the lifted Spec ℤ subterminal,
+with distinct ambient stages at D(2) and D(3) and a constant apex. -/
+example :
+    let J := nerve (outer.ambientNbhds inner ⊤)ᵒᵖ
+    let J' := nerve (outer.coreNbhds inner ⊤)ᵒᵖ
+    let t := simplicialRightConeFunctor.map (outer.neighborhoodTrace inner ⊤)
+    ∃ (U V : outer.ambientNbhds inner ⊤)
+      (q : simplicialRightCone J ⟶ spaces.{0}) (r : simplicialRightCone J' ⟶ spaces.{0})
+      (H : SSet.Homotopy q (t ≫ r)),
+      (outer.traceNbhds inner ⊤ U).1 ≠ (outer.traceNbhds inner ⊤ V).1 ∧
+      IsColimitDiagram q ∧ IsColimitDiagram r ∧
+      (SliceClassification.homEdge H (simplicialRightConeVertex J)).edge =
+        (SSet.Edge.id (q.app (op ⦋0⦌) (simplicialRightConeVertex J))).edge := by
+  let F₀ := compactOpensInclusion SpecZ ≫ sheafDiagram (primeSheaf 2)
+  have h₃ : outer.trace (primeOpen 3) = ⊤ :=
+    Subtype.ext (trace_primeOpen_eq_top 2 3 Nat.prime_three (by decide))
+  let U : outer.ambientNbhds inner ⊤ := ⟨primeOpen 2, whole_le_trace _ le_rfl⟩
+  let V : outer.ambientNbhds inner ⊤ := ⟨primeOpen 3, whole_le_trace _ (h₃.symm ▸ le_top)⟩
+  obtain ⟨q, r, hq, hr, -, -, H, -, ha⟩ := outer.exists_nestedCollageCoconeComparison inner ⊤ F₀
+  refine ⟨U, V, q, r, H, ?_, hq, hr, ha⟩
+  intro h
+  exact trace_primeOpen_ne_top 2 (congrArg Subtype.val (h.trans h₃))
 
 end
 
