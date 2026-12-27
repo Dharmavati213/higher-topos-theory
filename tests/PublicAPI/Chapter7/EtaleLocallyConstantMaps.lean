@@ -1,0 +1,30 @@
+module
+
+import HigherToposTheory
+
+open HigherToposTheory.EtaleLocallyConstantMaps
+
+example : List Lean.Name :=
+  [ ``rightMate
+  , ``adj_homEquiv_symm_rightMate
+  , ``map_rightMate_comp_counit
+  , ``nonempty_natIso_of_areHomotopic
+  , ``idGeomSpaces
+  , ``spacesTensorCone
+  , ``spacesTensor
+  , ``spacesTensorRight
+  , ``toposTensorRight
+  , ``spacesExp
+  , ``isQuasicategoryLeftAdjoint_spacesExp
+  , ``toposExp
+  , ``isQuasicategoryLeftAdjoint_toposExp
+  , ``spacesExpAdj
+  , ``toposExpAdj
+  , ``tensorCompHomotopy
+  , ``tensorCompHomotopy_isIso
+  , ``tensorCompHomotopy_leftProjection
+  , ``tensorCompHomotopy_rightProjection
+  , ``tensorAlpha
+  , ``expMate
+  , ``isIso_expMate_of_retract
+  ]
