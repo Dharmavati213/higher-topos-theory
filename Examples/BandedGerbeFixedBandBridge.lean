@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter6.LimitsInSlices
 import HigherToposTheory.Chapter7.BandedGerbeFixedBandBridge
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import all Examples.ConnectiveMorphisms
@@ -145,5 +146,28 @@ theorem witness_relativeCircleClassifier_over_B2 :
     ((spacesEdge (toPt B2)).ofEq rfl hg.symm)
   exact ⟨f, g, s, hs, hf.symm ▸ not_isFinal_xB2, hg.symm ▸ isFinal_pt,
     relativeCircleMarkingClassifier_map_edge hX s⟩
+
+/-- On the moving gerbe square over `B(ℤ/2) ⟶ 1`, the coherent circle
+limit restricts to the ambient cones of the actual limits in both slices. -/
+theorem witness_relativeCircleLimitCone_over_B2 :
+    let hX := isInfinityTopos_spaces.{0}
+    let p := unbandedGerbesTarget spaces.{0} 1
+    ∃ (f g : (unbandedGerbes spaces.{0} 1 : SSet.{1}) _⦋0⦌) (s : Edge f g),
+      (s.map p).edge = (spacesEdge (toPt B2)).edge ∧
+      ¬ IsFinal spaces.{0} (p.app (op ⦋0⦌) f) ∧
+      IsFinal spaces.{0} (p.app (op ⦋0⦌) g) ∧
+      ∃ (qf : simplicialLeftCone (∂Δ[2] : SSet.{1}) ⟶ sliceAt spaces.{0} (p.app (op ⦋0⦌) f))
+        (qg : simplicialLeftCone (∂Δ[2] : SSet.{1}) ⟶ sliceAt spaces.{0} (p.app (op ⦋0⦌) g)),
+      IsLimitDiagram qf ∧ IsLimitDiagram qg ∧
+      relativeCircleLimitCone_onEdge hX s ≫ arrowEndpoint spaces.{0} 0 =
+        overcategoryAmbientCone (SSet.const (p.app (op ⦋0⦌) f)) qf ∧
+      relativeCircleLimitCone_onEdge hX s ≫ arrowEndpoint spaces.{0} 1 =
+        overcategoryAmbientCone (SSet.const (p.app (op ⦋0⦌) g)) qg := by
+  intro hX p
+  obtain ⟨f, g, s, hs, hf, hg, _⟩ := witness_relativeCircleClassifier_over_B2
+  obtain ⟨qf, _, hfCone, hfLim⟩ := exists_relativeCircleLimitCone_in_slice hX f
+  obtain ⟨qg, _, hgCone, hgLim⟩ := exists_relativeCircleLimitCone_in_slice hX g
+  have h := relativeCircleLimitCone_onEdge_endpoints hX s
+  exact ⟨f, g, s, hs, hf, hg, qf, qg, hfLim, hgLim, h.1.trans hfCone.symm, h.2.trans hgCone.symm⟩
 
 end HigherToposTheory.Examples.BandedGerbeFixedBandBridge
