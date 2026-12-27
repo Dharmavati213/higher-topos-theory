@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreModelStructure
+import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreModelComparison
 import HigherToposTheory.Chapter1.TrivialModelStructure
 import Mathlib.CategoryTheory.Presentable.Type
 
@@ -139,5 +139,28 @@ example :
         (toContinuousPresheaves.{0, 1} (Type 0) κ) (genPair true)).rlp :=
   ⟨rfl, rfl, (core.imageWeakEquivalences_modelTests κ le_rfl genPair gen_small gen_left gen_right
     gen_trivialFibrations gen_fibrations).2.2⟩
+
+private abbrev point : Unit ⟶ Bool := ↾fun _ ↦ false
+private noncomputable abbrev J' : Type 0 ⥤ Enlarged := toContinuousPresheaves (Type 0) κ
+
+/-- The image of a point in the two-element set is a cofibration and
+fibration, while it fails the weak-equivalence and both trivial-class tests
+in the actual generated enlargement. -/
+example :
+    letI := actualModel
+    cofibrations Enlarged (J'.map point) ∧ fibrations Enlarged (J'.map point) ∧
+      ¬ weakEquivalences Enlarged (J'.map point) ∧
+      ¬ trivialCofibrations Enlarged (J'.map point) ∧
+      ¬ trivialFibrations Enlarged (J'.map point) := by
+  let := actualModel
+  obtain ⟨hw, hc, hf, ha, ht⟩ := core.imageModelStructure_map_iff κ le_rfl
+    genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations point
+  have hn : ¬ weakEquivalences (Type 0) point := by
+    intro hp
+    have hp' : IsIso point := hp
+    obtain ⟨x, hx⟩ := (isIso_iff_bijective point).1 hp' |>.2 true
+    exact Bool.noConfusion hx
+  exact ⟨hc.2 trivial, hf.2 trivial, fun h ↦ hn (hw.1 h),
+    fun h ↦ hn (ha.1 h).2, fun h ↦ hn (ht.1 h).2⟩
 
 end HigherToposTheory.Examples.SharedCoreTwoOutOfThree
