@@ -1546,6 +1546,58 @@ theorem inducedSliceEndOfBanding_coefficient_formula {X : SSet.{u + 1}}
       J_x.map bx'.iso.hom ≫ π_x at h
   rw [ha, h, ← J_K.map_comp_assoc, Iso.hom_inv_id, J_K.map_id, Category.id_comp]
 
+set_option backward.isDefEq.respectTransparency false in
+/-- Equality of projected constant-coefficient marks over a base edge is
+checked by pulling the target mark back to the source slice. -/
+theorem projectedConstantMark_eq_iff {X : SSet.{u + 1}} [X.Quasicategory]
+    {S Y A : X _⦋0⦌} {e : Edge S Y}
+    (P : SlicePullback (SSet.const S) (SSet.const Y) (SSet.yonedaEquiv.symm e.edge))
+    {v₀ : (sliceAt X S) _⦋0⦌} {v₁ : (sliceAt X Y) _⦋0⦌}
+    (ψ : HomotopyCategory.mk v₀ ⟶ HomotopyCategory.mk (P.functor.app (op ⦋0⦌) v₁))
+    {q₀ q₁ : simplicialJoin (Δ[0] : SSet.{u + 1}) twoPoints ⟶ X}
+    (hq₀ : simplicialJoinInr _ _ ≫ q₀ = coprod.desc (SSet.const S) (SSet.const A))
+    (hl₀ : IsLimitDiagram q₀)
+    {p₀ : Edge (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q₀)) S}
+    {r₀ : Edge (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q₀)) A}
+    (hp₀ : SSet.yonedaEquiv.symm p₀.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inl) ≫ q₀)
+    (hr₀ : SSet.yonedaEquiv.symm r₀.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ q₀)
+    (p₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q₁)) Y)
+    (r₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl _ _ ≫ q₁)) A)
+    (μ₀ : HomotopyCategory.mk v₀ ⟶ HomotopyCategory.mk (overcategoryVertex p₀))
+    (μ₁ : HomotopyCategory.mk v₁ ⟶ HomotopyCategory.mk (overcategoryVertex p₁)) :
+    let J₀ := simplicialOvercategoryProjection (SSet.const S)
+    let J₁ := simplicialOvercategoryProjection (SSet.const Y)
+    let k₀ := eqToHom (congrArg HomotopyCategory.mk
+      (simplicialOvercategoryProjection_overcategoryVertex p₀)) ≫ homMk r₀
+    let k₁ := eqToHom (congrArg HomotopyCategory.mk
+      (simplicialOvercategoryProjection_overcategoryVertex p₁)) ≫ homMk r₁
+    homotopyCategoryMap J₀ ψ ≫ homMk (P.edge v₁) ≫ homotopyCategoryMap J₁ μ₁ ≫ k₁ =
+      homotopyCategoryMap J₀ μ₀ ≫ k₀ ↔
+    ψ ≫ homotopyCategoryMap P.functor μ₁ ≫
+      pullbackConstantSliceMap P p₁ r₁ hq₀ hl₀ hp₀ hr₀ = μ₀ := by
+  intro J₀ J₁ k₀ k₁
+  let θ := pullbackConstantSliceMap P p₁ r₁ hq₀ hl₀ hp₀ hr₀
+  have hNat : homMk (P.edge v₁) ≫ homotopyCategoryMap J₁ μ₁ =
+      homotopyCategoryMap J₀ (homotopyCategoryMap P.functor μ₁) ≫
+        homMk (P.edge (overcategoryVertex p₁)) := by
+    let : (sliceAt X Y).Quasicategory := quasicategory_simplicialOvercategory _
+    obtain ⟨t, rfl⟩ := exists_edge_of_homotopyCategory_hom μ₁
+    exact P.homMk_edge_naturality t
+  have hCoef : homotopyCategoryMap J₀ θ ≫ k₀ =
+      homMk (P.edge (overcategoryVertex p₁)) ≫ k₁ :=
+    sliceSourceHom_pullbackConstantSliceMap_comp P p₁ r₁ hq₀ hl₀ hp₀ hr₀
+  have hComp : homotopyCategoryMap J₀ ψ ≫ homMk (P.edge v₁) ≫ homotopyCategoryMap J₁ μ₁ ≫ k₁ =
+      homotopyCategoryMap J₀ (ψ ≫ homotopyCategoryMap P.functor μ₁ ≫ θ) ≫ k₀ := by
+    rw [← Category.assoc (homMk (P.edge v₁)), hNat, Category.assoc, ← hCoef]
+    simp only [homotopyCategoryMap_comp, Category.assoc]
+  rw [hComp]
+  let E := constantSliceRepresentableEquiv hq₀ hl₀ hp₀ hr₀ (HomotopyCategory.mk v₀)
+  have hE : E (ψ ≫ homotopyCategoryMap P.functor μ₁ ≫ θ) = E μ₀ ↔
+      ψ ≫ homotopyCategoryMap P.functor μ₁ ≫ θ = μ₀ := E.injective.eq_iff
+  simpa only [E, J₀, k₀, θ, homotopyCategoryMap, constantSliceRepresentableEquiv_apply, Category.assoc] using hE
+
 /-! ## Relative circle apex marks in degree one -/
 
 /-- The relative circle cotensor is computed as a limit of the circle

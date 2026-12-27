@@ -15,6 +15,7 @@ example : List Lean.Name :=
     ``exists_fixedBandMappingSpaceEquiv_lemma_7_2_2_25,
     ``exists_fixedBandMappingSpaceEquiv_relativeBand_lemma_7_2_2_25,
     ``inducedSliceEndOfBanding_coefficient_formula,
+    ``projectedConstantMark_eq_iff,
     ``relativeCircleApexMap,
     ``relativeCircleMarkingClassifier,
     ``relativeCircleMarkingClassifier_map_edge,
