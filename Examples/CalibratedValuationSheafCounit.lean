@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter7.CoherentSpaceProperMaps
 import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
+import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import all HigherToposTheory.Chapter7.GaussInfinityValuationErratum
 
@@ -189,9 +190,14 @@ private theorem gaussFiberCounitMoving :
 rational-open subterminal still has a noninvertible counit after restriction to the Gauss fiber. -/
 private theorem gaussMapProper_noninvertibleFiberCounit :
     ProperGeometricMorphisms.IsProperGeometricMorphism (sheafGeometricMorphism p) ∧
-      ¬ IsIso (fiberCounitWithMate chart) := by
+      ¬ IsIso (adjR.counit.app ((mapHomotopyCategory (sheafPullback i)).obj
+        (HomotopyCategory.mk (openSubterminal chart)))) := by
   let : SpectralSpace Fiber := (boundedFiberHomeo 2).isOpenEmbedding.spectralSpace
-  exact ⟨calibration.isProperGeometricMorphism_pointMap rationalTopology_fiber, gaussFiberCounitMoving.2⟩
+  have hp := calibration.isProperGeometricMorphism_pointMap rationalTopology_fiber
+  have h := isLeftAdjointable_pointFiberDirectImageIso gaussMap gaussPoint hp
+  have : IsIso (pushPullTransform adjJ adjI (pointFiberDirectImageIso gaussMap gaussPoint).hom) :=
+    (isLeftAdjointable_iff_isIso_pushPullTransform adjJ adjI _).1 h
+  exact ⟨hp, fun _ ↦ gaussFiberCounitMoving.2 (by unfold fiberCounitWithMate; infer_instance)⟩
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
