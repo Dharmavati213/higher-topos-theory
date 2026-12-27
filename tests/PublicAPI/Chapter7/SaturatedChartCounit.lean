@@ -12,6 +12,13 @@ example : List Lean.Name := [
   ``isWideNeighborhood_saturatedOpenHull,
   ``saturatedOpenHullMap,
   ``openChartMap_saturatedOpenHull_comp,
+  ``isPullback_saturatedOpenHull,
+  ``isProperMap_saturatedOpenHullMap,
+  ``saturatedOpenHullDirectImageIso,
+  ``isIso_saturatedOpenHullPushPullTransform,
+  ``saturatedOpenHull_counit,
+  ``isIso_saturatedOpenHull_counit_iff,
+  ``isIso_saturatedOpenHullCounit_iff_of_openImageCover,
   ``isProperMap_pointMap,
   ``exists_rationalWidening_eq_saturatedOpenHull,
   ``exists_rationalWidening_trace_eq_saturatedOpenHull]
