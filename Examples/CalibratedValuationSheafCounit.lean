@@ -9,7 +9,7 @@ import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
-import HigherToposTheory.Chapter7.WideNeighborhoodSheafReadback
+import HigherToposTheory.Chapter7.CalibratedRationalOverconvergence
 import Mathlib.Topology.Sheaves.SheafOfFunctions
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import all HigherToposTheory.Chapter7.GaussInfinityValuationErratum
@@ -250,6 +250,23 @@ private theorem gaussChart_wideReadback_moving :
   rintro ⟨h⟩
   obtain ⟨V, t, -⟩ := Types.jointly_surjective_of_isColimit h s
   have horigin : origin ∈ V.unop.val := V.unop.property ⟨etaBounded 2, eta_mem_chart,
+    point_eta_eq_origin⟩
+  have hbad : origin ∈ rawChart := (t ⟨origin, horigin⟩).down
+  exact origin_notMem_chart hbad
+
+/-- Even the actual rational enlargements of the Gauss chart contain the origin,
+so their readback also misses the section of the chart subterminal. -/
+private theorem gaussChart_rationalReadback_moving :
+    Nonempty (setChartSheaf.presheaf.obj (op rawChart)) ∧
+      ¬ Nonempty (IsColimit (calibration.rationalWideningReadback rationalTopology_fiber
+          (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf.presheaf)) := by
+  let s : setChartSheaf.presheaf.obj (op rawChart) := fun x ↦ ⟨x.property⟩
+  refine ⟨⟨s⟩, ?_⟩
+  rintro ⟨h⟩
+  obtain ⟨V, t, -⟩ := Types.jointly_surjective_of_isColimit h s
+  let W := (calibration.rationalWideningInclusion rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)).obj V
+  have horigin : origin ∈ W.unop.val := W.unop.property ⟨etaBounded 2, eta_mem_chart,
     point_eta_eq_origin⟩
   have hbad : origin ∈ rawChart := (t ⟨origin, horigin⟩).down
   exact origin_notMem_chart hbad
