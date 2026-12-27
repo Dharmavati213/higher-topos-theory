@@ -4,6 +4,7 @@ import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import all HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
 import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
 import HigherToposTheory.Appendix.ProjectiveYonedaCommonLocalization
+import HigherToposTheory.Appendix.ProjectiveYonedaCommonGenerators
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
 import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
@@ -367,6 +368,38 @@ example :
   · rw [yonedaCoefficients]
     intro he
     exact strictifiedEndpoints_distinct (congrArg (s.app (op ⦋0⦌)) he)
+
+
+-- The rectification of the moving Yoneda diagram still has distinct
+-- endpoints in the nerve of the original projective model.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    ∃ (g : EnrichedFunctor SSet.{0} (realizationSingularCategory I) P)
+      (hg : ∀ x, Bifibrant P (g.obj x)),
+      let d : U.obj I ⟶ projectivePresheafNerve I :=
+        projectiveYonedaCoefficientDiagram (M := P) I g hg
+      d.app (op ⦋0⦌) (ULift.up source) ≠ d.app (op ⦋0⦌) (ULift.up target) := by
+  let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory :=
+    CombinatorialModelPresentability.bifibrantNerve_quasicategory P
+      (forgetIsSimplicialModel yonedaSimplicialModel)
+  obtain ⟨g, hg, h⟩ := exists_bifibrantCoefficients_of_combinatorial yonedaSimplicialModel
+    (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1 (projectiveYonedaDiagram I)
+  refine ⟨g, hg, ?_⟩
+  dsimp only
+  intro he
+  have h' := h.comp_right (projectiveYonedaStrictification I)
+  obtain ⟨es⟩ := h'.nonempty_iso_app (ULift.up source)
+  obtain ⟨et⟩ := h'.nonempty_iso_app (ULift.up target)
+  let f := printedYonedaEmbedding I
+  let : (U.obj I).Quasicategory := (quasicategory_ulift_iff I).2 inferInstance
+  obtain ⟨ff⟩ := (printedYonedaEmbedding_isFullyFaithful I).ordinary
+  have he' := congrArg (fun z ↦ HomotopyCategory.mk ((projectiveYonedaStrictification I).app _ z)) he
+  have hrev₀ := et.inv ≫ eqToHom he'.symm ≫ es.hom
+  rw [projectiveYonedaDiagram_comp_strictification] at hrev₀
+  let hrev : (mapHomotopyCategory f).obj (HomotopyCategory.mk (ULift.up target)) ⟶
+      (mapHomotopyCategory f).obj (HomotopyCategory.mk (ULift.up source)) := hrev₀
+  obtain ⟨reverseEdge, -⟩ := exists_edge_of_homotopyCategory_hom (ff.preimage hrev)
+  exact noReverseEdge reverseEdge
 
 end WeightedArrow
 
