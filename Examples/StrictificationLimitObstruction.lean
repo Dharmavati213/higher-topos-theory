@@ -3,6 +3,7 @@ module
 import HigherToposTheory.Chapter1.WalkingArrowProductNoncofibrancy
 import HigherToposTheory.Chapter1.ProjectiveDiagramModel
 import HigherToposTheory.Chapter1.SimplicialModelCategoryOpposite
+import HigherToposTheory.Chapter4.StrictDiagramMappingPath
 import all HigherToposTheory.Chapter1.ProperDiagramModelCategories
 import HigherToposTheory.Chapter4.WeakExponentialLimit.DuggerProjectiveSimplicial
 import Mathlib.CategoryTheory.ComposableArrows.Basic
@@ -548,6 +549,28 @@ theorem freeTrivialCofibrationAttachment_loses_fibrancy :
     fin_cases j
     · exact ⟨hB.1, ((mem_trivialFibrations_iff _).1 hq).2⟩
     · exact ⟨hC, hp⟩
+
+/-- The actual mapping path over the nonfibrant endpoint of the free-cell
+example still has a nonfibrant value there. Even its endpoint map to the
+fibrant target fails the fibration test. -/
+theorem mappingPath_after_freeAttachment_loses_fibrancy :
+    ∃ (S : Dᵒᵖ) (H : Fin 2 ⥤ Dᵒᵖ) (p : H ⟶ (Functor.const (Fin 2)).obj S)
+      (T : EnrichedTensors SSet.{0} Dᵒᵖ) (R : EnrichedCotensors SSet.{0} Dᵒᵖ)
+      (hT : T.IsModelCompatible) (hY : ∀ j, IsFibrant (((Functor.const (Fin 2)).obj S).obj j)),
+      let P := StrictDiagramMappingPath.mappingPathFactorization T R hT p hY
+      (∀ j, IsCofibrant (H.obj j) ∧ WeakEquivalence (p.app j)) ∧
+        (∀ j, trivialFibrations Dᵒᵖ ((P.endpoints ≫ prod.fst).app j)) ∧
+        ¬ IsFibrant (P.middle.obj 1) ∧ ¬ Fibration ((P.endpoints ≫ prod.snd).app 1) := by
+  let := kanQuillen_isMonoidalModelCategory.{0}
+  have hA := directSpan_colimit_loses_fibrancy.1
+  have hM := isEnrichedModelCategory_iff_isSimplicialModelCategory.2 hA
+  obtain ⟨⟨R⟩, T, hT⟩ := isEnrichedModelCategory_iff_exists.1 hM
+  obtain ⟨S, B, f, q, G, H, a, i, d, η, p, _, hS, _, _, _, _, _, _, _, _, _, hH, hnf, _⟩ :=
+    freeTrivialCofibrationAttachment_loses_fibrancy
+  let hY (j : Fin 2) : IsFibrant (((Functor.const (Fin 2)).obj S).obj j) := hS
+  let P := StrictDiagramMappingPath.mappingPathFactorization T R hT p hY
+  exact ⟨S, H, p, T, R, hT, hY, hH, P.first_trivialFibration,
+    mt (P.isFibrant_middle_iff 1).1 hnf, mt (P.last_fibration_iff 1 (hY 1)).1 hnf⟩
 
 end FreeAttachment
 
