@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter7.PreimageCollageReadback
 import HigherToposTheory.Chapter7.SheafInverseImageCompositeUnit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
@@ -214,6 +215,29 @@ private theorem calibratedProduct_composite_unit_moving :
   exact ⟨calibratedProduct_sheafification_unit_moving.2.2.1,
     isIso_compositeSheafInverseImageAdjunction_unit p hp _,
     compositeSheafInverseImage_unit_transport p _ _⟩
+
+/-- The left-hand open of the rank-one spectrum is a proper neighborhood of
+the compact rational domain's image. Its stage is retained in the collage. -/
+private theorem calibratedProduct_collage_readback_moving :
+    ∃ V : RankOneImageNeighborhoods productMap productChart,
+      data.point true ∉ V.val ∧
+      (simplicialRightConeDiagram.app _ ≫ preimageCollageReadbackCone productMap productChart).app
+        (op ⦋0⦌) (nerveVertex (AsSmall.up.obj (op V))) =
+          posetOpVertex (MonotoneCollage.source
+            (Homeomorph.ulift.{1, 0}.opensCongr.symm V.val)) ∧
+      let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm productChart)
+      preimageCollageReadbackCone productMap productChart ≫
+          MonotoneCollage.collapseNerve (liftedPreimageOpens productMap) ≫ sheafDiagram F =
+        spaceDirectImageReadback productMap productChart F := by
+  let V : Opens Y := ⟨{leftPoint laws}, isOpen_discrete _⟩
+  have hV : productMap '' (productChart : Set Bool) ⊆ (V : Set Y) := by
+    rintro _ ⟨b, hb, rfl⟩
+    have h : b = false := Set.mem_singleton_iff.1 hb
+    subst b
+    exact Set.mem_singleton_iff.2 calibratedMap_left
+  refine ⟨⟨V, hV⟩, ?_, preimageCollageReadbackCone_stage _ _ _,
+    preimageCollageReadbackCone_collapse _ _ _⟩
+  exact fun h ↦ left_ne_right laws ((Set.mem_singleton_iff.1 h).symm.trans calibratedMap_right)
 
 end
 
