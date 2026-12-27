@@ -99,11 +99,13 @@ theorem isInjectivelyFibrant_of_trivialCofibrations_le
   exact L.rlp.comp_mem _ _ hSource (L.rlp.of_isIso e.hom)
 
 /-- A weak replacement witnesses the same homotopy limit after a model change
-if the new model admits more weak equivalences and fewer trivial cofibrations. -/
-theorem isHomotopyLimit_of_modelComparison
+if the new model admits more weak equivalences and the replacement remains
+injectively fibrant. -/
+theorem isHomotopyLimit_of_injectiveFibrancyComparison
     (original revised : ModelCategory M) [HasLimitsOfShape J M]
     (hW : (letI := original; weakEquivalences M) ≤ (letI := revised; weakEquivalences M))
-    (hC : (letI := revised; trivialCofibrations M) ≤ (letI := original; trivialCofibrations M))
+    (hF : ∀ {Q : J ⥤ M}, (letI := original; IsInjectivelyFibrant Q) →
+      (letI := revised; IsInjectivelyFibrant Q))
     {P : J ⥤ M} {c : Cone P} (hc : letI := original; IsHomotopyLimit c) :
     letI := revised; IsHomotopyLimit c := by
   let := original
@@ -121,8 +123,19 @@ theorem isHomotopyLimit_of_modelComparison
       hom := r
       weakEquivalence := (diagramWeakEquivalences_iff _).2 (fun a ↦
         (weakEquivalence_iff _).2 (hW _ (hComponent a)))
-      fibrant := isInjectivelyFibrant_of_trivialCofibrations_le original revised hC hFibrant }
+      fibrant := hF hFibrant }
   exact ⟨T, (weakEquivalence_iff _).2 (hW _ hComparison)⟩
+
+/-- A weak replacement witnesses the same homotopy limit after a model change
+if the new model admits more weak equivalences and fewer trivial cofibrations. -/
+theorem isHomotopyLimit_of_modelComparison
+    (original revised : ModelCategory M) [HasLimitsOfShape J M]
+    (hW : (letI := original; weakEquivalences M) ≤ (letI := revised; weakEquivalences M))
+    (hC : (letI := revised; trivialCofibrations M) ≤ (letI := original; trivialCofibrations M))
+    {P : J ⥤ M} {c : Cone P} (hc : letI := original; IsHomotopyLimit c) :
+    letI := revised; IsHomotopyLimit c :=
+  isHomotopyLimit_of_injectiveFibrancyComparison original revised hW
+    (fun hQ ↦ isInjectivelyFibrant_of_trivialCofibrations_le original revised hC hQ) hc
 
 end ModelComparison
 
