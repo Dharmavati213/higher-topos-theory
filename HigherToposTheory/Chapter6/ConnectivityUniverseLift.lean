@@ -220,7 +220,7 @@ private def liftUnderIso {C : SSet.{u}} (x : C _⦋0⦌) :
   let p := (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
   lift.mapIso (simplicialUndercategoryIsoShared p) ≪≫ uliftJoinExtensionsIso.{u,v} p ≪≫
     (simplicialUndercategoryIsoShared (lift.map p)).symm ≪≫
-    simplicialUndercategoryIsoOfIso (uliftStdIso.{u,v} ⦋0⦌).symm (lift_const x)
+    simplicialUndercategoryReindexIso (uliftStdIso.{u,v} ⦋0⦌).symm (lift_const x)
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem liftUnderIso_projection {C : SSet.{u}} (x : C _⦋0⦌) :
@@ -228,7 +228,7 @@ private theorem liftUnderIso_projection {C : SSet.{u}} (x : C _⦋0⦌) :
       lift.{u,v}.map (simplicialUndercategoryProjection (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)) := by
   let p := (SSet.const x : (Δ[0] : SSet.{u}) ⟶ C)
   simp only [liftUnderIso, Iso.trans_hom, Category.assoc, Functor.mapIso_hom, Iso.symm_hom,
-    simplicialUndercategoryIsoOfIso, simplicialUndercategoryChange_projection, Category.comp_id]
+    simplicialUndercategoryReindexIso, simplicialUndercategoryChange_projection, Category.comp_id]
   rw [← simplicialUndercategoryIsoShared_projection (lift.{u,v}.map p), Iso.inv_hom_id_assoc,
     liftJoinProjection, ← Functor.map_comp, simplicialUndercategoryIsoShared_projection]
 
