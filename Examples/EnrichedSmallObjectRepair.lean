@@ -26,13 +26,28 @@ controls exercising the exported theorems of
    `I = powersetGenerators boolFalseSingletonFamily`, obtaining both split-epi
    enriched lifting comparisons (`enrichedLiftingComparison`) and a `κ`-accessible
    endpoint-preserving enriched functorial factorization.
-4. **`ℤ`-Set rank negative control and positive contrast**:
+4. **`ℤ`-Set rank negative control, actual first weighted step on `∅ ⟶ Z`, and
+   positive contrast**:
    Exercises `isCardinalPresentable_zReg_aleph0`,
    `isCardinalPresentable_zEmpty_aleph0`, `isCardinalPresentable_zRegPair_aleph0`,
    `zSetGenerators_rlp_iff_isIso`, `weakSaturation_zSetGenerators_eq_top`,
    `zReg_tensor_zReg_not_aleph0_presentable`, `zReg_ihom_not_finitelyAccessible`,
-   `zReg_weightedAttachment_not_finitelyAccessible`, and
+   `zReg_weightedAttachment_not_finitelyAccessible`,
+   `zInitArrow_firstWeightIso`, `isInitial_zInitArrow_foldWeight`,
+   `isIso_weightedStepCell_zInitArrow`, `zInitArrow_weightedStepIso`,
+   `zSet_weightedStepArrowFunctor_not_isColimit_zInitCocone`,
+   `zSet_weightedStepArrowFunctor_not_finitelyAccessible`, and
    `zSetTrivialEnrichedFactorization_spec`.
+5. **Direct comparison with mounted Book #1873 (`EnrichedSmallObject`)**:
+   Exercises `enrichedSquareHomIsoSquareWeight`, `weightedStepObjIsoAttached`,
+   `weightedStepLeft_comp_weightedStepObjIsoAttached_hom`,
+   `weightedStepCell_comp_weightedStepObjIsoAttached_hom`,
+   `weightedStepObjIsoAttached_hom_comp_attachRight`,
+   `weightedStepArrowFunctorIsoAttachedArrow`,
+   `weightedStepObjIsoWeightedSuccessor`,
+   `weightedStepOverIsoWeightedSuccessor`,
+   `zSet_attached_not_isColimit_zInitCocone`, and
+   `zSet_attached_not_finitelyAccessible` on `ZSet`.
 -/
 
 open CategoryTheory CategoryTheory.Limits CategoryTheory.MorphismProperty
@@ -217,5 +232,89 @@ example :
    zReg_weightedAttachment_not_finitelyAccessible,
    zSetTrivialEnrichedFactorization_spec.1,
    zSetTrivialEnrichedFactorization_spec.2⟩
+
+/-- Actual first weighted step on `∅ ⟶ Z` in `ZSet` (Hub #4742):
+the first weight is naturally `[zReg, Z]`, the fold-generator weight is initial,
+the first weighted cell is an isomorphism, the actual first weighted step on
+`∅ ⟶ Z` is naturally isomorphic to evaluation `zReg ⊗ [zReg, Z] ⟶ Z` over `𝟙 Z`,
+and the actual first weighted-step arrow endofunctor fails to preserve
+`colim_n (∅ ⟶ Fin (n + 1)) = (∅ ⟶ ℕ)` (hence is not `ℵ₀`-accessible). -/
+example (Z : ZSet) :
+    Nonempty (zInitArrow ⋙ weightedSquareFunctor (V := ZSet) zGen0 ≅ ihom zReg) ∧
+    Nonempty (IsInitial (enrichedSquareHom ZSet zGen1 (zEmptyTo Z))) ∧
+    IsIso (weightedStepCell zSetGenHom zSetEnrichedTensors false (zInitArrow.obj Z)) ∧
+    Nonempty (zInitArrow ⋙ weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors ≅
+      zRegEvalArrow) ∧
+    ¬ Nonempty (IsColimit ((weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors).mapCocone
+      (zInitArrow.mapCocone zNatCocone))) ∧
+    ¬ (weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors).IsCardinalAccessible
+      Cardinal.aleph0.{0} :=
+  ⟨⟨zInitArrow_firstWeightIso⟩,
+   ⟨isInitial_zInitArrow_foldWeight Z⟩,
+   isIso_weightedStepCell_zInitArrow Z,
+   ⟨zInitArrow_weightedStepIso⟩,
+   zSet_weightedStepArrowFunctor_not_isColimit_zInitCocone,
+   zSet_weightedStepArrowFunctor_not_finitelyAccessible⟩
+
+/-- Direct comparison with mounted Book #1873 (`EnrichedSmallObject`) on `ZSet`:
+the weighted squares, evaluated pushout (preserving incoming map, every cell,
+and target map), and evaluated `weightedSuccessor` stages agree up to canonical
+isomorphism over the target, and Book #1873's one-step attachment fails the same
+`ℵ₀`-filtered colimit test on `∅ ⟶ Fin (n + 1)`. -/
+example (Z : ZSet) :
+    let f : EnrichedSmallObject.Arrows ZSet ZSet := zInitEnrichedArrow.obj Z
+    let : Limits.HasCoproducts.{0} (EnrichedSmallObject.ArrowFamilies ZSet ZSet) :=
+      fun _ ↦ zSetEnrichedCotensors.enrichedFunctor_hasColimitsOfShape
+    let : Limits.HasPushouts (EnrichedSmallObject.ArrowFamilies ZSet ZSet) :=
+      zSetEnrichedCotensors.enrichedFunctor_hasColimitsOfShape
+    let : PreservesColimitsOfShape WalkingSpan
+        (EnrichedFunctorCategory.evaluation (V := ZSet) (A := ZSet) f) :=
+      zSetEnrichedCotensors.evaluation_preservesColimitsOfShape f
+    let : PreservesColimitsOfShape (Discrete Bool)
+        (EnrichedFunctorCategory.evaluation (V := ZSet) (A := ZSet) f) :=
+      zSetEnrichedCotensors.evaluation_preservesColimitsOfShape f
+    let F₀ : EnrichedSmallObject.OverTarget ZSet ZSet :=
+      (EnrichedSmallObject.weightedSuccessor zSetEnrichedTensors zSetGenHom).X₀
+    let g₀ := (EnrichedSmallObject.arrowFamily F₀.hom).obj f
+    let : PreservesColimitsOfShape WalkingSpan
+        (EnrichedFunctorCategory.evaluation (V := ZSet) (A := ZSet) g₀) :=
+      zSetEnrichedCotensors.evaluation_preservesColimitsOfShape g₀
+    let : PreservesColimitsOfShape (Discrete Bool)
+        (EnrichedFunctorCategory.evaluation (V := ZSet) (A := ZSet) g₀) :=
+      zSetEnrichedCotensors.evaluation_preservesColimitsOfShape g₀
+    Nonempty (enrichedSquareHom ZSet zGen0 (EnrichedSmallObject.originalArrow f) ≅
+        EnrichedSmallObject.squareWeight (V := ZSet) zGen0 f) ∧
+    (weightedStepLeft zSetGenHom zSetEnrichedTensors
+        (Arrow.mk (EnrichedSmallObject.originalArrow f)) ≫
+        (weightedStepObjIsoAttached zSetGenHom zSetEnrichedTensors f).hom =
+      EnrichedFunctorCategory.component
+        (EnrichedSmallObject.attachLeft zSetEnrichedTensors zSetGenHom) f) ∧
+    ((weightedStepObjIsoAttached zSetGenHom zSetEnrichedTensors f).hom ≫
+        EnrichedFunctorCategory.component
+          (EnrichedSmallObject.attachRight zSetEnrichedTensors zSetGenHom) f =
+      weightedStepRight zSetGenHom zSetEnrichedTensors
+        (Arrow.mk (EnrichedSmallObject.originalArrow f))) ∧
+    Nonempty (enrichedArrowsToArrow (V := ZSet) (D := ZSet) ⋙
+        weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors ≅
+      attachedArrowFunctor zSetGenHom zSetEnrichedTensors) ∧
+    Nonempty (Over.mk (weightedStepRight zSetGenHom zSetEnrichedTensors
+        (Arrow.mk (EnrichedFunctorCategory.component F₀.hom f))) ≅
+      Over.mk (EnrichedFunctorCategory.component
+        ((EnrichedSmallObject.weightedSuccessor zSetEnrichedTensors zSetGenHom).succ F₀).hom f)) ∧
+    ¬ Nonempty (IsColimit ((arrowFamilyUnderlyingFunctor
+        (EnrichedSmallObject.attached zSetEnrichedTensors zSetGenHom)).mapCocone
+        (zInitEnrichedArrow.mapCocone zNatCocone))) ∧
+    ¬ (arrowFamilyUnderlyingFunctor
+        (EnrichedSmallObject.attached zSetEnrichedTensors zSetGenHom)).IsCardinalAccessible
+        Cardinal.aleph0.{0} := by
+  intro f _ _ _ _ F₀ g₀ _ _
+  refine ⟨⟨enrichedSquareHomIsoSquareWeight (V := ZSet) zGen0 f⟩,
+    weightedStepLeft_comp_weightedStepObjIsoAttached_hom zSetGenHom zSetEnrichedTensors f,
+    weightedStepObjIsoAttached_hom_comp_attachRight zSetGenHom zSetEnrichedTensors f,
+    ⟨weightedStepArrowFunctorIsoAttachedArrow zSetGenHom zSetEnrichedTensors zSetEnrichedCotensors⟩,
+    ⟨weightedStepOverIsoWeightedSuccessor zSetGenHom zSetEnrichedTensors F₀ f⟩,
+    ?_, ?_⟩
+  · exact zSet_attached_not_isColimit_zInitCocone
+  · exact zSet_attached_not_finitelyAccessible
 
 end

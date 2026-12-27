@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter1.EnrichedDiagramFree
 public import HigherToposTheory.Chapter1.EnrichedSmallObjectObstruction
+public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedSmallObject
 public import Mathlib.Algebra.Group.TypeTags.Basic
 public import Mathlib.CategoryTheory.Limits.Over
 public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
@@ -89,8 +90,31 @@ Hub #3427, connecting them directly to the mounted `EnrichedTensors`,
      `ℤ_reg ⊗ ℤ_reg` is NOT `ℵ₀`-presentable and `[ℤ_reg, -]` as well as the
      weighted attachment `ℤ_reg ⊗ [ℤ_reg, -]` fail to preserve the `ℵ₀`-filtered
      colimit `colim_n Fin (n + 1) = ℕ` (witnessed by the unbounded function
-     `k ↦ k.natAbs`), whereas the trivial enriched factorization `f = f ≫ 𝟙`
-     preserves all colimits.
+     `k ↦ k.natAbs`). Moreover (following the mathematical roadmap of
+     `@u9lyfish` on Hub #4742,
+     https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4742),
+     evaluating the actual first weighted step on the arrows `∅ ⟶ Z` gives
+     first weight `[ℤ_reg, Z]` (naturally in `Z`) and initial fold-generator
+     weight, making the first weighted cell an isomorphism and identifying the
+     actual first weighted step naturally in `Z` with evaluation
+     `ℤ_reg ⊗ [ℤ_reg, Z] ⟶ Z` over `𝟙 Z`; hence the actual first weighted-step
+     arrow endofunctor fails to preserve `colim_n (∅ ⟶ Fin (n + 1)) = (∅ ⟶ ℕ)`,
+     whereas the trivial enriched factorization `f = f ≫ 𝟙` preserves all
+     colimits.
+
+4. **Direct comparison with mounted Book #1873** (`HigherToposTheory.EnrichedSmallObject`,
+   in `Chapter3/EnrichedModel/EnrichedArrows.lean` and `EnrichedSmallObject.lean`;
+   roadmap from `@u9lyfish` on Hub #4742):
+   On the common hypotheses (`V` braided monoidal closed with `HasInitial V`,
+   tensor preserving initial objects, and `HasLimitsOfSize.{0, 0} V`; `D`
+   `V`-enriched with `EnrichedTensors V D` and pointwise colimits/evaluation
+   preservation), `enrichedSquareHomIsoSquareWeight`, `weightedStepObjIsoAttached`,
+   and `weightedStepObjIsoWeightedSuccessor` identify the weighted square
+   objects (preserving both projections and cell maps), the evaluated weighted
+   pushout (preserving each cell, the incoming map, and the target map,
+   naturally in the arrow), and the evaluated `weightedSuccessor` stages
+   pointwise over the target. Consequently, the same `ℤ`-Set filtered-colimit
+   test fails for the mounted Book #1873 one-step attachment as well.
 -/
 
 @[expose] public section
@@ -5428,6 +5452,1231 @@ theorem zSetTrivialEnrichedFactorization_spec :
           exact Enriched.FunctorCategory.homEquiv_apply_π (V := ZSet) m 1)
       exact preservesColimitsOfShape_of_natIso hiso.symm
 
+/-! #### Actual first weighted step on `∅ ⟶ Z` in `ZSet` (Hub #4742, `@u9lyfish`) -/
+
+private theorem zSet_uncurry_tensorHom_comp {X Y Z K L : ZSet} (f : K ⟶ (ihom X).obj Y)
+    (g : L ⟶ (ihom Y).obj Z) :
+    MonoidalClosed.uncurry ((f ⊗ₘ g) ≫ MonoidalClosed.comp X Y Z) =
+      (α_ X K L).inv ≫ MonoidalClosed.uncurry f ▷ L ≫ MonoidalClosed.uncurry g := by
+  rw [MonoidalClosed.uncurry_natural_left, MonoidalClosed.comp_eq, MonoidalClosed.uncurry_curry,
+    MonoidalClosed.compTranspose_eq, MonoidalClosed.uncurry_eq, MonoidalClosed.uncurry_eq]
+  simp only [tensorHom_def, MonoidalCategory.whiskerLeft_comp, Category.assoc,
+    associator_inv_naturality_right_assoc, associator_inv_naturality_middle_assoc,
+    comp_whiskerRight, whisker_exchange_assoc]
+  rfl
+
+/-- Self-enriched tensors on `ZSet`, with `tensor X K = X ⊗ K` and unit `curry (𝟙 (X ⊗ K))`. -/
+def zSetEnrichedTensors : EnrichedTensors ZSet ZSet where
+  tensor X K := X ⊗ K
+  unit X K := MonoidalClosed.curry (𝟙 (X ⊗ K))
+  represents X Y K L := by
+    let e : (L ⟶ (ihom (X ⊗ K)).obj Y) ≃ (K ⊗ L ⟶ (ihom X).obj Y) :=
+      ((ihom.adjunction (X ⊗ K)).homEquiv L Y).symm.trans
+        (((α_ X K L).homCongr (Iso.refl Y)).trans ((ihom.adjunction X).homEquiv _ Y))
+    convert e.bijective using 1
+    funext f
+    apply MonoidalClosed.uncurry_injective
+    refine (zSet_uncurry_tensorHom_comp _ _).trans ?_
+    rw [MonoidalClosed.uncurry_curry, id_whiskerRight, Category.id_comp]
+    exact ((MonoidalClosed.uncurry_curry _).trans
+      (congrArg ((α_ X K L).inv ≫ ·) (Category.comp_id _))).symm
+
+theorem zSetEnrichedTensors_homEquiv_eq_curry (X K Y : ZSet) (f : X ⊗ K ⟶ Y) :
+    zSetEnrichedTensors.homEquiv X K Y f = MonoidalClosed.curry f := by
+  rw [zSetEnrichedTensors.homEquiv_apply]
+  change MonoidalClosed.curry (𝟙 (X ⊗ K)) ≫ eHomWhiskerLeft ZSet X f = MonoidalClosed.curry f
+  rw [MonoidalClosed.enrichedOrdinaryCategorySelf_eHomWhiskerLeft,
+    ← MonoidalClosed.curry_natural_right, Category.id_comp]
+
+theorem zSetEnrichedTensors_tensorParameter_map_eq (X : ZSet) {K L : ZSet} (k : K ⟶ L) :
+    (zSetEnrichedTensors.tensorParameter X).map k = X ◁ k := by
+  apply (zSetEnrichedTensors.homEquiv X K (X ⊗ L)).injective
+  have hL : zSetEnrichedTensors.homEquiv X K (X ⊗ L)
+      ((zSetEnrichedTensors.tensorParameter X).map k) =
+      k ≫ zSetEnrichedTensors.unit X L := by
+    rw [zSetEnrichedTensors.homEquiv_apply, zSetEnrichedTensors.unit_tensorParameter_map]
+  rw [hL, zSetEnrichedTensors_homEquiv_eq_curry]
+  change k ≫ MonoidalClosed.curry (𝟙 (X ⊗ L)) = MonoidalClosed.curry (X ◁ k)
+  rw [← MonoidalClosed.curry_natural_left, Category.comp_id]
+
+/-- Any `ZSet` with empty fiber at `zStar` is initial. -/
+def isInitial_zSet_of_isEmpty {W : ZSet} (h : IsEmpty (W.obj zStar)) : IsInitial W :=
+  IsInitial.ofUniqueHom
+    (fun Y ↦
+      { app := fun ⟨⟩ ↦ TypeCat.ofHom (fun x ↦ h.elim x)
+        naturality := fun ⟨⟩ ⟨⟩ _ ↦ by ext x; exact h.elim x })
+    (fun _ _ ↦ by ext ⟨⟩ x; exact h.elim x)
+
+/-- `zEmpty` is initial in `ZSet`. -/
+def isInitial_zEmpty : IsInitial zEmpty :=
+  isInitial_zSet_of_isEmpty ⟨fun x ↦ x.elim⟩
+
+/-- The unique morphism `zEmpty ⟶ Z` in `ZSet`. -/
+def zEmptyTo (Z : ZSet) : zEmpty ⟶ Z :=
+  isInitial_zEmpty.to Z
+
+/-- The functor `Z ↦ (∅ ⟶ Z)` from `ZSet` to `Arrow ZSet`. -/
+def zInitArrow : ZSet ⥤ Arrow ZSet where
+  obj Z := Arrow.mk (zEmptyTo Z)
+  map g := Arrow.homMk (𝟙 zEmpty) g (isInitial_zEmpty.hom_ext _ _)
+  map_id _ := by apply Arrow.hom_ext <;> rfl
+  map_comp _ _ := by
+    apply Arrow.hom_ext
+    · exact isInitial_zEmpty.hom_ext _ _
+    · rfl
+
+/-- The evaluation-arrow functor `Z ↦ (zReg ⊗ [zReg, Z] ⟶ Z)` from `ZSet` to `Arrow ZSet`. -/
+def zRegEvalArrow : ZSet ⥤ Arrow ZSet where
+  obj Z := Arrow.mk ((ihom.ev zReg).app Z)
+  map g := Arrow.homMk (zReg ◁ (ihom zReg).map g) g ((ihom.ev zReg).naturality g)
+  map_id Z := by
+    apply Arrow.hom_ext
+    · change zReg ◁ (ihom zReg).map (𝟙 Z) = 𝟙 (zReg ⊗ (ihom zReg).obj Z)
+      rw [CategoryTheory.Functor.map_id, MonoidalCategory.whiskerLeft_id]
+    · rfl
+  map_comp f g := by
+    apply Arrow.hom_ext
+    · change zReg ◁ (ihom zReg).map (f ≫ g) =
+        (zReg ◁ (ihom zReg).map f) ≫ (zReg ◁ (ihom zReg).map g)
+      rw [CategoryTheory.Functor.map_comp, MonoidalCategory.whiskerLeft_comp]
+    · rfl
+
+private def isTerminal_ihom_zEmpty (Y : ZSet) : IsTerminal ((ihom zEmpty).obj Y) :=
+  IsTerminal.ofUniqueHom
+    (fun W ↦ MonoidalClosed.curry ((isInitial_zSet_of_isEmpty (W := zEmpty ⊗ W)
+      ⟨fun p ↦ p.1.elim⟩).to Y))
+    (fun W f ↦ by
+      apply MonoidalClosed.uncurry_injective
+      exact (isInitial_zSet_of_isEmpty (W := zEmpty ⊗ W) ⟨fun p ↦ p.1.elim⟩).hom_ext _ _)
+
+/-- On the arrow `∅ ⟶ Z`, the second projection `Sq(zGen0, ∅ ⟶ Z) ⟶ [zReg, Z]`
+is an isomorphism because `[∅, -]` is terminal. -/
+theorem isIso_enrichedSquareSnd_zGen0 (Z : ZSet) :
+    IsIso (enrichedSquareSnd ZSet zGen0 (zEmptyTo Z)) := by
+  let hTermE := isTerminal_ihom_zEmpty zEmpty
+  let hTermZ := isTerminal_ihom_zEmpty Z
+  let inv : (ihom zReg).obj Z ⟶ enrichedSquareHom ZSet zGen0 (zEmptyTo Z) :=
+    enrichedSquareLift ZSet (hTermE.from ((ihom zReg).obj Z)) (𝟙 ((ihom zReg).obj Z))
+      (hTermZ.hom_ext _ _)
+  refine ⟨⟨inv, ?_, ?_⟩⟩
+  · apply enrichedSquareHom_ext ZSet
+    · exact hTermE.hom_ext _ _
+    · rw [Category.assoc, enrichedSquareLift_snd]
+      exact (Category.comp_id _).trans (Category.id_comp _).symm
+  · exact enrichedSquareLift_snd ZSet _ _ _
+
+/-- Natural isomorphism identifying the first generator's weight
+`Sq(∅ ⟶ zReg, ∅ ⟶ Z)` with `[zReg, Z]` naturally in `Z : ZSet`. -/
+def zInitArrow_firstWeightIso :
+    zInitArrow ⋙ weightedSquareFunctor (V := ZSet) zGen0 ≅ ihom zReg :=
+  NatIso.ofComponents
+    (fun Z ↦
+      let : IsIso (enrichedSquareSnd ZSet zGen0 (zEmptyTo Z)) := isIso_enrichedSquareSnd_zGen0 Z
+      asIso (enrichedSquareSnd ZSet zGen0 (zEmptyTo Z)))
+    (fun {Z₁ Z₂} g ↦ by
+      let : IsIso (enrichedSquareSnd ZSet zGen0 (zEmptyTo Z₁)) := isIso_enrichedSquareSnd_zGen0 Z₁
+      let : IsIso (enrichedSquareSnd ZSet zGen0 (zEmptyTo Z₂)) := isIso_enrichedSquareSnd_zGen0 Z₂
+      change (weightedSquareFunctor (V := ZSet) zGen0).map (zInitArrow.map g) ≫
+          enrichedSquareSnd ZSet zGen0 (zInitArrow.obj Z₂).hom =
+        enrichedSquareSnd ZSet zGen0 (zInitArrow.obj Z₁).hom ≫ (ihom zReg).map g
+      rw [weightedSquareFunctor_map_snd]
+      exact congrArg (enrichedSquareSnd ZSet zGen0 (zEmptyTo Z₁) ≫ ·)
+        (MonoidalClosed.enrichedOrdinaryCategorySelf_eHomWhiskerLeft ZSet zReg g))
+
+/-- On the arrow `∅ ⟶ Z`, the fold-generator weight `Sq(zReg ⨿ zReg ⟶ zReg, ∅ ⟶ Z)`
+is initial in `ZSet` (any underlying point would project to a function `ℤ ⨿ ℤ → ∅`). -/
+def isInitial_zInitArrow_foldWeight (Z : ZSet) :
+    IsInitial (enrichedSquareHom ZSet zGen1 (zEmptyTo Z)) :=
+  isInitial_zSet_of_isEmpty ⟨fun x ↦
+    let u : zRegPair ⊗ zReg ⟶ zEmpty :=
+      MonoidalClosed.uncurry ((zRegHomEquiv _).symm x ≫ enrichedSquareFst ZSet zGen1 (zEmptyTo Z))
+    (u.app zStar (Sum.inl (0 : ℤ), (0 : ℤ))).elim⟩
+
+private def isInitial_zReg_tensor_foldWeight (Z : ZSet) :
+    IsInitial (zSetEnrichedTensors.tensor zReg (enrichedSquareHom ZSet zGen1 (zEmptyTo Z))) :=
+  isInitial_zSet_of_isEmpty ⟨fun p ↦
+    let u : zRegPair ⊗ zReg ⟶ zEmpty :=
+      MonoidalClosed.uncurry ((zRegHomEquiv _).symm p.2 ≫
+        enrichedSquareFst ZSet zGen1 (zEmptyTo Z))
+    (u.app zStar (Sum.inl (0 : ℤ), (0 : ℤ))).elim⟩
+
+private def isInitial_zSetGenSrc_tensor_weight (b : Bool) (Z : ZSet) :
+    IsInitial (zSetEnrichedTensors.tensor (zSetGenSrc b)
+      (enrichedSquareHom ZSet (zSetGenHom b) (zEmptyTo Z))) := by
+  cases b with
+  | false => exact isInitial_zSet_of_isEmpty ⟨fun p ↦ p.1.elim⟩
+  | true =>
+    exact isInitial_zSet_of_isEmpty ⟨fun p ↦
+      let u : zRegPair ⊗ zReg ⟶ zEmpty :=
+        MonoidalClosed.uncurry ((zRegHomEquiv _).symm p.2 ≫
+          enrichedSquareFst ZSet zGen1 (zEmptyTo Z))
+      (u.app zStar (Sum.inl (0 : ℤ), (0 : ℤ))).elim⟩
+
+/-- In the weighted pushout on `∅ ⟶ Z`, the top map joins initial objects and
+the fold summand is initial, so the first weighted cell
+`zReg ⊗ Sq(zGen0, ∅ ⟶ Z) ⟶ weightedStepObj (∅ ⟶ Z)` is an isomorphism. -/
+theorem isIso_weightedStepCell_zInitArrow (Z : ZSet) :
+    IsIso (weightedStepCell zSetGenHom zSetEnrichedTensors false (zInitArrow.obj Z)) := by
+  let T := zSetEnrichedTensors
+  let f := zInitArrow.obj Z
+  let inv : weightedStepObj zSetGenHom T f ⟶
+      T.tensor zReg (enrichedSquareHom ZSet zGen0 (zEmptyTo Z)) :=
+    pushout.desc
+      (isInitial_zEmpty.to _)
+      (Sigma.desc fun b ↦ match b with
+        | false => 𝟙 _
+        | true => (isInitial_zReg_tensor_foldWeight Z).to _)
+      (by
+        apply Sigma.hom_ext
+        intro b
+        exact (isInitial_zSetGenSrc_tensor_weight b Z).hom_ext _ _)
+  refine ⟨⟨inv, ?_, ?_⟩⟩
+  · dsimp only [weightedStepCell, inv]
+    rw [Category.assoc, pushout.inr_desc, Sigma.ι_comp_desc]
+  · apply pushout.hom_ext
+    · exact isInitial_zEmpty.hom_ext _ _
+    · apply Sigma.hom_ext
+      intro b
+      cases b with
+      | false =>
+        dsimp only [weightedStepCell, inv]
+        rw [pushout.inr_desc_assoc, Sigma.ι_comp_desc_assoc, Category.id_comp]
+        exact (Category.comp_id _).symm
+      | true =>
+        exact (isInitial_zReg_tensor_foldWeight Z).hom_ext _ _
+
+/-- Natural isomorphism in `Z : ZSet` identifying the actual first weighted step
+of `zSetGenHom` on the arrow `∅ ⟶ Z` with the evaluation arrow
+`zReg ⊗ [zReg, Z] ⟶ Z` over `𝟙 Z` (Hub #4742, `@u9lyfish`). -/
+def zInitArrow_weightedStepIso :
+    zInitArrow ⋙ weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors ≅
+      zRegEvalArrow := by
+  let T := zSetEnrichedTensors
+  let compIso (Z : ZSet) :
+      weightedStepObj zSetGenHom T (zInitArrow.obj Z) ≅ zReg ⊗ (ihom zReg).obj Z :=
+    let : IsIso (weightedStepCell zSetGenHom T false (zInitArrow.obj Z)) :=
+      isIso_weightedStepCell_zInitArrow Z
+    (asIso (weightedStepCell zSetGenHom T false (zInitArrow.obj Z))).symm ≪≫
+      (T.tensorParameter zReg).mapIso (zInitArrow_firstWeightIso.app Z)
+  have hcell_comp (Z : ZSet) :
+      weightedStepCell zSetGenHom T false (zInitArrow.obj Z) ≫ (compIso Z).hom =
+        (T.tensorParameter zReg).map (zInitArrow_firstWeightIso.hom.app Z) := by
+    let : IsIso (weightedStepCell zSetGenHom T false (zInitArrow.obj Z)) :=
+      isIso_weightedStepCell_zInitArrow Z
+    change weightedStepCell zSetGenHom T false (zInitArrow.obj Z) ≫
+        (inv (weightedStepCell zSetGenHom T false (zInitArrow.obj Z)) ≫
+          (T.tensorParameter zReg).map (zInitArrow_firstWeightIso.hom.app Z)) = _
+    rw [IsIso.hom_inv_id_assoc]
+  have hcomp_w (Z : ZSet) :
+      (compIso Z).hom ≫ (ihom.ev zReg).app Z =
+        weightedStepRight zSetGenHom T (zInitArrow.obj Z) := by
+    let : IsIso (weightedStepCell zSetGenHom T false (zInitArrow.obj Z)) :=
+      isIso_weightedStepCell_zInitArrow Z
+    rw [← cancel_epi (weightedStepCell zSetGenHom T false (zInitArrow.obj Z))]
+    rw [weightedStepCell_comp_right, ← Category.assoc, hcell_comp Z]
+    apply (T.homEquiv zReg (enrichedSquareHom ZSet zGen0 (zEmptyTo Z)) Z).injective
+    dsimp only [wBot, zInitArrow, Arrow.mk_right, Arrow.mk_hom, zSetGenHom]
+    rw [Equiv.apply_symm_apply, zSetEnrichedTensors_homEquiv_eq_curry,
+      zSetEnrichedTensors_tensorParameter_map_eq]
+    change MonoidalClosed.curry ((zReg ◁ enrichedSquareSnd ZSet zGen0 (zEmptyTo Z)) ≫
+        (ihom.ev zReg).app Z) =
+      enrichedSquareSnd ZSet zGen0 (zEmptyTo Z)
+    apply MonoidalClosed.uncurry_injective
+    rw [MonoidalClosed.uncurry_curry, MonoidalClosed.uncurry_eq]
+    rfl
+  refine NatIso.ofComponents (fun Z ↦ Arrow.isoMk (compIso Z) (Iso.refl Z) (by
+    change (compIso Z).hom ≫ (ihom.ev zReg).app Z =
+      weightedStepRight zSetGenHom T (zInitArrow.obj Z) ≫ 𝟙 Z
+    exact (hcomp_w Z).trans (Category.comp_id _).symm)) ?_
+  intro Z₁ Z₂ g
+  apply Arrow.hom_ext
+  · let : IsIso (weightedStepCell zSetGenHom T false (zInitArrow.obj Z₁)) :=
+      isIso_weightedStepCell_zInitArrow Z₁
+    change weightedStepOrdinaryMap zSetGenHom T (zInitArrow.map g) ≫ (compIso Z₂).hom =
+      (compIso Z₁).hom ≫ (zReg ◁ (ihom zReg).map g)
+    rw [← cancel_epi (weightedStepCell zSetGenHom T false (zInitArrow.obj Z₁))]
+    rw [weightedStepCell_naturality_assoc, hcell_comp Z₂, ← Category.assoc, hcell_comp Z₁,
+      ← zSetEnrichedTensors_tensorParameter_map_eq, ← Functor.map_comp, ← Functor.map_comp]
+    congr 1
+    exact zInitArrow_firstWeightIso.hom.naturality g
+  · change g ≫ 𝟙 Z₂ = 𝟙 Z₁ ≫ g
+    rw [Category.comp_id, Category.id_comp]
+
+/-- Natural isomorphism identifying the middle-object functor of the actual first
+weighted step on `∅ ⟶ Z` with `Z ↦ zReg ⊗ [zReg, Z]`. -/
+def zInitArrow_weightedStepObjIso :
+    zInitArrow ⋙ weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors ⋙
+      Arrow.leftFunc ≅ ihom zReg ⋙ MonoidalCategory.tensorLeft zReg :=
+  Functor.isoWhiskerRight zInitArrow_weightedStepIso Arrow.leftFunc
+
+/-- The cocone `n ↦ (∅ ⟶ Fin (n + 1))` with vertex `∅ ⟶ ℕ` is a colimit in `Arrow ZSet`. -/
+def zInitCocone_isColimit : IsColimit (zInitArrow.mapCocone zNatCocone) where
+  desc s :=
+    Arrow.homMk
+      (isInitial_zEmpty.to s.pt.left)
+      (zNatCocone_isColimit.desc
+        { pt := s.pt.right
+          ι :=
+            { app := fun n ↦ (s.ι.app n).right
+              naturality := fun _ _ h ↦ congrArg CommaMorphism.right (s.ι.naturality h) } })
+      (isInitial_zEmpty.hom_ext _ _)
+  fac s n := by
+    apply Arrow.hom_ext
+    · exact isInitial_zEmpty.hom_ext _ _
+    · exact zNatCocone_isColimit.fac
+        { pt := s.pt.right
+          ι :=
+            { app := fun k ↦ (s.ι.app k).right
+              naturality := fun _ _ h ↦ congrArg CommaMorphism.right (s.ι.naturality h) } } n
+  uniq s m hm := by
+    apply Arrow.hom_ext
+    · exact isInitial_zEmpty.hom_ext _ _
+    · exact zNatCocone_isColimit.uniq
+        { pt := s.pt.right
+          ι :=
+            { app := fun k ↦ (s.ι.app k).right
+              naturality := fun _ _ h ↦ congrArg CommaMorphism.right (s.ι.naturality h) } }
+        m.right (fun n ↦ congrArg CommaMorphism.right (hm n))
+
+/-- The actual first weighted-step arrow endofunctor of `zSetGenHom` fails to
+preserve the `ℵ₀`-filtered colimit `colim_n (∅ ⟶ Fin (n + 1)) = (∅ ⟶ ℕ)`. -/
+theorem zSet_weightedStepArrowFunctor_not_isColimit_zInitCocone :
+    ¬ Nonempty (IsColimit ((weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors).mapCocone
+      (zInitArrow.mapCocone zNatCocone))) := by
+  rintro ⟨hc⟩
+  have hLeft : IsColimit ((zInitArrow ⋙
+      weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors ⋙
+      Arrow.leftFunc).mapCocone zNatCocone) :=
+    isColimitOfPreserves Arrow.leftFunc hc
+  have hAttach : IsColimit ((ihom zReg ⋙ MonoidalCategory.tensorLeft zReg).mapCocone zNatCocone) :=
+    (IsColimit.precomposeHomEquiv (Functor.isoWhiskerLeft zFinDiagram zInitArrow_weightedStepObjIso) _).1
+      (IsColimit.ofIsoColimit hLeft
+        { hom :=
+            { hom := zInitArrow_weightedStepObjIso.hom.app (zTriv ℕ)
+              w := fun n ↦ zInitArrow_weightedStepObjIso.hom.naturality (zNatCocone.ι.app n) }
+          inv :=
+            { hom := zInitArrow_weightedStepObjIso.inv.app (zTriv ℕ)
+              w := fun n ↦ by
+                have h := zInitArrow_weightedStepObjIso.hom.naturality (zNatCocone.ι.app n)
+                dsimp only [Cocone.precompose_obj_ι, Functor.mapCocone_ι_app,
+                  Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerLeft_app]
+                rw [← h, Category.assoc]
+                dsimp only [Functor.const_obj_obj, zNatCocone]
+                rw [zInitArrow_weightedStepObjIso.hom_inv_id_app, Category.comp_id] }
+          hom_inv_id := by
+            apply CoconeMorphism.ext
+            exact zInitArrow_weightedStepObjIso.hom_inv_id_app (zTriv ℕ)
+          inv_hom_id := by
+            apply CoconeMorphism.ext
+            exact zInitArrow_weightedStepObjIso.inv_hom_id_app (zTriv ℕ) })
+  have hEv := isColimitOfPreserves
+    ((evaluation (SingleObj (Multiplicative ℤ)) (Type 0)).obj zStar) hAttach
+  let elt : (zReg ⊗ (ihom zReg).obj (zTriv ℕ)).obj zStar :=
+    ((0 : ℤ), TypeCat.ofHom (fun k : ℤ ↦ k.natAbs))
+  obtain ⟨n, ⟨_, g⟩, hg⟩ := Types.jointly_surjective_of_isColimit hEv elt
+  let g' : ℤ ⟶ Fin (n + 1) := g
+  have h2 : g' ≫ (TypeCat.ofHom Fin.val : Fin (n + 1) ⟶ ℕ) =
+      TypeCat.ofHom (fun k : ℤ ↦ k.natAbs) := congrArg Prod.snd hg
+  have hpt : (g' ((n + 1 : ℕ) : ℤ)).val = ((n + 1 : ℕ) : ℤ).natAbs :=
+    typeHom_congr_apply h2 ((n + 1 : ℕ) : ℤ)
+  rw [Int.natAbs_natCast] at hpt
+  have hlt : (g' ((n + 1 : ℕ) : ℤ)).val < n + 1 := (g' ((n + 1 : ℕ) : ℤ)).isLt
+  omega
+
+/-- Consequently, the actual first weighted-step arrow endofunctor of `zSetGenHom`
+is NOT `ℵ₀`-accessible in `Arrow ZSet`. -/
+theorem zSet_weightedStepArrowFunctor_not_finitelyAccessible :
+    ¬ (weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors).IsCardinalAccessible
+      Cardinal.aleph0.{0} := by
+  intro hacc
+  have : IsCardinalFiltered ℕ Cardinal.aleph0.{0} :=
+    (isCardinalFiltered_aleph0_iff ℕ).2 inferInstance
+  have := Functor.preservesColimitsOfShape_of_isCardinalAccessible
+    (weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors) Cardinal.aleph0.{0} ℕ
+  exact zSet_weightedStepArrowFunctor_not_isColimit_zInitCocone
+    ⟨isColimitOfPreserves
+      (weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors) zInitCocone_isColimit⟩
+
 end ZSetRankControl
+
+/-! ### Section 9: Direct comparison with mounted Book #1873 (`EnrichedSmallObject`) -/
+
+section Book1873Comparison
+
+open HigherToposTheory.EnrichedFunctorCategory
+open HigherToposTheory.EnrichedSmallObject
+
+variable {V : Type u} [Category.{v} V] [MonoidalCategory V] [HasInitial V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [BraidedCategory V] [MonoidalClosed V] [HasLimitsOfSize.{0, 0} V]
+  {D : Type a} [Category.{h} D] [EnrichedOrdinaryCategory V D]
+
+/-- Underlying ordinary arrow functor from `EnrichedSmallObject.Arrows V D` to `Arrow D`. -/
+def enrichedArrowsToArrow : Arrows V D ⥤ Arrow D where
+  obj f := Arrow.mk (originalArrow f)
+  map {f g} m := Arrow.homMk (component m .source) (component m .target) (by
+    apply (eHomEquiv V).injective
+    dsimp only [Arrow.mk_left, Arrow.mk_right, Arrow.mk_hom]
+    rw [eHomEquiv_comp_eHomWhiskerRight, eHomEquiv_comp_eHomWhiskerLeft]
+    have hf : eHomEquiv V (originalArrow f) = f.toEnrichedFunctor.map .source .target :=
+      Equiv.apply_symm_apply _ _
+    have hg : eHomEquiv V (originalArrow g) = g.toEnrichedFunctor.map .source .target :=
+      Equiv.apply_symm_apply _ _
+    rw [hf, hg]
+    exact (component_naturality m .source .target).symm)
+  map_id f := by
+    apply Arrow.hom_ext <;> exact component_id f _
+  map_comp m n := by
+    apply Arrow.hom_ext <;> exact component_comp m n _
+
+/-- Promote an ordinary arrow `Arrow D` to an enriched arrow in `EnrichedSmallObject.Arrows V D`. -/
+def arrowToEnrichedArrows : Arrow D ⥤ Arrows V D where
+  obj f := arrowDiagram (V := V) f.hom
+  map {f g} m := homOfOrdinaryComponents
+    (fun j ↦ match j with
+      | .source => m.left
+      | .target => m.right)
+    (fun x y ↦ by
+      rcases x with (_ | _) <;> rcases y with (_ | _)
+      · change eId V f.left ≫ eHomWhiskerLeft V f.left m.left =
+          eId V g.left ≫ eHomWhiskerRight V m.left g.left
+        rw [← eHomEquiv_id, ← eHomEquiv_comp_eHomWhiskerLeft, Category.id_comp,
+          ← eHomEquiv_id, ← eHomEquiv_comp_eHomWhiskerRight, Category.comp_id]
+      · change eHomEquiv V f.hom ≫ eHomWhiskerLeft V f.left m.right =
+          eHomEquiv V g.hom ≫ eHomWhiskerRight V m.left g.right
+        rw [← eHomEquiv_comp_eHomWhiskerLeft, ← eHomEquiv_comp_eHomWhiskerRight, m.w]
+      · exact initialIsInitial.hom_ext _ _
+      · change eId V f.right ≫ eHomWhiskerLeft V f.right m.right =
+          eId V g.right ≫ eHomWhiskerRight V m.right g.right
+        rw [← eHomEquiv_id, ← eHomEquiv_comp_eHomWhiskerLeft, Category.id_comp,
+          ← eHomEquiv_id, ← eHomEquiv_comp_eHomWhiskerRight, Category.comp_id])
+  map_id f := by
+    apply ordinaryComponent_ext
+    intro j
+    cases j
+    · rw [component_id, component_homOfOrdinaryComponents]; rfl
+    · rw [component_id, component_homOfOrdinaryComponents]; rfl
+  map_comp m n := by
+    apply ordinaryComponent_ext
+    intro j
+    cases j
+    · rw [component_comp, component_homOfOrdinaryComponents, component_homOfOrdinaryComponents,
+        component_homOfOrdinaryComponents]
+      rfl
+    · rw [component_comp, component_homOfOrdinaryComponents, component_homOfOrdinaryComponents,
+        component_homOfOrdinaryComponents]
+      rfl
+
+omit [BraidedCategory V] [MonoidalClosed V] [HasLimitsOfSize.{0, 0} V] in
+theorem arrowDiagram_originalArrow_eq (f : Arrows V D) :
+    arrowDiagram (V := V) (originalArrow f) = f :=
+  EnrichedModel.WalkingArrow.ext (𝟙_ V)
+    (F := (arrowDiagram (V := V) (originalArrow f)).toEnrichedFunctor)
+    (G := f.toEnrichedFunctor) rfl rfl (by
+      rw [eqToHom_refl, Category.comp_id]
+      exact Equiv.apply_symm_apply _ _)
+
+omit [BraidedCategory V] [MonoidalClosed V] [HasLimitsOfSize.{0, 0} V] in
+private theorem component_eqToHom_eq {f g : Arrows V D} (h : f = g) (j : ArrowIndex V) :
+    component (eqToHom h) j = eqToHom (congrArg (fun k : Arrows V D ↦ k.toEnrichedFunctor.obj j) h) := by
+  subst h
+  exact component_id _ _
+
+/-- Equivalence of ordinary categories between `EnrichedSmallObject.Arrows V D` and `Arrow D`. -/
+def enrichedArrowsEquivArrow : Arrows V D ≌ Arrow D where
+  functor := enrichedArrowsToArrow
+  inverse := arrowToEnrichedArrows
+  unitIso := NatIso.ofComponents (fun f ↦
+    eqToIso (arrowDiagram_originalArrow_eq f).symm)
+    (fun {f g} m ↦ by
+      apply ordinaryComponent_ext
+      intro j
+      rw [component_comp, component_comp]
+      change component m j ≫ component (eqToHom (arrowDiagram_originalArrow_eq g).symm) j =
+        component (eqToHom (arrowDiagram_originalArrow_eq f).symm) j ≫
+          component (arrowToEnrichedArrows.map (enrichedArrowsToArrow.map m)) j
+      rw [component_eqToHom_eq, component_eqToHom_eq]
+      dsimp only [arrowToEnrichedArrows, enrichedArrowsToArrow]
+      rw [component_homOfOrdinaryComponents]
+      cases j <;> simp)
+  counitIso := NatIso.ofComponents
+    (fun f ↦ Arrow.isoMk (Iso.refl _) (Iso.refl _) (by
+      change 𝟙 _ ≫ f.hom = originalArrow (arrowDiagram (V := V) f.hom) ≫ 𝟙 _
+      rw [originalArrow_arrowDiagram, Category.comp_id, Category.id_comp]))
+    (fun {f g} m ↦ by
+      apply Arrow.hom_ext
+      · change component (arrowToEnrichedArrows.map m) .source ≫ 𝟙 _ = 𝟙 _ ≫ m.left
+        dsimp only [arrowToEnrichedArrows]
+        rw [component_homOfOrdinaryComponents, Category.comp_id, Category.id_comp]
+      · change component (arrowToEnrichedArrows.map m) .target ≫ 𝟙 _ = 𝟙 _ ≫ m.right
+        dsimp only [arrowToEnrichedArrows]
+        rw [component_homOfOrdinaryComponents, Category.comp_id, Category.id_comp])
+  functor_unitIso_comp f := by
+    apply Arrow.hom_ext
+    · change component (eqToHom (arrowDiagram_originalArrow_eq f).symm) .source ≫ 𝟙 _ = 𝟙 _
+      rw [component_eqToHom_eq]
+      simp
+    · change component (eqToHom (arrowDiagram_originalArrow_eq f).symm) .target ≫ 𝟙 _ = 𝟙 _
+      rw [component_eqToHom_eq]
+      simp
+
+/-- Underlying ordinary functor `Arrows V D ⥤ D` of an enriched arrow family
+`E : ArrowFamilies V D`. -/
+def arrowFamilyUnderlyingFunctor (E : ArrowFamilies V D) : Arrows V D ⥤ D where
+  obj f := E.toEnrichedFunctor.obj f
+  map {f g} m := (eHomEquiv V).symm (eHomEquiv V m ≫ E.toEnrichedFunctor.map f g)
+  map_id f := by
+    apply (eHomEquiv V).injective
+    rw [Equiv.apply_symm_apply, eHomEquiv_id, eHomEquiv_id, E.toEnrichedFunctor.map_id]
+  map_comp {f g k} m n := by
+    apply (eHomEquiv V).injective
+    rw [Equiv.apply_symm_apply, eHomEquiv_comp, Category.assoc, Category.assoc,
+      E.toEnrichedFunctor.map_comp, eHomEquiv_comp, Equiv.apply_symm_apply,
+      Equiv.apply_symm_apply, tensorHom_comp_tensorHom_assoc]
+
+theorem arrowFamilyUnderlyingFunctor_naturality {E₁ E₂ : ArrowFamilies V D}
+    (α : E₁ ⟶ E₂) {f g : Arrows V D} (m : f ⟶ g) :
+    component α f ≫ (arrowFamilyUnderlyingFunctor E₂).map m =
+      (arrowFamilyUnderlyingFunctor E₁).map m ≫ component α g := by
+  apply (eHomEquiv V).injective
+  rw [eHomEquiv_comp_eHomWhiskerRight, eHomEquiv_comp_eHomWhiskerLeft]
+  dsimp only [arrowFamilyUnderlyingFunctor]
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply, Category.assoc, Category.assoc,
+    component_naturality α f g]
+
+/-- Canonical isomorphism identifying `enrichedSquareHom V i (originalArrow f)`
+with Book #1873's `EnrichedSmallObject.squareWeight i f`, preserving both
+endpoint projections. -/
+def enrichedSquareHomIsoSquareWeight {A B : D} (i : A ⟶ B) (f : Arrows V D) :
+    enrichedSquareHom V i (originalArrow f) ≅ squareWeight (V := V) i f where
+  hom := squareLift (f := arrowDiagram (V := V) i) (g := f)
+    (enrichedSquareFst V i (originalArrow f))
+    (enrichedSquareSnd V i (originalArrow f))
+    (by
+      rw [originalArrow_arrowDiagram]
+      exact enrichedSquareHom_condition V i (originalArrow f))
+  inv := enrichedSquareLift V
+    (diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor f.toEnrichedFunctor .source)
+    (diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor f.toEnrichedFunctor .target)
+    (by
+      have h := squareCondition (arrowDiagram (V := V) i) f
+      rwa [originalArrow_arrowDiagram] at h)
+  hom_inv_id := by
+    apply enrichedSquareHom_ext V
+    · rw [Category.assoc, enrichedSquareLift_fst, squareLift_source, Category.id_comp]
+    · rw [Category.assoc, enrichedSquareLift_snd, squareLift_target, Category.id_comp]
+  inv_hom_id := by
+    apply diagramEnrichedHom_ext
+    intro j
+    cases j
+    · rw [Category.assoc, squareLift_source, enrichedSquareLift_fst, Category.id_comp]
+    · rw [Category.assoc, squareLift_target, enrichedSquareLift_snd, Category.id_comp]
+
+@[reassoc (attr := simp)]
+theorem enrichedSquareHomIsoSquareWeight_hom_source {A B : D} (i : A ⟶ B) (f : Arrows V D) :
+    (enrichedSquareHomIsoSquareWeight (V := V) i f).hom ≫
+      diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor f.toEnrichedFunctor .source =
+      enrichedSquareFst V i (originalArrow f) := by
+  dsimp only [enrichedSquareHomIsoSquareWeight]
+  exact squareLift_source _ _ _
+
+@[reassoc (attr := simp)]
+theorem enrichedSquareHomIsoSquareWeight_hom_target {A B : D} (i : A ⟶ B) (f : Arrows V D) :
+    (enrichedSquareHomIsoSquareWeight (V := V) i f).hom ≫
+      diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor f.toEnrichedFunctor .target =
+      enrichedSquareSnd V i (originalArrow f) := by
+  dsimp only [enrichedSquareHomIsoSquareWeight]
+  exact squareLift_target _ _ _
+
+@[reassoc (attr := simp)]
+theorem enrichedSquareHomIsoSquareWeight_inv_fst {A B : D} (i : A ⟶ B) (f : Arrows V D) :
+    (enrichedSquareHomIsoSquareWeight (V := V) i f).inv ≫
+      enrichedSquareFst V i (originalArrow f) =
+      diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor f.toEnrichedFunctor .source :=
+  enrichedSquareLift_fst V _ _ _
+
+@[reassoc (attr := simp)]
+theorem enrichedSquareHomIsoSquareWeight_inv_snd {A B : D} (i : A ⟶ B) (f : Arrows V D) :
+    (enrichedSquareHomIsoSquareWeight (V := V) i f).inv ≫
+      enrichedSquareSnd V i (originalArrow f) =
+      diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor f.toEnrichedFunctor .target :=
+  enrichedSquareLift_snd V _ _ _
+
+theorem enrichedSquareHomIsoSquareWeight_naturality {A B : D} (i : A ⟶ B)
+    {f g : Arrows V D} (m : f ⟶ g) :
+    (weightedSquareFunctor (V := V) i).map (enrichedArrowsToArrow.map m) ≫
+        (enrichedSquareHomIsoSquareWeight (V := V) i g).hom =
+      (enrichedSquareHomIsoSquareWeight (V := V) i f).hom ≫
+        eHomWhiskerLeft V (arrowDiagram (V := V) i) m := by
+  apply diagramEnrichedHom_ext
+  intro j
+  have hwhisk : eHomWhiskerLeft V (arrowDiagram (V := V) i) m ≫
+      diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor g.toEnrichedFunctor j =
+      diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor f.toEnrichedFunctor j ≫
+        eHomWhiskerLeft V ((arrowDiagram (V := V) i).toEnrichedFunctor.obj j) (component m j) := by
+    rw [eHomWhiskerLeft, Category.assoc, Category.assoc, diagram_eComp_π,
+      ← id_tensorHom, tensorHom_comp_tensorHom_assoc, Category.id_comp, diagram_eHomEquiv_π,
+      eHomWhiskerLeft, tensorHom_def_assoc, ← rightUnitor_inv_naturality_assoc]
+  cases j
+  · change ((weightedSquareFunctor (V := V) i).map (enrichedArrowsToArrow.map m) ≫
+        (enrichedSquareHomIsoSquareWeight (V := V) i g).hom) ≫
+        diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor g.toEnrichedFunctor .source =
+      ((enrichedSquareHomIsoSquareWeight (V := V) i f).hom ≫
+        eHomWhiskerLeft V (arrowDiagram (V := V) i) m) ≫
+        diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor g.toEnrichedFunctor .source
+    rw [Category.assoc, enrichedSquareHomIsoSquareWeight_hom_source, Category.assoc, hwhisk,
+      enrichedSquareHomIsoSquareWeight_hom_source_assoc]
+    exact weightedSquareFunctor_map_fst (V := V) i (enrichedArrowsToArrow.map m)
+  · change ((weightedSquareFunctor (V := V) i).map (enrichedArrowsToArrow.map m) ≫
+        (enrichedSquareHomIsoSquareWeight (V := V) i g).hom) ≫
+        diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor g.toEnrichedFunctor .target =
+      ((enrichedSquareHomIsoSquareWeight (V := V) i f).hom ≫
+        eHomWhiskerLeft V (arrowDiagram (V := V) i) m) ≫
+        diagramEnrichedHomProjection (arrowDiagram (V := V) i).toEnrichedFunctor g.toEnrichedFunctor .target
+    rw [Category.assoc, enrichedSquareHomIsoSquareWeight_hom_target, Category.assoc, hwhisk,
+      enrichedSquareHomIsoSquareWeight_hom_target_assoc]
+    exact weightedSquareFunctor_map_snd (V := V) i (enrichedArrowsToArrow.map m)
+
+section PushoutAndSuccessorComparison
+
+variable {ι : Type w} {A B : ι → D} (φ : ∀ j : ι, A j ⟶ B j) (T : EnrichedTensors V D)
+
+@[reassoc (attr := simp)]
+theorem tensorParameter_map_cellTop (j : ι) (f : Arrows V D) :
+    (T.tensorParameter (A j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom ≫
+        cellTop T (φ j) f =
+      wTop φ T j (Arrow.mk (originalArrow f)) := by
+  apply (T.homEquiv (A j) _ _).injective
+  rw [T.homEquiv_apply, eHomWhiskerLeft_comp, T.unit_tensorParameter_map_assoc, ← T.homEquiv_apply]
+  dsimp only [cellTop, wTop, Arrow.mk_left, Arrow.mk_hom]
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact enrichedSquareHomIsoSquareWeight_hom_source (V := V) (φ j) f
+
+@[reassoc (attr := simp)]
+theorem tensorParameter_map_cellBottom (j : ι) (f : Arrows V D) :
+    (T.tensorParameter (B j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom ≫
+        cellBottom T (φ j) f =
+      wBot φ T j (Arrow.mk (originalArrow f)) := by
+  apply (T.homEquiv (B j) _ _).injective
+  rw [T.homEquiv_apply, eHomWhiskerLeft_comp, T.unit_tensorParameter_map_assoc, ← T.homEquiv_apply]
+  dsimp only [cellBottom, wBot, Arrow.mk_right, Arrow.mk_hom]
+  rw [Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  exact enrichedSquareHomIsoSquareWeight_hom_target (V := V) (φ j) f
+
+@[reassoc]
+theorem tensorParameter_map_coefficientMap (j : ι) (f : Arrows V D) :
+    (T.tensorParameter (A j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom ≫
+        T.coefficientMap (φ j) (squareWeight (φ j) f) =
+      wAtt φ T j (Arrow.mk (originalArrow f)) ≫
+        (T.tensorParameter (B j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom :=
+  ((T.tensorBifunctor.map (φ j)).naturality
+    (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom)
+
+variable [HasColimitsOfSize.{w, w} D]
+  [HasCoproducts.{w} (ArrowFamilies V D)]
+
+/-- Helper: ordinary coproduct of cell sources vs evaluated `∐ cellSourceFamily`. -/
+def coprodSrcIso (f : Arrows V D)
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    (∐ fun j : ι ↦ T.tensor (A j) (enrichedSquareHom V (φ j) (originalArrow f))) ≅
+      (∐ cellSourceFamily T φ).toEnrichedFunctor.obj f := by
+  let E := evaluation (V := V) (A := D) f
+  let hEval : IsColimit (E.mapCocone (colimit.cocone (Discrete.functor (cellSourceFamily T φ)))) :=
+    isColimitOfPreserves E (colimit.isColimit _)
+  let sCocone : Cocone (Discrete.functor (cellSourceFamily T φ) ⋙ E) :=
+    { pt := ∐ fun k : ι ↦ T.tensor (A k) (enrichedSquareHom V (φ k) (originalArrow f))
+      ι :=
+        { app := fun ⟨j⟩ ↦
+            (T.tensorParameter (A j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).inv ≫
+              Sigma.ι (fun k : ι ↦ T.tensor (A k) (enrichedSquareHom V (φ k) (originalArrow f))) j
+          naturality := fun ⟨j₁⟩ ⟨j₂⟩ u ↦ by
+            have h := Discrete.eq_of_hom u
+            subst h
+            have hu : u = 𝟙 _ := Subsingleton.elim _ _
+            subst hu
+            simp } }
+  refine
+    { hom := Sigma.desc (fun j ↦
+        (T.tensorParameter (A j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom ≫
+          component (Sigma.ι (cellSourceFamily T φ) j) f)
+      inv := hEval.desc sCocone
+      hom_inv_id := by
+        apply Sigma.hom_ext
+        intro j
+        rw [Sigma.ι_comp_desc_assoc, Category.assoc]
+        have hfac : component (Sigma.ι (cellSourceFamily T φ) j) f ≫ hEval.desc sCocone =
+            (T.tensorParameter (A j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).inv ≫
+              Sigma.ι (fun m : ι ↦ T.tensor (A m) (enrichedSquareHom V (φ m) (originalArrow f))) j :=
+          hEval.fac sCocone ⟨j⟩
+        rw [hfac, ← Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
+          CategoryTheory.Functor.map_id]
+        erw [Category.id_comp, Category.comp_id]
+      inv_hom_id := by
+        apply hEval.hom_ext
+        rintro ⟨j⟩
+        change component (Sigma.ι (cellSourceFamily T φ) j) f ≫ hEval.desc sCocone ≫ _ =
+          component (Sigma.ι (cellSourceFamily T φ) j) f ≫ 𝟙 _
+        rw [Category.comp_id, ← Category.assoc]
+        have hfac : component (Sigma.ι (cellSourceFamily T φ) j) f ≫ hEval.desc sCocone =
+            (T.tensorParameter (A j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).inv ≫
+              Sigma.ι (fun m : ι ↦ T.tensor (A m) (enrichedSquareHom V (φ m) (originalArrow f))) j :=
+          hEval.fac sCocone ⟨j⟩
+        rw [hfac, Category.assoc, Sigma.ι_comp_desc, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
+          Iso.inv_hom_id, CategoryTheory.Functor.map_id]
+        erw [Category.id_comp] }
+
+/-- Helper: ordinary coproduct of cell targets vs evaluated `∐ cellTargetFamily`. -/
+def coprodTgtIso (f : Arrows V D)
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    (∐ fun j : ι ↦ T.tensor (B j) (enrichedSquareHom V (φ j) (originalArrow f))) ≅
+      (∐ cellTargetFamily T φ).toEnrichedFunctor.obj f := by
+  let E := evaluation (V := V) (A := D) f
+  let hEval : IsColimit (E.mapCocone (colimit.cocone (Discrete.functor (cellTargetFamily T φ)))) :=
+    isColimitOfPreserves E (colimit.isColimit _)
+  let sCocone : Cocone (Discrete.functor (cellTargetFamily T φ) ⋙ E) :=
+    { pt := ∐ fun k : ι ↦ T.tensor (B k) (enrichedSquareHom V (φ k) (originalArrow f))
+      ι :=
+        { app := fun ⟨j⟩ ↦
+            (T.tensorParameter (B j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).inv ≫
+              Sigma.ι (fun k : ι ↦ T.tensor (B k) (enrichedSquareHom V (φ k) (originalArrow f))) j
+          naturality := fun ⟨j₁⟩ ⟨j₂⟩ u ↦ by
+            have h := Discrete.eq_of_hom u
+            subst h
+            have hu : u = 𝟙 _ := Subsingleton.elim _ _
+            subst hu
+            simp } }
+  refine
+    { hom := Sigma.desc (fun j ↦
+        (T.tensorParameter (B j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom ≫
+          component (Sigma.ι (cellTargetFamily T φ) j) f)
+      inv := hEval.desc sCocone
+      hom_inv_id := by
+        apply Sigma.hom_ext
+        intro j
+        rw [Sigma.ι_comp_desc_assoc, Category.assoc]
+        have hfac : component (Sigma.ι (cellTargetFamily T φ) j) f ≫ hEval.desc sCocone =
+            (T.tensorParameter (B j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).inv ≫
+              Sigma.ι (fun m : ι ↦ T.tensor (B m) (enrichedSquareHom V (φ m) (originalArrow f))) j :=
+          hEval.fac sCocone ⟨j⟩
+        rw [hfac, ← Category.assoc, ← CategoryTheory.Functor.map_comp, Iso.hom_inv_id,
+          CategoryTheory.Functor.map_id]
+        erw [Category.id_comp, Category.comp_id]
+      inv_hom_id := by
+        apply hEval.hom_ext
+        rintro ⟨j⟩
+        change component (Sigma.ι (cellTargetFamily T φ) j) f ≫ hEval.desc sCocone ≫ _ =
+          component (Sigma.ι (cellTargetFamily T φ) j) f ≫ 𝟙 _
+        rw [Category.comp_id, ← Category.assoc]
+        have hfac : component (Sigma.ι (cellTargetFamily T φ) j) f ≫ hEval.desc sCocone =
+            (T.tensorParameter (B j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).inv ≫
+              Sigma.ι (fun m : ι ↦ T.tensor (B m) (enrichedSquareHom V (φ m) (originalArrow f))) j :=
+          hEval.fac sCocone ⟨j⟩
+        rw [hfac, Category.assoc, Sigma.ι_comp_desc, ← Category.assoc, ← CategoryTheory.Functor.map_comp,
+          Iso.inv_hom_id, CategoryTheory.Functor.map_id]
+        erw [Category.id_comp] }
+
+@[reassoc]
+theorem coprodSrcIso_hom_attachTop (f : Arrows V D)
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    (coprodSrcIso φ T f).hom ≫ component (attachTop T φ) f =
+      Sigma.desc (fun j ↦ wTop φ T j (Arrow.mk (originalArrow f))) := by
+  apply Sigma.hom_ext
+  intro j
+  dsimp only [coprodSrcIso]
+  rw [Sigma.ι_comp_desc_assoc, Category.assoc, ← component_comp, Sigma.ι_comp_desc,
+    Sigma.ι_comp_desc]
+  change (T.tensorParameter (A j)).map _ ≫ component (weightedTop T (φ j)) f = _
+  rw [weightedTop, component_homOfOrdinaryComponents]
+  exact tensorParameter_map_cellTop φ T j f
+
+@[reassoc]
+theorem coprodSrcIso_hom_attachCoefficient (f : Arrows V D)
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    (coprodSrcIso φ T f).hom ≫ component (attachCoefficient T φ) f =
+      Limits.Sigma.map (fun j ↦ wAtt φ T j (Arrow.mk (originalArrow f))) ≫
+        (coprodTgtIso φ T f).hom := by
+  apply Sigma.hom_ext
+  intro j
+  dsimp only [coprodSrcIso, coprodTgtIso]
+  rw [Sigma.ι_comp_desc_assoc, Category.assoc, ← component_comp, Sigma.ι_map, component_comp,
+    Sigma.ι_map_assoc, Sigma.ι_comp_desc, ← Category.assoc]
+  change ((T.tensorParameter (A j)).map _ ≫ component (weightedCoefficient T (φ j)) f) ≫ _ = _
+  rw [weightedCoefficient, component_homOfOrdinaryComponents, tensorParameter_map_coefficientMap,
+    Category.assoc]
+
+private theorem coprodTgtIso_hom_attachBottom (f : Arrows V D)
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    (coprodTgtIso φ T f).hom ≫ component (attachBottom T φ) f =
+      Sigma.desc (fun j ↦ wBot φ T j (Arrow.mk (originalArrow f))) := by
+  apply Sigma.hom_ext
+  intro j
+  dsimp only [coprodTgtIso]
+  rw [Sigma.ι_comp_desc_assoc, Category.assoc, ← component_comp, Sigma.ι_comp_desc,
+    Sigma.ι_comp_desc]
+  change (T.tensorParameter (B j)).map _ ≫ component (weightedBottom T (φ j)) f = _
+  rw [weightedBottom, component_homOfOrdinaryComponents]
+  exact tensorParameter_map_cellBottom φ T j f
+
+variable [HasPushouts (ArrowFamilies V D)]
+
+/-- Direct step isomorphism identifying `weightedStepObj φ T (Arrow.mk (originalArrow f))`
+with Book #1873's evaluated attachment `(EnrichedSmallObject.attached T φ).toEnrichedFunctor.obj f`
+on their common hypotheses (Hub #4742, `@u9lyfish`). -/
+def weightedStepObjIsoAttached (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) f)]
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    weightedStepObj φ T (Arrow.mk (originalArrow f)) ≅
+      (attached T φ).toEnrichedFunctor.obj f := by
+  let hP := evaluation_isPushout T φ f
+  let hom : weightedStepObj φ T (Arrow.mk (originalArrow f)) ⟶
+      (attached T φ).toEnrichedFunctor.obj f :=
+    pushout.desc
+      (component (attachLeft T φ) f)
+      ((coprodTgtIso φ T f).hom ≫ component (pushout.inr (attachTop T φ) (attachCoefficient T φ)) f)
+      (by
+        rw [← coprodSrcIso_hom_attachTop φ T f, Category.assoc, hP.w,
+          ← Category.assoc (coprodSrcIso φ T f).hom, coprodSrcIso_hom_attachCoefficient φ T f,
+          Category.assoc])
+  let inv : (attached T φ).toEnrichedFunctor.obj f ⟶
+      weightedStepObj φ T (Arrow.mk (originalArrow f)) :=
+    hP.desc
+      (weightedStepLeft φ T (Arrow.mk (originalArrow f)))
+      ((coprodTgtIso φ T f).inv ≫
+        pushout.inr (Sigma.desc (fun j ↦ wTop φ T j (Arrow.mk (originalArrow f))))
+          (Limits.Sigma.map (fun j ↦ wAtt φ T j (Arrow.mk (originalArrow f)))))
+      (by
+        rw [← cancel_epi (coprodSrcIso φ T f).hom, coprodSrcIso_hom_attachTop_assoc,
+          coprodSrcIso_hom_attachCoefficient_assoc, Iso.hom_inv_id_assoc]
+        exact pushout.condition)
+  refine ⟨hom, inv, ?_, ?_⟩
+  · apply pushout.hom_ext
+    · dsimp only [hom, inv]
+      rw [pushout.inl_desc_assoc, hP.inl_desc]
+      dsimp only [weightedStepLeft]
+      exact (Category.comp_id _).symm
+    · dsimp only [hom, inv]
+      rw [pushout.inr_desc_assoc, Category.assoc, hP.inr_desc, Iso.hom_inv_id_assoc]
+      exact (Category.comp_id _).symm
+  · apply hP.hom_ext
+    · dsimp only [hom, inv]
+      rw [hP.inl_desc_assoc, Category.comp_id]
+      exact pushout.inl_desc _ _ _
+    · dsimp only [hom, inv]
+      rw [hP.inr_desc_assoc, Category.assoc, pushout.inr_desc, Iso.inv_hom_id_assoc, Category.comp_id]
+
+/-- `weightedStepObjIsoAttached` preserves the incoming map (`weightedStepLeft` ↔ `attachLeft`). -/
+@[reassoc (attr := simp)]
+theorem weightedStepLeft_comp_weightedStepObjIsoAttached_hom (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) f)]
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    weightedStepLeft φ T (Arrow.mk (originalArrow f)) ≫
+        (weightedStepObjIsoAttached φ T f).hom =
+      component (attachLeft T φ) f :=
+  pushout.inl_desc _ _ _
+
+/-- `weightedStepObjIsoAttached` preserves every weighted cell (`weightedStepCell` ↔ `attachCell`). -/
+@[reassoc (attr := simp)]
+theorem weightedStepCell_comp_weightedStepObjIsoAttached_hom (j : ι) (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) f)]
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    weightedStepCell φ T j (Arrow.mk (originalArrow f)) ≫
+        (weightedStepObjIsoAttached φ T f).hom =
+      (T.tensorParameter (B j)).map (enrichedSquareHomIsoSquareWeight (V := V) (φ j) f).hom ≫
+        component (attachCell T φ j) f := by
+  dsimp only [weightedStepCell, weightedStepObjIsoAttached]
+  rw [Category.assoc, pushout.inr_desc]
+  dsimp only [coprodTgtIso]
+  rw [Sigma.ι_comp_desc_assoc, Category.assoc, ← component_comp]
+
+/-- `weightedStepObjIsoAttached` preserves the outgoing map to the target
+(`weightedStepRight` ↔ `attachRight`). -/
+@[reassoc (attr := simp)]
+theorem weightedStepObjIsoAttached_hom_comp_attachRight (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) f)]
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)] :
+    (weightedStepObjIsoAttached φ T f).hom ≫ component (attachRight T φ) f =
+      weightedStepRight φ T (Arrow.mk (originalArrow f)) := by
+  apply pushout.hom_ext
+  · rw [← Category.assoc]
+    change (weightedStepLeft φ T (Arrow.mk (originalArrow f)) ≫
+        (weightedStepObjIsoAttached φ T f).hom) ≫ component (attachRight T φ) f =
+      weightedStepLeft φ T (Arrow.mk (originalArrow f)) ≫
+        weightedStepRight φ T (Arrow.mk (originalArrow f))
+    rw [weightedStepLeft_comp_weightedStepObjIsoAttached_hom, ← component_comp, attachLeft_right,
+      weightedStepLeft_comp_right, universalArrow, component_homOfOrdinaryComponents]
+    rfl
+  · apply Sigma.hom_ext
+    intro j
+    rw [← Category.assoc, ← Category.assoc, ← Category.assoc]
+    change (weightedStepCell φ T j (Arrow.mk (originalArrow f)) ≫
+        (weightedStepObjIsoAttached φ T f).hom) ≫ component (attachRight T φ) f =
+      weightedStepCell φ T j (Arrow.mk (originalArrow f)) ≫
+        weightedStepRight φ T (Arrow.mk (originalArrow f))
+    rw [weightedStepCell_comp_weightedStepObjIsoAttached_hom, Category.assoc, ← component_comp,
+      attachCell_right, weightedStepCell_comp_right, weightedBottom,
+      component_homOfOrdinaryComponents, tensorParameter_map_cellBottom]
+
+/-- Naturality of `weightedStepObjIsoAttached` in `f : Arrows V D`. -/
+theorem weightedStepObjIsoAttached_naturality {f g : Arrows V D} (m : f ⟶ g)
+    [PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) f)]
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f)]
+    [PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) g)]
+    [PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) g)] :
+    weightedStepOrdinaryMap φ T (enrichedArrowsToArrow.map m) ≫
+        (weightedStepObjIsoAttached φ T g).hom =
+      (weightedStepObjIsoAttached φ T f).hom ≫
+        (arrowFamilyUnderlyingFunctor (attached T φ)).map m := by
+  apply pushout.hom_ext
+  · rw [← Category.assoc, ← Category.assoc]
+    change (weightedStepLeft φ T (enrichedArrowsToArrow.obj f) ≫
+        weightedStepOrdinaryMap φ T (enrichedArrowsToArrow.map m)) ≫
+        (weightedStepObjIsoAttached φ T g).hom =
+      (weightedStepLeft φ T (Arrow.mk (originalArrow f)) ≫
+        (weightedStepObjIsoAttached φ T f).hom) ≫
+        (arrowFamilyUnderlyingFunctor (attached T φ)).map m
+    rw [weightedStepLeft_naturality, Category.assoc]
+    dsimp only [enrichedArrowsToArrow]
+    rw [weightedStepLeft_comp_weightedStepObjIsoAttached_hom,
+      weightedStepLeft_comp_weightedStepObjIsoAttached_hom,
+      arrowFamilyUnderlyingFunctor_naturality (attachLeft T φ) m]
+    congr 1
+    apply (eHomEquiv V).injective
+    change eHomEquiv V (component m .source) =
+      eHomEquiv V ((eHomEquiv V).symm (eHomEquiv V m ≫
+        diagramEnrichedHomProjection f.toEnrichedFunctor g.toEnrichedFunctor .source))
+    rw [Equiv.apply_symm_apply]
+    exact (diagram_eHomEquiv_π m .source).symm
+  · apply Sigma.hom_ext
+    intro j
+    rw [← Category.assoc, ← Category.assoc, ← Category.assoc, ← Category.assoc]
+    change (weightedStepCell φ T j (enrichedArrowsToArrow.obj f) ≫
+        weightedStepOrdinaryMap φ T (enrichedArrowsToArrow.map m)) ≫
+        (weightedStepObjIsoAttached φ T g).hom =
+      (weightedStepCell φ T j (Arrow.mk (originalArrow f)) ≫
+        (weightedStepObjIsoAttached φ T f).hom) ≫
+        (arrowFamilyUnderlyingFunctor (attached T φ)).map m
+    rw [weightedStepCell_naturality, Category.assoc]
+    erw [weightedStepCell_comp_weightedStepObjIsoAttached_hom,
+      weightedStepCell_comp_weightedStepObjIsoAttached_hom]
+    rw [Category.assoc, arrowFamilyUnderlyingFunctor_naturality (attachCell T φ j) m,
+      ← Category.assoc, ← CategoryTheory.Functor.map_comp,
+      enrichedSquareHomIsoSquareWeight_naturality (φ j) m, CategoryTheory.Functor.map_comp,
+      Category.assoc]
+    congr 1
+    congr 1
+    apply (T.homEquiv (B j) _ _).injective
+    rw [T.homEquiv_apply, T.unit_tensorParameter_map, T.homEquiv_apply]
+    have hact := T.equiv_tensorRepresentable_map (arrowDiagram (V := V) (φ j)) (B j) f g
+    have htr : T.unit (B j) (squareWeight (φ j) f) ≫
+        eHomWhiskerLeft V (B j) ((arrowFamilyUnderlyingFunctor (cellTargetFamily T φ j)).map m) =
+        (ρ_ (squareWeight (φ j) f)).inv ≫
+          (squareWeight (φ j) f ◁ eHomEquiv V m) ≫
+          T.equiv (B j) ((T.tensorRepresentable (arrowDiagram (V := V) (φ j)) (B j)).map f g) := by
+      rw [← T.equiv_natural_parameter, T.equiv_apply,
+        tensorHom_def_assoc, ← rightUnitor_inv_naturality_assoc]
+      congr 1
+      rw [eHomWhiskerLeft]
+      congr 2
+      exact congrArg (_ ◁ ·) (Equiv.apply_symm_apply _ _)
+    rw [htr]
+    change eHomWhiskerLeft V (arrowDiagram (V := V) (φ j)) m ≫
+        T.unit (B j) (squareWeight (φ j) g) =
+      (ρ_ (squareWeight (φ j) f)).inv ≫
+        (squareWeight (φ j) f ◁ eHomEquiv V m) ≫
+        T.equiv (B j) ((T.tensorRepresentable (arrowDiagram (V := V) (φ j)) (B j)).map f g)
+    rw [eHomWhiskerLeft, Category.assoc, Category.assoc]
+    congr 2
+    exact hact.symm
+
+/-- The mounted Book #1873 one-step attachment as a functor `Arrows V D ⥤ Arrow D`
+sending `f` to `attachRight T φ` evaluated at `f`. -/
+def attachedArrowFunctor : Arrows V D ⥤ Arrow D where
+  obj f := Arrow.mk (component (attachRight T φ) f)
+  map {f g} m := Arrow.homMk
+    ((arrowFamilyUnderlyingFunctor (attached T φ)).map m)
+    (component m .target)
+    (by
+      have h := arrowFamilyUnderlyingFunctor_naturality (attachRight T φ) m
+      have ht : (arrowFamilyUnderlyingFunctor (targetFamily V D)).map m = component m .target := by
+        apply (eHomEquiv V).injective
+        dsimp only [arrowFamilyUnderlyingFunctor, targetFamily, endpoint]
+        rw [Equiv.apply_symm_apply]
+        exact diagram_eHomEquiv_π m .target
+      rw [ht] at h
+      exact h.symm)
+  map_id f := by
+    apply Arrow.hom_ext
+    · exact (arrowFamilyUnderlyingFunctor (attached T φ)).map_id f
+    · exact component_id f .target
+  map_comp m n := by
+    apply Arrow.hom_ext
+    · exact (arrowFamilyUnderlyingFunctor (attached T φ)).map_comp m n
+    · exact component_comp m n .target
+
+/-- Natural isomorphism of functors `Arrows V D ⥤ Arrow D` identifying the
+`EnrichedSmallObjectRepair` one-step arrow endofunctor with Book #1873's
+`attachedArrowFunctor` (preserving the target via `𝟙`). -/
+def weightedStepArrowFunctorIsoAttachedArrow (R : EnrichedCotensors V D) :
+    enrichedArrowsToArrow (V := V) (D := D) ⋙ weightedStepArrowFunctor φ T ≅
+      attachedArrowFunctor φ T :=
+  NatIso.ofComponents
+    (fun f ↦
+      let : PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) f) :=
+        R.evaluation_preservesColimitsOfShape f
+      let : PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f) :=
+        R.evaluation_preservesColimitsOfShape f
+      Arrow.isoMk (weightedStepObjIsoAttached φ T f) (Iso.refl _) (by
+        change (weightedStepObjIsoAttached φ T f).hom ≫ component (attachRight T φ) f =
+          weightedStepRight φ T (Arrow.mk (originalArrow f)) ≫ 𝟙 _
+        rw [Category.comp_id, weightedStepObjIsoAttached_hom_comp_attachRight]))
+    (fun {f g} m ↦ by
+      let : PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) f) :=
+        R.evaluation_preservesColimitsOfShape f
+      let : PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) f) :=
+        R.evaluation_preservesColimitsOfShape f
+      let : PreservesColimitsOfShape WalkingSpan (evaluation (V := V) (A := D) g) :=
+        R.evaluation_preservesColimitsOfShape g
+      let : PreservesColimitsOfShape (Discrete ι) (evaluation (V := V) (A := D) g) :=
+        R.evaluation_preservesColimitsOfShape g
+      apply Arrow.hom_ext
+      · exact weightedStepObjIsoAttached_naturality φ T m
+      · change component m .target ≫ 𝟙 _ = 𝟙 _ ≫ component m .target
+        rw [Category.comp_id, Category.id_comp])
+
+/-- Natural isomorphism of functors `Arrows V D ⥤ D` identifying the middle
+object of `weightedStepArrowFunctor` with Book #1873's `attached T φ`. -/
+def weightedStepArrowFunctorIsoAttached (R : EnrichedCotensors V D) :
+    enrichedArrowsToArrow (V := V) (D := D) ⋙ weightedStepArrowFunctor φ T ⋙ Arrow.leftFunc ≅
+      arrowFamilyUnderlyingFunctor (attached T φ) :=
+  Functor.isoWhiskerRight (weightedStepArrowFunctorIsoAttachedArrow φ T R) Arrow.leftFunc
+
+omit [HasInitial V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [BraidedCategory V] [MonoidalClosed V]
+  [HasCoproducts.{w} (ArrowFamilies V D)] [HasPushouts (ArrowFamilies V D)] in
+private theorem weightedStepLeft_eqToHom {X Y : D} {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂) :
+    weightedStepLeft φ T (Arrow.mk f₁) ≫
+      eqToHom (congrArg (fun k ↦ weightedStepObj φ T (Arrow.mk k)) h) =
+      weightedStepLeft φ T (Arrow.mk f₂) := by
+  subst h
+  exact Category.comp_id _
+
+omit [HasInitial V]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [BraidedCategory V] [MonoidalClosed V]
+  [HasCoproducts.{w} (ArrowFamilies V D)] [HasPushouts (ArrowFamilies V D)] in
+private theorem eqToHom_weightedStepRight {X Y : D} {f₁ f₂ : X ⟶ Y} (h : f₁ = f₂) :
+    eqToHom (congrArg (fun k ↦ weightedStepObj φ T (Arrow.mk k)) h) ≫
+      weightedStepRight φ T (Arrow.mk f₂) =
+      weightedStepRight φ T (Arrow.mk f₁) := by
+  subst h
+  exact Category.id_comp _
+
+/-- Pointwise isomorphism identifying `weightedStepObj φ T (Arrow.mk (component F.hom f))`
+with the evaluated successor `((EnrichedSmallObject.weightedSuccessor T φ).succ F).left`
+at any stage `F : OverTarget V D` and arrow `f : Arrows V D`. -/
+def weightedStepObjIsoWeightedSuccessor (F : OverTarget V D) (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))]
+    [PreservesColimitsOfShape (Discrete ι)
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))] :
+    weightedStepObj φ T (Arrow.mk (component F.hom f)) ≅
+      ((weightedSuccessor T φ).succ F).left.toEnrichedFunctor.obj f :=
+  eqToIso (congrArg (fun k ↦ weightedStepObj φ T (Arrow.mk k))
+    (originalArrow_arrowDiagram (V := V) (component F.hom f)).symm) ≪≫
+    weightedStepObjIsoAttached φ T ((arrowFamily F.hom).obj f)
+
+@[reassoc (attr := simp)]
+theorem weightedStepLeft_comp_weightedStepObjIsoWeightedSuccessor_hom
+    (F : OverTarget V D) (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))]
+    [PreservesColimitsOfShape (Discrete ι)
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))] :
+    weightedStepLeft φ T (Arrow.mk (component F.hom f)) ≫
+        (weightedStepObjIsoWeightedSuccessor φ T F f).hom =
+      component ((weightedSuccessor T φ).toSucc F).left f := by
+  let g := (arrowFamily F.hom).obj f
+  change weightedStepLeft φ T (Arrow.mk (component F.hom f)) ≫
+      (eqToHom (congrArg (fun k ↦ weightedStepObj φ T (Arrow.mk k))
+        (originalArrow_arrowDiagram (V := V) (component F.hom f)).symm) ≫
+        (weightedStepObjIsoAttached φ T g).hom) =
+    component (attachOverLeft T φ F) f
+  rw [attachOverLeft, component_homOfOrdinaryComponents, ← Category.assoc,
+    weightedStepLeft_eqToHom φ T (originalArrow_arrowDiagram (V := V) (component F.hom f)).symm]
+  exact weightedStepLeft_comp_weightedStepObjIsoAttached_hom φ T g
+
+@[reassoc (attr := simp)]
+theorem weightedStepObjIsoWeightedSuccessor_hom_comp_right
+    (F : OverTarget V D) (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))]
+    [PreservesColimitsOfShape (Discrete ι)
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))] :
+    (weightedStepObjIsoWeightedSuccessor φ T F f).hom ≫
+        component ((weightedSuccessor T φ).succ F).hom f =
+      weightedStepRight φ T (Arrow.mk (component F.hom f)) := by
+  let g := (arrowFamily F.hom).obj f
+  change (eqToHom (congrArg (fun k ↦ weightedStepObj φ T (Arrow.mk k))
+      (originalArrow_arrowDiagram (V := V) (component F.hom f)).symm) ≫
+      (weightedStepObjIsoAttached φ T g).hom) ≫
+      component (attachOverRight T φ F) f = _
+  rw [attachOverRight, component_homOfOrdinaryComponents, Category.assoc,
+    weightedStepObjIsoAttached_hom_comp_attachRight]
+  exact eqToHom_weightedStepRight φ T (originalArrow_arrowDiagram (V := V) (component F.hom f)).symm
+
+/-- Pointwise isomorphism over the target identifying the evaluated successor
+of Book #1873's `weightedSuccessor` with `weightedStepRight`. -/
+def weightedStepOverIsoWeightedSuccessor (F : OverTarget V D) (f : Arrows V D)
+    [PreservesColimitsOfShape WalkingSpan
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))]
+    [PreservesColimitsOfShape (Discrete ι)
+      (evaluation (V := V) (A := D) ((arrowFamily F.hom).obj f))] :
+    Over.mk (weightedStepRight φ T (Arrow.mk (component F.hom f))) ≅
+      Over.mk (component ((weightedSuccessor T φ).succ F).hom f) :=
+  Over.isoMk (weightedStepObjIsoWeightedSuccessor φ T F f)
+    (weightedStepObjIsoWeightedSuccessor_hom_comp_right φ T F f)
+
+end PushoutAndSuccessorComparison
+
+section ZSetBook1873Test
+
+open scoped CategoryTheory.MonoidalClosed
+
+local instance : Fact Cardinal.aleph0.{0}.IsRegular := ⟨Cardinal.isRegular_aleph0⟩
+
+/-- In the braided monoidal closed category `ZSet`, tensoring on the right by `K`
+is a left adjoint. -/
+theorem zSet_tensorRight_isLeftAdjoint (K : ZSet) :
+    (MonoidalCategory.tensorRight K).IsLeftAdjoint := by
+  have hiso : MonoidalCategory.tensorRight K ≅ MonoidalCategory.tensorLeft K :=
+    NatIso.ofComponents (fun X ↦ β_ X K) (fun f ↦ (BraidedCategory.braiding_naturality_left f K).symm)
+  exact Functor.isLeftAdjoint_of_iso hiso.symm
+
+/-- Self-enriched cotensors on `ZSet`. -/
+def zSetEnrichedCotensors : EnrichedCotensors ZSet ZSet where
+  cotensor Y K :=
+    let : (MonoidalCategory.tensorRight K).IsLeftAdjoint := zSet_tensorRight_isLeftAdjoint K
+    (MonoidalCategory.tensorRight K).rightAdjoint.obj Y
+  counit Y K :=
+    let : (MonoidalCategory.tensorRight K).IsLeftAdjoint := zSet_tensorRight_isLeftAdjoint K
+    MonoidalClosed.curry ((Adjunction.ofIsLeftAdjoint (MonoidalCategory.tensorRight K)).counit.app Y)
+  represents Y X K L := by
+    let : (MonoidalCategory.tensorRight K).IsLeftAdjoint := zSet_tensorRight_isLeftAdjoint K
+    let r := Adjunction.ofIsLeftAdjoint (MonoidalCategory.tensorRight K)
+    let e : (L ⟶ (ihom X).obj ((MonoidalCategory.tensorRight K).rightAdjoint.obj Y)) ≃
+        (L ⊗ K ⟶ (ihom X).obj Y) :=
+      ((ihom.adjunction X).homEquiv L _).symm.trans ((r.homEquiv _ Y).symm.trans
+        (((α_ X L K).homCongr (Iso.refl Y)).trans ((ihom.adjunction X).homEquiv _ Y)))
+    convert e.bijective using 1
+    funext f
+    apply MonoidalClosed.uncurry_injective
+    refine (zSet_uncurry_tensorHom_comp _ _).trans ?_
+    rw [MonoidalClosed.uncurry_curry]
+    refine Eq.trans ?_ (MonoidalClosed.uncurry_curry _).symm
+    refine congrArg ((α_ X L K).inv ≫ ·) ?_
+    exact ((Category.comp_id _).trans (r.homEquiv_counit ..)).symm
+
+local instance hasCoproducts_zSetArrowFamilies : HasCoproducts.{0} (ArrowFamilies ZSet ZSet) :=
+  fun _ ↦ zSetEnrichedCotensors.enrichedFunctor_hasColimitsOfShape
+
+local instance hasPushouts_zSetArrowFamilies : HasPushouts (ArrowFamilies ZSet ZSet) :=
+  zSetEnrichedCotensors.enrichedFunctor_hasColimitsOfShape
+
+/-- The diagram `Z ↦ (∅ ⟶ Z)` valued in Book #1873's `EnrichedSmallObject.Arrows ZSet ZSet`. -/
+def zInitEnrichedArrow : ZSet ⥤ Arrows ZSet ZSet :=
+  zInitArrow ⋙ arrowToEnrichedArrows
+
+/-- The cocone `n ↦ (∅ ⟶ Fin (n + 1))` with vertex `∅ ⟶ ℕ` is a colimit in
+`EnrichedSmallObject.Arrows ZSet ZSet`. -/
+def zInitEnrichedCocone_isColimit : IsColimit (zInitEnrichedArrow.mapCocone zNatCocone) :=
+  let : (arrowToEnrichedArrows (V := ZSet) (D := ZSet)).IsEquivalence := by
+    change (enrichedArrowsEquivArrow (V := ZSet) (D := ZSet)).inverse.IsEquivalence
+    exact inferInstance
+  isColimitOfPreserves arrowToEnrichedArrows zInitCocone_isColimit
+
+/-- The same `ℤ`-Set filtered-colimit test fails for Book #1873's one-step
+attachment `EnrichedSmallObject.attached zSetEnrichedTensors zSetGenHom`:
+its underlying functor fails to preserve `colim_n (∅ ⟶ Fin (n + 1)) = (∅ ⟶ ℕ)`. -/
+theorem zSet_attached_not_isColimit_zInitCocone :
+    ¬ Nonempty (IsColimit ((arrowFamilyUnderlyingFunctor
+      (attached zSetEnrichedTensors zSetGenHom)).mapCocone
+      (zInitEnrichedArrow.mapCocone zNatCocone))) := by
+  rintro ⟨hc⟩
+  let e1 : zInitEnrichedArrow ⋙ enrichedArrowsToArrow ≅ zInitArrow :=
+    Functor.associator zInitArrow arrowToEnrichedArrows enrichedArrowsToArrow ≪≫
+      Functor.isoWhiskerLeft zInitArrow
+        (show arrowToEnrichedArrows (V := ZSet) (D := ZSet) ⋙ enrichedArrowsToArrow ≅ 𝟭 (Arrow ZSet) from
+          (enrichedArrowsEquivArrow (V := ZSet) (D := ZSet)).counitIso) ≪≫
+      Functor.rightUnitor zInitArrow
+  let e2 : zInitEnrichedArrow ⋙
+      arrowFamilyUnderlyingFunctor (attached zSetEnrichedTensors zSetGenHom) ≅
+      ihom zReg ⋙ MonoidalCategory.tensorLeft zReg :=
+    (Functor.isoWhiskerLeft zInitEnrichedArrow
+      (weightedStepArrowFunctorIsoAttached zSetGenHom zSetEnrichedTensors
+        zSetEnrichedCotensors)).symm ≪≫
+      (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight e1
+        (weightedStepArrowFunctor zSetGenHom zSetEnrichedTensors ⋙ Arrow.leftFunc) ≪≫
+      zInitArrow_weightedStepObjIso
+  have hAttach : IsColimit ((ihom zReg ⋙ MonoidalCategory.tensorLeft zReg).mapCocone zNatCocone) :=
+    (IsColimit.precomposeHomEquiv (Functor.isoWhiskerLeft zFinDiagram e2) _).1
+      (IsColimit.ofIsoColimit hc
+        { hom :=
+            { hom := e2.hom.app (zTriv ℕ)
+              w := fun n ↦ e2.hom.naturality (zNatCocone.ι.app n) }
+          inv :=
+            { hom := e2.inv.app (zTriv ℕ)
+              w := fun n ↦ by
+                have h := e2.hom.naturality (zNatCocone.ι.app n)
+                dsimp only [Cocone.precompose_obj_ι, Functor.mapCocone_ι_app,
+                  Functor.isoWhiskerLeft_hom, NatTrans.comp_app, Functor.whiskerLeft_app]
+                rw [← h, Category.assoc]
+                dsimp only [Functor.const_obj_obj, zNatCocone]
+                rw [e2.hom_inv_id_app, Category.comp_id]
+                rfl }
+          hom_inv_id := by
+            apply CoconeMorphism.ext
+            exact e2.hom_inv_id_app (zTriv ℕ)
+          inv_hom_id := by
+            apply CoconeMorphism.ext
+            exact e2.inv_hom_id_app (zTriv ℕ) })
+  have hEv := isColimitOfPreserves
+    ((evaluation (SingleObj (Multiplicative ℤ)) (Type 0)).obj zStar) hAttach
+  let elt : (zReg ⊗ (ihom zReg).obj (zTriv ℕ)).obj zStar :=
+    ((0 : ℤ), TypeCat.ofHom (fun k : ℤ ↦ k.natAbs))
+  obtain ⟨n, ⟨_, g⟩, hg⟩ := Types.jointly_surjective_of_isColimit hEv elt
+  let g' : ℤ ⟶ Fin (n + 1) := g
+  have h2 : g' ≫ (TypeCat.ofHom Fin.val : Fin (n + 1) ⟶ ℕ) =
+      TypeCat.ofHom (fun k : ℤ ↦ k.natAbs) := congrArg Prod.snd hg
+  have hpt : (g' ((n + 1 : ℕ) : ℤ)).val = ((n + 1 : ℕ) : ℤ).natAbs :=
+    typeHom_congr_apply h2 ((n + 1 : ℕ) : ℤ)
+  rw [Int.natAbs_natCast] at hpt
+  have hlt : (g' ((n + 1 : ℕ) : ℤ)).val < n + 1 := (g' ((n + 1 : ℕ) : ℤ)).isLt
+  omega
+
+/-- Consequently, Book #1873's one-step attachment functor on `ZSet` is NOT
+`ℵ₀`-accessible. -/
+theorem zSet_attached_not_finitelyAccessible :
+    ¬ (arrowFamilyUnderlyingFunctor
+      (attached zSetEnrichedTensors zSetGenHom)).IsCardinalAccessible
+      Cardinal.aleph0.{0} := by
+  intro hacc
+  have : IsCardinalFiltered ℕ Cardinal.aleph0.{0} :=
+    (isCardinalFiltered_aleph0_iff ℕ).2 inferInstance
+  have := Functor.preservesColimitsOfShape_of_isCardinalAccessible
+    (arrowFamilyUnderlyingFunctor (attached zSetEnrichedTensors zSetGenHom))
+    Cardinal.aleph0.{0} ℕ
+  exact zSet_attached_not_isColimit_zInitCocone
+    ⟨isColimitOfPreserves
+      (arrowFamilyUnderlyingFunctor (attached zSetEnrichedTensors zSetGenHom))
+      zInitEnrichedCocone_isColimit⟩
+
+end ZSetBook1873Test
+
+end Book1873Comparison
 
 end HigherToposTheory.EnrichedSmallObjectRepair
