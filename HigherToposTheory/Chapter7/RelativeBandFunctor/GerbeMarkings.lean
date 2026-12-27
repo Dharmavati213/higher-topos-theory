@@ -51,7 +51,7 @@ public section
 open CategoryTheory HomotopicalAlgebra Limits MonoidalCategory MonoidalClosed MorphismProperty
   Opposite SSet
 open CartesianMonoidalCategory
-open HigherToposTheory.BandedGerbeCompatibility
+open HigherToposTheory.BandedGerbeCompatibility HigherToposTheory.BandedGerbeEMAdapter
 open HigherToposTheory.BandedGerbeMappingSpaces
 open HigherToposTheory.BandedGerbeSliceDescent
 open HigherToposTheory.ConnectiveSliceTruncatedDescent
@@ -136,15 +136,22 @@ theorem sliceRightAdjointConstantIso_hom_projection {R : X.HomotopyCategory ⥤
 
 end
 
-/-- Two presentations of the same relative sphere group agree under its sphere evaluation. -/
-private theorem exists_sphereGroupPresentationIso {C : SSet.{u + 1}} [C.Quasicategory]
+/-- The existing comparison of sphere truncations, applied to two presentations
+of the same relative homotopy group. -/
+private def sphereGroupPresentationIso {C : SSet.{u + 1}} [C.Quasicategory]
     {hC : IsInfinityTopos.{u, u + 1} C} {m : ℕ} {y : C _⦋0⦌}
     (a b : SphereHomotopyGroupData hC m y) :
-    ∃ i : HomotopyCategory.mk a.t ≅ HomotopyCategory.mk b.t,
-      homMk a.τ ≫ i.hom = homMk (b.transportedTruncation a.hq a.hlim) := by
-  let : (sliceAt C y).Quasicategory := quasicategory_simplicialOvercategory _
-  exact IsInfinityTopos.exists_iso_of_isLocalizationMorphism a.hτ
-    (b.isLocalizationMorphism_transportedTruncation a.hq a.hlim)
+    HomotopyCategory.mk a.t ≅ HomotopyCategory.mk b.t :=
+  truncationComparisonIso a.hq a.hlim b.hq b.hlim (boundaryLastVertex (m + 1))
+    a.τ b.τ a.hτ b.hτ
+
+private theorem homMk_comp_sphereGroupPresentationIso {C : SSet.{u + 1}} [C.Quasicategory]
+    {hC : IsInfinityTopos.{u, u + 1} C} {m : ℕ} {y : C _⦋0⦌}
+    (a b : SphereHomotopyGroupData hC m y) :
+    homMk a.τ ≫ (sphereGroupPresentationIso a b).hom =
+      homMk (b.transportedTruncation a.hq a.hlim) :=
+  (homMk_comp_truncationComparisonIso a.hq a.hlim b.hq b.hlim (boundaryLastVertex (m + 1))
+    a.τ b.τ a.hτ b.hτ).trans (b.homMk_transportedTruncation a.hq a.hlim).symm
 
 section
 
@@ -170,7 +177,7 @@ variable [((sliceAt X D.band.base)).Quasicategory] [CartesianMonoidalCategory ((
 /-- The slice marking obtained from the actual gerbe banding and the given product cone. -/
 def GerbeBandDescentData.markingOfBanding :
     HomotopyCategory.mk D.band.sliceVertex ≅ HomotopyCategory.mk A.val := by
-  let compare := (exists_sphereGroupPresentationIso D.piData bnd.piData).choose
+  let compare := sphereGroupPresentationIso D.piData bnd.piData
   let coeff := sliceRightAdjointConstantIso hq hl h₁ h₂ D.adj
   exact D.descendMarking ((mem_fullSubcategory_obj_zero _ _).1 A.property)
     (compare ≪≫ bnd.iso ≪≫ coeff.symm)
@@ -180,13 +187,13 @@ theorem GerbeBandDescentData.markingOfBanding_pullback :
     homMk D.τ ≫ D.δ.inv ≫ (SSet.mapHomotopyCategory D.r).map
       (D.markingOfBanding hq hl h₁ h₂ bnd).hom ≫ (sliceRightAdjointConstantIso hq hl h₁ h₂ D.adj).hom =
     homMk (bnd.piData.transportedTruncation D.hq D.hlim) ≫ bnd.iso.hom := by
-  let compare := (exists_sphereGroupPresentationIso D.piData bnd.piData).choose
+  let compare := sphereGroupPresentationIso D.piData bnd.piData
   let coeff := sliceRightAdjointConstantIso hq hl h₁ h₂ D.adj
   let hA : IsTruncatedObject 0 A.val := (mem_fullSubcategory_obj_zero _ _).1 A.property
   let b := compare ≪≫ bnd.iso ≪≫ coeff.symm
   have hTrunc : homMk D.τ ≫ compare.hom =
       homMk (bnd.piData.transportedTruncation D.hq D.hlim) :=
-    (exists_sphereGroupPresentationIso D.piData bnd.piData).choose_spec
+    homMk_comp_sphereGroupPresentationIso D.piData bnd.piData
   change homMk D.τ ≫ D.δ.inv ≫ (SSet.mapHomotopyCategory D.r).map
     (D.descendMarking hA b).hom ≫ coeff.hom = _
   have hMap := D.map_descendMarking_hom hA b
