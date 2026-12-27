@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory
 
-open HigherToposTheory.BandedGerbeFixedBandBridge
+open HigherToposTheory.BandedGerbeFixedBandBridge HigherToposTheory.RelativeBandFunctor
 
 example : List Lean.Name :=
   [``isPullbackSquareComponent_of_isBandedPullbackSquareComponent,
@@ -16,6 +16,7 @@ example : List Lean.Name :=
     ``exists_fixedBandMappingSpaceEquiv_relativeBand_lemma_7_2_2_25,
     ``inducedSliceEndOfBanding_coefficient_formula,
     ``projectedConstantMark_eq_iff,
+    ``exists_relativeCircleMappingSpaceComparison,
     ``relativeCircleApexMap,
     ``relativeCircleMarkingClassifier,
     ``relativeCircleMarkingClassifier_map_edge,
