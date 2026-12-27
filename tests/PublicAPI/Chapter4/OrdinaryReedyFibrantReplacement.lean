@@ -2,4 +2,6 @@ module
 
 import HigherToposTheory
 
-example : List Lean.Name := [``HigherToposTheory.ReedyCategory.exists_pointwiseFibrantReplacement]
+open HigherToposTheory.ReedyCategory
+
+example : List Lean.Name := [``exists_pointwiseFactorization, ``exists_pointwiseFibrantReplacement]
