@@ -2112,47 +2112,84 @@ private theorem exists_source_trivialGenerators_of_rank_ge (σ : Cardinal.{w}) :
   exact ⟨isCardinalPresentable_monotone _ hle _ (hμ₀ _ ⟨Sum.inl a⟩),
     isCardinalPresentable_monotone _ hle _ (hμ₀ _ ⟨Sum.inr a⟩)⟩
 
-private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank
+omit h [SymmetricCategory S'] in
+/-- The lifted original trivial-cofibration generators generate the native enriched model
+when its classes are the enriched cofibrations and Dwyer–Kan weak equivalences.
+The target assumptions are local presentability, colimit-preserving tensors,
+the shared base generators and the indicated class comparisons. -/
+theorem _root_.HigherToposTheory.EnrichedModel.SharedSmallCore.exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank
+    (hS : IsExcellentModelCategory S)
+    [IsLocallyPresentable.{max w v} S']
+    [∀ X : S', PreservesColimitsOfSize.{max w v, max w v} (tensorLeft X)]
+    [∀ X : S', PreservesColimitsOfSize.{max w v, max w v} (tensorRight X)]
+    [IsLocallyPresentable.{max w v} (EnrichedCat.{max w v, u', max w v} S')]
+    (core : letI := hS.isLocallyPresentable; SharedSmallCore J)
+    (I₀ J₀ : MorphismProperty S) [IsSmall.{w} I₀] [IsSmall.{w} J₀]
+    (hI₀ : cofibrations S = weakSaturation.{w} I₀)
+    (hI' : cofibrations S' =
+      weakSaturation.{max w v} (MorphismProperty.ofHoms fun a : I₀.toSet ↦ J.map a.1.hom))
+    (hJ' : trivialCofibrations S' =
+      weakSaturation.{max w v} (MorphismProperty.ofHoms fun a : J₀.toSet ↦ J.map a.1.hom))
+    (hBaseWeak : weakEquivalences S ≤ (weakEquivalences S').inverseImage J)
+    (hWeak : ∀ {C D : EnrichedCat.{w, u, w} S} (f : C ⟶ D),
+      enrichedWeakEquivalences S' ((changeBaseLift.{w, v} J).map f) ↔
+        enrichedWeakEquivalences S f)
+    (native : ModelCategory (EnrichedCat.{max w v, u', max w v} S'))
+    (hNativeCof : letI := native; cofibrations (EnrichedCat.{max w v, u', max w v} S') =
+      enrichedCofibrations S')
+    (hNativeWeak : letI := native; weakEquivalences (EnrichedCat.{max w v, u', max w v} S') =
+      enrichedWeakEquivalences S')
     (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
-    (hrank_μ₀ : letI := hS.isLocallyPresentable; letI := hS'.isLocallyPresentable; h.core.rank ≤ μ₀)
+    (hrank_μ₀ : letI := hS.isLocallyPresentable; core.rank ≤ μ₀)
     (G₀ : MorphismProperty (EnrichedCat.{w, u, w} S)) [IsSmall.{w} G₀]
     (hG₀ : letI := hS.enrichedModel
       trivialCofibrations (EnrichedCat.{w, u, w} S) = weakSaturation.{w} G₀)
     (hG₀pres : ∀ a : G₀.toSet, IsCardinalPresentable a.1.left μ₀ ∧
       IsCardinalPresentable a.1.right μ₀) :
-    letI := hS'.enrichedModel
+    letI := native
     ∃ (G : MorphismProperty (EnrichedCat.{max w v, u', max w v} S'))
       (_ : MorphismProperty.IsSmall.{max w v} G),
-      trivialCofibrations (EnrichedCat.{max w v, u', max w v} S') =
-        weakSaturation.{max w v} G ∧
+      G = MorphismProperty.ofHoms (fun g : G₀.toSet ↦ (changeBaseLift.{w, v} J).map g.1.hom) ∧
+      trivialCofibrations (EnrichedCat.{max w v, u', max w v} S') = weakSaturation.{max w v} G ∧
       letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
       ∀ a : G.toSet,
         IsCardinalPresentable a.1.left (Cardinal.lift.{v, w} μ₀) ∧
         IsCardinalPresentable a.1.right (Cardinal.lift.{v, w} μ₀) := by
   let := hS.enrichedModel
-  let := hS'.enrichedModel
+  let := native
   have := hS.isLocallyPresentable
-  have := hS'.isLocallyPresentable
   have := hS.preservesColimits_tensorLeft
   have := hS.preservesColimits_tensorRight
-  have := hS'.preservesColimits_tensorLeft
-  have := hS'.preservesColimits_tensorRight
-  have : PreservesColimitsOfSize.{w, w} J := h.core.preservesColimits
+  have : PreservesColimitsOfSize.{w, w} J := core.preservesColimits
   have : PreservesColimitsOfSize.{0, 0} J := preservesSmallestColimits_of_preservesColimits J
   have : HasFiniteColimits S := hasFiniteColimits_of_hasColimitsOfSize S
   have : HasFiniteColimits S' := hasFiniteColimits_of_hasColimitsOfSize S'
   have hLP0 : IsLocallyPresentable.{w} (EnrichedCat.{w, u, w} S) := hS.isLocallyPresentable_enrichedCat
-  have hLP1 : IsLocallyPresentable.{max w v} (EnrichedCat.{max w v, u', max w v} S') :=
-    hS'.isLocallyPresentable_enrichedCat
-  have := hS'.hasColimitsOfSize_enrichedCat
   let L := changeBaseLift.{w, v} J
-  let hCoreL : SharedSmallCore L := h.core.liftEnriched
+  let hCoreL : SharedSmallCore L := core.liftEnriched
   have : Fact hCoreL.rank.IsRegular := hCoreL.rank_regular
   have : PreservesColimitsOfSize.{w, w} L := hCoreL.preservesColimits
-  -- Step 1: Choose a `w`-small regular cardinal `μ_test ≥ h.core.rank` dominating all endpoints of
-  -- `h.I₀`, `h.J₀`, `𝟙_ S`, and a very good cylinder `P₀` of `𝟙_ S`.
+  let I' := MorphismProperty.ofHoms (fun a : I₀.toSet ↦ J.map a.1.hom)
+  let J' := MorphismProperty.ofHoms (fun a : J₀.toSet ↦ J.map a.1.hom)
+  have hJ'small : Small.{w} J'.toSet := by dsimp only [J']; infer_instance
+  have : IsSmall.{max w v} I' := by
+    have : Small.{max w v} I₀.toSet := small_max_of_small.{w, v}
+    dsimp only [I']; infer_instance
+  have : IsSmall.{max w v} J' := ⟨small_max_of_small.{w, v}⟩
+  have hCofMap {X Y : S} (f : X ⟶ Y) (hf : Cofibration f) : Cofibration (J.map f) := by
+    apply (cofibration_iff _).2
+    rw [hI']
+    exact weakSaturation_map_le J I₀ I' (fun a ↦ le_weakSaturation I' _ ⟨a⟩) f
+      (hI₀ ▸ (cofibration_iff _).1 hf)
+  obtain ⟨ι, A, B, i₀_fam, hiEq⟩ := (isSmall_iff_eq_ofHoms.{w} I₀).1 inferInstance
+  -- Step 1: Choose a `w`-small regular cardinal `μ_test ≥ core.rank` dominating all endpoints of
+  -- `I₀`, `J₀`, `𝟙_ S`, and a very good cylinder `P₀` of `𝟙_ S`.
   have : IsCofibrant (𝟙_ S) := hS.allCofibrant (𝟙_ S)
-  have : IsCofibrant (𝟙_ S') := hS'.allCofibrant (𝟙_ S')
+  have : IsCofibrant (𝟙_ S') :=
+    (isCofibrant_iff_of_isInitial (J.map (initial.to (𝟙_ S)) ≫ η J)
+      (initialIsInitial.isInitialObj J _)).2 (by
+        have : Cofibration (J.map (initial.to (𝟙_ S))) := hCofMap _ inferInstance
+        infer_instance)
   have : HasBinaryCoproduct (𝟙_ S) (𝟙_ S) :=
     ((hasColimitsOfSizeShrink.{0, 0, w, w} S).has_colimits_of_shape _).has_colimit _
   have : HasBinaryCoproduct (J.obj (𝟙_ S)) (J.obj (𝟙_ S)) :=
@@ -2161,15 +2198,15 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
     ((hasColimitsOfSizeShrink.{0, 0, max w v, max w v} S').has_colimits_of_shape _).has_colimit _
   obtain ⟨P₀, hP₀⟩ := Cylinder.exists_very_good (𝟙_ S)
   have : P₀.IsVeryGood := hP₀
-  let epBase : ((h.I₀.toSet ⊕ h.I₀.toSet) ⊕ (h.J₀.toSet ⊕ h.J₀.toSet)) ⊕ Bool → S :=
+  let epBase : ((I₀.toSet ⊕ I₀.toSet) ⊕ (J₀.toSet ⊕ J₀.toSet)) ⊕ Bool → S :=
     Sum.elim
       (Sum.elim (Sum.elim (fun a ↦ a.1.left) (fun a ↦ a.1.right))
         (Sum.elim (fun a ↦ a.1.left) (fun a ↦ a.1.right)))
       (fun b ↦ if b then (𝟙_ S) else P₀.I)
   obtain ⟨ρ₀, hρ₀_reg, hρ₀⟩ := (ObjectProperty.ofObj epBase).le_isCardinalPresentable.{w}
-  let μ_test : Cardinal.{w} := Order.succ (max (max h.core.rank ρ₀) Cardinal.aleph0.{w})
+  let μ_test : Cardinal.{w} := Order.succ (max (max core.rank ρ₀) Cardinal.aleph0.{w})
   have hμt_reg : Fact μ_test.IsRegular := ⟨Cardinal.isRegular_succ (le_max_right _ _)⟩
-  have hrank_le : h.core.rank ≤ μ_test :=
+  have hrank_le : core.rank ≤ μ_test :=
     (le_max_left _ _).trans ((le_max_left _ _).trans (Order.le_succ _))
   have hρ₀_le : ρ₀ ≤ μ_test :=
     (le_max_right _ _).trans ((le_max_left _ _).trans (Order.le_succ _))
@@ -2179,76 +2216,82 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
     isCardinalPresentable_monotone S hρ₀_le _ (hρ₀ _ ⟨x⟩)
   have hEP_S' (x : _) : IsCardinalPresentable (J.obj (epBase x)) μ' := by
     have := hEP_S x
-    exact h.core.isCardinalPresentable_obj μ_test hrank_le (epBase x)
-  -- Very good cylinder `P` of `𝟙_ S'` with `P.I = J.obj P₀.I` `μ'`-presentable!
-  let PJ := h.mapCylinder P₀
-  have : PJ.IsVeryGood := h.isVeryGood_mapCylinder P₀
+    exact core.isCardinalPresentable_obj μ_test hrank_le (epBase x)
+  -- Transport the old cylinder to the new unit using the monoidal unit isomorphism.
   let P : Cylinder (𝟙_ S') :=
-    { I := PJ.I
-      i₀ := ε J ≫ PJ.i₀
-      i₁ := ε J ≫ PJ.i₁
-      π := PJ.π ≫ η J
-      i₀_π := by rw [Category.assoc, PJ.i₀_π_assoc, Functor.Monoidal.ε_η]
-      i₁_π := by rw [Category.assoc, PJ.i₁_π_assoc, Functor.Monoidal.ε_η]
-      weakEquivalence_π := inferInstance }
+    { I := J.obj P₀.I
+      i₀ := ε J ≫ J.map P₀.i₀
+      i₁ := ε J ≫ J.map P₀.i₁
+      π := J.map P₀.π ≫ η J
+      i₀_π := by rw [Category.assoc, ← J.map_comp_assoc, P₀.i₀_π, J.map_id,
+        Category.id_comp, Functor.Monoidal.ε_η]
+      i₁_π := by rw [Category.assoc, ← J.map_comp_assoc, P₀.i₁_π, J.map_id,
+        Category.id_comp, Functor.Monoidal.ε_η]
+      weakEquivalence_π := by
+        have : WeakEquivalence (J.map P₀.π) := (weakEquivalence_iff _).2
+          (hBaseWeak _ ((weakEquivalence_iff _).1 P₀.weakEquivalence_π))
+        infer_instance }
   have : P.IsGood := ⟨by
-    have hPi : P.i = (coprod.map (ε J) (ε J)) ≫ PJ.i := by
+    have hPi : P.i = coprod.map (ε J) (ε J) ≫ coprodComparison J _ _ ≫ J.map P₀.i := by
       apply coprod.hom_ext
-      · rw [Precylinder.inl_i, coprod.inl_map_assoc, Precylinder.inl_i]
-      · rw [Precylinder.inr_i, coprod.inr_map_assoc, Precylinder.inr_i]
+      · rw [Precylinder.inl_i, coprod.inl_map_assoc, inl_coprodComparison_assoc,
+          ← J.map_comp, Precylinder.inl_i]
+      · rw [Precylinder.inr_i, coprod.inr_map_assoc, inr_coprodComparison_assoc,
+          ← J.map_comp, Precylinder.inr_i]
+    have : Cofibration (J.map P₀.i) := hCofMap _ inferInstance
+    have : IsIso (coprodComparison J (𝟙_ S) (𝟙_ S)) := inferInstance
     rw [hPi]; infer_instance⟩
   have hUnit'_pres : IsCardinalPresentable (𝟙_ S') μ' := by
     have : IsCardinalPresentable (J.obj (𝟙_ S)) μ' := hEP_S' (.inr true)
     exact isCardinalPresentable_of_iso (asIso (η J)) μ'
   have hPI'_pres : IsCardinalPresentable P.I μ' := hEP_S' (.inr false)
-  -- Step 2: Small-object factorization `d'` for `h.J'` at `μ'` preserving `J.essImage`.
-  have : IsSmall.{max w v} h.J' := h.isSmall_J'
-  have hJ'A : ∀ a : h.J'.toSet, IsCardinalPresentable a.1.left μ' := by
+  -- Step 2: Small-object factorization `d'` for `J'` at `μ'` preserving `J.essImage`.
+  have hJ'A : ∀ a : J'.toSet, IsCardinalPresentable a.1.left μ' := by
     rintro ⟨⟨X, Y, f⟩, hf⟩
     obtain ⟨a₀, ha₀⟩ := (MorphismProperty.ofHoms_iff _ _).1 hf
     have : IsCardinalPresentable (Arrow.leftFunc.obj (CategoryTheory.Arrow.mk (J.map a₀.1.hom))) μ' :=
       hEP_S' (.inl (.inr (.inl a₀)))
     exact isCardinalPresentable_of_iso (Arrow.leftFunc.mapIso (eqToIso ha₀)).symm μ'
-  have hJ'B : ∀ a : h.J'.toSet, IsCardinalPresentable a.1.right μ' := by
+  have hJ'B : ∀ a : J'.toSet, IsCardinalPresentable a.1.right μ' := by
     rintro ⟨⟨X, Y, f⟩, hf⟩
     obtain ⟨a₀, ha₀⟩ := (MorphismProperty.ofHoms_iff _ _).1 hf
     have : IsCardinalPresentable (Arrow.rightFunc.obj (CategoryTheory.Arrow.mk (J.map a₀.1.hom))) μ' :=
       hEP_S' (.inl (.inr (.inr a₀)))
     exact isCardinalPresentable_of_iso (Arrow.rightFunc.mapIso (eqToIso ha₀)).symm μ'
   let : OrderBot μ'.ord.ToType := cardinalIterationOrderBot μ'
-  have hJ'card : h.J'.IsCardinalForSmallObjectArgument μ' :=
+  have hJ'card : J'.IsCardinalForSmallObjectArgument μ' :=
     { preservesColimit := fun {A _ _ _} i hi _ _ ↦ by
         let : IsCardinalPresentable A μ' := hJ'A ⟨CategoryTheory.Arrow.mk i, hi⟩
         let := preservesColimitsOfShape_of_isCardinalPresentable A μ' μ'.ord.ToType
         infer_instance }
-  let d_mathlib := SmallObject.functorialFactorizationData h.J' μ'
-  have hJ'rlp : h.J'.rlp = fibrations S' := by
-    rw [← rlp_weakSaturation.{max w v}, ← h.trivialCofibrations_target, trivialCofibrations_rlp]
+  let d_mathlib := SmallObject.functorialFactorizationData J' μ'
+  have hJ'rlp : J'.rlp = fibrations S' := by
+    rw [← rlp_weakSaturation.{max w v}, ← hJ', trivialCofibrations_rlp]
   let d' : FunctorialFactorizationData (trivialCofibrations S') (fibrations S') :=
     { Z := d_mathlib.Z
       i := d_mathlib.i
       p := d_mathlib.p
       fac := d_mathlib.fac
       hi := fun a ↦ by
-        rw [h.trivialCofibrations_target, weakSaturation_eq_llp_rlp_of_isLocallyPresentable h.J']
+        rw [hJ', weakSaturation_eq_llp_rlp_of_isLocallyPresentable J']
         exact d_mathlib.hi a
       hp := fun a ↦ hJ'rlp ▸ d_mathlib.hp a }
-  have : d'.Z.IsCardinalAccessible μ' := isCardinalAccessible_smallObject_Z h.J' μ' hJ'A hJ'B
+  have : d'.Z.IsCardinalAccessible μ' := isCardinalAccessible_smallObject_Z J' μ' hJ'A hJ'B
   have : (rightFactor d').IsCardinalAccessible μ' := rightFactor_accessible d'
   have : (localizedPoints (𝟙_ S')).IsCardinalAccessible μ' := localizedPoints_accessible d' (𝟙_ S') P
   -- `d'.Z` preserves `J.essImage`!
   have hd'_ess (f : Arrow S') (hL : J.essImage f.left) (hR : J.essImage f.right) :
       J.essImage (d'.Z.obj f) := by
-    have hJ'ess : ∀ a : h.J'.toSet, J.essImage a.1.left ∧ J.essImage a.1.right := by
+    have hJ'ess : ∀ a : J'.toSet, J.essImage a.1.left ∧ J.essImage a.1.right := by
       rintro ⟨⟨X, Y, g⟩, hg⟩
       obtain ⟨a₀, ha₀⟩ := (MorphismProperty.ofHoms_iff _ _).1 hg
       exact ⟨⟨a₀.1.left, ⟨(Arrow.leftFunc.mapIso (eqToIso ha₀)).symm⟩⟩,
              ⟨a₀.1.right, ⟨(Arrow.rightFunc.mapIso (eqToIso ha₀)).symm⟩⟩⟩
-    exact h.core.mem_essImage_smallObject_Z h.J' h.small_J'_toSet hJ'ess μ_test hJ'card f hL hR
+    exact core.mem_essImage_smallObject_Z J' hJ'small hJ'ess μ_test hJ'card f hL hR
   -- Step 3: Build the `w`-small surjectivity test family `(testF, testG, testθ)` on `EnrArrow S'`.
-  let Idx := ULift.{v, w} (Option (Shrink.{w} h.I₀.toSet))
-  let idxArrow (a : Shrink.{w} h.I₀.toSet) : Arrow S' :=
-    Arrow.mk (J.map ((equivShrink.{w} h.I₀.toSet).symm a).1.hom)
+  let Idx := ULift.{v, w} (Option (Shrink.{w} I₀.toSet))
+  let idxArrow (a : Shrink.{w} I₀.toSet) : Arrow S' :=
+    Arrow.mk (J.map ((equivShrink.{w} I₀.toSet).symm a).1.hom)
   let testF : Idx → EnrArrow (V := S') ⥤ Type (max w v)
     | ⟨none⟩ => witnesses (V := S')
     | ⟨some a⟩ => homTestSource d' (idxArrow a)
@@ -2261,7 +2304,7 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
   have hF_acc (t : Idx) : (testF t).IsCardinalAccessible μ' := by
     rcases t with ⟨_ | a⟩
     · exact witnesses_accessible (V := S')
-    · let a₀ := (equivShrink.{w} h.I₀.toSet).symm a
+    · let a₀ := (equivShrink.{w} I₀.toSet).symm a
       have : IsCardinalPresentable (idxArrow a).right μ' := hEP_S' (.inl (.inl (.inr a₀)))
       have : (lifts (idxArrow a)).IsCardinalAccessible μ' := lifts_accessible (idxArrow a)
       exact homTotal_accessible (rightFactor d' ⋙ lifts (idxArrow a))
@@ -2270,28 +2313,28 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
     · refine ⟨fun K _ _ ↦ ?_⟩
       let : CategoryTheory.IsFiltered K := isFiltered_of_isCardinalFiltered K μ'
       exact comp_preservesColimitsOfShape Arrow.rightFunc objects
-    · let a₀ := (equivShrink.{w} h.I₀.toSet).symm a
+    · let a₀ := (equivShrink.{w} I₀.toSet).symm a
       have : IsCardinalPresentable (idxArrow a).left μ' := hEP_S' (.inl (.inl (.inl a₀)))
       have : IsCardinalPresentable (idxArrow a).right μ' := hEP_S' (.inl (.inl (.inr a₀)))
       have : (squares (idxArrow a)).IsCardinalAccessible μ' := squares_accessible (idxArrow a)
       exact homTotal_accessible (rightFactor d' ⋙ squares (idxArrow a))
-  have hI'rlp : h.I'.rlp = trivialFibrations S' := by
-    rw [← rlp_weakSaturation.{max w v}, ← h.cofibrations_target, cofibrations_rlp]
+  have hI'rlp : I'.rlp = trivialFibrations S' := by
+    rw [← rlp_weakSaturation.{max w v}, ← hI', cofibrations_rlp]
   have htest_iff (f : EnrArrow (V := S')) :
       enrichedWeakEquivalences S' f.hom ↔ ∀ t : Idx, Function.Surjective ((testθ t).app f) := by
     constructor
     · rintro ⟨h1, h2⟩ ⟨_ | a⟩
       · exact (essSurjTest_iff f).2 h2
-      · let a₀ := (equivShrink.{w} h.I₀.toSet).symm a
-        exact (homTests_iff d' h.I' hI'rlp f).2 h1 ⟨idxArrow a, ⟨a₀⟩⟩
+      · let a₀ := (equivShrink.{w} I₀.toSet).symm a
+        exact (homTests_iff d' I' hI'rlp f).2 h1 ⟨idxArrow a, ⟨a₀⟩⟩
     · intro hsurj
-      refine ⟨(homTests_iff d' h.I' hI'rlp f).1 ?_, (essSurjTest_iff f).1 (hsurj ⟨none⟩)⟩
+      refine ⟨(homTests_iff d' I' hI'rlp f).1 ?_, (essSurjTest_iff f).1 (hsurj ⟨none⟩)⟩
       rintro ⟨⟨X, Y, g⟩, hg⟩
       obtain ⟨a₀, ha₀⟩ := (MorphismProperty.ofHoms_iff _ _).1 hg
-      have h1 := hsurj ⟨some (equivShrink.{w} h.I₀.toSet a₀)⟩
-      have heq : idxArrow (equivShrink.{w} h.I₀.toSet a₀) = CategoryTheory.Arrow.mk g := by
+      have h1 := hsurj ⟨some (equivShrink.{w} I₀.toSet a₀)⟩
+      have heq : idxArrow (equivShrink.{w} I₀.toSet a₀) = CategoryTheory.Arrow.mk g := by
         dsimp only [idxArrow]
-        rw [(equivShrink.{w} h.I₀.toSet).symm_apply_apply]
+        rw [(equivShrink.{w} I₀.toSet).symm_apply_apply]
         exact ha₀.symm
       change Function.Surjective ((homTest d' (CategoryTheory.Arrow.mk g)).app f)
       rw [← heq]
@@ -2314,9 +2357,9 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
         have hZess : J.essImage ((rightFactor d').obj m_p).left :=
           hd'_ess m_p ⟨_, ⟨Iso.refl _⟩⟩ ⟨_, ⟨Iso.refl _⟩⟩
         have hSL : Small.{w} ((idxArrow a).left ⟶ ((rightFactor d').obj m_p).left) :=
-          h.core.small_hom_of_mem_essImage ⟨_, ⟨Iso.refl _⟩⟩ hZess
+          core.small_hom_of_mem_essImage ⟨_, ⟨Iso.refl _⟩⟩ hZess
         have hSR : Small.{w} ((idxArrow a).right ⟶ ((rightFactor d').obj m_p).right) :=
-          h.core.small_hom_of_mem_essImage ⟨_, ⟨Iso.refl _⟩⟩ ⟨_, ⟨Iso.refl _⟩⟩
+          core.small_hom_of_mem_essImage ⟨_, ⟨Iso.refl _⟩⟩ ⟨_, ⟨Iso.refl _⟩⟩
         have : Small.{w} (((idxArrow a).left ⟶ ((rightFactor d').obj m_p).left) ×
             ((idxArrow a).right ⟶ ((rightFactor d').obj m_p).right)) :=
           @small_prod _ _ hSL hSR
@@ -2340,8 +2383,8 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
   have : ObjectProperty.EssentiallySmall.{w} P₀Arr := inferInstance
   obtain ⟨ι_rep, rep₀, hrep₀⟩ := ObjectProperty.EssentiallySmall.exists_eq_isoClosure_ofObj.{w} P₀Arr
   let θ₀ : Cardinal.{w} :=
-    max (max μ_test (Cardinal.mk (Option (Shrink.{w} h.I₀.toSet))))
-      (max (⨆ q : ι_rep × Option (Shrink.{w} h.I₀.toSet),
+    max (max μ_test (Cardinal.mk (Option (Shrink.{w} I₀.toSet))))
+      (max (⨆ q : ι_rep × Option (Shrink.{w} I₀.toSet),
         have := hG_small (rep₀ q.1) ⟨q.2⟩
         Cardinal.mk (Shrink.{w} ((testG ⟨q.2⟩).obj (L.mapArrow.obj (rep₀ q.1)))))
         Cardinal.aleph0.{w})
@@ -2422,12 +2465,12 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
     have hj_pres : IsCardinalPresentable (pres.diag.obj j) κ' := (pres.prop_diag_obj j).1
     have hj_we : enrichedWeakEquivalences S' (pres.diag.obj j).hom :=
       (htest_iff _).2 (pres.prop_diag_obj j).2
-    have hrank_κ₀ : h.core.rank ≤ κ₀ :=
+    have hrank_κ₀ : core.rank ≤ κ₀ :=
       (hrank_le.trans hμt_θ₀).trans ((Cardinal.cantor θ₀).le.trans (Order.le_succ _))
     obtain ⟨b₀, -, ⟨eb⟩⟩ :=
       hCoreL.mem_essImage_mapArrow_of_isCardinalPresentable κ₀ hrank_κ₀ (pres.diag.obj j)
     have hb₀_we : enrichedWeakEquivalences S b₀.hom := by
-      rw [← h.enrichedWeakEquivalences_changeBaseLift_iff]
+      rw [← hWeak]
       exact ((enrichedWeakEquivalences S').arrow_iso_iff eb).2 hj_we
     exact ⟨b₀, hb₀_we, g ≫ eb.inv, eb.hom ≫ pres.ι.app j, by
       rw [Category.assoc, Iso.inv_hom_id_assoc, hg]⟩
@@ -2462,9 +2505,10 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
     have hg0_tc : trivialCofibrations (EnrichedCat.{w, u, w} S) g₀.1.hom := by
       rw [hG₀]; exact le_weakSaturation G₀ _ g₀.2
     refine ⟨?_, ?_⟩
-    · rw [hS'.enrichedModel_cofibrations]
-      exact h.cofibrations_changeBaseLift (hS.enrichedModel_cofibrations ▸ hg0_tc.1)
-    · rw [hS'.enrichedModel_weakEquivalences, h.enrichedWeakEquivalences_changeBaseLift_iff]
+    · rw [hNativeCof]
+      exact enrichedCofibrations_changeBaseLift.{w, v} J i₀_fam (hiEq ▸ hI₀.symm)
+        hCofMap (hS.enrichedModel_cofibrations ▸ hg0_tc.1)
+    · rw [hNativeWeak, hWeak]
       exact hS.enrichedModel_weakEquivalences ▸ hg0_tc.2
   have hsat_le : weakSaturation.{max w v} G ≤
       trivialCofibrations (EnrichedCat.{max w v, u', max w v} S') := by
@@ -2479,17 +2523,16 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
   have hrlp_W : G.rlp ⊓ weakEquivalences (EnrichedCat.{max w v, u', max w v} S') ≤
       trivialFibrations (EnrichedCat.{max w v, u', max w v} S') := by
     intro X Y p ⟨hp_rlp, hp_we⟩
-    have hp_enr : enrichedWeakEquivalences S' p := hS'.enrichedModel_weakEquivalences ▸ hp_we
-    obtain ⟨ι, A, B, i₀_fam, hiEq⟩ := (isSmall_iff_eq_ofHoms.{w} h.I₀).1 h.I₀_small
+    have hp_enr : enrichedWeakEquivalences S' p := hNativeWeak ▸ hp_we
     let ι' := ULift.{v, w} ι
     let i'_fam (k : ι') : J.obj (A k.down) ⟶ J.obj (B k.down) := J.map (i₀_fam k.down)
-    have hofI' : MorphismProperty.ofHoms i'_fam = h.I' := by
+    have hofI' : MorphismProperty.ofHoms i'_fam = I' := by
       ext U V g
       dsimp only [I']
       rw [MorphismProperty.ofHoms_iff, MorphismProperty.ofHoms_iff]
       constructor
       · rintro ⟨⟨k⟩, hk⟩
-        have hik : h.I₀ (i₀_fam k) := hiEq ▸ MorphismProperty.ofHoms.mk k
+        have hik : I₀ (i₀_fam k) := hiEq ▸ MorphismProperty.ofHoms.mk k
         exact ⟨⟨CategoryTheory.Arrow.mk (i₀_fam k), hik⟩, hk⟩
       · rintro ⟨a, ha⟩
         obtain ⟨k, hk⟩ := (MorphismProperty.ofHoms_iff i₀_fam a.1.hom).1 (hiEq ▸ a.2)
@@ -2497,8 +2540,8 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
     let I_enr' := sourceCofibrationGenerators i'_fam
     have hI_enr' : cofibrations (EnrichedCat.{max w v, u', max w v} S') =
         weakSaturation.{max w v} I_enr' := by
-      rw [hS'.enrichedModel_cofibrations,
-        ← weakSaturation_eq_enrichedCofibrations i'_fam (by rw [hofI']; exact h.cofibrations_target.symm)]
+      rw [hNativeCof,
+        ← weakSaturation_eq_enrichedCofibrations i'_fam (by rw [hofI']; exact hI'.symm)]
     rw [← cofibrations_rlp, hI_enr', rlp_weakSaturation.{max w v}]
     intro C₁ C₂ i hi
     have hgen : ∃ (A₀ B₀ : EnrichedCat.{w, u, w} S) (i₀ : A₀ ⟶ B₀),
@@ -2523,11 +2566,11 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
             (X₁ := empty S) (X₂ := point S) (addObject S)
         · let := hS.enrichedModel
           rw [cofibration_iff, hS.enrichedModel_cofibrations,
-            ← weakSaturation_eq_enrichedCofibrations i₀_fam (hiEq ▸ h.cofibrations_source.symm)]
+            ← weakSaturation_eq_enrichedCofibrations i₀_fam (hiEq ▸ hI₀.symm)]
           exact le_weakSaturation _ _ (MorphismProperty.ofHoms.mk none)
       · refine ⟨_, _, walkingArrowMap (i₀_fam k.down), ?_, ?_,
           ⟨(changeBaseLift_walkingArrowMap_arrowIso J (i₀_fam k.down)).symm⟩⟩
-        · have hik : h.I₀ (i₀_fam k.down) := hiEq ▸ ⟨k.down⟩
+        · have hik : I₀ (i₀_fam k.down) := hiEq ▸ ⟨k.down⟩
           have : IsCardinalPresentable (A k.down) μ_test :=
             hEP_S (.inl (.inl (.inl ⟨Arrow.mk (i₀_fam k.down), hik⟩)))
           have : IsCardinalPresentable (B k.down) μ_test :=
@@ -2539,7 +2582,7 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
           exact Comma.isCardinalPresentable_mk (F₁ := 𝟭 _) (F₂ := 𝟭 _) _
         · let := hS.enrichedModel
           rw [cofibration_iff, hS.enrichedModel_cofibrations,
-            ← weakSaturation_eq_enrichedCofibrations i₀_fam (hiEq ▸ h.cofibrations_source.symm)]
+            ← weakSaturation_eq_enrichedCofibrations i₀_fam (hiEq ▸ hI₀.symm)]
           exact le_weakSaturation _ _ (MorphismProperty.ofHoms.mk (some k.down))
     obtain ⟨A₀, B₀, i₀, hi₀_pres, hi₀_cof, ⟨ei⟩⟩ := hgen
     constructor
@@ -2629,7 +2672,36 @@ private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_
         r := Arrow.homMk (𝟙 X) fac.p ((Category.id_comp i).trans fac.fac.symm)
         retract := Arrow.hom_ext _ _ (Category.id_comp _) m.fac_right }
     exact (weakSaturation.{max w v} G).of_retract ret fac.hi
-  exact ⟨G, hG_small, le_antisymm hle_sat hsat_le, hG_pres⟩
+  exact ⟨G, hG_small, rfl, le_antisymm hle_sat hsat_le, hG_pres⟩
+
+private theorem exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank
+    (μ₀ : Cardinal.{w}) [Fact μ₀.IsRegular]
+    (hrank_μ₀ : letI := hS.isLocallyPresentable; letI := hS'.isLocallyPresentable; h.core.rank ≤ μ₀)
+    (G₀ : MorphismProperty (EnrichedCat.{w, u, w} S)) [IsSmall.{w} G₀]
+    (hG₀ : letI := hS.enrichedModel
+      trivialCofibrations (EnrichedCat.{w, u, w} S) = weakSaturation.{w} G₀)
+    (hG₀pres : ∀ a : G₀.toSet, IsCardinalPresentable a.1.left μ₀ ∧
+      IsCardinalPresentable a.1.right μ₀) :
+    letI := hS'.enrichedModel
+    ∃ (G : MorphismProperty (EnrichedCat.{max w v, u', max w v} S'))
+      (_ : MorphismProperty.IsSmall.{max w v} G),
+      trivialCofibrations (EnrichedCat.{max w v, u', max w v} S') =
+        weakSaturation.{max w v} G ∧
+      letI : Fact (Cardinal.lift.{v, w} μ₀).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      ∀ a : G.toSet,
+        IsCardinalPresentable a.1.left (Cardinal.lift.{v, w} μ₀) ∧
+        IsCardinalPresentable a.1.right (Cardinal.lift.{v, w} μ₀) := by
+  let := hS'.isLocallyPresentable
+  let := hS'.preservesColimits_tensorLeft
+  let := hS'.preservesColimits_tensorRight
+  let := hS'.isLocallyPresentable_enrichedCat
+  obtain ⟨G, hG, -, hSat, hPres⟩ :=
+    h.core.exists_smallPresentable_trivialGenerators_enrichedCat_of_source_rank hS
+      h.I₀ h.J₀ h.cofibrations_source h.cofibrations_target h.trivialCofibrations_target
+      (fun _ _ f hf ↦ (h.weakEquivalences_map_iff f).2 hf)
+      (fun f ↦ h.enrichedWeakEquivalences_changeBaseLift_iff f) hS'.enrichedModel
+      hS'.enrichedModel_cofibrations hS'.enrichedModel_weakEquivalences μ₀ hrank_μ₀ G₀ hG₀ hG₀pres
+  exact ⟨G, hG, hSat, hPres⟩
 
 /-- **`w`-small-presentable generating trivial cofibrations of `EnrichedCat S'`** for any
 compatible same-model enlargement `h : CompatibleModelEnlargement hS hS' J`:
