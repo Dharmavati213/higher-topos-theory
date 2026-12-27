@@ -1813,6 +1813,18 @@ private theorem limitConeApex_overcategoryAmbientCone {X K L : SSet.{u + 1}} (p 
       rw [Category.assoc, simplicialJoinInl_overcategoryJoinDiagram, Category.assoc]
       rfl
 
+/-- The classifier apex projects from any slice cone with the specified
+ambient cone. The hypothesis fixes the cone maps as well as the apex. -/
+theorem relativeCircleApex_eq_of_ambientCone {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X) (f : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌)
+    {S : X _⦋0⦌} {q : simplicialLeftCone (∂Δ[2] : SSet.{u + 1}) ⟶ sliceAt X S}
+    (hq : overcategoryAmbientCone (SSet.const S) q =
+      (exists_relativeCircleLimitCone hX).choose ≫ evalAtVertex f X) :
+    (relativeCircleApexMap hX).app (op ⦋0⦌) f =
+      (simplicialOvercategoryProjection (SSet.const S)).app (op ⦋0⦌) (limitConeApex q) := by
+  exact (relativeCircleApexMap_vertex hX f).trans
+    ((congrArg limitConeApex hq.symm).trans (limitConeApex_overcategoryAmbientCone _ _))
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The pointwise relative circle apex has the projection of a genuine
 circle-cotensor limit in the slice as its vertex. -/
@@ -1826,9 +1838,7 @@ theorem exists_relativeCircleApex_in_slice {X : SSet.{u + 1}} [X.Quasicategory]
         (simplicialOvercategoryProjection (SSet.const S)).app (op ⦋0⦌) (limitConeApex q) := by
   intro S v
   obtain ⟨q, hq, hamb, hlim⟩ := exists_relativeCircleLimitCone_in_slice hX f
-  refine ⟨q, hq, hlim, ?_⟩
-  rw [relativeCircleApexMap_vertex, ← hamb]
-  exact limitConeApex_overcategoryAmbientCone _ _
+  exact ⟨q, hq, hlim, relativeCircleApex_eq_of_ambientCone hX f hamb⟩
 
 /-- Restrict the coherent relative circle limit cone to a gerbe edge. -/
 def relativeCircleLimitCone_onEdge {X : SSet.{u + 1}} [X.Quasicategory]
@@ -1836,6 +1846,31 @@ def relativeCircleLimitCone_onEdge {X : SSet.{u + 1}} [X.Quasicategory]
     {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
     simplicialLeftCone relativeCircleShape.{u} ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj X :=
   (exists_relativeCircleLimitCone hX).choose ≫ (pre (SSet.yonedaEquiv.symm s.edge)).app X
+
+private theorem relativeCircleLimitCone_onEdge_eval {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) (i : Fin 2) :
+    relativeCircleLimitCone_onEdge hX s ≫ arrowEndpoint X i =
+      (exists_relativeCircleLimitCone hX).choose ≫
+        evalAtVertex ((SSet.yonedaEquiv.symm s.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm i)) X := by
+  have h : evalAtVertex (stdSimplex.obj₀Equiv.symm i) X = arrowEndpoint X i := by
+    rw [← Category.id_comp (evalAtVertex _ X), comp_evalAtVertex, uncurry_id_eq_ev,
+      LeanFormalizations.Quasicategories.arrowEndpoint]
+    congr 1
+  rw [← h, relativeCircleLimitCone_onEdge, Category.assoc, pre_app_comp_evalAtVertex]
+
+/-- The endpoint diagrams are the same coherent cones chosen at the
+source and target gerbes. -/
+theorem relativeCircleLimitCone_onEdge_endpoints {X : SSet.{u + 1}} [X.Quasicategory]
+    (hX : IsInfinityTopos.{u, u + 1} X)
+    {f g : (unbandedGerbes X 1 : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
+    relativeCircleLimitCone_onEdge hX s ≫ arrowEndpoint X 0 =
+      (exists_relativeCircleLimitCone hX).choose ≫ evalAtVertex f X ∧
+    relativeCircleLimitCone_onEdge hX s ≫ arrowEndpoint X 1 =
+      (exists_relativeCircleLimitCone hX).choose ≫ evalAtVertex g X := by
+  constructor
+  · rw [relativeCircleLimitCone_onEdge_eval, SlicePullback.edge_app_zero]
+  · rw [relativeCircleLimitCone_onEdge_eval, SlicePullback.edge_app_one]
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem relativeCircleLimitCone_onEdge_base {X : SSet.{u + 1}} [X.Quasicategory]

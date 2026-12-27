@@ -24,7 +24,9 @@ example : List Lean.Name :=
     ``relativeCircleDiagram_atVertex,
     ``exists_relativeCircleLimitCone_in_slice,
     ``exists_relativeCircleApex_in_slice,
+    ``relativeCircleApex_eq_of_ambientCone,
     ``relativeCircleLimitCone_onEdge,
+    ``relativeCircleLimitCone_onEdge_endpoints,
     ``relativeCircleLimitCone_onEdge_base_diagram,
     ``relativeCircleLimitCone_onEdge_isLimit,
     ``relativeCircleApexMap_edge_eq_coneApex]
