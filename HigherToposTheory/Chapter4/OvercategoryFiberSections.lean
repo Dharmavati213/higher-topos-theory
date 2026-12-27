@@ -3,7 +3,7 @@ module
 public import HigherToposTheory.Chapter4.NaturalJoinMappingComparison
 public import HigherToposTheory.Chapter4.FatOvercategory
 import HigherToposTheory.Chapter2.RightMappingSpaces
-import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
+public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
 import HigherToposTheory.Chapter2.RelativeOvercategories
 public import HigherToposTheory.Chapter2.LeftFibrationTransportSquare
 import HigherToposTheory.Chapter4.DiagramSectionTransport
@@ -186,6 +186,50 @@ theorem overcategoryFiberSectionsIso_change [C.Quasicategory] [D.Quasicategory]
   rw [← classOf_comp (Y := kanOvercategoryApexFiber q (F.app _ x)), h',
     classOf_comp (Y := kanJoinLeftMapping (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C) p), Category.assoc,
     joinMappingHomotopyIso_naturality, ← Category.assoc]
+
+private theorem overcategoryRestrict_eq_change_id {K L C : SSet.{v}}
+    (p : K ⟶ C) (i : L ⟶ K) {q : L ⟶ C} (h : i ≫ p = q) :
+    simplicialOvercategoryRestrict i h =
+      simplicialOvercategoryChange p i (𝟙 C) ((Category.comp_id _).trans h) := by
+  let T := simplicialOvercategory p
+  apply (simplicialOvercategoryHomEquiv q T).injective
+  apply Subtype.ext
+  rw [← Category.id_comp (simplicialOvercategoryRestrict i h), simplicialOvercategoryHomEquiv_restrict,
+    ← Category.id_comp (simplicialOvercategoryChange p i (𝟙 C) ((Category.comp_id _).trans h)),
+    simplicialOvercategoryHomEquiv_change, Category.comp_id]
+
+private theorem apexFiberChange_eq_fiberRestrict {K L C : SSet.{v}}
+    (p : K ⟶ C) (i : L ⟶ K) {q : L ⟶ C} (h : i ≫ p = q) (x : C _⦋0⦌) :
+    overcategoryApexFiberChange p x i (𝟙 C) ((Category.comp_id _).trans h) =
+      simplicialOvercategoryFiberRestrict i h (SSet.const x) := by
+  apply pullback.hom_ext
+  · rw [fibreMapOfSquare_fst]
+    change _ = simplicialOvercategoryFiberRestrict i h (SSet.const x) ≫
+      pullback.fst (simplicialOvercategoryProjection q) (SSet.const x)
+    rw [simplicialOvercategoryFiberRestrict_fst, overcategoryRestrict_eq_change_id p i h]
+  · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+
+/-- Restricting the original fixed-apex cone restricts its representable section family. -/
+theorem overcategoryFiberSectionsIso_restrict {K L C : SSet.{v}} [C.Quasicategory]
+    (p : K ⟶ C) (i : L ⟶ K) {q : L ⟶ C} (h : i ≫ p = q) (x : C _⦋0⦌) :
+    classOf (X := kanOvercategoryApexFiber p x) (Y := kanOvercategoryApexFiber q x)
+      (simplicialOvercategoryFiberRestrict i h (SSet.const x)) ≫ (overcategoryFiberSectionsIso q x).hom =
+      (overcategoryFiberSectionsIso p x).hom ≫ classOf
+        (X := kanJoinRightMapping (SSet.const x : Δ[0] ⟶ C) p)
+        (Y := kanJoinRightMapping (SSet.const x : Δ[0] ⟶ C) q)
+        (sectionSpaceRestrictTo (simplicialUndercategoryProjection (SSet.const x : Δ[0] ⟶ C)) i h) := by
+  have e := overcategoryFiberSectionsIso_change p x i (𝟙 C) ((Category.comp_id _).trans h)
+  change classOf (X := kanOvercategoryApexFiber p x) (Y := kanOvercategoryApexFiber q x)
+    (overcategoryApexFiberChange p x i (𝟙 C) ((Category.comp_id _).trans h)) ≫
+      (overcategoryFiberSectionsIso q x).hom = _ ≫ classOf
+        (X := kanJoinRightMapping (SSet.const x : Δ[0] ⟶ C) p)
+        (Y := kanJoinRightMapping (SSet.const x : Δ[0] ⟶ C) q)
+        (joinRightMappingChange (SSet.const x : Δ[0] ⟶ C) p (𝟙 _) i (𝟙 C)
+          ((Category.id_comp _).trans (Category.comp_id _)) ((Category.comp_id _).trans h)) at e
+  rw [apexFiberChange_eq_fiberRestrict p i h x,
+    joinRightMappingChange_eq_sectionSpaceRestrictTo (SSet.const x : Δ[0] ⟶ C) p i h] at e
+  exact e
+
 
 end
 
