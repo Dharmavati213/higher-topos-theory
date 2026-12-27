@@ -1,6 +1,7 @@
 module
 
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalSectionPairs
+import HigherToposTheory.Chapter7.ToposShape.ActualSlicePointwiseCanonicalSections
 import all Examples.ActualSliceCompatibleOppositeTwoPoint
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeIdentityEvaluation
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalIdentityGraph
@@ -18,7 +19,9 @@ set_option backward.isDefEq.respectTransparency false in
 coefficient arrow to the opposite of the canonical slice unit at the
 two-point identity. The same chosen arrow evaluates into the initial-target
 restriction on the entire represented source and compares with the pair
-over the canonical section on the original strict slice. -/
+over the canonical section on the original strict slice. Recharting the
+same marked evaluation gives a pointwise equivalence to the varying
+section pairs, whose arrow matches that same marked evaluation. -/
 theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
     ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
       ClassifiesCartesianFibration (targetEval spaces.{0}) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
@@ -76,7 +79,12 @@ theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
           m' ≫ (Over.pullback b).map lTopInitialArrowCoefficientInclusion =
             s ≫ (Over.pullback b).map j ≫ (Over.pullback b).map (coefficientProjectionPre a ZL) ∧
           SimplicialHomotopicOver r₂ r₁ ∧ SimplicialHomotopicOver r₁ (m ≫ m') ∧
-          n ≫ (Over.pullback b).map (lTopCanonicalSectionPairArrow K) = r₂ := by
+          n ≫ (Over.pullback b).map (lTopCanonicalSectionPairArrow K) = r₂ ∧
+          ∃ (ρ : Over.mk (lTopInverseImageCoeffProj X) ⟶
+              Over.mk (lTopInverseImageCoeffProj (spaceSliceTopos K))),
+            let f := s ≫ (Over.pullback b).map ρ ≫ (Over.pullback b).map (lTopSliceSectionComparison K)
+            RightFibrationPointwiseEquivalence f ∧
+            SimplicialHomotopicOver (m ≫ f ≫ (Over.pullback b).map (lTopSliceSectionPairArrow K)) (m ≫ m') := by
   obtain ⟨ψ, hψ, h⟩ := Examples.ActualSliceCompatibleOppositeTwoPoint.exists_actualSliceCompatibleOppositeEvaluation_twoPoint
   refine ⟨ψ, hψ, ?_⟩
   intro K C I A E a U B P i q x k k₀ b S Q χ D χ' Z Z' G W W' X ZL p QL j u
@@ -98,7 +106,20 @@ theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
   have hd₀ := categoricalEquivalences_actualStrictSliceChart hZ K c hc hcCart hcEq d₀ hProj
   obtain ⟨m', r₁, r₂, n, hEval, H₂, H₁, hn⟩ :=
     exists_actualSliceLiteralCanonicalSectionPair ψ K m s d₀ e hd₀ hIdentity J' hJ' hFinal
-  exact ⟨m, c, g, e, d₀, s, hM, hProj, hs, hIdentity, J', m', r₁, r₂, n, hJ', hFinal,
-    hEval, H₂, H₁, hn⟩
+  obtain ⟨T, ρ, _, hArrow, hρ, _, hPair⟩ :=
+    exists_actualSlicePointwiseCanonicalSectionComparison ψ K s d₀ e hs hd₀ hIdentity J' hJ' hFinal
+  let t : (Δ[0] : SSet.{2}) ⟶ S.left :=
+    SSet.const ((actualSliceStrictSourceComparison K).left.app (op ⦋0⦌) (overcategoryVertex (Edge.id k)))
+  have ht : rightAnodyneExtensions t := rightAnodyneExtensions_actualSliceStrictIdentity K
+  have heq : (m ≫ m') ≫ (Over.pullback b).map lTopInitialArrowCoefficientInclusion =
+      (m ≫ s) ≫ (Over.pullback b).map j ≫
+        (Over.pullback b).map (coefficientProjectionPre
+          (opEdgeMap ((uliftStdIso.{1, 2} ⦋1⦌).inv ≫ e) ≫
+            (HigherToposTheory.ToposShape.uliftOpIso X).inv) ZL) := by
+    simpa only [Category.assoc] using congrArg (fun f ↦ m ≫ f) hEval
+  have H := homotopicOver_canonicalPointedEval_baseChange b t ht K X T _ hArrow ρ hρ (m ≫ s) (m ≫ m') heq
+  refine ⟨m, c, g, e, d₀, s, hM, hProj, hs, hIdentity, J', m', r₁, r₂, n, hJ', hFinal,
+    hEval, H₂, H₁, hn, ρ, hPair, ?_⟩
+  simpa only [Category.assoc, ← Functor.map_comp, lTopSliceSectionComparison_comp_arrow] using H
 
 end Examples.ActualSliceExactMarkedCanonicalTwoPoint
