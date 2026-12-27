@@ -3,7 +3,6 @@ module
 import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
 import HigherToposTheory.Chapter7.CalibratedValuationCellLike
-import HigherToposTheory.Chapter7.IrreducibleSheafShapeComparison
 import HigherToposTheory.Chapter7.CoherentSpaceProperMaps
 import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
@@ -12,6 +11,7 @@ import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
 import HigherToposTheory.Chapter7.SpaceRationalChartReadback
 import HigherToposTheory.Chapter7.PointChartPullbackReadback
 import HigherToposTheory.Chapter7.SaturatedChartCounit
+import HigherToposTheory.Chapter7.SpectralValuativeCellLike
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Topology.Sheaves.SheafOfFunctions
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
@@ -221,9 +221,7 @@ private theorem gaussFiberTrivialShape :
     SpectralValuativeQuotient.irred_of_generic (etaBounded 2) gaussGeneric_specializes
   let : IrreducibleSpace (gaussMap ⁻¹' {gaussPoint} : Set Fiber) :=
     wholeGaussFiberHomeo.irreducibleSpace_iff.2 inferInstance
-  let : IrreducibleSpace (ULift.{1} (gaussMap ⁻¹' {gaussPoint} : Set Fiber)) :=
-    Homeomorph.ulift.irreducibleSpace_iff.2 inferInstance
-  exact IrreducibleSpaceShape.hasTrivialSheafShape_of_irreducible
+  exact SpectralValuativeCellLike.hasTrivialSheafShape_ulift_of_irreducible _
 
 /-- The projection of the actual Gauss fiber to the point has fully faithful inverse
 image. Its counit still distinguishes the rational-open subterminal from the whole
