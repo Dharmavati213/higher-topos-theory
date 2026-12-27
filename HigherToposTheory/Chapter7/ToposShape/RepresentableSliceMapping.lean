@@ -857,51 +857,44 @@ def lTopSliceCoeffRestriction (K : spaces.{u} _⦋0⦌) :
       exact congrArg ((lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫ ·)
         (Over.w (coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u})))
 
-/-- Evaluation at `α_K` induces a morphism
-`lTopInverseImageCoeffSub (spaceSliceTopos K) ⟶ lTopArrowInitialSub` over `(LTop.{u}).op`. -/
-def lTopSliceCoeffPointedEval (K : spaces.{u} _⦋0⦌) :
-    Over.mk (lTopInverseImageCoeffProj (spaceSliceTopos K)) ⟶
+set_option maxHeartbeats 950000 in
+set_option backward.isDefEq.respectTransparency false in
+private def lTopCoeffInitialArrowEvaluation
+    (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X)
+    (a : (Δ[1] : SSet.{u + 2}) ⟶ (SSet.uliftFunctor.{u + 2, u + 1}).obj X.op)
+    (ha : IsInitial ((SSet.uliftFunctor.{u + 2, u + 1}).obj X.op)
+      (a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :
+    Over.mk (lTopInverseImageCoeffProj X) ⟶
       Over.mk lTopArrowInitialProj.{u} :=
   Over.homMk
     (Subcomplex.lift
-      ((lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫
-        (coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u}).left)
+      ((lTopInverseImageCoeffSub X).ι ≫
+        (coefficientProjectionPre a lTopMarkedFibration.{u}).left)
       (by
         rintro ⟨n⟩ _ ⟨⟨σ, hσ⟩, rfl⟩ k
         have hNat := NatTrans.naturality_apply
-          (coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u}).left k.op σ
+          (coefficientProjectionPre a lTopMarkedFibration.{u}).left k.op σ
         change isArrowInitialCoeffVertex.{u}
           (((Over.mk (MarkedSSet.coefficientProjection (Δ[1] : SSet.{u + 2})
             lTopMarkedFibration.{u})).left.map k.op)
-            ((coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u}).left.app (op n) σ))
+            ((coefficientProjectionPre a lTopMarkedFibration.{u}).left.app (op n) σ))
         rw [← hNat]
         let v := (MarkedSSet.markedCore (MarkedSSet.coefficientCotensor _ lTopMarkedFibration.{u}).left :
           SSet.{u + 2}).map k.op σ
-        have hv : isInverseImageCoeffVertex (spaceSliceTopos K) v := hσ k
+        have hv : isInverseImageCoeffVertex X v := hσ k
         have hbase : (MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u}).app (op ⦋0⦌)
-            ((coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u}).left.app (op ⦋0⦌) v) =
+            ((coefficientProjectionPre a lTopMarkedFibration.{u}).left.app (op ⦋0⦌) v) =
             (MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u}).app (op ⦋0⦌) v :=
           ConcreteCategory.congr_hom (NatTrans.congr_app
-            (Over.w (coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u})) (op ⦋0⦌)) v
+            (Over.w (coefficientProjectionPre a lTopMarkedFibration.{u})) (op ⦋0⦌)) v
         have hComp := coefficientVertexFunctor_pre_local
-          (spaceSliceUnitEdgeOp K) rlp_lTopMarkedFibration.{u} v
+          a rlp_lTopMarkedFibration.{u} v
         dsimp only [isArrowInitialCoeffVertex]
-        have hOne : (spaceSliceUnitEdgeOp K).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) =
-            ULift.up (SSet.opObjEquiv.symm (overcategoryVertex (Edge.id K))) := by
-          let v0 : (SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op _⦋0⦌ :=
-            ULift.up (SSet.opObjEquiv.symm (overcategoryVertex (Edge.id K)))
-          have h := congrArg SSet.yonedaEquiv (spaceSliceUnitEdgeOp_one K)
-          have hConst : SSet.yonedaEquiv (SSet.const (X := (Δ[0] : SSet.{u + 2})) v0) = v0 :=
-            SSet.yonedaEquiv_const v0
-          rw [SSet.yonedaEquiv_comp,
-            show SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u + 2}) ⟶ Δ[1]) =
-              stdSimplex.obj₀Equiv.symm 1 from by ext i; fin_cases i; rfl, hConst] at h
-          exact h
-        have : (spaceSliceTopos K).Quasicategory := (isInfinityTopos_spaceSliceTopos K).quasicategory
-        have : (spaceSliceTopos K).op.Quasicategory := quasicategory_op
-        have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).Quasicategory :=
+        have : X.Quasicategory := hX.quasicategory
+        have : X.op.Quasicategory := quasicategory_op
+        have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj X.op).Quasicategory :=
           (quasicategory_ulift_iff _).2 quasicategory_op
-        have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).op.Quasicategory :=
+        have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj X.op).op.Quasicategory :=
           quasicategory_op
         have hCart := isCartesianFibration_lTopMarkedFibration.{u}
         have : InnerFibration lTopMarkedFibration.{u}.hom.hom := hCart.innerFibration
@@ -913,11 +906,9 @@ def lTopSliceCoeffPointedEval (K : spaces.{u} _⦋0⦌) :
             (SSet.const (X := (Δ[0] : SSet.{u + 2}))
               ((MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u}).app (op ⦋0⦌) v))).op.Quasicategory :=
           quasicategory_op
-        let v0 : (SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op _⦋0⦌ :=
-          ULift.up (SSet.opObjEquiv.symm (overcategoryVertex (Edge.id K)))
-        have hInitU : IsInitial ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op) v0 := by
-          rw [isInitial_ulift_iff, ← isFinal_iff_isInitial_op]
-          exact isFinal_overcategoryVertex_id K
+        let v0 : (SSet.uliftFunctor.{u + 2, u + 1}).obj X.op _⦋0⦌ :=
+          a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)
+        have hInitU : IsInitial ((SSet.uliftFunctor.{u + 2, u + 1}).obj X.op) v0 := ha
         rw [isInitial_iff_isFinal_op] at hInitU
         have hInitV : IsInitial
             (pullback lTopMarkedFibration.{u}.hom.hom
@@ -928,7 +919,7 @@ def lTopSliceCoeffPointedEval (K : spaces.{u} _⦋0⦌) :
           exact SliceClassification.isFinal_app_of_isLeftExact hv.2 hInitU
         let eIso := eqToIso (congrArg
           (fun x ↦ pullback lTopMarkedFibration.{u}.hom.hom (SSet.const (X := (Δ[0] : SSet.{u + 2})) x)) hbase)
-        let kv := (coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u}).left.app
+        let kv := (coefficientProjectionPre a lTopMarkedFibration.{u}).left.app
           (op ⦋0⦌) v
         have hEqPt : eIso.hom.app (op ⦋0⦌)
             ((coefficientVertexFunctor rlp_lTopMarkedFibration.{u} kv).app (op ⦋0⦌)
@@ -939,8 +930,7 @@ def lTopSliceCoeffPointedEval (K : spaces.{u} _⦋0⦌) :
               ((coefficientVertexFunctor rlp_lTopMarkedFibration.{u} kv).app (op ⦋0⦌)
                 (stdSimplex.obj₀Equiv.symm 1)) =
               (coefficientVertexFunctor rlp_lTopMarkedFibration.{u} v).app (op ⦋0⦌)
-                ((spaceSliceUnitEdgeOp K).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) at h
-          rw [hOne] at h
+                (a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)) at h
           exact h
         have hInitOfEq : ∀ {s₁ s₂ : (LTop.{u} : SSet.{u + 2}).op _⦋0⦌} (hs : s₁ = s₂)
             (x : (pullback lTopMarkedFibration.{u}.hom.hom (SSet.const (X := (Δ[0] : SSet.{u + 2})) s₁)) _⦋0⦌),
@@ -957,8 +947,39 @@ def lTopSliceCoeffPointedEval (K : spaces.{u} _⦋0⦌) :
     (by
       change Subcomplex.lift _ _ ≫ lTopArrowInitialSub.{u}.ι ≫ _ = _
       rw [Subcomplex.lift_ι_assoc, Category.assoc]
-      exact congrArg ((lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫ ·)
-        (Over.w (coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u})))
+      exact congrArg ((lTopInverseImageCoeffSub X).ι ≫ ·)
+        (Over.w (coefficientProjectionPre a lTopMarkedFibration.{u})))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem lTopCoeffInitialArrowEvaluation_left_comp
+    (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X)
+    (a : (Δ[1] : SSet.{u + 2}) ⟶ (SSet.uliftFunctor.{u + 2, u + 1}).obj X.op)
+    (ha : IsInitial ((SSet.uliftFunctor.{u + 2, u + 1}).obj X.op)
+      (a.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :
+    (lTopCoeffInitialArrowEvaluation X hX a ha).left ≫ lTopArrowInitialSub.{u}.ι =
+      (lTopInverseImageCoeffSub X).ι ≫ (coefficientProjectionPre a lTopMarkedFibration.{u}).left := by
+  simp only [lTopCoeffInitialArrowEvaluation, Over.homMk_left, Subcomplex.lift_ι]
+
+/-- Evaluation at `α_K` induces a morphism
+`lTopInverseImageCoeffSub (spaceSliceTopos K) ⟶ lTopArrowInitialSub` over `(LTop.{u}).op`. -/
+def lTopSliceCoeffPointedEval (K : spaces.{u} _⦋0⦌) :
+    Over.mk (lTopInverseImageCoeffProj (spaceSliceTopos K)) ⟶
+      Over.mk lTopArrowInitialProj.{u} :=
+  lTopCoeffInitialArrowEvaluation (spaceSliceTopos K) (isInfinityTopos_spaceSliceTopos K)
+    (spaceSliceUnitEdgeOp K) (by
+    have hOne : (spaceSliceUnitEdgeOp K).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) =
+        ULift.up (SSet.opObjEquiv.symm (overcategoryVertex (Edge.id K))) := by
+      let v0 : (SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op _⦋0⦌ :=
+        ULift.up (SSet.opObjEquiv.symm (overcategoryVertex (Edge.id K)))
+      have h := congrArg SSet.yonedaEquiv (spaceSliceUnitEdgeOp_one K)
+      have hConst : SSet.yonedaEquiv (SSet.const (X := (Δ[0] : SSet.{u + 2})) v0) = v0 :=
+        SSet.yonedaEquiv_const v0
+      rw [SSet.yonedaEquiv_comp,
+        show SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) : (Δ[0] : SSet.{u + 2}) ⟶ Δ[1]) =
+          stdSimplex.obj₀Equiv.symm 1 from by ext i; fin_cases i; rfl, hConst] at h
+      exact h
+    rw [hOne, isInitial_ulift_iff, ← isFinal_iff_isInitial_op]
+    exact isFinal_overcategoryVertex_id K)
 
 /-- Strict commutativity of the section-comparison square over `(LTop.{u}).op`. -/
 theorem lTopSliceCoeffPointedEval_comp_evalZero (K : spaces.{u} _⦋0⦌) :
@@ -968,7 +989,7 @@ theorem lTopSliceCoeffPointedEval_comp_evalZero (K : spaces.{u} _⦋0⦌) :
   have h1 : (lTopSliceCoeffPointedEval K).left ≫ lTopArrowInitialSub.{u}.ι =
       (lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫
         (coefficientProjectionPre (spaceSliceUnitEdgeOp K) lTopMarkedFibration.{u}).left := by
-    simp only [lTopSliceCoeffPointedEval, Over.homMk_left, Subcomplex.lift_ι]
+    simp only [lTopSliceCoeffPointedEval, lTopCoeffInitialArrowEvaluation, Over.homMk_left, Subcomplex.lift_ι]
   have h2 : (lTopSliceCoeffRestriction K).left ≫ (lTopInverseImageCoeffSub spaces.{u}).ι =
       (lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫
         (coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left := by
@@ -2904,7 +2925,7 @@ private theorem rightFibrationPointwiseEquivalence_lTopSliceSectionComparison (K
               simp only [lTopSliceSectionComparison, Over.homMk_left]
               exact pullback.lift_fst _ _ _
             rw [← Category.assoc, h1]
-            simp only [lTopSliceCoeffPointedEval, Over.homMk_left, Subcomplex.lift_ι]; rfl
+            simp only [lTopSliceCoeffPointedEval, lTopCoeffInitialArrowEvaluation, Over.homMk_left, Subcomplex.lift_ι]; rfl
           conv_lhs =>
             rw [Category.assoc, Category.assoc, pullback.lift_fst, ← Category.assoc fFib1, hL1,
               ← Category.assoc, ← Category.assoc, hSecFst, Category.assoc, Category.assoc, hCompLift]

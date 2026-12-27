@@ -55,6 +55,10 @@ theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
         let x' : (U.obj P) _⦋0⦌ := ULift.up x
         let α := U.map (SSet.yonedaEquiv.symm ((actualSliceCanonicalUnitEdge K).map q).edge) ≫ d₀
         SimplicialHomotopicOver (f ≫ coefficientProjectionPre e Z) N ∧ d₀ ≫ pullback.fst Z.hom.hom k₀ = U.map i ≫ c ∧
+        c ≫ Z.hom.hom = U.map (targetEval C) ∧ categoricalEquivalences c ∧
+        (∀ a : (Δ[1] : SSet.{2}) ⟶ U.obj E,
+          HigherToposTheory.IsCartesianEdge (U.map (targetEval C)) a →
+            HigherToposTheory.IsCartesianEdge Z.hom.hom (a ≫ c)) ∧
         ∃ hF' : (SSet.const ((MarkedSSet.coefficientProjection (catInfinity.lift (oppositeCoefficient D)) Z').app
             (op ⦋0⦌) (f'.left.app (op ⦋0⦌) x')) : (Δ[0] : SSet.{2}) ⟶ B) = k₀,
           let F' : catInfinity.lift (oppositeCoefficient D) ⟶ W' :=
@@ -69,7 +73,7 @@ theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
     exists_coherentActualSliceCoefficientSection.{0}
   obtain ⟨t, ht₀, _, hInput, ht, hStart, h₀, h₁⟩ :=
     exists_actualSliceGraphTriangle.{0} j l hj hJ hEnd hl hCL hCart
-  obtain ⟨m, c, g, e, _, hmv, hc, _, _, hg, hMatch⟩ :=
+  obtain ⟨m, c, g, e, _, hmv, hc, hcEq, hcCart, hg, hMatch⟩ :=
     exists_actualSliceMarkedGraph_homotopicOver_rawClassifierEvaluation hψ K (stdSimplex.δ 2 ≫ t) ht h₀ (h₁ K)
   obtain ⟨d, _, hD, _, _, hHom⟩ :=
     exists_actualSliceIdentityGraph_comparesCanonicalUnit K j l hj hJ hEnd hl hCL t ht₀ ht hStart hInput
@@ -99,6 +103,6 @@ theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
   let hR' := coefficientSection_basePoint_eq x' R' k₀ hp
   obtain ⟨r, J, _, hF', hr, hJ, _, h⟩ := exists_compatible_oppositeClassifierCoefficientEvaluation
     χ D x' M N e hId hM k₀ hp hR hR' hG α hCan
-  exact ⟨m, c, g, e, d₀, r, J, hM, hProj, hR', hF', hr, hJ, h⟩
+  exact ⟨m, c, g, e, d₀, r, J, hM, hProj, hc, hcEq, hcCart, hR', hF', hr, hJ, h⟩
 
 end Examples.ActualSliceCompatibleOppositeTwoPoint
