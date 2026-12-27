@@ -2,8 +2,12 @@ module
 
 public import HigherToposTheory.Chapter7.CompactOpenPullbackReadback
 public import HigherToposTheory.Chapter7.CalibratedValuationCellLike
+import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
+import HigherToposTheory.Chapter5.LeftKanExtensionComparison
+import HigherToposTheory.Chapter5.FactorizationHelpers
 import HigherToposTheory.Chapter7.IrreducibleSheafShapeComparison
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
+import all HigherToposTheory.Chapter7.SpaceRationalChartReadback
 
 /-!
 # The actual counit on a compact calibrated chart
@@ -16,12 +20,109 @@ actual counit of the smaller chart map is invertible.
 
 public section
 
-open CategoryTheory Opposite Set SSet TopCat TopologicalSpace Topology
+open CategoryTheory MonoidalClosed Opposite Set SSet TopCat TopologicalSpace Topology
+open SSet.HomotopyCategory (homMk)
 open scoped Simplicial NNReal
 
 universe u
 
 namespace HigherToposTheory.SpectralQuotientSheafDescent
+
+section Readback
+
+variable {X Y : TopCat.{u}} (p : X ⟶ Y)
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 600000 in
+/-- If the two canonical compact-image readback cones are colimiting, the actual
+counit is invertible on sections at their common test open. The right triangle
+makes the counit invertible at each preimage of a target neighborhood. -/
+theorem isIso_spaceReadbackCounit_sheafEvaluation_of_readback (K : Opens X)
+    (adj : mapHomotopyCategory (spaceReadbackInverseImage p) ⊣
+      mapHomotopyCategory (spaceReadbackDirectImage p))
+    (hp : SimplicialMap.IsFullyFaithful (spaceReadbackInverseImage p))
+    (F : (sheavesOfSpace (ULift.{u + 1} X) spaces.{u} : SSet.{u + 1}) _⦋0⦌)
+    (hSource : IsColimitDiagram (spaceDirectImageReadback p K
+      ((spaceReadbackDirectImage p ≫ spaceReadbackInverseImage p).app (op ⦋0⦌) F)))
+    (hTarget : IsColimitDiagram (spaceDirectImageReadback p K F)) :
+    IsIso ((mapHomotopyCategory
+      (sheafEvaluation spaces.{u} (Homeomorph.ulift.{u + 1, u}.opensCongr.symm K))).map
+      (adj.counit.app (HomotopyCategory.mk F))) := by
+  let L := spaceReadbackInverseImage p
+  let R := spaceReadbackDirectImage p
+  let G := (R ≫ L).app (op ⦋0⦌) F
+  let ε := adj.counit.app (HomotopyCategory.mk F)
+  have hff := hp.ordinary.some
+  let : (mapHomotopyCategory L).Full := hff.full
+  let : (mapHomotopyCategory L).Faithful := hff.faithful
+  have hR : IsIso ((mapHomotopyCategory R).map ε) :=
+    isIso_of_hom_comp_eq_id _ (adj.right_triangle_components (HomotopyCategory.mk F))
+  change HomotopyCategory.mk G ⟶ HomotopyCategory.mk F at ε
+  obtain ⟨e, he⟩ := LeanFormalizations.Quasicategories.exists_edge_of_homotopyCategory_hom ε
+  let C := spaces.{u}
+  let N := nerve (Opens (ULift.{u + 1} X))ᵒᵖ
+  let e' : Edge ((functorSimplicialSetVertexEquiv N C).symm (sheafDiagram G))
+      ((functorSimplicialSetVertexEquiv N C).symm (sheafDiagram F)) :=
+    (e.map (sheavesOfSpace (ULift.{u + 1} X) C).ι).ofEq
+      (by rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+        sheafDiagram, Equiv.apply_symm_apply]; rfl)
+      (by rw [functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv,
+        sheafDiagram, Equiv.apply_symm_apply]; rfl)
+  let H := functorSimplicialSetEdgeEquiv (sheafDiagram G) (sheafDiagram F) e'
+  have hEval (W : Opens (ULift.{u + 1} X)) :
+      LeftKanExtensionComparison.IsIsoAt H.h (posetOpVertex W) ↔
+      IsIso ((mapHomotopyCategory (sheafEvaluation C W)).map ε) := by
+    have hEdge : cylinderEdge H.h (posetOpVertex W) = (e.map (sheafEvaluation C W)).edge := by
+      apply SSet.yonedaEquiv.symm.injective
+      rw [cylinderEdge, Equiv.symm_apply_apply]
+      exact ((SSet.yonedaEquiv_symm_comp (X := (ihom N).obj C)
+        e'.edge (evalAtVertex (posetOpVertex W) C)).symm.trans
+        (comp_evalAtVertex (posetOpVertex W) _)).symm
+    rw [← he, SSet.mapHomotopyCategory_map_homMk]
+    exact ⟨isIso_homMk_of_edge_eq _ _ hEdge, isIso_homMk_of_edge_eq _ _ hEdge.symm⟩
+  let J := nerve (AsSmall.{u + 1} (RankOneImageNeighborhoods p K)ᵒᵖ)
+  let c : simplicialRightCone J ⟶ N :=
+    simplicialRightConeFunctor.map (nerveMap (wideReadbackLiftIndex (wideNeighborhoodPreimage p K))) ≫
+      nerveCoconeDiagram (spaceWideNeighborhoodIndexCone p K)
+  have h₀ : IsColimitDiagram (c ≫ ι₀ ≫ H.h) := by
+    rw [H.h₀]
+    exact hSource
+  have h₁ : IsColimitDiagram (c ≫ ι₁ ≫ H.h) := by
+    rw [H.h₁]
+    exact hTarget
+  have hApex := LeftKanExtensionComparison.isIsoAt_colimitConeApex h₀ h₁ (by
+    intro k
+    obtain ⟨k, rfl⟩ := nerveVertex_surjective k
+    let V := (AsSmall.down.obj k).unop
+    let W := Homeomorph.ulift.{u + 1, u}.opensCongr.symm V.val
+    have hk : (simplicialRightConeDiagram.app J ≫ c).app (op ⦋0⦌) (nerveVertex k) =
+        posetOpVertex (preimageOpens (uliftContinuousMap.{u, u + 1} p.hom) W) := by
+      dsimp only [c]
+      simp only [← simplicialRightConeDiagram.naturality_assoc, Functor.id_map]
+      change (_ ≫ simplicialJoinInl _ Δ[0] ≫ nerveCoconeDiagram _).app _ _ = _
+      simp only [nerveCoconeDiagram_inl]
+      exact ComposableArrows.ext₀ rfl
+    rw [hk]
+    apply (hEval _).2
+    rw [← sheafDirectImage_sheafEvaluation]
+    have h := (mapHomotopyCategory (sheafEvaluation C W)).map_isIso ((mapHomotopyCategory R).map ε)
+    rw [← he, SSet.mapHomotopyCategory_map_homMk, SSet.mapHomotopyCategory_map_homMk] at h
+    rw [← he, SSet.mapHomotopyCategory_map_homMk]
+    exact h)
+  have hc : colimitConeApex c =
+      posetOpVertex (Homeomorph.ulift.{u + 1, u}.opensCongr.symm K) := by
+    change SSet.yonedaEquiv (simplicialJoinInr J Δ[0] ≫ c) = _
+    change SSet.yonedaEquiv (simplicialJoinInr _ Δ[0] ≫
+      simplicialJoinBifunctor.map (Prod.mkHom
+        (nerveMap (wideReadbackLiftIndex (wideNeighborhoodPreimage p K))) (𝟙 _)) ≫
+      nerveCoconeDiagram (spaceWideNeighborhoodIndexCone p K)) = _
+    rw [← Category.assoc, simplicialJoinInr_naturality, Category.id_comp, nerveCoconeDiagram_inr,
+      Equiv.apply_symm_apply]
+    exact ComposableArrows.ext₀ rfl
+  rw [hc] at hApex
+  exact (hEval _).1 hApex
+
+end Readback
 
 variable {X Y : TopCat.{u}} [QuasiSeparatedSpace X] [PrespectralSpace X] [T2Space Y]
     (p : X ⟶ Y) (U : Opens X)

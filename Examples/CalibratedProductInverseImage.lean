@@ -241,13 +241,16 @@ private theorem calibratedProduct_collage_readback_moving :
   exact fun h ↦ left_ne_right laws ((Set.mem_singleton_iff.1 h).symm.trans calibratedMap_right)
 
 /-- The general comparison supplies the readback of the chosen pullback on
-the proper rational domain. Applying the actual counit gives the same
-canonical colimit cone for the moving rational-open subterminal. -/
+the proper rational domain. The two canonical cones for its moving
+subterminal detect the evaluation of the actual counit. -/
 private theorem calibratedProduct_compact_counit_readback_moving :
     let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm productChart)
     (productChart : Set Bool) = RationalValuationTopology.domain v (1, 0) [1] ∧
       false ∈ productChart ∧ true ∉ productChart ∧
-      IsColimitDiagram (spaceDirectImageReadback productMap productChart F) := by
+      IsColimitDiagram (spaceDirectImageReadback productMap productChart F) ∧
+      IsIso ((mapHomotopyCategory
+        (sheafEvaluation spaces.{0} (Homeomorph.ulift.{1, 0}.opensCongr.symm productChart))).map
+        (productAdjunction.counit.app (HomotopyCategory.mk F))) := by
   dsimp only
   let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm productChart)
   let e : Bool ≃ₜ Y := product_homeo laws
@@ -255,10 +258,13 @@ private theorem calibratedProduct_compact_counit_readback_moving :
   have hg (x : Bool) : e.symm (productMap x) ⤳ x := by rw [hp, e.symm_apply_apply]
   have hs (y : Y) : productMap (e.symm y) = y := (hp (e.symm y)).trans (e.apply_symm_apply y)
   have h := calibratedProduct_counit_readback_moving
-  refine ⟨productChart_eq_rational, h.2.1, h.2.2.1, ?_⟩
-  apply spaceDirectImageReadback_of_isIso_counit productMap productChart productAdjunction F _ h.2.2.2.1
-  exact isColimitDiagram_spaceDirectImageReadback_pullback productMap productChart e.symm hg hs
-    calibratedProduct_pullback_fullyFaithful h.1 _
+  have hSource := isColimitDiagram_spaceDirectImageReadback_pullback productMap productChart
+    e.symm hg hs calibratedProduct_pullback_fullyFaithful h.1
+    ((spaceReadbackDirectImage productMap).app (op ⦋0⦌) F)
+  have hTarget := h.2.2.2.2
+  exact ⟨productChart_eq_rational, h.2.1, h.2.2.1, hTarget,
+    isIso_spaceReadbackCounit_sheafEvaluation_of_readback productMap productChart productAdjunction
+      calibratedProduct_pullback_fullyFaithful F hSource hTarget⟩
 
 /-- On the actual chart to its image, both calibrated valuations are present.
 The literal rational domain keeps only the first valuation and the chart
