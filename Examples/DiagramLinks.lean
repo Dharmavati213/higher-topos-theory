@@ -69,7 +69,7 @@ theorem exists_thinFinalArrowFamily_walkingArrow :
   let P (b : (Δ[0] : SSet.{0}) ⟶ I) :=
     Function.Surjective ((overcategoryToFixedTargetArrowFiber b).app (op ⦋0⦌))
   exact (congrArg P (SSet.yonedaEquiv_symm_zero a)).mp
-    (surjective_overcategoryToFixedTargetArrowFiber_vertex a)
+    (overcategoryToFixedTargetArrowFiber_surjective_vertices a)
 
 private abbrev I : SSet.{0} := Δ[1]
 
