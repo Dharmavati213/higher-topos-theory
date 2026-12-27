@@ -149,6 +149,40 @@ example (η : AdjunctionUnitTransformation (sheafPullback outer.inclusion)
   have hTop := top_unique (h₃ ▸ outer.trace.monotone hle)
   exact trace_primeOpen_ne_top 2 (congrArg Subtype.val hTop)
 
+/-- For the D(2) subterminal the prism at the two chosen values has apex inverse to the
+comparison of the specified units. The original D(3) neighborhood still has no sections. -/
+example (η : AdjunctionUnitTransformation (sheafPullback outer.inclusion)
+    (sheafDirectImage outer.inclusion spaces.{0})) (hη : η.IsUnit)
+    (ζ : AdjunctionUnitTransformation (sheafPullback inner.inclusion)
+      (sheafDirectImage inner.inclusion spaces.{0})) (hζ : ζ.IsUnit)
+    (ε : AdjunctionUnitTransformation (sheafPullback (outer.nestedInclusion inner))
+      (sheafDirectImage (outer.nestedInclusion inner) spaces.{0})) (hε : ε.IsUnit) :
+    let F := primeSheaf 2
+    let J := nerve (outer.ambientNbhds inner ⊤)ᵒᵖ
+    let J' := nerve (outer.coreNbhds inner ⊤)ᵒᵖ
+    let c := simplicialRightConeFunctor.map (outer.neighborhoodTrace inner ⊤)
+    let M := sheafPullback (outer.nestedInclusion inner)
+    let L := sheafPullback outer.inclusion ≫ sheafPullback inner.inclusion
+    ∃ (α : SSet.Homotopy L M) (q : simplicialRightCone J ⟶ spaces.{0})
+      (r : simplicialRightCone J' ⟶ spaces.{0}),
+      let v := simplicialRightConeVertex J
+      ∃ (hq : q.app (op ⦋0⦌) v = sheafValue (M.app (op ⦋0⦌) F) ⊤)
+        (hr : (c ≫ r).app (op ⦋0⦌) v = sheafValue (L.app (op ⦋0⦌) F) ⊤)
+        (H : SSet.Homotopy q (c ≫ r)),
+        HomotopyCategory.homMk ((SliceClassification.homEdge H v).ofEq hq hr) ≫
+          HomotopyCategory.homMk (sheafValueMap (SliceClassification.homEdge α F) ⊤) = 𝟙 _ ∧
+        ¬ Nonempty ((sheafSections F (primeOpen 3).1) _⦋0⦌) := by
+  obtain ⟨θ, α, -, -, hα, -, -⟩ := outer.exists_nestedPullbackComparison inner hη hζ hε
+  obtain ⟨q, r, hq, hr, H, -, -, -, -, -, h⟩ :=
+    outer.exists_chosenNestedApexCertificate inner (primeSheaf 2) ⊤ η hη α (hα _)
+  refine ⟨α, q, r, hq, hr, H, h, ?_⟩
+  intro hs
+  have hle := nonempty_sheafSections_openSubterminal_iff.1 hs
+  have h₃ : outer.trace (primeOpen 3) = ⊤ :=
+    Subtype.ext (trace_primeOpen_eq_top 2 3 Nat.prime_three (by decide))
+  have hTop := top_unique (h₃ ▸ outer.trace.monotone hle)
+  exact trace_primeOpen_ne_top 2 (congrArg Subtype.val hTop)
+
 end
 
 end HigherToposTheory.ProOpenSheafRestriction.SmallerCoreExamples

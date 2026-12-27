@@ -1,18 +1,25 @@
 module
 
-public import HigherToposTheory.Chapter7.ProOpenNestedCollage
-import all HigherToposTheory.Chapter7.ProOpenNestedCollage
 import HigherToposTheory.Chapter4.SpacesColimitExistence
 import HigherToposTheory.Chapter5.PresentableRightLimitSections
+import LeanFormalizations.Quasicategories.IsofibrationCategoricalFibration
 import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
+import Mathlib.CategoryTheory.Monoidal.Closed.Braided
+import all HigherToposTheory.Chapter5.AdjointColimitLemmas
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
+import all HigherToposTheory.Chapter5.AdjunctionUnitCriterion
+import all HigherToposTheory.Chapter5.CartesianIntervalCorrespondence
 import all HigherToposTheory.Chapter5.FixedShapeLimitCompletion
 import all HigherToposTheory.Chapter6.AdjunctionCounits
+import all HigherToposTheory.Chapter6.ColimitTransformations
+import all HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.IrreducibleSpaceShape
 import all HigherToposTheory.Chapter7.ProOpenCollapseUnit
+import all HigherToposTheory.Chapter7.ProOpenNestedCollage
 import all HigherToposTheory.Chapter7.ProOpenSmallerCoreComparison
+public import HigherToposTheory.Chapter7.ProOpenNestedCollage
 
 /-!
 # Transport of the nested pro-open colimit cocones
@@ -20,12 +27,15 @@ import all HigherToposTheory.Chapter7.ProOpenSmallerCoreComparison
 The prism on the original collage compares colimits in the same homotopy category as
 the prism on the actual unit. Restriction from colimit cocones to base diagrams is
 fully faithful on homotopy categories. This identifies the pasted prism over the
-chosen inverse-image unit and proves that its apex map is an equivalence.
+chosen inverse-image unit and proves that its apex map is an equivalence. Lifting a
+prescribed change of apex over the fixed base then gives the inverse of the chosen
+unit-compatible comparison of iterated and direct inverse image.
 -/
 
 public section
 
 open CategoryTheory Limits MonoidalCategory MonoidalClosed Opposite SSet TopologicalSpace
+open CartesianMonoidalCategory (fst snd lift)
 open LeanFormalizations.Quasicategories
 open scoped Simplicial CategoryTheory.Prod
 open SSet.HomotopyCategory (homMk)
@@ -82,6 +92,17 @@ private theorem colimitPrismHom_faithful_restriction {J : SSet.{u + 1}}
   change _ ≫ (mapHomotopyCategory d).map φ ≫ _ = _ ≫ (mapHomotopyCategory d).map ψ ≫ _ at h
   exact (cancel_mono _).1 ((cancel_epi _).1 h)
 
+private theorem colimitPrismHom_faithful_over {J : SSet.{u + 1}}
+    [J.Quasicategory] [FunctorToTypes.Small.{u} J]
+    {q r : simplicialRightCone J ⟶ spaces.{u}} (hq : IsColimitDiagram q) (hr : IsColimitDiagram r)
+    {D E : J ⟶ spaces.{u}} (hd : coneBase J ≫ q = D) (he : coneBase J ≫ r = E)
+    (φ ψ : functorHomotopyObj q ⟶ functorHomotopyObj r)
+    (h : natTransWhiskerLeft (coneBase J) hd he φ =
+      natTransWhiskerLeft (coneBase J) hd he ψ) : φ = ψ := by
+  subst D; subst E
+  exact colimitPrismHom_faithful_restriction hq hr φ ψ h
+
+set_option backward.isDefEq.respectTransparency false in
 set_option backward.isDefEq.respectTransparency false in
 private theorem exists_colimitPrism_paste {J : SSet.{u + 1}}
     [J.Quasicategory] [FunctorToTypes.Small.{u} J]
@@ -480,4 +501,357 @@ theorem exists_nestedPrismEquivalence
   let := isIso_prism_apex_of_class H₂ hi₂
   infer_instance
 
+end HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
+
+namespace HigherToposTheory
+universe u
+noncomputable section
+
+private abbrev rhsBoundary (J : SSet.{u}) : J ⨿ Δ[0] ⟶ simplicialRightCone J :=
+  coprod.desc (simplicialRightConeDiagram.app J) (simplicialRightConePoint.app J)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem rhsBoundary_mono (J : SSet.{u}) : Mono (rhsBoundary J) := by
+  let a := simplicialJoinInl J Δ[0]
+  let b := simplicialJoinInr J Δ[0]
+  let : Mono a := mono_simplicialJoinInl _ _
+  let : Mono b := stdSimplex.isTerminalObj₀.mono_from b
+  change Mono (coprod.desc a b)
+  refine (NatTrans.mono_iff_mono_app _).2 fun d ↦ (mono_iff_injective _).2 ?_
+  let c := ((evaluation SimplexCategoryᵒᵖ (Type u)).obj d).mapCocone
+    (Limits.colimit.cocone (pair J (Δ[0] : SSet.{u})))
+  have hc : IsColimit c := isColimitOfPreserves _ (colimit.isColimit _)
+  have hCover (x : (J ⨿ Δ[0]).obj d) :
+      (∃ u, (coprod.inl : J ⟶ J ⨿ Δ[0]).app d u = x) ∨
+      (∃ v, (coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]).app d v = x) := by
+    obtain ⟨⟨k⟩, v, rfl⟩ := Types.jointly_surjective_of_isColimit hc x
+    cases k with
+    | left => exact Or.inl ⟨v, rfl⟩
+    | right => exact Or.inr ⟨v, rfl⟩
+  have hl (x : J.obj d) :
+      (coprod.desc a b).app d ((coprod.inl : J ⟶ J ⨿ Δ[0]).app d x) = a.app d x :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (coprod.inl_desc a b) d) x
+  have hr (y : (Δ[0] : SSet.{u}).obj d) :
+      (coprod.desc a b).app d ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]).app d y) = b.app d y :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app (coprod.inr_desc a b) d) y
+  have hne (x : J.obj d) (y : (Δ[0] : SSet.{u}).obj d) : a.app d x ≠ b.app d y := by
+    intro h
+    let c := ColimitTransformation.coneCollapse J
+    have h₀ := ConcreteCategory.congr_hom
+      (NatTrans.congr_app (ColimitTransformation.coneCollapse_inl J) d) x
+    have h₁ := ConcreteCategory.congr_hom
+      (NatTrans.congr_app (ColimitTransformation.coneCollapse_inr J) d) y
+    have he := h₀.symm.trans ((congrArg (c.app d) h).trans h₁)
+    exact (by decide : (0 : Fin 2) ≠ 1)
+      (congrArg (fun z : (Δ[1] : SSet.{u}).obj d ↦ stdSimplex.asOrderHom z 0) he)
+  intro x y h
+  rcases hCover x with ⟨x, rfl⟩ | ⟨x, rfl⟩ <;>
+    rcases hCover y with ⟨y, rfl⟩ | ⟨y, rfl⟩
+  · rw [hl, hl] at h
+    exact congrArg ((coprod.inl : J ⟶ J ⨿ Δ[0]).app d)
+      ((mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance d) h)
+  · rw [hl, hr] at h
+    exact (hne x y h).elim
+  · rw [hr, hl] at h
+    exact (hne y x h.symm).elim
+  · rw [hr, hr] at h
+    exact congrArg ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]).app d)
+      ((mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance d) h)
+
+private def rightConeBoundaryCylinder {J C : SSet.{u}} (B : J ⊗ Δ[1] ⟶ C)
+    (E : (Δ[0] : SSet.{u}) ⊗ Δ[1] ⟶ C) : (J ⨿ Δ[0]) ⊗ Δ[1] ⟶ C :=
+  inv (coprodComparison (tensorRight (Δ[1] : SSet.{u})) J Δ[0]) ≫ coprod.desc B E
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem rightConeBoundaryCylinder_left {J C : SSet.{u}} (B : J ⊗ Δ[1] ⟶ C)
+    (E : (Δ[0] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
+    ((coprod.inl : J ⟶ J ⨿ Δ[0]) ▷ Δ[1]) ≫ rightConeBoundaryCylinder B E = B := by
+  change (tensorRight (Δ[1] : SSet.{u})).map (coprod.inl : J ⟶ J ⨿ Δ[0]) ≫ _ = _
+  rw [rightConeBoundaryCylinder, ← inl_coprodComparison, Category.assoc,
+    IsIso.hom_inv_id_assoc, coprod.inl_desc]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem rightConeBoundaryCylinder_right {J C : SSet.{u}} (B : J ⊗ Δ[1] ⟶ C)
+    (E : (Δ[0] : SSet.{u}) ⊗ Δ[1] ⟶ C) :
+    ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]) ▷ Δ[1]) ≫ rightConeBoundaryCylinder B E = E := by
+  change (tensorRight (Δ[1] : SSet.{u})).map (coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]) ≫ _ = _
+  rw [rightConeBoundaryCylinder, ← inr_coprodComparison, Category.assoc,
+    IsIso.hom_inv_id_assoc, coprod.inr_desc]
+
+private theorem rhsBoundaryVertex_mem {J : SSet.{u}} (x : (J ⨿ Δ[0]) _⦋0⦌) :
+    (∃ j, (coprod.inl : J ⟶ J ⨿ Δ[0]).app (op ⦋0⦌) j = x) ∨
+      (∃ k, (coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]).app (op ⦋0⦌) k = x) := by
+  let c := ((evaluation SimplexCategoryᵒᵖ (Type u)).obj (op ⦋0⦌)).mapCocone
+    (Limits.colimit.cocone (pair J (Δ[0] : SSet.{u})))
+  have hc : IsColimit c := isColimitOfPreserves _ (Limits.colimit.isColimit _)
+  obtain ⟨⟨k⟩, v, rfl⟩ := Types.jointly_surjective_of_isColimit hc x
+  cases k with
+  | left => exact Or.inl ⟨v, rfl⟩
+  | right => exact Or.inr ⟨v, rfl⟩
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_changeColimitApex {J C : SSet.{u}} [C.Quasicategory]
+    (q : simplicialRightCone J ⟶ C) (hq : IsColimitDiagram q)
+    {y : C _⦋0⦌} (e : Edge (q.app (op ⦋0⦌) (simplicialRightConeVertex J)) y)
+    (he : IsIso (homMk e)) :
+    ∃ (r : simplicialRightCone J ⟶ C) (H : SSet.Homotopy q r)
+      (_hy : r.app (op ⦋0⦌) (simplicialRightConeVertex J) = y),
+      IsColimitDiagram r ∧
+      (simplicialRightConeDiagram.app J ▷ Δ[1]) ≫ H.h =
+        fst J Δ[1] ≫ simplicialRightConeDiagram.app J ≫ q ∧
+      (SliceClassification.homEdge H (simplicialRightConeVertex J)).edge = e.edge := by
+  let v := simplicialRightConeVertex J
+  let P := simplicialRightCone J
+  let i := rhsBoundary J
+  let b := simplicialRightConeDiagram.app J
+  let a := simplicialRightConePoint.app J
+  let x : C _⦋0⦌ := q.app (op ⦋0⦌) v
+  let e₀ := SSet.yonedaEquiv.symm e.edge
+  let p := (MonoidalClosed.pre i).app C
+  let θ := rightConeBoundaryCylinder (fst J Δ[1] ≫ b ≫ q) (snd Δ[0] Δ[1] ≫ e₀)
+  have ha : a ≫ q = SSet.const x := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+    rfl
+  have hleft : SSet.ι₀ ≫ θ = i ≫ q := by
+    apply coprod.hom_ext
+    · rw [← SSet.ι₀_comp_assoc, rightConeBoundaryCylinder_left, coprod.inl_desc_assoc]
+      exact CartesianMonoidalCategory.lift_fst_assoc _ _ _
+    · rw [← SSet.ι₀_comp_assoc, rightConeBoundaryCylinder_right, coprod.inr_desc_assoc, ha]
+      change lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm (0 : Fin 2))) ≫
+        snd _ _ ≫ e₀ = _
+      rw [CartesianMonoidalCategory.lift_snd_assoc, ← SSet.stdSimplex.δ_one_eq_const]
+      rw [SSet.stdSimplex.δ_comp_yonedaEquiv_symm, e.src_eq, SSet.yonedaEquiv_symm_zero]
+  let z := coprod.desc (b ≫ q) (SSet.const y : (Δ[0] : SSet.{u}) ⟶ C)
+  have hright : SSet.ι₁ ≫ θ = z := by
+    apply coprod.hom_ext
+    · rw [← SSet.ι₁_comp_assoc, rightConeBoundaryCylinder_left, coprod.inl_desc]
+      exact CartesianMonoidalCategory.lift_fst_assoc _ _ _
+    · rw [← SSet.ι₁_comp_assoc, rightConeBoundaryCylinder_right, coprod.inr_desc]
+      change lift (𝟙 (Δ[0] : SSet.{u})) (SSet.const (SSet.stdSimplex.obj₀Equiv.symm (1 : Fin 2))) ≫
+        snd _ _ ≫ e₀ = _
+      rw [CartesianMonoidalCategory.lift_snd_assoc, ← SSet.stdSimplex.δ_zero_eq_const]
+      rw [SSet.stdSimplex.δ_comp_yonedaEquiv_symm, e.tgt_eq, SSet.yonedaEquiv_symm_zero]
+  let α : SSet.Homotopy (i ≫ q) z := simplicialHomotopyOfCylinder θ hleft hright
+  have hα : IsIso (natTransHom α) := by
+    apply SliceClassification.isIso_homMk_of_homEdge α
+    intro w
+    rcases rhsBoundaryVertex_mem w with ⟨j, rfl⟩ | ⟨k, rfl⟩
+    · have h : (SliceClassification.homEdge α
+          ((coprod.inl : J ⟶ J ⨿ Δ[0]).app _ j)).edge =
+          (Edge.id ((b ≫ q).app (op ⦋0⦌) j)).edge := by
+        apply SSet.yonedaEquiv.symm.injective
+        rw [SliceClassification.homEdge_yoneda]
+        change vertexEvaluation ((coprod.inl : J ⟶ J ⨿ Δ[0]).app _ j) θ = _
+        rw [← vertexEvaluation_whiskerRight]
+        rw [rightConeBoundaryCylinder_left, vertexEvaluation_fst, yonedaEquiv_symm_id_edge]
+        rfl
+      exact isIso_homMk_of_edge_eq _ _ h.symm (by rw [HomotopyCategory.homMk_id]; infer_instance)
+    · have h : (SliceClassification.homEdge α
+          ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]).app _ k)).edge = e.edge := by
+        apply SSet.yonedaEquiv.symm.injective
+        rw [SliceClassification.homEdge_yoneda]
+        change vertexEvaluation ((coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]).app _ k) θ = _
+        rw [← vertexEvaluation_whiskerRight]
+        rw [rightConeBoundaryCylinder_right, vertexEvaluation_postcomp, vertexEvaluation_snd,
+          Category.id_comp]
+      exact isIso_homMk_of_edge_eq e _ h.symm he
+  let : Mono i := rhsBoundary_mono J
+  have hp := (quasicategoryIsofibrations_iff_innerFibration_and_liftsEquivalenceEdges p).1
+    (quasicategoryIsofibrations_pre_of_mono i C)
+  let l₀ := SSet.yonedaEquiv.symm (functionSpaceVertexEquiv P C q)
+  let e₁ := curry θ
+  have hl₀ : l₀ ≫ p = SSet.stdSimplex.δ (1 : Fin 2) ≫ e₁ := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, functionSpaceVertexEquiv_pre,
+      SSet.stdSimplex.yonedaEquiv_δ_comp]
+    exact (natTransEdge α).src_eq.symm
+  have he₁ : Nonempty (Edge.mk' (SSet.yonedaEquiv e₁)).InvStruct := by
+    apply (isIso_homMk_iff_nonempty_invStruct _).1
+    exact isIso_homMk_of_edge_eq (natTransEdge α) _ rfl hα
+  obtain ⟨l, hsrc, hl, hinv⟩ := hp.2 l₀ e₁ hl₀ he₁
+  let y₁ := (SSet.yonedaEquiv (SSet.stdSimplex.δ (0 : Fin 2) ≫ l))
+  let r := (functionSpaceVertexEquiv P C).symm y₁
+  let edge : Edge (functionSpaceVertexEquiv P C q) (functionSpaceVertexEquiv P C r) :=
+    (Edge.mk' (SSet.yonedaEquiv l)).ofEq (by
+      change ((ihom P).obj C).δ 1 (SSet.yonedaEquiv l) = _
+      rw [← SSet.stdSimplex.yonedaEquiv_δ_comp, hsrc, Equiv.apply_symm_apply])
+      (by rw [Equiv.apply_symm_apply]; exact (SSet.stdSimplex.yonedaEquiv_δ_comp _ _).symm)
+  let H := (functorSimplicialSetEdgeEquiv q r)
+    (edge.ofEq (functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv _ _ _).symm
+      (functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv _ _ _).symm)
+  have hH : H.h = uncurry l := by
+    change uncurry (SSet.yonedaEquiv.symm (SSet.yonedaEquiv l)) = _
+    rw [Equiv.symm_apply_apply]
+  have hθ : (i ▷ Δ[1]) ≫ H.h = θ := by
+    rw [hH, ← uncurry_pre_app, hl, uncurry_curry]
+  have hbl : (coprod.inl : J ⟶ J ⨿ Δ[0]) ≫ i = b := coprod.inl_desc _ _
+  have har : (coprod.inr : (Δ[0] : SSet.{u}) ⟶ J ⨿ Δ[0]) ≫ i = a := coprod.inr_desc _ _
+  have hrB : (b ▷ Δ[1]) ≫ H.h = fst J Δ[1] ≫ b ≫ q := by
+    rw [← hbl, comp_whiskerRight, Category.assoc, hθ]
+    exact (rightConeBoundaryCylinder_left _ _).trans (congrArg (fun f ↦ fst J Δ[1] ≫ f ≫ q) hbl.symm)
+  have hrA : (a ▷ Δ[1]) ≫ H.h = snd Δ[0] Δ[1] ≫ e₀ := by
+    rw [← har, comp_whiskerRight, Category.assoc, hθ]
+    exact rightConeBoundaryCylinder_right _ _
+  have heq : (SliceClassification.homEdge H v).edge = e.edge := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [SliceClassification.homEdge_yoneda]
+    let v₀ : (Δ[0] : SSet.{u}) _⦋0⦌ := SSet.yonedaEquiv (𝟙 _)
+    have hv : a.app (op ⦋0⦌) v₀ = v := by
+      change _ = SSet.yonedaEquiv a
+      exact (SSet.yonedaEquiv_comp (𝟙 (Δ[0] : SSet.{u})) a).symm.trans
+        (congrArg SSet.yonedaEquiv (Category.id_comp _))
+    change vertexEvaluation v H.h = _
+    rw [← hv, ← vertexEvaluation_whiskerRight, hrA]
+    calc
+      vertexEvaluation v₀ (snd Δ[0] Δ[1] ≫ e₀) =
+          vertexEvaluation v₀ (snd Δ[0] Δ[1]) ≫ e₀ := vertexEvaluation_postcomp _ _ _
+      _ = _ := by rw [vertexEvaluation_snd, Category.id_comp]
+  have hhy := congrArg (C.δ 0) heq
+  rw [(SliceClassification.homEdge H v).tgt_eq, e.tgt_eq] at hhy
+  refine ⟨r, H, hhy, ?_, hrB, heq⟩
+  apply (isColimitDiagram_iff_of_areHomotopic ?_).1 hq
+  let : (functorSimplicialSet P C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  apply (areHomotopic_iff_exists_equivalenceEdge q r).2
+  refine ⟨edge.edge, edge.src_eq.trans
+    (functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv _ _ _).symm,
+    edge.tgt_eq.trans
+      (functorSimplicialSetVertexEquiv_symm_eq_functionSpaceVertexEquiv _ _ _).symm, ?_⟩
+  exact (isIso_homMk_iff_nonempty_invStruct _).2 hinv
+
+end
+end HigherToposTheory
+
+namespace HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
+
+universe u
+noncomputable section
+
+variable {X : Type (u + 1)} [TopologicalSpace X] [SpectralSpace X] [Small.{u} X]
+variable (𝓕 : CompactOpenFilter X) (𝓖 : CompactOpenFilter 𝓕.core)
+variable (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) (K : CompactOpen 𝓖.core)
+
+private theorem constantPrism_class {J C : SSet.{u}} (D : J ⟶ C)
+    (H : SSet.Homotopy D D) (h : H.h = fst J Δ[1] ≫ D) :
+    natTransHom H = 𝟙 _ := by
+  rw [← HomotopyCategory.homMk_id]
+  apply congrArg homMk
+  apply Edge.ext
+  apply SSet.yonedaEquiv.symm.injective
+  change SSet.yonedaEquiv.symm (SSet.yonedaEquiv (curry H.h)) = _
+  rw [Equiv.symm_apply_apply, yonedaEquiv_symm_id_edge, h]
+  apply uncurry_injective
+  rw [uncurry_curry]
+  have hp : LeanFormalizations.Quasicategories.functionSpaceDiagramPoint D =
+      (SSet.const (functionSpaceVertexEquiv J C D) : (Δ[0] : SSet.{u}) ⟶ _) :=
+    SSet.yonedaEquiv_symm_zero _
+  simpa only [hp, SSet.comp_const] using
+    (LeanFormalizations.Quasicategories.uncurry_functionSpaceDiagramPoint D (Δ[1] : SSet.{u})).symm
+
+private theorem homotopySource_cast_h {J C : SSet.{u}} {a a' b : J ⟶ C} (h : a = a')
+    (H : SSet.Homotopy a b) : (h ▸ H : SSet.Homotopy a' b).h = H.h := by
+  cases h
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1200000 in
+/-- The apex comparison from the actual outer unit is inverse to the specified comparison of
+iterated and direct inverse image, after choosing the direct colimit cocone compatibly. -/
+theorem exists_chosenNestedApexCertificate
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u})) (hη : η.IsUnit)
+    (α : SSet.Homotopy (sheafPullback 𝓕.inclusion ≫ sheafPullback 𝓖.inclusion)
+      (sheafPullback (𝓕.nestedInclusion 𝓖)))
+    (hα : IsIso (homMk (SliceClassification.homEdge α F))) :
+    let J := nerve (𝓕.ambientNbhds 𝓖 K)ᵒᵖ
+    let J' := nerve (𝓕.coreNbhds 𝓖 K)ᵒᵖ
+    let c := simplicialRightConeFunctor.map (𝓕.neighborhoodTrace 𝓖 K)
+    let M := sheafPullback (𝓕.nestedInclusion 𝓖)
+    let L := sheafPullback 𝓕.inclusion ≫ sheafPullback 𝓖.inclusion
+    let αK := sheafValueMap (SliceClassification.homEdge α F) K.1
+    ∃ (q : simplicialRightCone J ⟶ spaces.{u}) (r : simplicialRightCone J' ⟶ spaces.{u}),
+      let v := simplicialRightConeVertex J
+      ∃ (hqa : q.app (op ⦋0⦌) v = sheafValue (M.app (op ⦋0⦌) F) K.1)
+        (hra : (c ≫ r).app (op ⦋0⦌) v = sheafValue (L.app (op ⦋0⦌) F) K.1)
+        (H : SSet.Homotopy q (c ≫ r)),
+        IsColimitDiagram q ∧ IsColimitDiagram r ∧
+        simplicialRightConeDiagram.app J ≫ q = 𝓕.ambientNeighborhoodDiagram 𝓖 F K ∧
+        simplicialRightConeDiagram.app J' ≫ r =
+          𝓕.coreNeighborhoodDiagram 𝓖 ((sheafPullback 𝓕.inclusion).app (op ⦋0⦌) F) K ∧
+        (simplicialRightConeDiagram.app J ▷ Δ[1]) ≫ H.h =
+          uncurry (SSet.yonedaEquiv.symm ((η.component F).map
+            ((sheavesOfSpace X spaces.{u}).ι ≫
+              (MonoidalClosed.pre (CategoryTheory.nerveMap (posetSubIncl
+                (fun U : CompactOpen X ↦ K ≤ 𝓖.trace (𝓕.trace U))) ≫
+                  compactOpensInclusion X)).app spaces.{u})).edge) ∧
+        homMk ((SliceClassification.homEdge H v).ofEq hqa hra) ≫ homMk αK = 𝟙 _ := by
+  intro J J' c M L αK
+  let v := simplicialRightConeVertex J
+  let b := simplicialRightConeDiagram.app J
+  let D := 𝓕.ambientNeighborhoodDiagram 𝓖 F K
+  let : J.Quasicategory := inferInstanceAs ((nerve (𝓕.ambientNbhds 𝓖 K)ᵒᵖ).Quasicategory)
+  let : FunctorToTypes.Small.{u} J := small_nerve_op
+  obtain ⟨q, r, H, hq, hr, hqb, hrb, hra, hH, hi⟩ :=
+    𝓕.exists_nestedPrismEquivalence 𝓖 F K η hη
+  let R := c ≫ r
+  have hRc : IsColimitDiagram R :=
+    (isColimitDiagram_restrict_iff (𝓕.isCofinal_traceNbhds 𝓖 K) r).1 hr
+  let U := SliceClassification.homEdge H v
+  let y := sheafValue (M.app (op ⦋0⦌) F) K.1
+  let f := αK.ofEq hra.symm (rfl : y = y)
+  have hαK : IsIso (homMk αK) := by
+    let g := sheafEvaluation spaces.{u} K.1
+    apply isIso_homMk_of_edge_eq ((SliceClassification.homEdge α F).map g) αK rfl
+    rw [← mapHomotopyCategory_map_homMk]
+    let := hα
+    infer_instance
+  have hf : IsIso (homMk f) := isIso_homMk_of_edge_eq αK _ rfl hαK
+  obtain ⟨e, he⟩ : ∃ e : Edge (q.app (op ⦋0⦌) v) y, homMk e = homMk U ≫ homMk f :=
+    exists_edge_of_homotopyCategory_hom (homMk U ≫ homMk f)
+  have hie : IsIso (homMk e) := by rw [he]; let := hi; let := hf; infer_instance
+  obtain ⟨q', P, hqa, hq', hP, hPe⟩ := exists_changeColimitApex q hq e hie
+  have hq'b : b ≫ q' = D := by
+    have he := congrArg ((SSet.ι₁ : J ⟶ J ⊗ Δ[1]) ≫ ·) hP
+    change SSet.ι₁ ≫ ((b ▷ Δ[1]) ≫ P.h) = SSet.ι₁ ≫ fst J Δ[1] ≫ b ≫ q at he
+    rw [SSet.ι₁_comp_assoc, P.h₁] at he
+    exact he.trans hqb
+  let F₀ : SSet.Homotopy D (b ≫ R) :=
+    Eq.rec (motive := fun D' _ ↦ SSet.Homotopy D' (b ≫ R))
+      (SliceClassification.homotopyPrecomp b H) hqb
+  have hF₀ : F₀.h = (b ▷ Δ[1]) ≫ H.h :=
+    homotopySource_cast_h hqb (SliceClassification.homotopyPrecomp b H)
+  obtain ⟨H', hH'⟩ := exists_colimitPrism F₀ hq'b rfl hq' hRc
+  have hcomp : natTransHom P ≫ natTransHom H' = natTransHom H := by
+    apply colimitPrismHom_faithful_over (J := J) hq hRc hqb rfl
+    let I : SSet.Homotopy D D := simplicialHomotopyOfCylinder (fst J Δ[1] ≫ D) rfl rfl
+    have hI : I.h = (b ▷ Δ[1]) ≫ P.h := by rw [hP, hqb]; rfl
+    change natTransWhiskerLeft b hqb rfl (natTransHom P ≫ natTransHom H') =
+      natTransWhiskerLeft b hqb rfl (natTransHom H)
+    rw [natTransWhiskerLeft_comp b hqb hq'b rfl,
+      natTransWhiskerLeft_natTransHom b hqb hq'b P I hI,
+      natTransWhiskerLeft_natTransHom b hq'b rfl H' F₀ hH'.symm,
+      natTransWhiskerLeft_natTransHom b hqb rfl H F₀ hF₀, constantPrism_class D I rfl]
+    exact Category.id_comp (natTransHom F₀)
+  refine ⟨q', r, hqa, hra, H', hq', hr, hq'b, hrb, hH'.trans (hF₀.trans hH), ?_⟩
+  have h := homMk_homEdge_comp_of_natTransHom_comp hcomp v
+  have hcast := homMk_ofEq_comp h rfl hqa rfl
+  have heq : homMk ((SliceClassification.homEdge P v).ofEq rfl hqa) = homMk e :=
+    congrArg homMk (Edge.ext hPe)
+  let w := (SliceClassification.homEdge H' v).ofEq hqa rfl
+  change homMk ((SliceClassification.homEdge P v).ofEq rfl hqa) ≫ homMk w = homMk U at hcast
+  rw [heq, he, Category.assoc] at hcast
+  let := hi
+  let := hf
+  have hinv : homMk f ≫ homMk w = 𝟙 _ :=
+    (cancel_epi (homMk U)).1 (hcast.trans (Category.comp_id _).symm)
+  have hw : homMk w = inv (homMk f) :=
+    (cancel_epi (homMk f)).1 (hinv.trans (IsIso.hom_inv_id _).symm)
+  have hright : homMk w ≫ homMk f = homMk (Edge.id y) := by
+    rw [hw, IsIso.inv_hom_id, HomotopyCategory.homMk_id]
+  have hfinal := homMk_ofEq_comp hright rfl hra rfl
+  change homMk ((SliceClassification.homEdge H' v).ofEq hqa hra) ≫ homMk αK =
+    homMk (Edge.id y) at hfinal
+  simpa only [HomotopyCategory.homMk_id] using hfinal
+
+end
 end HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter
