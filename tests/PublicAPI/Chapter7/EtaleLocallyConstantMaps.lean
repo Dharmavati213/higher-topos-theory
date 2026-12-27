@@ -28,6 +28,13 @@ example : List Lean.Name :=
   , ``expMate
   , ``isIso_expMate_of_retract
   , ``isIso_expMate_of_isCompactObject_of_finiteRealizations
+  , ``HigherToposTheory.FilteredDiagonalBaseChange.functorOpIso
+  , ``HigherToposTheory.FilteredDiagonalBaseChange.functorOpIso_naturality
+  , ``HigherToposTheory.FilteredDiagonalBaseChange.functorOpIso_diagonalFunctor
+  , ``exists_finiteDiagonalAdjunctions_with_isIso_mate
   , ``exists_cover_of_section
   , ``exists_etale_charts_of_expMate
+  , ``isIso_expMate_of_finiteRealization
+  , ``isIso_expMate_of_isCompactObject
+  , ``exists_etale_charts_of_isCompactObject
   ]

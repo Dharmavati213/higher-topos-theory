@@ -1,6 +1,8 @@
 module
 
 import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementRank
+import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementStability
+import HigherToposTheory.Chapter3.EnrichedModel.NativeContinuousPresheafLocalizationLimits
 import HigherToposTheory.Chapter3.EnrichedModel.TrivialExcellentModelCategory
 import HigherToposTheory.Chapter3.EnrichedModel.EvaluationClasses
 import Mathlib.CategoryTheory.Limits.Preserves.Ulift
@@ -386,6 +388,58 @@ private theorem typePointToWalkingIsoMap_enrichedWeakEquivalence :
       exact h
     exact ⟨mkHom s y, mkHom y s, (hcomp s y s).trans (hid s), (hcomp y s y).trans (hid y)⟩
 
+/-- The bounded generators saturate to a trivial cofibration adding an object. -/
+example :
+    let source := isExcellentModelCategory_trivial (Type 0)
+    let target := isExcellentModelCategory_trivial (Type 1)
+    letI := source.enrichedModel
+    letI := target.enrichedModel
+    let fac := MorphismProperty.factorizationData
+      (cofibrations _) (trivialFibrations _) typePointToWalkingIsoMap
+    let i := (changeBaseLift.{0, 1} uliftFunctor.{1, 0}).map fac.i
+    ∃ (μ : Cardinal.{0}) (_ : Fact μ.IsRegular)
+      (G : MorphismProperty (EnrichedCat.{1, 2, 1} (Type 1))),
+      letI : Fact (Cardinal.lift.{1, 0} μ).IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
+      (∀ a : G.toSet, IsCardinalPresentable a.val.left (Cardinal.lift.{1, 0} μ) ∧
+        IsCardinalPresentable a.val.right (Cardinal.lift.{1, 0} μ)) ∧
+      weakSaturation.{1} G i ∧ ¬ Function.Surjective i.obj := by
+  dsimp only
+  let source := isExcellentModelCategory_trivial (Type 0)
+  let target := isExcellentModelCategory_trivial (Type 1)
+  let := source.enrichedModel
+  let := target.enrichedModel
+  let fac := MorphismProperty.factorizationData
+    (cofibrations _) (trivialFibrations _) typePointToWalkingIsoMap
+  let h := compatibleModelEnlargement_type.{0, 1}
+  have hi : enrichedCofibrations (Type 0) fac.i := source.enrichedModel_cofibrations ▸ fac.hi
+  have hw : enrichedWeakEquivalences (Type 0) fac.i := by
+    rw [← source.enrichedModel_weakEquivalences]
+    exact (weakEquivalences _).of_postcomp fac.i fac.p fac.hp.2
+      (fac.fac.symm ▸ (source.enrichedModel_weakEquivalences.symm ▸
+        typePointToWalkingIsoMap_enrichedWeakEquivalence))
+  obtain ⟨μ, _, G, _, hG, hBound⟩ := h.exists_smallPresentable_trivialGenerators_enrichedCat
+  refine ⟨μ, inferInstance, G, hBound, hG ▸ ⟨?_, ?_⟩, ?_⟩
+  · rw [target.enrichedModel_cofibrations]
+    exact h.cofibrations_changeBaseLift hi
+  · rw [target.enrichedModel_weakEquivalences, h.enrichedWeakEquivalences_changeBaseLift_iff]
+    exact hw
+  · have hp : (enrichedCells (Type 0)).rlp fac.p := by
+      intro A B f hf
+      have hR : (cofibrations (EnrichedCat.{0, 1, 0} (Type 0))).rlp fac.p :=
+        (cofibrations_rlp (C := EnrichedCat.{0, 1, 0} (Type 0))).symm ▸ fac.hp
+      apply hR
+      rw [source.enrichedModel_cofibrations]
+      exact le_llp_rlp _ _ hf
+    obtain ⟨y, hy⟩ := ((enrichedCells_rlp_iff fac.p).1 hp).1 WalkingIsomorphismObject.target
+    intro hsurj
+    obtain ⟨⟨x⟩, hx⟩ := hsurj (ULift.up y)
+    have hxy : fac.i.obj x = y := congrArg ULift.down hx
+    have he := congrArg
+      (fun (f : (point (Type 0) : EnrichedCat.{0, 1, 0} (Type 0)) ⟶ walkingIsomorphism (Type 0)) ↦
+        f.obj x) fac.fac
+    change fac.p.obj (fac.i.obj x) = WalkingIsomorphismObject.source at he
+    exact walkingIsomorphism_source_ne_target _ (he.symm.trans ((congrArg fac.p.obj hxy).trans hy))
+
 /-- **Check 1 (Positive moving witness + negative non-example on `Type 0 ⥤ Type 1`)**:
 `changeBaseLift uliftFunctor` preserves the strictly moving enriched weak equivalence
 `[0] ⟶ [1]~` and reflects that `[1] ⟶ [1]~` is NOT an enriched weak equivalence. -/
@@ -601,6 +655,46 @@ example
     (Type 0) type_isCombinatorial isEnrichedModelCategory_self typePointToWalkingIso
     (fun _ ↦ typeProjective_isProjective _) fac.i fac.p fac.fac hi' hwe'
     typePointToWalkingIso_isHomotopyColimit hlift
+
+open HigherToposTheory.PresentableUniverseCore HigherToposTheory.PresentableUniverseCartesian
+  HigherToposTheory.PresentableUniverseCartesianColimits
+open scoped HigherToposTheory.PresentableUniverseCartesian.EnlargedInstances
+
+/-- The moving point-to-walking-isomorphism diagram has its localized limit
+over the actual Cartesian continuous presheaves on `Type 0`. -/
+example :
+    let source := isExcellentModelCategory_trivial (Type 0)
+    let ρ := Cardinal.aleph0.{0}
+    letI : Fact ρ.IsRegular := Cardinal.fact_isRegular_aleph0
+    let V := (isContinuous.{0, 1} (Type 0) ρ).FullSubcategory
+    let F := toContinuousPresheaves.{0, 1} (Type 0) ρ
+    let M := EnrichedCat.{1, 2, 1} V
+    letI := source.enrichedModel
+    letI := isLocallyPresentable_continuousPresheaves.{0, 1} (Type 0) ρ
+    letI := isLocallyPresentable_enrichedContinuousPresheaves.{0, 1, 1} source ρ
+    letI : HasLimitsOfSize.{1, 1} M := hasLimitsOfSize_of_isLocallyPresentable
+    letI : HasLimitsOfSize.{0, 0} M := hasLimitsOfSizeShrink.{0, 0, 1, 1} _
+    letI := preservesColimitsOfSize_toContinuousPresheaves.{0, 1} (Type 0) ρ
+    letI := preservesColimit_empty_tensorLeft.{0, 1} (Type 0) ρ source.preservesColimits_tensorLeft
+    letI := preservesColimit_empty_tensorRight.{0, 1} (Type 0) ρ source.preservesColimits_tensorLeft
+    let fac := MorphismProperty.factorizationData (cofibrations (EnrichedCat.{0, 1, 0} (Type 0)))
+      (trivialFibrations _) (walkingArrowToIsomorphism.{0} (Type 0))
+    ∃ native : ModelCategory M, letI := native
+      IsHomotopyLimit (topCone (largeLocalizedDiagram.{0, 1} F isEnrichedModelCategory_self
+        typePointToWalkingIso (fun _ ↦ typeProjective_isProjective _)
+        (liftLocalizationInterval.{0, 1} F fac.i))) := by
+  let source := isExcellentModelCategory_trivial (Type 0)
+  let := source.enrichedModel
+  let : Fact Cardinal.aleph0.{0}.IsRegular := Cardinal.fact_isRegular_aleph0
+  let fac := MorphismProperty.factorizationData (cofibrations (EnrichedCat.{0, 1, 0} (Type 0)))
+    (trivialFibrations _) (walkingArrowToIsomorphism.{0} (Type 0))
+  obtain ⟨κ, _, hκ, G, hG, hL, hR, hI, hJ, native, hC, hW, hi, he, hc⟩ :=
+    source.largeLocalizedDiagram_isHomotopyLimit_nativeContinuousPresheaves.{0, 1, 1}
+      Cardinal.aleph0.{0} (Type 0) type_isCombinatorial isEnrichedModelCategory_self
+      typePointToWalkingIso (fun _ ↦ typeProjective_isProjective _) fac.i fac.p fac.fac
+      ((cofibration_iff _).2 fac.hi) ((weakEquivalence_iff _).2 fac.hp.2)
+      typePointToWalkingIso_isHomotopyColimit
+  exact ⟨native, hc⟩
 
 end ConcreteTypeWitness
 

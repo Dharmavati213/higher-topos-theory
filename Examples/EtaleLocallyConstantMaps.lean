@@ -1,6 +1,9 @@
 module
 
 import HigherToposTheory.Chapter1.SpacesComponents
+public import HigherToposTheory.Chapter1.RealizedAdditiveCircle
+import HigherToposTheory.Chapter1.RealizedLiftingTests
+import LeanFormalizations.Quasicategories.FilteredUniverse
 import HigherToposTheory.Chapter6.SiteSheafUniversalProperty
 public import HigherToposTheory.Chapter6.SliceTautologicalArrow
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
@@ -48,27 +51,8 @@ private theorem two_id_does_not_factor_through_point
     ((congrArg (spacesπ₀.map g) (hs.elim (spacesπ₀.map f x) (spacesπ₀.map f y))).trans (hValue y))
   exact Bool.false_ne_true (congrArg (π₀DiscreteKanEquiv Bool) hxy)
 
-open HigherToposTheory.SliceClassification (sliceOver sliceProj sliceOne structEdge)
+open HigherToposTheory.SliceClassification (sliceOver sliceProj sliceOne)
 open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom)
-
-private theorem restrict_section_eq {Y : SSet.{1}} [Y.Quasicategory] {t M u : Y _⦋0⦌}
-    (ht : IsFinal Y t) {π : GeometricMorphism.{0, 1} (sliceOver u) Y}
-    (hπ : IsQuasicategoryLeftAdjoint (sliceProj u) π.inverseImage)
-    (b : HomotopyCategory.mk u ⟶ HomotopyCategory.mk t)
-    (s s' : HomotopyCategory.mk t ⟶ HomotopyCategory.mk M) (h : b ≫ s = b ≫ s') :
-    (mapHomotopyCategory π.inverseImage).map s = (mapHomotopyCategory π.inverseImage).map s' := by
-  let := π.sourceTopos.quasicategory_ambient
-  let L := mapHomotopyCategory (sliceProj u)
-  let R := mapHomotopyCategory π.inverseImage
-  let adj : L ⊣ R := hπ.nonempty_adjunction.some
-  obtain ⟨T⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
-  have hε : adj.counit.app (HomotopyCategory.mk t) =
-      homMk (structEdge u (π.inverseImage.app (op ⦋0⦌) t)) ≫ b := T.hom_ext _ _
-  have hs := adj.counit.naturality s
-  have hs' := adj.counit.naturality s'
-  dsimp only [Functor.comp_map, Functor.id_map] at hs hs'
-  apply (adj.homEquiv (R.obj (HomotopyCategory.mk t)) (HomotopyCategory.mk M)).symm.injective
-  rw [adj.homEquiv_counit, adj.homEquiv_counit, hs, hs', hε, Category.assoc, Category.assoc, h]
 
 /-- On the slice of spaces over two points, the constant two-point object has an endomorphism
 that is a different constant function over each component of the base. It cannot be the
@@ -137,31 +121,52 @@ public theorem exists_moving_twoPoint_constant_map :
     exact two_id_does_not_factor_through_point
       (k.inv ≫ (adj.homEquiv (HomotopyCategory.mk z) T).symm e.inv) (v ≫ homMk a)
       (by rw [Category.assoc, ← hMate', Iso.inv_hom_id])
-  · obtain ⟨s₀, hs₀⟩ := exists_edge_of_homotopyCategory_hom s
-    let se : Edge t B := Edge.mk s₀.edge s₀.src_eq s₀.tgt_eq
-    have hs : homMk se = s := hs₀
-    obtain ⟨I, c, p, hc, hp, hCharts⟩ := exists_cover_of_section q (discreteKan Bool) se
-    refine ⟨I, c, p, hc, hp, fun j ↦ ?_⟩
-    let U := (simplicialJoinInl _ Δ[0] ≫ c).app (op ⦋0⦌) j
-    obtain ⟨b, a₀, h⟩ := hCharts j
-    have hb : homMk (joinConeLeg c j) ≫ homMk p = b := T₁.hom_ext _ _
-    have hChart : b ≫ s = b ≫ R.map a₀ := by
-      rw [← Category.assoc, hb, hs] at h
-      exact h
-    obtain ⟨π, hπ, -⟩ := q.sourceTopos.exists_geometricMorphism_slice U
-    let R' := mapHomotopyCategory π.inverseImage
-    have hRestrict := restrict_section_eq ht hπ b s (R.map a₀) hChart
-    obtain ⟨a₁, ha₁⟩ := exists_edge_of_homotopyCategory_hom (terminalMap ≫ a₀)
-    let a : spaces.{0}.Edge two two := Edge.mk a₁.edge a₁.src_eq a₁.tgt_eq
-    have ha : homMk a = terminalMap ≫ a₀ := ha₁
-    have hMap : R'.map (homMk f) = R'.map (R.map (homMk a)) := by
-      rw [hf, ha, R.map_comp, R'.map_comp, hRestrict, ← R'.map_comp]
-    let := π.sourceTopos.quasicategory_ambient
-    obtain ⟨qU⟩ := π.sourceTopos.nonempty_geometricMorphism_to_spaces
-    obtain ⟨i₀⟩ := nonempty_natIso_of_areHomotopic (areHomotopic_inverseImage_to_spaces (π.comp q) qU)
-    let i := eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp _ _)).symm ≪≫ i₀
-    refine ⟨a, π, qU, i, hπ, ?_⟩
-    exact (i.hom.naturality (homMk a)).symm.trans (congrArg (· ≫ i.hom.app K) hMap.symm)
+  · exact (exists_etale_charts_of_isCompactObject q two two f two_compact).2
+
+open CategoryTheory.MonoidalClosed HigherToposTheory.FilteredDiagonalBaseChange
+open LeanFormalizations.Quasicategories (kanReplacement kanReplacementUnit
+  kanComplex_kanReplacement anodyneExtensions_kanReplacementUnit nonDegenerate_ulift_iff)
+
+/-- The finite simplicial circle presents a compact space. In the slice of spaces over two
+points, the canonical right mate for the diagonal indexed by this circle is invertible. -/
+public theorem circle_diagonal_comparison_over_two_points :
+    let J := (SSet.uliftFunctor.{1, 0}).obj simplicialCircle
+    IsCompactObject.{1, 0} (spaces.ofKan
+      ⟨kanReplacement.obj simplicialCircle, kanComplex_kanReplacement simplicialCircle⟩) ∧
+    ∃ (q : GeometricMorphism.{0, 1} (sliceOver two) spaces.{0})
+      (RS : ((ihom J).obj spaces.{0}).HomotopyCategory ⥤ spaces.{0}.HomotopyCategory)
+      (RY : ((ihom J).obj (sliceOver two)).HomotopyCategory ⥤ (sliceOver two).HomotopyCategory)
+      (aS : mapHomotopyCategory (diagonalFunctor J spaces.{0}) ⊣ RS)
+      (aY : mapHomotopyCategory (diagonalFunctor J (sliceOver two)) ⊣ RY),
+      IsQuasicategoryLeftAdjoint (sliceProj two) q.inverseImage ∧
+      IsIso (rightMate aS aY (leftSquareIso J q.inverseImage).inv) := by
+  let J := (SSet.uliftFunctor.{1, 0}).obj simplicialCircle
+  have hZ : simplicialCircle.Finite := by
+    change (coequalizer (stdSimplex.δ (0 : Fin 2)) (stdSimplex.δ (1 : Fin 2))).Finite
+    exact SSet.finite_of_epi (coequalizer.π _ _)
+  have : J.Finite := ⟨Finite.of_surjective (α := simplicialCircle.N)
+    (fun s ↦ SSet.N.mk (ULift.up s.simplex)
+      ((nonDegenerate_ulift_iff simplicialCircle s.simplex).2 s.nonDegenerate))
+    (fun s ↦ ⟨SSet.N.mk s.simplex.down
+      ((nonDegenerate_ulift_iff simplicialCircle s.simplex.down).1 s.nonDegenerate), rfl⟩)⟩
+  let : FunctorToTypes.Small.{0} J := fun _ ↦ small_of_injective ULift.down_injective
+  let X : KanCat.{0} := ⟨kanReplacement.obj simplicialCircle, kanComplex_kanReplacement simplicialCircle⟩
+  have hX := @isCompactObject_spaces_of_finite simplicialCircle hZ X (kanReplacementUnit.app simplicialCircle)
+    (simplicialGeometricWeakEquivalences_of_anodyneExtensions
+      (anodyneExtensions_kanReplacementUnit simplicialCircle))
+  obtain ⟨q, hq, -⟩ := isInfinityTopos_spaces.exists_geometricMorphism_slice two
+  obtain ⟨RS, RY, aS, aY, hmate⟩ := exists_finiteDiagonalAdjunctions_with_isIso_mate q J
+  exact ⟨hX, q, RS, RY, aS, aY, hq, hmate⟩
+
+/-- The exponential comparison at the realization of the simplicial circle, over the two-point
+base. -/
+public theorem exists_circle_exponential_comparison_over_two_points :
+    ∃ q : GeometricMorphism.{0, 1} (sliceOver two) spaces.{0},
+      IsQuasicategoryLeftAdjoint (sliceProj two) q.inverseImage ∧
+      IsIso (expMate q (spaces.ofKan
+        ⟨kanReplacement.obj simplicialCircle, kanComplex_kanReplacement simplicialCircle⟩)) := by
+  obtain ⟨hK, q, _, _, _, _, hq, _⟩ := circle_diagonal_comparison_over_two_points
+  exact ⟨q, hq, isIso_expMate_of_isCompactObject q hK⟩
 
 end
 
