@@ -9,6 +9,7 @@ example : List Lean.Name := [
   ``saturatedOpenHull,
   ``image_saturatedOpenHull,
   ``isCompact_saturatedOpenHull,
+  ``saturatedOpenHull_eq_top_of_preconnectedSpace,
   ``isWideNeighborhood_saturatedOpenHull,
   ``saturatedOpenHullMap,
   ``openChartMap_saturatedOpenHull_comp,
@@ -21,4 +22,6 @@ example : List Lean.Name := [
   ``isIso_saturatedOpenHullCounit_iff_of_openImageCover,
   ``isProperMap_pointMap,
   ``exists_rationalWidening_eq_saturatedOpenHull,
-  ``exists_rationalWidening_trace_eq_saturatedOpenHull]
+  ``exists_rationalWidening_trace_eq_saturatedOpenHull,
+  ``isOpen_image_iff_exists_rationalWidening_eq_saturation,
+  ``isOpen_relativeImage_iff_exists_rationalWidening_trace_eq_saturation]

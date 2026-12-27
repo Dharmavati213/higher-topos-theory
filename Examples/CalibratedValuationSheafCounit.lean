@@ -487,10 +487,9 @@ private theorem gauss_rationalImage_open : IsOpen (q '' (rawChart : Set Fiber)) 
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem gauss_saturatedHull_eq_top :
-    saturatedOpenHull q rawChart gauss_rationalImage_open = ⊤ := by
-  apply top_unique
-  intro x _
-  exact ⟨etaBounded 2, eta_mem_chart, Subsingleton.elim _ _⟩
+    saturatedOpenHull q rawChart gauss_rationalImage_open = ⊤ :=
+  saturatedOpenHull_eq_top_of_preconnectedSpace q rawChart gauss_rationalImage_open
+    (NoetherianSpace.isCompact _) ⟨etaBounded 2, eta_mem_chart⟩
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The Gauss hull retains the origin omitted by the original rational open.

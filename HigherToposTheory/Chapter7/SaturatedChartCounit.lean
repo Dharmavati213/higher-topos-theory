@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.RationalChartCounitGluing
+import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import all HigherToposTheory.Chapter7.RationalChartCounitGluing
 import HigherToposTheory.Chapter7.TopologicalProperMaps
 import Mathlib.Topology.Maps.Proper.Basic
@@ -46,6 +47,17 @@ theorem isWideNeighborhood_saturatedOpenHull :
 theorem isCompact_saturatedOpenHull (hp : IsProperMap p) (hU : IsCompact (U : Set X)) :
     IsCompact (saturatedOpenHull p U hW : Set X) :=
   hp.isCompact_preimage (hU.image p.hom.continuous)
+
+/-- A nonempty compact chart with open image in a preconnected Hausdorff target
+has the whole source as its saturated hull. -/
+theorem saturatedOpenHull_eq_top_of_preconnectedSpace [T2Space Y] [PreconnectedSpace Y]
+    (hU : IsCompact (U : Set X)) (hNonempty : (U : Set X).Nonempty) :
+    saturatedOpenHull p U hW = ⊤ := by
+  have hAll : p '' (U : Set X) = Set.univ :=
+    IsClopen.eq_univ ⟨(hU.image p.hom.continuous).isClosed, hW⟩ (hNonempty.image p)
+  apply Opens.ext
+  change p ⁻¹' (p '' (U : Set X)) = Set.univ
+  rw [hAll, Set.preimage_univ]
 
 include hW in
 theorem isOpenEmbedding_openChartImageInclusion :
@@ -290,5 +302,59 @@ theorem exists_rationalWidening_trace_eq_saturatedOpenHull
   obtain ⟨n, hn, hn'⟩ := D.exists_rationalWidening_le hTop realize ha a.right.unop.property
   refine ⟨n, hn, le_antisymm (((Opens.map U.inclusion').map (homOfLE hn')).le.trans hTrace) ?_⟩
   exact isWideNeighborhood_trace p U K (D.isWideNeighborhood_rationalWidening hTop ha n)
+
+include realize in
+set_option backward.isDefEq.respectTransparency false in
+/-- Openness of the rank-one image is exactly the condition for the saturation
+to be attained by an actual positive-exponent rational widening. -/
+theorem isOpen_image_iff_exists_rationalWidening_eq_saturation {d : A} {bs : List A}
+    (ha : Admits d bs) :
+    let p := nativeMap (D.pointMap hTop)
+    IsOpen (p '' domain v d bs) ↔ ∃ n : ℕ, 0 < n ∧
+      (D.rationalWidening hTop d bs ha n : Set X) = p ⁻¹' (p '' domain v d bs) := by
+  dsimp only
+  let p := nativeMap (D.pointMap hTop)
+  constructor
+  · intro hW
+    obtain ⟨n, hn, hEq⟩ := D.exists_rationalWidening_eq_saturatedOpenHull hTop realize ha hW
+    exact ⟨n, hn, congrArg (fun V : Opens X ↦ (V : Set X)) hEq⟩
+  · rintro ⟨n, _, hEq⟩
+    have hs : Function.Surjective p := fun y ↦
+      ⟨D.rankOneSection realize y, D.point_rankOneSection realize y⟩
+    have hq := (D.isProperMap_pointMap hTop).isClosedMap.isQuotientMap p.hom.continuous hs
+    exact hq.isCoinducing.isOpen_preimage.1 (hEq ▸ (D.rationalWidening hTop d bs ha n).isOpen)
+
+include realize in
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 500000 in
+/-- On the literal compact chart, a rational widening attains the saturation
+after taking its trace exactly when the relative rank-one image is open. -/
+theorem isOpen_relativeImage_iff_exists_rationalWidening_trace_eq_saturation
+    (U : Opens (TopCat.of X)) (hU : IsCompact (U : Set X))
+    {d : A} {bs : List A} (ha : Admits d bs) (hle : rationalOpen (v := v) hTop d bs ha ≤ U) :
+    let q := openChartMap (nativeMap (D.pointMap hTop)) U
+    let S := ↑((Opens.toTopCat (TopCat.of X)).obj U)
+    let R := ((Opens.map U.inclusion').obj (rationalOpen (v := v) hTop d bs ha) : Set S)
+    IsOpen (q '' R) ↔ ∃ n : ℕ, 0 < n ∧
+      ((Opens.map U.inclusion').obj (D.rationalWidening hTop d bs ha n) : Set S) =
+        q ⁻¹' (q '' R) := by
+  dsimp only
+  let q := openChartMap (nativeMap (D.pointMap hTop)) U
+  constructor
+  · intro hW
+    obtain ⟨n, hn, hEq⟩ := D.exists_rationalWidening_trace_eq_saturatedOpenHull
+      hTop realize U hU ha hle hW
+    let S := ↑((Opens.toTopCat (TopCat.of X)).obj U)
+    have hSet := congrArg (fun V : Opens S ↦ (V : Set S)) hEq
+    exact ⟨n, hn, hSet⟩
+  · rintro ⟨n, _, hEq⟩
+    let : CompactSpace ↑((Opens.toTopCat (TopCat.of X)).obj U) :=
+      isCompact_iff_compactSpace.mp hU
+    have hs : Function.Surjective q := by
+      rintro ⟨y, x, hx, rfl⟩
+      exact ⟨⟨x, hx⟩, rfl⟩
+    have hq := q.hom.continuous.isClosedMap.isQuotientMap q.hom.continuous hs
+    exact hq.isCoinducing.isOpen_preimage.1 (hEq ▸
+      ((Opens.map U.inclusion').obj (D.rationalWidening hTop d bs ha n)).isOpen)
 
 end HigherToposTheory.CalibratedValuativeQuotient.CalibrationData
