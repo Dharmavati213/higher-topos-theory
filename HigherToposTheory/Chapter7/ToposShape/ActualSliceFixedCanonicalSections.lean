@@ -2,9 +2,11 @@ module
 
 public import HigherToposTheory.Chapter7.ToposShape.ActualSlicePointwiseCanonicalSections
 import all HigherToposTheory.Chapter2.RightFibrationPointwiseEquivalences
+import all HigherToposTheory.Chapter2.SimplicialSliceBaseChange
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalSectionPairs
 import all HigherToposTheory.Chapter7.ToposShape.ActualSlicePointwiseCanonicalSections
 import all HigherToposTheory.Chapter7.ToposShape.LTopSliceCoefficients
+import all HigherToposTheory.Chapter7.ToposShape.LTopUniversalSections
 import all HigherToposTheory.Chapter7.ToposShape.RepresentableSliceMapping
 
 /-!
@@ -13,11 +15,13 @@ import all HigherToposTheory.Chapter7.ToposShape.RepresentableSliceMapping
 A pair with a varying spaces coefficient lifts to a pair with the fixed
 canonical section, up to homotopy over its entire base. When the varying
 comparison is pointwise an equivalence, the fixed comparison is one too.
+The same fixed comparison lifts through the marked span to the unmarked
+universal overcategory, with its marked leg retained exactly.
 -/
 
 public section
 
-open CategoryTheory Limits MorphismProperty Opposite SSet
+open CategoryTheory CartesianMonoidalCategory Limits MorphismProperty Opposite SSet
 open HigherToposTheory LeanFormalizations.Quasicategories
 open scoped Simplicial
 
@@ -160,6 +164,74 @@ theorem exists_fixedCanonicalSectionPair_comparison
   have hi : RightFibrationPointwiseEquivalence i := rightFibrationPointwiseEquivalence_baseChange b
     hQ hT (rightFibrationPointwiseEquivalence_lTopCanonicalSectionPairInclusion K)
   exact ⟨r, rightFibrationPointwiseEquivalence_of_sliceHomotopy_comp r i f hR hq ht H hi hf, H⟩
+
+
+set_option maxHeartbeats 900000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Lift the specified fixed section comparison through the same marked span.
+The marked leg remains exact, and the unmarked leg gives a pointwise
+equivalence into the pullback of the literal universal overcategory. -/
+theorem exists_canonicalSectionPair_lift_to_universalSections
+    {B : SSet.{u + 2}} (b : B ⟶ (LTop.{u} : SSet.{u + 2}).op)
+    (K : spaces.{u} _⦋0⦌) {R : Over B} (hR : rightFibrations R.hom) :
+    let σ := lTopSpaceCoeffPointSection K
+    let q := (coefficientProjectionPost (Δ[0] : SSet.{u + 2}) lTopOverInitialMap.{u}).left
+    let T := Over.mk (pullback.snd (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left)
+    let P := Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left)
+    let Q := Over.mk (pullback.snd lTopOverInitialProj.{u} (lTopCartesianSpaceSection K))
+    let Q₀ := Over.mk (pullback.snd lTopOverInitialProj.{u} (b ≫ lTopCartesianSpaceSection K))
+    ∀ (r : R ⟶ (Over.pullback b).obj P), RightFibrationPointwiseEquivalence r →
+    ∃ (f : T ⟶ P) (g : T ⟶ Q) (m : R ⟶ (Over.pullback b).obj T)
+      (i : (Over.pullback b).obj Q ≅ Q₀),
+      m ≫ (Over.pullback b).map f = r ∧
+      RightFibrationPointwiseEquivalence (m ≫ (Over.pullback b).map g ≫ i.hom) ∧
+      f.left ≫ pullback.fst lTopArrowInitialEvalZero.{u}.left σ.left =
+        pullback.fst (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left ≫ lTopArrowFinalToArrowInitial.{u}.left ∧
+      g.left ≫ pullback.fst lTopOverInitialProj.{u} (lTopCartesianSpaceSection K) =
+        pullback.fst (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left ≫ lTopArrowFinalEvalZero.{u}.left ≫
+          (coefficientProjectionPointIso lTopOverInitialMarked.{u}).hom.left ≫
+          (MarkedSSet.markedCore lTopOverInitialMarked.{u}.left).ι := by
+  intro σ q T P Q Q₀ r hr
+  obtain ⟨f, g, hT, hf, hg, hfc, hgc⟩ := exists_arrowInitialPullback_matchedSpan σ
+  let U := Over.pullback b
+  have hP : rightFibrations P.hom := rightFibrations_lTopCanonicalSectionPairProj K
+  let : ((LTop.{u} : SSet.{u + 2}).op).Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  let : InnerFibration lTopMarkedFibration.{u}.hom.hom :=
+    isCartesianFibration_lTopMarkedFibration.{u}.innerFibration
+  let : lTopMarkedFibration.{u}.left.obj.Quasicategory := quasicategory_of_innerFibration lTopMarkedFibration.{u}.hom.hom
+  have hUnmarked : rightFibrations lTopOverInitialProj.{u} :=
+    (isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _)
+  have hQ : rightFibrations Q.hom := rightFibrations.pullback_snd _ _ hUnmarked
+  have hQ₀ : rightFibrations Q₀.hom := rightFibrations.pullback_snd _ _ hUnmarked
+  have hPull {A : Over (LTop.{u} : SSet.{u + 2}).op} (hA : rightFibrations A.hom) :
+      rightFibrations (U.obj A).hom := rightFibrations.pullback_snd _ _ hA
+  have hPullTriv {A C : Over (LTop.{u} : SSet.{u + 2}).op} {w : A ⟶ C}
+      (hw : trivialKanFibrations w.left) : trivialKanFibrations (U.map w).left := by
+    have h := HigherToposTheory.SimplicialSliceBaseChange.baseChangeMap_pullback b w
+    exact trivialKanFibrations.of_isPullback h.flip hw
+  let f' : U.obj T ⟶ U.obj P := U.map f
+  obtain ⟨e, he⟩ := exists_section_of_trivialKanFibrations (hPullTriv (w := f) hf)
+  let t : U.obj P ⟶ U.obj T := Over.homMk e (by
+    rw [← Over.w f', ← Category.assoc]; exact he ▸ Category.id_comp _)
+  have ht : t ≫ f' = 𝟙 _ := Over.OverMorphism.ext he
+  let m := r ≫ t
+  have hm : m ≫ f' = r := by rw [Category.assoc, ht, Category.comp_id]
+  have H : SimplicialHomotopicOver (m ≫ f') r := by
+    rw [hm]
+    refine ⟨simplicialHomotopyOfCylinder (fst R.left Δ[1] ≫ r.left)
+      (SSet.ι₀_fst_assoc _ _) (SSet.ι₁_fst_assoc _ _), ?_⟩
+    change (fst R.left Δ[1] ≫ r.left) ≫ (U.obj P).hom = _
+    rw [Category.assoc, Over.w r]
+  have hf' := rightFibrationPointwiseEquivalence_of_trivialKanFibrations (hPull hT) (hPull hP) (hPullTriv hf)
+  have hg' := rightFibrationPointwiseEquivalence_of_trivialKanFibrations (hPull hT) (hPull hQ) (hPullTriv hg)
+  have hm' : RightFibrationPointwiseEquivalence m :=
+    rightFibrationPointwiseEquivalence_of_sliceHomotopy_comp m f' r hR (hPull hT) (hPull hP) H hf' hr
+  let i : U.obj Q ≅ Q₀ := Over.isoMk
+    (pullbackLeftPullbackSndIso lTopOverInitialProj.{u} (lTopCartesianSpaceSection K) b)
+    (pullbackLeftPullbackSndIso_hom_snd _ _ _)
+  exact ⟨f, g, m, i, hm, rightFibrationPointwiseEquivalence_comp hR (hPull hT) hQ₀ hm'
+    (rightFibrationPointwiseEquivalence_comp (hPull hT) (hPull hQ) hQ₀ hg'
+      (rightFibrationPointwiseEquivalence_of_iso i)), hfc, hgc⟩
 
 end
 end HigherToposTheory.ToposShape

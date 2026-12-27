@@ -22,7 +22,8 @@ restriction on the entire represented source and compares with the pair
 over the canonical section on the original strict slice. Recharting the
 same marked evaluation gives a pointwise equivalence to the varying
 section pairs, whose arrow matches that same marked evaluation. The entire
-comparison also lifts to pairs with the fixed canonical section. -/
+comparison also lifts to pairs with the fixed canonical section and
+through the exact marked leg of the unmarked universal-section span. -/
 theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
     ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
       ClassifiesCartesianFibration (targetEval spaces.{0}) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
@@ -90,7 +91,15 @@ theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
               RightFibrationPointwiseEquivalence r ∧
               SimplicialHomotopicOver (r ≫ (Over.pullback b).map (lTopCanonicalSectionPairInclusion K)) f ∧
               SimplicialHomotopicOver (r ≫ (Over.pullback b).map (lTopCanonicalSectionPairArrow K))
-                (f ≫ (Over.pullback b).map (lTopSliceSectionPairArrow K)) := by
+                (f ≫ (Over.pullback b).map (lTopSliceSectionPairArrow K)) ∧
+              let m₀ := (coefficientProjectionPost (Δ[0] : SSet.{2}) lTopOverInitialMap.{0}).left
+              let T₀ := Over.mk (pullback.snd (lTopArrowFinalEvalZero.{0}.left ≫ m₀) c₀)
+              let T₁ := Over.mk (pullback.snd lTopOverInitialProj.{0} (lTopCartesianSpaceSection K))
+              let T₂ := Over.mk (pullback.snd lTopOverInitialProj.{0} (b ≫ lTopCartesianSpaceSection K))
+              ∃ (a : T₀ ⟶ Over.mk (pullback.snd p₀ c₀)) (g : T₀ ⟶ T₁)
+                (m : Q ⟶ (Over.pullback b).obj T₀) (i : (Over.pullback b).obj T₁ ≅ T₂),
+                m ≫ (Over.pullback b).map a = r ∧
+                RightFibrationPointwiseEquivalence (m ≫ (Over.pullback b).map g ≫ i.hom) := by
   obtain ⟨ψ, hψ, h⟩ := Examples.ActualSliceCompatibleOppositeTwoPoint.exists_actualSliceCompatibleOppositeEvaluation_twoPoint
   refine ⟨ψ, hψ, ?_⟩
   intro K C I A E a U B P i q x k k₀ b S Q χ D χ' Z Z' G W W' X ZL p QL j u
@@ -129,8 +138,10 @@ theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
     ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
   obtain ⟨rFixed, hrFixed, Hfixed⟩ := exists_fixedCanonicalSectionPair_comparison b K hQ _ hPair
   have Hproj := homotopicOver_postcompose Hfixed ((Over.pullback b).map (lTopSliceSectionPairArrow K))
+  obtain ⟨a, g', m₀, i₀, hLift, hUnmarked, _, _⟩ :=
+    exists_canonicalSectionPair_lift_to_universalSections b K hQ rFixed hrFixed
   refine ⟨m, c, g, e, d₀, s, hM, hProj, hs, hIdentity, J', m', r₁, r₂, n, hJ', hFinal,
-    hEval, H₂, H₁, hn, ρ, hPair, ?_, rFixed, hrFixed, Hfixed, ?_⟩
+    hEval, H₂, H₁, hn, ρ, hPair, ?_, rFixed, hrFixed, Hfixed, ?_, a, g', m₀, i₀, hLift, hUnmarked⟩
   · simpa only [Category.assoc, ← Functor.map_comp, lTopSliceSectionComparison_comp_arrow] using H
   · have hiArrow : (Over.pullback b).map (lTopCanonicalSectionPairInclusion K) ≫
         (Over.pullback b).map (lTopSliceSectionPairArrow K) =

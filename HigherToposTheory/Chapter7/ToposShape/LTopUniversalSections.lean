@@ -2973,23 +2973,30 @@ theorem rightFibrations_lTopArrowInitialEvalZero :
         lTopMarkedFibration.{u} rlp_lTopMarkedFibration.{u}))
     isArrowInitialCoeffVertex_of_edge
 
+set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- **Universal-sections zigzag for `lTopMarkedFibration` (Step C).**
-For any section `σ` of `Coeff_0(lTopMarkedFibration) ⟶ (LTop.{u}).op` with underlying section
-`σ_E := σ.left ≫ (coefficientProjectionPointIso _).hom.left ≫ (MarkedSSet.markedCore _).ι` of
-`lTopMarkedFibration.hom.hom`, the pullback of `lTopArrowInitialEvalZero` along `σ` is connected by
-a `RightFibrationZigzag` over `(LTop.{u}).op` to the pullback of the universal overcategory
-projection `lTopOverInitialProj : (Z_E)_{/ u₀} ⟶ Z_E` along `σ_E`. -/
-theorem rightFibrationZigzag_arrowInitialPullback_overInitial
+/-- A single span compares the marked arrows over the section with the unmarked
+universal overcategory. Both legs are trivial Kan fibrations and their
+projections retain the same chosen marked lift. -/
+theorem exists_arrowInitialPullback_matchedSpan
     (σ : Over.mk (𝟙 (LTop.{u} : SSet.{u + 2}).op) ⟶
       Over.mk (MarkedSSet.coefficientProjection (Δ[0] : SSet.{u + 2}) lTopMarkedFibration.{u})) :
-    let σ_E : (LTop.{u} : SSet.{u + 2}).op ⟶ lTopMarkedFibration.{u}.left.obj :=
-      σ.left ≫ (coefficientProjectionPointIso lTopMarkedFibration.{u}).hom.left ≫
-        (MarkedSSet.markedCore lTopMarkedFibration.{u}.left).ι
-    RightFibrationZigzag
-      (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left))
-      (Over.mk (pullback.snd lTopOverInitialProj.{u} σ_E)) := by
-  intro σ_E
+    let σ_E := σ.left ≫ (coefficientProjectionPointIso lTopMarkedFibration.{u}).hom.left ≫
+      (MarkedSSet.markedCore lTopMarkedFibration.{u}.left).ι
+    let q := (coefficientProjectionPost (Δ[0] : SSet.{u + 2}) lTopOverInitialMap.{u}).left
+    let T := Over.mk (pullback.snd (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left)
+    let P := Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left)
+    let Q := Over.mk (pullback.snd lTopOverInitialProj.{u} σ_E)
+    ∃ (f : T ⟶ P) (g : T ⟶ Q),
+      rightFibrations T.hom ∧
+      trivialKanFibrations f.left ∧ trivialKanFibrations g.left ∧
+      f.left ≫ pullback.fst lTopArrowInitialEvalZero.{u}.left σ.left =
+        pullback.fst (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left ≫ lTopArrowFinalToArrowInitial.{u}.left ∧
+      g.left ≫ pullback.fst lTopOverInitialProj.{u} σ_E =
+        pullback.fst (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left ≫ lTopArrowFinalEvalZero.{u}.left ≫
+          (coefficientProjectionPointIso lTopOverInitialMarked.{u}).hom.left ≫
+          (MarkedSSet.markedCore lTopOverInitialMarked.{u}.left).ι := by
+  intro σ_E q T P Q
   let S := (LTop.{u} : SSet.{u + 2}).op
   let Z := lTopMarkedFibration.{u}
   let Z' := lTopOverInitialMarked.{u}
@@ -3116,13 +3123,6 @@ theorem rightFibrationZigzag_arrowInitialPullback_overInitial
         (rightFibrations.of_isPullback isPullback_markedCoreMap_lTopOverInitial.flip
           ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _)))
         (rightFibrations.of_isIso _))
-  have hRF_E_init : rightFibrations (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left) :=
-    rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hRF_init_eval
-  have hRF_E_pt' : rightFibrations (pullback.snd qPost.left σ.left) :=
-    rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _) hRF_post
-  have hRF_E_fin : rightFibrations (pullback.snd (lTopArrowFinalEvalZero.{u}.left ≫ qPost.left) σ.left) :=
-    rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
-      (rightFibrations.comp_mem _ _ hRF_fin_eval hRF_post)
   let f1 : Over.mk (pullback.snd (lTopArrowFinalEvalZero.{u}.left ≫ qPost.left) σ.left) ⟶
       Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left) :=
     Over.homMk
@@ -3171,10 +3171,6 @@ theorem rightFibrationZigzag_arrowInitialPullback_overInitial
     rw [trivialKanFibrations_eq_rlp_monomorphisms]
     exact (MorphismProperty.monomorphisms SSet.{u + 2}).rlp.of_isPullback hPb_f2
       (trivialKanFibrations_eq_rlp_monomorphisms ▸ hTriv_f2_base)
-  have hPE1 : RightFibrationPointwiseEquivalence f1 :=
-    rightFibrationPointwiseEquivalence_of_trivialKanFibrations hRF_E_fin hRF_E_init hTriv_f1
-  have hPE2 : RightFibrationPointwiseEquivalence f2 :=
-    rightFibrationPointwiseEquivalence_of_trivialKanFibrations hRF_E_fin hRF_E_pt' hTriv_f2
   have hPb_pt' : IsPullback
       (pullback.fst qPost.left σ.left ≫ (coefficientProjectionPointIso Z').hom.left ≫
         (MarkedSSet.markedCore Z'.left).ι)
@@ -3194,12 +3190,51 @@ theorem rightFibrationZigzag_arrowInitialPullback_overInitial
     Over.isoMk hPb_pt'.isoPullback (by
       change hPb_pt'.isoPullback.hom ≫ pullback.snd lTopOverInitialProj.{u} σ_E = _
       exact hPb_pt'.isoPullback_hom_snd)
-  have hRF_end : rightFibrations (pullback.snd lTopOverInitialProj.{u} σ_E) :=
+  have ht : rightFibrations T.hom :=
     rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
+      (rightFibrations.comp_mem _ _ hRF_fin_eval hRF_post)
+  refine ⟨f1, f2 ≫ isoEnd.hom, ht, hTriv_f1, ?_, pullback.lift_fst _ _ _, ?_⟩
+  · rw [trivialKanFibrations_eq_rlp_monomorphisms]
+    exact (MorphismProperty.monomorphisms SSet.{u + 2}).rlp.comp_mem _ _
+      (trivialKanFibrations_eq_rlp_monomorphisms ▸ hTriv_f2)
+      (MorphismProperty.of_isIso _ ((Over.forget S).mapIso isoEnd).hom)
+  · change (f2.left ≫ hPb_pt'.isoPullback.hom) ≫ pullback.fst lTopOverInitialProj.{u} σ_E = _
+    rw [Category.assoc, hPb_pt'.isoPullback_hom_fst, ← Category.assoc f2.left]
+    rw [show f2.left ≫ pullback.fst qPost.left σ.left = _ from pullback.lift_fst _ _ _,
+      Category.assoc]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- **Universal-sections zigzag for `lTopMarkedFibration` (Step C).**
+For any section `σ` of `Coeff_0(lTopMarkedFibration) ⟶ (LTop.{u}).op` with underlying section
+`σ_E := σ.left ≫ (coefficientProjectionPointIso _).hom.left ≫ (MarkedSSet.markedCore _).ι` of
+`lTopMarkedFibration.hom.hom`, the pullback of `lTopArrowInitialEvalZero` along `σ` is connected by
+a `RightFibrationZigzag` over `(LTop.{u}).op` to the pullback of the universal overcategory
+projection `lTopOverInitialProj : (Z_E)_{/ u₀} ⟶ Z_E` along `σ_E`. -/
+theorem rightFibrationZigzag_arrowInitialPullback_overInitial
+    (σ : Over.mk (𝟙 (LTop.{u} : SSet.{u + 2}).op) ⟶
+      Over.mk (MarkedSSet.coefficientProjection (Δ[0] : SSet.{u + 2}) lTopMarkedFibration.{u})) :
+    let σ_E : (LTop.{u} : SSet.{u + 2}).op ⟶ lTopMarkedFibration.{u}.left.obj :=
+      σ.left ≫ (coefficientProjectionPointIso lTopMarkedFibration.{u}).hom.left ≫
+        (MarkedSSet.markedCore lTopMarkedFibration.{u}.left).ι
+    RightFibrationZigzag
+      (Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left))
+      (Over.mk (pullback.snd lTopOverInitialProj.{u} σ_E)) := by
+  intro σ_E
+  obtain ⟨f, g, hT, hf, hg, _, _⟩ := exists_arrowInitialPullback_matchedSpan σ
+  have hP : rightFibrations (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left) :=
+    rightFibrations.pullback_snd _ _ rightFibrations_lTopArrowInitialEvalZero.{u}
+  let : ((LTop.{u} : SSet.{u + 2}).op).Quasicategory := quasicategory_op
+  let : InnerFibration lTopMarkedFibration.{u}.hom.hom :=
+    isCartesianFibration_lTopMarkedFibration.{u}.innerFibration
+  let : lTopMarkedFibration.{u}.left.obj.Quasicategory :=
+    quasicategory_of_innerFibration lTopMarkedFibration.{u}.hom.hom
+  have hQ : rightFibrations (pullback.snd lTopOverInitialProj.{u} σ_E) :=
+    rightFibrations.pullback_snd _ _
       ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
-  exact ((RightFibrationZigzag.of_pointwise hRF_E_fin hRF_E_init f1 hPE1).symm.trans
-    (RightFibrationZigzag.of_pointwise hRF_E_fin hRF_E_pt' f2 hPE2)).trans
-      (RightFibrationZigzag.of_iso isoEnd hRF_end)
+  exact (RightFibrationZigzag.of_pointwise hT hP f
+    (rightFibrationPointwiseEquivalence_of_trivialKanFibrations hT hP hf)).symm.trans
+    (RightFibrationZigzag.of_pointwise hT hQ g
+      (rightFibrationPointwiseEquivalence_of_trivialKanFibrations hT hQ hg))
 
 end
 
