@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ProOpenNestedCocones
+import HigherToposTheory.Chapter7.ProOpenChosenApexBaseChange
 import all Examples.ProOpenCollapseUnit
 import all Examples.ProOpenInverseImage
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
@@ -169,13 +169,16 @@ example (η : AdjunctionUnitTransformation (sheafPullback outer.inclusion)
       ∃ (hq : q.app (op ⦋0⦌) v = sheafValue (M.app (op ⦋0⦌) F) ⊤)
         (hr : (c ≫ r).app (op ⦋0⦌) v = sheafValue (L.app (op ⦋0⦌) F) ⊤)
         (H : SSet.Homotopy q (c ≫ r)),
+        IsColimitDiagram q ∧ IsColimitDiagram (c ≫ r) ∧
+        (simplicialRightConeDiagram.app J ▷ (Δ[1] : SSet.{1})) ≫ H.h =
+          (outer.ambientNeighborhoodUnit inner η F ⊤).h ∧
         HomotopyCategory.homMk ((SliceClassification.homEdge H v).ofEq hq hr) ≫
           HomotopyCategory.homMk (sheafValueMap (SliceClassification.homEdge α F) ⊤) = 𝟙 _ ∧
         ¬ Nonempty ((sheafSections F (primeOpen 3).1) _⦋0⦌) := by
-  obtain ⟨θ, α, -, -, hα, -, -⟩ := outer.exists_nestedPullbackComparison inner hη hζ hε
-  obtain ⟨q, r, hq, hr, H, -, -, -, -, -, h⟩ :=
-    outer.exists_chosenNestedApexCertificate inner (primeSheaf 2) ⊤ η hη α (hα _)
-  refine ⟨α, q, r, hq, hr, H, h, ?_⟩
+  obtain ⟨θ, α, -, -, -, -, -, hApex⟩ :=
+    outer.exists_nestedPullbackComparison_chosenApex inner hη hζ hε
+  obtain ⟨q, r, H, hq, hr, hqColim, hrColim, hH, h⟩ := hApex (primeSheaf 2) ⊤
+  refine ⟨α, q, r, hq, hr, H, hqColim, hrColim, hH, h, ?_⟩
   intro hs
   have hle := nonempty_sheafSections_openSubterminal_iff.1 hs
   have h₃ : outer.trace (primeOpen 3) = ⊤ :=
