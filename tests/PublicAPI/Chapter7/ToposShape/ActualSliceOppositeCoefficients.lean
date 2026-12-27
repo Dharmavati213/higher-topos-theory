@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceOppositeBase
+#check HigherToposTheory.ToposShape.actualSliceOppositeBase_classifier
+#check HigherToposTheory.ToposShape.rightFibrationZigzag_actualSliceOppositeSpacesCoefficients
