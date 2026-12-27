@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter4.OrdinaryCofibrantStrictification
+public import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
 public import HigherToposTheory.Chapter4.CoherentDiagramWeakEquivalence
 import all HigherToposTheory.Chapter4.CoherentDiagramWeakEquivalence
 public import HigherToposTheory.Chapter4.BifibrantDiagramNerves
@@ -270,6 +271,19 @@ theorem homotopic_of_bifibrantCover [HasColimitsOfSize.{u,u} A]
     (fun x ↦ ((bifibrant_iff _).1 (coherentOf_selected p x)).1)
     q (fun j ↦ (hQ j).2) hY hq η hη
   exact homotopic_of_bifibrantReplacement hA p hQ i hi
+
+/-- For arbitrary ordinary indices, it suffices to give a bifibrant weak
+cover of the chosen strict weak fibrant replacement of the weighted output. -/
+theorem homotopic_of_bifibrantCover_of_weakFibrantReplacement
+    [HasLimitsOfSize.{u,u} A] [HasColimitsOfSize.{u,u} A]
+    (hA : IsSimplicialModelCategory.{u} A) (p : Base ⟶ modelBifibrantNerve.{u,v,w} A)
+    {Q : I ⥤ A}
+    (q : Q ⟶ (weakFibrantDiagramReplacement hA (cofibrantStrictification hA p).strict).target)
+    (hQ : ∀ j, IsCofibrant (Q.obj j) ∧ IsFibrant (Q.obj j))
+    (hq : ∀ j, WeakEquivalence (q.app j)) :
+    AreHomotopic p (bifibrantDiagramNerve (pointwiseBifibrantDiagram Q hQ)) := by
+  let r := weakFibrantDiagramReplacement hA (cofibrantStrictification hA p).strict
+  exact homotopic_of_bifibrantCover hA p q hQ r.fibrant hq r.η r.weakEquivalence
 
 end
 
