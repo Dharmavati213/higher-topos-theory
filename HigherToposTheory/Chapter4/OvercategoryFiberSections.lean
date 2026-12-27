@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter4.NaturalJoinMappingComparison
 public import HigherToposTheory.Chapter4.FatOvercategory
+import HigherToposTheory.Chapter2.RightMappingSpaces
 import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
 import HigherToposTheory.Chapter2.RelativeOvercategories
 public import HigherToposTheory.Chapter2.LeftFibrationTransportSquare
@@ -40,28 +41,15 @@ private abbrev apexProbes (p : K ⟶ C) (x : C _⦋0⦌) (T : SSet.{v}) :=
     simplicialJoinInl T K ≫ f = SSet.const x ∧ simplicialJoinInr T K ≫ f = p}
 
 private def apexFiberProbes (p : K ⟶ C) (x : C _⦋0⦌) (T : SSet.{v}) :
-    (T ⟶ apexFiber p x) ≃ apexProbes p x T where
-  toFun f :=
-    ⟨(simplicialOvercategoryHomEquiv p T (f ≫ pullback.fst _ _)).val, by
-      rw [← simplicialOvercategoryProjection_homEquiv, Category.assoc, pullback.condition,
-        ← Category.assoc, SSet.comp_const], (simplicialOvercategoryHomEquiv p T _).property⟩
-  invFun f := pullback.lift ((simplicialOvercategoryHomEquiv p T).symm ⟨f.val, f.property.2⟩)
-    (SSet.stdSimplex.isTerminalObj₀.from T) (by
-      rw [simplicialOvercategoryProjection_homEquiv, Equiv.apply_symm_apply, SSet.comp_const]
-      exact f.property.1)
-  left_inv f := pullback.hom_ext
-    (by rw [pullback.lift_fst, Equiv.symm_apply_apply]) (SSet.stdSimplex.isTerminalObj₀.hom_ext _ _)
-  right_inv f := by
-    apply Subtype.ext
-    dsimp only
-    rw [pullback.lift_fst, Equiv.apply_symm_apply]
+    (T ⟶ apexFiber p x) ≃ apexProbes p x T :=
+  (simplicialOvercategoryFiberHomEquiv p (pointMap x) T).trans <|
+    (Equiv.refl _).subtypeEquiv fun _ ↦ by simp only [Equiv.refl_apply, SSet.comp_const]
 
 private theorem apexFiberProbes_naturality (p : K ⟶ C) (x : C _⦋0⦌) {T U : SSet.{v}}
     (i : T ⟶ U) (f : U ⟶ apexFiber p x) :
     (apexFiberProbes p x T (i ≫ f)).val =
-      simplicialJoinBifunctor.map (i ×ₘ 𝟙 K) ≫ (apexFiberProbes p x U f).val := by
-  simp only [apexFiberProbes, Equiv.coe_fn_mk, Category.assoc]
-  exact simplicialOvercategoryHomEquiv_naturality p i _
+      simplicialJoinBifunctor.map (i ×ₘ 𝟙 K) ≫ (apexFiberProbes p x U f).val :=
+  simplicialOvercategoryFiberHomEquiv_naturality p (pointMap x) i f
 
 private def tensorPointIso (T : SSet.{v}) : T ⊗ (Δ[0] : SSet.{v}) ≅ T where
   hom := fst _ _
@@ -161,7 +149,12 @@ theorem overcategoryFiberJoinIso_change (p : K ⟶ C) (x : C _⦋0⦌)
     apexJoinHomEquiv_generic, apexJoinHomEquiv_generic]
   have hp : (apexFiberProbes q (F.app _ x) T (overcategoryApexFiberChange p x i F h)).val =
       simplicialJoinBifunctor.map (𝟙 T ×ₘ i) ≫ (apexFiberProbes p x T (𝟙 T)).val ≫ F := by
-    simp only [apexFiberProbes, Equiv.coe_fn_mk, Category.id_comp]
+    change (simplicialOvercategoryFiberHomEquiv q (pointMap (F.app _ x)) T
+      (overcategoryApexFiberChange p x i F h)).val =
+        simplicialJoinBifunctor.map (𝟙 T ×ₘ i) ≫
+          (simplicialOvercategoryFiberHomEquiv p (pointMap x) T (𝟙 T)).val ≫ F
+    rw [simplicialOvercategoryFiberHomEquiv_val, simplicialOvercategoryFiberHomEquiv_val,
+      Category.id_comp]
     rw [overcategoryApexFiberChange, fibreMapOfSquare_fst, simplicialOvercategoryHomEquiv_change]
   rw [hp]
   simp only [apexProbeUnitIso, Functor.mapIso_hom, Iso.prod_hom, Iso.refl_hom, tensorHom_id,
