@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Appendix.ProjectiveYonedaAmbientDerivedCounit
 import HigherToposTheory.Appendix.ProjectiveYonedaAmbientQuillenChain
+import HigherToposTheory.Chapter4.GeometricUniverseLift
 import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 import all HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
 import all HigherToposTheory.Appendix.ProjectiveYonedaUniverseTransport
@@ -138,8 +139,8 @@ private abbrev originalNerveLift :=
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual enriched Yoneda coefficients move between the two vertices. The weighted span
-gives a chain on the original carriers, and the equivalence of the original nerves gives a chain
-on their object presentations. The latter recovers an equivalence on the lifted original nerves. -/
+gives a chain on the original carriers. The ambient criterion also joins these carriers through
+their object presentations and recovers an equivalence of the original nerves. -/
 example : projectiveEndpoint.IsJoinedTo projectiveEndpoint ∧
     (∃ f : originalNerveLift ⟶ originalNerveLift, categoricalEquivalences f) ∧
     coefficients.app (op ⦋0⦌) (ULift.up (ULift.up source)) ≠
@@ -158,11 +159,12 @@ example : projectiveEndpoint.IsJoinedTo projectiveEndpoint ∧
   obtain ⟨qM, qN, eM, eN, _⟩ := hQuillen
   have hSimp := forgetIsSimplicialModel hP
   have hComb := (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1
-  have hLift := (exists_categoricalEquivalence_iff_isJoinedTo_liftObjects_of_combinatorial
+  have hAmbient := (exists_categoricalEquivalence_iff_isJoinedTo_of_combinatorial_in_ambient.{0, 1, 0, 0}
     hP hP hComb hComb).1 ⟨𝟙 _, categoricalEquivalences.of_isIso _⟩
+  obtain ⟨f, hf⟩ := hAmbient.exists_categoricalEquivalence
   exact ⟨isJoinedTo_of_localizedWeightedRealizations I T S g T S g hSimp hSimp loc hLoc
     ⟨qM, qN, eM, eN⟩,
-    SimplicialModelCat.exists_categoricalEquivalence_of_liftObjects_isJoinedTo.{0, 1, 1, 1} hLift,
+    ⟨(SSet.uliftFunctor.{1, 1}).map f, categoricalEquivalences_uliftFunctor_map hf⟩,
     hMove⟩
 
 -- Exercise the common-localization receiver with a target whose object and

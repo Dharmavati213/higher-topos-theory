@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Appendix.ProjectiveYonedaCommonModelChain
+import HigherToposTheory.Chapter4.GeometricUniverseLift
 
 /-!
 # Simplicial Quillen chains across object universes
@@ -64,5 +65,35 @@ theorem exists_categoricalEquivalence_iff_isJoinedTo_liftObjects_of_combinatoria
     (SimplicialModelCat.ofEnrichedOrdinaryModel N hN).isSimplicial loc hLoc ⟨qM, qN, hqM, hqN⟩
 
 end
+
+section SameAmbientUniverse
+
+variable {M N : Type (max (u + 1) v)}
+  [Category.{a} M] [EnrichedOrdinaryCategory SSet.{u} M] [ModelCategory M]
+  [Category.{b} N] [EnrichedOrdinaryCategory SSet.{u} N] [ModelCategory N]
+
+set_option backward.isDefEq.respectTransparency false in
+/-- In a common object universe containing the projective presheaves, the chain of HTT Remark
+A.3.7.7 joins the original carriers. The two weighted adjunctions give the middle span, and the
+enriched inclusions into the object presentations connect it to the original models. -/
+theorem exists_categoricalEquivalence_iff_isJoinedTo_of_combinatorial_in_ambient
+    (hM : IsSimplicialModelCategory.{u} M) (hN : IsSimplicialModelCategory.{u} N)
+    (hCombM : IsCombinatorialModelCategory.{u} M) (hCombN : IsCombinatorialModelCategory.{u} N) :
+    let A := SimplicialModelCat.ofEnrichedOrdinaryModel M hM
+    let B := SimplicialModelCat.ofEnrichedOrdinaryModel N hN
+    (∃ e : A.bifibrantNerve ⟶ B.bifibrantNerve, categoricalEquivalences e) ↔ A.IsJoinedTo B := by
+  dsimp only
+  refine ⟨?_, SimplicialModelCat.IsJoinedTo.exists_categoricalEquivalence⟩
+  rintro ⟨e, he⟩
+  let A := SimplicialModelCat.ofEnrichedOrdinaryModel M hM
+  let B := SimplicialModelCat.ofEnrichedOrdinaryModel N hN
+  have hSpan := (exists_categoricalEquivalence_iff_isJoinedTo_liftObjects_of_combinatorial
+    hM hN hCombM hCombN).1 ⟨(SSet.uliftFunctor.{max (u + 1) v, max (u + 1) v}).map e,
+      categoricalEquivalences_uliftFunctor_map he⟩
+  have hA := A.isQuillenEquivalentTo_sameUniverseLift.isJoinedTo
+  have hB := B.isQuillenEquivalentTo_sameUniverseLift.isJoinedTo
+  exact .trans _ _ _ hA (.trans _ _ _ hSpan (.symm _ _ hB))
+
+end SameAmbientUniverse
 
 end HigherToposTheory.ProjectiveYoneda

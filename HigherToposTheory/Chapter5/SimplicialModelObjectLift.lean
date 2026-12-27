@@ -13,7 +13,8 @@ bundled chain interface.
 
 public section
 
-open CategoryTheory EnrichedCategory HomotopicalAlgebra Limits SSet
+open CategoryTheory EnrichedCategory HomotopicalAlgebra Limits MonoidalCategory SSet
+open HigherToposTheory.SplitUniverseQuillen
 open HigherToposTheory.SplitUniverseQuillen.ObjectPresentation
 
 noncomputable section
@@ -34,7 +35,9 @@ attribute [local instance] model kanQuillenModelCategory kanQuillen_isMonoidalMo
 variable {C : Type v} [EnrichedCategory V C] [ModelCategory (U C)]
 
 set_option backward.isDefEq.respectTransparency false in
-private theorem isSimplicialModelCategory_objects (h : IsSimplicialModelCategory.{u} (U C)) :
+/-- Relabeling the objects preserves the representing tensors and cotensors and the
+enriched Hom pullback criterion in the transported model structure. -/
+theorem isSimplicialModelCategory_objects (h : IsSimplicialModelCategory.{u} (U C)) :
     IsSimplicialModelCategory.{u} (U (Objects.{a} C)) := by
   obtain ⟨⟨T⟩, ⟨S⟩, hGap⟩ := isEnrichedModelCategory_iff_pullbackComparison.1
     (isEnrichedModelCategory_iff_isSimplicialModelCategory.2 h)
@@ -75,6 +78,7 @@ namespace SimplicialModelCat
 
 /-- Place the objects of a simplicial model category in a larger universe, keeping its simplicial
 Homs and pulling back its three model classes. -/
+@[expose]
 def liftObjects (X : SimplicialModelCat.{u, v}) : SimplicialModelCat.{u, max v a} where
   carrier := Objects.{a} X.carrier
   model := SplitUniverseQuillen.ObjectPresentation.model X.carrier
@@ -97,6 +101,56 @@ theorem isQuillenEquivalentTo_liftObjects
   let A' := A.present.{u, v, w, a}
   exact ⟨map F, map G, ordinaryAdjunction adj, quillen q, ⟨A'.counit, A'.isIso_mate⟩,
     isEquivalence_leftDerived_quillen q hq⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Within one object universe, the original model is simplicially Quillen equivalent to its
+object presentation via the enriched inclusion and projection. -/
+theorem isQuillenEquivalentTo_sameUniverseLift (X : SimplicialModelCat.{u, v}) :
+    X.IsQuillenEquivalentTo (liftObjects.{u, v, v} X) := by
+  let F := up.{u, v, v} X.carrier
+  let G := down.{u, v, v} X.carrier
+  let : ModelCategory (U (Objects.{v} X.carrier)) := ObjectPresentation.model X.carrier
+  have hF {x y : U X.carrier} (f : x ⟶ y) : F.forget.map f = f := by
+    change ForgetEnrichment.homOf V (ForgetEnrichment.homTo V f ≫ 𝟙 _) = f
+    rw [Category.comp_id, ForgetEnrichment.homOf_homTo]
+  have hG {x y : U (Objects.{v} X.carrier)} (f : x ⟶ y) : G.forget.map f = f := by
+    change ForgetEnrichment.homOf V (ForgetEnrichment.homTo V f ≫ 𝟙 _) = f
+    rw [Category.comp_id, ForgetEnrichment.homOf_homTo]
+  let adj : F.forget ⊣ G.forget := CategoryTheory.Adjunction.mkOfHomEquiv
+    { homEquiv := fun _ _ ↦ Equiv.refl _
+      homEquiv_naturality_left_symm := by
+        intros
+        simp only [Equiv.refl_symm, hF]
+        rfl
+      homEquiv_naturality_right := by
+        intros
+        simp only [hG]
+        rfl }
+  have q : IsQuillenAdjunction adj := by
+    constructor
+    · intro _ _ i hi
+      rw [hF]
+      exact hi
+    · intro _ _ i hi
+      rw [hF]
+      exact hi
+  let A := EnrichedAdjunction.ofHomIso (F := F) (G := G) (fun _ _ ↦ Iso.refl _)
+    (by
+      intros
+      change (𝟙 _ ⊗ₘ 𝟙 _) ≫ _ = _ ≫ 𝟙 _
+      simp
+      rfl)
+    (by
+      intros
+      change (𝟙 _ ▷ _) ≫ _ = (_ ◁ 𝟙 _) ≫ _ ≫ 𝟙 _
+      simp
+      rfl)
+  have hq : q.leftDerived.IsEquivalence := by
+    apply q.left_isEquivalence_iff_criterion.2
+    intro _ _ _ _ f
+    simp only [adj, CategoryTheory.Adjunction.mkOfHomEquiv_homEquiv, Equiv.refl_symm]
+    exact ⟨fun h ↦ ⟨h.1⟩, fun h ↦ ⟨h.1⟩⟩
+  exact ⟨F, G, adj, q, ⟨A.counit, A.isIso_mate⟩, hq⟩
 
 /-- A chain on the presented models induces an equivalence between the original bifibrant nerves
 after placing both in the chain universe. -/
