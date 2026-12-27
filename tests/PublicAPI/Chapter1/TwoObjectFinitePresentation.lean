@@ -4,7 +4,9 @@ import HigherToposTheory
 
 -- HTT Example 1.2.14.3 (TwoObjectFinitePresentation)
 example : List Lean.Name :=
-  [ ``HigherToposTheory.TwoObjectFinitePresentation.directedSuspension
+  [ ``HigherToposTheory.TwoObjectFinitePresentation.finite_simplicialRightCone
+  , ``HigherToposTheory.TwoObjectFinitePresentation.joinZeroZeroToOne
+  , ``HigherToposTheory.TwoObjectFinitePresentation.directedSuspension
   , ``HigherToposTheory.TwoObjectFinitePresentation.directedSuspensionMap
   , ``HigherToposTheory.TwoObjectFinitePresentation.directedSuspensionFunctor
   , ``HigherToposTheory.TwoObjectFinitePresentation.directedSuspension_finite
