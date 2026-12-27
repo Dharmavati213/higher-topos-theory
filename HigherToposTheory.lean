@@ -3505,6 +3505,7 @@ public import HigherToposTheory.Chapter7.BoundedHypercoverInitiality
 public import HigherToposTheory.Chapter7.BoundedHypercoverProjectiveCofibrancy
 public import HigherToposTheory.Chapter7.BoundedHypercoverStrictCocone
 public import HigherToposTheory.Chapter7.BoundedSplitHypercover
+public import HigherToposTheory.Chapter7.CalibratedRationalOverconvergence
 public import HigherToposTheory.Chapter7.CalibratedValuationCellLike
 public import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
 public import HigherToposTheory.Chapter7.CalibratedValuationSpectrum
@@ -3786,6 +3787,7 @@ public import HigherToposTheory.Chapter7.RTopMembership
 public import HigherToposTheory.Chapter7.RTopMonomorphisms
 public import HigherToposTheory.Chapter7.RankOneAdditiveValuation
 public import HigherToposTheory.Chapter7.RankOneRationalTopology
+public import HigherToposTheory.Chapter7.RationalChartSheafRestriction
 public import HigherToposTheory.Chapter7.RationalFractionRelations
 public import HigherToposTheory.Chapter7.RationalFractionSpectrum
 public import HigherToposTheory.Chapter7.RationalSpectrumComparison
@@ -3873,6 +3875,7 @@ public import HigherToposTheory.Chapter7.VerdierRelativeLifting
 public import HigherToposTheory.Chapter7.VerdierSphereClasses
 public import HigherToposTheory.Chapter7.VerdierSphereCoordinates
 public import HigherToposTheory.Chapter7.WeakOrderPatterns
+public import HigherToposTheory.Chapter7.WideNeighborhoodSheafReadback
 public import HigherToposTheory.Chapter7.WielandAttachmentTopology
 public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
