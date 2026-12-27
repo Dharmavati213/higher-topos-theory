@@ -270,6 +270,56 @@ theorem exists_commonBifibrantCoefficients
     weightedDerivedCounit_of_presheafReflector K T S gM hM hCofM hBifM hP hLR hR hMgen,
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1 ((hMgen.comp_right e).trans hNgen.symm)⟩
 
+/-- The native-size comparison toward [HTT Remark A.3.7.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=930).
+The original bifibrant nerve equivalence determines a common small index and
+a simplicial left Bousfield localization of its projective presheaf model.
+The two weighted adjunctions are Quillen equivalences from this model, and
+their localized left derived functors compare under the equivalence induced
+by the specified nerve map. -/
+theorem exists_commonWeightedLocalization_of_nativeEquivalence
+    (TM : EnrichedTensors V M) (SM : EnrichedCotensors V M)
+    (TN : EnrichedTensors V N) (SN : EnrichedCotensors V N)
+    (hM : IsSimplicialModelCategory.{u} M) (hN : IsSimplicialModelCategory.{u} N)
+    (hCombM : IsCombinatorialModelCategory.{u} M) (hCombN : IsCombinatorialModelCategory.{u} N)
+    {e : BN (BifibrantCategory M) ⟶ BN (BifibrantCategory N)} (he : categoricalEquivalences e) :
+    let : IsLocallyPresentable.{u} M := hCombM.isLocallyPresentable
+    let : IsLocallyPresentable.{u} N := hCombN.isLocallyPresentable
+    ∃ (K : SSet.{u}) (_ : K.Quasicategory)
+      (gM : EnrichedFunctor V (Idx K) M) (gN : EnrichedFunctor V (Idx K) N)
+      (hCofM : ∀ x, IsCofibrant (gM.obj x)) (hCofN : ∀ x, IsCofibrant (gN.obj x))
+      (loc : LeftBousfieldLocalization (U (Pr (Idx K)))),
+      modelWeakEquivalences loc.model =
+        (realizationQuillenOnForgetEnrichment K TM SM gM hM hCofM).leftDerivedInverted ∧
+      modelWeakEquivalences loc.model =
+        (realizationQuillenOnForgetEnrichment K TN SN gN hN hCofN).leftDerivedInverted ∧
+      (letI := loc.model; IsCombinatorialModelCategory.{u} (U (Pr (Idx K)))) ∧
+      (letI := loc.model; IsSimplicialModelCategory.{u} (U (Pr (Idx K)))) ∧
+      (letI := loc.model; IsLeftProper (U (Pr (Idx K)))) ∧
+      (letI := loc.model
+       ∃ jM : IsQuillenAdjunction (realizationAdjunctionOnForgetEnrichment K TM SM gM),
+       ∃ jN : IsQuillenAdjunction (realizationAdjunctionOnForgetEnrichment K TN SN gN),
+         jM.leftDerived.IsEquivalence ∧ jN.leftDerived.IsEquivalence ∧
+           Nonempty (jM.leftDerived ⋙ (weightedTargetHomotopyEquivalence hM hN he).functor ≅
+             jN.leftDerived)) := by
+  let : IsLocallyPresentable.{u} M := hCombM.isLocallyPresentable
+  let : IsLocallyPresentable.{u} N := hCombN.isLocallyPresentable
+  obtain ⟨K, hK, gM, gN, hBifM, hBifN, hCofM, hCounit, hGenClass⟩ :=
+    exists_commonBifibrantCoefficients TM SM hM hN hCombM hCombN e
+  have hCofN (x) : IsCofibrant (gN.obj x) :=
+    (isCofibrant_forgetEnrichment_iff N _).1 (hBifN x).1
+  let qM := realizationQuillenOnForgetEnrichment K TM SM gM hM hCofM
+  let : IsIso qM.derivedAdjunction.counit := hCounit
+  let ff := qM.derivedAdjunction.fullyFaithfulROfIsIsoCounit
+  let : (BN (BifibrantCategory N)).Quasicategory :=
+    CombinatorialModelPresentability.bifibrantNerve_quasicategory N (forgetIsSimplicialModel hN)
+  have hGen := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hGenClass
+  have hPresN := isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial N
+    (isCombinatorialModelCategory_forgetEnrichment N hCombN) (forgetIsSimplicialModel hN)
+  obtain ⟨loc, hW₁, hW₂, hComb, hSimp, hProper, hEquivalences⟩ :=
+    exists_commonWeightedLocalization_of_generators K TM SM gM hM hCofM TN SN gN hN hCofN
+      hCombM hBifM hBifN hPresN he hGen ff.full ff.faithful
+  exact ⟨K, hK, gM, gN, hCofM, hCofN, loc, hW₁, hW₂, hComb, hSimp, hProper, hEquivalences⟩
+
 end CommonChoice
 
 end
