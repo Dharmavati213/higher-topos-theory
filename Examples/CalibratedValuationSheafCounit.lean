@@ -9,7 +9,8 @@ import HigherToposTheory.Chapter7.GaussPolynomialCompletion
 import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
-import HigherToposTheory.Chapter7.CalibratedRationalOverconvergence
+import HigherToposTheory.Chapter7.RationalChartSheafRestriction
+import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Topology.Sheaves.SheafOfFunctions
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
@@ -301,6 +302,35 @@ private theorem gaussChart_readback_contrasts :
   refine ⟨wideNeighborhoodReadback_of_overconvergent q η hgen hη _
     gaussCorestriction.continuous.isClosedMap (overconvergent_pullback q η hgen hη gaussTargetSheaf)
     rawChart (NoetherianSpace.isCompact _), gaussChart_rationalReadback_moving.2⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The subterminal has wide readback on the smaller chart, although its
+ambient readback at that very chart fails. The two systems of neighborhoods
+differ because the bounded origin refinement is removed by this restriction. -/
+private theorem gaussChart_localReadback_moving :
+    (∀ V : Opens rawChart, Nonempty (IsColimit (wideNeighborhoodReadback
+      (openChartMap (nativeMap gaussMap) rawChart)
+      (openChartRestriction rawChart setChartSheaf).presheaf V))) ∧
+      ¬ Nonempty (IsColimit
+        (wideNeighborhoodReadback (nativeMap gaussMap) setChartSheaf.presheaf rawChart)) := by
+  let p' := openChartMap (nativeMap gaussMap) rawChart
+  let G := (openChartRestriction rawChart setChartSheaf).presheaf
+  have get (V : Opens ↑((Opens.toTopCat (TopCat.of Fiber)).obj rawChart)) : Unique (G.obj (op V)) := by
+    let e := Opens.isOpenEmbedding (X := TopCat.of Fiber) rawChart
+    change Unique ((x : ↑(e.functor.obj V)) → PLift (x.val ∈ rawChart))
+    refine ⟨⟨fun x ↦ ?_⟩, fun s ↦ funext fun x ↦ Subsingleton.elim _ _⟩
+    have hx : x.val ∈ rawChart := by
+      obtain ⟨z, -, hz⟩ := x.property
+      rw [← hz]
+      exact z.property
+    exact ⟨hx⟩
+  refine ⟨fun V ↦ ?_, gaussChart_wideReadback_moving.2⟩
+  let top : WideNeighborhoods p' V := ⟨⊤, fun _ _ ↦ Opens.mem_top _⟩
+  refine ⟨Types.FilteredColimit.isColimitOf' _ _ (fun s ↦ ?_) (fun W a b _ ↦ ?_)⟩
+  · refine ⟨op top, (get ⊤).default, ?_⟩
+    exact ((get V).uniq s).trans ((get V).uniq _).symm
+  · have e : a = b := ((get W.unop.val).uniq a).trans ((get W.unop.val).uniq b).symm
+    exact ⟨W, 𝟙 W, congrArg _ e⟩
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
