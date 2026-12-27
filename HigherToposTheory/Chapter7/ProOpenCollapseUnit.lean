@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.ProOpenInverseImage
+public import HigherToposTheory.Chapter5.AdjunctionUnitComparison
 
 import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 import all HigherToposTheory.Chapter4.KappaSmallColimitStableSubcategory
@@ -18,6 +19,7 @@ import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
 import all HigherToposTheory.Chapter7.SheafKSheafEquivalence
 
 import all HigherToposTheory.Chapter5.AdjunctionUnitComparison
+import all HigherToposTheory.Chapter6.AdjunctionCounits
 import all HigherToposTheory.Chapter7.MonotoneCollage
 import all HigherToposTheory.Chapter6.SheafPlusCounitMate
 import HigherToposTheory.Chapter4.PointwiseKanExtensionCocartesian
@@ -1299,5 +1301,113 @@ theorem exists_pullbackNeighborhoodRestriction
   exact 𝓕.exists_actualNeighborhoodRestriction F (c.app (HomotopyCategory.mk F))
 
 end
+
+/-! ### Comparison of the coherent units -/
+
+open SliceClassification (homEdge homEdge_yoneda)
+
+set_option backward.isDefEq.respectTransparency false in
+private noncomputable def restrictedCompactOpenUnit :
+    SSet.Homotopy (a (X := X)) ((a (X := X) ≫ 𝓕.LC) ≫ 𝓕.RC) :=
+  simplicialHomotopyOfCylinder ((a (X := X) ▷ (Δ[1] : SSet.{u + 1})) ≫ 𝓕.compactOpenUnit.h)
+    (by rw [SSet.ι₀_comp_assoc, 𝓕.compactOpenUnit.h₀, Category.comp_id])
+    (by rw [SSet.ι₁_comp_assoc, 𝓕.compactOpenUnit.h₁, Category.assoc])
+
+private noncomputable def restrictedSheafUnit
+    (η : AdjunctionUnitTransformation 𝓕.L 𝓕.R) :
+    SSet.Homotopy (a (X := X)) ((𝓕.L ≫ 𝓕.b) ≫ 𝓕.RC) :=
+  simplicialHomotopyOfCylinder (η.h ≫ a (X := X))
+    (by rw [← Category.assoc, η.h₀, Category.id_comp])
+    (by rw [← Category.assoc, η.h₁, Category.assoc, 𝓕.sheafDirectImage_coherentSheafRestriction,
+      Category.assoc])
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem restrictedCompactOpenUnit_eval
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+    homEdge 𝓕.restrictedCompactOpenUnit F =
+      𝓕.compactOpenUnit.component ((a (X := X)).app (op ⦋0⦌) F) := by
+  apply Edge.ext
+  apply SSet.yonedaEquiv.symm.injective
+  rw [homEdge_yoneda, AdjunctionUnitTransformation.component_yoneda]
+  exact vertexEvaluation_whiskerRight _ _ _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem restrictedSheafUnit_eval
+    (η : AdjunctionUnitTransformation 𝓕.L 𝓕.R)
+    (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+    homMk (homEdge (𝓕.restrictedSheafUnit η) F) =
+      (mapHomotopyCategory (a (X := X))).map (homMk (η.component F)) ≫
+        (eqToHom 𝓕.rightAdjointSquare).app (HomotopyCategory.mk (𝓕.L.app (op ⦋0⦌) F)) := by
+  rw [mapHomotopyCategory_map_homMk, eqToHom_app]
+  have he : ((η.component F).map (a (X := X))).edge = (homEdge (𝓕.restrictedSheafUnit η) F).edge := by
+    apply SSet.yonedaEquiv.symm.injective
+    rw [homEdge_yoneda, Edge.map_edge, ← SSet.yonedaEquiv_symm_comp,
+      AdjunctionUnitTransformation.component_yoneda]
+    exact (vertexEvaluation_postcomp _ _ _).symm
+  have h := eqToHom_homMk_eqToHom _ _ he rfl
+    (Functor.congr_obj 𝓕.rightAdjointSquare (HomotopyCategory.mk (𝓕.L.app (op ⦋0⦌) F)))
+  rw [eqToHom_refl, Category.id_comp] at h
+  exact h.symm
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_coherentPullbackUnitComparison
+    (η : AdjunctionUnitTransformation 𝓕.L 𝓕.R) (hη : η.IsUnit) :
+    ∃ α : SSet.Homotopy (a (X := X) ≫ 𝓕.LC) (𝓕.L ≫ 𝓕.b),
+      natTransHom 𝓕.restrictedCompactOpenUnit ≫
+        natTransHom (SliceClassification.homotopyPostcomp 𝓕.RC α) =
+        natTransHom (𝓕.restrictedSheafUnit η) ∧
+      IsIso (natTransHom α) ∧ ∀ F, IsIso (homMk (homEdge α F)) := by
+  have hu := 𝓕.compactOpenUnit_isUnit.bijective_natTransWhiskerRight (a (X := X)) rfl
+    (𝓕.L ≫ 𝓕.b) 𝓕.restrictedCompactOpenUnit rfl
+  obtain ⟨φ, hφ⟩ := hu.surjective (natTransHom (𝓕.restrictedSheafUnit η))
+  obtain ⟨α, rfl⟩ := exists_natTransHom_eq φ
+  have hφ' := natTransWhiskerRight_natTransHom 𝓕.RC rfl rfl α
+    (SliceClassification.homotopyPostcomp 𝓕.RC α) rfl
+  have hα : natTransHom 𝓕.restrictedCompactOpenUnit ≫
+      natTransHom (SliceClassification.homotopyPostcomp 𝓕.RC α) =
+        natTransHom (𝓕.restrictedSheafUnit η) := by
+    rw [← hφ']
+    exact hφ
+  refine ⟨α, hα, ?_⟩
+  obtain ⟨adj, adj', hAdj, hAdj', hIso⟩ := 𝓕.exists_pullbackUnitComparison η hη
+  have hF (F : (sheavesOfSpace X spaces.{u} : SSet.{u + 1}) _⦋0⦌) :
+      IsIso (homMk (homEdge α F)) := by
+    let x := (a (X := X)).app (op ⦋0⦌) F
+    let m := (pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)).app (HomotopyCategory.mk F)
+    have hAt := homMk_homEdge_comp_of_natTransHom_comp hα F
+    rw [𝓕.restrictedCompactOpenUnit_eval, SliceClassification.homEdge_homotopyPostcomp,
+      ← mapHomotopyCategory_map_homMk, 𝓕.restrictedSheafUnit_eval] at hAt
+    have hMate := adj_homEquiv_pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)
+      (HomotopyCategory.mk F)
+    rw [Adjunction.homEquiv_unit, hAdj' F] at hMate
+    change adj.unit.app (HomotopyCategory.mk x) ≫ (mapHomotopyCategory 𝓕.RC).map m =
+      (mapHomotopyCategory (a (X := X))).map (homMk (η.component F)) ≫ _ at hMate
+    rw [hAdj x] at hMate
+    have he : homMk (homEdge α F) = m :=
+      (𝓕.compactOpenUnit.bijective_component_comp 𝓕.compactOpenUnit_isUnit x
+        ((𝓕.L ≫ 𝓕.b).app (op ⦋0⦌) F)).injective (hAt.trans hMate.symm)
+    rw [he]
+    exact inferInstanceAs (IsIso ((pushPullTransform adj adj' (eqToHom 𝓕.rightAdjointSquare)).app _))
+  exact ⟨isIso_homMk_of_edge_eq _ _ rfl (SliceClassification.isIso_homMk_of_homEdge α hF), hF⟩
+
+/-- The compact-open comparison carries the prescribed units as coherent transformations
+of functors. The right-hand cylinder is the actual sheaf-pullback unit after compact-open
+restriction and transport along the strict direct-image square. -/
+theorem exists_pullbackUnitComparisonHomotopy
+    (η : AdjunctionUnitTransformation (sheafPullback 𝓕.inclusion)
+      (sheafDirectImage 𝓕.inclusion spaces.{u})) (hη : η.IsUnit) :
+    let A := coherentSheafRestriction X spaces.{u}
+    let B := coherentSheafRestriction 𝓕.core spaces.{u}
+    let L := sheafPullback 𝓕.inclusion
+    let R := 𝓕.compactOpenTrace
+    ∃ (β : SSet.Homotopy A ((A ≫ 𝓕.compactOpenExtension) ≫ R))
+      (γ : SSet.Homotopy A ((L ≫ B) ≫ R))
+      (α : SSet.Homotopy (A ≫ 𝓕.compactOpenExtension) (L ≫ B)),
+      β.h = (A ▷ (Δ[1] : SSet.{u + 1})) ≫ 𝓕.compactOpenUnit.h ∧
+      γ.h = η.h ≫ A ∧ IsIso (natTransHom α) ∧
+      natTransHom β ≫ natTransHom (SliceClassification.homotopyPostcomp R α) = natTransHom γ ∧
+      ∀ F, IsIso (homMk (SliceClassification.homEdge α F)) := by
+  obtain ⟨α, hα, hIso, hF⟩ := 𝓕.exists_coherentPullbackUnitComparison η hη
+  exact ⟨𝓕.restrictedCompactOpenUnit, 𝓕.restrictedSheafUnit η, α, rfl, rfl, hIso, hα, hF⟩
 
 end HigherToposTheory.ProOpenSheafRestriction.CompactOpenFilter

@@ -11,4 +11,5 @@ example : List Lean.Name :=
     ``compactOpenUnit, ``compactOpenUnit_isUnit, ``chosenPullbackUnitAtStage,
     ``collageLegAtStage, ``exists_pullbackUnitAtStages, ``exists_pullbackUnitAtNeighborhoods,
     ``Neighborhood, ``neighborhoodIncl, ``exists_neighborhoodCocone_restriction,
-    ``neighborhoodBase, ``neighborhoodChange, ``exists_pullbackNeighborhoodRestriction]
+    ``neighborhoodBase, ``neighborhoodChange, ``exists_pullbackNeighborhoodRestriction,
+    ``exists_pullbackUnitComparisonHomotopy]

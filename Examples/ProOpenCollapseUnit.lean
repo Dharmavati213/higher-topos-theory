@@ -6,6 +6,7 @@ import HigherToposTheory.Chapter7.ClosedSubtoposPullbackSheaves
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import HigherToposTheory.Chapter2.UndercategoryLeftFibration
 import all HigherToposTheory.Chapter7.CoherentSpaceSheaves
+import HigherToposTheory.Chapter6.AdjunctionCounits
 import Mathlib.RingTheory.Spectrum.Prime.Topology
 import HigherToposTheory.Chapter7.ProOpenCollapseUnit
 
@@ -168,5 +169,19 @@ example [Fact (Nat.Prime 2)]
   obtain ⟨e, he⟩ := hmap ⊤ K le_top
   exact ⟨q ⊤, q K, hq ⊤, hq K, ⟨e⟩,
     fun h ↦ trace_primeOpen_ne_top 2 (top_unique ((pullSections_iff 2 2 ⊤).1 h))⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The coherent comparison at the nonconstant `D(2)` subterminal is represented by an
+equivalence of compact-open sheaves over the core with its proper generic-point trace. -/
+example [Fact (Nat.Prime 2)]
+    (η : AdjunctionUnitTransformation (sheafPullback (liftedSpecZFilter 2).inclusion)
+      (sheafDirectImage (liftedSpecZFilter 2).inclusion spaces.{0})) (hη : η.IsUnit) :
+    let 𝓕 := liftedSpecZFilter 2
+    let F := primeSheaf 2
+    ∃ e : Edge ((coherentSheafRestriction SpecZ spaces.{0} ≫ 𝓕.compactOpenExtension).app (op ⦋0⦌) F)
+      ((sheafPullback 𝓕.inclusion ≫ coherentSheafRestriction 𝓕.core spaces.{0}).app (op ⦋0⦌) F),
+      IsIso (homMk e) ∧ (𝓕.trace (primeOpen 2)).1 ≠ ⊤ := by
+  obtain ⟨β, γ, α, hβ, hγ, hi, he, hF⟩ := (liftedSpecZFilter 2).exists_pullbackUnitComparisonHomotopy η hη
+  exact ⟨SliceClassification.homEdge α (primeSheaf 2), hF _, trace_primeOpen_ne_top 2⟩
 
 end HigherToposTheory.ProOpenSheafRestriction.CollapseUnitExamples
