@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter2.FiberFinalSubcomplex
+public import HigherToposTheory.Chapter4.FixedTargetSliceComparison
 public import HigherToposTheory.Chapter4.PointwiseKanExtensionExistence
 public import HigherToposTheory.Chapter5.SectionsOverFinitePosets
 import HigherToposTheory.Chapter2.ArrowBifibrations
@@ -372,7 +373,8 @@ theorem isColimitDiagram_linkEvaluation_diagrams
 
 end Links
 
-private def relativeLinkToArrowsFromFiber {C D : SSet.{v}} (F : C ⟶ D)
+/-- Compare the thin point right comma with the fixed-target fiber of the arrow family. -/
+def relativeLinkToArrowsFromFiber {C D : SSet.{v}} (F : C ⟶ D)
     (y : (Δ[0] : SSet.{v}) ⟶ D) : relativeLink F y ⟶ pullback (arrowsFromTarget F) y :=
   (isPullback_fiber F y).lift (pullback.fst _ _ ≫ overcategoryToFixedTargetArrowFiber y)
     (linkProjection F y) (by
@@ -390,6 +392,57 @@ private theorem isFinal_relativeLinkToArrowsFromFiber
   exact (SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence
     (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences f hf) a).2
       ((SimplicialMap.isHFinal_iff_isFinal a).2 ha)
+
+/-- The thin and arrow models have the same final stage vertex when the point comparison
+is surjective on vertices. -/
+theorem exists_finalRelativeLink_preimage {C D : SSet.{v}}
+    [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D) (y : D _⦋0⦌)
+    (hsurj : Function.Surjective ((overcategoryToFixedTargetArrowFiber (SSet.const y)).app (op ⦋0⦌)))
+    (w : (arrowsFrom F) _⦋0⦌) (hw : (arrowsFromTarget F).app (op ⦋0⦌) w = y)
+    (h : IsFiberFinal (arrowsFromTarget F) w) :
+    ∃ z : (relativeLink F (SSet.const y : Δ[0] ⟶ D)) _⦋0⦌, IsFinal _ z ∧
+      (relativeLinkToArrowsFromFiber F (SSet.const y)).app (op ⦋0⦌) z =
+        strictFiberVertex (arrowsFromTarget F) w hw := by
+  let b : (Δ[0] : SSet.{v}) ⟶ D := SSet.const y
+  let p := arrowsFromTarget F
+  let u := strictFiberVertex p w hw
+  let Q := (Δ[0] : SSet.{v})
+  let a : Q ⟶ pullback p b := SSet.const u
+  let square := isPullback_fiber F b
+  let s := overcategoryToFixedTargetArrowFiber b
+  let k := a ≫ pullback.map p b (arrowEndpoint D 1) b (pullback.fst _ _) (𝟙 _)
+      (𝟙 _) (Category.comp_id _) ((Category.comp_id _).trans (Category.id_comp _).symm)
+  obtain ⟨m, hm⟩ := hsurj (SSet.yonedaEquiv k)
+  have hm' : (SSet.const m : Q ⟶ simplicialOvercategory b) ≫ s = k := by
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+    exact hm
+  let c := a ≫ pullback.fst p b ≫ pullback.snd (arrowEndpoint D 0) F
+  have hmc : (SSet.const m : Q ⟶ simplicialOvercategory b) ≫ simplicialOvercategoryProjection b = c ≫ F := by
+    rw [← overcategoryToFixedTargetArrowFiber_source b, ← Category.assoc, hm']
+    dsimp only [k, c]
+    rw [Category.assoc, Category.assoc]
+    exact congrArg (a ≫ ·) square.w
+  let t := pullback.lift (SSet.const m : Q ⟶ simplicialOvercategory b) c hmc
+  have ht : t ≫ relativeLinkToArrowsFromFiber F b = a := by
+    apply square.hom_ext
+    · rw [Category.assoc, relativeLinkToArrowsFromFiber, square.lift_fst, ← Category.assoc,
+        pullback.lift_fst, hm']
+    · rw [Category.assoc, relativeLinkToArrowsFromFiber, square.lift_snd, pullback.lift_snd]
+  let z := SSet.yonedaEquiv t
+  have hz : (relativeLinkToArrowsFromFiber F b).app (op ⦋0⦌) z = u := by
+    simpa only [a, z, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const] using congrArg SSet.yonedaEquiv ht
+  have hE : categoricalEquivalences (relativeLinkToArrowsFromFiber F b) := categoricalEquivalences_link square
+  let : (relativeLink F b).Quasicategory := quasicategory_relativeLink F b
+  let : (pullback p b).Quasicategory := quasicategory_fiber F b
+  have hu : IsFinal _ u := (isFiberFinal_iff p hw).1 h
+  refine ⟨z, ?_, hz⟩
+  rw [← SimplicialMap.isHFinal_iff_isFinal]
+  apply (SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hE) z).1
+  rw [hz, SimplicialMap.isHFinal_iff_isFinal]
+  exact hu
+
 
 /-- The source of a fiber-final arrow is equivalent to the source of any final vertex of the
 corresponding point right comma. -/

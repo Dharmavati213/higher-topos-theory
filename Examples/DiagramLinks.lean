@@ -2,13 +2,14 @@ module
 
 import HigherToposTheory.Chapter5.DiagramLinks
 import HigherToposTheory.Chapter5.RepresentableRightFibrationAdjunction
+import HigherToposTheory.Chapter6.ClassifyingObjectCharacterization.Core
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 
 /-! Universal arrows over the walking arrow. -/
 
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory HigherToposTheory.PointwiseKanExtension
-open LeanFormalizations.Quasicategories (arrowEndpoint)
+open LeanFormalizations.Quasicategories (arrowEndpoint IsFinal)
 open scoped Simplicial
 
 namespace Examples.DiagramLinks
@@ -47,5 +48,25 @@ theorem exists_universalArrowFamily_walkingArrow :
   obtain ⟨z, hz, h⟩ := hFinal a
   obtain ⟨e⟩ := nonempty_iso_arrowSource_of_finalRelativeLink (𝟙 I) ht (hu a) h
   exact ⟨e ≪≫ eqToIso (congrArg HomotopyCategory.mk hz)⟩
+
+/-- Both stages of the universal family over the walking arrow have final thin
+comma vertices mapping to the actual selected arrows. -/
+theorem exists_thinFinalArrowFamily_walkingArrow :
+    let I : SSet.{0} := Δ[1]
+    ∃ k : I ⟶ arrowsFrom (𝟙 I),
+      k ≫ arrowsFromTarget (𝟙 I) = 𝟙 I ∧
+      ∀ (a : I _⦋0⦌)
+        (h : (arrowsFromTarget (𝟙 I)).app (op ⦋0⦌) (k.app (op ⦋0⦌) a) = a),
+        ∃ z : (relativeLink (𝟙 I) (SSet.const a : Δ[0] ⟶ I)) _⦋0⦌, IsFinal _ z ∧
+          (relativeLinkToArrowsFromFiber (𝟙 I) (SSet.const a)).app (op ⦋0⦌) z =
+            strictFiberVertex (arrowsFromTarget (𝟙 I)) (k.app (op ⦋0⦌) a) h := by
+  intro I
+  let : I.Quasicategory := quasicategory_stdSimplex 1
+  obtain ⟨k, hk, hf, _⟩ := exists_universalArrowFamily_walkingArrow
+  refine ⟨k, hk, fun a h ↦ exists_finalRelativeLink_preimage (𝟙 I) a ?_ _ h (hf a)⟩
+  let P (b : (Δ[0] : SSet.{0}) ⟶ I) :=
+    Function.Surjective ((overcategoryToFixedTargetArrowFiber b).app (op ⦋0⦌))
+  exact (congrArg P (SSet.yonedaEquiv_symm_zero a)).mp
+    (surjective_overcategoryToFixedTargetArrowFiber_vertex a)
 
 end Examples.DiagramLinks

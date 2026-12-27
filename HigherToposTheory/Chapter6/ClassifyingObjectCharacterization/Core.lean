@@ -556,6 +556,34 @@ theorem arrowVertexEquiv_fixedTargetSliceComparison {C : SSet.{v}} (z : C _⦋0�
   rw [simplicialOvercategoryVertexEquiv_apply_val, Equiv.symm_apply_apply]
   rfl
 
+/-- The comparison with the strict arrow fiber is surjective on vertices. -/
+theorem surjective_overcategoryToFixedTargetArrowFiber_vertex {D : SSet.{v}} (y : D _⦋0⦌) :
+    Function.Surjective ((overcategoryToFixedTargetArrowFiber (SSet.yonedaEquiv.symm y)).app (op ⦋0⦌)) := by
+  let p : (Δ[0] : SSet.{v}) ⟶ D := SSet.yonedaEquiv.symm y
+  let r := pullback.fst (arrowEndpoint D 1) p
+  intro t
+  let a := r.app (op ⦋0⦌) t
+  let f := arrowVertexEquiv D a
+  have hP : (SSet.yonedaEquiv.symm t ≫ r) ≫ arrowEndpoint D 1 = p := by
+    rw [Category.assoc, pullback.condition, ← Category.assoc]
+    exact congrArg (· ≫ p) (SSet.stdSimplex.isTerminalObj₀.hom_ext _ (𝟙 _)) |>.trans (Category.id_comp _)
+  have hy : (arrowEndpoint D 1).app (op ⦋0⦌) a = y := by
+    simpa only [a, p, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] using congrArg SSet.yonedaEquiv hP
+  have hf : stdSimplex.δ (0 : Fin 2) ≫ f = p := by
+    have h : SSet.yonedaEquiv.symm (arrowVertexEdge a).edge = f := by
+      rw [arrowVertexEdge_edge_eq, Equiv.symm_apply_apply]
+    rw [← h, (arrowVertexEdge a).δ_zero_yonedaEquiv_symm, hy]
+  let z := (overcategoryPointEdgeEquiv y).symm ⟨f, hf⟩
+  refine ⟨z, ?_⟩
+  apply SSet.yonedaEquiv.symm.injective
+  apply pullback.hom_ext
+  · apply SSet.yonedaEquiv.injective
+    apply (arrowVertexEquiv D).injective
+    simp only [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, ← ConcreteCategory.comp_apply,
+      ← NatTrans.comp_app, arrowVertexEquiv_fixedTargetSliceComparison]
+    rw [← overcategoryPointEdgeEquiv_apply_val, Equiv.apply_symm_apply]
+  · exact SSet.stdSimplex.isTerminalObj₀.hom_ext _ _
+
 set_option backward.isDefEq.respectTransparency false in
 /-- The join-to-fixed-target comparison is surjective on vertices. -/
 theorem overcategoryToFixedTargetArrowFiber_surjective_vertices
