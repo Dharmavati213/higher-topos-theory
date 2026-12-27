@@ -1,12 +1,15 @@
 module
 
 import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
+import all HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
 import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
 import HigherToposTheory.Appendix.ProjectiveYonedaCommonLocalization
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
+import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
 import HigherToposTheory.Chapter1.SimplicialHomotopyColimitRealization
 import HigherToposTheory.Chapter2.CoherentNerveEdge
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.CombinatorialModelPresentabilityComplete
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
 
@@ -299,6 +302,71 @@ example (hFull : walkingQuillen.rightDerived.Full) (hFaithful : walkingQuillen.r
     (e := 𝟙 nativeSpaces) (SSet.categoricalEquivalences.of_isIso _)
     (by rw [Category.comp_id]; exact AreHomotopic.refl _) hFull hFaithful
   exact ⟨loc, by rw [hW]; rfl⟩
+
+
+open EnrichedPresheafEmbeddingComplete PresheafModels
+
+private abbrev yoneda := enrichedYonedaEmbedding B
+private abbrev yonedaTensors : EnrichedTensors SSet.{0} P :=
+  EnrichedFunctorCategory.diagramTensors tensor
+private abbrev yonedaCotensors : EnrichedCotensors SSet.{0} P :=
+  EnrichedFunctorCategory.diagramCotensors cotensor
+
+private local instance : Limits.HasColimitsOfSize.{0, 0} P :=
+  EnrichedFunctorCategory.hasColimitsOfSize_of_cotensors cotensor
+
+private theorem yonedaSimplicialModel : IsSimplicialModelCategory.{0} P :=
+  (strictPresheafModel_isCombinatorial_leftProper_simplicial B).2.2
+
+private theorem yonedaBifibrant (x : B) : Bifibrant P (yoneda.obj x) :=
+  ⟨(isCofibrant_forgetEnrichment_iff P _).2 ((canonicalYoneda I).obj x).property.2.1,
+   (isFibrant_forgetEnrichment_iff P _).2 ((canonicalYoneda I).obj x).property.2.2⟩
+
+private theorem yonedaCofibrant (x : B) : IsCofibrant (yoneda.obj x) :=
+  (isCofibrant_forgetEnrichment_iff P _).1 (yonedaBifibrant x).1
+
+private theorem yonedaCoefficients :
+    projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant = projectiveYonedaDiagram I := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply EnrichedFunctor.ext SSet.{0} (fun _ ↦ rfl)
+  intro a b
+  change _ ≫ eqToHom _ = (_ ≫ _) ≫ 𝟙 _
+  simp only [eqToHom_refl, Category.comp_id]
+  rfl
+
+-- On the original moving Yoneda diagram, the weighted counit is invertible
+-- using the reflector inverse to the actual projective strictification.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    IsIso (realizationQuillenOnForgetEnrichment I yonedaTensors yonedaCotensors
+      yoneda yonedaSimplicialModel yonedaCofibrant).derivedAdjunction.counit ∧
+    (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up source) ≠
+      (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up target) := by
+  let h := realizationDerivedAdjunctionOnNerves I yonedaTensors yonedaCotensors
+    yoneda yonedaSimplicialModel yonedaCofibrant
+  let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory := h.targetQuasicategory
+  let : (projectivePresheafNerve I).Quasicategory := h.sourceQuasicategory
+  let s := projectiveYonedaStrictification I
+  have hs := projectiveYonedaStrictification_isCategoricalEquivalence I
+  obtain ⟨L, hsL, hLs⟩ :=
+    (categoricalEquivalences_iff_exists_inverse s).1 hs.categoricalEquivalences
+  have hsL := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hsL
+  have hLs := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hLs
+  refine ⟨weightedDerivedCounit_of_presheafReflector I yonedaTensors yonedaCotensors
+    yoneda yonedaSimplicialModel yonedaCofibrant yonedaBifibrant ?_
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id hLs hsL) ((SimplicialMap.isGeometricEquivalence_iff _).1 hs).1 ?_, ?_⟩
+  · exact isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial P
+      (isCombinatorialModelCategory_forgetEnrichment P
+        (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1)
+      (forgetIsSimplicialModel yonedaSimplicialModel)
+  · rw [yonedaCoefficients, ← projectiveYonedaDiagram_comp_strictification, Category.assoc]
+    simpa only [Category.comp_id] using (hsL.comp_left (projectiveYonedaDiagram I)).symm
+  · rw [yonedaCoefficients]
+    intro he
+    exact strictifiedEndpoints_distinct (congrArg (s.app (op ⦋0⦌)) he)
 
 end WeightedArrow
 

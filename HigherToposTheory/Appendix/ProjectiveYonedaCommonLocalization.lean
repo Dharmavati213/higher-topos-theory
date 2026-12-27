@@ -5,6 +5,7 @@ import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 public import HigherToposTheory.Chapter1.QuillenAdjunctionLocalization
 import HigherToposTheory.Chapter1.BousfieldLocalizationDerived
 import all HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
 import HigherToposTheory.Chapter5.CombinatorialModelPresentability
 import HigherToposTheory.Chapter5.DerivedQuillenHomotopyCategories
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
@@ -315,6 +316,68 @@ private theorem realizationLeftDerivedComparison
       (strictPresheafModel_isCombinatorial_leftProper_simplicial (Index K)).2.2)
     (forgetIsSimplicialModel hD) P hP Q hQ
   exact ⟨α⟩
+
+/-- HTT 5.5.1.1 (1) ⇒ (5), applied to the original bifibrant nerve.
+A coherent identification with the localized Yoneda generators identifies the actual
+weighted left derived functor with the reflector after strictification. Its right
+adjoint is the right adjoint of that reflector transported to the model localizations. -/
+theorem weightedDerivedCounit_of_presheafReflector
+    (T : EnrichedTensors SSet.{u} M) (S : EnrichedCotensors SSet.{u} M)
+    (g : EnrichedFunctor SSet.{u} (realizationSingularCategory K) M)
+    (hM : IsSimplicialModelCategory.{u} M)
+    (hg : ∀ x, IsCofibrant (g.obj x)) (hBif : ∀ x, Bifibrant M (g.obj x))
+    (hPresentable : IsPresentableQuasicategory.{u, u + 1}
+      (BN (BifibrantCategory M)))
+    {L : printedPresheaves K ⟶ BN (BifibrantCategory M)}
+    {R : BN (BifibrantCategory M) ⟶ printedPresheaves K}
+    (hAdj : letI := (realizationDerivedAdjunctionOnNerves K T S g hM hg).targetQuasicategory
+      IsQuasicategoryLeftAdjoint L R)
+    (hR : SimplicialMap.IsFullyFaithful R)
+    (hGenerators : letI := (realizationDerivedAdjunctionOnNerves K T S g hM hg).targetQuasicategory
+      AreHomotopic (projectiveYonedaCoefficientDiagram K g hBif) (printedYonedaEmbedding K ≫ L)) :
+    IsIso (realizationQuillenOnForgetEnrichment K T S g hM hg).derivedAdjunction.counit := by
+  let H := realizationDerivedAdjunctionOnNerves K T S g hM hg
+  let : (projectivePresheafNerve K).Quasicategory := H.sourceQuasicategory
+  let : (BN (BifibrantCategory M)).Quasicategory := H.targetQuasicategory
+  let s := projectiveYonedaStrictification K
+  have hs : categoricalEquivalences s :=
+    (projectiveYonedaStrictification_isCategoricalEquivalence K).categoricalEquivalences
+  let : (mapHomotopyCategory s).IsEquivalence :=
+    isEquivalence_hoFunctor_map_of_categoricalEquivalences hs
+  let : (printedPresheaves K).Quasicategory := functorSimplicialSet_quasicategory _ _
+  obtain ⟨f, hf⟩ := H.exists_isAssociatedLeft H.cocartesian
+  have hColimits : PresheafUniversalProperty.PreservesSmallColimits.{u} (s ≫ L) := by
+    intro J _ c hc
+    rw [← Category.assoc]
+    exact hAdj.isColimitDiagram_comp _ ((isColimitDiagram_comp_iff_of_categoricalEquivalences hs _).2 hc)
+  have h : AreHomotopic f (s ≫ L) := by
+    apply areHomotopic_realizationDerived_of_generators K T S g hM hg hBif hf hPresentable hColimits
+    rw [← Category.assoc, projectiveYonedaDiagram_comp_strictification]
+    exact hGenerators
+  obtain ⟨θ⟩ := homotopyCategoryComparison h
+  obtain ⟨a⟩ := realizationLeftDerivedComparison K T S g hM hg hf
+  obtain ⟨adj⟩ := hAdj.nonempty_adjunction
+  obtain ⟨ff⟩ := hR.ordinary
+  let := ff.full
+  let := ff.faithful
+  let q := realizationQuillenOnForgetEnrichment K T S g hM hg
+  let kP := bifibrantNerveToLocalization
+    (forgetIsSimplicialModel (E := EnrichedPresheaf SSet.{u} (realizationSingularCategory K))
+      (strictPresheafModel_isCombinatorial_leftProper_simplicial (realizationSingularCategory K)).2.2)
+  let kM := bifibrantNerveToLocalization (forgetIsSimplicialModel hM)
+  let α := a ≪≫ Functor.isoWhiskerRight
+    (θ ≪≫ IntervalCorrespondence.mapHomotopyCategoryCompIso s L) kM
+  let β : q.leftDerived ≅
+      ((kP.asEquivalence.inverse ⋙ mapHomotopyCategory s) ⋙ mapHomotopyCategory L) ⋙ kM :=
+    (Functor.isoWhiskerRight kP.asEquivalence.counitIso.symm q.leftDerived) ≪≫ Functor.associator _ _ _ ≪≫
+      Functor.isoWhiskerLeft kP.asEquivalence.inverse α ≪≫ (Functor.associator _ _ _).symm ≪≫
+      Functor.isoWhiskerRight (Functor.associator _ _ _).symm kM
+  let eP := kP.asEquivalence.symm.trans (mapHomotopyCategory s).asEquivalence
+  let reference := ((eP.toAdjunction.comp adj).comp kM.asEquivalence.toAdjunction).ofNatIsoLeft β.symm
+  let comparison := reference.rightAdjointUniq q.derivedAdjunction
+  let := Functor.Full.of_iso comparison
+  let := Functor.Faithful.of_iso comparison
+  exact q.derivedAdjunction.counit_isIso_of_R_fully_faithful
 
 /-- The ordinary equivalence induced by a categorical equivalence of the actual native targets. -/
 def weightedTargetHomotopyEquivalence {e : BN (BifibrantCategory M) ⟶ BN (BifibrantCategory N)}
