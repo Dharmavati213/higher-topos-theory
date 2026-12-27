@@ -10,9 +10,14 @@ public import HigherToposTheory.Chapter4.FiniteColimits
 public import HigherToposTheory.Chapter4.RelativeColimitBaseChange
 
 import all HigherToposTheory.Chapter1.SimplicialJoin
+import all HigherToposTheory.Chapter7.ProductFiniteLimits
 import HigherToposTheory.Chapter7.PointedGroupObjects
+import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
 import HigherToposTheory.Chapter4.CofinalUndercategories
 import HigherToposTheory.Chapter4.ConcreteJoin
+import HigherToposTheory.Chapter4.RightAnodynePushoutGluing
+import LeanFormalizations.Quasicategories.CofinalComposition
+import Mathlib.CategoryTheory.Limits.Constructions.LimitsOfProductsAndEqualizers
 import all HigherToposTheory.Chapter4.OppositeRelativeKanExtensions
 import all HigherToposTheory.Chapter4.RelativeColimitBaseChange
 import all HigherToposTheory.Chapter6.ArrowPullbacks
@@ -60,9 +65,11 @@ concerning [HTT Lemmas 7.3.3.4–7.3.3.5](https://www.math.ias.edu/~lurie/papers
   3-step repair keeping the original comma `T` and square `u × v` and gluing cofinality across
   the opposite pushout spans via `CofinalPushouts.isCofinal_of_isPushout_of_isCofinal` and
   `CofinalComposition.isCofinal_comp_iff` with neither a quasicategory hypothesis on `T` nor a
-  monicity assumption on `w`. (The same pushout-gluing pattern is used privately inside
-  `HigherToposTheory/Chapter7/ProductFiniteLimits.lean`; the present module exports all three
-  steps publicly, explicitly, and independently.)
+  monicity assumption on `w`. (This module consolidates the product/comma pipeline directly with
+  `HigherToposTheory/Chapter7/ProductFiniteLimits.lean`, `RightAnodynePushoutGluing`,
+  `LeanFormalizations.Quasicategories.CofinalComposition`, and
+  `FunctorFilteredColimits.admitsFiniteColimits_op_nerve`, while publicly exporting all three
+  steps of the repair interface together with the erratum witnesses.)
 
 ## Main Results
 
@@ -137,9 +144,8 @@ section CofinalPushoutRepair
 
 /-- `SSet.yonedaEquiv.symm x` coincides with `SSet.const x` on `Δ[0]`. -/
 theorem yonedaEquiv_symm_eq_const {X : SSet.{u}} (x : X _⦋0⦌) :
-    SSet.yonedaEquiv.symm x = (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) := by
-  apply SSet.yonedaEquiv.injective
-  rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_const]
+    SSet.yonedaEquiv.symm x = (SSet.const x : (Δ[0] : SSet.{u}) ⟶ X) :=
+  HigherToposTheory.yonedaEquiv_symm_eq_const x
 
 private theorem map_yonedaEquiv {X : SSet.{u}} {m n : SimplexCategory}
     (u : m ⟶ n) (f : stdSimplex.obj n ⟶ X) :
@@ -153,188 +159,46 @@ private theorem map_yonedaEquiv {X : SSet.{u}} {m n : SimplexCategory}
   rw [h1] at h
   exact h.symm.trans (SSet.yonedaEquiv_comp (stdSimplex.map u) f).symm
 
-private def opProdIso (A B : SSet.{u}) : (A ⊗ B).op ≅ A.op ⊗ B.op where
-  hom := lift (opFunctor.map (fst A B)) (opFunctor.map (snd A B))
-  inv :=
-    { app := fun _ ↦ TypeCat.ofHom id
-      naturality := fun _ _ _ ↦ rfl }
-  hom_inv_id := by
-    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x; rfl
-  inv_hom_id := by
-    apply SSet.hom_ext; intro d; apply ConcreteCategory.hom_ext; intro x; rfl
-
-private theorem mono_tensorHom {A A' B B' : SSet.{u}} (a : A ⟶ A') (b : B ⟶ B')
-    [Mono a] [Mono b] : Mono (a ⊗ₘ b) := by
-  rw [NatTrans.mono_iff_mono_app]
-  intro d
-  rw [CategoryTheory.mono_iff_injective]
-  intro ⟨x₁, y₁⟩ ⟨x₂, y₂⟩ h
-  have ha : Function.Injective (a.app d) :=
-    (CategoryTheory.mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance d)
-  have hb : Function.Injective (b.app d) :=
-    (CategoryTheory.mono_iff_injective _).1 ((NatTrans.mono_iff_mono_app _).1 inferInstance d)
-  exact Prod.ext (ha (congrArg Prod.fst h)) (hb (congrArg Prod.snd h))
-
-private theorem isInitial_prod_iff {X Y : SSet.{u}} (x : X _⦋0⦌) (y : Y _⦋0⦌) :
-    IsInitial (X ⊗ Y) (x, y) ↔ IsInitial X x ∧ IsInitial Y y := by
-  change IsFinal (X ⊗ Y).op (SSet.opObjEquiv.symm (x, y)) ↔
-    IsFinal X.op (SSet.opObjEquiv.symm x) ∧ IsFinal Y.op (SSet.opObjEquiv.symm y)
-  rw [← isFinal_prod_iff (SSet.opObjEquiv.symm x) (SSet.opObjEquiv.symm y)]
-  let e := opProdIso X Y
-  constructor
-  · intro h n f hf
-    have hf' : (f ≫ e.inv).app (op ⦋0⦌) (boundaryLastVertex n) =
-        SSet.opObjEquiv.symm (x, y) := by
-      change e.inv.app (op ⦋0⦌) (f.app (op ⦋0⦌) _) = _
-      rw [hf]; rfl
-    obtain ⟨g, hg⟩ := h n (f ≫ e.inv) hf'
-    refine ⟨g ≫ e.hom, ?_⟩
-    rw [← Category.assoc, hg, Category.assoc, Iso.inv_hom_id, Category.comp_id]
-  · intro h n f hf
-    have hf' : (f ≫ e.hom).app (op ⦋0⦌) (boundaryLastVertex n) =
-        (SSet.opObjEquiv.symm x, SSet.opObjEquiv.symm y) := by
-      change e.hom.app (op ⦋0⦌) (f.app (op ⦋0⦌) _) = _
-      rw [hf]; rfl
-    obtain ⟨g, hg⟩ := h n (f ≫ e.hom) hf'
-    refine ⟨g ≫ e.inv, ?_⟩
-    rw [← Category.assoc, hg, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-
-private theorem isInitial_eqToHom_idVertex {X : SSet.{u}} [X.Quasicategory] (x : X _⦋0⦌) :
-    IsInitial (simplicialUndercategory (SSet.yonedaEquiv.symm x))
-      (eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
-        (yonedaEquiv_symm_eq_const x).symm) (simplicialUndercategoryIdVertex x)) := by
-  have h : ∀ (p q : (Δ[0] : SSet.{u}) ⟶ X) (hpq : p = q)
-      (v : (simplicialUndercategory p) _⦋0⦌),
-      IsInitial (simplicialUndercategory p) v →
-      IsInitial (simplicialUndercategory q)
-        (eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌) hpq) v) := by
-    rintro p _ rfl v hv; exact hv
-  exact h _ _ (yonedaEquiv_symm_eq_const x).symm _ (isInitial_simplicialUndercategoryIdVertex x)
-
 /-! #### Step 1: Degreewise pushout decomposition of `T = K ×_{C × D} (C × D)_{(c,d)/}` -/
+
+end CofinalPushoutRepair
+
+end
+
+end HigherToposTheory.ProductBoundaryErratum
+
+end
+
+public section
+
+open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Opposite SSet
+open scoped Simplicial CategoryTheory.Prod
+open LeanFormalizations.Quasicategories
+  (IsFinal IsInitial IsLeftCofinal isInitial_iff_boundary isInitial_op_of_isFinal
+   boundaryFirstVertex boundaryLastVertex)
+
+namespace HigherToposTheory.ProductBoundaryErratum
+
+noncomputable section
+
+section CofinalPushoutRepairDecomp
 
 /-- **Step 1a (`@Yonoha`, `#3732#issuecomment-8045217902`).**
 The join-defined point undercategory of a product decomposes degreewise as the product of the
-point undercategories: `(C ⊗ D)_{(c, d)/} ≅ C_{c/} ⊗ D_{d/}`. -/
+point undercategories: `(C ⊗ D)_{(c, d)/} ≅ C_{c/} ⊗ D_{d/}`
+(reusing `HigherToposTheory.simplicialUndercategoryProdIso` from `ProductFiniteLimits`). -/
 def undercategoryProdIso {C D : SSet.{u}} (x : (C ⊗ D) _⦋0⦌) :
     simplicialUndercategory (SSet.yonedaEquiv.symm x) ≅
       simplicialUndercategory (SSet.yonedaEquiv.symm ((fst C D).app (op ⦋0⦌) x)) ⊗
-        simplicialUndercategory (SSet.yonedaEquiv.symm ((snd C D).app (op ⦋0⦌) x)) := by
-  let c : C _⦋0⦌ := (fst C D).app (op ⦋0⦌) x
-  let d : D _⦋0⦌ := (snd C D).app (op ⦋0⦌) x
-  have hc : SSet.yonedaEquiv.symm x ≫ fst C D = SSet.yonedaEquiv.symm c := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  have hd : SSet.yonedaEquiv.symm x ≫ snd C D = SSet.yonedaEquiv.symm d := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  let homL := simplicialUndercategoryChange (SSet.yonedaEquiv.symm x)
-    (r := SSet.yonedaEquiv.symm c) (𝟙 (Δ[0] : SSet.{u})) (fst C D) (by rw [Category.id_comp, hc])
-  let homR := simplicialUndercategoryChange (SSet.yonedaEquiv.symm x)
-    (r := SSet.yonedaEquiv.symm d) (𝟙 (Δ[0] : SSet.{u})) (snd C D) (by rw [Category.id_comp, hd])
-  let invMap : simplicialUndercategory (SSet.yonedaEquiv.symm c) ⊗
-      simplicialUndercategory (SSet.yonedaEquiv.symm d) ⟶
-      simplicialUndercategory (SSet.yonedaEquiv.symm x) :=
-    (simplicialUndercategoryHomEquiv _ _).symm
-      ⟨lift
-        ((simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm c) _ (fst _ _)).val)
-        ((simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm d) _ (snd _ _)).val), by
-        apply CartesianMonoidalCategory.hom_ext
-        · rw [Category.assoc, lift_fst,
-            (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm c) _ (fst _ _)).property, hc]
-        · rw [Category.assoc, lift_snd,
-            (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm d) _ (snd _ _)).property, hd]⟩
-  refine
-    { hom := lift homL homR
-      inv := invMap
-      hom_inv_id := ?_
-      inv_hom_id := ?_ }
-  · apply (simplicialUndercategoryHomEquiv _ _).injective
-    apply Subtype.ext
-    rw [simplicialUndercategoryHomEquiv_naturality]
-    dsimp only [invMap]
-    rw [Equiv.apply_symm_apply]
-    apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, lift_fst, ← simplicialUndercategoryHomEquiv_naturality, lift_fst]
-      have h := simplicialUndercategoryHomEquiv_change
-        (SSet.yonedaEquiv.symm x) (r := SSet.yonedaEquiv.symm c) (𝟙 (Δ[0] : SSet.{u})) (fst C D)
-        (by rw [Category.id_comp, hc]) (𝟙 _)
-      simpa only [homL, Category.id_comp, ← prod_id, CategoryTheory.Functor.map_id] using h
-    · rw [Category.assoc, lift_snd, ← simplicialUndercategoryHomEquiv_naturality, lift_snd]
-      have h := simplicialUndercategoryHomEquiv_change
-        (SSet.yonedaEquiv.symm x) (r := SSet.yonedaEquiv.symm d) (𝟙 (Δ[0] : SSet.{u})) (snd C D)
-        (by rw [Category.id_comp, hd]) (𝟙 _)
-      simpa only [homR, Category.id_comp, ← prod_id, CategoryTheory.Functor.map_id] using h
-  · apply CartesianMonoidalCategory.hom_ext
-    · rw [Category.assoc, lift_fst, Category.id_comp]
-      apply (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm c) _).injective
-      apply Subtype.ext
-      have h := simplicialUndercategoryHomEquiv_change
-        (SSet.yonedaEquiv.symm x) (r := SSet.yonedaEquiv.symm c) (𝟙 (Δ[0] : SSet.{u})) (fst C D)
-        (by rw [Category.id_comp, hc]) invMap
-      rw [show invMap ≫ homL = invMap ≫ simplicialUndercategoryChange _ _ _ _ from rfl, h]
-      simp only [← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
-      dsimp only [invMap]
-      rw [Equiv.apply_symm_apply, lift_fst]
-    · rw [Category.assoc, lift_snd, Category.id_comp]
-      apply (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm d) _).injective
-      apply Subtype.ext
-      have h := simplicialUndercategoryHomEquiv_change
-        (SSet.yonedaEquiv.symm x) (r := SSet.yonedaEquiv.symm d) (𝟙 (Δ[0] : SSet.{u})) (snd C D)
-        (by rw [Category.id_comp, hd]) invMap
-      rw [show invMap ≫ homR = invMap ≫ simplicialUndercategoryChange _ _ _ _ from rfl, h]
-      simp only [← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
-      dsimp only [invMap]
-      rw [Equiv.apply_symm_apply, lift_snd]
+        simplicialUndercategory (SSet.yonedaEquiv.symm ((snd C D).app (op ⦋0⦌) x)) :=
+  HigherToposTheory.simplicialUndercategoryProdIso x
 
 theorem undercategoryProdIso_hom_proj {C D : SSet.{u}} (x : (C ⊗ D) _⦋0⦌) :
     (undercategoryProdIso x).hom ≫
         (simplicialUndercategoryProjection (SSet.yonedaEquiv.symm ((fst C D).app (op ⦋0⦌) x)) ⊗ₘ
           simplicialUndercategoryProjection (SSet.yonedaEquiv.symm ((snd C D).app (op ⦋0⦌) x))) =
-      simplicialUndercategoryProjection (SSet.yonedaEquiv.symm x) := by
-  have hc : SSet.yonedaEquiv.symm x ≫ fst C D =
-      SSet.yonedaEquiv.symm ((fst C D).app (op ⦋0⦌) x) := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  have hd : SSet.yonedaEquiv.symm x ≫ snd C D =
-      SSet.yonedaEquiv.symm ((snd C D).app (op ⦋0⦌) x) := by
-    apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
-  apply CartesianMonoidalCategory.hom_ext
-  · dsimp only [undercategoryProdIso]
-    rw [Category.assoc, tensorHom_fst, lift_fst_assoc, simplicialUndercategoryProjection_homEquiv]
-    have h := simplicialUndercategoryHomEquiv_change
-      (SSet.yonedaEquiv.symm x) (r := SSet.yonedaEquiv.symm ((fst C D).app (op ⦋0⦌) x))
-      (𝟙 (Δ[0] : SSet.{u})) (fst C D) (by rw [Category.id_comp, hc]) (𝟙 _)
-    rw [Category.id_comp] at h
-    rw [h]
-    simp only [← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
-    rw [← Category.assoc, ← simplicialUndercategoryProjection_homEquiv, Category.id_comp]
-  · dsimp only [undercategoryProdIso]
-    rw [Category.assoc, tensorHom_snd, lift_snd_assoc, simplicialUndercategoryProjection_homEquiv]
-    have h := simplicialUndercategoryHomEquiv_change
-      (SSet.yonedaEquiv.symm x) (r := SSet.yonedaEquiv.symm ((snd C D).app (op ⦋0⦌) x))
-      (𝟙 (Δ[0] : SSet.{u})) (snd C D) (by rw [Category.id_comp, hd]) (𝟙 _)
-    rw [Category.id_comp] at h
-    rw [h]
-    simp only [← prod_id, CategoryTheory.Functor.map_id, Category.id_comp]
-    rw [← Category.assoc, ← simplicialUndercategoryProjection_homEquiv, Category.id_comp]
-
-private theorem undercategoryProdIso_inv_homEquiv {C D T : SSet.{u}}
-    (x : (C ⊗ D) _⦋0⦌)
-    (g₁ : T ⟶ simplicialUndercategory (SSet.yonedaEquiv.symm ((fst C D).app (op ⦋0⦌) x)))
-    (g₂ : T ⟶ simplicialUndercategory (SSet.yonedaEquiv.symm ((snd C D).app (op ⦋0⦌) x))) :
-    (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm x) T
-      (lift g₁ g₂ ≫ (undercategoryProdIso x).inv)).val =
-      lift
-        (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm ((fst C D).app (op ⦋0⦌) x)) T g₁).val
-        (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm ((snd C D).app (op ⦋0⦌) x)) T g₂).val := by
-  rw [simplicialUndercategoryHomEquiv_naturality]
-  dsimp only [undercategoryProdIso]
-  rw [Equiv.apply_symm_apply]
-  apply CartesianMonoidalCategory.hom_ext
-  · rw [Category.assoc, lift_fst, lift_fst, ← simplicialUndercategoryHomEquiv_naturality, lift_fst]
-  · rw [Category.assoc, lift_snd, lift_snd, ← simplicialUndercategoryHomEquiv_naturality, lift_snd]
+      simplicialUndercategoryProjection (SSet.yonedaEquiv.symm x) :=
+  HigherToposTheory.simplicialUndercategoryProdIso_hom_proj x
 
 /-- The simplicial union subcomplex `(C₀_{c/} ⊗ D_{d/}) ∪ (C_{c/} ⊗ D₀_{d/})` inside
 `C_{c/} ⊗ D_{d/}`. -/
@@ -352,7 +216,7 @@ abbrev boundaryCommaSubcomplex {C D : SSet.{u}} (c : C _⦋0⦌) (d : D _⦋0⦌
 
 /-- **Step 1b (`@Yonoha`, `#3732#issuecomment-8045217902`).**
 `boundaryCommaSubcomplex c d` is the pushout `(C₀_{c/} ⊗ D_{d/}) ∐_{C₀_{c/} ⊗ D₀_{d/}} (C_{c/} ⊗ D₀_{d/})`
-along monomorphism legs. -/
+along monomorphism legs (reusing `HigherToposTheory.isPushout_boundaryCoLinkSubcomplex`). -/
 theorem isPushout_boundaryCommaSubcomplex {C D : SSet.{u}} (c : C _⦋0⦌) (d : D _⦋0⦌) :
     let U := simplicialUndercategory (SSet.yonedaEquiv.symm c)
     let V := simplicialUndercategory (SSet.yonedaEquiv.symm d)
@@ -363,180 +227,42 @@ theorem isPushout_boundaryCommaSubcomplex {C D : SSet.{u}} (c : C _⦋0⦌) (d :
     let Q := boundaryCommaSubcomplex c d
     IsPushout (𝟙 U₀ ⊗ₘ iV) (iU ⊗ₘ 𝟙 V₀)
       (Q.lift (iU ⊗ₘ 𝟙 V) le_sup_left)
-      (Q.lift (𝟙 U ⊗ₘ iV) le_sup_right) := by
-  intro U V U₀ V₀ iU iV Q
-  have : Mono iU := inferInstance
-  have : Mono iV := inferInstance
-  have : Mono (iU ⊗ₘ 𝟙 V) := mono_tensorHom iU (𝟙 V)
-  have : Mono (𝟙 U ⊗ₘ iV) := mono_tensorHom (𝟙 U) iV
-  have hcomp : (𝟙 U₀ ⊗ₘ iV) ≫ (iU ⊗ₘ 𝟙 V) = iU ⊗ₘ iV := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp [Category.assoc]
-  have hcomm : (𝟙 U₀ ⊗ₘ iV) ≫ (iU ⊗ₘ 𝟙 V) = (iU ⊗ₘ 𝟙 V₀) ≫ (𝟙 U ⊗ₘ iV) := by
-    apply CartesianMonoidalCategory.hom_ext <;> simp [Category.assoc]
-  have : Mono ((𝟙 U₀ ⊗ₘ iV) ≫ (iU ⊗ₘ 𝟙 V)) := by
-    rw [hcomp]; exact mono_tensorHom iU iV
-  have hinf : SSet.Subcomplex.range (iU ⊗ₘ 𝟙 V) ⊓ SSet.Subcomplex.range (𝟙 U ⊗ₘ iV) =
-      SSet.Subcomplex.range ((𝟙 U₀ ⊗ₘ iV) ≫ (iU ⊗ₘ 𝟙 V)) := by
-    rw [hcomp]
-    ext d' ⟨uz, vz⟩
-    change ((uz, vz) ∈ (SSet.Subcomplex.range (iU ⊗ₘ 𝟙 V)).obj d' ∧
-        (uz, vz) ∈ (SSet.Subcomplex.range (𝟙 U ⊗ₘ iV)).obj d') ↔
-      (uz, vz) ∈ (SSet.Subcomplex.range (iU ⊗ₘ iV)).obj d'
-    simp only [Subfunctor.range_obj]
-    constructor
-    · rintro ⟨⟨⟨u₀, v₁⟩, h1⟩, ⟨⟨u₁, v₀⟩, h2⟩⟩
-      change (iU.app d' u₀, v₁) = (uz, vz) at h1
-      change (u₁, iV.app d' v₀) = (uz, vz) at h2
-      have h1' : iU.app d' u₀ = uz := congrArg Prod.fst h1
-      have h2' : iV.app d' v₀ = vz := congrArg Prod.snd h2
-      refine ⟨(u₀, v₀), ?_⟩
-      change (iU.app d' u₀, iV.app d' v₀) = (uz, vz)
-      exact Prod.ext h1' h2'
-    · rintro ⟨⟨u₀, v₀⟩, h⟩
-      refine ⟨⟨(u₀, iV.app d' v₀), h⟩, ⟨(iU.app d' u₀, v₀), h⟩⟩
-  exact SSet.Subcomplex.isPushout_of_range_sup_inf ⟨hcomm⟩ rfl hinf
+      (Q.lift (𝟙 U ⊗ₘ iV) le_sup_right) :=
+  HigherToposTheory.isPushout_boundaryCoLinkSubcomplex c d
 
 /-- **Step 1c (`@Yonoha`, `#3732#issuecomment-8045217902`).**
 The literal pointwise Kan-extension comma `T = K ×_{C × D} (C × D)_{x/}` is isomorphic to the
-pushout subcomplex `(C₀_{c/} ⊗ D_{d/}) ∐_{C₀_{c/} ⊗ D₀_{d/}} (C_{c/} ⊗ D₀_{d/})`. -/
+pushout subcomplex `(C₀_{c/} ⊗ D_{d/}) ∐_{C₀_{c/} ⊗ D₀_{d/}} (C_{c/} ⊗ D₀_{d/})`
+(reusing `HigherToposTheory.boundaryCoLinkIso` from `ProductFiniteLimits`). -/
 def boundaryCommaIso {C D : SSet.{u}} (x : (C ⊗ D) _⦋0⦌) :
     (boundaryCommaSubcomplex ((fst C D).app (op ⦋0⦌) x) ((snd C D).app (op ⦋0⦌) x) : SSet.{u}) ≅
       PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
-        (SSet.yonedaEquiv.symm x) := by
-  let c : C _⦋0⦌ := (fst C D).app (op ⦋0⦌) x
-  let d : D _⦋0⦌ := (snd C D).app (op ⦋0⦌) x
-  let U := simplicialUndercategory (SSet.yonedaEquiv.symm c)
-  let V := simplicialUndercategory (SSet.yonedaEquiv.symm d)
-  let pU : U ⟶ C := simplicialUndercategoryProjection (SSet.yonedaEquiv.symm c)
-  let pV : V ⟶ D := simplicialUndercategoryProjection (SSet.yonedaEquiv.symm d)
-  let pCD := simplicialUndercategoryProjection (SSet.yonedaEquiv.symm x)
-  let U₀ := PointwiseKanExtension.relativeCoLink (finalObjectsSubcategory C).ι (SSet.yonedaEquiv.symm c)
-  let V₀ := PointwiseKanExtension.relativeCoLink (finalObjectsSubcategory D).ι (SSet.yonedaEquiv.symm d)
-  let iU : U₀ ⟶ U := pullback.fst _ _
-  let iV : V₀ ⟶ V := pullback.fst _ _
-  let Q := boundaryCommaSubcomplex c d
-  let e := undercategoryProdIso x
-  have hQ_mem : ∀ (d' : SimplexCategoryᵒᵖ) (z : (U ⊗ V).obj d'),
-      z ∈ Q.obj d' ↔ (pU ⊗ₘ pV).app d' z ∈ (productFinalBoundary C D).obj d' := by
-    intro d' ⟨u, v⟩
-    change (u, v) ∈ (SSet.Subcomplex.range (iU ⊗ₘ 𝟙 V)).obj d' ∨
-        (u, v) ∈ (SSet.Subcomplex.range (𝟙 U ⊗ₘ iV)).obj d' ↔
-      (pU.app d' u, pV.app d' v) ∈
-        (SSet.Subcomplex.range ((finalObjectsSubcategory C).ι ⊗ₘ 𝟙 D)).obj d' ∨
-      (pU.app d' u, pV.app d' v) ∈
-        (SSet.Subcomplex.range (𝟙 C ⊗ₘ (finalObjectsSubcategory D).ι)).obj d'
-    simp only [Subfunctor.range_obj]
-    constructor
-    · rintro (⟨⟨u₀, v₁⟩, h⟩ | ⟨⟨u₁, v₀⟩, h⟩)
-      · left
-        have hu : iU.app d' u₀ = u := congrArg Prod.fst h
-        refine ⟨((pullback.snd pU (finalObjectsSubcategory C).ι).app d' u₀, pV.app d' v),
-          Prod.ext ?_ rfl⟩
-        have hcond := ConcreteCategory.congr_hom (NatTrans.congr_app
-          (pullback.condition (f := pU) (g := (finalObjectsSubcategory C).ι)) d') u₀
-        change (finalObjectsSubcategory C).ι.app d' _ = pU.app d' u
-        rw [← hu]
-        exact hcond.symm
-      · right
-        have hv : iV.app d' v₀ = v := congrArg Prod.snd h
-        refine ⟨(pU.app d' u, (pullback.snd pV (finalObjectsSubcategory D).ι).app d' v₀),
-          Prod.ext rfl ?_⟩
-        have hcond := ConcreteCategory.congr_hom (NatTrans.congr_app
-          (pullback.condition (f := pV) (g := (finalObjectsSubcategory D).ι)) d') v₀
-        change (finalObjectsSubcategory D).ι.app d' _ = pV.app d' v
-        rw [← hv]
-        exact hcond.symm
-    · rintro (⟨⟨c₀, d₁⟩, h⟩ | ⟨⟨c₁, d₀⟩, h⟩)
-      · left
-        have hc : (finalObjectsSubcategory C).ι.app d' c₀ = pU.app d' u := congrArg Prod.fst h
-        have hpu_mem : pU.app d' u ∈ (finalObjectsSubcategory C).obj d' := by
-          rw [← hc]; exact c₀.2
-        let uMap : (stdSimplex.obj (unop d') : SSet.{u}) ⟶ U := SSet.yonedaEquiv.symm u
-        let cMap : (stdSimplex.obj (unop d') : SSet.{u}) ⟶ (finalObjectsSubcategory C : SSet.{u}) :=
-          SSet.yonedaEquiv.symm ⟨pU.app d' u, hpu_mem⟩
-        have huc : uMap ≫ pU = cMap ≫ (finalObjectsSubcategory C).ι := by
-          apply SSet.yonedaEquiv.injective
-          rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
-            Equiv.apply_symm_apply]
-          rfl
-        let u₀ : U₀.obj d' := SSet.yonedaEquiv (pullback.lift uMap cMap huc)
-        refine ⟨(u₀, v), Prod.ext ?_ rfl⟩
-        change iU.app d' u₀ = u
-        have hi : iU.app d' u₀ = SSet.yonedaEquiv (pullback.lift uMap cMap huc ≫ iU) :=
-          (SSet.yonedaEquiv_comp _ _).symm
-        rw [hi, pullback.lift_fst, Equiv.apply_symm_apply]
-      · right
-        have hd : (finalObjectsSubcategory D).ι.app d' d₀ = pV.app d' v := congrArg Prod.snd h
-        have hpv_mem : pV.app d' v ∈ (finalObjectsSubcategory D).obj d' := by
-          rw [← hd]; exact d₀.2
-        let vMap : (stdSimplex.obj (unop d') : SSet.{u}) ⟶ V := SSet.yonedaEquiv.symm v
-        let dMap : (stdSimplex.obj (unop d') : SSet.{u}) ⟶ (finalObjectsSubcategory D : SSet.{u}) :=
-          SSet.yonedaEquiv.symm ⟨pV.app d' v, hpv_mem⟩
-        have hvd : vMap ≫ pV = dMap ≫ (finalObjectsSubcategory D).ι := by
-          apply SSet.yonedaEquiv.injective
-          rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply,
-            Equiv.apply_symm_apply]
-          rfl
-        let v₀ : V₀.obj d' := SSet.yonedaEquiv (pullback.lift vMap dMap hvd)
-        refine ⟨(u, v₀), Prod.ext rfl ?_⟩
-        change iV.app d' v₀ = v
-        have hi : iV.app d' v₀ = SSet.yonedaEquiv (pullback.lift vMap dMap hvd ≫ iV) :=
-          (SSet.yonedaEquiv_comp _ _).symm
-        rw [hi, pullback.lift_fst, Equiv.apply_symm_apply]
-  have he_proj_inv : e.inv ≫ pCD = pU ⊗ₘ pV := by
-    rw [Iso.inv_comp_eq]
-    exact (undercategoryProdIso_hom_proj x).symm
-  let toBdry : (Q : SSet.{u}) ⟶ (productFinalBoundary C D : SSet.{u}) :=
-    (productFinalBoundary C D).lift (Q.ι ≫ (pU ⊗ₘ pV)) (by
-      rintro d' _ ⟨z, rfl⟩
-      exact (hQ_mem d' z.1).1 z.2)
-  have hHomCond : (Q.ι ≫ e.inv) ≫ pCD = toBdry ≫ (productFinalBoundary C D).ι := by
-    rw [Category.assoc, he_proj_inv]
-    exact (SSet.Subcomplex.lift_ι _ _).symm
-  let homMap : (Q : SSet.{u}) ⟶ PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
-      (SSet.yonedaEquiv.symm x) :=
-    pullback.lift (Q.ι ≫ e.inv) toBdry hHomCond
-  let invMap : PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
-      (SSet.yonedaEquiv.symm x) ⟶ (Q : SSet.{u}) :=
-    Q.lift (pullback.fst pCD (productFinalBoundary C D).ι ≫ e.hom) (by
-      rintro d' _ ⟨z, rfl⟩
-      rw [hQ_mem d']
-      have hcond := ConcreteCategory.congr_hom (NatTrans.congr_app
-        (pullback.condition (f := pCD) (g := (productFinalBoundary C D).ι)) d') z
-      have hproj := ConcreteCategory.congr_hom (NatTrans.congr_app
-        (undercategoryProdIso_hom_proj x) d')
-        ((pullback.fst pCD (productFinalBoundary C D).ι).app d' z)
-      have h1 : (pU ⊗ₘ pV).app d' ((pullback.fst pCD (productFinalBoundary C D).ι ≫ e.hom).app d' z) =
-          pCD.app d' ((pullback.fst pCD (productFinalBoundary C D).ι).app d' z) := hproj
-      rw [h1]
-      change (pCD.app d' ((pullback.fst pCD (productFinalBoundary C D).ι).app d' z)) ∈ _
-      rw [show pCD.app d' ((pullback.fst pCD (productFinalBoundary C D).ι).app d' z) =
-          (productFinalBoundary C D).ι.app d' ((pullback.snd pCD (productFinalBoundary C D).ι).app d' z)
-          from hcond]
-      exact ((pullback.snd pCD (productFinalBoundary C D).ι).app d' z).2)
-  have hinv_ι : invMap ≫ Q.ι = pullback.fst pCD (productFinalBoundary C D).ι ≫ e.hom :=
-    SSet.Subcomplex.lift_ι _ _
-  have htoBdry_ι : toBdry ≫ (productFinalBoundary C D).ι = Q.ι ≫ (pU ⊗ₘ pV) :=
-    SSet.Subcomplex.lift_ι _ _
-  refine
-    { hom := homMap
-      inv := invMap
-      hom_inv_id := ?_
-      inv_hom_id := ?_ }
-  · apply (cancel_mono Q.ι).1
-    rw [Category.assoc, hinv_ι, ← Category.assoc]
-    dsimp only [homMap]
-    rw [pullback.lift_fst, Category.assoc, Iso.inv_hom_id, Category.comp_id, Category.id_comp]
-  · apply pullback.hom_ext
-    · rw [Category.assoc]
-      dsimp only [homMap]
-      rw [pullback.lift_fst, ← Category.assoc, hinv_ι,
-        Category.assoc, Iso.hom_inv_id, Category.comp_id, Category.id_comp]
-    · apply (cancel_mono (productFinalBoundary C D).ι).1
-      rw [Category.assoc, Category.assoc]
-      dsimp only [homMap]
-      rw [pullback.lift_snd_assoc, htoBdry_ι, ← Category.assoc, hinv_ι, Category.assoc,
-        undercategoryProdIso_hom_proj x, pullback.condition, Category.id_comp]
+        (SSet.yonedaEquiv.symm x) :=
+  HigherToposTheory.boundaryCoLinkIso x
+
+end CofinalPushoutRepairDecomp
+
+end
+
+end HigherToposTheory.ProductBoundaryErratum
+
+end
+
+@[expose] public section
+
+open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory Opposite SSet
+open scoped Simplicial CategoryTheory.Prod
+open LeanFormalizations.Quasicategories
+  (IsFinal IsInitial IsLeftCofinal isInitial_iff_boundary isInitial_op_of_isFinal
+   boundaryFirstVertex boundaryLastVertex)
+
+namespace HigherToposTheory.ProductBoundaryErratum
+
+noncomputable section
+
+set_option backward.isDefEq.respectTransparency false
+
+section CofinalPushoutRepair
 
 /-! #### Explicit construction of the cospan map `w : Λ[2, 2] ⟶ T` and its three span arms -/
 
@@ -948,7 +674,7 @@ theorem cospanToBoundaryComma_coLinkEvaluation {C D : SSet.{u}}
     congr 1
     congr 1
     congr 1
-    dsimp only [boundaryCommaIso]
+    dsimp only [boundaryCommaIso, HigherToposTheory.boundaryCoLinkIso]
     exact pullback.lift_fst _ _ _
   let f_cospan : simplicialJoinBifunctor.obj ((Δ[0] : SSet.{u}), (horn 2 (2 : Fin 3) : SSet.{u})) ⟶
       (Δ[1] : SSet.{u}) ⊗ Δ[1] := cospanConeProductIso.hom
@@ -1095,7 +821,8 @@ theorem cospanToBoundaryComma_coLinkEvaluation {C D : SSet.{u}}
       · rw [Category.assoc, tensorHom_fst, lift_fst_assoc, Category.assoc,
           pullback.lift_fst, lift_fst]
       · rw [Category.assoc, tensorHom_snd, Category.comp_id, lift_snd, lift_snd]
-    rw [← Category.assoc (cospanLeftArmToComma u v hu), hlift, undercategoryProdIso_inv_homEquiv]
+    rw [← Category.assoc (cospanLeftArmToComma u v hu), hlift, undercategoryProdIso,
+      HigherToposTheory.simplicialUndercategoryProdIso_inv_homEquiv]
     apply CartesianMonoidalCategory.hom_ext
     · rw [lift_fst, simplicialUndercategoryHomEquiv_naturality]
       dsimp only [edgeToUndercategoryPoint]
@@ -1131,7 +858,8 @@ theorem cospanToBoundaryComma_coLinkEvaluation {C D : SSet.{u}}
       · rw [Category.assoc, tensorHom_fst, Category.comp_id, lift_fst, lift_fst]
       · rw [Category.assoc, tensorHom_snd, lift_snd_assoc, Category.assoc,
           pullback.lift_fst, lift_snd]
-    rw [← Category.assoc (cospanRightArmToComma u v hv), hlift, undercategoryProdIso_inv_homEquiv]
+    rw [← Category.assoc (cospanRightArmToComma u v hv), hlift, undercategoryProdIso,
+      HigherToposTheory.simplicialUndercategoryProdIso_inv_homEquiv]
     apply CartesianMonoidalCategory.hom_ext
     · rw [lift_fst]
       dsimp only [edgeToUndercategoryArrow]
@@ -1161,110 +889,26 @@ theorem cospanToBoundaryComma_coLinkEvaluation {C D : SSet.{u}}
 Every vertex of the relative comma `C₀_{c/}` is final in `C_{c/}` (by
 `HigherToposTheory.isFinal_simplicialUndercategory_of_isFinal_projection`), so `C₀_{c/}` fills
 every positive-dimensional boundary `∂Δ[n + 1] ⟶ C₀_{c/}`; in particular every vertex of `C₀_{c/}`
-is initial in `C₀_{c/}`. -/
+is initial in `C₀_{c/}` (reusing `HigherToposTheory.isInitial_relativeCoLink_finalObjects`). -/
 theorem isInitial_relativeCoLink_finalObjects {C : SSet.{u}} (c : C _⦋0⦌)
     (u₀ : (PointwiseKanExtension.relativeCoLink (finalObjectsSubcategory C).ι
       (SSet.yonedaEquiv.symm c)) _⦋0⦌) :
     IsInitial
       (PointwiseKanExtension.relativeCoLink (finalObjectsSubcategory C).ι
-        (SSet.yonedaEquiv.symm c)) u₀ := by
-  rw [isInitial_iff_boundary]
-  intro n f _
-  let U := simplicialUndercategory (SSet.yonedaEquiv.symm c)
-  let pU : U ⟶ C := simplicialUndercategoryProjection (SSet.yonedaEquiv.symm c)
-  let iU : PointwiseKanExtension.relativeCoLink (finalObjectsSubcategory C).ι
-      (SSet.yonedaEquiv.symm c) ⟶ U := pullback.fst pU (finalObjectsSubcategory C).ι
-  let lastU : U _⦋0⦌ := (f ≫ iU).app (op ⦋0⦌) (boundaryLastVertex n)
-  have hlast_fin_C : IsFinal C (pU.app (op ⦋0⦌) lastU) := by
-    have hcond := ConcreteCategory.congr_hom (NatTrans.congr_app
-      (pullback.condition (f := pU) (g := (finalObjectsSubcategory C).ι)) (op ⦋0⦌))
-      (f.app (op ⦋0⦌) (boundaryLastVertex n))
-    change pU.app (op ⦋0⦌) (iU.app (op ⦋0⦌) (f.app (op ⦋0⦌) (boundaryLastVertex n))) = _ at hcond
-    have hmem := ((pullback.snd pU (finalObjectsSubcategory C).ι).app (op ⦋0⦌)
-      (f.app (op ⦋0⦌) (boundaryLastVertex n))).2
-    rw [mem_fullSubcategory_obj_zero, stronglyFinal_iff_isFinal] at hmem
-    change IsFinal C (pU.app (op ⦋0⦌) (iU.app (op ⦋0⦌) (f.app (op ⦋0⦌) (boundaryLastVertex n))))
-    rw [hcond]
-    exact hmem
-  have hlast_fin_U : IsFinal U lastU :=
-    isFinal_simplicialUndercategory_of_isFinal_projection (SSet.yonedaEquiv.symm c) lastU hlast_fin_C
-  obtain ⟨gU, hgU⟩ := hlast_fin_U n (f ≫ iU) rfl
-  have hgU_range : SSet.Subcomplex.range (gU ≫ pU) ≤ finalObjectsSubcategory C := by
-    apply range_le_fullSubcategory_of_vertices
-    intro v
-    have hv_mem : v ∈ (SSet.boundary (n + 1) : (Δ[n + 1] : SSet.{u}).Subcomplex).obj (op ⦋0⦌) := by
-      rw [SSet.boundary_obj_eq_univ 0 (n + 1) (by omega)]
-      exact Set.mem_univ v
-    have hv_eq : (gU ≫ pU).app (op ⦋0⦌) v =
-        (f ≫ pullback.snd pU (finalObjectsSubcategory C).ι ≫ (finalObjectsSubcategory C).ι).app
-          (op ⦋0⦌) ⟨v, hv_mem⟩ := by
-      have h1 := ConcreteCategory.congr_hom (NatTrans.congr_app hgU (op ⦋0⦌)) ⟨v, hv_mem⟩
-      have h2 := ConcreteCategory.congr_hom (NatTrans.congr_app
-        (pullback.condition (f := pU) (g := (finalObjectsSubcategory C).ι)) (op ⦋0⦌))
-        (f.app (op ⦋0⦌) ⟨v, hv_mem⟩)
-      change pU.app (op ⦋0⦌) (gU.app (op ⦋0⦌) v) = _
-      change gU.app (op ⦋0⦌) v = iU.app (op ⦋0⦌) (f.app (op ⦋0⦌) ⟨v, hv_mem⟩) at h1
-      rw [h1]
-      exact h2
-    rw [← mem_fullSubcategory_obj_zero (stronglyFinal C), hv_eq]
-    exact ((pullback.snd pU (finalObjectsSubcategory C).ι).app (op ⦋0⦌) (f.app (op ⦋0⦌) ⟨v, hv_mem⟩)).2
-  let g₀ : (Δ[n + 1] : SSet.{u}) ⟶ (finalObjectsSubcategory C : SSet.{u}) :=
-    (finalObjectsSubcategory C).lift (gU ≫ pU) hgU_range
-  let g : (Δ[n + 1] : SSet.{u}) ⟶
-      PointwiseKanExtension.relativeCoLink (finalObjectsSubcategory C).ι (SSet.yonedaEquiv.symm c) :=
-    pullback.lift gU g₀ (SSet.Subcomplex.lift_ι _ _).symm
-  refine ⟨g, ?_⟩
-  apply pullback.hom_ext
-  · rw [Category.assoc, pullback.lift_fst]
-    exact hgU
-  · apply (cancel_mono (finalObjectsSubcategory C).ι).1
-    rw [Category.assoc, Category.assoc, pullback.lift_snd_assoc, SSet.Subcomplex.lift_ι,
-      ← Category.assoc, hgU, Category.assoc, pullback.condition, Category.assoc]
+        (SSet.yonedaEquiv.symm c)) u₀ :=
+  HigherToposTheory.isInitial_relativeCoLink_finalObjects c u₀
 
-/-- Inclusion of an initial vertex `Δ[0] ⟶ W` is left cofinal (coinitial). -/
+/-- Inclusion of an initial vertex `Δ[0] ⟶ W` is left cofinal (coinitial)
+(reusing `HigherToposTheory.isLeftCofinal_of_isInitial`). -/
 theorem isLeftCofinal_of_isInitial {W : SSet.{u}} {w : W _⦋0⦌} (hw : IsInitial W w) :
-    IsLeftCofinal (SSet.const w : (Δ[0] : SSet.{u}) ⟶ W) := by
-  rw [← yonedaEquiv_symm_eq_const w, isLeftCofinal_iff_isCofinal_opFunctor]
-  have h1 : IsLeftAnodyne (SSet.yonedaEquiv.symm w) :=
-    (isLeftAnodyne_iff_leftAnodyneExtensions (SSet.yonedaEquiv.symm w)).2
-      (by simpa [yonedaEquiv_symm_eq_const w] using hw.leftAnodyneExtensions_point)
-  exact isCofinal_of_isRightAnodyne ((isLeftAnodyne_iff_op_isRightAnodyne _).1 h1)
+    IsLeftCofinal (SSet.const w : (Δ[0] : SSet.{u}) ⟶ W) :=
+  HigherToposTheory.isLeftCofinal_of_isInitial hw
 
-/-- Dual of HTT Proposition 4.1.1.3(2) (`CofinalComposition.isCofinal_comp_iff`):
+/-- Dual of HTT Proposition 4.1.1.3(2) (`LeanFormalizations.Quasicategories.isLeftCofinal_comp_iff`):
 left cofinality (coinitiality) satisfies left cancellation. -/
 theorem isLeftCofinal_comp_iff {K K' K'' : SSet.{u}} {f : K ⟶ K'} (hf : IsLeftCofinal f)
-    (g : K' ⟶ K'') : IsLeftCofinal (f ≫ g) ↔ IsLeftCofinal g := by
-  rw [isLeftCofinal_iff_isCofinal_opFunctor, isLeftCofinal_iff_isCofinal_opFunctor,
-    Functor.map_comp]
-  exact isCofinal_comp_iff ((isLeftCofinal_iff_isCofinal_opFunctor f).1 hf) (opFunctor.map g)
-
-private theorem isLeftCofinal_δ1 :
-    IsLeftCofinal (stdSimplex.δ (1 : Fin 2) : (Δ[0] : SSet.{u}) ⟶ Δ[1]) := by
-  rw [isLeftCofinal_iff_isCofinal_opFunctor]
-  have h0 : (stdSimplex.opIso.{u} ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2)) ≫
-      (stdSimplex.opIso.{u} ⦋1⦌).hom =
-      SSet.const (stdSimplex.obj₀Equiv.symm (Fin.last 1)) := by
-    rw [← Category.assoc, ← Iso.eq_comp_inv]
-    apply SSet.yonedaEquiv.injective
-    rw [LeanFormalizations.Quasicategories.yonedaEquiv_map_op, SSet.yonedaEquiv_comp,
-      SSet.yonedaEquiv_const]
-    apply SSet.opObjEquiv.injective
-    rw [Equiv.apply_symm_apply]
-    apply stdSimplex.ext
-    intro i
-    rw [stdSimplex.opIso_inv_app_hom_apply, stdSimplex.opObjEquiv_opObjEquiv_symm_apply]
-    fin_cases i
-    decide
-  have hRA : IsRightAnodyne ((stdSimplex.opIso.{u} ⦋0⦌).inv ≫
-      opFunctor.map (stdSimplex.δ (1 : Fin 2)) ≫ (stdSimplex.opIso.{u} ⦋1⦌).hom) := by
-    rw [h0]
-    exact isRightAnodyne_const_stdSimplex_last 1
-  have h2 : IsCofinal (((stdSimplex.opIso.{u} ⦋0⦌).inv ≫ opFunctor.map (stdSimplex.δ (1 : Fin 2))) ≫
-      (stdSimplex.opIso.{u} ⦋1⦌).hom) := by
-    simpa only [Category.assoc] using isCofinal_of_isRightAnodyne hRA
-  have h3 := IsCofinal.comp h2 (isCofinal_of_isIso (stdSimplex.opIso.{u} ⦋1⦌).inv)
-  rw [Category.assoc, Iso.hom_inv_id, Category.comp_id] at h3
-  exact (isCofinal_comp_iff (isCofinal_of_isIso (stdSimplex.opIso.{u} ⦋0⦌).inv) _).1 h3
+    (g : K' ⟶ K'') : IsLeftCofinal (f ≫ g) ↔ IsLeftCofinal g :=
+  LeanFormalizations.Quasicategories.isLeftCofinal_comp_iff hf g
 
 /-- **Step 2b (`@Yonoha`, `#3732#issuecomment-8045217902`).**
 The middle vertex map `Δ[0] ⟶ C₀_{c/} ⊗ D₀_{d/}` is coinitial (left cofinal). -/
@@ -1284,17 +928,17 @@ theorem isLeftCofinal_cospanMiddleToComma {C D : SSet.{u}}
     rw [hu₀, hv₀]
     apply SSet.hom_ext; intro d'; apply ConcreteCategory.hom_ext; intro s; rfl
   rw [heq]
-  exact isLeftCofinal_of_isInitial ((isInitial_prod_iff u₀ v₀).2
+  exact isLeftCofinal_of_isInitial ((HigherToposTheory.isInitial_prod_iff u₀ v₀).2
     ⟨isInitial_relativeCoLink_finalObjects _ u₀, isInitial_relativeCoLink_finalObjects _ v₀⟩)
 
 /-- **Step 2c (`@Yonoha`, `#3732#issuecomment-8045217902`).**
-The left arm `Δ[1] ⟶ C₀_{c/} ⊗ D_{d/}` is coinitial by `isLeftCofinal_comp_iff` (dual of
-`CofinalComposition.isCofinal_comp_iff`) applied to its initial vertex `(u, id_d)`. -/
+The left arm `Δ[1] ⟶ C₀_{c/} ⊗ D_{d/}` is coinitial by `isLeftCofinal_comp_iff`
+applied to its initial vertex `(u, id_d)`. -/
 theorem isLeftCofinal_cospanLeftArmToComma {C D : SSet.{u}} [D.Quasicategory]
     (u : (Δ[1] : SSet.{u}) ⟶ C) (v : (Δ[1] : SSet.{u}) ⟶ D)
     (hu : IsFinal C (u.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :
     IsLeftCofinal (cospanLeftArmToComma u v hu) := by
-  rw [← isLeftCofinal_comp_iff isLeftCofinal_δ1]
+  rw [← isLeftCofinal_comp_iff HigherToposTheory.isLeftCofinal_δ1]
   let u₀ := SSet.yonedaEquiv (edgeToFinalCommaPoint u hu)
   let d := v.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
   let idD := eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
@@ -1313,17 +957,17 @@ theorem isLeftCofinal_cospanLeftArmToComma {C D : SSet.{u}} [D.Quasicategory]
     rw [h1]
     apply SSet.hom_ext; intro d'; apply ConcreteCategory.hom_ext; intro s; rfl
   rw [heq]
-  exact isLeftCofinal_of_isInitial ((isInitial_prod_iff u₀ idD).2
-    ⟨isInitial_relativeCoLink_finalObjects _ u₀, isInitial_eqToHom_idVertex d⟩)
+  exact isLeftCofinal_of_isInitial ((HigherToposTheory.isInitial_prod_iff u₀ idD).2
+    ⟨isInitial_relativeCoLink_finalObjects _ u₀, HigherToposTheory.isInitial_eqToHom_idVertex d⟩)
 
 /-- **Step 2d (`@Yonoha`, `#3732#issuecomment-8045217902`).**
-The right arm `Δ[1] ⟶ C_{c/} ⊗ D₀_{d/}` is coinitial by `isLeftCofinal_comp_iff` (dual of
-`CofinalComposition.isCofinal_comp_iff`) applied to its initial vertex `(id_c, v)`. -/
+The right arm `Δ[1] ⟶ C_{c/} ⊗ D₀_{d/}` is coinitial by `isLeftCofinal_comp_iff`
+applied to its initial vertex `(id_c, v)`. -/
 theorem isLeftCofinal_cospanRightArmToComma {C D : SSet.{u}} [C.Quasicategory]
     (u : (Δ[1] : SSet.{u}) ⟶ C) (v : (Δ[1] : SSet.{u}) ⟶ D)
     (hv : IsFinal D (v.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :
     IsLeftCofinal (cospanRightArmToComma u v hv) := by
-  rw [← isLeftCofinal_comp_iff isLeftCofinal_δ1]
+  rw [← isLeftCofinal_comp_iff HigherToposTheory.isLeftCofinal_δ1]
   let v₀ := SSet.yonedaEquiv (edgeToFinalCommaPoint v hv)
   let c := u.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
   let idC := eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
@@ -1342,16 +986,16 @@ theorem isLeftCofinal_cospanRightArmToComma {C D : SSet.{u}} [C.Quasicategory]
     rw [h1]
     apply SSet.hom_ext; intro d'; apply ConcreteCategory.hom_ext; intro s; rfl
   rw [heq]
-  exact isLeftCofinal_of_isInitial ((isInitial_prod_iff idC v₀).2
-    ⟨isInitial_eqToHom_idVertex c, isInitial_relativeCoLink_finalObjects _ v₀⟩)
+  exact isLeftCofinal_of_isInitial ((HigherToposTheory.isInitial_prod_iff idC v₀).2
+    ⟨HigherToposTheory.isInitial_eqToHom_idVertex c, isInitial_relativeCoLink_finalObjects _ v₀⟩)
 
-/-! #### Step 3: Pushout gluing via `CofinalPushouts.isCofinal_of_isPushout_of_isCofinal` -/
+/-! #### Step 3: Pushout gluing via `RightAnodynePushoutGluing.isLeftCofinal_of_isPushout_of_isLeftCofinal` -/
 
 /-- **Step 3a (`@Yonoha`, `#3732#issuecomment-8045217902`).**
-Left cofinal (coinitial) maps glue along pushouts of spans with a monomorphism left leg, by
-opposing both spans and applying `CofinalPushouts.isCofinal_of_isPushout_of_isCofinal`.
-Neither a quasicategory hypothesis on the target pushout `PB` nor a monicity assumption on `φ`
-is required. -/
+Left cofinal (coinitial) maps glue along pushouts of spans with a monomorphism left leg
+(reusing `HigherToposTheory.isLeftCofinal_of_isPushout_of_isLeftCofinal` from
+`RightAnodynePushoutGluing`). Neither a quasicategory hypothesis on the target pushout `PB`
+nor a monicity assumption on `φ` is required. -/
 theorem isLeftCofinal_of_isPushout_of_isLeftCofinal
     {A A' A'' PA B B' B'' PB : SSet.{u}}
     {u : A ⟶ A'} {a : A ⟶ A''} {lA : A' ⟶ PA} {rA : A'' ⟶ PA} (hA : IsPushout u a lA rA) [Mono u]
@@ -1360,18 +1004,8 @@ theorem isLeftCofinal_of_isPushout_of_isLeftCofinal
     (hu : u ≫ f' = f ≫ v) (ha : a ≫ f'' = f ≫ b)
     (hl : lA ≫ φ = f' ≫ lB) (hr : rA ≫ φ = f'' ≫ rB)
     (hf : IsLeftCofinal f) (hf' : IsLeftCofinal f') (hf'' : IsLeftCofinal f'') :
-    IsLeftCofinal φ := by
-  have : SSet.opFunctor.{u}.IsEquivalence := SSet.opEquivalence.isEquivalence_functor
-  rw [isLeftCofinal_iff_isCofinal_opFunctor] at hf hf' hf'' ⊢
-  have : Mono (opFunctor.map u) := inferInstance
-  have : Mono (opFunctor.map v) := inferInstance
-  exact isCofinal_of_isPushout_of_isCofinal (hA.map opFunctor) (hB.map opFunctor)
-    (opFunctor.map φ)
-    (by rw [← Functor.map_comp, ← Functor.map_comp, hu])
-    (by rw [← Functor.map_comp, ← Functor.map_comp, ha])
-    (by rw [← Functor.map_comp, ← Functor.map_comp, hl])
-    (by rw [← Functor.map_comp, ← Functor.map_comp, hr])
-    hf hf' hf''
+    IsLeftCofinal φ :=
+  HigherToposTheory.isLeftCofinal_of_isPushout_of_isLeftCofinal hA hB φ hu ha hl hr hf hf' hf''
 
 /-- **Step 3b (`@Yonoha`, `#3732#issuecomment-8045217902`).**
 The cospan map `w : Λ[2, 2] ⟶ T = K ×_{C × D} (C × D)_{(u(0), v(0))/}` is left cofinal
@@ -1390,7 +1024,7 @@ theorem isLeftCofinal_cospanToBoundaryComma {C D : SSet.{u}}
       (SSet.yonedaEquiv.symm c)) ⊗ₘ
       pullback.fst (simplicialUndercategoryProjection (SSet.yonedaEquiv.symm d))
         (finalObjectsSubcategory D).ι) :=
-    mono_tensorHom _ _
+    HigherToposTheory.mono_tensorHom _ _
   have hwQ : IsLeftCofinal (cospanToBoundaryCommaSubcomplex u v hu hv) :=
     isLeftCofinal_of_isPushout_of_isLeftCofinal
       SSet.horn₂₂.isPushout (isPushout_boundaryCommaSubcomplex c d)
@@ -1416,11 +1050,10 @@ theorem isCofinal_opFunctor_map_cospanToBoundaryComma {C D : SSet.{u}}
   (isLeftCofinal_iff_isCofinal_opFunctor _).1 (isLeftCofinal_cospanToBoundaryComma u v hu hv)
 
 /-- **Consequence for HTT Lemma 7.3.3.4 (`@Yonoha`, `#3732#issuecomment-8045217902`).**
-Because `wᵒᵖ` is cofinal, restricting the pointwise Kan-extension cone along
-`w = cospanToBoundaryComma u v hu hv` preserves and reflects limit diagrams: the pointwise
-right-Kan-extension cone of `F : C ⊗ D ⟶ E` over `T = K_{(u(0), v(0))/}` is limiting iff the
-square `(u ⊗ₘ v) ≫ F` is a pullback square, and hence (when `F(u(1), v(1))` is final) iff the
-extracted span `productSpanOfSquare ((u ⊗ₘ v) ≫ F)` is a binary product diagram. -/
+Pointwise equivalence between conditions (2) and (3) of HTT Lemma 7.3.3.4 at a pair of morphisms
+`u : c → 1_C`, `v : d → 1_D` to final objects (reusing
+`HigherToposTheory.isLimitDiagram_productSpan_iff_isLimitDiagram_boundaryCoLink` from
+`ProductFiniteLimits`). -/
 theorem isLimitDiagram_productSpan_iff_isLimitDiagram_boundaryComma {C D E : SSet.{u}}
     [C.Quasicategory] [D.Quasicategory] [E.Quasicategory]
     (F : C ⊗ D ⟶ E)
@@ -1431,73 +1064,8 @@ theorem isLimitDiagram_productSpan_iff_isLimitDiagram_boundaryComma {C D E : SSe
     IsLimitDiagram (productSpanOfSquare ((u ⊗ₘ v) ≫ F)) ↔
       IsLimitDiagram
         (PointwiseKanExtension.coLinkEvaluation (productFinalBoundary C D).ι
-          (SSet.yonedaEquiv.symm ((u ⊗ₘ v).app (op ⦋0⦌) (squareShapeVertex 0 0))) ≫ F) := by
-  let x : (C ⊗ D) _⦋0⦌ := (u ⊗ₘ v).app (op ⦋0⦌) (squareShapeVertex 0 0)
-  let w := cospanToBoundaryComma u v hu hv
-  have hw_cof : IsCofinal (opFunctor.map w) :=
-    isCofinal_opFunctor_map_cospanToBoundaryComma u v hu hv
-  rw [← isPullbackSquare_iff_isLimitDiagram_productSpan_of_isFinal ((u ⊗ₘ v) ≫ F) hFinE]
-  let K₁ : SSet.{u} := (horn 2 (2 : Fin 3) : SSet.{u})
-  let K₂ : SSet.{u} := PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
-    (SSet.yonedaEquiv.symm x)
-  let q : simplicialJoin (Δ[0] : SSet.{u}) K₂ ⟶ E :=
-    PointwiseKanExtension.coLinkEvaluation (productFinalBoundary C D).ι
-      (SSet.yonedaEquiv.symm x) ≫ F
-  have hFactor : simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ w) ≫ q =
-      horn22LeftConeIsoSquare.hom ≫ (u ⊗ₘ v) ≫ F := by
-    dsimp only [q, K₂, x, w]
-    rw [← Category.assoc, cospanToBoundaryComma_coLinkEvaluation, Category.assoc]
-  change IsLimitDiagram (horn22LeftConeIsoSquare.hom ≫ (u ⊗ₘ v) ≫ F) ↔ IsLimitDiagram q
-  rw [← hFactor]
-  let q' : simplicialJoin (Δ[0] : SSet.{u}) K₁ ⟶ E :=
-    simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ w) ≫ q
-  change IsLimitDiagram q' ↔ IsLimitDiagram q
-  have : E.op.Quasicategory := quasicategory_op
-  rw [isLimitDiagram_iff_isColimitDiagram_opposite q', isLimitDiagram_iff_isColimitDiagram_opposite q]
-  have hOp : oppositeLimitConeDiagram q' =
-      simplicialJoinBifunctor.map (opFunctor.map w ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-        oppositeLimitConeDiagram q := by
-    let jw : simplicialLeftCone K₁ ⟶ simplicialLeftCone K₂ :=
-      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ w)
-    let jwOp : simplicialRightCone K₁.op ⟶ simplicialRightCone K₂.op :=
-      simplicialJoinBifunctor.map (opFunctor.map w ×ₘ 𝟙 (Δ[0] : SSet.{u}))
-    let qL : simplicialLeftCone K₂ ⟶ E := q
-    let qL' : simplicialLeftCone K₁ ⟶ E := jw ≫ qL
-    change (simplicialLeftConeOpIso K₁).inv ≫ opFunctor.map qL' =
-      jwOp ≫ (simplicialLeftConeOpIso K₂).inv ≫ opFunctor.map qL
-    rw [opFunctor.map_comp jw qL, ← Category.assoc, ← Category.assoc]
-    congr 1
-    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
-    let e1₁ := LeanFormalizations.Quasicategories.simplicialJoinOpIso (Δ[0] : SSet.{u}) K₁
-    let e1₂ := LeanFormalizations.Quasicategories.simplicialJoinOpIso (Δ[0] : SSet.{u}) K₂
-    let e2₁ : LeanFormalizations.Quasicategories.simplicialJoin K₁.op (Δ[0] : SSet.{u}).op ≅
-        LeanFormalizations.Quasicategories.simplicialJoin K₁.op (Δ[0] : SSet.{u}) :=
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso
-        ((Iso.refl K₁.op).prod (stdSimplex.opIso.{u} ⦋0⦌))
-    let e2₂ : LeanFormalizations.Quasicategories.simplicialJoin K₂.op (Δ[0] : SSet.{u}).op ≅
-        LeanFormalizations.Quasicategories.simplicialJoin K₂.op (Δ[0] : SSet.{u}) :=
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso
-        ((Iso.refl K₂.op).prod (stdSimplex.opIso.{u} ⦋0⦌))
-    let jwL : LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) K₁ ⟶
-        LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) K₂ :=
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ w)
-    let jwR : LeanFormalizations.Quasicategories.simplicialJoin K₁.op (Δ[0] : SSet.{u}) ⟶
-        LeanFormalizations.Quasicategories.simplicialJoin K₂.op (Δ[0] : SSet.{u}) :=
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-        (opFunctor.map w ×ₘ 𝟙 (Δ[0] : SSet.{u}))
-    change opFunctor.map jwL ≫ e1₂.hom ≫ e2₂.hom = (e1₁.hom ≫ e2₁.hom) ≫ jwR
-    rw [← Category.assoc]
-    have hnat1 : opFunctor.map jwL ≫ e1₂.hom =
-        e1₁.hom ≫ LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-          (opFunctor.map w ×ₘ opFunctor.map (𝟙 (Δ[0] : SSet.{u}))) :=
-      LeanFormalizations.Quasicategories.simplicialJoinOpIso_naturality (𝟙 (Δ[0] : SSet.{u})) w
-    rw [hnat1, Category.assoc, Category.assoc]
-    congr 1
-    dsimp only [e2₁, e2₂, jwR]
-    rw [Functor.mapIso_hom, Functor.mapIso_hom, ← Functor.map_comp, ← Functor.map_comp]
-    congr 1
-  rw [hOp]
-  exact (isColimitDiagram_restrict_iff hw_cof (oppositeLimitConeDiagram q)).symm
+          (SSet.yonedaEquiv.symm ((u ⊗ₘ v).app (op ⦋0⦌) (squareShapeVertex 0 0))) ≫ F) :=
+  HigherToposTheory.isLimitDiagram_productSpan_iff_isLimitDiagram_boundaryCoLink F u v hu hv hFinE
 
 end CofinalPushoutRepair
 
@@ -2087,7 +1655,8 @@ theorem not_quasicategory_boundaryComma {C D : SSet.{u}} [C.Quasicategory]
   have hBdry_proj : eBdry.hom ≫ proj ≫ (productFinalBoundary C D).ι =
       Q.ι ≫ (simplicialUndercategoryProjection (SSet.yonedaEquiv.symm c') ⊗ₘ
         simplicialUndercategoryProjection (SSet.yonedaEquiv.symm d')) := by
-    dsimp only [eBdry, boundaryCommaIso, proj, PointwiseKanExtension.coLinkProjection]
+    dsimp only [eBdry, boundaryCommaIso, HigherToposTheory.boundaryCoLinkIso, proj,
+      PointwiseKanExtension.coLinkProjection]
     rw [pullback.lift_snd_assoc, SSet.Subcomplex.lift_ι]
     rfl
   let s : (C ⊗ D) _⦋2⦌ := SSet.yonedaEquiv (τ ≫ proj ≫ (productFinalBoundary C D).ι)
@@ -2181,202 +1750,14 @@ end GeneralErratumCriteria
 
 section ConcreteFinSetWitness
 
-private theorem walkingCospan_hom_subsingleton {x y : WalkingCospan}
-    (f g : x ⟶ y) : f = g := by
-  change WalkingCospan.Hom x y at f g
-  cases f <;> cases g <;> rfl
-
-private def walkingCospanToFin3 (x : WalkingCospan) : Fin 3 :=
-  match x with
-  | WalkingCospan.left => 0
-  | WalkingCospan.right => 1
-  | WalkingCospan.one => 2
-
-private def fin3ToWalkingCospan (i : Fin 3) : WalkingCospan :=
-  match i with
-  | ⟨0, _⟩ => WalkingCospan.left
-  | ⟨1, _⟩ => WalkingCospan.right
-  | ⟨2, _⟩ => WalkingCospan.one
-
-private theorem walkingCospanToFin3_mono {x y : WalkingCospan} (f : x ⟶ y) :
-    walkingCospanToFin3 x ≤ walkingCospanToFin3 y := by
-  change WalkingCospan.Hom x y at f
-  cases f with
-  | id _ => exact le_rfl
-  | term j => cases j <;> decide
-
-private theorem walkingCospan_no_left_right (f : WalkingCospan.left ⟶ WalkingCospan.right) : False := by
-  change WalkingCospan.Hom WalkingCospan.left WalkingCospan.right at f
-  cases f
-
-private theorem walkingCospan_no_right_left (f : WalkingCospan.right ⟶ WalkingCospan.left) : False := by
-  change WalkingCospan.Hom WalkingCospan.right WalkingCospan.left at f
-  cases f
-
-private def fin3HomOfLe {a b : Fin 3} (hle : a ≤ b) (hne : ¬ (a = 0 ∧ b = 1)) :
-    fin3ToWalkingCospan a ⟶ fin3ToWalkingCospan b :=
-  match a, b with
-  | ⟨0, _⟩, ⟨0, _⟩ => 𝟙 _
-  | ⟨0, _⟩, ⟨1, _⟩ => False.elim (hne ⟨rfl, rfl⟩)
-  | ⟨0, _⟩, ⟨2, _⟩ => WalkingCospan.Hom.inl
-  | ⟨1, _⟩, ⟨0, _⟩ => False.elim (Nat.not_succ_le_zero 0 hle)
-  | ⟨1, _⟩, ⟨1, _⟩ => 𝟙 _
-  | ⟨1, _⟩, ⟨2, _⟩ => WalkingCospan.Hom.inr
-  | ⟨2, _⟩, ⟨0, _⟩ => False.elim (Nat.not_succ_le_zero 1 hle)
-  | ⟨2, _⟩, ⟨1, _⟩ => False.elim (Nat.not_succ_le_self 1 hle)
-  | ⟨2, _⟩, ⟨2, _⟩ => 𝟙 _
-
-private def walkingCospanAsSmallNerveIsoHorn22 :
-    nerve (AsSmall.{u} WalkingCospan) ≅ (horn 2 (2 : Fin 3) : SSet.{u}) := by
-  refine NatIso.ofComponents (fun d ↦ Equiv.toIso
-    { toFun := fun F ↦
-        let m : Fin (d.unop.len + 1) →o Fin 3 :=
-          ⟨fun k ↦ walkingCospanToFin3 (AsSmall.down.obj (F.obj k)), fun i j hij ↦
-            walkingCospanToFin3_mono (AsSmall.down.map (F.map' i j hij))⟩
-        ⟨stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk m), by
-          rw [horn_obj]
-          intro hUniv
-          have has : stdSimplex.asOrderHom (stdSimplex.objEquiv.symm (SimplexCategory.Hom.mk m)) = m := by
-            ext k; rfl
-          rw [has] at hUniv
-          have h0 : (0 : Fin 3) ∈ Set.range m := by
-            rcases (Set.ext_iff.1 hUniv 0).2 (Set.mem_univ 0) with h | h
-            · exact h
-            · exact absurd h (by decide)
-          have h1 : (1 : Fin 3) ∈ Set.range m := by
-            rcases (Set.ext_iff.1 hUniv 1).2 (Set.mem_univ 1) with h | h
-            · exact h
-            · exact absurd h (by decide)
-          obtain ⟨i, hi⟩ := h0
-          obtain ⟨j, hj⟩ := h1
-          have hFi : AsSmall.down.obj (F.obj i) = WalkingCospan.left := by
-            have hi' : walkingCospanToFin3 (AsSmall.down.obj (F.obj i)) = 0 := hi
-            generalize hx : AsSmall.down.obj (F.obj i) = x at hi' ⊢
-            cases x with
-            | none => simp [walkingCospanToFin3] at hi'
-            | some p => cases p <;> simp [walkingCospanToFin3] at hi' ⊢
-          have hFj : AsSmall.down.obj (F.obj j) = WalkingCospan.right := by
-            have hj' : walkingCospanToFin3 (AsSmall.down.obj (F.obj j)) = 1 := hj
-            generalize hx : AsSmall.down.obj (F.obj j) = x at hj' ⊢
-            cases x with
-            | none => simp [walkingCospanToFin3] at hj'
-            | some p => cases p <;> simp [walkingCospanToFin3] at hj' ⊢
-          rcases le_total i j with hij | hji
-          · exact walkingCospan_no_left_right
-              (eqToHom hFi.symm ≫ AsSmall.down.map (F.map' i j hij) ≫ eqToHom hFj)
-          · exact walkingCospan_no_right_left
-              (eqToHom hFj.symm ≫ AsSmall.down.map (F.map' j i hji) ≫ eqToHom hFi)⟩
-      invFun := fun ⟨x, hx⟩ ↦
-        { obj := fun k ↦ AsSmall.up.obj (fin3ToWalkingCospan (stdSimplex.asOrderHom x k))
-          map := fun {i j} hij ↦
-            AsSmall.up.map (fin3HomOfLe
-              ((stdSimplex.asOrderHom x).monotone (leOfHom hij))
-              (by
-                rintro ⟨h0, h1⟩
-                rw [horn_obj] at hx
-                apply hx
-                ext a
-                simp only [Set.mem_union, Set.mem_range, Set.mem_singleton_iff, Set.mem_univ, iff_true]
-                fin_cases a
-                · exact Or.inl ⟨i, h0⟩
-                · exact Or.inl ⟨j, h1⟩
-                · exact Or.inr rfl))
-          map_id := fun _ ↦ AsSmall.down.map_injective (walkingCospan_hom_subsingleton _ _)
-          map_comp := fun _ _ ↦ AsSmall.down.map_injective (walkingCospan_hom_subsingleton _ _) }
-      left_inv := fun F ↦ by
-        refine CategoryTheory.Functor.ext (fun k ↦ ?_) (fun _ _ _ ↦
-          AsSmall.down.map_injective (walkingCospan_hom_subsingleton _ _))
-        change AsSmall.up.obj (fin3ToWalkingCospan (walkingCospanToFin3 (AsSmall.down.obj (F.obj k)))) =
-          F.obj k
-        rcases h : F.obj k with ⟨wk⟩
-        cases wk with
-        | none => rfl
-        | some p => cases p <;> rfl
-      right_inv := fun ⟨x, hx⟩ ↦ by
-        apply Subtype.ext
-        apply stdSimplex.ext
-        intro k
-        change walkingCospanToFin3 (fin3ToWalkingCospan (stdSimplex.asOrderHom x k)) =
-          stdSimplex.asOrderHom x k
-        generalize stdSimplex.asOrderHom x k = a
-        fin_cases a <;> rfl }) (fun _ ↦ by
-    ext F
-    apply Subtype.ext
-    apply stdSimplex.ext
-    intro k
-    rfl)
-
-private theorem isLimitDiagram_iff_of_iso {K₁ K₂ C : SSet.{u}} [C.Quasicategory]
-    (e : K₁ ≅ K₂) (q : simplicialLeftCone K₂ ⟶ C) :
-    IsLimitDiagram (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ e.hom) ≫ q) ↔
-      IsLimitDiagram q := by
-  have : C.op.Quasicategory := quasicategory_op
-  rw [isLimitDiagram_iff_isColimitDiagram_opposite, isLimitDiagram_iff_isColimitDiagram_opposite]
-  have hOp : oppositeLimitConeDiagram
-      (simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ e.hom) ≫ q) =
-      simplicialJoinBifunctor.map (opFunctor.map e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u})) ≫
-        oppositeLimitConeDiagram q := by
-    let jw : LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) K₁ ⟶
-        LeanFormalizations.Quasicategories.simplicialJoin (Δ[0] : SSet.{u}) K₂ :=
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ e.hom)
-    let jwOp : LeanFormalizations.Quasicategories.simplicialJoin K₁.op (Δ[0] : SSet.{u}) ⟶
-        LeanFormalizations.Quasicategories.simplicialJoin K₂.op (Δ[0] : SSet.{u}) :=
-      LeanFormalizations.Quasicategories.simplicialJoinBifunctor.map
-        (opFunctor.map e.hom ×ₘ 𝟙 (Δ[0] : SSet.{u}))
-    change (simplicialLeftConeOpIso K₁).inv ≫ opFunctor.map (jw ≫ q) =
-      jwOp ≫ (simplicialLeftConeOpIso K₂).inv ≫ opFunctor.map q
-    rw [opFunctor.map_comp, ← Category.assoc, ← Category.assoc]
-    congr 1
-    rw [Iso.inv_comp_eq, ← Category.assoc, Iso.eq_comp_inv]
-    let e1₁ := LeanFormalizations.Quasicategories.simplicialJoinOpIso (Δ[0] : SSet.{u}) K₁
-    let e1₂ := LeanFormalizations.Quasicategories.simplicialJoinOpIso (Δ[0] : SSet.{u}) K₂
-    let e2₁ := LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso
-      ((Iso.refl K₁.op).prod (stdSimplex.opIso.{u} ⦋0⦌))
-    let e2₂ := LeanFormalizations.Quasicategories.simplicialJoinBifunctor.mapIso
-      ((Iso.refl K₂.op).prod (stdSimplex.opIso.{u} ⦋0⦌))
-    change opFunctor.map jw ≫ e1₂.hom ≫ e2₂.hom = (e1₁.hom ≫ e2₁.hom) ≫ jwOp
-    rw [← Category.assoc,
-      LeanFormalizations.Quasicategories.simplicialJoinOpIso_naturality (𝟙 (Δ[0] : SSet.{u})) e.hom,
-      Category.assoc, Category.assoc]
-    congr 1
-    dsimp only [e2₁, e2₂, jwOp]
-    rw [Functor.mapIso_hom, Functor.mapIso_hom, ← Functor.map_comp, ← Functor.map_comp]
-    congr 1
-  rw [hOp]
-  exact (isColimitDiagram_restrict_iff (isCofinal_of_isIso (opFunctor.map e.hom)) _).symm
-
 /-- The nerve of any small category with a terminal object and pullbacks admits all finite limits
-in the ∞-categorical sense (`AdmitsFiniteColimits (nerve C).op`). -/
+in the ∞-categorical sense (`AdmitsFiniteColimits (nerve C).op`), reusing
+`FunctorFilteredColimits.admitsFiniteColimits_op_nerve`. -/
 theorem admitsFiniteColimits_op_nerve_of_hasTerminal_hasPullbacks
     (C : Type u) [SmallCategory C] [HasTerminal C] [HasPullbacks C] :
     AdmitsFiniteColimits (nerve C).op := by
-  have : (nerve C).op.Quasicategory := quasicategory_op
-  refine (admitsFiniteColimits_iff_hasInitialObject_and_admitsPushouts (nerve C).op).2 ⟨?_, ?_⟩
-  · have hfin : IsFinal (nerve C) (nerveEquiv.symm (⊤_ C)) :=
-      (isFinal_nerve_iff_nonempty_isTerminal (⊤_ C)).2 ⟨terminalIsTerminal⟩
-    exact ⟨_, isInitial_op_of_isFinal hfin⟩
-  · apply admitsPushouts_op_of_admitsPullbacks
-    intro p
-    let e := walkingCospanAsSmallNerveIsoHorn22.{u}
-    let F : AsSmall.{u} WalkingCospan ⥤ C :=
-      (nerveFunctor.preimage (X := Cat.of (AsSmall.{u} WalkingCospan)) (Y := Cat.of C)
-        (e.hom ≫ p)).toFunctor
-    have hF : nerveMap F = e.hom ≫ p :=
-      nerveFunctor.map_preimage (X := Cat.of (AsSmall.{u} WalkingCospan)) (Y := Cat.of C)
-        (e.hom ≫ p)
-    have : HasLimitsOfShape (AsSmall.{u} WalkingCospan) C :=
-      hasLimitsOfShape_of_equivalence (AsSmall.equiv (C := WalkingCospan))
-    let q0 : simplicialLeftCone (nerve (AsSmall.{u} WalkingCospan)) ⟶ nerve C :=
-      nerveConeDiagram (limit.cone F)
-    have hq0_lim : IsLimitDiagram q0 :=
-      (isLimitDiagram_nerveConeDiagram_iff (limit.cone F)).2 ⟨limit.isLimit F⟩
-    refine ⟨simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ e.inv) ≫ q0, ?_, ?_⟩
-    · change simplicialJoinInr (Δ[0] : SSet.{u}) (Λ[2, 2] : SSet.{u}) ≫
-        simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u}) ×ₘ e.inv) ≫ q0 = p
-      rw [← Category.assoc, simplicialJoinInr_naturality, Category.assoc]
-      change e.inv ≫ simplicialJoinInr (Δ[0] : SSet.{u}) (nerve (AsSmall.{u} WalkingCospan)) ≫ q0 = p
-      rw [nerveConeDiagram_inr, hF, Iso.inv_hom_id_assoc]
-    · exact (isLimitDiagram_iff_of_iso e.symm q0).2 hq0_lim
+  have : HasFiniteLimits C := hasFiniteLimits_of_hasTerminal_and_pullbacks
+  exact FunctorFilteredColimits.admitsFiniteColimits_op_nerve
 
 /-- **Skeleton of finite sets in universe `u`** (`@Yonoha`, `#3732#issuecomment-7974588259`):
 objects are `ULift.{u} ℕ` (representing `Fin n`), and morphisms `m ⟶ n` are functions
