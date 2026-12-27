@@ -26,6 +26,8 @@ import HigherToposTheory.Chapter5.AdjointColimitPreservation
 import HigherToposTheory.Chapter5.CompactArrowObjects
 import HigherToposTheory.Chapter5.CompactProjectiveSpaces
 import HigherToposTheory.Chapter5.LeftExactLimits
+import HigherToposTheory.Chapter5.RightExactColimits
+import HigherToposTheory.Chapter5.SmallLimitsOpposite
 import HigherToposTheory.Chapter5.SiftedColimitProducts
 import HigherToposTheory.Chapter5.SpacesEdgeTransport
 import HigherToposTheory.Chapter6.CanonicalTopologies
@@ -45,6 +47,7 @@ import HigherToposTheory.Chapter6.SliceProjectionAdjoint
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter7.TensoringCorepresentedAdjunction
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
+import Mathlib.CategoryTheory.Adjunction.Opposites
 import Mathlib.CategoryTheory.Adjunction.Unique
 
 /-!
@@ -390,6 +393,93 @@ private theorem isIso_of_retract_morphism {X₁ Y₁ X₂ Y₂ : 𝒞}
   · rw [← Category.assoc, h₁, Category.assoc, IsIso.hom_inv_id_assoc, hX]
   · rw [Category.assoc, Category.assoc, ← h₂, IsIso.inv_hom_id_assoc, hY]
 
+/-- A mate across two equivalence adjunctions is invertible if the original comparison is. -/
+private theorem isIso_rightMate_of_equivalence
+    {𝒞 𝒟 ℰ ℱ : Type*} [Category 𝒞] [Category 𝒟] [Category ℰ] [Category ℱ]
+    (e₁ : 𝒞 ≌ 𝒟) (e₂ : ℰ ≌ ℱ) {F : 𝒟 ⥤ ℱ} {F' : 𝒞 ⥤ ℰ}
+    (α : F' ⋙ e₂.functor ⟶ e₁.functor ⋙ F) [IsIso α] :
+    IsIso (rightMate e₁.toAdjunction e₂.toAdjunction α) := by
+  have : ∀ M : 𝒟, IsIso ((rightMate e₁.toAdjunction e₂.toAdjunction α).app M) := fun M ↦ by
+    change IsIso (e₂.toAdjunction.unit.app (F'.obj (e₁.inverse.obj M)) ≫
+      e₂.inverse.map (α.app (e₁.inverse.obj M) ≫ F.map (e₁.toAdjunction.counit.app M)))
+    have : IsIso (e₂.toAdjunction.unit.app (F'.obj (e₁.inverse.obj M))) :=
+      inferInstanceAs (IsIso (e₂.unitIso.hom.app _))
+    have : IsIso (e₁.toAdjunction.counit.app M) :=
+      inferInstanceAs (IsIso (e₁.counitIso.hom.app M))
+    infer_instance
+  exact NatIso.isIso_of_isIso_app _
+
+/-- Taking opposites interchanges the two directions of the mate construction. -/
+private theorem rightMate_op_eq_pushPullTransform_op
+    {L₁ : 𝒞 ⥤ 𝒟} {R₁ : 𝒟 ⥤ 𝒞} {L₂ : ℰ ⥤ ℱ} {R₂ : ℱ ⥤ ℰ}
+    {F : 𝒞 ⥤ ℰ} {G : 𝒟 ⥤ ℱ} (a₁ : L₁ ⊣ R₁) (a₂ : L₂ ⊣ R₂)
+    (η : R₁ ⋙ F ⟶ G ⋙ R₂) :
+    rightMate (F := F.op) (F' := G.op) a₁.op a₂.op (NatTrans.op η) =
+      NatTrans.op (pushPullTransform a₂ a₁ η) := by
+  apply NatTrans.ext
+  funext M
+  cases M with
+  | op M =>
+    apply (a₂.op.homEquiv (G.op.obj (L₁.op.obj (op M))) (F.op.obj (op M))).symm.injective
+    rw [adj_homEquiv_symm_rightMate (F := F.op) (F' := G.op) a₁.op a₂.op (NatTrans.op η),
+      a₂.op.homEquiv_counit]
+    apply Quiver.Hom.unop_inj
+    simpa only [NatTrans.op_app, Adjunction.op_counit_app, Functor.op_map, unop_comp,
+      Quiver.Hom.unop_op, Functor.comp_obj, Functor.op_obj, Functor.id_obj, unop_op, Adjunction.homEquiv_unit] using
+      (adj_homEquiv_pushPullTransform a₂ a₁ η M).symm
+
+/-- Strictly commuting comparisons across equivalences transport invertibility of a mate. -/
+private theorem isIso_rightMate_of_strict_equivalences
+    {𝒜₁ ℬ₁ 𝒜₂ ℬ₂ : Type*} [Category 𝒜₁] [Category ℬ₁] [Category 𝒜₂] [Category ℬ₂]
+    {L₁ : 𝒞 ⥤ 𝒟} {R₁ : 𝒟 ⥤ 𝒞} {L₂ : ℰ ⥤ ℱ} {R₂ : ℱ ⥤ ℰ}
+    {L₁' : 𝒜₁ ⥤ ℬ₁} {R₁' : ℬ₁ ⥤ 𝒜₁} {L₂' : 𝒜₂ ⥤ ℬ₂} {R₂' : ℬ₂ ⥤ 𝒜₂}
+    (e₁ : 𝒞 ≌ 𝒜₁) (d₁ : 𝒟 ≌ ℬ₁) (e₂ : ℰ ≌ 𝒜₂) (d₂ : ℱ ≌ ℬ₂)
+    (a₁ : L₁ ⊣ R₁) (a₂ : L₂ ⊣ R₂) (a₁' : L₁' ⊣ R₁') (a₂' : L₂' ⊣ R₂')
+    {F : 𝒞 ⥤ ℰ} {G : 𝒟 ⥤ ℱ} {F' : 𝒜₁ ⥤ 𝒜₂} {G' : ℬ₁ ⥤ ℬ₂}
+    (h₁ : L₁ ⋙ d₁.functor = e₁.functor ⋙ L₁') (h₂ : L₂ ⋙ d₂.functor = e₂.functor ⋙ L₂')
+    (hF : F ⋙ e₂.functor = e₁.functor ⋙ F') (hG : G ⋙ d₂.functor = d₁.functor ⋙ G')
+    (h : F ⋙ L₂ = L₁ ⋙ G) (h' : F' ⋙ L₂' = L₁' ⋙ G')
+    [IsIso (rightMate a₁' a₂' (eqToHom h'))] : IsIso (rightMate a₁ a₂ (eqToHom h)) := by
+  let pasteA : F ⋙ (e₂.functor ⋙ L₂') ⟶ (e₁.functor ⋙ L₁') ⋙ G' :=
+    (Functor.associator _ _ _).inv ≫ Functor.whiskerRight (eqToHom hF) L₂' ≫
+      (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft e₁.functor (eqToHom h') ≫
+      (Functor.associator _ _ _).inv
+  let pasteB : F ⋙ (L₂ ⋙ d₂.functor) ⟶ (L₁ ⋙ d₁.functor) ⋙ G' :=
+    (Functor.associator _ _ _).inv ≫ Functor.whiskerRight (eqToHom h) d₂.functor ≫
+      (Functor.associator _ _ _).hom ≫ Functor.whiskerLeft L₁ (eqToHom hG) ≫
+      (Functor.associator _ _ _).inv
+  have hPaste : Functor.whiskerLeft F (eqToIso h₂).hom ≫ pasteA ≫
+      Functor.whiskerRight (eqToIso h₁).inv G' = pasteB := by
+    ext x
+    simp only [pasteA, pasteB, NatTrans.comp_app, Functor.whiskerLeft_app,
+      Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
+      eqToIso.hom, eqToIso.inv, eqToHom_app, eqToHom_map, Category.assoc, Category.id_comp,
+      Category.comp_id, eqToHom_trans]
+  have : IsIso (rightMate e₁.toAdjunction e₂.toAdjunction (eqToHom hF)) :=
+    isIso_rightMate_of_equivalence e₁ e₂ _
+  have : IsIso (rightMate (e₁.toAdjunction.comp a₁') (e₂.toAdjunction.comp a₂') pasteA) := by
+    dsimp only [pasteA]
+    rw [rightMate_comp]
+    infer_instance
+  have hB : IsIso (rightMate (a₁.comp d₁.toAdjunction) (a₂.comp d₂.toAdjunction) pasteB) := by
+    rw [← hPaste, rightMate_conjugate (e₁.toAdjunction.comp a₁') (a₁.comp d₁.toAdjunction)
+      (e₂.toAdjunction.comp a₂') (a₂.comp d₂.toAdjunction)]
+    infer_instance
+  have : IsIso (rightMate d₁.toAdjunction d₂.toAdjunction (eqToHom hG)) :=
+    isIso_rightMate_of_equivalence d₁ d₂ _
+  dsimp only [pasteB] at hB
+  rw [rightMate_comp] at hB
+  have : ∀ M, IsIso ((rightMate a₁ a₂ (eqToHom h)).app M) := by
+    intro M
+    let i : M ≅ d₁.inverse.obj (d₁.functor.obj M) := d₁.unitIso.app M
+    apply (NatTrans.isIso_app_iff_of_iso _ i).mpr
+    have hBapp := @NatIso.isIso_app_of_isIso _ _ _ _ _ _ _ hB (d₁.functor.obj M)
+    simp only [NatTrans.comp_app, Functor.associator_hom_app, Functor.associator_inv_app,
+      Functor.whiskerLeft_app, Functor.whiskerRight_app, Category.id_comp, Category.comp_id] at hBapp
+    exact IsIso.of_isIso_comp_right _ (R₂.map ((rightMate d₁.toAdjunction d₂.toAdjunction
+      (eqToHom hG)).app (d₁.functor.obj M)))
+  exact NatIso.isIso_of_isIso_app _
+
 end OrdinaryMates
 
 /-! ### Section 2: Homotopy-category opposite equivalence and simplicial homotopies -/
@@ -564,29 +654,136 @@ private def hoOpEquiv (X : SSet.{v}) [X.Quasicategory] :
             (Equiv.apply_symm_apply SSet.opObjEquiv x).symm
             (Equiv.apply_symm_apply SSet.opObjEquiv e.edge).symm)
 
-/-- Naturality of `hoOpFunctor` with respect to `opFunctor.map f`. -/
-private def hoOpFunctor_naturality {X Y : SSet.{v}} [X.Quasicategory] [Y.Quasicategory]
-    (f : X ⟶ Y) :
-    mapHomotopyCategory (SSet.opFunctor.map f) ⋙ hoOpFunctor Y ≅
-      hoOpFunctor X ⋙ (mapHomotopyCategory f).op :=
-  NatIso.ofComponents
-    (fun x ↦ eqToIso (show (hoOpFunctor Y).obj ((mapHomotopyCategory (SSet.opFunctor.map f)).obj x) =
-        Opposite.op ((mapHomotopyCategory f).obj ((hoOpFunctor X).obj x).unop) from rfl))
-    (fun {x y} g ↦ by
-      let : X.op.Quasicategory := quasicategory_op
-      induction x using HomotopyCategory.rec with
-      | mk x =>
-        induction y using HomotopyCategory.rec with
-        | mk y =>
-          obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom g
-          dsimp only [Functor.comp_obj, Functor.comp_map, Functor.op_obj, Functor.op_map,
-            eqToIso.hom, eqToHom_refl]
-          rw [Category.comp_id, Category.id_comp, mapHomotopyCategory_map_homMk,
-            hoOpFunctor_map_homMk, hoOpFunctor_map_homMk]
-          apply Quiver.Hom.unop_inj
-          dsimp only [Quiver.Hom.unop_op]
-          rw [mapHomotopyCategory_map_homMk]
-          rfl)
+private def hoToOpp (X : SSet.{v}) [X.Quasicategory] :
+    X.HomotopyCategory ≌ X.op.HomotopyCategoryᵒᵖ :=
+  (hoOpEquiv X).symm.rightOp
+
+private theorem hoToOpp_naturality {X Y : SSet.{v}} [X.Quasicategory] [Y.Quasicategory]
+    (f : X ⟶ Y) : mapHomotopyCategory f ⋙ (hoToOpp Y).functor =
+      (hoToOpp X).functor ⋙ (mapHomotopyCategory (opFunctor.map f)).op := by
+  fapply CategoryTheory.Functor.ext
+  · intro x
+    induction x using HomotopyCategory.rec with | mk x => rfl
+  · intro x y g
+    induction x using HomotopyCategory.rec with
+    | mk x =>
+      induction y using HomotopyCategory.rec with
+      | mk y =>
+        obtain ⟨e, rfl⟩ := exists_edge_of_homotopyCategory_hom g
+        simp only [eqToHom_refl, Category.id_comp, Category.comp_id]
+        change ((hoOpInv Y).map ((mapHomotopyCategory f).map (homMk e)).op).op =
+          ((mapHomotopyCategory (opFunctor.map f)).map ((hoOpInv X).map (homMk e).op)).op
+        rw [mapHomotopyCategory_map_homMk, hoOpInv_map_homMk, hoOpInv_map_homMk,
+          mapHomotopyCategory_map_homMk]
+        rfl
+
+private theorem mapHo_comp {X Y Z : SSet.{v}} (f : X ⟶ Y) (g : Y ⟶ Z) :
+    mapHomotopyCategory (f ≫ g) = mapHomotopyCategory f ⋙ mapHomotopyCategory g :=
+  congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp f g)
+
+private def hoDiagramToOpp (J X : SSet.{v}) [X.Quasicategory] :
+    ((ihom J).obj X).HomotopyCategory ≌ ((ihom J.op).obj X.op).HomotopyCategoryᵒᵖ :=
+  let : ((ihom J).obj X).Quasicategory := functorSimplicialSet_quasicategory J X
+  (hoToOpp ((ihom J).obj X)).trans (Cat.equivOfIso (SSet.hoFunctor.mapIso (functorOpIso J X))).op
+
+private theorem hoDiagramToOpp_diagonal (J X : SSet.{v}) [X.Quasicategory] :
+    mapHomotopyCategory (diagonalFunctor J X) ⋙ (hoDiagramToOpp J X).functor =
+      (hoToOpp X).functor ⋙ (mapHomotopyCategory (diagonalFunctor J.op X.op)).op := by
+  let : ((ihom J).obj X).Quasicategory := functorSimplicialSet_quasicategory J X
+  change mapHomotopyCategory (diagonalFunctor J X) ⋙ ((hoToOpp ((ihom J).obj X)).functor ⋙
+    (mapHomotopyCategory (functorOpIso J X).hom).op) = _
+  rw [← Functor.assoc, hoToOpp_naturality, Functor.assoc]
+  change (hoToOpp X).functor ⋙ ((mapHomotopyCategory (opFunctor.map (diagonalFunctor J X))) ⋙
+    mapHomotopyCategory (functorOpIso J X).hom).op = _
+  rw [← mapHo_comp, functorOpIso_diagonalFunctor]
+
+private theorem hoDiagramToOpp_naturality (J : SSet.{v}) {X Y : SSet.{v}}
+    [X.Quasicategory] [Y.Quasicategory] (f : X ⟶ Y) :
+    mapHomotopyCategory ((ihom J).map f) ⋙ (hoDiagramToOpp J Y).functor =
+      (hoDiagramToOpp J X).functor ⋙ (mapHomotopyCategory ((ihom J.op).map (opFunctor.map f))).op := by
+  let : ((ihom J).obj X).Quasicategory := functorSimplicialSet_quasicategory J X
+  let : ((ihom J).obj Y).Quasicategory := functorSimplicialSet_quasicategory J Y
+  change mapHomotopyCategory ((ihom J).map f) ⋙ ((hoToOpp ((ihom J).obj Y)).functor ⋙
+    (mapHomotopyCategory (functorOpIso J Y).hom).op) = ((hoToOpp ((ihom J).obj X)).functor ⋙
+      (mapHomotopyCategory (functorOpIso J X).hom).op) ⋙ _
+  rw [← Functor.assoc, hoToOpp_naturality, Functor.assoc, Functor.assoc]
+  change (hoToOpp ((ihom J).obj X)).functor ⋙
+    (mapHomotopyCategory (opFunctor.map ((ihom J).map f)) ⋙
+      mapHomotopyCategory (functorOpIso J Y).hom).op =
+    (hoToOpp ((ihom J).obj X)).functor ⋙ (mapHomotopyCategory (functorOpIso J X).hom ⋙
+      mapHomotopyCategory ((ihom J.op).map (opFunctor.map f))).op
+  rw [← mapHo_comp, ← mapHo_comp, functorOpIso_naturality]
+
+private def cancelRightEquivalence {C D E : Type*} [Category C] [Category D] [Category E]
+    {P : C ⥤ D} {Q : C ⥤ E} (e : D ≌ E) (h : P ⋙ e.functor = Q) : Q ⋙ e.inverse ≅ P :=
+  eqToIso (congrArg (· ⋙ e.inverse) h.symm) ≪≫ Functor.associator _ _ _ ≪≫
+    Functor.isoWhiskerLeft P e.unitIso.symm ≪≫ Functor.rightUnitor P
+
+/-- The right mate of the finite diagonal square for a constant-sheaf functor is invertible.
+The ordinary adjunctions on homotopy categories come from the colimit adjunctions in the
+opposite categories and the canonical comparison of opposite functor simplicial sets. -/
+theorem exists_finiteDiagonalAdjunctions_with_isIso_mate {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u})
+    (J : SSet.{u + 1}) [J.Finite] [FunctorToTypes.Small.{u} J] :
+    ∃ (RS : ((ihom J).obj spaces.{u}).HomotopyCategory ⥤ spaces.{u}.HomotopyCategory)
+      (RY : ((ihom J).obj Y).HomotopyCategory ⥤ Y.HomotopyCategory)
+      (adjS : mapHomotopyCategory (diagonalFunctor J spaces.{u}) ⊣ RS)
+      (adjY : mapHomotopyCategory (diagonalFunctor J Y) ⊣ RY),
+      IsIso (rightMate adjS adjY (leftSquareIso J q.inverseImage).inv) := by
+  let S := spaces.{u}
+  let F := q.inverseImage
+  let : Y.Quasicategory := q.sourceTopos.quasicategory_ambient
+  let : S.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  let : Y.op.Quasicategory := LeanFormalizations.Quasicategories.quasicategory_op
+  let : ((ihom J.op).obj S.op).Quasicategory := functorSimplicialSet_quasicategory J.op S.op
+  let : ((ihom J.op).obj Y.op).Quasicategory := functorSimplicialSet_quasicategory J.op Y.op
+  let : FunctorToTypes.Small.{u} J.op := fun n ↦ show Small.{u} (J.obj n) from inferInstance
+  have hS : PresheafAmbient.AdmitsSmallColimits.{u, u + 1} S.op :=
+    FilteredToposCartesianSections.IsInfinityTopos.admitsSmallLimits isInfinityTopos_spaces
+  have hY : PresheafAmbient.AdmitsSmallColimits.{u, u + 1} Y.op :=
+    FilteredToposCartesianSections.IsInfinityTopos.admitsSmallLimits q.sourceTopos
+  obtain ⟨lS, hlS⟩ := exists_leftAdjoint_diagonalFunctor J.op hS
+  obtain ⟨lY, hlY⟩ := exists_leftAdjoint_diagonalFunctor J.op hY
+  let aS : mapHomotopyCategory lS ⊣ mapHomotopyCategory (diagonalFunctor J.op S.op) :=
+    hlS.nonempty_adjunction.some
+  let aY : mapHomotopyCategory lY ⊣ mapHomotopyCategory (diagonalFunctor J.op Y.op) :=
+    hlY.nonempty_adjunction.some
+  have hPres : PreservesColimitsOfShape J.op (opFunctor.map F) := fun _ hc ↦
+    ((isLeftExact_iff_op F).1 q.leftExact).isColimitDiagram_postcomp
+      ((hasCardinalLT_nondegenerate_op_iff J Cardinal.aleph0).2
+        ((LeanFormalizations.Quasicategories.isKappaSmall_aleph0_iff J).2 inferInstance)) hc
+  have hLeft := (isLeftAdjointableSquare_leftSquare_iff_preservesColimitsOfShape
+    (fun d ↦ hS d) (fun d ↦ hY d) (opFunctor.map F)).2 hPres
+  have : IsIso (pushPullTransform aY aS (leftSquareIso J.op (opFunctor.map F)).hom) :=
+    (isLeftAdjointable_iff_isIso_pushPullTransform aY aS _).1 hLeft
+  let adjS := ((hoToOpp S).toAdjunction.comp aS.op).comp (hoDiagramToOpp J S).symm.toAdjunction
+  let adjY := ((hoToOpp Y).toAdjunction.comp aY.op).comp (hoDiagramToOpp J Y).symm.toAdjunction
+  let a₁ := adjS.ofNatIsoLeft (cancelRightEquivalence _ (hoDiagramToOpp_diagonal J S))
+  let a₂ := adjY.ofNatIsoLeft (cancelRightEquivalence _ (hoDiagramToOpp_diagonal J Y))
+  refine ⟨_, _, a₁, a₂, ?_⟩
+  let h : mapHomotopyCategory F ⋙ mapHomotopyCategory (diagonalFunctor J Y) =
+      mapHomotopyCategory (diagonalFunctor J S) ⋙ mapHomotopyCategory ((ihom J).map F) := by
+    rw [← mapHo_comp, ← mapHo_comp, diagonalFunctor_naturality]
+  let h' : (mapHomotopyCategory (opFunctor.map F)).op ⋙
+        (mapHomotopyCategory (diagonalFunctor J.op Y.op)).op =
+      (mapHomotopyCategory (diagonalFunctor J.op S.op)).op ⋙
+        (mapHomotopyCategory ((ihom J.op).map (opFunctor.map F))).op := by
+    change (mapHomotopyCategory (opFunctor.map F) ⋙
+        mapHomotopyCategory (diagonalFunctor J.op Y.op)).op =
+      (mapHomotopyCategory (diagonalFunctor J.op S.op) ⋙
+        mapHomotopyCategory ((ihom J.op).map (opFunctor.map F))).op
+    rw [← mapHo_comp, ← mapHo_comp, diagonalFunctor_naturality]
+  have hsquare : NatTrans.op (leftSquareIso J.op (opFunctor.map F)).hom = eqToHom h' := by
+    ext x
+    simp only [leftSquareIso, eqToIso.hom, NatTrans.op_app, eqToHom_app, eqToHom_op]
+  have : IsIso (rightMate aS.op aY.op (eqToHom h')) := by
+    rw [← hsquare, rightMate_op_eq_pushPullTransform_op]
+    infer_instance
+  change IsIso (rightMate a₁ a₂ (eqToHom h))
+  exact isIso_rightMate_of_strict_equivalences (hoToOpp S) (hoDiagramToOpp J S)
+    (hoToOpp Y) (hoDiagramToOpp J Y) a₁ a₂ aS.op aY.op (hoDiagramToOpp_diagonal J S)
+    (hoDiagramToOpp_diagonal J Y) (hoToOpp_naturality F) (hoDiagramToOpp_naturality J F) h h'
+
 
 end HomotopyOp
 
