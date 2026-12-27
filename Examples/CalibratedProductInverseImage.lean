@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory.Chapter7.CalibratedSpaceChartCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
-import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
+import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
 import HigherToposTheory.Chapter7.PointChartPullbackReadback
@@ -266,59 +266,81 @@ private theorem calibratedProduct_compact_counit_readback_moving :
     isIso_spaceReadbackCounit_sheafEvaluation_of_readback productMap productChart productAdjunction
       calibratedProduct_pullback_fullyFaithful F hSource hTarget⟩
 
-/-- On the actual chart to its image, both calibrated valuations are present.
-The literal rational domain keeps only the first valuation and the chart
-counit gives colimit readback for its subterminal. -/
-private theorem calibratedProduct_openChart_counit_moving :
-    let U : Opens (TopCat.of Bool) := ⊤
-    let q := openChartMap productMap U
-    let V := (Opens.map U.inclusion').obj productChart
-    let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm V)
-    let adj := (sheafPullback_isLeftAdjoint (uliftContinuousMap.{0, 1} q.hom)).nonempty_adjunction.some
-    q ⟨false, trivial⟩ ≠ q ⟨true, trivial⟩ ∧
-      (⟨false, trivial⟩ : U) ∈ V ∧ (⟨true, trivial⟩ : U) ∉ V ∧
-      IsIso (adj.counit.app (HomotopyCategory.mk F)) ∧
-      IsColimitDiagram (spaceDirectImageReadback q V F) := by
-  dsimp only
-  let U : Opens (TopCat.of Bool) := ⊤
-  let q := openChartMap productMap U
-  let V := (Opens.map U.inclusion').obj productChart
-  let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm V)
-  let adj := (sheafPullback_isLeftAdjoint (uliftContinuousMap.{0, 1} q.hom)).nonempty_adjunction.some
-  let e : Bool ≃ₜ Y := product_homeo laws
-  have hp (x : Bool) : productMap x = e x := calibratedMap_eq_product_homeo x
-  have hg (x : Bool) : e.symm (productMap x) ⤳ x := by rw [hp, e.symm_apply_apply]
-  have hs (y : Y) : productMap (e.symm y) = y := (hp (e.symm y)).trans (e.apply_symm_apply y)
-  have hU : IsCompact (U : Set Bool) := isCompact_univ
-  have hFF := isFullyFaithful_sheafPullback_openChartMap productMap U
-    (hasCoveringDimLE_zero_of_discrete Y) e.symm hg hs hU
-  have hi : Function.Injective q := by
+private theorem productRationalTopology :
+    (inferInstance : TopologicalSpace Bool) = RationalValuationTopology.rationalTopology v := by
+  have hAdmits (d : A) : RationalValuationTopology.Admits d [1] :=
+    RationalValuationTopology.admits_unit (e := 1) (by simp)
+  have hLeft := RationalValuationTopology.isOpen_domain v (hAdmits (1, 0))
+  rw [← productChart_eq_rational] at hLeft
+  have hRight : RationalValuationTopology.domain v (0, 1) [1] = {true} := by
+    ext b
+    cases b
+    · have hd : v false (0, 1) = ⊤ := rawValuation.map_zero
+      simp [RationalValuationTopology.domain, hd]
+    · have hd : v true (0, 1) = 0 := rawValuation.map_one
+      simp [RationalValuationTopology.domain, hd]
+  have hopen := RationalValuationTopology.isOpen_domain v (hAdmits (0, 1))
+  rw [hRight] at hopen
+  exact (DiscreteTopology.eq_bot (α := Bool)).trans
+    (eq_bot_of_singletons_open (fun b ↦ Bool.rec hLeft hopen b)).symm
+
+private theorem productRealize (y : Y) : ∃ b : Bool, (v b).IsEquiv (data.rankOneRepresentative y) := by
+  obtain ⟨b, hb⟩ := (product_homeo laws).surjective y
+  rw [← hb, ← calibratedMap_eq_product_homeo]
+  refine ⟨b, (additive_isEquiv_iff_le _ _).2 fun a c ↦ ?_⟩
+  rw [data.rankOneRepresentative_le_iff]
+  cases b
+  · rw [calibratedMap_left]
+    exact norm_comparisons a.1 c.1
+  · rw [calibratedMap_right]
+    exact norm_comparisons a.2 c.2
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 500000 in
+/-- Readback on all rational tests of an actual product chart follows from
+the neighborhoods of its literal image. -/
+private theorem calibratedProduct_rationalTraceReadback (U : Opens (TopCat.of Bool))
+    (F : (sheavesOfSpace (ULift.{1} Bool) spaces.{0} : SSet.{1}) _⦋0⦌) :
+    ∀ d bs (ha : RationalValuationTopology.Admits d bs),
+      CalibrationData.rationalOpen (v := v) productRationalTopology d bs ha ≤ U →
+        IsColimitDiagram (data.spaceRationalWideningTraceReadback productRationalTopology U d bs ha F) := by
+  intro d bs ha hle
+  let q := openChartMap (SpectralValuativeQuotient.nativeMap (data.pointMap productRationalTopology)) U
+  let V := (Opens.map U.inclusion').obj (CalibrationData.rationalOpen productRationalTopology d bs ha)
+  have hq : Function.Injective q := by
     intro x y h
     apply Subtype.ext
     have h' : productMap x.val = productMap y.val := congrArg Subtype.val h
-    exact e.injective ((hp x.val).symm.trans (h'.trans (hp y.val)))
-  have hc : IsClosedMap (uliftContinuousMap.{0, 1} q.hom) := fun _ _ ↦ isClosed_discrete _
-  have hε : IsIso (adj.counit.app (HomotopyCategory.mk F)) := by
-    apply (isIso_counit_openSubterminal_iff _ hc adj _).2
-    intro x y h hx
-    exact ULift.ext (hi (congrArg ULift.down h)) ▸ hx
-  refine ⟨fun h ↦ Bool.noConfusion (congrArg Subtype.val (hi h)), Set.mem_singleton _,
-    Bool.noConfusion ∘ Set.mem_singleton_iff.1, hε, ?_⟩
-  have : CompactSpace (productMap '' (U : Set Bool)) :=
-    isCompact_iff_compactSpace.mp (hU.image productMap.hom.continuous)
-  have hV : IsCompact (V : Set ↑((Opens.toTopCat (TopCat.of Bool)).obj U)) :=
-    U.isOpenEmbedding.isInducing.isCompact_preimage' isCompact_singleton (by
-      rw [Opens.set_range_inclusion']
-      exact Set.subset_univ _)
-  have : QuasiSeparatedSpace ↑((Opens.toTopCat (TopCat.of Bool)).obj U) :=
-    U.isOpenEmbedding.quasiSeparatedSpace
-  have : PrespectralSpace ↑((Opens.toTopCat (TopCat.of Bool)).obj U) :=
-    U.isOpenEmbedding.prespectralSpace
-  apply spaceDirectImageReadback_of_isIso_counit q V adj F _ hε
-  exact isColimitDiagram_spaceDirectImageReadback_pullback q V
-    (openChartGeneric productMap U e.symm hg)
-    (openChartGeneric_specializes productMap U e.symm hg)
-    (openChartMap_generic productMap U e.symm hg hs) hFF hV _
+    exact (product_homeo laws).injective ((calibratedMap_eq_product_homeo x.val).symm.trans
+      (h'.trans (calibratedMap_eq_product_homeo y.val)))
+  have hU : IsCompact (U : Set Bool) := (Set.toFinite _).isCompact
+  let : CompactSpace ↑((Opens.toTopCat (TopCat.of Bool)).obj U) := isCompact_iff_compactSpace.mp hU
+  have hc : IsClosedMap q := q.hom.continuous.isClosedMap
+  have hSat : IsWideNeighborhood q V V := by
+    rintro x ⟨y, hy, h⟩
+    exact hq h ▸ hy
+  apply (data.isColimitDiagram_spaceRationalWideningTraceReadback_iff_directImage
+    productRationalTopology productRealize U d bs ha F hU hle).2
+  let F' := spaceChartRestriction (C := spaces.{0}) U F
+  exact (isColimitDiagram_spaceDirectImageReadback_iff q V hc F').2
+    (isColimitDiagram_spaceWideNeighborhoodReadback_saturated q V hSat F')
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The left rational subterminal separates the two original valuations.
+On each actual product chart, the family of colimiting rational trace cones
+detects the actual counit of its restriction. -/
+private theorem calibratedProduct_openChart_counit_moving (U : Opens (TopCat.of Bool)) :
+    let q := openChartMap (SpectralValuativeQuotient.nativeMap (data.pointMap productRationalTopology)) U
+    let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm productChart)
+    let adj := (sheafPullback_isLeftAdjoint (uliftContinuousMap.{0, 1} q.hom)).nonempty_adjunction.some
+    false ∈ productChart ∧ true ∉ productChart ∧
+      IsIso (adj.counit.app (HomotopyCategory.mk (spaceChartRestriction U F))) := by
+  dsimp only
+  refine ⟨Set.mem_singleton _, Bool.noConfusion ∘ Set.mem_singleton_iff.1, ?_⟩
+  apply (data.isIso_spaceChartCounit_iff_rationalWideningTraceReadback productRationalTopology
+    productRealize (hasCoveringDimLE_zero_of_discrete Y) U (Set.toFinite _).isCompact
+    (fun _ _ _ _ ↦ (Set.toFinite _).isCompact) _ _).2
+  exact calibratedProduct_rationalTraceReadback _ _
 
 end
 
