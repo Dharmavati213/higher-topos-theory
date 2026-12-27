@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ProOpenNestedCollage
+import HigherToposTheory.Chapter7.ProOpenNestedCocones
 import all Examples.ProOpenCollapseUnit
 import all Examples.ProOpenInverseImage
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
@@ -127,6 +127,27 @@ example :
   refine ⟨U, V, q, r, H, ?_, hq, hr, ha⟩
   intro h
   exact trace_primeOpen_ne_top 2 (congrArg Subtype.val (h.trans h₃))
+
+/-- On the D(2) subterminal the specified outer unit induces a colimit equivalence, and
+the ambient D(3) stage still has no sections. -/
+example (η : AdjunctionUnitTransformation (sheafPullback outer.inclusion)
+    (sheafDirectImage outer.inclusion spaces.{0})) (hη : η.IsUnit) :
+    let J := nerve (outer.ambientNbhds inner ⊤)ᵒᵖ
+    let J' := nerve (outer.coreNbhds inner ⊤)ᵒᵖ
+    let t := simplicialRightConeFunctor.map (outer.neighborhoodTrace inner ⊤)
+    ∃ (q : simplicialRightCone J ⟶ spaces.{0}) (r : simplicialRightCone J' ⟶ spaces.{0})
+      (H : SSet.Homotopy q (t ≫ r)),
+      IsIso (HomotopyCategory.homMk (SliceClassification.homEdge H (simplicialRightConeVertex J))) ∧
+      ¬ Nonempty ((sheafSections (primeSheaf 2) (primeOpen 3).1) _⦋0⦌) := by
+  obtain ⟨q, r, H, -, -, -, -, -, -, h⟩ :=
+    outer.exists_nestedPrismEquivalence inner (primeSheaf 2) ⊤ η hη
+  refine ⟨q, r, H, h, ?_⟩
+  intro hs
+  have hle := nonempty_sheafSections_openSubterminal_iff.1 hs
+  have h₃ : outer.trace (primeOpen 3) = ⊤ :=
+    Subtype.ext (trace_primeOpen_eq_top 2 3 Nat.prime_three (by decide))
+  have hTop := top_unique (h₃ ▸ outer.trace.monotone hle)
+  exact trace_primeOpen_ne_top 2 (congrArg Subtype.val hTop)
 
 end
 
