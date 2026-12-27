@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.RelativeBandFunctor.TrivialGerbeProductBanding
+import HigherToposTheory.Chapter7.RelativeBandFunctor.TrivialGerbeMappingSpace
 import HigherToposTheory.Chapter7.AbelianSheafCohomology
 import all Examples.EilenbergMacLaneObjects
 import all HigherToposTheory.Chapter6.DiscretePresheaves
@@ -14,9 +14,10 @@ open HigherToposTheory HigherToposTheory.AbelianSheafCohomology
 open HigherToposTheory.BandedGerbeBaseChange HigherToposTheory.BandedGerbeCompatibility HigherToposTheory.BandedGerbeLemma72225 HigherToposTheory.GerbeCohomologyClassification
 open HigherToposTheory.LowDegreeNonabelianCohomologyDim HigherToposTheory.RelativeBandFunctor
 open HigherToposTheory.BandedGerbeLemma HigherToposTheory.UndercategoryMappingFiber
+open HigherToposTheory.BandedGerbeMappingEquivalence HigherToposTheory.BandedGerbeMappingSpaces
 open HigherToposTheory.Examples.EilenbergMacLaneObjects
 open LeanFormalizations.Quasicategories
-open scoped Simplicial
+open scoped Simplicial CategoryTheory.Prod
 
 namespace HigherToposTheory.Examples.TrivialGerbeSource
 
@@ -110,6 +111,101 @@ theorem exists_trivialTwoGerbeProductBanding_over_B2 :
     exists_trivialGerbeProductBanding hX 0 xB2 A twoCoefficients eA π adjπ hqS hlimS hS₁ hS₂ A_S hAS
       hqK hlimK hK₁ hK₂
   exact ⟨π, A_S, _, f, hS, α, hα₀, hf, D⟩
+
+section MarkedComparison
+
+local instance : HasFiniteProducts spaces.{0}.HomotopyCategory :=
+  ToposCohomologyGroups.hasFiniteProducts_homotopyCategory isInfinityTopos_spaces
+
+-- Read back the target mark and both faces of the comparison homotopy over the moving base.
+set_option maxHeartbeats 1800000 in
+set_option backward.isDefEq.respectTransparency false in
+example (g₀ : (unbandedGerbes spaces.{0} 2 : SSet.{1}) _⦋0⦌) :
+    let hX := isInfinityTopos_spaces.{0}
+    let Y := (unbandedGerbesTarget spaces.{0} 2).app (op ⦋0⦌) g₀
+    let g_slice := unbandedGerbeSliceVertex g₀
+    letI := sliceHomotopyCart hX Y
+
+    let A_comm := twoCoefficients
+    let A := HomotopyCategory.objEquiv A_comm.X
+    let U_A_iso : A_comm.X ≅ HomotopyCategory.mk A := Iso.refl _
+    ∀
+    {qY : simplicialJoin (Δ[0] : SSet.{1}) (twoPoints : SSet.{1}) ⟶ spaces.{0}}
+    (hqY : simplicialJoinInr _ _ ≫ qY = coprod.desc (SSet.const Y) (SSet.const A.val))
+    (hlimY : IsLimitDiagram qY)
+    {πY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{1}) twoPoints ≫ qY)) Y}
+    {πY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{1}) twoPoints ≫ qY)) A.val}
+    (hY₁ : SSet.yonedaEquiv.symm πY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{1}) ×ₘ coprod.inl) ≫ qY)
+    (hY₂ : SSet.yonedaEquiv.symm πY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{1}) ×ₘ coprod.inr) ≫ qY)
+    (A_Y : (truncatedObjects 0 (sliceAt spaces.{0} Y) : SSet.{1}) _⦋0⦌)
+    (hAY : A_Y.val = overcategoryVertex πY₁)
+    {qgY : simplicialJoin (Δ[0] : SSet.{1}) (twoPoints : SSet.{1}) ⟶ sliceAt spaces.{0} Y}
+    (hqgY : simplicialJoinInr _ _ ≫ qgY = coprod.desc (SSet.const g_slice) (SSet.const A_Y.val))
+    (hlimgY : IsLimitDiagram qgY)
+    {πgY₁ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{1}) twoPoints ≫ qgY)) g_slice}
+    {πgY₂ : Edge (SSet.yonedaEquiv (simplicialJoinInl (Δ[0] : SSet.{1}) twoPoints ≫ qgY)) A_Y.val}
+    (hgY₁ : SSet.yonedaEquiv.symm πgY₁.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{1}) ×ₘ coprod.inl) ≫ qgY)
+    (hgY₂ : SSet.yonedaEquiv.symm πgY₂.edge = (simplicialJoinStdIso 0 0).inv ≫
+      simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{1}) ×ₘ coprod.inr) ≫ qgY)
+    (bandg :
+      letI : (sliceAt spaces.{0} Y).Quasicategory := quasicategory_simplicialOvercategory _
+      letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+      letI : GrpObj (HomotopyCategory.mk A_Y.val) :=
+        hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+      GerbeBanding (isInfinityTopos_simplicialOvercategory hX Y) 1
+        g_slice A_Y hqgY hlimgY hgY₁ hgY₂),
+    let χ := relativeBandFunctor hX 0
+    let c₀ := finalBandObject hX isFinal_pt A_comm
+    let g := (overcategoryArrow (SSet.const Y)).app (op ⦋0⦌) g_slice
+    ¬ IsFinal spaces.{0} xB2 ∧
+    ∃ (α : ArrowShape.{1} ⟶ sliceAt spaces.{0} xB2)
+      (hα₀ : UndercategoryMappingFiber.sourcePoint ≫ α = SSet.const (overcategoryVertex (Edge.id xB2)))
+      (f_A g_A : (bandedGerbesPullback 2 χ (Over.forget c₀)) _⦋0⦌)
+      (hf_A : (bandedGerbesIncl 2 χ (Over.forget c₀)).app (op ⦋0⦌) f_A =
+        SSet.yonedaEquiv (targetPoint ≫ sectionArrow α))
+      (hg_A : (bandedGerbesIncl 2 χ (Over.forget c₀)).app (op ⦋0⦌) g_A = g)
+      (ν : (relativeBandHomotopyFunctor hX 0).obj (HomotopyCategory.mk g₀) ⟶ c₀)
+      (Q : (HomotopyCategory.mk (SSet.yonedaEquiv (targetPoint ≫ sectionArrow α)) ⟶
+        HomotopyCategory.mk g) → Prop),
+    letI : (sliceAt spaces.{0} Y).Quasicategory := quasicategory_simplicialOvercategory _
+    letI := grpObjOfDiscreteIso hX A A_comm.toGrp U_A_iso
+    letI : GrpObj (HomotopyCategory.mk A_Y.val) := hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+    let D_g := gerbeBandDescentData hX 0 g₀
+    let β := (D_g.markingOfBanding hqgY hlimgY hgY₁ hgY₂ bandg).hom ≫ eqToHom (congrArg HomotopyCategory.mk hAY)
+    let ν' := eqToHom (congrArg (fun F ↦ F.obj (HomotopyCategory.mk g₀))
+      (functorOfMapToNerve_relativeBandFunctor hX 0)) ≫ ν
+    let q := arrowMappingAmbientToLeftMapping α g ≫ (eqToIso (congrArg₂ leftMappingSpace hf_A.symm hg_A.symm)).hom
+    let P := fun c : π₀ (arrowMappingAmbient α g) ↦
+      isBandedPullbackSquareComponent 2 χ (Over.forget c₀) f_A g_A (mapπ₀ q c)
+    let comparison := bandedGerbesMappingSummandComparison hX 2 χ (Over.forget c₀) f_A g_A q
+    let evaluation := (LeanFormalizations.Quasicategories.componentSubcomplex P).ι ≫
+      arrowPrecompositionMap α g ≫ arrowMappingBaseToSourceMapping α hα₀ g
+    (pullback.fst χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) g_A = g₀ ∧
+    ((pullback.snd χ (nerveMap (Over.forget c₀))).app (op ⦋0⦌) g_A).obj 0 = Over.mk ν' ∧
+    (fixedBandMarkCoefficientMap hX isFinal_pt A_comm U_A_iso ν =
+      homotopyCategoryMap (simplicialOvercategoryProjection (SSet.const Y)) β ≫
+        (eqToHom (congrArg HomotopyCategory.mk (simplicialOvercategoryProjection_overcategoryVertex πY₁)) ≫
+          HomotopyCategory.homMk πY₂)) ∧
+    (∀ c, (P c → compositionSummandOfHomPred (sectionArrow α) g Q c) ∧
+      (compositionSummandOfHomPred (sectionArrow α) g Q c → P c)) ∧
+    ∃ (e : leftMappingSpace f_A g_A ⟶ leftMappingSpace xB2 ((arrowEndpoint spaces.{0} 0).app (op ⦋0⦌) g))
+      (H : SSet.Homotopy (comparison ≫ e) evaluation),
+      SSet.ι₀ ≫ H.h = comparison ≫ e ∧ SSet.ι₁ ≫ H.h = evaluation ∧ HasSimplicialHomotopyInverse e := by
+  intro hX Y g_slice A_comm A U_A_iso qY hqY hlimY πY₁ πY₂ hY₁ hY₂ A_Y hAY qgY hqgY hlimgY
+    πgY₁ πgY₂ hgY₁ hgY₂ bandg χ c₀ g
+  obtain ⟨qK, hqK, hlimK, _, _, h₁, h₂⟩ :=
+    exists_binaryProductCone hX xB2 (abelianEMTarget hX 2 A_comm)
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, _, α, hα₀, _, _, _, _, _, _, _, _, _, _,
+    f_A, g_A, hf_A, hg_A, ν, hFst, hMark, hν, hP, _, _, e, he, ⟨H⟩⟩ :=
+    exists_relativeBandMappingSpaceComparison_trivialProduct_withMarking hX 0 isFinal_pt xB2 g₀ A A_comm
+      U_A_iso hqY hlimY hY₁ hY₂ A_Y hAY hqK hlimK h₁ h₂ hqgY hlimgY hgY₁ hgY₂ bandg
+  exact ⟨not_isFinal_xB2, α, hα₀, f_A, g_A, hf_A, hg_A, ν, _, hFst, hMark, hν,
+    fun c ↦ ⟨(hP c).mp, (hP c).mpr⟩, e, H, H.h₀, H.h₁, he⟩
+
+end MarkedComparison
 
 end
 
