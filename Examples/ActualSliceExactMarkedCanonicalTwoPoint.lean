@@ -1,0 +1,86 @@
+module
+
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeRepresentedClassifierTransport
+import all Examples.ActualSliceCompatibleOppositeTwoPoint
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeIdentityEvaluation
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalIdentityGraph
+
+open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
+open HigherToposTheory HigherToposTheory.EtaleSliceFibration HigherToposTheory.ToposShape
+open LeanFormalizations.Quasicategories
+open scoped Simplicial
+
+namespace Examples.ActualSliceExactMarkedCanonicalTwoPoint
+
+set_option maxHeartbeats 1000000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The exact restricted marked transport evaluates the original graph's
+coefficient arrow to the opposite of the canonical slice unit at the
+two-point identity. -/
+theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
+    ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
+      ClassifiesCartesianFibration (targetEval spaces.{0}) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
+      let K := spaces.ofKan (discreteKan (Fin 2))
+      let C := spaces.{0}
+      let I := (Δ[1] : SSet.{1})
+      let A := (Δ[0] : SSet.{1})
+      let E := (ihom I).obj C
+      let a := arrowEndpoint C 0
+      let U := SSet.uliftFunctor.{2, 1}
+      let B := sliceClassifierSpaces.{0}
+      let P := fixedTargetArrowFiber (SSet.const K : A ⟶ C)
+      let i : P ⟶ E := pullback.fst _ _
+      let q := overcategoryToFixedTargetArrowFiber (SSet.const K : A ⟶ C)
+      let _x : P _⦋0⦌ := q.app (op ⦋0⦌) (overcategoryVertex (Edge.id K))
+      let k : B _⦋0⦌ := ULift.up K
+      let k₀ : (Δ[0] : SSet.{2}) ⟶ B := SSet.const k
+      let b := actualSliceOppositeBase ψ
+      let S := Over.mk (U.map (i ≫ a))
+      let Q := (Over.pullback b).obj (Over.mk (simplicialOvercategoryProjection (k₀ ≫ b)))
+      let χ := actualSliceRawClassifierDiagram ψ
+      let D := actualSliceRawClassifierCoefficient ψ K
+      let χ' := χ ≫ classifierOppositeMap
+      let Z := cartesianClassifierPullback χ
+      let Z' := cartesianClassifierPullback χ'
+      let G := MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj S) (MarkedSSet.flat.obj (U.obj I))
+      let W := pullback Z.hom.hom k₀
+      let _W' := pullback Z'.hom.hom k₀
+      let X := D.1
+      let ZL := lTopMarkedFibration.{0}
+      let p := MarkedSSet.coefficientProjection (U.obj X.op) ZL
+      let QL := (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj X))
+      let j := lTopInverseImageCoefficientInclusion X
+      let u := (actualSliceClassifierSliceMap ψ K).left.app (op ⦋0⦌) (overcategoryVertex (Edge.id k))
+      ∃ (m : S ⟶ Q) (c : U.obj E ⟶ Z.left.obj) (g : G ⟶ Z) (e : U.obj I ⟶ catInfinity.lift D)
+        (d₀ : U.obj P ⟶ W) (s : Q ⟶ QL),
+        let M := m ≫ actualSliceClassifierForgetToRawCoefficient ψ K
+        let N := actualSliceMarkedGraphTranspose (U.obj I) S Z g
+        let f := M ≫ classifierCoefficientComparisonOver χ D
+        let α := U.map (SSet.yonedaEquiv.symm ((actualSliceCanonicalUnitEdge K).map q).edge) ≫ d₀
+        let v := ((s ≫ (Over.pullback b).map j).left ≫ pullback.fst p b).app (op ⦋0⦌) u
+        let F := coefficientVertexFunctor rlp_lTopMarkedFibration.{0} v
+        let V := pullback ZL.hom.hom (SSet.const (X := (Δ[0] : SSet.{2})) (p.app (op ⦋0⦌) v))
+        SimplicialHomotopicOver (f ≫ coefficientProjectionPre e Z) N ∧ d₀ ≫ pullback.fst Z.hom.hom k₀ = U.map i ≫ c ∧
+        RightFibrationPointwiseEquivalence s ∧ categoricalEquivalences F ∧
+        ∃ J' : W.op ⟶ V, categoricalEquivalences J' ∧
+          AreHomotopic (SSet.opFunctor.map e ≫ (uliftOpIso X).inv ≫ F) (SSet.opFunctor.map α ≫ J') := by
+  obtain ⟨ψ, hψ, h⟩ := Examples.ActualSliceCompatibleOppositeTwoPoint.exists_actualSliceCompatibleOppositeEvaluation_twoPoint
+  refine ⟨ψ, hψ, ?_⟩
+  intro K C I A E a U B P i q x k k₀ b S Q χ D χ' Z Z' G W W' X ZL p QL j u
+  obtain ⟨m, c, g, e, d₀, r, J, hM, hProj, hF', hF, hr, hJ, hComp⟩ := h
+  obtain ⟨_, _, _, _, _, s, _, _, _, _, _, _, hs, hIdentity⟩ :=
+    exists_actualSliceOppositeRepresentedClassifier_transport ψ K
+  let M := m ≫ actualSliceClassifierForgetToRawCoefficient ψ K
+  let f' := M ≫ classifierCoefficientOppositeMap χ D ≫ classifierCoefficientComparisonOver χ' (oppositeCoefficient D)
+  let x' : (U.obj P) _⦋0⦌ := ULift.up x
+  let F' : catInfinity.lift (oppositeCoefficient D) ⟶ W' :=
+    coefficientVertexFunctor (cartesianClassifierPullback_rlp χ') (f'.left.app (op ⦋0⦌) x') ≫
+      (pullback.congrHom (rfl : Z'.hom.hom = Z'.hom.hom) hF').hom
+  let α := U.map (SSet.yonedaEquiv.symm ((actualSliceCanonicalUnitEdge K).map q).edge) ≫ d₀
+  let : InnerFibration Z'.hom.hom :=
+    ((MarkedSSet.rlp_markedAnodyne_toSharp_iff _ _).1 (cartesianClassifierPullback_rlp χ')).1.innerFibration
+  let : W'.Quasicategory := quasicategory_of_innerFibration (pullback.snd Z'.hom.hom k₀)
+  obtain ⟨J', hJ', hFinal⟩ := exists_actualSliceExactMarkedCanonicalChart ψ K e F' α r J hF hr hJ hComp s hIdentity
+  exact ⟨m, c, g, e, d₀, s, hM, hProj, hs, hIdentity, J', hJ', hFinal⟩
+
+end Examples.ActualSliceExactMarkedCanonicalTwoPoint

@@ -9,6 +9,7 @@ import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
 import all HigherToposTheory.Chapter7.ToposShape.LTopSliceCoefficients
 import all HigherToposTheory.Chapter5.PresheafOvercategoryEquivalence
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeIdentityEvaluation
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCompatibleOppositeCoefficientEvaluation
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceStrictClassifierMap
 import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
 import HigherToposTheory.Chapter2.HFinalInvariance
@@ -579,6 +580,66 @@ theorem rightFibrationPointwiseEquivalence_actualSliceClassifierSliceMap_iff_isF
   exact (SimplicialMap.isHFinal_iff_isFinal _).1
     ((SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence hfE v).2
       ((SimplicialMap.isHFinal_iff_isFinal v).2 (isFinal_overcategoryVertex_id k)))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_identityChart_alignment
+    {I D₀ D₁ D₂ W₀ W₁ W₂ : SSet.{u}}
+    [D₀.Quasicategory] [W₁.Quasicategory] [W₂.Quasicategory]
+    (e : I ⟶ D₀) (r : D₀ ⟶ D₁) (F : D₁ ⟶ W₁) (E : D₀ ⟶ D₂) (G : D₂ ⟶ W₂)
+    (α : I ⟶ W₀) (J : W₀ ⟶ W₁)
+    (hr : categoricalEquivalences r) (hF : categoricalEquivalences F)
+    (hE : categoricalEquivalences E) (hG : categoricalEquivalences G) (hJ : categoricalEquivalences J)
+    (H : AreHomotopic (e ≫ r ≫ F) (α ≫ J)) :
+    ∃ J' : W₀ ⟶ W₂, categoricalEquivalences J' ∧ AreHomotopic (e ≫ E ≫ G) (α ≫ J') := by
+  obtain ⟨a, ha, h⟩ := exists_categoricalEquivalence_compatible_with_two_charts (r ≫ F) (E ≫ G)
+    (categoricalEquivalences.comp_mem _ _ hr hF) (categoricalEquivalences.comp_mem _ _ hE hG)
+  refine ⟨J ≫ a, categoricalEquivalences.comp_mem _ _ hJ ha, ?_⟩
+  have h₀ := h.symm.comp_left e
+  have h₁ := H.comp_right a
+  simp only [Category.assoc] at h₀ h₁
+  exact h₀.trans h₁
+
+set_option maxHeartbeats 750000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Compare the same opposite coefficient arrow with the canonical slice
+arrow in the chart supplied by the exact restricted marked transport. -/
+theorem exists_actualSliceExactMarkedCanonicalChart
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌)
+    {A W W' : SSet.{u + 2}} [W'.Quasicategory]
+    (e : A ⟶ catInfinity.lift (actualSliceRawClassifierCoefficient ψ K))
+    (F' : catInfinity.lift (oppositeCoefficient (actualSliceRawClassifierCoefficient ψ K)) ⟶ W')
+    (α : A ⟶ W)
+    (r : (catInfinity.lift (actualSliceRawClassifierCoefficient ψ K)).op ⟶
+      catInfinity.lift (oppositeCoefficient (actualSliceRawClassifierCoefficient ψ K)))
+    (J : W.op ⟶ W') (hF' : categoricalEquivalences F') (hr : categoricalEquivalences r)
+    (hJ : categoricalEquivalences J)
+    (h : AreHomotopic (SSet.opFunctor.map e ≫ r ≫ F') (SSet.opFunctor.map α ≫ J)) :
+    let B := sliceClassifierSpaces.{u}
+    let b := actualSliceOppositeBase ψ
+    let k : B _⦋0⦌ := ULift.up K
+    let d : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const k
+    let P := (Over.pullback b).obj (Over.mk (simplicialOvercategoryProjection (d ≫ b)))
+    let D := actualSliceRawClassifierCoefficient ψ K
+    let X := D.1
+    let Z := lTopMarkedFibration.{u}
+    let p := MarkedSSet.coefficientProjection ((SSet.uliftFunctor.{u + 2, u + 1}).obj X.op) Z
+    let Q := (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj X))
+    let j := lTopInverseImageCoefficientInclusion X
+    let u := (actualSliceClassifierSliceMap ψ K).left.app (op ⦋0⦌) (overcategoryVertex (Edge.id k))
+    ∀ s : P ⟶ Q,
+      let v := ((s ≫ (Over.pullback b).map j).left ≫ pullback.fst p b).app (op ⦋0⦌) u
+      let G := coefficientVertexFunctor rlp_lTopMarkedFibration.{u} v
+      let V := pullback Z.hom.hom (SSet.const (X := (Δ[0] : SSet.{u + 2})) (p.app (op ⦋0⦌) v))
+      categoricalEquivalences G →
+      ∃ J' : W.op ⟶ V, categoricalEquivalences J' ∧
+        AreHomotopic (SSet.opFunctor.map e ≫ (uliftOpIso X).inv ≫ G) (SSet.opFunctor.map α ≫ J') := by
+  intro B b k d P D X Z p Q j u s v G V hG
+  let : (catInfinity.lift D).Quasicategory := (quasicategory_ulift_iff _).2 D.2
+  let : (catInfinity.lift D).op.Quasicategory := quasicategory_op
+  let : InnerFibration Z.hom.hom := isCartesianFibration_lTopMarkedFibration.{u}.innerFibration
+  let : V.Quasicategory := quasicategory_of_innerFibration (pullback.snd Z.hom.hom _)
+  exact exists_identityChart_alignment (SSet.opFunctor.map e) r F' (uliftOpIso X).inv G
+    (SSet.opFunctor.map α) J hr hF' (categoricalEquivalences.of_isIso _) hG hJ h
 
 end
 end HigherToposTheory.ToposShape
