@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLiftCofibrations
 public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLiftLimits
 public import HigherToposTheory.Chapter3.EnrichedModel.KanExcellentModelCategory
 public import HigherToposTheory.Chapter3.EnrichedModel.EnrichedHomHomotopyLimitRecognition
@@ -290,154 +291,6 @@ theorem enrichedWeakEquivalences_ssetChangeBaseLift_iff
       exact ⟨SimplicialComponents.of (ULift.up (show (C : Type u) from x)),
         ⟨(componentEquivULift.{u, v} D).functor.mapIso e⟩⟩
 
-private theorem monoidal_μ_map_leftUnitor_hom_η
-    {C D : Type*} [Category* C] [Category* D] [MonoidalCategory C] [MonoidalCategory D]
-    (F : C ⥤ D) [F.Monoidal] :
-    Functor.LaxMonoidal.μ F (𝟙_ C) (𝟙_ C) ≫ F.map (λ_ (𝟙_ C)).hom ≫ Functor.OplaxMonoidal.η F =
-      (Functor.OplaxMonoidal.η F ⊗ₘ Functor.OplaxMonoidal.η F) ≫ (λ_ (𝟙_ D)).hom := by
-  have h1 : (Functor.LaxMonoidal.ε F ▷ F.obj (𝟙_ C)) ≫
-      Functor.LaxMonoidal.μ F (𝟙_ C) (𝟙_ C) ≫ F.map (λ_ (𝟙_ C)).hom =
-      (λ_ (F.obj (𝟙_ C))).hom := (Functor.LaxMonoidal.left_unitality F (𝟙_ C)).symm
-  have h2 : Functor.LaxMonoidal.μ F (𝟙_ C) (𝟙_ C) ≫ F.map (λ_ (𝟙_ C)).hom =
-      (Functor.OplaxMonoidal.η F ▷ F.obj (𝟙_ C)) ≫ (λ_ (F.obj (𝟙_ C))).hom := by
-    rw [← h1, ← Category.assoc, ← Category.assoc, ← comp_whiskerRight, Functor.Monoidal.η_ε,
-      id_whiskerRight, Category.id_comp]
-  rw [← Category.assoc, h2, Category.assoc, ← leftUnitor_naturality, ← Category.assoc,
-    ← tensorHom_def]
-
-/-- `ssetChangeBaseLift` maps `addObject` to an arrow isomorphic to `addObject` in the larger
-universe. -/
-private def ssetChangeBaseLift_addObject_arrowIso :
-    CategoryTheory.Arrow.mk ((ssetChangeBaseLift.{u, v}).map (addObject SSet.{u})) ≅
-      CategoryTheory.Arrow.mk (addObject SSet.{max u v}) := by
-  let eL : (ssetChangeBaseLift.{u, v}).obj (empty SSet.{u}) ≅ empty SSet.{max u v} :=
-    let g : (ssetChangeBaseLift.{u, v}).obj (empty SSet.{u}) ⟶ empty SSet.{max u v} :=
-      { obj := fun x ↦ PEmpty.elim x.down
-        map := fun x ↦ PEmpty.elim x.down
-        map_id := fun x ↦ PEmpty.elim x.down
-        map_comp := fun x ↦ PEmpty.elim x.down }
-    have : IsIso g := isIso_of_bijective_of_hom_isIso g
-      ⟨fun x ↦ PEmpty.elim x.down, fun y ↦ PEmpty.elim y⟩
-      (fun x ↦ PEmpty.elim x.down)
-    asIso g
-  let eR : (ssetChangeBaseLift.{u, v}).obj (point SSet.{u}) ≅ point SSet.{max u v} :=
-    let g : (ssetChangeBaseLift.{u, v}).obj (point SSet.{u}) ⟶ point SSet.{max u v} :=
-      { obj := fun _ ↦ PUnit.unit
-        map := fun _ _ ↦ Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u}
-        map_id := fun _ ↦ by
-          change (Functor.LaxMonoidal.ε SSet.uliftFunctor.{v, u} ≫
-              (SSet.uliftFunctor.{v, u}).map (𝟙 (𝟙_ SSet.{u}))) ≫
-              Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u} = 𝟙 _
-          rw [(SSet.uliftFunctor.{v, u}).map_id, Category.comp_id, Functor.Monoidal.ε_η]
-        map_comp := fun _ _ _ ↦ by
-          change (Functor.LaxMonoidal.μ SSet.uliftFunctor.{v, u} (𝟙_ SSet.{u}) (𝟙_ SSet.{u}) ≫
-              (SSet.uliftFunctor.{v, u}).map (λ_ (𝟙_ SSet.{u})).hom) ≫
-              Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u} =
-            (Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u} ⊗ₘ
-              Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u}) ≫ (λ_ (𝟙_ SSet.{max u v})).hom
-          rw [Category.assoc, monoidal_μ_map_leftUnitor_hom_η] }
-    have : IsIso g := isIso_of_bijective_of_hom_isIso g
-      ⟨fun ⟨⟨⟩⟩ ⟨⟨⟩⟩ _ ↦ rfl, fun ⟨⟩ ↦ ⟨⟨⟨⟩⟩, rfl⟩⟩ (fun _ _ ↦ inferInstance)
-    asIso g
-  exact Arrow.isoMk eL eR (EnrichedFunctor.ext _
-    (fun (x : (ssetChangeBaseLift.{u, v}).obj (empty SSet.{u})) ↦ PEmpty.elim x.down)
-    (fun (x : (ssetChangeBaseLift.{u, v}).obj (empty SSet.{u})) ↦ PEmpty.elim x.down))
-
-/-- `ssetChangeBaseLift` maps `walkingArrowMap f` to an arrow isomorphic to
-`walkingArrowMap (SSet.uliftFunctor.map f)`. -/
-private def ssetChangeBaseLift_walkingArrowMap_arrowIso {X Y : SSet.{u}} (f : X ⟶ Y) :
-    CategoryTheory.Arrow.mk ((ssetChangeBaseLift.{u, v}).map (walkingArrowMap f)) ≅
-      CategoryTheory.Arrow.mk (walkingArrowMap ((SSet.uliftFunctor.{v, u}).map f)) := by
-  have : PreservesColimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesColimits_ssetULift
-  have : PreservesColimitsOfSize.{0, 0} SSet.uliftFunctor.{v, u} :=
-    preservesSmallestColimits_of_preservesColimits SSet.uliftFunctor.{v, u}
-  have hInit : IsInitial ((SSet.uliftFunctor.{v, u}).obj (⊥_ SSet.{u})) :=
-    initialIsInitial.isInitialObj SSet.uliftFunctor.{v, u} _
-  let mapObj {K : SSet.{u}} :
-      WalkingArrow.Obj.{u} K → WalkingArrow.Obj.{max u v} ((SSet.uliftFunctor.{v, u}).obj K)
-    | .source => .source
-    | .target => .target
-  let invObj {K : SSet.{u}} :
-      WalkingArrow.Obj.{max u v} ((SSet.uliftFunctor.{v, u}).obj K) → WalkingArrow.Obj.{u} K
-    | .source => .source
-    | .target => .target
-  let mkIso (K : SSet.{u}) :
-      (ssetChangeBaseLift.{u, v}).obj (walkingArrow K) ≅
-        walkingArrow ((SSet.uliftFunctor.{v, u}).obj K) :=
-    let g : (ssetChangeBaseLift.{u, v}).obj (walkingArrow K) ⟶
-        walkingArrow ((SSet.uliftFunctor.{v, u}).obj K) :=
-      { obj := fun x ↦ mapObj x.down
-        map := fun ⟨a⟩ ⟨b⟩ ↦ match a, b with
-          | .source, .source => Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u}
-          | .source, .target => 𝟙 _
-          | .target, .source => hInit.to _
-          | .target, .target => Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u}
-        map_id := fun ⟨a⟩ ↦ by
-          cases a <;>
-          · change (Functor.LaxMonoidal.ε SSet.uliftFunctor.{v, u} ≫
-                (SSet.uliftFunctor.{v, u}).map (𝟙 (𝟙_ SSet.{u}))) ≫
-                Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u} = 𝟙 _
-            rw [(SSet.uliftFunctor.{v, u}).map_id, Category.comp_id, Functor.Monoidal.ε_η]
-        map_comp := fun ⟨a⟩ ⟨b⟩ ⟨c⟩ ↦ by
-          cases a <;> cases b <;> cases c
-          · -- source, source, source
-            change (Functor.LaxMonoidal.μ _ _ _ ≫ (SSet.uliftFunctor.{v, u}).map (λ_ _).hom) ≫
-                Functor.OplaxMonoidal.η _ = (Functor.OplaxMonoidal.η _ ⊗ₘ Functor.OplaxMonoidal.η _) ≫
-                (λ_ _).hom
-            rw [Category.assoc, monoidal_μ_map_leftUnitor_hom_η]
-          · -- source, source, target
-            change (Functor.LaxMonoidal.μ _ (𝟙_ SSet.{u}) K ≫
-                (SSet.uliftFunctor.{v, u}).map (λ_ K).hom) ≫ 𝟙 _ =
-              (Functor.OplaxMonoidal.η _ ⊗ₘ 𝟙 _) ≫ (λ_ ((SSet.uliftFunctor.{v, u}).obj K)).hom
-            have h1 := (Functor.LaxMonoidal.left_unitality SSet.uliftFunctor.{v, u} K).symm
-            rw [Category.comp_id, tensorHom_id, ← h1, ← Category.assoc, ← Category.assoc,
-              ← comp_whiskerRight, Functor.Monoidal.η_ε, id_whiskerRight, Category.id_comp]
-          · -- source, target, source
-            exact (hInit.isInitialObj (tensorLeft _) _).hom_ext _ _
-          · -- source, target, target
-            change (Functor.LaxMonoidal.μ _ K (𝟙_ SSet.{u}) ≫
-                (SSet.uliftFunctor.{v, u}).map (ρ_ K).hom) ≫ 𝟙 _ =
-              (𝟙 _ ⊗ₘ Functor.OplaxMonoidal.η _) ≫ (ρ_ ((SSet.uliftFunctor.{v, u}).obj K)).hom
-            have h1 := (Functor.LaxMonoidal.right_unitality SSet.uliftFunctor.{v, u} K).symm
-            rw [Category.comp_id, id_tensorHom, ← h1, ← Category.assoc, ← Category.assoc,
-              ← MonoidalCategory.whiskerLeft_comp, Functor.Monoidal.η_ε,
-              MonoidalCategory.whiskerLeft_id, Category.id_comp]
-          · -- target, source, source
-            exact (hInit.isInitialObj (tensorRight _) _).hom_ext _ _
-          · -- target, source, target
-            exact (hInit.isInitialObj (tensorRight _) _).hom_ext _ _
-          · -- target, target, source
-            exact (hInit.isInitialObj (tensorLeft _) _).hom_ext _ _
-          · -- target, target, target
-            change (Functor.LaxMonoidal.μ _ _ _ ≫ (SSet.uliftFunctor.{v, u}).map (λ_ _).hom) ≫
-                Functor.OplaxMonoidal.η _ = (Functor.OplaxMonoidal.η _ ⊗ₘ Functor.OplaxMonoidal.η _) ≫
-                (λ_ _).hom
-            rw [Category.assoc, monoidal_μ_map_leftUnitor_hom_η] }
-    have : IsIso g := isIso_of_bijective_of_hom_isIso g
-      ⟨fun ⟨a⟩ ⟨b⟩ h ↦ by cases a <;> cases b <;> simp [g, mapObj] at h ⊢,
-       fun a ↦ ⟨ULift.up (invObj a), by cases a <;> rfl⟩⟩ fun ⟨a⟩ ⟨b⟩ ↦ by
-        cases a <;> cases b
-        · change IsIso (Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u}); infer_instance
-        · change IsIso (𝟙 _); infer_instance
-        · change IsIso (hInit.to (⊥_ SSet.{max u v}))
-          have heq : hInit.to (⊥_ SSet.{max u v}) = (hInit.uniqueUpToIso initialIsInitial).hom :=
-            hInit.hom_ext _ _
-          rw [heq]; infer_instance
-        · change IsIso (Functor.OplaxMonoidal.η SSet.uliftFunctor.{v, u}); infer_instance
-    asIso g
-  refine Arrow.isoMk (mkIso X) (mkIso Y) (EnrichedFunctor.ext _
-    (fun ⟨a⟩ ↦ by cases a <;> rfl) fun ⟨a⟩ ⟨b⟩ ↦ ?_)
-  cases a <;> cases b
-  · change ((SSet.uliftFunctor.{v, u}).map (𝟙 _) ≫ Functor.OplaxMonoidal.η _) ≫ 𝟙 _ =
-      Functor.OplaxMonoidal.η _ ≫ 𝟙 _
-    simp
-  · change ((SSet.uliftFunctor.{v, u}).map f ≫ 𝟙 _) ≫ 𝟙 _ = 𝟙 _ ≫ (SSet.uliftFunctor.{v, u}).map f
-    simp
-  · exact hInit.hom_ext _ _
-  · change ((SSet.uliftFunctor.{v, u}).map (𝟙 _) ≫ Functor.OplaxMonoidal.η _) ≫ 𝟙 _ =
-      Functor.OplaxMonoidal.η _ ≫ 𝟙 _
-    simp
-
 private theorem ofHoms_ulift_boundary_eq_I :
     ofHoms (fun n : ULift.{u} ℕ ↦ (boundary.{u} n.down).ι) = SSet.modelCategoryQuillen.I.{u} := by
   ext X Y f
@@ -445,90 +298,28 @@ private theorem ofHoms_ulift_boundary_eq_I :
   · rintro ⟨n⟩; exact ⟨n.down⟩
   · rintro ⟨n⟩; exact ⟨ULift.up n⟩
 
+/-- The simplicial universe lift preserves base cofibrations. -/
+theorem cofibration_ssetULift {X Y : SSet.{u}} (f : X ⟶ Y) (hf : Cofibration f) :
+    Cofibration (SSet.uliftFunctor.{v, u}.map f) := by
+  let : Mono f := (SSet.modelCategoryQuillen.cofibration_iff f).1 hf
+  let : PreservesLimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesLimits_ssetULift
+  let : PreservesLimitsOfSize.{0, 0} SSet.uliftFunctor.{v, u} :=
+    preservesSmallestLimits_of_preservesLimits SSet.uliftFunctor.{v, u}
+  have hmono : Mono (SSet.uliftFunctor.{v, u}.map f) := inferInstance
+  exact (SSet.modelCategoryQuillen.cofibration_iff (SSet.uliftFunctor.{v, u}.map f)).2 hmono
+
 /-- `ssetChangeBaseLift` preserves cofibrations in the Kan–Quillen enriched model structure. -/
 theorem cofibrations_ssetChangeBaseLift {C D : EnrichedCat.{u, u + 1, u} SSet.{u}}
     {F : C ⟶ D} (hF : enrichedCofibrations SSet.{u} F) :
     enrichedCofibrations SSet.{max u v} ((ssetChangeBaseLift.{u, v}).map F) := by
-  have : PreservesColimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesColimits_ssetULift
-  have : PreservesColimitsOfSize.{u, u} (ssetChangeBaseLift.{u, v}) :=
-    preservesColimitsOfSize_changeBaseLift SSet.uliftFunctor.{v, u}
-  have : PreservesColimitsOfSize.{0, 0} (ssetChangeBaseLift.{u, v}) :=
-    preservesSmallestColimits_of_preservesColimits (ssetChangeBaseLift.{u, v})
-  have : HasColimitsOfSize.{u, u} (EnrichedCat.{u, u + 1, u} SSet.{u}) :=
-    isExcellentModelCategory_kan.{u}.hasColimitsOfSize_enrichedCat
-  have : HasColimitsOfSize.{max u v, max u v}
-      (EnrichedCat.{max u v, max u v + 1, max u v} SSet.{max u v}) :=
-    isExcellentModelCategory_kan.{max u v}.hasColimitsOfSize_enrichedCat
-  let := isExcellentModelCategory_kan.{max u v}.enrichedModel
-  have hC' : cofibrations (EnrichedCat.{max u v, max u v + 1, max u v} SSet.{max u v}) =
-      enrichedCofibrations SSet.{max u v} :=
-    isExcellentModelCategory_kan.{max u v}.enrichedModel_cofibrations
-  have hllp : enrichedCofibrations SSet.{max u v} =
-      JoyalBergner.bergnerGenerators.{max u v}.rlp.llp :=
-    enrichedCofibrations_kan
-  -- Pulling back `enrichedCofibrations SSet.{max u v}` along `ssetChangeBaseLift` is weakly
-  -- saturated in universe `u`, since `ssetChangeBaseLift` preserves all `u`-small colimits.
-  let P : MorphismProperty (EnrichedCat.{u, u + 1, u} SSet.{u}) :=
-    (enrichedCofibrations SSet.{max u v}).inverseImage (ssetChangeBaseLift.{u, v})
-  have hP_retract : P.IsStableUnderRetracts := by
-    have : (enrichedCofibrations SSet.{max u v}).IsStableUnderRetracts := by rw [hllp]; infer_instance
-    constructor
-    intro X₁ X₂ Y₁ Y₂ f g r hg
-    exact (enrichedCofibrations SSet.{max u v}).of_retract
-      (r.map (ssetChangeBaseLift.{u, v})) hg
-  have hP_push : P.IsStableUnderCobaseChange := by
-    have : (enrichedCofibrations SSet.{max u v}).IsStableUnderCobaseChange := by rw [hllp]; infer_instance
-    constructor
-    intro A B C' D' f g f' g' sq hf
-    exact (enrichedCofibrations SSet.{max u v}).of_isPushout (sq.map (ssetChangeBaseLift.{u, v})) hf
-  have hP_trans : P.IsStableUnderTransfiniteComposition.{u} := by
-    have hsat : (enrichedCofibrations SSet.{max u v}).IsStableUnderTransfiniteComposition.{u} := by
-      rw [hllp]; infer_instance
-    constructor
-    intro J _ _ _ _
-    constructor
-    rintro X Y f ⟨t⟩
-    have : PreservesWellOrderContinuousOfShape J (ssetChangeBaseLift.{u, v}) := ⟨fun j hj ↦ by
-      let : Nonempty (Set.Iio j) := ⟨⟨⊥, hj.bot_lt⟩⟩
-      infer_instance⟩
-    exact (hsat.isStableUnderTransfiniteCompositionOfShape J).le _
-      ⟨{ toTransfiniteCompositionOfShape := t.toTransfiniteCompositionOfShape.map (ssetChangeBaseLift.{u, v})
-         map_mem := fun j hj ↦ t.map_mem j hj }⟩
-  have : IsWeaklySaturated.{u} P :=
-    (isWeaklySaturated_iff_of_hasCoproducts P).2 ⟨hP_push, hP_trans, hP_retract⟩
-  -- Every generator of `enrichedCofibrations SSet.{u}` lies in `P`.
-  have : IsLocallyPresentable.{u} SSet.{u} := isExcellentModelCategory_kan.{u}.isLocallyPresentable
+  let : PreservesColimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesColimits_ssetULift
+  let : IsLocallyPresentable.{u} SSet.{u} := isExcellentModelCategory_kan.{u}.isLocallyPresentable
   have hI : weakSaturation.{u} (ofHoms (fun n : ULift.{u} ℕ ↦ (boundary.{u} n.down).ι)) =
       cofibrations SSet.{u} := by
     rw [ofHoms_ulift_boundary_eq_I]
     exact KanModelStructure.combinatorial.2.2.2.1.symm
-  have hgen : weakSaturation.{u}
-      (sourceCofibrationGenerators (fun n : ULift.{u} ℕ ↦ (boundary.{u} n.down).ι)) =
-      enrichedCofibrations SSet.{u} :=
-    weakSaturation_eq_enrichedCofibrations (fun n : ULift.{u} ℕ ↦ (boundary.{u} n.down).ι) hI
-  rw [← hgen] at hF
-  refine weakSaturation_le (W := P) ?_ F hF
-  have : (enrichedCofibrations SSet.{max u v}).RespectsIso := by rw [hllp]; infer_instance
-  rintro A B g ⟨k⟩
-  cases k with
-  | none =>
-    change enrichedCofibrations SSet.{max u v} ((ssetChangeBaseLift.{u, v}).map (addObject SSet.{u}))
-    rw [((enrichedCofibrations SSet.{max u v}).arrow_mk_iso_iff
-      ssetChangeBaseLift_addObject_arrowIso.{u, v})]
-    exact fun _ _ p hp ↦ hp _ .object
-  | some n =>
-    change enrichedCofibrations SSet.{max u v}
-      ((ssetChangeBaseLift.{u, v}).map (walkingArrowMap (boundary.{u} n.down).ι))
-    rw [((enrichedCofibrations SSet.{max u v}).arrow_mk_iso_iff
-      (ssetChangeBaseLift_walkingArrowMap_arrowIso.{u, v} (boundary.{u} n.down).ι))]
-    have hmono : Mono ((SSet.uliftFunctor.{v, u}).map (boundary.{u} n.down).ι) := by
-      have : PreservesLimitsOfSize.{u, u} SSet.uliftFunctor.{v, u} := preservesLimits_ssetULift
-      have : PreservesLimitsOfSize.{0, 0} SSet.uliftFunctor.{v, u} :=
-        preservesSmallestLimits_of_preservesLimits SSet.uliftFunctor.{v, u}
-      infer_instance
-    have hcof : Cofibration ((SSet.uliftFunctor.{v, u}).map (boundary.{u} n.down).ι) :=
-      (SSet.modelCategoryQuillen.cofibration_iff _).2 hmono
-    exact fun _ _ p hp ↦ hp _ (.hom _ hcof)
+  exact enrichedCofibrations_changeBaseLift.{u, v} SSet.uliftFunctor.{v, u}
+    (fun n : ULift.{u} ℕ ↦ (boundary.{u} n.down).ι) hI cofibration_ssetULift hF
 
 private theorem uliftFunctor_map_castHom {C : EnrichedCat.{u, u + 1, u} SSet.{u}}
     {a a' b b' : C} (ha : a = a') (hb : b = b') :
