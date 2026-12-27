@@ -2006,6 +2006,7 @@ public import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
 public import HigherToposTheory.Appendix.ProjectiveYonedaQuillenChain
 public import HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
 public import HigherToposTheory.Appendix.ProjectiveYonedaUniverseTransport
+public import HigherToposTheory.Appendix.SimplicialPointwiseReverseMateObstruction
 public import HigherToposTheory.Chapter1.CWSpacesModelEquivalence
 public import HigherToposTheory.Chapter1.CardinalFilteredLiftingClasses
 public import HigherToposTheory.Chapter1.CatColimitUniverseLift
@@ -2045,6 +2046,7 @@ public import HigherToposTheory.Chapter1.IntervalEndomorphisms
 public import HigherToposTheory.Chapter1.JoyalStrongWeakEquivalenceComplete
 public import HigherToposTheory.Chapter1.JoyalTerminology
 public import HigherToposTheory.Chapter1.JoyalTerminologyComparison
+public import HigherToposTheory.Chapter1.KanRealizationHomotopyGroupComparison
 public import HigherToposTheory.Chapter1.LocallyFibrantRepresentedKan
 public import HigherToposTheory.Chapter1.NerveEnrichedCat
 public import HigherToposTheory.Chapter1.RealizedAdditiveCircle
@@ -2061,6 +2063,7 @@ public import HigherToposTheory.Chapter1.SimplicialJoinEdges
 public import HigherToposTheory.Chapter1.SimplicialModelCategoryOpposite
 public import HigherToposTheory.Chapter1.SingularCompactOpenComparison
 public import HigherToposTheory.Chapter1.SingularCoveringLifts
+public import HigherToposTheory.Chapter1.SingularHomotopyGroupComparison
 public import HigherToposTheory.Chapter1.SingularPointedHomotopyComparison
 public import HigherToposTheory.Chapter1.SmallObjectPresentableIteration
 public import HigherToposTheory.Chapter1.SmallObjectPresentableStep
@@ -2223,6 +2226,7 @@ public import HigherToposTheory.Chapter3.EnrichedModel.TrivialFibrationArrows
 public import HigherToposTheory.Chapter3.EnrichedModel.UnconditionalChunkLimits
 public import HigherToposTheory.Chapter3.EnrichedTransformationHomotopy
 public import HigherToposTheory.Chapter3.EquivalentCartesianFibrations
+public import HigherToposTheory.Chapter3.FiniteOrdinalStraighteningQuotient
 public import HigherToposTheory.Chapter3.FullyFaithfulNerve
 public import HigherToposTheory.Chapter3.LeftConeCartesianRestriction
 public import HigherToposTheory.Chapter3.LeftConeClassifierReduction
@@ -3005,6 +3009,7 @@ public import HigherToposTheory.Chapter6.EdgeClassesInHomotopyCategory
 public import HigherToposTheory.Chapter6.EffectiveEquivalenceRelationsComplete
 public import HigherToposTheory.Chapter6.ElementaryToposCartesianClosed
 public import HigherToposTheory.Chapter6.EnoughPointsHypercompleteness
+public import HigherToposTheory.Chapter6.EnrichedSiteLocalModel
 public import HigherToposTheory.Chapter6.EquivalencePullbackSquares
 public import HigherToposTheory.Chapter6.EssentialImageClosure
 public import HigherToposTheory.Chapter6.EtaleBaseChangeComparison
@@ -3940,6 +3945,7 @@ public import HigherToposTheory.Chapter7.VerdierSphereClasses
 public import HigherToposTheory.Chapter7.VerdierSphereCoordinates
 public import HigherToposTheory.Chapter7.WeakOrderPatterns
 public import HigherToposTheory.Chapter7.WideNeighborhoodSheafReadback
+public import HigherToposTheory.Chapter7.WielandAttachmentCollar
 public import HigherToposTheory.Chapter7.WielandAttachmentTopology
 public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
@@ -3980,6 +3986,7 @@ public import HigherToposTheory.Chapter7.WielandPeriodBasepoints
 public import HigherToposTheory.Chapter7.WielandPeriodColimits
 public import HigherToposTheory.Chapter7.WielandPeriodFamilies
 public import HigherToposTheory.Chapter7.WielandPowerAttachment
+public import HigherToposTheory.Chapter7.WielandPowerAttachmentOrder
 public import HigherToposTheory.Chapter7.WielandRestrictedSieveIndices
 public import HigherToposTheory.Chapter7.WielandRightExtensionCounit
 public import HigherToposTheory.Chapter7.WielandSieveComponents
