@@ -10,6 +10,7 @@ import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 import HigherToposTheory.Chapter1.WeakContractibility
 import HigherToposTheory.Chapter2.FullSubcategoryBoundarySections
 import HigherToposTheory.Chapter2.InitialFinalObjects
+import HigherToposTheory.Chapter2.LocallyCartesianFibrations
 import HigherToposTheory.Chapter2.NCategories
 import HigherToposTheory.Chapter2.NCategoryTruncation
 import HigherToposTheory.Chapter2.SimplicialFactorizations
@@ -31,18 +32,22 @@ import HigherToposTheory.Chapter5.TruncatedMorphisms
 import HigherToposTheory.Chapter5.TruncatedPresheaves
 import HigherToposTheory.Chapter6.AdjunctionCounits
 import HigherToposTheory.Chapter6.ArrowSquares
+import HigherToposTheory.Chapter6.ColimitTransformations
 import HigherToposTheory.Chapter6.FinalInfinityTopos
 import HigherToposTheory.Chapter6.InfinityToposDescent
 import HigherToposTheory.Chapter6.LocalizationPrecomposition
 import HigherToposTheory.Chapter6.SliceCounitSquares
 import HigherToposTheory.Chapter6.SliceGeometricMorphism
 import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter6.SmallColimitDescent
 import HigherToposTheory.Chapter6.StronglySaturatedReflections
 import HigherToposTheory.Chapter6.TopologicalLocalizations
 import HigherToposTheory.Chapter6.TopologicalLocalizations.SheafCorrespondence
 import HigherToposTheory.Chapter6.TruncatedPresheafColimits
+import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 import HigherToposTheory.Chapter6.UniversalColimits
 import HigherToposTheory.Chapter7.LocallyCompactProductToposPullback.LocalicRepresentability
+import HigherToposTheory.Chapter7.ProperFilteredColimits
 import LeanFormalizations.Quasicategories.ArrowHomotopyFull
 import LeanFormalizations.Quasicategories.FinalObjects
 import LeanFormalizations.Quasicategories.InitialObjects
@@ -79,24 +84,36 @@ Here we prove:
    (over an arbitrary ∞-topos `Y`), the adjunction unit `η_p(F) : F ⟶ p_* p^* F` is an
    equivalence on every colimit `F` of a diagram of `(-1)`-truncated objects with finitely many
    vertices (in particular on every `(-1)`-truncated object `U` of `Y`).
-4. **Filtered-colimit extension to arbitrary small colimits of subterminals:** assuming filtered
-   colimit preservation of `p_*` (`IsKappaContinuousOfSize p.pushforward Cardinal.aleph0`, the
-   forward clause of HTT Remark 7.3.1.5), decomposing a small diagram `K` into the filtered poset
-   of its finite subcomplexes (`SmallSubcomplex K ℵ₀`, HTT Corollaries 4.2.3.10–4.2.3.11) shows
-   that `η_p(F)` is an equivalence on every small colimit `F` of `(-1)`-truncated objects of `Y`.
-5. **Arbitrary-base converse theorems beyond hypercompleteness and enough points:**
+4. **Unconditional filtered-colimit extension to arbitrary small colimits of subterminals:**
+   combining proper filtered-colimit preservation
+   (`ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism`, HTT Remark
+   7.3.1.5) with decomposing a small diagram `K` into the filtered poset of its finite subcomplexes
+   (`SmallSubcomplex K ℵ₀`, HTT Corollaries 4.2.3.10–4.2.3.11) shows unconditionally that `η_p(F)`
+   is an equivalence on every small colimit `F` of `(-1)`-truncated objects of `Y`.
+5. **Unconditional converse theorems beyond hypercompleteness and enough points:**
    - Every ∞-topos `Y` in which every object is a small colimit of `(-1)`-truncated objects
-     satisfies the full biconditional of HTT Remark 7.3.6.7 (including colimit-generating sets `A`).
+     satisfies the full biconditional of HTT Remark 7.3.6.7 (including colimit-generating sets `A`),
+     with no external filtered-colimit hypothesis.
    - Every `0`-localic ∞-topos (`IsLocalic.{u, u + 1} 0 Y`) — including all pointless locales and
-     all non-hypercomplete `0`-localic ∞-topoi — satisfies this property and hence the full
-     biconditional of HTT Remark 7.3.6.7.
+     all non-hypercomplete `0`-localic ∞-topoi — satisfies the full biconditional unconditionally.
    - Every topological sheaf ∞-topos `Shv(T)` (`{T : Type (u + 1)} [TopologicalSpace T] [Small.{u} T]`)
-     satisfies the full biconditional of HTT Remark 7.3.6.7 with NO separation, paracompactness,
+     satisfies the full biconditional unconditionally with NO separation, paracompactness,
      covering-dimension, enough-points, or hypercompleteness hypotheses on `T`.
    - Every ∞-topos `Y` covered by a jointly conservative family of geometric morphisms from
-     subterminal-generated ∞-topoi satisfies the converse (strictly generalizing
+     subterminal-generated ∞-topoi satisfies the converse unconditionally (strictly generalizing
      `CellLikeSliceShapeEquivalence.isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative`,
      covering non-localic non-hypercomplete bases such as `Fun(K, Shv(T))`).
+6. **Effective-epimorphism slice conservativity and locally constant / locally subterminal
+   descent (all ∞-topoi, unconditional):**
+   - For any effective epimorphism `U ⟶ t` to a final object `t` of an ∞-topos `Y`, the étale
+     slice pullback `π_U^* : Y ⟶ Y_{/U}` is conservative
+     (`isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism`).
+   - Consequently, over any ∞-topos `Y`, the unit `η_p` of a proper geometric morphism with
+     slice shape equivalences is unconditionally invertible on every locally constant object
+     (`isIso_unit_of_locally_constant`) and every locally subterminal-generated object
+     (`isIso_unit_of_locally_subterminal_colimit`), and `p` is unconditionally cell-like whenever
+     `Y` admits an effective epimorphism `U ⟶ t` with `Y_{/U}` subterminal-generated
+     (`isToposCellLike_of_forall_isShapeEquivalence_slice_of_effectiveEpi_subterminal`).
 -/
 
 public section
@@ -1932,6 +1949,26 @@ theorem isIso_unit_of_isColimitDiagram_filtered
     rw [hlift]
   exact (hη_iso_iff x).1 (isIso_homMk_of_edge_eq _ _ hcomp_eq hH_iso)
 
+/-- **Unconditional filtered-colimit closure of unit invertibility for proper morphisms.**
+If `p : X ⟶ Y` is a proper geometric morphism (HTT Definition 7.3.1.4), then `p_*` preserves small
+filtered colimits by `ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism`
+(HTT Remark 7.3.1.5), so the unit `η_p` is an isomorphism at the colimit of any small filtered
+diagram on whose vertices `η_p` is an isomorphism. -/
+theorem isIso_unit_of_isColimitDiagram_filtered_of_isProper
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (hK : IsKappaFiltered K Cardinal.aleph0.{u})
+    (c : simplicialRightCone K ⟶ Y) (hc : IsColimitDiagram c)
+    (hvert : ∀ k : K _⦋0⦌,
+      IsIso (adj_p.unit.app
+        (HomotopyCategory.mk ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k)))) :
+    IsIso (adj_p.unit.app
+      (HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex K)))) :=
+  isIso_unit_of_isColimitDiagram_filtered
+    (ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism p hp)
+    adj_p hK c hc hvert
+
 private theorem small_smallSubcomplex_aleph0 (K : SSet.{u + 1}) [FunctorToTypes.Small.{u} K] :
     Small.{u} (SmallSubcomplex K Cardinal.aleph0.{u}) := by
   have hKN : Small.{u} K.N :=
@@ -1984,14 +2021,12 @@ private theorem small_nerve_of_partialOrder (I : Type (u + 1)) [PartialOrder I] 
   refine small_of_injective (β := Fin (n.len + 1) → I) (f := fun σ i ↦ σ.obj i) fun σ τ h ↦ ?_
   exact ComposableArrows.ext (fun i ↦ congrFun h i) (fun _ _ ↦ Subsingleton.elim _ _)
 
-/-- **Unit invertibility on arbitrary small colimits of subterminals.** Let `p : X ⟶ Y` be a proper
-geometric morphism whose pushforward `p_*` preserves small filtered colimits (HTT Remark 7.3.1.5)
-and such that every slice `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence. Then for any small diagram
-`D : K ⟶ Y` all of whose vertices are `(-1)`-truncated, the unit `η_p` is an isomorphism at the
-colimit apex of `D`. -/
+/-- **Unit invertibility on arbitrary small colimits of subterminals (unconditional).** Let
+`p : X ⟶ Y` be a proper geometric morphism such that every slice `X_{/p^* U} ⟶ Y_{/U}` is a shape
+equivalence. Then for any small diagram `D : K ⟶ Y` all of whose vertices are `(-1)`-truncated,
+the unit `η_p` is an isomorphism at the colimit apex of `D`. -/
 theorem isIso_unit_of_small_subterminal_colimit
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
       ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
     (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
@@ -2051,7 +2086,8 @@ theorem isIso_unit_of_small_subterminal_colimit
     small_nerve_of_partialOrder (SmallSubcomplex K Cardinal.aleph0.{u})
   change IsIso (adj_p.unit.app (HomotopyCategory.mk x))
   rw [← hcn_apex]
-  refine isIso_unit_of_isColimitDiagram_filtered hp_filt adj_p
+  refine isIso_unit_of_isColimitDiagram_filtered
+    (ProperFilteredColimits.isKappaContinuousOfSize_of_isProperGeometricMorphism p hp) adj_p
     (SmallSubcomplex.isKappaFiltered_nerve Cardinal.isRegular_aleph0) cn_cone hcn_colim fun v ↦ ?_
   let A : SmallSubcomplex K Cardinal.aleph0.{u} := v.obj 0
   have hv_eq : v = ComposableArrows.mk₀ A := ComposableArrows.ext₀ rfl
@@ -2241,13 +2277,12 @@ theorem exists_small_subterminal_colimit_sheavesOfSpace
   exact exists_small_subterminal_colimit_of_leftExactLocalization hA0
     (isInfinityTopos_sheavesOfSpace T) hAdj hG hLex F
 
-/-- **HTT Remark 7.3.6.7 converse for subterminal-generated ∞-topoi.** Let `p : X ⟶ Y` be a
-proper geometric morphism whose pushforward preserves small filtered colimits (HTT Remark 7.3.1.5).
-If every object of `Y` is a small colimit of `(-1)`-truncated objects and every slice
-`X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence, then `p` is cell-like. -/
+/-- **HTT Remark 7.3.6.7 converse for subterminal-generated ∞-topoi (unconditional).** Let
+`p : X ⟶ Y` be a proper geometric morphism. If every object of `Y` is a small colimit of
+`(-1)`-truncated objects and every slice `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence, then `p` is
+cell-like. -/
 theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (hsub : let : Y.Quasicategory := p.targetTopos.quasicategory
       ∀ F : Y _⦋0⦌, ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
         (D : K ⟶ Y) (c : simplicialRightCone K ⟶ Y),
@@ -2268,13 +2303,12 @@ theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal
   | mk F =>
     obtain ⟨K, _, D, c, hDc, hc, hD, ⟨iso⟩⟩ := hsub F
     exact (NatTrans.isIso_app_iff_of_iso adj_p.unit iso).1
-      (isIso_unit_of_small_subterminal_colimit hp hp_filt h adj_p D c hDc hc hD)
+      (isIso_unit_of_small_subterminal_colimit hp h adj_p D c hDc hc hD)
 
 /-- **HTT Remark 7.3.6.7 biconditional (with colimit-generating set `A`) for subterminal-generated
-∞-topoi.** -/
+∞-topoi (unconditional).** -/
 theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (hsub : let : Y.Quasicategory := p.targetTopos.quasicategory
       ∀ F : Y _⦋0⦌, ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
         (D : K ⟶ Y) (c : simplicialRightCone K ⟶ Y),
@@ -2292,55 +2326,49 @@ theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subtermina
     exact isShapeEquivalence_sliceGeometricMorphism_of_isToposCellLike p hcl U q_U
   · intro h
     exact isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp
-      hp_filt hsub ((forall_isShapeEquivalence_slice_iff_of_generatesUnderSmallColimits p hA).1 h)
+      hsub ((forall_isShapeEquivalence_slice_iff_of_generatesUnderSmallColimits p hA).1 h)
 
-/-- **HTT Remark 7.3.6.7 for arbitrary `0`-localic ∞-topoi (no hypercompleteness, no enough points).**
-Let `Y` be ANY `0`-localic ∞-topos (including all pointless locales and all non-hypercomplete
-`0`-localic ∞-topoi), let `p : X ⟶ Y` be a proper geometric morphism whose pushforward preserves
-small filtered colimits (HTT Remark 7.3.1.5), and let `A` generate `Y` under small colimits. Then
-`p` is cell-like if and only if `X_{/p^* U} ⟶ Y_{/U}` is a shape equivalence for all `U ∈ A`. -/
+/-- **HTT Remark 7.3.6.7 for arbitrary `0`-localic ∞-topoi (unconditional, no hypercompleteness,
+no enough points).** Let `Y` be ANY `0`-localic ∞-topos (including all pointless locales and all
+non-hypercomplete `0`-localic ∞-topoi), let `p : X ⟶ Y` be a proper geometric morphism, and let `A`
+generate `Y` under small colimits. Then `p` is cell-like if and only if `X_{/p^* U} ⟶ Y_{/U}` is a
+shape equivalence for all `U ∈ A`. -/
 theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_isLocalic_zero
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     (hY : IsLocalic.{u, u + 1} 0 Y)
     {A : Set (Y _⦋0⦌)} (hA : GeneratesUnderSmallColimits.{u} A) :
     IsToposCellLike IsProperGeometricMorphism p ↔
       ∀ U ∈ A, ∀ q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u},
         ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U :=
-  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp hp_filt
+  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp
     (exists_small_subterminal_colimit_of_isLocalic_zero hY) hA
 
-/-- **HTT Remark 7.3.6.7 for arbitrary topological spaces `Shv(T)` (no separation, no paracompactness,
-no covering dimension, no enough points, no hypercompleteness).** Let `T` be ANY `u`-small
-topological space, let `p : X ⟶ Shv(T)` be a proper geometric morphism whose pushforward preserves
-small filtered colimits (HTT Remark 7.3.1.5), and let `A` generate `Shv(T)` under small colimits.
-Then `p` is cell-like if and only if `X_{/p^* U} ⟶ Shv(T)_{/U}` is a shape equivalence for all
-`U ∈ A`. -/
+/-- **HTT Remark 7.3.6.7 for arbitrary topological spaces `Shv(T)` (unconditional, no separation,
+no paracompactness, no covering dimension, no enough points, no hypercompleteness).** Let `T` be
+ANY `u`-small topological space, let `p : X ⟶ Shv(T)` be a proper geometric morphism, and let `A`
+generate `Shv(T)` under small colimits. Then `p` is cell-like if and only if
+`X_{/p^* U} ⟶ Shv(T)_{/U}` is a shape equivalence for all `U ∈ A`. -/
 theorem isToposCellLike_iff_forall_isShapeEquivalence_slice_of_sheavesOfSpace
     {T : Type (u + 1)} [TopologicalSpace T] [Small.{u} T]
     {p : GeometricMorphism.{u, u + 1} X (sheavesOfSpace T spaces.{u} : SSet.{u + 1})}
     (hp : IsProperGeometricMorphism p)
-    (hp_filt : IsKappaContinuousOfSize p.pushforward Cardinal.aleph0.{u})
     {A : Set ((sheavesOfSpace T spaces.{u} : SSet.{u + 1}) _⦋0⦌)}
     (hA : GeneratesUnderSmallColimits.{u} A) :
     IsToposCellLike IsProperGeometricMorphism p ↔
       ∀ U ∈ A, ∀ q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u},
         ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U :=
-  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp hp_filt
+  isToposCellLike_iff_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit hp
     exists_small_subterminal_colimit_sheavesOfSpace hA
 
-/-- **HTT Remark 7.3.6.7 converse for bases covered by subterminal-generated ∞-topoi.** If `Y`
-admits a jointly conservative family of geometric morphisms `g_i : Z_i ⟶ Y` from subterminal-
-generated ∞-topoi `Z_i` (for instance `0`-localic or topological sheaf ∞-topoi, such as vertex
-evaluations `Shv(T) ⟶ Fun(K, Shv(T))`), and proper geometric morphisms preserve small filtered
-colimits (HTT Remark 7.3.1.5), then any proper geometric morphism `p : X ⟶ Y` whose slices are
-shape equivalences is cell-like. This strictly generalizes
+/-- **HTT Remark 7.3.6.7 converse for bases covered by subterminal-generated ∞-topoi
+(unconditional).** If `Y` admits a jointly conservative family of geometric morphisms
+`g_i : Z_i ⟶ Y` from subterminal-generated ∞-topoi `Z_i` (for instance `0`-localic or topological
+sheaf ∞-topoi, such as vertex evaluations `Shv(T) ⟶ Fun(K, Shv(T))`), then any proper geometric
+morphism `p : X ⟶ Y` whose slices are shape equivalences is cell-like. This strictly generalizes
 `CellLikeSliceShapeEquivalence.isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative`
 beyond hypercomplete bases. -/
 theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative_subterminal
     {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
-    (hfilt : ∀ {X' Y' : SSet.{u + 1}} (r : GeometricMorphism.{u, u + 1} X' Y'),
-      IsProperGeometricMorphism r → IsKappaContinuousOfSize r.pushforward Cardinal.aleph0.{u})
     {ι : Type*} (Zi : ι → SSet.{u + 1}) (g : ∀ i, GeometricMorphism.{u, u + 1} (Zi i) Y)
     (hcons : ∀ ⦃A B : Y _⦋0⦌⦄ (e : Y.Edge A B),
       (let : Y.Quasicategory := p.targetTopos.quasicategory
@@ -2380,7 +2408,7 @@ theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservativ
       forall_isShapeEquivalence_slice_of_isToposFiberProduct hp h hpb
     have hcl_i : IsToposCellLike IsProperGeometricMorphism p' :=
       isToposCellLike_of_forall_isShapeEquivalence_slice_of_exists_subterminal_colimit
-        hp' (hfilt p' hp') (hsub i) h_i
+        hp' (hsub i) h_i
     obtain ⟨adj_p'⟩ := p'.adjunction.nonempty_adjunction
     have hunit_i : IsIso (adj_p'.unit.app
         ((mapHomotopyCategory (g i).inverseImage).obj (HomotopyCategory.mk F))) :=
@@ -2390,6 +2418,778 @@ theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservativ
     rwa [← he, mapHomotopyCategory_map_homMk] at hmap_i
 
 end MainConverse
+
+/-! ### Section 6: Effective-Epimorphism Slice Conservativity and Locally Constant Descent -/
+
+section EffectiveEpiDescent
+
+variable {X Y : SSet.{u + 1}}
+
+/-- **Effective-epimorphism slice conservativity (all ∞-topoi, no hypercompleteness).**
+If `ut : Edge U t` is an effective epimorphism to a final object `t` of an ∞-topos `X`, then the
+étale slice inverse image `π_U^* : X ⟶ X_{/U}` is conservative on edges of `X`. -/
+theorem isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism
+    (hX : IsInfinityTopos.{u, u + 1} X) {U t : X _⦋0⦌} (ht : IsFinal X t)
+    {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) X}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    {A B : X _⦋0⦌} (e : Edge A B)
+    (hOpen : IsIso (homMk (e.map π_U.inverseImage))) :
+    IsIso (homMk e) := by
+  let : X.Quasicategory := hX.quasicategory
+  have : (sliceOver U).Quasicategory := quasicategory_simplicialOvercategory _
+  let r := π_U.inverseImage
+  obtain ⟨η, hη⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hπ_U
+  obtain ⟨ε, -, hε⟩ := exists_counit η hη
+  have hGe : IsIso (homMk (e.map (r ≫ sliceProj U))) :=
+    Functor.map_isIso (mapHomotopyCategory (sliceProj U)) (homMk (e.map r))
+  obtain ⟨ht'⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
+  obtain ⟨bt, -⟩ := exists_edge_of_homotopyCategory_hom (ht'.from (HomotopyCategory.mk B))
+  obtain ⟨sq, hsq, hsq'⟩ := isPullbackSquare_counit U ε
+    hX.connectivityAmbient.isCartesianFibration hε ht B ut bt
+  have hεB : IsEffectiveEpimorphism (homEdge ε B) :=
+    IsEffectiveEpimorphism.baseChange_of_isPullbackSquare
+      hX.connectivityAmbient.hasUniversalColimitsOfShape
+      hX.connectivityAmbient.exists_isInfinityColimit
+      ((isPullbackSquare_swap sq).2 hsq)
+      hsq'.swap.right.symm hsq'.swap.left.symm hut
+  let N := (arr e ▷ (Δ[1] : SSet.{u + 1})) ≫ ε.h
+  have hN : IsSquareWithSides N (e.map (r ≫ sliceProj U)) (homEdge ε A) (homEdge ε B) e :=
+    isSquareWithSides_homotopy ε e
+  have hNpb : IsPullbackSquare N := isPullbackSquare_counit_nat hX ε hε e
+  exact isIso_of_pullbackSquare_effectiveEpimorphism
+    hX.connectivityAmbient.hasUniversalColimitsOfShape
+    hX.connectivityAmbient.exists_isInfinityColimit
+    hNpb hN.left.symm hN.right.symm hN.bottom.symm hεB hGe
+
+/-- **Unit invertibility on objects trivialized to constant sheaves along a jointly conservative
+family (unconditional, arbitrary ∞-topos).** Let `p : X ⟶ Y` be a proper geometric morphism over
+an arbitrary ∞-topos `Y` whose slices are shape equivalences. If `{g_i : Z_i ⟶ Y}` is a jointly
+conservative family of geometric morphisms such that each `g_i^*(F)` is isomorphic in `h(Z_i)` to
+a constant sheaf `q_i^*(K_i)` (with `K_i` allowed to vary with `i`), then the unit
+`η_p(F) : F ⟶ p_* p^* F` is an isomorphism. -/
+theorem isIso_unit_of_jointlyConservative_constant
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {ι : Type*} (Zi : ι → SSet.{u + 1}) (g : ∀ i, GeometricMorphism.{u, u + 1} (Zi i) Y)
+    (hcons : ∀ ⦃A B : Y _⦋0⦌⦄ (e : Y.Edge A B),
+      (let : Y.Quasicategory := p.targetTopos.quasicategory
+       ∀ i, let : (Zi i).Quasicategory := (g i).sourceTopos.quasicategory
+         IsIso (homMk (e.map (g i).inverseImage))) →
+      let : Y.Quasicategory := p.targetTopos.quasicategory
+      IsIso (homMk e))
+    {F : Y _⦋0⦌}
+    (hconst : ∀ i, ∃ (q_i : GeometricMorphism.{u, u + 1} (Zi i) spaces.{u})
+      (K_i : spaces.{u} _⦋0⦌),
+      let : (Zi i).Quasicategory := (g i).sourceTopos.quasicategory
+      Nonempty (HomotopyCategory.mk ((g i).inverseImage.app (op ⦋0⦌) F) ≅
+        HomotopyCategory.mk (q_i.inverseImage.app (op ⦋0⦌) K_i))) :
+    IsIso (adj_p.unit.app (HomotopyCategory.mk F)) := by
+  let : X.Quasicategory := p.sourceTopos.quasicategory
+  let : Y.Quasicategory := p.targetTopos.quasicategory
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom (adj_p.unit.app (HomotopyCategory.mk F))
+  rw [← he]
+  refine hcons e fun i ↦ ?_
+  obtain ⟨X', g', p', hpb⟩ := CellLikeToposFibres.exists_isToposFiberProduct p (g i)
+  obtain ⟨σ, hσ, hT, hB, hL', hR⟩ := id hpb
+  let : X'.Quasicategory := p'.sourceTopos.quasicategory
+  let : (Zi i).Quasicategory := p'.targetTopos.quasicategory
+  obtain ⟨adj_p'⟩ := p'.adjunction.nonempty_adjunction
+  obtain ⟨q⟩ := IsInfinityTopos.nonempty_geometricMorphism_to_spaces p.targetTopos
+  obtain ⟨q_i, K_i, ⟨iso⟩⟩ := hconst i
+  have hconst_i : IsIso (adj_p'.unit.app
+      ((mapHomotopyCategory q_i.inverseImage).obj (HomotopyCategory.mk K_i))) :=
+    forall_isIso_unit_constant_of_isToposFiberProduct hp q adj_p
+      ((forall_isShapeEquivalence_slice_iff_forall_isIso_unit_constant p q adj_p).1 h) hpb
+      q_i adj_p' (HomotopyCategory.mk K_i)
+  have hunit_i : IsIso (adj_p'.unit.app
+      ((mapHomotopyCategory (g i).inverseImage).obj (HomotopyCategory.mk F))) :=
+    (NatTrans.isIso_app_iff_of_iso adj_p'.unit iso).2 hconst_i
+  have hmap := (isIso_map_unit_app_iff_of_isPullbackSquare hp hσ hT hB hL' hR adj_p adj_p'
+    (HomotopyCategory.mk F)).2 hunit_i
+  rwa [← he, mapHomotopyCategory_map_homMk] at hmap
+
+/-- **Unit invertibility on locally constant objects (unconditional, arbitrary ∞-topos).**
+Let `p : X ⟶ Y` be a proper geometric morphism over an arbitrary ∞-topos `Y` whose slices are shape
+equivalences. If `F : Y _⦋0⦌` is locally constant — i.e., there exists an effective epimorphism
+`U ⟶ t` to a final object `t` of `Y` such that `π_U^*(F)` is isomorphic in `h(Y_{/U})` to a
+constant sheaf `q_U^*(K)` — then the unit `η_p(F) : F ⟶ p_* p^* F` is an isomorphism. -/
+theorem isIso_unit_of_locally_constant
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {F U t : Y _⦋0⦌} (ht : IsFinal Y t) {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) Y}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u})
+    {K : spaces.{u} _⦋0⦌}
+    (hiso : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      Nonempty (HomotopyCategory.mk (π_U.inverseImage.app (op ⦋0⦌) F) ≅
+        HomotopyCategory.mk (q_U.inverseImage.app (op ⦋0⦌) K))) :
+    IsIso (adj_p.unit.app (HomotopyCategory.mk F)) :=
+  isIso_unit_of_jointlyConservative_constant hp h adj_p
+    (fun _ : Unit ↦ sliceOver U) (fun _ ↦ π_U)
+    (fun _ _ e he ↦
+      isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism p.targetTopos ht hut hπ_U e
+        (he ()))
+    (fun _ ↦ ⟨q_U, K, hiso⟩)
+
+/-- **Unit invertibility on locally subterminal-generated objects (unconditional, arbitrary
+∞-topos).** Let `p : X ⟶ Y` be a proper geometric morphism over an arbitrary ∞-topos `Y` whose
+slices are shape equivalences. If there exists an effective epimorphism `U ⟶ t` to a final object
+`t` of `Y` such that `π_U^*(F)` is a small colimit of `(-1)`-truncated objects in `Y_{/U}`, then
+the unit `η_p(F) : F ⟶ p_* p^* F` is an isomorphism. -/
+theorem isIso_unit_of_locally_subterminal_colimit
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (h : ∀ (U : Y _⦋0⦌) (q_U : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q_U)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    {F U t : Y _⦋0⦌} (ht : IsFinal Y t) {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) Y}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (D : K ⟶ sliceOver U) (c : simplicialRightCone K ⟶ sliceOver U)
+    (hDc : simplicialRightConeDiagram.app K ≫ c = D) (hc : IsColimitDiagram c)
+    (hD : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      ∀ k : K _⦋0⦌, IsTruncatedObject (-1) (D.app (op ⦋0⦌) k))
+    (hiso : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      Nonempty (HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) ≅
+        HomotopyCategory.mk (π_U.inverseImage.app (op ⦋0⦌) F))) :
+    IsIso (adj_p.unit.app (HomotopyCategory.mk F)) := by
+  let : X.Quasicategory := p.sourceTopos.quasicategory
+  let : Y.Quasicategory := p.targetTopos.quasicategory
+  let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+  obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom (adj_p.unit.app (HomotopyCategory.mk F))
+  rw [← he]
+  refine isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism p.targetTopos ht hut hπ_U e ?_
+  obtain ⟨X', g', p', hpb⟩ := CellLikeToposFibres.exists_isToposFiberProduct p π_U
+  obtain ⟨σ, hσ, hT, hB, hL', hR⟩ := id hpb
+  let : X'.Quasicategory := p'.sourceTopos.quasicategory
+  have hp' : IsProperGeometricMorphism p' :=
+    isProperGeometricMorphism_of_isPullbackSquare σ hσ hL' hR hp
+  have h_U : ∀ (V : (sliceOver U) _⦋0⦌) (q_V : GeometricMorphism.{u, u + 1} (sliceOver V) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p' V) q_V :=
+    forall_isShapeEquivalence_slice_of_isToposFiberProduct hp h hpb
+  obtain ⟨adj_p'⟩ := p'.adjunction.nonempty_adjunction
+  obtain ⟨iso⟩ := hiso
+  have hunit_U : IsIso (adj_p'.unit.app
+      ((mapHomotopyCategory π_U.inverseImage).obj (HomotopyCategory.mk F))) :=
+    (NatTrans.isIso_app_iff_of_iso adj_p'.unit iso).1
+      (isIso_unit_of_small_subterminal_colimit hp' h_U adj_p' D c hDc hc hD)
+  have hmap := (isIso_map_unit_app_iff_of_isPullbackSquare hp hσ hT hB hL' hR adj_p adj_p'
+    (HomotopyCategory.mk F)).2 hunit_U
+  rwa [← he, mapHomotopyCategory_map_homMk] at hmap
+
+/-- **HTT Remark 7.3.6.7 converse for bases with a subterminal-generated étale cover
+(unconditional).** If `Y` admits an effective epimorphism `U ⟶ t` to a final object `t` such that
+every object of `Y_{/U}` is a small colimit of `(-1)`-truncated objects (for instance, `Y_{/U}` is
+`0`-localic, as for stacks/gerbes over arbitrary non-hypercomplete `0`-localic ∞-topoi), then any
+proper geometric morphism `p : X ⟶ Y` whose slices are shape equivalences is cell-like. -/
+theorem isToposCellLike_of_forall_isShapeEquivalence_slice_of_effectiveEpi_subterminal
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    {U t : Y _⦋0⦌} (ht : IsFinal Y t) {ut : Edge U t} (hut : IsEffectiveEpimorphism ut)
+    {π_U : GeometricMorphism.{u, u + 1} (sliceOver U) Y}
+    (hπ_U : IsQuasicategoryLeftAdjoint (sliceProj U) π_U.inverseImage)
+    (hsub : let : (sliceOver U).Quasicategory := π_U.sourceTopos.quasicategory
+      ∀ F : (sliceOver U) _⦋0⦌, ∃ (K : SSet.{u + 1}) (_ : FunctorToTypes.Small.{u} K)
+        (D : K ⟶ sliceOver U) (c : simplicialRightCone K ⟶ sliceOver U),
+        simplicialRightConeDiagram.app K ≫ c = D ∧
+        IsColimitDiagram c ∧
+        (∀ k : K _⦋0⦌, IsTruncatedObject (-1) (D.app (op ⦋0⦌) k)) ∧
+        Nonempty (HomotopyCategory.mk (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) ≅
+          HomotopyCategory.mk F))
+    (h : ∀ (V : Y _⦋0⦌) (q_V : GeometricMorphism.{u, u + 1} (sliceOver V) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p V) q_V) :
+    IsToposCellLike IsProperGeometricMorphism p :=
+  isToposCellLike_of_forall_isShapeEquivalence_slice_of_jointlyConservative_subterminal hp
+    (fun _ : Unit ↦ sliceOver U) (fun _ ↦ π_U)
+    (fun _ _ e he ↦
+      isIso_of_isIso_sliceInverseImage_of_isEffectiveEpimorphism p.targetTopos ht hut hπ_U e
+        (he ()))
+    (fun _ ↦ hsub) h
+
+/-! ### Étale-locally-constant unit detection over arbitrary small effective-epi colimit covers -/
+
+private theorem evaluatedEdge_edge_eq' {C : SSet.{u + 1}}
+    (v : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌) :
+    (LeanFormalizations.Quasicategories.ArrowHomotopyComparison.evaluatedEdge v).edge =
+      (arrowVertexEdge v).edge :=
+  (LeanFormalizations.Quasicategories.ArrowHomotopyComparison.evaluatedEdge_edge_uncurry v).trans
+    (arrowVertexEdge_edge_eq v).symm
+
+private theorem eq_of_evaluatedEdge' {C : SSet.{u + 1}}
+    {v w : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌}
+    (h : (LeanFormalizations.Quasicategories.ArrowHomotopyComparison.evaluatedEdge v).edge =
+      (LeanFormalizations.Quasicategories.ArrowHomotopyComparison.evaluatedEdge w).edge) :
+    v = w := by
+  rw [evaluatedEdge_edge_eq', evaluatedEdge_edge_eq', arrowVertexEdge_edge_eq,
+    arrowVertexEdge_edge_eq] at h
+  exact (arrowVertexEquiv C).injective (SSet.yonedaEquiv.injective h)
+
+private theorem arr_app_zero' {C : SSet.{u + 1}} {x y : C _⦋0⦌} (e : Edge x y) :
+    (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) = x := by
+  have h : (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) =
+      SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge) := by
+    rw [stdSimplex.δ_one_eq_const, SSet.const_comp, SSet.yonedaEquiv_const]
+  rw [h, stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+  exact e.src_eq
+
+private theorem arr_app_one' {C : SSet.{u + 1}} {x y : C _⦋0⦌} (e : Edge x y) :
+    (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) = y := by
+  have h : (SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) =
+      SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm e.edge) := by
+    rw [stdSimplex.δ_zero_eq_const, SSet.const_comp, SSet.yonedaEquiv_const]
+  rw [h, stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+  exact e.tgt_eq
+
+/-- Package a square `s : Δ¹ ⊗ Δ¹ ⟶ C` with prescribed sides as an edge of `Fun(Δ¹, C)`. -/
+private theorem exists_edge_of_sides' {C : SSet.{u + 1}} [C.Quasicategory]
+    {s : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ C}
+    {x a b c : C _⦋0⦌} {xa : Edge x a} {xb : Edge x b} {ac : Edge a c} {bc : Edge b c}
+    (h : IsSquareWithSides s xa xb ac bc) :
+    ∃ (v w : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌) (F : Edge v w),
+      (IsPullbackSquare s ↔ IsCartesianEdge (arrowEndpoint C 1) (SSet.yonedaEquiv.symm F.edge)) ∧
+      xa.edge = (arrowVertexEdge v).edge ∧ bc.edge = (arrowVertexEdge w).edge ∧
+      xb.edge = (F.map (arrowEndpoint C 0)).edge ∧ ac.edge = (F.map (arrowEndpoint C 1)).edge := by
+  let g : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (Δ[1] : SSet.{u + 1})).obj C := curry s
+  let v : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌ :=
+    ((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 1 (SSet.yonedaEquiv g)
+  let w : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌ :=
+    ((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 0 (SSet.yonedaEquiv g)
+  let F : Edge v w := Edge.mk (SSet.yonedaEquiv g) rfl rfl
+  have hFg : SSet.yonedaEquiv.symm F.edge = g := Equiv.symm_apply_apply _ g
+  have hF0 : v = g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0) := by
+    rw [← arr_app_zero' F, hFg]
+  have hF1 : w = g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1) := by
+    rw [← arr_app_one' F, hFg]
+  refine ⟨v, w, F, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hFg, isCartesianEdge_arrowTarget_iff_isPullbackSquare, uncurry_curry]
+  · rw [hF0, arrowVertexEdge_edge_eq, ← (sides_uncurry g 0).1, uncurry_curry]
+    exact (Equiv.apply_symm_apply SSet.yonedaEquiv xa.edge).symm.trans
+      (congrArg SSet.yonedaEquiv h.left)
+  · rw [hF1, arrowVertexEdge_edge_eq, ← (sides_uncurry g 1).1, uncurry_curry]
+    exact (Equiv.apply_symm_apply SSet.yonedaEquiv bc.edge).symm.trans
+      (congrArg SSet.yonedaEquiv h.right)
+  · change xb.edge = (arrowEndpoint C 0).app (op ⦋1⦌) (SSet.yonedaEquiv g)
+    rw [← SSet.yonedaEquiv_comp, ← (sides_uncurry g 0).2, uncurry_curry]
+    exact (Equiv.apply_symm_apply SSet.yonedaEquiv xb.edge).symm.trans
+      (congrArg SSet.yonedaEquiv h.top)
+  · change ac.edge = (arrowEndpoint C 1).app (op ⦋1⦌) (SSet.yonedaEquiv g)
+    rw [← SSet.yonedaEquiv_comp, ← (sides_uncurry g 1).2, uncurry_curry]
+    exact (Equiv.apply_symm_apply SSet.yonedaEquiv ac.edge).symm.trans
+      (congrArg SSet.yonedaEquiv h.bottom)
+
+/-- Uniqueness of Cartesian lifts in `h(Fun(Δ¹, C))` up to isomorphism over an isomorphism `j` in
+the base `hC`. -/
+private theorem exists_iso_of_isCartesianHom_of_iso_base {C : SSet.{u + 1}} [C.Quasicategory]
+    {v₁ v₂ w : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋0⦌}
+    {φ₁ : HomotopyCategory.mk v₁ ⟶ HomotopyCategory.mk w}
+    {φ₂ : HomotopyCategory.mk v₂ ⟶ HomotopyCategory.mk w}
+    (hφ₁ : IsCartesianHom (arrowEndpoint C 1) φ₁)
+    (hφ₂ : IsCartesianHom (arrowEndpoint C 1) φ₂)
+    {j : HomotopyCategory.mk ((arrowEndpoint C 1).app (op ⦋0⦌) v₁) ⟶
+      HomotopyCategory.mk ((arrowEndpoint C 1).app (op ⦋0⦌) v₂)}
+    [IsIso j] (hj : j ≫ targetMap φ₂ = targetMap φ₁) :
+    ∃ θ : HomotopyCategory.mk v₁ ≅ HomotopyCategory.mk v₂,
+      targetMap θ.hom = j ∧ θ.hom ≫ φ₂ = φ₁ := by
+  let p₁ := arrowEndpoint C 1
+  have : ((ihom (Δ[1] : SSet.{u + 1})).obj C).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
+  have : InnerFibration p₁ := arrowTarget_innerFibration
+  obtain ⟨f₁, rfl⟩ := exists_homMk_eq φ₁
+  obtain ⟨f₂, rfl⟩ := exists_homMk_eq φ₂
+  have hf₁ : IsCartesianEdge p₁ (SSet.yonedaEquiv.symm f₁.edge) :=
+    (isCartesianHom_homMk_iff f₁).1 hφ₁
+  have hf₂ : IsCartesianEdge p₁ (SSet.yonedaEquiv.symm f₂.edge) :=
+    (isCartesianHom_homMk_iff f₂).1 hφ₂
+  obtain ⟨je, rfl⟩ := exists_edge_of_homotopyCategory_hom j
+  have hj' : homMk je ≫ homMk (f₂.map p₁) = homMk (f₁.map p₁) := by
+    simpa only [targetMap, mapHomotopyCategory_map_homMk] using hj
+  obtain ⟨t⟩ := compStruct_of_homMk_comp_eq hj'
+  have hfg : stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm f₁.edge =
+      stdSimplex.δ (0 : Fin 2) ≫ SSet.yonedaEquiv.symm f₂.edge := by
+    rw [f₁.δ_zero_yonedaEquiv_symm, f₂.δ_zero_yonedaEquiv_symm]
+  have hc₀ : stdSimplex.δ (0 : Fin 3) ≫ SSet.yonedaEquiv.symm t.simplex =
+      SSet.yonedaEquiv.symm f₂.edge ≫ p₁ := by
+    rw [stdSimplex.δ_comp_yonedaEquiv_symm, t.d₀, SSet.yonedaEquiv_symm_comp]; rfl
+  have hc₁ : stdSimplex.δ (1 : Fin 3) ≫ SSet.yonedaEquiv.symm t.simplex =
+      SSet.yonedaEquiv.symm f₁.edge ≫ p₁ := by
+    rw [stdSimplex.δ_comp_yonedaEquiv_symm, t.d₁, SSet.yonedaEquiv_symm_comp]; rfl
+  obtain ⟨σ, hσ₀, hσ₁, hσp⟩ := hf₂.exists_triangle (SSet.yonedaEquiv.symm f₁.edge) hfg
+    (SSet.yonedaEquiv.symm t.simplex) hc₀ hc₁
+  have hd₀ : ((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 0 (SSet.yonedaEquiv σ) = f₂.edge := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, hσ₀, Equiv.apply_symm_apply]
+  have hd₁ : ((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 1 (SSet.yonedaEquiv σ) = f₁.edge := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, hσ₁, Equiv.apply_symm_apply]
+  let g_edge : ((ihom (Δ[1] : SSet.{u + 1})).obj C) _⦋1⦌ :=
+    ((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 2 (SSet.yonedaEquiv σ)
+  have hg_src : ((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 1 g_edge = v₁ := by
+    have := SSet.δ_comp_δ_apply (S := (ihom (Δ[1] : SSet.{u + 1})).obj C)
+      (i := (1 : Fin 2)) (j := (1 : Fin 2)) (le_refl _) (SSet.yonedaEquiv σ)
+    simpa [g_edge, hd₁, f₁.src_eq] using this
+  have hg_tgt : ((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 0 g_edge = v₂ := by
+    have := SSet.δ_comp_δ_apply (S := (ihom (Δ[1] : SSet.{u + 1})).obj C)
+      (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by decide) (SSet.yonedaEquiv σ)
+    simpa [g_edge, hd₀, f₂.src_eq] using this
+  let g : Edge v₁ v₂ := Edge.mk g_edge hg_src hg_tgt
+  have hcomp : homMk g ≫ homMk f₂ = homMk f₁ :=
+    HomotopyCategory.homMk_comp_homMk (Edge.CompStruct.mk (SSet.yonedaEquiv σ) rfl hd₀ hd₁)
+  have hgp : (g.map p₁).edge = je.edge := by
+    change p₁.app (op ⦋1⦌) (((ihom (Δ[1] : SSet.{u + 1})).obj C).δ 2 (SSet.yonedaEquiv σ)) = _
+    rw [← stdSimplex.yonedaEquiv_δ_comp, ← SSet.yonedaEquiv_comp, Category.assoc, hσp,
+      stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply, t.d₂]
+  have htarget : targetMap (homMk g) = homMk je := by
+    change (mapHomotopyCategory p₁).map (homMk g) = homMk je
+    rw [mapHomotopyCategory_map_homMk]
+    exact congrArg homMk (Edge.ext hgp)
+  have hg_cart : IsCartesianHom p₁ (homMk g) := by
+    rw [← hφ₂.comp_iff, hcomp]
+    exact hφ₁
+  have hg_iso : IsIso (homMk g) := hg_cart.isIso (by
+    change IsIso (targetMap (homMk g))
+    rw [htarget]
+    infer_instance)
+  exact ⟨asIso (homMk g), htarget, hcomp⟩
+
+/-- The canonical leg edge `Δ¹ ⟶ K ⋆ Δ⁰` from a vertex `k : K₀` to the cone vertex. -/
+private def coneLegEdge (K : SSet.{u + 1}) (k : K _⦋0⦌) :
+    (Δ[1] : SSet.{u + 1}) ⟶ simplicialRightCone K :=
+  (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).inv ≫
+    simplicialJoinBifunctor.map (SSet.const k ×ₘ 𝟙 (Δ[0] : SSet.{u + 1}))
+
+private theorem coneLegEdge_at_zero (K : SSet.{u + 1}) (k : K _⦋0⦌) :
+    stdSimplex.δ (1 : Fin 2) ≫ coneLegEdge K k =
+      SSet.const k ≫ simplicialRightConeDiagram.app K := by
+  have h : stdSimplex.δ (1 : Fin 2) ≫
+      (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).inv =
+      simplicialJoinInl (Δ[0] : SSet.{u + 1}) Δ[0] := by
+    rw [Iso.comp_inv_eq]
+    exact (congrArg SSet.stdSimplex.map (by decide :
+      SimplexCategory.δ (1 : Fin 2) = AugmentedSimplexCategory.inl' ⦋0⦌ ⦋0⦌)).trans
+      (LeanFormalizations.Quasicategories.simplicialJoinStdIso_inl 0 0).symm
+  rw [coneLegEdge, ← Category.assoc, h, simplicialJoinInl_naturality]
+  rfl
+
+private theorem coneLegEdge_at_one (K : SSet.{u + 1}) (k : K _⦋0⦌) :
+    stdSimplex.δ (0 : Fin 2) ≫ coneLegEdge K k = simplicialRightConePoint.app K := by
+  have h : stdSimplex.δ (0 : Fin 2) ≫
+      (LeanFormalizations.Quasicategories.simplicialJoinStdIso 0 0).inv =
+      simplicialJoinInr (Δ[0] : SSet.{u + 1}) Δ[0] := by
+    rw [Iso.comp_inv_eq]
+    exact (congrArg SSet.stdSimplex.map (by decide :
+      SimplexCategory.δ (0 : Fin 2) = AugmentedSimplexCategory.inr' ⦋0⦌ ⦋0⦌)).trans
+      (LeanFormalizations.Quasicategories.simplicialJoinStdIso_inr 0 0).symm
+  rw [coneLegEdge, ← Category.assoc, h]
+  exact (simplicialJoinInr_naturality (SSet.const k) (𝟙 (Δ[0] : SSet.{u + 1}))).trans
+    (Category.id_comp _)
+
+/-- **Joint conservativity of an arbitrary small effective-epimorphism colimit cover of slice
+pullbacks (all ∞-topoi, no hypercompleteness).** Let `c : K ⋆ Δ⁰ ⟶ Y` be a small colimit cone
+with apex `W` and an effective epimorphism `e : W ⟶ t` to a final object `t` of an ∞-topos `Y`.
+If a morphism `a : A ⟶ B` in `Y` pulls back to an isomorphism in `Y_{/U_k}` for every vertex
+`k : K₀` (with `U_k = c(k)`), then `a` is an isomorphism in `Y`. -/
+theorem isIso_of_forall_isIso_sliceInverseImage_of_isColimitDiagram_effectiveEpi
+    (hY : IsInfinityTopos.{u, u + 1} Y)
+    {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (c : simplicialRightCone K ⟶ Y) (hc : IsColimitDiagram c)
+    {t : Y _⦋0⦌} (ht : IsFinal Y t)
+    (e : Y.Edge (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) t)
+    (he : IsEffectiveEpimorphism e)
+    (π : ∀ k : K _⦋0⦌, GeometricMorphism.{u, u + 1}
+      (sliceOver ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k)) Y)
+    (hπ : ∀ k : K _⦋0⦌, IsQuasicategoryLeftAdjoint
+      (sliceProj ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k)) (π k).inverseImage)
+    {A B : Y _⦋0⦌} (a : Edge A B)
+    (ha : ∀ k : K _⦋0⦌,
+      let : (sliceOver ((simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k)).Quasicategory :=
+        (π k).sourceTopos.quasicategory
+      IsIso (homMk (a.map (π k).inverseImage))) :
+    IsIso (homMk a) := by
+  let : Y.Quasicategory := hY.quasicategory
+  let ArrY := (ihom (Δ[1] : SSet.{u + 1})).obj Y
+  let : ArrY.Quasicategory := functorSimplicialSet_quasicategory _ _
+  let p₀ := arrowEndpoint Y 0
+  let p₁ := arrowEndpoint Y 1
+  have hC : IsCartesianFibration p₁ := hY.connectivityAmbient.isCartesianFibration
+  have : InnerFibration p₁ := hC.innerFibration
+  let W := c.app (op ⦋0⦌) (simplicialRightConeVertex K)
+  obtain ⟨ht'⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
+  obtain ⟨bt, -⟩ := exists_edge_of_homotopyCategory_hom (ht'.from (HomotopyCategory.mk B))
+  -- Step 1: Pull back `e : W ⟶ t` along `bt : B ⟶ t` to get `p_B : BW ⟶ B` (effective epi)
+  -- and `p_W : BW ⟶ W`.
+  let v_e : ArrY _⦋0⦌ := (arrowVertexEquiv Y).symm (arr e)
+  have hv_e_edge : (arrowVertexEdge v_e).edge = e.edge := by
+    rw [arrowVertexEdge_edge_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  have hv_e_0 : p₀.app (op ⦋0⦌) v_e = W := (arrowVertexEdge v_e).src_eq.symm.trans
+    ((congrArg (Y.δ 1) hv_e_edge).trans e.src_eq)
+  have hv_e_1 : p₁.app (op ⦋0⦌) v_e = t := (arrowVertexEdge v_e).tgt_eq.symm.trans
+    ((congrArg (Y.δ 0) hv_e_edge).trans e.tgt_eq)
+  obtain ⟨F_BW, hF_BW_tgt, hF_BW_p1, hF_BW_cart⟩ :=
+    hC.2 (arr bt) (SSet.const v_e) (by
+      rw [bt.δ_zero_yonedaEquiv_symm, SSet.const_comp, hv_e_1, SSet.yonedaEquiv_symm_zero]; rfl)
+  have hF_BW_edge_tgt : ArrY.δ 0 (SSet.yonedaEquiv F_BW) = v_e := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, hF_BW_tgt, SSet.yonedaEquiv_const]
+  let v_BW : ArrY _⦋0⦌ := ArrY.δ 1 (SSet.yonedaEquiv F_BW)
+  let E_BW : Edge v_BW v_e := Edge.mk (SSet.yonedaEquiv F_BW) rfl hF_BW_edge_tgt
+  have hE_BW_cart : IsCartesianEdge p₁ (arr E_BW) := by
+    change IsCartesianEdge p₁ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv F_BW))
+    rwa [Equiv.symm_apply_apply]
+  have hsq_BW : IsPullbackSquare (uncurry (arr E_BW)) :=
+    (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 hE_BW_cart
+  have hE_BW_p1 : (E_BW.map p₁).edge = bt.edge := by
+    change p₁.app (op ⦋1⦌) (SSet.yonedaEquiv F_BW) = _
+    rw [← SSet.yonedaEquiv_comp, hF_BW_p1, Equiv.apply_symm_apply]
+  have hv_BW_1 : p₁.app (op ⦋0⦌) v_BW = B :=
+    (E_BW.map p₁).src_eq.symm.trans ((congrArg (Y.δ 1) hE_BW_p1).trans bt.src_eq)
+  let BW : Y _⦋0⦌ := p₀.app (op ⦋0⦌) v_BW
+  let p_B : Edge BW B := Edge.mk (arrowVertexEdge v_BW).edge (arrowVertexEdge v_BW).src_eq
+    ((arrowVertexEdge v_BW).tgt_eq.trans hv_BW_1)
+  let p_W : Edge BW W := Edge.mk (E_BW.map p₀).edge (E_BW.map p₀).src_eq
+    ((E_BW.map p₀).tgt_eq.trans hv_e_0)
+  have hp_B_eff : IsEffectiveEpimorphism p_B := by
+    refine IsEffectiveEpimorphism.baseChange_of_isPullbackSquare
+      hY.connectivityAmbient.hasUniversalColimitsOfShape
+      hY.connectivityAmbient.exists_isInfinityColimit hsq_BW ?_ ?_ he
+    · change arrowSquareHorizontal 1 ≫ uncurry (arr E_BW) = arr e
+      rw [(sides_uncurry (arr E_BW) 1).1, arr_app_one' E_BW, Equiv.apply_symm_apply]
+    · change arrowSquareHorizontal 0 ≫ uncurry (arr E_BW) = arr p_B
+      rw [(sides_uncurry (arr E_BW) 0).1, arr_app_zero' E_BW]
+      exact SSet.yonedaEquiv.injective
+        ((arrowVertexEdge_edge_eq v_BW).symm.trans (Equiv.apply_symm_apply _ _).symm)
+  -- Step 2: Pull back `a : A ⟶ B` along `p_B : BW ⟶ B` to get `a_W : AW ⟶ BW`.
+  let v_a : ArrY _⦋0⦌ := (arrowVertexEquiv Y).symm (arr a)
+  have hv_a_edge : (arrowVertexEdge v_a).edge = a.edge := by
+    rw [arrowVertexEdge_edge_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  have hv_a_1 : p₁.app (op ⦋0⦌) v_a = B := (arrowVertexEdge v_a).tgt_eq.symm.trans
+    ((congrArg (Y.δ 0) hv_a_edge).trans a.tgt_eq)
+  obtain ⟨F_a, hF_a_tgt, hF_a_p1, hF_a_cart⟩ :=
+    hC.2 (arr p_B) (SSet.const v_a) (by
+      rw [p_B.δ_zero_yonedaEquiv_symm, SSet.const_comp, hv_a_1, SSet.yonedaEquiv_symm_zero])
+  have hF_a_edge_tgt : ArrY.δ 0 (SSet.yonedaEquiv F_a) = v_a := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, hF_a_tgt, SSet.yonedaEquiv_const]
+  let v_aW : ArrY _⦋0⦌ := ArrY.δ 1 (SSet.yonedaEquiv F_a)
+  let E_a : Edge v_aW v_a := Edge.mk (SSet.yonedaEquiv F_a) rfl hF_a_edge_tgt
+  have hE_a_cart : IsCartesianEdge p₁ (arr E_a) := by
+    change IsCartesianEdge p₁ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv F_a))
+    rwa [Equiv.symm_apply_apply]
+  have hsq_a : IsPullbackSquare (uncurry (arr E_a)) :=
+    (isCartesianEdge_arrowTarget_iff_isPullbackSquare _).1 hE_a_cart
+  have hE_a_p1 : (E_a.map p₁).edge = p_B.edge := by
+    change p₁.app (op ⦋1⦌) (SSet.yonedaEquiv F_a) = _
+    rw [← SSet.yonedaEquiv_comp, hF_a_p1, Equiv.apply_symm_apply]
+  have hv_aW_1 : p₁.app (op ⦋0⦌) v_aW = BW :=
+    (E_a.map p₁).src_eq.symm.trans ((congrArg (Y.δ 1) hE_a_p1).trans p_B.src_eq)
+  let AW : Y _⦋0⦌ := p₀.app (op ⦋0⦌) v_aW
+  let a_W : Edge AW BW := Edge.mk (arrowVertexEdge v_aW).edge (arrowVertexEdge v_aW).src_eq
+    ((arrowVertexEdge v_aW).tgt_eq.trans hv_aW_1)
+  -- By effective-epi descent on `sq_a`, it suffices to prove `IsIso (homMk a_W)`.
+  suffices haW : IsIso (homMk a_W) by
+    refine isIso_of_pullbackSquare_effectiveEpimorphism
+      hY.connectivityAmbient.hasUniversalColimitsOfShape
+      hY.connectivityAmbient.exists_isInfinityColimit hsq_a ?_ ?_ ?_ hp_B_eff haW
+    · change arrowSquareHorizontal 0 ≫ uncurry (arr E_a) = arr a_W
+      rw [(sides_uncurry (arr E_a) 0).1, arr_app_zero' E_a]
+      exact SSet.yonedaEquiv.injective
+        ((arrowVertexEdge_edge_eq v_aW).symm.trans (Equiv.apply_symm_apply _ _).symm)
+    · change arrowSquareHorizontal 1 ≫ uncurry (arr E_a) = arr a
+      rw [(sides_uncurry (arr E_a) 1).1, arr_app_one' E_a, Equiv.apply_symm_apply]
+    · change arrowSquareVertical 1 ≫ uncurry (arr E_a) = arr p_B
+      rw [(sides_uncurry (arr E_a) 1).2]
+      exact (SSet.yonedaEquiv_symm_comp E_a.edge p₁).trans (congrArg SSet.yonedaEquiv.symm hE_a_p1)
+  -- Step 3: Pull back `c` along `p_W : BW ⟶ W` to get `β`, then pull back `β ≫ p₀` along `a_W`
+  -- to get `α`.
+  let v_pW : ArrY _⦋0⦌ := (arrowVertexEquiv Y).symm (arr p_W)
+  have hv_pW_edge : (arrowVertexEdge v_pW).edge = p_W.edge := by
+    rw [arrowVertexEdge_edge_eq, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+  have hv_pW_0 : p₀.app (op ⦋0⦌) v_pW = BW := (arrowVertexEdge v_pW).src_eq.symm.trans
+    ((congrArg (Y.δ 1) hv_pW_edge).trans p_W.src_eq)
+  have hv_pW_1 : p₁.app (op ⦋0⦌) v_pW = W := (arrowVertexEdge v_pW).tgt_eq.symm.trans
+    ((congrArg (Y.δ 0) hv_pW_edge).trans p_W.tgt_eq)
+  have hf1 : SSet.const v_pW ≫ p₁ = simplicialJoinInr K (Δ[0] : SSet.{u + 1}) ≫ c := by
+    rw [SSet.const_comp, hv_pW_1]
+    apply SSet.yonedaEquiv.injective
+    rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp]
+    rfl
+  obtain ⟨β, hβ_cart, hβ₁, hβ_apex, hβ₀⟩ :=
+    hY.exists_isColimitDiagram_pullback (K := K) hc (SSet.const v_pW) hf1
+  have hf2 : SSet.const v_aW ≫ p₁ =
+      simplicialJoinInr K (Δ[0] : SSet.{u + 1}) ≫ (β ≫ p₀) := by
+    rw [SSet.const_comp, hv_aW_1, ← Category.assoc, hβ_apex, SSet.const_comp, hv_pW_0]
+  obtain ⟨α, hα_cart, hα₁, hα_apex, hα₀⟩ :=
+    hY.exists_isColimitDiagram_pullback (K := K) hβ₀ (SSet.const v_aW) hf2
+  -- By `isIso_apex_of_isColimitDiagram`, it suffices to show `α` is an iso on every vertex `k`.
+  have hApexIso : IsIso (homMk (arrowVertexEdge (SSet.yonedaEquiv
+      (simplicialJoinInr K (Δ[0] : SSet.{u + 1}) ≫ α)))) → IsIso (homMk a_W) := by
+    intro hI
+    have hedge : (arrowVertexEdge (SSet.yonedaEquiv
+        (simplicialJoinInr K (Δ[0] : SSet.{u + 1}) ≫ α))).edge = a_W.edge := by
+      rw [hα_apex, SSet.yonedaEquiv_const]; rfl
+    exact isIso_homMk_of_edge_eq _ _ hedge hI
+  refine hApexIso (HigherToposTheory.isIso_apex_of_isColimitDiagram α hα₀ (hα₁.symm ▸ hβ₀)
+    fun k ↦ ?_)
+  -- Step 4: Per vertex `k : K₀`, compare `α(k)` with `π_k^*(a)` via two Cartesian-lift comparisons.
+  let U : Y _⦋0⦌ := (simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k
+  have : (sliceOver U).Quasicategory := (π k).sourceTopos.quasicategory
+  let r_k := (π k).inverseImage
+  obtain ⟨η_k, hη_k⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 (hπ k)
+  obtain ⟨ε_k, -, hε_k⟩ := exists_counit η_k hη_k
+  -- Extract the Cartesian edge `ψ_β : v_βk ⟶ v_pW` from `coneLegEdge K k ≫ β`.
+  let legβ : (Δ[1] : SSet.{u + 1}) ⟶ ArrY := coneLegEdge K k ≫ β
+  have hlegβ_cart : IsCartesianEdge p₁ legβ :=
+    (isCartesianTransformation_iff_cartesianEdges β).1 hβ_cart (coneLegEdge K k)
+  let v_βk : ArrY _⦋0⦌ := (simplicialRightConeDiagram.app K ≫ β).app (op ⦋0⦌) k
+  have hlegβ_src : ArrY.δ 1 (SSet.yonedaEquiv legβ) = v_βk := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, show stdSimplex.δ (1 : Fin 2) ≫ legβ =
+      SSet.const k ≫ (simplicialRightConeDiagram.app K ≫ β) by
+        rw [← Category.assoc, ← Category.assoc, coneLegEdge_at_zero],
+      SSet.const_comp, SSet.yonedaEquiv_const]; rfl
+  have hlegβ_tgt : ArrY.δ 0 (SSet.yonedaEquiv legβ) = v_pW := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, show stdSimplex.δ (0 : Fin 2) ≫ legβ =
+      SSet.const v_pW by
+        rw [← Category.assoc, coneLegEdge_at_one]; exact hβ_apex,
+      SSet.yonedaEquiv_const]
+  let E_βk : Edge v_βk v_pW := Edge.mk (SSet.yonedaEquiv legβ) hlegβ_src hlegβ_tgt
+  have hψ_β : IsCartesianHom p₁ (homMk E_βk) :=
+    (isCartesianHom_homMk_iff E_βk).2 (by
+      change IsCartesianEdge p₁ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv legβ))
+      rwa [Equiv.symm_apply_apply])
+  -- Build the swapped Cartesian morphism `φ_BW_swap : v_pW ⟶ v_bt` from `sq_BW.swap`.
+  let sq_BW_swap : (Δ[1] : SSet.{u + 1}) ⊗ Δ[1] ⟶ Y := (β_ (Δ[1] : SSet.{u + 1}) Δ[1]).hom ≫
+    uncurry (arr E_BW)
+  have hsq_BW_swap : IsPullbackSquare sq_BW_swap := (isPullbackSquare_swap _).2 hsq_BW
+  have hBW_sides : IsSquareWithSides sq_BW_swap p_W p_B e bt := by
+    have h00 : arrowSquareHorizontal 0 ≫ uncurry (arr E_BW) = arr p_B := by
+      rw [(sides_uncurry (arr E_BW) 0).1, arr_app_zero' E_BW]
+      exact SSet.yonedaEquiv.injective
+        ((arrowVertexEdge_edge_eq v_BW).symm.trans (Equiv.apply_symm_apply _ _).symm)
+    have h01 : arrowSquareHorizontal 1 ≫ uncurry (arr E_BW) = arr e := by
+      rw [(sides_uncurry (arr E_BW) 1).1, arr_app_one' E_BW, Equiv.apply_symm_apply]
+    have h10 : arrowSquareVertical 0 ≫ uncurry (arr E_BW) = arr p_W := by
+      rw [(sides_uncurry (arr E_BW) 0).2]
+      exact SSet.yonedaEquiv_symm_comp E_BW.edge p₀
+    have h11 : arrowSquareVertical 1 ≫ uncurry (arr E_BW) = arr bt := by
+      rw [(sides_uncurry (arr E_BW) 1).2]
+      exact (SSet.yonedaEquiv_symm_comp E_BW.edge p₁).trans
+        (congrArg SSet.yonedaEquiv.symm hE_BW_p1)
+    exact (IsSquareWithSides.mk h00.symm h10.symm h11.symm h01.symm).swap
+  obtain ⟨v_pW', v_bt, E_BW_sw, hE_BW_sw_pb, hv_pW'_eq, hv_bt_eq, hpB_sw, -⟩ :=
+    exists_edge_of_sides' hBW_sides
+  obtain rfl : v_pW' = v_pW := eq_of_evaluatedEdge'
+    ((evaluatedEdge_edge_eq' v_pW').trans (hv_pW'_eq.symm.trans (hv_pW_edge.symm.trans
+      (evaluatedEdge_edge_eq' v_pW).symm)))
+  have hφ_BW_sw : IsCartesianHom p₁ (homMk E_BW_sw) :=
+    (isCartesianHom_homMk_iff E_BW_sw).2 (hE_BW_sw_pb.1 hsq_BW_swap)
+  -- Build the counit product Cartesian morphism `φ_εB : v_εU ⟶ v_bt` from `isPullbackSquare_counit`.
+  obtain ⟨ut, -⟩ := exists_edge_of_homotopyCategory_hom (ht'.from (HomotopyCategory.mk U))
+  obtain ⟨sq_ε, hsq_ε, hsq_ε_sides⟩ := isPullbackSquare_counit U ε_k hC hε_k ht B ut bt
+  obtain ⟨v_εU, v_bt', E_εB, hE_εB_pb, hv_εU_eq, hv_bt'_eq, hεB_src, -⟩ :=
+    exists_edge_of_sides' hsq_ε_sides
+  obtain rfl : v_bt = v_bt' := eq_of_evaluatedEdge'
+    ((evaluatedEdge_edge_eq' v_bt).trans (hv_bt_eq.symm.trans (hv_bt'_eq.trans
+      (evaluatedEdge_edge_eq' v_bt').symm)))
+  have hφ_εB : IsCartesianHom p₁ (homMk E_εB) :=
+    (isCartesianHom_homMk_iff E_εB).2 (hE_εB_pb.1 hsq_ε)
+  -- Both `v_βk` and `v_εU` have target `U`, and their maps to `t = p₁ v_bt` agree since `t` is final.
+  have hv_βk_1 : p₁.app (op ⦋0⦌) v_βk = U := by
+    change (simplicialRightConeDiagram.app K ≫ β ≫ p₁).app (op ⦋0⦌) k = U
+    rw [hβ₁]
+  have hv_εU_1 : p₁.app (op ⦋0⦌) v_εU = U :=
+    (arrowVertexEdge v_εU).tgt_eq.symm.trans
+      ((congrArg (Y.δ 0) hv_εU_eq.symm).trans (structEdge U (r_k.app (op ⦋0⦌) B)).tgt_eq)
+  have hv_bt_1 : p₁.app (op ⦋0⦌) v_bt = t :=
+    (arrowVertexEdge v_bt).tgt_eq.symm.trans ((congrArg (Y.δ 0) hv_bt_eq.symm).trans bt.tgt_eq)
+  have hjU : eqToHom (congrArg HomotopyCategory.mk (hv_βk_1.trans hv_εU_1.symm)) ≫
+      targetMap (homMk E_εB) = targetMap (homMk E_βk ≫ homMk E_BW_sw) := by
+    have ht_bt : IsFinal Y (p₁.app (op ⦋0⦌) v_bt) := hv_bt_1.symm ▸ ht
+    obtain ⟨ht_bt'⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht_bt).isTerminal_homotopyCategory
+    exact ht_bt'.hom_ext _ _
+  have hcomp_β_cart : IsCartesianHom p₁ (homMk E_βk ≫ homMk E_BW_sw) :=
+    (hφ_BW_sw.comp_iff).2 hψ_β
+  obtain ⟨θ₁, -, hθ₁_comp⟩ := exists_iso_of_isCartesianHom_of_iso_base hcomp_β_cart hφ_εB hjU
+  -- Extract `σ_B := sourceMap θ₁.hom : B_k ≅ π_!(π_k^* B)` intertwining `b_k ≫ p_B` and `ε_B`.
+  have hσ_B_eq : sourceMap θ₁.hom ≫ sourceMap (homMk E_εB) =
+      sourceMap (homMk E_βk) ≫ sourceMap (homMk E_BW_sw) := by
+    have := congrArg (mapHomotopyCategory p₀).map hθ₁_comp
+    simpa only [sourceMap, Functor.map_comp] using this
+  -- Extract the Cartesian edge `ψ_α : v_αk ⟶ v_aW` from `coneLegEdge K k ≫ α`.
+  let legα : (Δ[1] : SSet.{u + 1}) ⟶ ArrY := coneLegEdge K k ≫ α
+  have hlegα_cart : IsCartesianEdge p₁ legα :=
+    (isCartesianTransformation_iff_cartesianEdges α).1 hα_cart (coneLegEdge K k)
+  let v_αk : ArrY _⦋0⦌ := (simplicialRightConeDiagram.app K ≫ α).app (op ⦋0⦌) k
+  have hlegα_src : ArrY.δ 1 (SSet.yonedaEquiv legα) = v_αk := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, show stdSimplex.δ (1 : Fin 2) ≫ legα =
+      SSet.const k ≫ (simplicialRightConeDiagram.app K ≫ α) by
+        rw [← Category.assoc, ← Category.assoc, coneLegEdge_at_zero],
+      SSet.const_comp, SSet.yonedaEquiv_const]; rfl
+  have hlegα_tgt : ArrY.δ 0 (SSet.yonedaEquiv legα) = v_aW := by
+    rw [← stdSimplex.yonedaEquiv_δ_comp, show stdSimplex.δ (0 : Fin 2) ≫ legα =
+      SSet.const v_aW by
+        rw [← Category.assoc, coneLegEdge_at_one]; exact hα_apex,
+      SSet.yonedaEquiv_const]
+  let E_αk : Edge v_αk v_aW := Edge.mk (SSet.yonedaEquiv legα) hlegα_src hlegα_tgt
+  have hψ_α : IsCartesianHom p₁ (homMk E_αk) :=
+    (isCartesianHom_homMk_iff E_αk).2 (by
+      change IsCartesianEdge p₁ (SSet.yonedaEquiv.symm (SSet.yonedaEquiv legα))
+      rwa [Equiv.symm_apply_apply])
+  have hφ_a : IsCartesianHom p₁ (homMk E_a) :=
+    (isCartesianHom_homMk_iff E_a).2 hE_a_cart
+  have hcomp_α_cart : IsCartesianHom p₁ (homMk E_αk ≫ homMk E_a) :=
+    (hφ_a.comp_iff).2 hψ_α
+  -- Build the counit naturality Cartesian morphism `φ_Na : v_aε ⟶ v_a` from `isPullbackSquare_counit_nat`.
+  let N_k := (arr a ▷ (Δ[1] : SSet.{u + 1})) ≫ ε_k.h
+  have hN_k_sides : IsSquareWithSides N_k (a.map (r_k ≫ sliceProj U))
+      (homEdge ε_k A) (homEdge ε_k B) a := isSquareWithSides_homotopy ε_k a
+  have hN_k_pb : IsPullbackSquare N_k := isPullbackSquare_counit_nat hY ε_k hε_k a
+  obtain ⟨v_aε, v_a', E_Na, hE_Na_pb, hv_aε_eq, hv_a'_eq, -, hNa_bot⟩ :=
+    exists_edge_of_sides' hN_k_sides
+  obtain rfl : v_a' = v_a := eq_of_evaluatedEdge'
+    ((evaluatedEdge_edge_eq' v_a').trans (hv_a'_eq.symm.trans (hv_a_edge.symm.trans
+      (evaluatedEdge_edge_eq' v_a).symm)))
+  have hφ_Na : IsCartesianHom p₁ (homMk E_Na) :=
+    (isCartesianHom_homMk_iff E_Na).2 (hE_Na_pb.1 hN_k_pb)
+  -- Match the target objects and base maps of `E_αk ≫ E_a` and `E_Na` via `sourceMap θ₁.hom`.
+  have hv_αk_1 : p₁.app (op ⦋0⦌) v_αk = p₀.app (op ⦋0⦌) v_βk := by
+    change (simplicialRightConeDiagram.app K ≫ α ≫ p₁).app (op ⦋0⦌) k =
+      (simplicialRightConeDiagram.app K ≫ β ≫ p₀).app (op ⦋0⦌) k
+    rw [hα₁]
+  have hv_εU_0 : p₀.app (op ⦋0⦌) v_εU = (sliceProj U).app (op ⦋0⦌) (r_k.app (op ⦋0⦌) B) :=
+    (arrowVertexEdge v_εU).src_eq.symm.trans
+      ((congrArg (Y.δ 1) hv_εU_eq.symm).trans (structEdge U (r_k.app (op ⦋0⦌) B)).src_eq)
+  have hv_aε_1 : p₁.app (op ⦋0⦌) v_aε = (sliceProj U).app (op ⦋0⦌) (r_k.app (op ⦋0⦌) B) :=
+    (arrowVertexEdge v_aε).tgt_eq.symm.trans
+      ((congrArg (Y.δ 0) hv_aε_eq.symm).trans (a.map (r_k ≫ sliceProj U)).tgt_eq)
+  have hv_bt_0 : p₀.app (op ⦋0⦌) v_bt = B :=
+    (arrowVertexEdge v_bt).src_eq.symm.trans ((congrArg (Y.δ 1) hv_bt_eq.symm).trans bt.src_eq)
+  have hE_αk_p1_eq : (E_αk.map p₁).edge = (E_βk.map p₀).edge := by
+    change p₁.app (op ⦋1⦌) (SSet.yonedaEquiv (coneLegEdge K k ≫ α)) =
+      p₀.app (op ⦋1⦌) (SSet.yonedaEquiv (coneLegEdge K k ≫ β))
+    rw [← SSet.yonedaEquiv_comp, ← SSet.yonedaEquiv_comp, Category.assoc, Category.assoc, hα₁]
+  have hE_a_p1_eq : (E_a.map p₁).edge = (E_BW_sw.map p₀).edge := hE_a_p1.trans hpB_sw
+  have hE_Na_p1_eq : (E_Na.map p₁).edge = (E_εB.map p₀).edge := hNa_bot.symm.trans hεB_src
+  -- Build the base isomorphism `j_B : p₁ v_αk ⟶ p₁ v_aε` from `sourceMap θ₁.hom`.
+  let j_B : HomotopyCategory.mk (p₁.app (op ⦋0⦌) v_αk) ⟶
+      HomotopyCategory.mk (p₁.app (op ⦋0⦌) v_aε) :=
+    eqToHom (congrArg HomotopyCategory.mk hv_αk_1) ≫ sourceMap θ₁.hom ≫
+      eqToHom (congrArg HomotopyCategory.mk (hv_εU_0.trans hv_aε_1.symm))
+  have : IsIso (sourceMap θ₁.hom) := Functor.map_isIso (mapHomotopyCategory p₀) θ₁.hom
+  have : IsIso j_B := inferInstance
+  have hEqEdge {x₁ y₁ x₂ y₂ : Y _⦋0⦌} (e₁ : Edge x₁ y₁) (e₂ : Edge x₂ y₂)
+      (hx : x₁ = x₂) (hy : y₁ = y₂) (he : e₁.edge = e₂.edge) :
+      eqToHom (congrArg HomotopyCategory.mk hx) ≫ homMk e₂ =
+        homMk e₁ ≫ eqToHom (congrArg HomotopyCategory.mk hy) := by
+    subst hx hy
+    rw [Edge.ext he, eqToHom_refl, eqToHom_refl, Category.id_comp, Category.comp_id]
+  have hj_B : j_B ≫ targetMap (homMk E_Na) = targetMap (homMk E_αk ≫ homMk E_a) := by
+    have h1 : eqToHom (congrArg HomotopyCategory.mk (hv_εU_0.trans hv_aε_1.symm)) ≫
+        targetMap (homMk E_Na) = sourceMap (homMk E_εB) ≫
+          eqToHom (congrArg HomotopyCategory.mk (hv_bt_0.trans hv_a_1.symm)) := by
+      change _ ≫ (mapHomotopyCategory p₁).map (homMk E_Na) =
+        (mapHomotopyCategory p₀).map (homMk E_εB) ≫ _
+      rw [mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk]
+      exact hEqEdge (E_εB.map p₀) (E_Na.map p₁) (hv_εU_0.trans hv_aε_1.symm)
+        (hv_bt_0.trans hv_a_1.symm) hE_Na_p1_eq.symm
+    have h2 : eqToHom (congrArg HomotopyCategory.mk hv_αk_1) ≫ sourceMap (homMk E_βk) =
+        targetMap (homMk E_αk) ≫ eqToHom (congrArg HomotopyCategory.mk (hv_aW_1.trans hv_pW_0.symm)) := by
+      change _ ≫ (mapHomotopyCategory p₀).map (homMk E_βk) =
+        (mapHomotopyCategory p₁).map (homMk E_αk) ≫ _
+      rw [mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk]
+      exact hEqEdge (E_αk.map p₁) (E_βk.map p₀) hv_αk_1 (hv_aW_1.trans hv_pW_0.symm) hE_αk_p1_eq
+    have h3 : eqToHom (congrArg HomotopyCategory.mk (hv_aW_1.trans hv_pW_0.symm)) ≫
+        sourceMap (homMk E_BW_sw) = targetMap (homMk E_a) ≫
+          eqToHom (congrArg HomotopyCategory.mk (hv_a_1.trans hv_bt_0.symm)) := by
+      change _ ≫ (mapHomotopyCategory p₀).map (homMk E_BW_sw) =
+        (mapHomotopyCategory p₁).map (homMk E_a) ≫ _
+      rw [mapHomotopyCategory_map_homMk, mapHomotopyCategory_map_homMk]
+      exact hEqEdge (E_a.map p₁) (E_BW_sw.map p₀) (hv_aW_1.trans hv_pW_0.symm)
+        (hv_a_1.trans hv_bt_0.symm) hE_a_p1_eq
+    calc j_B ≫ targetMap (homMk E_Na)
+        = eqToHom (congrArg HomotopyCategory.mk hv_αk_1) ≫ sourceMap θ₁.hom ≫
+            (eqToHom (congrArg HomotopyCategory.mk (hv_εU_0.trans hv_aε_1.symm)) ≫
+              targetMap (homMk E_Na)) := by simp only [j_B, Category.assoc]
+      _ = eqToHom (congrArg HomotopyCategory.mk hv_αk_1) ≫
+            (sourceMap θ₁.hom ≫ sourceMap (homMk E_εB)) ≫
+              eqToHom (congrArg HomotopyCategory.mk (hv_bt_0.trans hv_a_1.symm)) := by
+          rw [h1]; simp only [Category.assoc]
+      _ = (eqToHom (congrArg HomotopyCategory.mk hv_αk_1) ≫ sourceMap (homMk E_βk)) ≫
+            sourceMap (homMk E_BW_sw) ≫
+              eqToHom (congrArg HomotopyCategory.mk (hv_bt_0.trans hv_a_1.symm)) := by
+          rw [hσ_B_eq]; simp only [Category.assoc]
+      _ = targetMap (homMk E_αk) ≫
+            (eqToHom (congrArg HomotopyCategory.mk (hv_aW_1.trans hv_pW_0.symm)) ≫
+              sourceMap (homMk E_BW_sw)) ≫
+              eqToHom (congrArg HomotopyCategory.mk (hv_bt_0.trans hv_a_1.symm)) := by
+          rw [h2]; simp only [Category.assoc]
+      _ = targetMap (homMk E_αk) ≫ targetMap (homMk E_a) := by
+          rw [h3]; simp only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id]
+      _ = targetMap (homMk E_αk ≫ homMk E_a) := (Functor.map_comp _ _ _).symm
+  obtain ⟨θ₂, -, -⟩ := exists_iso_of_isCartesianHom_of_iso_base hcomp_α_cart hφ_Na hj_B
+  -- `θ₂ : v_αk ≅ v_aε` in `h(ArrY)` transports `IsIso (arrowClass v_aε)` to `IsIso (arrowClass v_αk)`.
+  have hGe_k : IsIso (homMk (a.map (r_k ≫ sliceProj U))) :=
+    Functor.map_isIso (mapHomotopyCategory (sliceProj U)) (homMk (a.map r_k))
+  have hv_aε_iso : IsIso (arrowClass v_aε) :=
+    isIso_homMk_of_edge_eq (a.map (r_k ≫ sliceProj U)) _
+      (hv_aε_eq.trans (evaluatedEdge_edge_eq' v_aε).symm) hGe_k
+  have : IsIso (sourceMap θ₂.hom) := Functor.map_isIso (mapHomotopyCategory p₀) θ₂.hom
+  have : IsIso (targetMap θ₂.hom) := Functor.map_isIso (mapHomotopyCategory p₁) θ₂.hom
+  have hcomm := sourceMap_comp_arrowClass θ₂.hom
+  have hcomp_iso : IsIso (arrowClass v_αk ≫ targetMap θ₂.hom) := by
+    rw [← hcomm]
+    infer_instance
+  have hv_αk_iso : IsIso (arrowClass v_αk) :=
+    (isIso_comp_right_iff (arrowClass v_αk) (targetMap θ₂.hom)).1 hcomp_iso
+  exact isIso_homMk_of_edge_eq _ _ (evaluatedEdge_edge_eq' v_αk) hv_αk_iso
+
+/-- **Étale-locally-constant unit detection on arbitrary bases (unconditional, HTT Remark 7.3.6.7).**
+Let `p : X ⟶ Y` be a proper geometric morphism over an arbitrary ∞-topos `Y` whose slices
+`X_{/p^* U} ⟶ Y_{/U}` are shape equivalences, and let `F : Y.HomotopyCategory`. If there exists a
+small colimit cone `c : K ⋆ Δ⁰ ⟶ Y` whose apex admits an effective epimorphism `e : W ⟶ t` to a
+final object `t` of `Y` such that on every chart `U_k = c(k)` (`k : K₀`), the slice pullback
+`π_k^*(F)` is isomorphic in `h(Y_{/U_k})` to a constant sheaf `q_k^*(A_k)` (with `A_k` allowed to
+vary with `k`), then the adjunction unit `adj_p.unit.app F` is an isomorphism. -/
+theorem isIso_unit_of_etale_locally_constant
+    {X Y : SSet.{u + 1}} [X.Quasicategory] [Y.Quasicategory]
+    {p : GeometricMorphism.{u, u + 1} X Y}
+    (hp : IsProperGeometricMorphism p)
+    (hshape : ∀ (U : Y _⦋0⦌)
+        (q : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u}),
+      ToposShape.IsShapeEquivalence (sliceGeometricMorphism p U) q)
+    (adj_p : mapHomotopyCategory p.inverseImage ⊣ mapHomotopyCategory p.pushforward)
+    (F : Y.HomotopyCategory)
+    {K : SSet.{u + 1}} [FunctorToTypes.Small.{u} K]
+    (c : simplicialRightCone K ⟶ Y) (hc : IsColimitDiagram c)
+    {t : Y _⦋0⦌} (ht : IsFinal Y t)
+    (e : Y.Edge (c.app (op ⦋0⦌) (simplicialRightConeVertex K)) t)
+    (he : IsEffectiveEpimorphism e)
+    (hcharts : ∀ k : K _⦋0⦌,
+      let U := (simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k
+      ∃ (π : GeometricMorphism.{u, u + 1} (sliceOver U) Y)
+        (_ : IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage)
+        (q : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u})
+        (A : spaces.{u}.HomotopyCategory),
+        Nonempty ((mapHomotopyCategory π.inverseImage).obj F ≅
+          (mapHomotopyCategory q.inverseImage).obj A)) :
+    IsIso (adj_p.unit.app F) := by
+  induction F using HomotopyCategory.rec with
+  | mk F =>
+    let U : K _⦋0⦌ → Y _⦋0⦌ := fun k ↦ (simplicialRightConeDiagram.app K ≫ c).app (op ⦋0⦌) k
+    let π : ∀ k : K _⦋0⦌, GeometricMorphism.{u, u + 1} (sliceOver (U k)) Y :=
+      fun k ↦ (hcharts k).choose
+    have hπ : ∀ k : K _⦋0⦌, IsQuasicategoryLeftAdjoint (sliceProj (U k)) (π k).inverseImage :=
+      fun k ↦ (hcharts k).choose_spec.choose
+    refine isIso_unit_of_jointlyConservative_constant hp hshape adj_p
+      (fun k : K _⦋0⦌ ↦ sliceOver (U k)) π
+      (fun _ _ a ha ↦
+        isIso_of_forall_isIso_sliceInverseImage_of_isColimitDiagram_effectiveEpi
+          p.targetTopos c hc ht e he π hπ a ha)
+      (fun k ↦ ?_)
+    obtain ⟨q, A, ⟨iso⟩⟩ := (hcharts k).choose_spec.choose_spec
+    induction A using HomotopyCategory.rec with
+    | mk A => exact ⟨q, A, ⟨iso⟩⟩
+
+end EffectiveEpiDescent
 
 end
 
