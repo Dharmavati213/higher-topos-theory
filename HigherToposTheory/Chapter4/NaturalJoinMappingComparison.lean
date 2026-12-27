@@ -72,6 +72,14 @@ private theorem joinLeftMappingChange_probe {T : SSet.{u}} (t : T ⟶ joinLeftMa
     congr 1
   rw [reassoc_of% h₁, reassoc_of% h₂]
 
+/-- Read change of shape and postcomposition on the extensions represented by the
+left-parameter mapping object. -/
+theorem joinLeftMappingHomEquiv_change {T : SSet.{u}} (t : T ⟶ joinLeftMapping p q) :
+    (joinLeftMappingHomEquiv _ _ T (t ≫ joinLeftMappingChange p q a b c hp hq)).val =
+      simplicialJoinBifunctor.map ((𝟙 T ⊗ₘ a) ×ₘ b) ≫
+        (joinLeftMappingHomEquiv p q T t).val ≫ c :=
+  joinLeftMappingChange_probe p q a b c hp hq t
+
 /-- Change both diagram shapes by restriction and the target by postcomposition. -/
 def joinRightMappingChange : joinRightMapping p q ⟶ joinRightMapping p' q' := by
   let T := joinRightMapping p q
