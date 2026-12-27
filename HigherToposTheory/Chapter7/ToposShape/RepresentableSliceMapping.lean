@@ -740,79 +740,89 @@ private theorem coefficientVertexFunctor_pre_local {S C₁ C₂ : SSet.{v}} (k :
     exact hGen hbase kv rfl
   exact (functionSpaceVertexEquiv C₁ _).injective (hLeft.symm.trans (hVal.trans hRight))
 
-/-- Precomposition with `π^*` induces a morphism
-`lTopInverseImageCoeffSub (spaceSliceTopos K) ⟶ lTopInverseImageCoeffSub spaces.{u}` over `(LTop.{u}).op`. -/
-def lTopSliceCoeffRestriction (K : spaces.{u} _⦋0⦌) :
-    Over.mk (lTopInverseImageCoeffProj (spaceSliceTopos K)) ⟶
+set_option maxHeartbeats 650000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem isInverseImage_spaceSliceInverseImageOp (K : spaces.{u} _⦋0⦌) :
+    PresheafAmbient.PreservesSmallColimits.{u} (SSet.opFunctor.map (spaceSliceInverseImageOp K)) ∧
+      IsLeftExact (SSet.opFunctor.map (spaceSliceInverseImageOp K)) := by
+  have hInv := IsInverseImageFunctor.of_geometricMorphism (spaceSliceMorphism K)
+  have : (spaceSliceTopos K).Quasicategory := (isInfinityTopos_spaceSliceTopos K).quasicategory
+  have : spaces.{u}.Quasicategory := isInfinityTopos_spaces.{u}.quasicategory
+  let hIsoSrc : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op).op ≅
+      (SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u} :=
+    uliftOpIsoLocal spaces.{u}.op ≪≫
+      (SSet.uliftFunctor.{u + 2, u + 1}).mapIso (SSet.opFunctorCompOpFunctorIso.app spaces.{u})
+  let hIsoTgt : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).op ≅
+      (SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K) :=
+    uliftOpIsoLocal (spaceSliceTopos K).op ≪≫
+      (SSet.uliftFunctor.{u + 2, u + 1}).mapIso (SSet.opFunctorCompOpFunctorIso.app (spaceSliceTopos K))
+  have hNatOp : SSet.opFunctor.map (spaceSliceInverseImageOp K) ≫ hIsoTgt.hom =
+      hIsoSrc.hom ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map (spaceSliceMorphism K).inverseImage := by
+    dsimp only [hIsoSrc, hIsoTgt, spaceSliceInverseImageOp, Iso.trans_hom, Functor.mapIso_hom]
+    rw [← Category.assoc,
+      show SSet.opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map
+        (SSet.opFunctor.map (spaceSliceMorphism K).inverseImage)) ≫
+          (uliftOpIsoLocal (spaceSliceTopos K).op).hom =
+        (uliftOpIsoLocal spaces.{u}.op).hom ≫
+          (SSet.uliftFunctor.{u + 2, u + 1}).map
+            (SSet.opFunctor.map (SSet.opFunctor.map (spaceSliceMorphism K).inverseImage)) from rfl,
+      Category.assoc, Category.assoc (uliftOpIsoLocal spaces.{u}.op).hom,
+      ← Functor.map_comp, ← Functor.map_comp]
+    congr 1
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op).Quasicategory :=
+    (quasicategory_ulift_iff _).2 quasicategory_op
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).Quasicategory :=
+    (quasicategory_ulift_iff _).2 quasicategory_op
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op).op.Quasicategory :=
+    quasicategory_op
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).op.Quasicategory :=
+    quasicategory_op
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}).Quasicategory :=
+    (quasicategory_ulift_iff _).2 inferInstance
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K)).Quasicategory :=
+    (quasicategory_ulift_iff _).2 inferInstance
+  have hEq : AreEquivalentFunctors (SSet.opFunctor.map (spaceSliceInverseImageOp K))
+      ((SSet.uliftFunctor.{u + 2, u + 1}).map (spaceSliceMorphism K).inverseImage) :=
+    AreEquivalentFunctors.of_iso hIsoSrc hIsoTgt hNatOp
+  exact ⟨(hEq.preservesSmallColimits_iff.{u}).2
+      ((preservesSmallColimits_ulift_iff.{u, u + 1} _).2 hInv.1),
+    hEq.isLeftExact_iff.2 ((isLeftExact_ulift_iff _).2 hInv.2)⟩
+
+set_option maxHeartbeats 950000 in
+set_option backward.isDefEq.respectTransparency false in
+private def lTopCoeffRestrictionAlong
+    (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X)
+    (η : (SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op ⟶
+      (SSet.uliftFunctor.{u + 2, u + 1}).obj X.op)
+    (hF : PresheafAmbient.PreservesSmallColimits.{u} (SSet.opFunctor.map η) ∧
+      IsLeftExact (SSet.opFunctor.map η)) :
+    Over.mk (lTopInverseImageCoeffProj X) ⟶
       Over.mk (lTopInverseImageCoeffProj spaces.{u}) :=
   Over.homMk
     (Subcomplex.lift
-      ((lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫
-        (coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left)
+      ((lTopInverseImageCoeffSub X).ι ≫
+        (coefficientProjectionPre η lTopMarkedFibration.{u}).left)
       (by
         rintro ⟨n⟩ _ ⟨⟨σ, hσ⟩, rfl⟩ k
         have hNat := NatTrans.naturality_apply
-          (coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left k.op σ
+          (coefficientProjectionPre η lTopMarkedFibration.{u}).left k.op σ
         change isInverseImageCoeffVertex spaces.{u}
           (((Over.mk (MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u})).left.map k.op)
-            ((coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left.app (op n) σ))
+            ((coefficientProjectionPre η lTopMarkedFibration.{u}).left.app (op n) σ))
         rw [← hNat]
         let v := (MarkedSSet.markedCore (MarkedSSet.coefficientCotensor _ lTopMarkedFibration.{u}).left :
           SSet.{u + 2}).map k.op σ
-        have hv : isInverseImageCoeffVertex (spaceSliceTopos K) v := hσ k
+        have hv : isInverseImageCoeffVertex X v := hσ k
         -- `coefficientVertexFunctor` of `pre fOp v` equals `fOp ≫ coefficientVertexFunctor v` (up to fiber iso)!
         have hbase : (MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u}).app (op ⦋0⦌)
-            ((coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left.app (op ⦋0⦌) v) =
+            ((coefficientProjectionPre η lTopMarkedFibration.{u}).left.app (op ⦋0⦌) v) =
             (MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u}).app (op ⦋0⦌) v :=
           ConcreteCategory.congr_hom (NatTrans.congr_app
-            (Over.w (coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u})) (op ⦋0⦌)) v
-        have hComp := coefficientVertexFunctor_pre_local (spaceSliceInverseImageOp K)
+            (Over.w (coefficientProjectionPre η lTopMarkedFibration.{u})) (op ⦋0⦌)) v
+        have hComp := coefficientVertexFunctor_pre_local η
           rlp_lTopMarkedFibration.{u} v
-        have hInv := IsInverseImageFunctor.of_geometricMorphism (spaceSliceMorphism K)
-        have : (spaceSliceTopos K).Quasicategory := (isInfinityTopos_spaceSliceTopos K).quasicategory
+        have : X.Quasicategory := hX.quasicategory
         have : spaces.{u}.Quasicategory := isInfinityTopos_spaces.{u}.quasicategory
-        have hF : PresheafAmbient.PreservesSmallColimits.{u}
-            (SSet.opFunctor.map (spaceSliceInverseImageOp K)) ∧
-            IsLeftExact (SSet.opFunctor.map (spaceSliceInverseImageOp K)) := by
-          let hIsoSrc : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op).op ≅
-              (SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u} :=
-            uliftOpIsoLocal spaces.{u}.op ≪≫
-              (SSet.uliftFunctor.{u + 2, u + 1}).mapIso (SSet.opFunctorCompOpFunctorIso.app spaces.{u})
-          let hIsoTgt : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).op ≅
-              (SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K) :=
-            uliftOpIsoLocal (spaceSliceTopos K).op ≪≫
-              (SSet.uliftFunctor.{u + 2, u + 1}).mapIso (SSet.opFunctorCompOpFunctorIso.app (spaceSliceTopos K))
-          have hNatOp : SSet.opFunctor.map (spaceSliceInverseImageOp K) ≫ hIsoTgt.hom =
-              hIsoSrc.hom ≫ (SSet.uliftFunctor.{u + 2, u + 1}).map (spaceSliceMorphism K).inverseImage := by
-            dsimp only [hIsoSrc, hIsoTgt, spaceSliceInverseImageOp, Iso.trans_hom, Functor.mapIso_hom]
-            rw [← Category.assoc,
-              show SSet.opFunctor.map ((SSet.uliftFunctor.{u + 2, u + 1}).map
-                (SSet.opFunctor.map (spaceSliceMorphism K).inverseImage)) ≫
-                  (uliftOpIsoLocal (spaceSliceTopos K).op).hom =
-                (uliftOpIsoLocal spaces.{u}.op).hom ≫
-                  (SSet.uliftFunctor.{u + 2, u + 1}).map
-                    (SSet.opFunctor.map (SSet.opFunctor.map (spaceSliceMorphism K).inverseImage)) from rfl,
-              Category.assoc, Category.assoc (uliftOpIsoLocal spaces.{u}.op).hom,
-              ← Functor.map_comp, ← Functor.map_comp]
-            congr 1
-          have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op).Quasicategory :=
-            (quasicategory_ulift_iff _).2 quasicategory_op
-          have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).Quasicategory :=
-            (quasicategory_ulift_iff _).2 quasicategory_op
-          have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op).op.Quasicategory :=
-            quasicategory_op
-          have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K).op).op.Quasicategory :=
-            quasicategory_op
-          have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}).Quasicategory :=
-            (quasicategory_ulift_iff _).2 inferInstance
-          have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj (spaceSliceTopos K)).Quasicategory :=
-            (quasicategory_ulift_iff _).2 inferInstance
-          have hEq : AreEquivalentFunctors (SSet.opFunctor.map (spaceSliceInverseImageOp K))
-              ((SSet.uliftFunctor.{u + 2, u + 1}).map (spaceSliceMorphism K).inverseImage) :=
-            AreEquivalentFunctors.of_iso hIsoSrc hIsoTgt hNatOp
-          exact ⟨(hEq.preservesSmallColimits_iff.{u}).2
-              ((preservesSmallColimits_ulift_iff.{u, u + 1} _).2 hInv.1),
-            hEq.isLeftExact_iff.2 ((isLeftExact_ulift_iff _).2 hInv.2)⟩
         have hCart := isCartesianFibration_lTopMarkedFibration.{u}
         have : InnerFibration lTopMarkedFibration.{u}.hom.hom := hCart.innerFibration
         have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj spaces.{u}.op).Quasicategory :=
@@ -821,13 +831,13 @@ def lTopSliceCoeffRestriction (K : spaces.{u} _⦋0⦌) :
         have : (pullback lTopMarkedFibration.{u}.hom.hom
             (SSet.const (X := (Δ[0] : SSet.{u + 2}))
               ((MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u}).app (op ⦋0⦌)
-                ((coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left.app
+                ((coefficientProjectionPre η lTopMarkedFibration.{u}).left.app
                   (op ⦋0⦌) v)))).Quasicategory :=
           quasicategory_of_innerFibration (pullback.snd _ _)
         have : (pullback lTopMarkedFibration.{u}.hom.hom
             (SSet.const (X := (Δ[0] : SSet.{u + 2}))
               ((MarkedSSet.coefficientProjection _ lTopMarkedFibration.{u}).app (op ⦋0⦌)
-                ((coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left.app
+                ((coefficientProjectionPre η lTopMarkedFibration.{u}).left.app
                   (op ⦋0⦌) v)))).op.Quasicategory :=
           quasicategory_op
         have : (pullback lTopMarkedFibration.{u}.hom.hom
@@ -840,8 +850,8 @@ def lTopSliceCoeffRestriction (K : spaces.{u} _⦋0⦌) :
           quasicategory_op
         have hEqComp : AreEquivalentFunctors
             (SSet.opFunctor.map (coefficientVertexFunctor rlp_lTopMarkedFibration.{u}
-              ((coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left.app (op ⦋0⦌) v)))
-            (SSet.opFunctor.map (spaceSliceInverseImageOp K) ≫
+              ((coefficientProjectionPre η lTopMarkedFibration.{u}).left.app (op ⦋0⦌) v)))
+            (SSet.opFunctor.map η ≫
               SSet.opFunctor.map (coefficientVertexFunctor rlp_lTopMarkedFibration.{u} v)) := by
           refine AreEquivalentFunctors.of_iso (Iso.refl _)
             (SSet.opFunctor.mapIso (eqToIso (congrArg
@@ -854,8 +864,16 @@ def lTopSliceCoeffRestriction (K : spaces.{u} _⦋0⦌) :
     (by
       change Subcomplex.lift _ _ ≫ (lTopInverseImageCoeffSub spaces.{u}).ι ≫ _ = _
       rw [Subcomplex.lift_ι_assoc, Category.assoc]
-      exact congrArg ((lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫ ·)
-        (Over.w (coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u})))
+      exact congrArg ((lTopInverseImageCoeffSub X).ι ≫ ·)
+        (Over.w (coefficientProjectionPre η lTopMarkedFibration.{u})))
+
+/-- Precomposition with `π^*` induces a morphism
+`lTopInverseImageCoeffSub (spaceSliceTopos K) ⟶ lTopInverseImageCoeffSub spaces.{u}` over `(LTop.{u}).op`. -/
+def lTopSliceCoeffRestriction (K : spaces.{u} _⦋0⦌) :
+    Over.mk (lTopInverseImageCoeffProj (spaceSliceTopos K)) ⟶
+      Over.mk (lTopInverseImageCoeffProj spaces.{u}) :=
+  lTopCoeffRestrictionAlong (spaceSliceTopos K) (isInfinityTopos_spaceSliceTopos K)
+    (spaceSliceInverseImageOp K) (isInverseImage_spaceSliceInverseImageOp K)
 
 set_option maxHeartbeats 950000 in
 set_option backward.isDefEq.respectTransparency false in
@@ -993,7 +1011,7 @@ theorem lTopSliceCoeffPointedEval_comp_evalZero (K : spaces.{u} _⦋0⦌) :
   have h2 : (lTopSliceCoeffRestriction K).left ≫ (lTopInverseImageCoeffSub spaces.{u}).ι =
       (lTopInverseImageCoeffSub (spaceSliceTopos K)).ι ≫
         (coefficientProjectionPre (spaceSliceInverseImageOp K) lTopMarkedFibration.{u}).left := by
-    simp only [lTopSliceCoeffRestriction, Over.homMk_left, Subcomplex.lift_ι]
+    simp only [lTopSliceCoeffRestriction, lTopCoeffRestrictionAlong, Over.homMk_left, Subcomplex.lift_ι]
   change (lTopSliceCoeffPointedEval K).left ≫ lTopArrowInitialSub.{u}.ι ≫
       (coefficientProjectionPre (stdSimplex.δ (1 : Fin 2)) lTopMarkedFibration.{u}).left =
     (lTopSliceCoeffRestriction K).left ≫ (lTopInverseImageCoeffSub spaces.{u}).ι ≫
@@ -3019,7 +3037,7 @@ private theorem rightFibrationPointwiseEquivalence_lTopSliceSectionComparison (K
               simp only [lTopSliceSectionComparison, Over.homMk_left]
               exact pullback.lift_snd _ _ _
             rw [← Category.assoc, h2]
-            simp only [lTopSliceCoeffRestriction, Over.homMk_left, Subcomplex.lift_ι]; rfl
+            simp only [lTopSliceCoeffRestriction, lTopCoeffRestrictionAlong, Over.homMk_left, Subcomplex.lift_ι]; rfl
           conv_lhs =>
             rw [Category.assoc, Category.assoc, pullback.lift_fst, ← Category.assoc fFib2, hL2,
               ← Category.assoc, ← Category.assoc, hSecFst, Category.assoc, Category.assoc, hCompLift]

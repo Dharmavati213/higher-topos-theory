@@ -185,6 +185,39 @@ private theorem coefficientSectionPointFunctor_pre {B C D : SSet.{v}} {P : Over 
   simp only [Category.assoc, equivalenceCoreMap_ι]
   rfl
 
+set_option maxHeartbeats 850000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem homotopicOver_coefficientProjectionPre_of_homotopicAtPoint
+    {B C D : SSet.{v}} {P : Over B} {Z : MarkedSSetOver B}
+    (hZ : MarkedSSet.markedAnodyne.rlp Z.hom)
+    (x : (Δ[0] : SSet.{v}) ⟶ P.left) (hx : rightAnodyneExtensions x)
+    (f : P ⟶ rawCoefficientObject D Z) (g : P ⟶ rawCoefficientObject C Z)
+    (e : C ⟶ D)
+    (H : AreHomotopic (e ≫ coefficientSectionPointFunctor hZ x f) (coefficientSectionPointFunctor hZ x g)) :
+    SimplicialHomotopicOver (f ≫ coefficientProjectionPre e Z) g := by
+  let s := x ≫ P.hom
+  let F := pullback Z.hom.hom s
+  have hCart := ((MarkedSSet.rlp_markedAnodyne_toSharp_iff _ _).1 hZ).1
+  let : InnerFibration Z.hom.hom := hCart.innerFibration
+  let : F.Quasicategory := quasicategory_of_innerFibration (pullback.snd _ _)
+  let f' := f ≫ coefficientProjectionPre e Z
+  let Q := rawCoefficientObject C Z
+  let r := pointSectionEvaluation Q.hom P.hom x
+  let iso := coefficientFiberCoreIso C Z hZ s
+  have hEq : AreHomotopic (coefficientSectionPointFunctor hZ x f')
+      (coefficientSectionPointFunctor hZ x g) := by
+    rw [show f' = f ≫ coefficientProjectionPre e Z from rfl, coefficientSectionPointFunctor_pre]
+    exact H
+  apply homotopicOver_of_finalPointSectionHomotopy
+    (MarkedSSet.rightFibrations_coefficientProjection C Z hZ) x hx f' g
+  obtain ⟨K⟩ := pointHomotopy_of_areHomotopic_functors _ _ hEq
+    (sliceSectionPoint f' ≫ r ≫ iso.hom) (sliceSectionPoint g ≫ r ≫ iso.hom)
+    (by simp only [coefficientSectionPointFunctor, Equiv.apply_symm_apply, iso, r, Category.assoc]; rfl)
+    (by simp only [coefficientSectionPointFunctor, Equiv.apply_symm_apply, iso, r, Category.assoc]; rfl)
+  refine ⟨simplicialHomotopyOfCylinder (K.h ≫ iso.inv) ?_ ?_⟩
+  · rw [← Category.assoc, K.h₀, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  · rw [← Category.assoc, K.h₁, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+
 set_option backward.isDefEq.respectTransparency false in
 private theorem exists_homotopicOver_coefficientProjectionPre_of_equivalenceAtPoint
     {B C D : SSet.{v}} [D.Quasicategory] {P : Over B}
@@ -203,25 +236,10 @@ private theorem exists_homotopicOver_coefficientProjectionPre_of_equivalenceAtPo
     (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hi
   let e := coefficientSectionPointFunctor hZ x g ≫ i
   refine ⟨e, ?_⟩
-  let f' := f ≫ coefficientProjectionPre e Z
-  let Q := rawCoefficientObject C Z
-  let r := pointSectionEvaluation Q.hom P.hom x
-  let iso := coefficientFiberCoreIso C Z hZ s
-  have hEq : AreHomotopic (coefficientSectionPointFunctor hZ x f')
-      (coefficientSectionPointFunctor hZ x g) := by
-    rw [show f' = f ≫ coefficientProjectionPre e Z from rfl, coefficientSectionPointFunctor_pre]
-    have h := hInv.comp_left (coefficientSectionPointFunctor hZ x g)
-    rw [Category.comp_id] at h
-    simpa only [e, Category.assoc] using h
-  apply homotopicOver_of_finalPointSectionHomotopy
-    (MarkedSSet.rightFibrations_coefficientProjection C Z hZ) x hx f' g
-  obtain ⟨H⟩ := pointHomotopy_of_areHomotopic_functors _ _ hEq
-    (sliceSectionPoint f' ≫ r ≫ iso.hom) (sliceSectionPoint g ≫ r ≫ iso.hom)
-    (by simp only [coefficientSectionPointFunctor, Equiv.apply_symm_apply, iso, r, Category.assoc]; rfl)
-    (by simp only [coefficientSectionPointFunctor, Equiv.apply_symm_apply, iso, r, Category.assoc]; rfl)
-  refine ⟨simplicialHomotopyOfCylinder (H.h ≫ iso.inv) ?_ ?_⟩
-  · rw [← Category.assoc, H.h₀, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-  · rw [← Category.assoc, H.h₁, Category.assoc, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+  apply homotopicOver_coefficientProjectionPre_of_homotopicAtPoint hZ x hx f g e
+  have h := hInv.comp_left (coefficientSectionPointFunctor hZ x g)
+  rw [Category.comp_id] at h
+  simpa only [e, Category.assoc] using h
 
 
 set_option maxHeartbeats 1000000 in
