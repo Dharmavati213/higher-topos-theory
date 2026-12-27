@@ -110,6 +110,10 @@ def SectionTransportLift.sourceMap (f : X ⟶ Y) (hf : f ≫ q = s ≫ a) :
     Over.mk s ⟶ Over.mk (pullback.snd q a) :=
   Over.homMk (pullback.lift f s hf) (pullback.lift_snd _ _ _)
 
+theorem SectionTransportLift.sourceMap_left_fst (f : X ⟶ Y) (hf : f ≫ q = s ≫ a) :
+    (SectionTransportLift.sourceMap f hf).left ≫ pullback.fst q a = f :=
+  pullback.lift_fst f s hf
+
 private theorem SectionTransportLift.sectionCylinder_family {f : X ⟶ Y}
     (P : SectionTransportLift s q h f) :
     (sectionSpaceHomEquiv q h.h _ P.sectionCylinder).val =
