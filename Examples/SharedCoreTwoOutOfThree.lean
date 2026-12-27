@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreModelComparison
+import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreFilteredDiagramDescent
 import HigherToposTheory.Chapter1.TrivialModelStructure
 import Mathlib.CategoryTheory.Presentable.Type
 
@@ -162,5 +162,42 @@ example :
     exact Bool.noConfusion hx
   exact ⟨hc.2 trivial, hf.2 trivial, fun h ↦ hn (hw.1 h),
     fun h ↦ hn (ha.1 h).2, fun h ↦ hn (ht.1 h).2⟩
+
+/-- The finite-generator model has ordinary filtered-colimit closure in the
+full enlarged universe, even though its generators come from small sets. -/
+example :
+    letI := actualModel
+    (weakEquivalences Enlarged).IsStableUnderFilteredColimits.{1, 1} :=
+  core.imageModelStructure_weakEquivalences_filtered_of_aleph0 κ le_rfl
+    genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations rfl
+
+private noncomputable abbrev uncountableRank := Order.succ κ
+
+local instance : Fact uncountableRank.IsRegular := ⟨Cardinal.isRegular_succ le_rfl⟩
+
+private theorem gen_left_uncountable (b : Bool) (a : (genPair b).toSet) :
+    IsCardinalPresentable a.1.left uncountableRank := by
+  have := gen_left b a
+  exact isCardinalPresentable_of_le _ (Order.le_succ κ)
+
+private theorem gen_right_uncountable (b : Bool) (a : (genPair b).toSet) :
+    IsCardinalPresentable a.1.right uncountableRank := by
+  have := gen_right b a
+  exact isCardinalPresentable_of_le _ (Order.le_succ κ)
+
+private theorem source_filtered :
+    (weakEquivalences (Type 0)).IsStableUnderFilteredColimits.{0, 0} := by
+  change (MorphismProperty.isomorphisms (Type 0)).IsStableUnderFilteredColimits.{0, 0}
+  infer_instance
+
+/-- Ordinary filtered colimits in the full enlarged universe preserve weak
+equivalences even when the actual model uses an uncountable iteration rank. -/
+example :
+    letI := core.imageModelStructure uncountableRank (Order.le_succ κ) genPair gen_small
+      gen_left_uncountable gen_right_uncountable gen_trivialFibrations gen_fibrations
+    (weakEquivalences Enlarged).IsStableUnderFilteredColimits.{1, 1} :=
+  core.imageModelStructure_weakEquivalences_filtered uncountableRank (Order.le_succ κ)
+    genPair gen_small gen_left_uncountable gen_right_uncountable gen_trivialFibrations
+    gen_fibrations source_filtered
 
 end HigherToposTheory.Examples.SharedCoreTwoOutOfThree
