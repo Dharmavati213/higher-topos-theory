@@ -7,6 +7,9 @@ import all HigherToposTheory.Chapter7.WielandFiniteSheafRightExtensionUnit
 import all HigherToposTheory.Chapter6.TopologicalLocalizations.PlusDiagonal
 import all HigherToposTheory.Chapter6.SheafPlusUniversalProperty
 import HigherToposTheory.Chapter4.NerveHomotopyTheorems
+import HigherToposTheory.Chapter4.OrdinaryQuillenTheoremA
+import Mathlib.CategoryTheory.Adjunction.Comma
+import Mathlib.CategoryTheory.Sites.Sieves.Functoriality
 import HigherToposTheory.Chapter6.TopologicalLocalizations.PlusConstructionKanEdges
 import HigherToposTheory.Chapter6.LeftExactLocalizations.LimitComparisonTransport
 public import HigherToposTheory.Chapter2.EquivalenceCylinderBoundaryReduction
@@ -124,6 +127,35 @@ theorem nativeOrbitCounitHomotopy_cylinder
       uncurry (SSet.yonedaEquiv.symm (homEdge (orbitRightExtensionCounit hAdj) F).edge) := by
   rw [show hAdj = SieveComponents.orbitRightExtension_adjunction p from Subsingleton.elim _ _]
   exact Eq.symm rfl
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual counit of the original space-sheaf comparison, evaluated at
+a sheaf and viewed on its orbit diagram, is the native counit used by the
+outer right Kan mate. This reads back the whole cylinder on the orbit index. -/
+theorem nativeOrbitCounitHomotopy_sheaf_cylinder
+    (hAdj : IsQuasicategoryLeftAdjoint (orbitRestriction p) (orbitRightExtension p))
+    (F : (wielandInfinitySheaves p : SSet) _⦋0⦌)
+    (η : SSet.Homotopy (SieveComponents.chosenOrbitSheafRightExtension p ≫
+      SieveComponents.finiteSheafOrbitRestriction p) (𝟙 (wielandInfinitySheaves p : SSet)))
+    (hη : η.h ≫ (wielandInfinitySheaves p).ι =
+      ((wielandInfinitySheaves p).ι ▷ (Δ[1] : SSet.{1})) ≫
+        (orbitRightExtensionCounit hAdj).h) :
+    (nativeOrbitCounitHomotopy F.val).h =
+      uncurry (SSet.yonedaEquiv.symm ((homEdge η F).map (wielandInfinitySheaves p).ι).edge) := by
+  rw [nativeOrbitCounitHomotopy_cylinder hAdj]
+  congr 1
+  let i := (wielandInfinitySheaves p).ι
+  let ε := orbitRightExtensionCounit hAdj
+  calc
+    _ = SSet.yonedaEquiv.symm (homEdge (homotopyPrecomp i ε) F).edge := by
+      rw [SliceClassification.homEdge_homotopyPrecomp]
+      rfl
+    _ = SSet.yonedaEquiv.symm (homEdge (SliceClassification.homotopyPostcomp i η) F).edge := by
+      rw [SliceClassification.homEdge_yoneda, SliceClassification.homEdge_yoneda]
+      exact congrArg (CartesianMonoidalCategory.lift (SSet.const F) (𝟙 (Δ[1] : SSet.{1})) ≫ ·) hη.symm
+    _ = _ := by
+      rw [SliceClassification.homEdge_homotopyPostcomp]
+      rfl
 
 set_option backward.isDefEq.respectTransparency false in
 theorem isIso_nativeOrbitCounitHomotopy_component
@@ -870,6 +902,208 @@ theorem exists_orbitOuterPointwiseLimit_counit_identity
     (outerFiber_limit_iff I R s q).1 hLim, hLeg⟩
 
 end IdentityCone
+
+section OrbitCoverTransport
+
+open SieveFactorization (Total totalProj outerProjection totalCompose totalCompose_cofinal totalCompose_proj
+  liftedConeMap_limit_iff)
+
+variable {x : WielandObj p} (S : Sieve x)
+
+local notation "Rₛ" => S.functorPushforward I
+local notation "Eligibleₛ" =>
+  ObjectProperty.FullSubcategory (fun a : CostructuredArrow I ((I).obj x) ↦ Rₛ a.hom)
+
+private theorem originalOrbitArrow_mem (a : Eligibleₛ) :
+    S ((I).preimage a.obj.hom) := by
+  have h := Sieve.functorPullback_functorPushforward_eq I (S := S)
+  apply (congrArg (fun Q : Sieve x ↦ Q ((I).preimage a.obj.hom)) h).mp
+  change Rₛ ((I).map ((I).preimage a.obj.hom))
+  rw [(I).map_preimage]
+  exact a.property
+
+private def eligibleToOrbitCover : Eligibleₛ ⥤ S.arrows.category where
+  obj a := S.arrows.categoryMk ((I).preimage a.obj.hom) (originalOrbitArrow_mem S a)
+  map f := ObjectProperty.homMk (Over.homMk f.hom.left (by
+    apply (I).map_injective
+    change (I).map (f.hom.left ≫ (I).preimage _) = (I).map ((I).preimage _)
+    rw [Functor.map_comp, (I).map_preimage, (I).map_preimage]
+    exact CostructuredArrow.w f.hom))
+  map_id _ := by
+    apply ObjectProperty.hom_ext
+    exact Over.OverMorphism.ext rfl
+  map_comp _ _ := by
+    apply ObjectProperty.hom_ext
+    exact Over.OverMorphism.ext rfl
+
+private theorem eligibleToOrbitCover_isEquivalence : (eligibleToOrbitCover S).IsEquivalence := by
+  let G := eligibleToOrbitCover S
+  have hf : G.Faithful := ⟨fun {a b f g} h ↦ by
+    apply ObjectProperty.hom_ext
+    apply CostructuredArrow.hom_ext
+    exact congrArg (fun m : G.obj a ⟶ G.obj b ↦ m.hom.left) h⟩
+  have hh : G.Full := ⟨fun {a b} f ↦ by
+    let k : a.obj.left ⟶ b.obj.left := f.hom.left
+    have h : k ≫ (I).preimage b.obj.hom = (I).preimage a.obj.hom := Over.w f.hom
+    have hw : (I).map k ≫ b.obj.hom = a.obj.hom := by
+      rw [← (I).map_preimage b.obj.hom, ← Functor.map_comp, h, (I).map_preimage]
+    refine ⟨ObjectProperty.homMk (CostructuredArrow.homMk k hw), ?_⟩
+    apply ObjectProperty.hom_ext
+    exact Over.OverMorphism.ext rfl⟩
+  have he : G.EssSurj := ⟨fun a ↦ by
+    let b : Eligibleₛ :=
+      ⟨CostructuredArrow.mk ((I).map a.obj.hom), Sieve.image_mem_functorPushforward _ _ a.property⟩
+    refine ⟨b, ⟨ObjectProperty.isoMk _ (Over.isoMk (Iso.refl _) ?_)⟩⟩
+    change 𝟙 _ ≫ a.obj.hom = (I).preimage ((I).map a.obj.hom)
+    rw [Category.id_comp, Functor.preimage_map]⟩
+  exact { faithful := hf, full := hh, essSurj := he }
+
+/-- Compose an original total factorization and read its composite back as
+an arrow of the original orbit sieve, using the full inclusion. -/
+@[no_expose] def orbitCoverTotalProjection : Total I Rₛ ⥤ S.arrows.category :=
+  totalCompose I Rₛ ⋙ eligibleToOrbitCover S
+
+private theorem orbitCoverTotalProjection_source :
+    orbitCoverTotalProjection S ⋙ S.arrows.diagram = totalProj I Rₛ :=
+  totalCompose_proj I Rₛ
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1600000 in
+private theorem orbitCoverTotalProjection_cofinal :
+    IsCofinal (nerveMap (orbitCoverTotalProjection S)) := by
+  let G := eligibleToOrbitCover S
+  let : G.IsEquivalence := eligibleToOrbitCover_isEquivalence S
+  have hG : IsCofinal (nerveMap G) := by
+    apply (isCofinal_nerveMap_iff _).2
+    intro a
+    exact isWeaklyContractible_nerve_of_isInitial
+      (mkInitialOfLeftAdjoint _ G.asEquivalence.symm.toAdjunction a)
+  change IsCofinal (nerveMap (totalCompose I Rₛ) ≫ nerveMap G)
+  exact (totalCompose_cofinal I Rₛ).comp hG
+
+/-- Pull the original covering-site cone back to the total category, keeping
+the cone point and using composition of probes on the base. -/
+@[no_expose] def orbitCoverTotalCone
+    (c : simplicialLeftCone ((U₁).obj (nerve (S.arrows.category)ᵒᵖ)) ⟶ D) :
+    simplicialLeftCone A[Rₛ] ⟶ D :=
+  liftedConeMap (orbitCoverTotalProjection S) ≫
+    simplicialLeftConeFunctor.map ((U₁).map (nerveOpIso S.arrows.category).inv) ≫ c
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 800000 in
+/-- The pullback of an original limiting cover cone is a limit on the
+literal total probe diagram of the orbit-generated finite-action sieve. -/
+theorem orbitCoverTotalCone_limit
+    (F : orbitIndex[p] ⟶ D)
+    (c : simplicialLeftCone ((U₁).obj (nerve (S.arrows.category)ᵒᵖ)) ⟶ D)
+    (hc : simplicialLeftConeDiagram.app _ ≫ c =
+      (U₁).map ((nerveOpIso S.arrows.category).hom ≫
+        opFunctor.map (nerveMap S.arrows.diagram)) ≫ F)
+    (hlim : IsLimitDiagram c) :
+    simplicialLeftConeDiagram.app _ ≫ orbitCoverTotalCone S c = orbitFactorizationDiagram Rₛ F ∧
+      IsLimitDiagram (orbitCoverTotalCone S c) := by
+  let e := (U₁).mapIso (nerveOpIso S.arrows.category).symm
+  have hb : simplicialLeftConeDiagram.app _ ≫ (simplicialLeftConeFunctor.map e.hom ≫ c) =
+      liftOp[S.arrows.diagram] ≫ F := by
+    rw [← Category.assoc, ← simplicialLeftConeDiagram.naturality, Functor.id_map, Category.assoc, hc]
+    change (U₁).map (nerveOpIso S.arrows.category).inv ≫
+      (U₁).map ((nerveOpIso S.arrows.category).hom ≫ opFunctor.map (nerveMap S.arrows.diagram)) ≫ F = _
+    rw [← Functor.map_comp_assoc, Iso.inv_hom_id_assoc]
+    rfl
+  constructor
+  · change simplicialLeftConeDiagram.app _ ≫
+      simplicialLeftConeFunctor.map liftOp[orbitCoverTotalProjection S] ≫
+        (simplicialLeftConeFunctor.map e.hom ≫ c) = _
+    rw [← Category.assoc, ← simplicialLeftConeDiagram.naturality, Functor.id_map, Category.assoc, hb]
+    rw [← Category.assoc, ← liftOp_comp, orbitCoverTotalProjection_source]
+  · apply (liftedConeMap_limit_iff (orbitCoverTotalProjection S) (orbitCoverTotalProjection_cofinal S) _).1
+    exact (isLimitDiagram_restrict_iff_of_op_cofinal (isCofinal_of_isIso (opFunctor.map e.hom)) c).1 hlim
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1600000 in
+/-- For an orbit-generated finite-action sieve, transport the supplied
+original covering-site limit to the total probes. The outer counit cone
+compares to that limit, and its counit determines both the native comparison
+along every original orbit transition and the limiting identity leg. -/
+theorem exists_orbitOuterSheafDescentComparison
+    (hNative : IsQuasicategoryLeftAdjoint (orbitRestriction p) (orbitRightExtension p))
+    (F : (wielandInfinitySheaves p : SSet) _⦋0⦌)
+    (c : simplicialLeftCone ((U₁).obj (nerve (S.arrows.category)ᵒᵖ)) ⟶ D)
+    (hc : simplicialLeftConeDiagram.app _ ≫ c =
+      (U₁).map ((nerveOpIso S.arrows.category).hom ≫
+        opFunctor.map N[S.arrows.diagram]) ≫ nativeOrbitDiagram F.val)
+    (hlim : IsLimitDiagram c) :
+    let G := nativeOrbitDiagram F.val
+    let N := nativeOuterDomainDiagram Rₛ F.val
+    ∃ (E : (ihom A[Rₛ]).obj D ⟶ (ihom B[Rₛ]).obj D)
+      (hE : CoveringSievePlus.IsPointwiseRightExtensionFunctor (orbitOuterIndexMap Rₛ) E)
+      (θ : AdjunctionUnitTransformation (opFunctor.map E) (opFunctor.map L[Rₛ]))
+      (hθ : letI : ((ihom A[Rₛ]).obj D).op.Quasicategory :=
+        LeanFormalizations.Quasicategories.quasicategory_op; θ.IsUnit)
+      (η : SSet.Homotopy (SieveComponents.chosenOrbitSheafRightExtension p ≫
+        SieveComponents.finiteSheafOrbitRestriction p) (𝟙 (wielandInfinitySheaves p : SSet)))
+      (h : SSet.Homotopy N (orbitOuterExtensionDiagram Rₛ G E)),
+      η.h ≫ (wielandInfinitySheaves p).ι =
+        ((wielandInfinitySheaves p).ι ▷ (Δ[1] : SSet.{1})) ≫ (orbitRightExtensionCounit hNative).h ∧
+      (nativeOrbitCounitHomotopy F.val).h = uncurry (SSet.yonedaEquiv.symm
+        ((homEdge η F).map (wielandInfinitySheaves p).ι).edge) ∧
+      (∀ a, homMk (homEdge (homotopyPrecomp (orbitOuterIndexMap Rₛ) h) a) ≫
+          homMk (homEdge (orbitOuterCounitHomotopy Rₛ G θ.opCounit) a) =
+        homMk (homEdge (nativeFactorizationRestriction Rₛ F.val) a) ≫
+          homMk (homEdge (homotopyPrecomp probes[Rₛ] (nativeOrbitCounitHomotopy F.val)) a)) ∧
+      (∃ (q : simplicialLeftCone B[Rₛ] ⟶ D) (k : OrbitOuterCounitCone Rₛ G θ.opCounit q)
+          (hd : simplicialLeftConeDiagram.app _ ≫ orbitCoverTotalCone S c =
+            orbitFactorizationDiagram Rₛ G),
+        simplicialLeftConeDiagram.app _ ≫ q = orbitOuterExtensionDiagram Rₛ G E ∧
+        IsLimitDiagram q ∧ IsLimitDiagram k.target ∧
+        ∃ e : (simplicialOvercategory (orbitFactorizationDiagram Rₛ G)).Edge
+            ((simplicialOvercategoryVertexEquiv _).symm ⟨k.target, k.target_base⟩)
+            ((simplicialOvercategoryVertexEquiv _).symm ⟨orbitCoverTotalCone S c, hd⟩),
+          IsIso (homMk (e.map (simplicialOvercategoryProjection (orbitFactorizationDiagram Rₛ G))))) ∧
+      (∀ (a b : WielandObj p) (f : (I).obj a ⟶ (I).obj x) (g : (I).obj b ⟶ (I).obj x)
+          (hf : Rₛ f) (hg : Rₛ g) (m : (Rₛ).arrows.categoryMk f hf ⟶ (Rₛ).arrows.categoryMk g hg),
+        let e := SiteSheaves.uliftEdge (opEdge (nerve.edgeMk m))
+        let O := orbitOuterExtensionDiagram Rₛ G E
+        let vf := orbitOuterNativeIdentityValueIso Rₛ F.val hE θ hθ a f hf
+        let vg := orbitOuterNativeIdentityValueIso Rₛ F.val hE θ hθ b g hg
+        homMk (e.map N) ≫ vf.hom = vg.hom ≫ homMk (e.map O)) ∧
+      (∀ (a : WielandObj p) (f : (I).obj a ⟶ (I).obj x) (hf : Rₛ f),
+        let s := (Rₛ).arrows.categoryMk f hf
+        let K := (U₁).obj (nerve (CostructuredArrow (outerProjection I Rₛ) s)).op
+        let d := liftOp[CostructuredArrow.proj (outerProjection I Rₛ) s ⋙ totalProj I Rₛ] ≫ G
+        let w := (orbitOuterExtensionDiagram Rₛ G E).app (op ⦋0⦌) (orbitOuterVertex Rₛ s)
+        homMk (homEdge h (orbitOuterVertex Rₛ s)) =
+          (orbitOuterNativeIdentityValueIso Rₛ F.val hE θ hθ a f hf).hom ∧
+        ∃ q : simplicialLeftCone K ⟶ D,
+          simplicialLeftConeDiagram.app K ≫ q = d ∧
+          simplicialLeftConePoint.app K ≫ q = SSet.const w ∧
+          IsLimitDiagram q ∧ IsLimitDiagram (liftedConeMap (includeProbe I Rₛ s) ≫ q) ∧
+          (limitConeLeg q (orbitOuterIdentityCommaVertex Rₛ a f hf)).edge =
+            (homEdge (orbitOuterCounitHomotopy Rₛ G θ.opCounit)
+              (orbitOuterIdentityProbe Rₛ a f hf)).edge) := by
+  dsimp only
+  let G := nativeOrbitDiagram F.val
+  obtain ⟨hd, hdLim⟩ := orbitCoverTotalCone_limit S G c hc hlim
+  obtain ⟨E, hAdj, hE⟩ := exists_orbitOuterRightExtension Rₛ
+  obtain ⟨q, _, hq, _, hqLim, _, _⟩ := exists_orbitOuterIteratedLimit Rₛ G hAdj
+  obtain ⟨θ, hθ, k, hk, e, he⟩ :=
+    exists_orbitOuterCounitLimitComparison Rₛ G hAdj q hq hqLim (orbitCoverTotalCone S c) hd hdLim
+  obtain ⟨η, hη, _⟩ := SieveComponents.exists_chosenOrbitSheafRightExtensionCounit p hNative
+  obtain ⟨h, hm⟩ := exists_orbitOuterNativeDomainComparison Rₛ F.val θ hθ
+  refine ⟨E, hE, θ, hθ, η, h, hη, nativeOrbitCounitHomotopy_sheaf_cylinder hNative F η hη, hm,
+    ⟨q, k, hd, hq, hqLim, hk, e, he⟩, ?_, ?_⟩
+  · intro a b f g hf hg m
+    have ha := orbitOuterNativeDomainComparison_identity Rₛ F.val hE θ hθ h a f hf (hm _)
+    have hb := orbitOuterNativeDomainComparison_identity Rₛ F.val hE θ hθ h b g hg (hm _)
+    rw [← ha, ← hb]
+    exact SliceClassification.homEdge_naturality h (SiteSheaves.uliftEdge (opEdge (nerve.edgeMk m)))
+  · intro a f hf
+    obtain ⟨q', hBase, hPoint, hq', hFiber, hLeg⟩ :=
+      exists_orbitOuterPointwiseLimit_counit_identity Rₛ G hE θ hθ a f hf
+    exact ⟨orbitOuterNativeDomainComparison_identity Rₛ F.val hE θ hθ h a f hf (hm _),
+      q', hBase, hPoint, hq', hFiber, hLeg⟩
+
+end OrbitCoverTransport
 
 open EquivalenceCylinderBoundaryReduction (IsEquivalenceCylinder isEquivalenceCylinder_iff)
 
