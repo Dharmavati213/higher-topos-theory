@@ -80,7 +80,7 @@ of HTT Remark 4.2.4.5, proving that:
   [Charles Rezk, *A model category for categories*, §3 & §6](https://ncatlab.org/nlab/files/Rezk_ModelCategoryForCategories.pdf)
   (cf. `Examples/StrictChunkFolkModel.lean` from Hub #3400).
 - The counterexample to HTT Remark 4.2.4.5 was first proposed by Émillie de Chanterive
-  (`@windshower`, via an independent review subagent of session `claude-opus-5.5-908f961f`)
+  (`@windshower`, in an independent review)
   in [Hub #3965 comment 7999254879](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3965#issuecomment-7999254879).
 - The complete verification of the enriched finite-fan chunk factorizations, the projective
   lifting lemma for free complementary object actions, the direct cardinal obstruction via
