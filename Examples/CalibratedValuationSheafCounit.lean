@@ -304,6 +304,19 @@ private theorem gaussChart_readback_contrasts :
     rawChart (NoetherianSpace.isCompact _), gaussChart_rationalReadback_moving.2⟩
 
 set_option backward.isDefEq.respectTransparency false in
+@[instance_reducible] private def gaussChart_sectionsUnique
+    (V : Opens ↑((Opens.toTopCat (TopCat.of Fiber)).obj rawChart)) :
+    Unique ((openChartRestriction rawChart setChartSheaf).presheaf.obj (op V)) := by
+  let e := Opens.isOpenEmbedding (X := TopCat.of Fiber) rawChart
+  change Unique ((x : ↑(e.functor.obj V)) → PLift (x.val ∈ rawChart))
+  refine ⟨⟨fun x ↦ ?_⟩, fun s ↦ funext fun x ↦ Subsingleton.elim _ _⟩
+  have hx : x.val ∈ rawChart := by
+    obtain ⟨z, -, hz⟩ := x.property
+    rw [← hz]
+    exact z.property
+  exact ⟨hx⟩
+
+set_option backward.isDefEq.respectTransparency false in
 /-- The subterminal has wide readback on the smaller chart, although its
 ambient readback at that very chart fails. The two systems of neighborhoods
 differ because the bounded origin refinement is removed by this restriction. -/
@@ -314,23 +327,50 @@ private theorem gaussChart_localReadback_moving :
       ¬ Nonempty (IsColimit
         (wideNeighborhoodReadback (nativeMap gaussMap) setChartSheaf.presheaf rawChart)) := by
   let p' := openChartMap (nativeMap gaussMap) rawChart
-  let G := (openChartRestriction rawChart setChartSheaf).presheaf
-  have get (V : Opens ↑((Opens.toTopCat (TopCat.of Fiber)).obj rawChart)) : Unique (G.obj (op V)) := by
-    let e := Opens.isOpenEmbedding (X := TopCat.of Fiber) rawChart
-    change Unique ((x : ↑(e.functor.obj V)) → PLift (x.val ∈ rawChart))
-    refine ⟨⟨fun x ↦ ?_⟩, fun s ↦ funext fun x ↦ Subsingleton.elim _ _⟩
-    have hx : x.val ∈ rawChart := by
-      obtain ⟨z, -, hz⟩ := x.property
-      rw [← hz]
-      exact z.property
-    exact ⟨hx⟩
   refine ⟨fun V ↦ ?_, gaussChart_wideReadback_moving.2⟩
   let top : WideNeighborhoods p' V := ⟨⊤, fun _ _ ↦ Opens.mem_top _⟩
   refine ⟨Types.FilteredColimit.isColimitOf' _ _ (fun s ↦ ?_) (fun W a b _ ↦ ?_)⟩
-  · refine ⟨op top, (get ⊤).default, ?_⟩
-    exact ((get V).uniq s).trans ((get V).uniq _).symm
-  · have e : a = b := ((get W.unop.val).uniq a).trans ((get W.unop.val).uniq b).symm
+  · refine ⟨op top, (gaussChart_sectionsUnique ⊤).default, ?_⟩
+    exact ((gaussChart_sectionsUnique V).uniq s).trans ((gaussChart_sectionsUnique V).uniq _).symm
+  · have e : a = b := ((gaussChart_sectionsUnique W.unop.val).uniq a).trans ((gaussChart_sectionsUnique W.unop.val).uniq b).symm
     exact ⟨W, 𝟙 W, congrArg _ e⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The traces of the actual enlarged rationals have local readback on
+`|T| ≥ 1`. The ambient restriction cocone from the same enlargements fails. -/
+private theorem gaussChart_traceRationalReadback_moving :
+    Nonempty (IsColimit (calibration.rationalWideningTraceReadback rationalTopology_fiber
+      rawChart (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf)) ∧
+      ¬ Nonempty (IsColimit (calibration.rationalWideningReadback rationalTopology_fiber
+        (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf.presheaf)) := by
+  let K : Opens (TopCat.of Fiber) := CalibrationData.rationalOpen rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)
+  let R := calibration.RationalWidenings rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)
+  let c := calibration.rationalWideningTraceReadback rationalTopology_fiber
+    rawChart (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf
+  have htop (W : R) : W.val = ⊤ := by
+    obtain ⟨n, -, hn⟩ := W.property
+    have hwide := calibration.isWideNeighborhood_rationalWidening rationalTopology_fiber
+      (infChartAdmits 2) n
+    rw [hn] at hwide
+    apply top_le_iff.mp
+    intro x _
+    apply hwide
+    refine ⟨etaBounded 2, eta_mem_chart, ?_⟩
+    exact (gaussMap_eq_gaussPoint _).trans (gaussMap_eq_gaussPoint _).symm
+  let r : R := ⟨_, 1, Nat.one_pos, rfl⟩
+  let V := (Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj K
+  refine ⟨⟨Types.FilteredColimit.isColimitOf _ c (fun s ↦ ?_) (fun W Z a b _ ↦ ?_)⟩,
+    gaussChart_rationalReadback_moving.2⟩
+  · refine ⟨op r, (gaussChart_sectionsUnique
+      ((Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj r.val)).default, ?_⟩
+    exact ((gaussChart_sectionsUnique V).uniq s).trans ((gaussChart_sectionsUnique V).uniq _).symm
+  · have hle : Z.unop.val ≤ W.unop.val := (htop W.unop).symm ▸ le_top
+    let f : W ⟶ Z := (homOfLE hle).op
+    refine ⟨Z, f, 𝟙 Z, ?_⟩
+    let VZ := (Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj Z.unop.val
+    exact ((gaussChart_sectionsUnique VZ).uniq _).trans ((gaussChart_sectionsUnique VZ).uniq _).symm
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
