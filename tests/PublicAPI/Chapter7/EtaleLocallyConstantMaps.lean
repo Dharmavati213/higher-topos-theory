@@ -34,4 +34,7 @@ example : List Lean.Name :=
   , ``exists_finiteDiagonalAdjunctions_with_isIso_mate
   , ``exists_cover_of_section
   , ``exists_etale_charts_of_expMate
+  , ``isIso_expMate_of_finiteRealization
+  , ``isIso_expMate_of_isCompactObject
+  , ``exists_etale_charts_of_isCompactObject
   ]
