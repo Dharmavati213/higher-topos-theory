@@ -1,10 +1,19 @@
 module
 
 import all HigherToposTheory.Appendix.ProjectiveYonedaStrictificationComparison
+import all HigherToposTheory.Appendix.PresentableCombinatorialModelEquivalence
+import HigherToposTheory.Appendix.ProjectiveYonedaDerivedTransition
+import HigherToposTheory.Appendix.ProjectiveYonedaCommonLocalization
+import HigherToposTheory.Appendix.ProjectiveYonedaCommonGenerators
 import all HigherToposTheory.Chapter5.PrintedYonedaFullFaithfulness
 import HigherToposTheory.Chapter1.CoherentRealizationHoms
+import HigherToposTheory.Chapter1.EnrichedDiagramPresentable
+import HigherToposTheory.Chapter1.SimplicialHomotopyColimitRealization
 import HigherToposTheory.Chapter2.CoherentNerveEdge
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter5.CombinatorialModelPresentabilityComplete
 import HigherToposTheory.Chapter5.EdgeFunctorAdjoints
+import HigherToposTheory.Chapter5.ModelNerveHomotopyCategory
 
 /-!
 The projective Yoneda diagram of the walking arrow moves between distinct vertices.
@@ -36,18 +45,21 @@ private theorem noReverseEdge (e : (U.obj I).Edge (ULift.up target) (ULift.up so
   rw [h₀, h₁] at h
   exact (by decide : ¬ (1 : Fin 2) ≤ 0) h
 
+private theorem noReversePrintedYonedaHom
+    (f : (mapHomotopyCategory (printedYonedaEmbedding I)).obj (HomotopyCategory.mk (ULift.up target)) ⟶
+      (mapHomotopyCategory (printedYonedaEmbedding I)).obj (HomotopyCategory.mk (ULift.up source))) :
+    False := by
+  let : (U.obj I).Quasicategory := (quasicategory_ulift_iff I).2 inferInstance
+  obtain ⟨ff⟩ := (printedYonedaEmbedding_isFullyFaithful I).ordinary
+  obtain ⟨e, _⟩ := exists_edge_of_homotopyCategory_hom (ff.preimage f)
+  exact noReverseEdge e
+
 private theorem strictifiedEndpoints_distinct :
     (projectiveYonedaDiagram I ≫ projectiveYonedaStrictification I).app (op ⦋0⦌) (ULift.up source) ≠
       (projectiveYonedaDiagram I ≫ projectiveYonedaStrictification I).app (op ⦋0⦌) (ULift.up target) := by
   rw [projectiveYonedaDiagram_comp_strictification]
   intro h
-  let : (U.obj I).Quasicategory := (quasicategory_ulift_iff I).2 inferInstance
-  obtain ⟨ff⟩ := (printedYonedaEmbedding_isFullyFaithful I).ordinary
-  let g : (mapHomotopyCategory (printedYonedaEmbedding I)).obj (HomotopyCategory.mk (ULift.up target)) ⟶
-      (mapHomotopyCategory (printedYonedaEmbedding I)).obj (HomotopyCategory.mk (ULift.up source)) :=
-    eqToHom (congrArg HomotopyCategory.mk h.symm)
-  obtain ⟨e, _⟩ := exists_edge_of_homotopyCategory_hom (ff.preimage g)
-  exact noReverseEdge e
+  exact noReversePrintedYonedaHom (eqToHom (congrArg HomotopyCategory.mk h.symm))
 
 example :
     (projectivePresheafNerve I).δ 1 ((projectiveYonedaDiagram I).app (op ⦋1⦌) (ULift.up edge)) ≠
@@ -200,6 +212,302 @@ example :
       (op ⦋1⦌) edge).obj coherentIntervalTarget) = _
     rw [presentation_adjunct]
     exact congrArg coefficient.obj ((coherentNerveEdge_target _).symm.trans unitEdge.property.2)
+
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let H := realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant
+    let c := realizationYonedaCylinder I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant coefficientBifibrant
+    let e₀ := ((IntervalCorrespondence.intervalFace (U.obj I) 0) ≫ c.hom).app
+      (op ⦋1⦌) (ULift.up edge)
+    let e₁ := ((IntervalCorrespondence.intervalFace (U.obj I) 1) ≫ c.hom).app
+      (op ⦋1⦌) (ULift.up edge)
+    e₀ = H.sourceInclusion.app (op ⦋1⦌)
+      ((projectiveYonedaDiagram I).app (op ⦋1⦌) (ULift.up edge)) ∧
+    e₁ = H.targetInclusion.app (op ⦋1⦌)
+      ((projectiveYonedaCoefficientDiagram I coefficient coefficientBifibrant).app
+        (op ⦋1⦌) (ULift.up edge)) := by
+  dsimp only
+  let c := realizationYonedaCylinder I tensor cotensor coefficient simplicialModel
+    coefficientCofibrant coefficientBifibrant
+  exact ⟨congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up edge)) c.atSource,
+    congrArg (fun m ↦ m.app (op ⦋1⦌) (ULift.up edge)) c.atTarget⟩
+
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let H := realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant
+    let c := realizationYonedaCylinder I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant coefficientBifibrant
+    letI := H.targetQuasicategory
+    HigherToposTheory.IsCocartesianEdge H.projection
+      (IntervalCorrespondence.intervalEdge (ULift.up source) ≫ c.hom) ∧
+    HigherToposTheory.IsCocartesianEdge H.projection
+      (IntervalCorrespondence.intervalEdge (ULift.up target) ≫ c.hom) ∧
+    ∃ f, H.IsAssociatedLeft f ∧ AreHomotopic (projectiveYonedaDiagram I ≫ f)
+      (projectiveYonedaCoefficientDiagram I coefficient coefficientBifibrant) := by
+  let H := realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant
+  let : (projectivePresheafNerve I).Quasicategory := H.sourceQuasicategory
+  let := H.targetQuasicategory
+  obtain ⟨f, hf⟩ := H.exists_isAssociatedLeft H.cocartesian
+  exact ⟨realizationYonedaCylinder_isCocartesian I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant coefficientBifibrant (ULift.up source),
+    realizationYonedaCylinder_isCocartesian I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant coefficientBifibrant (ULift.up target),
+    f, hf, realizationDerivedYoneda_areHomotopic I tensor cotensor coefficient
+      simplicialModel coefficientCofibrant coefficientBifibrant hf⟩
+
+private local instance : ModelCategory (ForgetEnrichment SSet.{0} SSet.{0}) :=
+  transportModelToForgetEnrichment SSet.{0}
+
+private abbrev nativeSpaces := ObjectPresentation.nerve (BifibrantCategory SSet.{0})
+
+private theorem nativeSpacesPresentable : IsPresentableQuasicategory.{0, 1} nativeSpaces :=
+  isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial SSet.{0}
+    (isCombinatorialModelCategory_forgetEnrichment SSet.{0}
+      SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory)
+    (forgetIsSimplicialModel simplicialModel)
+
+-- Compare two actual left transitions on the presheaf nerve of the walking arrow.
+set_option backward.isDefEq.respectTransparency false in
+example {f f' : projectivePresheafNerve I ⟶ nativeSpaces}
+    (hf : (realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant).IsAssociatedLeft f)
+    (hf' : (realizationDerivedAdjunctionOnNerves I tensor cotensor coefficient simplicialModel
+      coefficientCofibrant).IsAssociatedLeft f') :
+    AreHomotopic f f' := by
+  have h := areHomotopic_realizationDerived_comp_of_generators I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant coefficientBifibrant tensor cotensor coefficient
+    simplicialModel coefficientCofibrant coefficientBifibrant hf hf' nativeSpacesPresentable
+    (e := 𝟙 nativeSpaces) (SSet.categoricalEquivalences.of_isIso _)
+    (by rw [Category.comp_id]; exact AreHomotopic.refl _)
+  simpa only [Category.comp_id] using h
+
+private local instance : ModelCategory (ForgetEnrichment SSet.{0} P) :=
+  transportModelToForgetEnrichment P
+
+private abbrev walkingQuillen := realizationQuillenOnForgetEnrichment I tensor cotensor
+  coefficient simplicialModel coefficientCofibrant
+
+private def projectiveGeneratorArrow :=
+  (forgetEnrichmentEquiv P).inverse.map ((projectiveYonedaOnUnderlyingCategory B).map generatorArrow)
+
+set_option backward.isDefEq.respectTransparency false in
+example (hFull : walkingQuillen.rightDerived.Full) (hFaithful : walkingQuillen.rightDerived.Faithful) :
+    ∃ loc : LeftBousfieldLocalization (ForgetEnrichment SSet.{0} P),
+      modelWeakEquivalences loc.model projectiveGeneratorArrow ↔
+        IsIso (walkingQuillen.leftDerived.map ((weakEquivalences
+          (ForgetEnrichment SSet.{0} P)).Q.map projectiveGeneratorArrow)) := by
+  obtain ⟨loc, hW, -⟩ := exists_commonWeightedLocalization_of_generators I tensor cotensor coefficient
+    simplicialModel coefficientCofibrant tensor cotensor coefficient simplicialModel
+    coefficientCofibrant SimplicialHomotopyColimitRealization.kanQuillen_isCombinatorialModelCategory
+    coefficientBifibrant coefficientBifibrant nativeSpacesPresentable
+    (e := 𝟙 nativeSpaces) (SSet.categoricalEquivalences.of_isIso _)
+    (by rw [Category.comp_id]; exact AreHomotopic.refl _) hFull hFaithful
+  exact ⟨loc, by rw [hW]; rfl⟩
+
+
+open EnrichedPresheafEmbeddingComplete PresheafModels
+
+private abbrev yoneda := enrichedYonedaEmbedding B
+private abbrev yonedaTensors : EnrichedTensors SSet.{0} P :=
+  EnrichedFunctorCategory.diagramTensors tensor
+private abbrev yonedaCotensors : EnrichedCotensors SSet.{0} P :=
+  EnrichedFunctorCategory.diagramCotensors cotensor
+
+private local instance : Limits.HasColimitsOfSize.{0, 0} P :=
+  EnrichedFunctorCategory.hasColimitsOfSize_of_cotensors cotensor
+
+private theorem yonedaSimplicialModel : IsSimplicialModelCategory.{0} P :=
+  (strictPresheafModel_isCombinatorial_leftProper_simplicial B).2.2
+
+private theorem yonedaBifibrant (x : B) : Bifibrant P (yoneda.obj x) :=
+  ⟨(isCofibrant_forgetEnrichment_iff P _).2 ((canonicalYoneda I).obj x).property.2.1,
+   (isFibrant_forgetEnrichment_iff P _).2 ((canonicalYoneda I).obj x).property.2.2⟩
+
+private theorem yonedaCofibrant (x : B) : IsCofibrant (yoneda.obj x) :=
+  (isCofibrant_forgetEnrichment_iff P _).1 (yonedaBifibrant x).1
+
+private theorem yonedaCoefficients :
+    projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant = projectiveYonedaDiagram I := by
+  apply SSet.hom_ext
+  intro d
+  apply ConcreteCategory.hom_ext
+  intro x
+  apply EnrichedFunctor.ext SSet.{0} (fun _ ↦ rfl)
+  intro a b
+  change _ ≫ eqToHom _ = (_ ≫ _) ≫ 𝟙 _
+  simp only [eqToHom_refl, Category.comp_id]
+  rfl
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1000000 in
+private theorem walkingCounit
+    (g : EnrichedFunctor SSet.{0} (realizationSingularCategory I) P)
+    (hg : ∀ x, Bifibrant P (g.obj x)) (hcof : ∀ x, IsCofibrant (g.obj x))
+    (hgen :
+      let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory :=
+        CombinatorialModelPresentability.bifibrantNerve_quasicategory P
+          (forgetIsSimplicialModel yonedaSimplicialModel)
+      AreHomotopic (projectiveYonedaCoefficientDiagram (M := P) I g hg) (projectiveYonedaDiagram I)) :
+    IsIso (realizationQuillenOnForgetEnrichment I yonedaTensors yonedaCotensors
+      g yonedaSimplicialModel hcof).derivedAdjunction.counit := by
+  let h := realizationDerivedAdjunctionOnNerves I yonedaTensors yonedaCotensors
+    g yonedaSimplicialModel hcof
+  let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory := h.targetQuasicategory
+  let : (projectivePresheafNerve I).Quasicategory := h.sourceQuasicategory
+  let s := projectiveYonedaStrictification I
+  have hs := projectiveYonedaStrictification_isCategoricalEquivalence I
+  obtain ⟨L, hsL, hLs⟩ :=
+    (categoricalEquivalences_iff_exists_inverse s).1 hs.categoricalEquivalences
+  have hsL := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hsL
+  have hLs := (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hLs
+  have hPresentable : IsPresentableQuasicategory.{0, 1}
+      (ObjectPresentation.nerve (BifibrantCategory P)) :=
+    isPresentableQuasicategory_bifibrantNerve_of_combinatorialSimplicial P
+      (isCombinatorialModelCategory_forgetEnrichment P
+        (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1)
+      (forgetIsSimplicialModel yonedaSimplicialModel)
+  have hExt : AreHomotopic (projectiveYonedaDiagram I) (printedYonedaEmbedding I ≫ L) := by
+    rw [← projectiveYonedaDiagram_comp_strictification, Category.assoc]
+    simpa only [Category.comp_id] using (hsL.comp_left (projectiveYonedaDiagram I)).symm
+  exact weightedDerivedCounit_of_presheafReflector I yonedaTensors yonedaCotensors
+    g yonedaSimplicialModel hcof hg hPresentable
+    (isQuasicategoryLeftAdjoint_of_areHomotopic_id hLs hsL) ((SimplicialMap.isGeometricEquivalence_iff _).1 hs).1
+    (hgen.trans hExt)
+
+-- The counit for the original Yoneda coefficients uses the reflector
+-- inverse to the actual projective strictification.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    IsIso (realizationQuillenOnForgetEnrichment I yonedaTensors yonedaCotensors
+      yoneda yonedaSimplicialModel yonedaCofibrant).derivedAdjunction.counit ∧
+    (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up source) ≠
+      (projectiveYonedaCoefficientDiagram I yoneda yonedaBifibrant).app (op ⦋0⦌) (ULift.up target) := by
+  refine ⟨walkingCounit yoneda yonedaBifibrant yonedaCofibrant ?_, ?_⟩
+  · rw [yonedaCoefficients]
+    exact AreHomotopic.refl _
+  · rw [yonedaCoefficients]
+    intro he
+    exact strictifiedEndpoints_distinct (congrArg ((projectiveYonedaStrictification I).app (op ⦋0⦌)) he)
+
+-- The rectification of the moving Yoneda diagram still has distinct
+-- endpoints and has invertible weighted counit in the original projective model.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    ∃ (g : EnrichedFunctor SSet.{0} (realizationSingularCategory I) P)
+      (hg : ∀ x, Bifibrant P (g.obj x)) (hcof : ∀ x, IsCofibrant (g.obj x)),
+      let d : U.obj I ⟶ projectivePresheafNerve I :=
+        projectiveYonedaCoefficientDiagram (M := P) I g hg
+      IsIso (realizationQuillenOnForgetEnrichment I yonedaTensors yonedaCotensors
+        g yonedaSimplicialModel hcof).derivedAdjunction.counit ∧
+      d.app (op ⦋0⦌) (ULift.up source) ≠ d.app (op ⦋0⦌) (ULift.up target) := by
+  let : (ObjectPresentation.nerve (BifibrantCategory P)).Quasicategory :=
+    CombinatorialModelPresentability.bifibrantNerve_quasicategory P
+      (forgetIsSimplicialModel yonedaSimplicialModel)
+  obtain ⟨g, hg, h⟩ := exists_bifibrantCoefficients_of_combinatorial yonedaSimplicialModel
+    (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1 (projectiveYonedaDiagram I)
+  have hcof (x) : IsCofibrant (g.obj x) :=
+    (isCofibrant_forgetEnrichment_iff P _).1 (hg x).1
+  refine ⟨g, hg, hcof, walkingCounit g hg hcof h, ?_⟩
+  dsimp only
+  intro he
+  have h' := h.comp_right (projectiveYonedaStrictification I)
+  obtain ⟨es⟩ := h'.nonempty_iso_app (ULift.up source)
+  obtain ⟨et⟩ := h'.nonempty_iso_app (ULift.up target)
+  have he' := congrArg (fun z ↦ HomotopyCategory.mk ((projectiveYonedaStrictification I).app _ z)) he
+  have hrev₀ := et.inv ≫ eqToHom he'.symm ≫ es.hom
+  rw [projectiveYonedaDiagram_comp_strictification] at hrev₀
+  exact noReversePrintedYonedaHom hrev₀
+
+private abbrev walkingNerveToLocalization :=
+  ObjectPresentation.bifibrantNerveToLocalization (forgetIsSimplicialModel yonedaSimplicialModel)
+
+private def walkingYonedaEdge :
+    (projectivePresheafNerve I).Edge
+      ((projectiveYonedaDiagram I).app (op ⦋0⦌) (ULift.up source))
+      ((projectiveYonedaDiagram I).app (op ⦋0⦌) (ULift.up target)) :=
+  (show (U.obj I).Edge (ULift.up source) (ULift.up target) from
+    ⟨ULift.up edge, rfl, rfl⟩).map (projectiveYonedaDiagram I)
+
+private def walkingLocalizedArrow := walkingNerveToLocalization.map (HomotopyCategory.homMk walkingYonedaEdge)
+
+private theorem walkingLocalizedArrow_not_iso : ¬ IsIso walkingLocalizedArrow := by
+  intro h
+  let m := HomotopyCategory.homMk walkingYonedaEdge
+  let : walkingNerveToLocalization.IsEquivalence := by
+    unfold walkingNerveToLocalization
+    infer_instance
+  let Q := walkingNerveToLocalization.asEquivalence
+  let : IsIso (Q.functor.map m) := h
+  let : IsIso m := Q.fullyFaithfulFunctor.isIso_of_isIso_map m
+  have r := (mapHomotopyCategory (projectiveYonedaStrictification I)).map (inv m)
+  change HomotopyCategory.mk
+      ((projectiveYonedaDiagram I ≫ projectiveYonedaStrictification I).app (op ⦋0⦌) (ULift.up target)) ⟶
+    HomotopyCategory.mk
+      ((projectiveYonedaDiagram I ≫ projectiveYonedaStrictification I).app (op ⦋0⦌) (ULift.up source)) at r
+  rw [projectiveYonedaDiagram_comp_strictification] at r
+  exact noReversePrintedYonedaHom r
+
+private abbrev walkingIdentityEquivalence :=
+  SSet.categoricalEquivalences.of_isIso
+    (𝟙 (ObjectPresentation.nerve (BifibrantCategory P)))
+
+private abbrev NativePresheaves (K : SSet.{0}) :=
+  EnrichedPresheaf SSet.{0} (realizationSingularCategory K)
+
+private local instance (K : SSet.{0}) : ModelCategory (NativePresheaves K) :=
+  (strictPresheafModel (realizationSingularCategory K)).model
+
+private local instance (K : SSet.{0}) : ModelCategory (ForgetEnrichment SSet.{0} (NativePresheaves K)) :=
+  transportModelToForgetEnrichment (NativePresheaves K)
+
+-- Lift the actual Yoneda arrow of the walking arrow through the first chosen
+-- weighted Quillen equivalence and compare the two images on that arrow.
+set_option backward.isDefEq.respectTransparency false in
+example :
+    ∃ (K : SSet.{0})
+      (g₁ g₂ : EnrichedFunctor SSet.{0} (realizationSingularCategory K) P)
+      (loc : LeftBousfieldLocalization
+        (ForgetEnrichment SSet.{0} (NativePresheaves K))),
+      letI := loc.model
+      ∃ (j₁ : IsQuillenAdjunction (realizationAdjunctionOnForgetEnrichment K yonedaTensors yonedaCotensors g₁))
+        (j₂ : IsQuillenAdjunction (realizationAdjunctionOnForgetEnrichment K yonedaTensors yonedaCotensors g₂))
+        (X Y : (weakEquivalences
+          (ForgetEnrichment SSet.{0} (NativePresheaves K))).Localization)
+        (f : X ⟶ Y)
+        (α : j₁.leftDerived ⋙ (weightedTargetHomotopyEquivalence yonedaSimplicialModel
+          yonedaSimplicialModel walkingIdentityEquivalence).functor ≅ j₂.leftDerived),
+        (j₁.leftDerived ⋙ (weightedTargetHomotopyEquivalence yonedaSimplicialModel
+          yonedaSimplicialModel walkingIdentityEquivalence).functor).map f ≫ α.hom.app Y =
+          α.hom.app X ≫ j₂.leftDerived.map f ∧
+        ¬ IsIso (j₁.leftDerived.map f) ∧ ¬ IsIso (j₂.leftDerived.map f) := by
+  let hComb := (strictPresheafModel_isCombinatorial_leftProper_simplicial B).1
+  obtain ⟨K, -, g₁, g₂, -, -, loc, -, -, -, -, -, j₁, j₂, hj₁, -, ⟨α⟩⟩ :=
+    exists_commonWeightedLocalization_of_nativeEquivalence
+      yonedaTensors yonedaCotensors yonedaTensors yonedaCotensors
+      yonedaSimplicialModel yonedaSimplicialModel hComb hComb walkingIdentityEquivalence
+  let : ModelCategory (ForgetEnrichment SSet.{0} (NativePresheaves K)) := loc.model
+  let : j₁.leftDerived.IsEquivalence := hj₁
+  let F := j₁.leftDerived.asEquivalence
+  let E := weightedTargetHomotopyEquivalence yonedaSimplicialModel
+    yonedaSimplicialModel walkingIdentityEquivalence
+  let f := F.inverse.map walkingLocalizedArrow
+  have h₁ : ¬ IsIso (j₁.leftDerived.map f) := by
+    intro h
+    have : IsIso f := isIso_of_reflects_iso f j₁.leftDerived
+    exact walkingLocalizedArrow_not_iso (isIso_of_reflects_iso walkingLocalizedArrow F.inverse)
+  have h₂ : ¬ IsIso (j₂.leftDerived.map f) := by
+    intro h
+    have hn := α.hom.naturality f
+    have : IsIso (α.hom.app _ ≫ j₂.leftDerived.map f) := IsIso.comp_isIso' inferInstance h
+    rw [← hn] at this
+    let : IsIso (E.functor.map (j₁.leftDerived.map f)) :=
+      (isIso_comp_right_iff _ _).1 this
+    exact h₁ (isIso_of_reflects_iso (j₁.leftDerived.map f) E.functor)
+  exact ⟨K, g₁, g₂, loc, j₁, j₂, _, _, f, α, α.hom.naturality f, h₁, h₂⟩
 
 end WeightedArrow
 
