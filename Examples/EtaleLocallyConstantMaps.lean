@@ -1,0 +1,168 @@
+module
+
+import HigherToposTheory.Chapter1.SpacesComponents
+import HigherToposTheory.Chapter6.SiteSheafUniversalProperty
+public import HigherToposTheory.Chapter6.SliceTautologicalArrow
+import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
+public import HigherToposTheory.Chapter7.EtaleLocallyConstantMaps
+import Mathlib.AlgebraicTopology.SimplicialSet.FiniteColimits
+
+open CategoryTheory Limits Opposite SSet
+open HigherToposTheory.EtaleLocallyConstantMaps
+open SSet.HomotopyCategory (homMk)
+open scoped Simplicial
+
+namespace HigherToposTheory.Examples.EtaleLocallyConstantMaps
+
+noncomputable section
+
+set_option backward.isDefEq.respectTransparency false
+
+public abbrev two : spaces.{0} _⦋0⦌ := spaces.ofKan (discreteKan Bool)
+public abbrev point : spaces.{0} _⦋0⦌ := spaces.ofKan onePointSpace
+
+private theorem two_compact : IsCompactObject.{1, 0} two := by
+  let X := (discreteKan Bool).obj
+  have hNerve : (nerve (Discrete Bool)).Finite :=
+    SSet.finite_of_iso (discreteNerveIsoCoproduct Bool).symm
+  have hX : X.Finite := SSet.finite_of_iso
+    (SiteSheafUniversalProperty.discreteNerveConstIso (Equiv.refl Bool))
+  exact (isCompactObject_spaces_iff (discreteKan Bool)).2 ⟨X, hX, ⟨Retract.refl _⟩⟩
+
+private theorem two_id_does_not_factor_through_point
+    (f : HomotopyCategory.mk two ⟶ HomotopyCategory.mk point)
+    (g : HomotopyCategory.mk point ⟶ HomotopyCategory.mk two) :
+    f ≫ g ≠ 𝟙 (HomotopyCategory.mk two) := by
+  intro h
+  let x : spacesπ₀.obj (HomotopyCategory.mk two) := π₀.mk (X := (discreteKan Bool).obj) false
+  let y : spacesπ₀.obj (HomotopyCategory.mk two) := π₀.mk (X := (discreteKan Bool).obj) true
+  have hs : Subsingleton (spacesπ₀.obj (HomotopyCategory.mk point)) :=
+    ⟨fun x y ↦ (π₀DiscreteKanEquiv PUnit).injective (Subsingleton.elim
+      (π₀DiscreteKanEquiv PUnit x) (π₀DiscreteKanEquiv PUnit y))⟩
+  have hValue (z : spacesπ₀.obj (HomotopyCategory.mk two)) :
+      spacesπ₀.map g (spacesπ₀.map f z) = z := by
+    have h' := congrArg spacesπ₀.map h
+    rw [spacesπ₀.map_comp, spacesπ₀.map_id] at h'
+    exact ConcreteCategory.congr_hom h' z
+  have hxy : x = y := (hValue x).symm.trans
+    ((congrArg (spacesπ₀.map g) (hs.elim (spacesπ₀.map f x) (spacesπ₀.map f y))).trans (hValue y))
+  exact Bool.false_ne_true (congrArg (π₀DiscreteKanEquiv Bool) hxy)
+
+open HigherToposTheory.SliceClassification (sliceOver sliceProj sliceOne structEdge)
+open LeanFormalizations.Quasicategories (IsFinal exists_edge_of_homotopyCategory_hom)
+
+private theorem restrict_section_eq {Y : SSet.{1}} [Y.Quasicategory] {t M u : Y _⦋0⦌}
+    (ht : IsFinal Y t) {π : GeometricMorphism.{0, 1} (sliceOver u) Y}
+    (hπ : IsQuasicategoryLeftAdjoint (sliceProj u) π.inverseImage)
+    (b : HomotopyCategory.mk u ⟶ HomotopyCategory.mk t)
+    (s s' : HomotopyCategory.mk t ⟶ HomotopyCategory.mk M) (h : b ≫ s = b ≫ s') :
+    (mapHomotopyCategory π.inverseImage).map s = (mapHomotopyCategory π.inverseImage).map s' := by
+  let := π.sourceTopos.quasicategory_ambient
+  let L := mapHomotopyCategory (sliceProj u)
+  let R := mapHomotopyCategory π.inverseImage
+  let adj : L ⊣ R := hπ.nonempty_adjunction.some
+  obtain ⟨T⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
+  have hε : adj.counit.app (HomotopyCategory.mk t) =
+      homMk (structEdge u (π.inverseImage.app (op ⦋0⦌) t)) ≫ b := T.hom_ext _ _
+  have hs := adj.counit.naturality s
+  have hs' := adj.counit.naturality s'
+  dsimp only [Functor.comp_map, Functor.id_map] at hs hs'
+  apply (adj.homEquiv (R.obj (HomotopyCategory.mk t)) (HomotopyCategory.mk M)).symm.injective
+  rw [adj.homEquiv_counit, adj.homEquiv_counit, hs, hs', hε, Category.assoc, Category.assoc, h]
+
+/-- On the slice of spaces over two points, the constant two-point object has an endomorphism
+that is a different constant function over each component of the base. It cannot be the
+constant image of any single function between the two-point spaces. -/
+public theorem exists_moving_twoPoint_constant_map :
+    let Y := sliceOver two
+    ∃ q : GeometricMorphism.{0, 1} Y spaces.{0},
+      let t := q.inverseImage.app (op ⦋0⦌) point
+      let B := q.inverseImage.app (op ⦋0⦌) two
+      IsCompactObject.{1, 0} two ∧ IsFinal Y t ∧
+      ∃ f : Edge B B,
+        (∀ a : spaces.{0}.Edge two two,
+          homMk f ≠ (mapHomotopyCategory q.inverseImage).map (homMk a)) ∧
+        ∃ (I : Type) (c : simplicialRightCone (nerve (Discrete (ULift.{1} I))) ⟶ Y)
+          (p : Edge (colimitConeApex c) t),
+          IsColimitDiagram c ∧ IsEffectiveEpimorphism p ∧
+          ∀ j : (nerve (Discrete (ULift.{1} I))) _⦋0⦌,
+            let U := (simplicialJoinInl _ Δ[0] ≫ c).app (op ⦋0⦌) j
+            ∃ (a : spaces.{0}.Edge two two) (π : GeometricMorphism.{0, 1} (sliceOver U) Y)
+              (qU : GeometricMorphism.{0, 1} (sliceOver U) spaces.{0})
+              (i : mapHomotopyCategory q.inverseImage ⋙ mapHomotopyCategory π.inverseImage ≅
+                mapHomotopyCategory qU.inverseImage),
+              IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage ∧
+              i.hom.app (HomotopyCategory.mk two) ≫ (mapHomotopyCategory qU.inverseImage).map (homMk a) =
+                (mapHomotopyCategory π.inverseImage).map (homMk f) ≫
+                  i.hom.app (HomotopyCategory.mk two) := by
+  let Y := sliceOver two
+  obtain ⟨q, hq, -⟩ := isInfinityTopos_spaces.exists_geometricMorphism_slice two
+  let := q.sourceTopos.quasicategory_ambient
+  let T := HomotopyCategory.mk point
+  let K := HomotopyCategory.mk two
+  let R := mapHomotopyCategory q.inverseImage
+  let L := mapHomotopyCategory (sliceProj two)
+  let adj : L ⊣ R := hq.nonempty_adjunction.some
+  let z := sliceOne two
+  let t := q.inverseImage.app (op ⦋0⦌) point
+  let B := q.inverseImage.app (op ⦋0⦌) two
+  have ht : IsFinal Y t := q.leftExact.isFinal_image isFinal_onePointSpace
+  obtain ⟨T₀⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 isFinal_onePointSpace.{0}).isTerminal_homotopyCategory
+  obtain ⟨T₁⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ht).isTerminal_homotopyCategory
+  obtain ⟨Z₁⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2
+    (isFinal_overcategoryVertex_id two)).isTerminal_homotopyCategory
+  let e : R.obj T ≅ HomotopyCategory.mk z := T₁.uniqueUpToIso Z₁
+  let k : L.obj (HomotopyCategory.mk z) ≅ K := eqToIso
+    (congrArg HomotopyCategory.mk (simplicialOvercategoryProjection_overcategoryVertex (Edge.id two)))
+  let s : HomotopyCategory.mk t ⟶ HomotopyCategory.mk B :=
+    e.hom ≫ adj.homEquiv (HomotopyCategory.mk z) K k.hom
+  let terminalMap : K ⟶ T := T₀.from K
+  let v : T ⟶ K :=
+    homMk (spacesEdgeOfHom (X := onePointSpace) (Y := discreteKan Bool)
+      (discreteKanFunctor.map (TypeCat.ofHom (fun (_ : PUnit) ↦ false))))
+  obtain ⟨f₀, hf₀⟩ := exists_edge_of_homotopyCategory_hom (R.map terminalMap ≫ s)
+  let f : Edge B B := Edge.mk f₀.edge f₀.src_eq f₀.tgt_eq
+  have hf : homMk f = R.map terminalMap ≫ s := hf₀
+  refine ⟨q, two_compact, ht, f, ?_, ?_⟩
+  · intro a ha
+    have hv : v ≫ terminalMap = 𝟙 T := T₀.hom_ext _ _
+    have hS : s = R.map (v ≫ homMk a) := by
+      rw [Functor.map_comp, ← ha, hf, ← Functor.map_comp_assoc, hv, R.map_id, Category.id_comp]
+    have hMate : adj.homEquiv (HomotopyCategory.mk z) K k.hom =
+        e.inv ≫ R.map (v ≫ homMk a) := by
+      rw [← hS]
+      simp [s]
+    have hMate' := congrArg (adj.homEquiv (HomotopyCategory.mk z) K).symm hMate
+    rw [Equiv.symm_apply_apply, adj.homEquiv_naturality_right_symm] at hMate'
+    exact two_id_does_not_factor_through_point
+      (k.inv ≫ (adj.homEquiv (HomotopyCategory.mk z) T).symm e.inv) (v ≫ homMk a)
+      (by rw [Category.assoc, ← hMate', Iso.inv_hom_id])
+  · obtain ⟨s₀, hs₀⟩ := exists_edge_of_homotopyCategory_hom s
+    let se : Edge t B := Edge.mk s₀.edge s₀.src_eq s₀.tgt_eq
+    have hs : homMk se = s := hs₀
+    obtain ⟨I, c, p, hc, hp, hCharts⟩ := exists_cover_of_section q (discreteKan Bool) se
+    refine ⟨I, c, p, hc, hp, fun j ↦ ?_⟩
+    let U := (simplicialJoinInl _ Δ[0] ≫ c).app (op ⦋0⦌) j
+    obtain ⟨b, a₀, h⟩ := hCharts j
+    have hb : homMk (joinConeLeg c j) ≫ homMk p = b := T₁.hom_ext _ _
+    have hChart : b ≫ s = b ≫ R.map a₀ := by
+      rw [← Category.assoc, hb, hs] at h
+      exact h
+    obtain ⟨π, hπ, -⟩ := q.sourceTopos.exists_geometricMorphism_slice U
+    let R' := mapHomotopyCategory π.inverseImage
+    have hRestrict := restrict_section_eq ht hπ b s (R.map a₀) hChart
+    obtain ⟨a₁, ha₁⟩ := exists_edge_of_homotopyCategory_hom (terminalMap ≫ a₀)
+    let a : spaces.{0}.Edge two two := Edge.mk a₁.edge a₁.src_eq a₁.tgt_eq
+    have ha : homMk a = terminalMap ≫ a₀ := ha₁
+    have hMap : R'.map (homMk f) = R'.map (R.map (homMk a)) := by
+      rw [hf, ha, R.map_comp, R'.map_comp, hRestrict, ← R'.map_comp]
+    let := π.sourceTopos.quasicategory_ambient
+    obtain ⟨qU⟩ := π.sourceTopos.nonempty_geometricMorphism_to_spaces
+    obtain ⟨i₀⟩ := nonempty_natIso_of_areHomotopic (areHomotopic_inverseImage_to_spaces (π.comp q) qU)
+    let i := eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp _ _)).symm ≪≫ i₀
+    refine ⟨a, π, qU, i, hπ, ?_⟩
+    exact (i.hom.naturality (homMk a)).symm.trans (congrArg (· ≫ i.hom.app K) hMap.symm)
+
+end
+
+end HigherToposTheory.Examples.EtaleLocallyConstantMaps
