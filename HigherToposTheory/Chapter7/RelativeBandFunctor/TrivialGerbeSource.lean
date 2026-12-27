@@ -2,8 +2,10 @@ module
 
 public import HigherToposTheory.Chapter7.RelativeBandFunctor
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
+public import HigherToposTheory.Chapter7.AbelianSheafCohomology
 public import HigherToposTheory.Chapter7.BandedGerbeBaseChange
 public import HigherToposTheory.Chapter7.BandedGerbeMappingEquivalence
+import all HigherToposTheory.Chapter7.BandedGerbeEMAdapter
 import HigherToposTheory.Chapter6.InfinityConnectiveFiniteLimits
 
 /-! # The product source of the higher-degree fixed-band gerbe comparison -/
@@ -11,7 +13,10 @@ import HigherToposTheory.Chapter6.InfinityConnectiveFiniteLimits
 public section
 
 open CategoryTheory Limits Opposite SSet
-open HigherToposTheory.BandedGerbeBaseChange HigherToposTheory.BandedGerbeMappingEquivalence
+open HigherToposTheory.AbelianSheafCohomology HigherToposTheory.BandedGerbeBaseChange
+open HigherToposTheory.BandedGerbeCompatibility HigherToposTheory.BandedGerbeEMAdapter
+open HigherToposTheory.BandedGerbeLemma HigherToposTheory.BandedGerbeMappingEquivalence
+open HigherToposTheory.BandedGerbeMappingSpaces HigherToposTheory.PointedGroupEMDefinition
 open HigherToposTheory.GerbeCohomologyClassification HigherToposTheory.LowDegreeNonabelianCohomologyDim
 open HigherToposTheory.UndercategoryMappingFiber LeanFormalizations.Quasicategories
 open SSet.HomotopyCategory (homMk)
@@ -116,5 +121,107 @@ theorem exists_trivialGerbeProductSource
       πS.sourceTopos.connectivityAmbient.isNConnectiveObject_of_iso e hc⟩
   obtain ⟨f, hS, hslice, hf⟩ := exists_unbandedGerbeOfSlice hX hprod
   exact ⟨s, i, f, hS, hs, hslice, hf⟩
+
+section Coefficients
+
+variable {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    [CartesianMonoidalCategory X.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory X)]
+    [BraidedCategory (discreteObjectsCategory X)]
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_pointedFibreIso_of_classificationIso
+    {m : ℕ} (em : PureProp72212CommGrpInput hX m)
+    (p : (eilenbergMacLaneObjects X (m + 2) : SSet.{u + 1}) _⦋0⦌)
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (G : CommGrp (discreteObjectsCategory X)) (eG : G.X ≅ HomotopyCategory.mk A)
+    (e : (nerveHomotopyEquiv _).functor.obj
+      ((SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p)) ≅ G)
+    (piK : SphereHomotopyGroupData hX (m + 1) ((arrowEndpoint X 1).app (op ⦋0⦌) p.val))
+    (P : SlicePullback (SSet.const ((arrowEndpoint X 0).app (op ⦋0⦌) p.val))
+      (SSet.const ((arrowEndpoint X 1).app (op ⦋0⦌) p.val))
+      (SSet.yonedaEquiv.symm (arrowVertexEdge p.val).edge)) :
+    ∃ iso : (slicePullbackFibreFunctor P).obj (HomotopyCategory.mk piK.t) ≅
+        HomotopyCategory.mk A.val,
+      letI := piK.cartSlice
+      letI := piK.grpObj
+      letI := grpObjOfDiscreteIso hX A G.toGrp eG
+      letI : PreservesFiniteProducts (slicePullbackFibreFunctor P) :=
+        preservesFiniteProducts_slicePullbackFibreFunctor hX
+          (pointedObjects_source_isFinal
+            ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects (m + 2) _ p.property⟩) P
+      letI : (slicePullbackFibreFunctor P).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+      letI := (slicePullbackFibreFunctor P).monObjObj (HomotopyCategory.mk piK.t)
+      IsMonHom iso.hom := by
+  let : PreservesFiniteProducts (discreteObjectsInclusion X) :=
+    preservesFiniteProducts_discreteObjectsInclusion hX.connectivityAmbient.admitsFiniteColimits_op
+  let : (discreteObjectsInclusion X).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+  let := piK.cartSlice
+  let := piK.grpObj
+  let := grpObjOfDiscreteIso hX A G.toGrp eG
+  let : PreservesFiniteProducts (slicePullbackFibreFunctor P) :=
+    preservesFiniteProducts_slicePullbackFibreFunctor hX
+      (pointedObjects_source_isFinal
+        ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects (m + 2) _ p.property⟩) P
+  let : (slicePullbackFibreFunctor P).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+  let := (slicePullbackFibreFunctor P).monObjObj (HomotopyCategory.mk piK.t)
+  let B := (nerveHomotopyEquiv _).functor.obj
+    ((SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p))
+  let := (discreteObjectsInclusion X).monObjObj B.X
+  let := (discreteObjectsInclusion X).monObjObj G.X
+  let e₁ : (discreteObjectsInclusion X).obj B.X ≅
+      (slicePullbackFibreFunctor P).obj (HomotopyCategory.mk piK.t) := em.fiberIso p piK P
+  let e₂ : (discreteObjectsInclusion X).obj B.X ≅ (discreteObjectsInclusion X).obj G.X :=
+    (discreteObjectsInclusion X).mapIso ((CommGrp.forget _).mapIso e)
+  let e₃ : (discreteObjectsInclusion X).obj G.X ≅ HomotopyCategory.mk A.val :=
+    (discreteObjectsInclusion X).mapIso eG
+  have h₁ : IsMonHom e₁.hom := by
+    simpa only [eqToHom_refl, Category.id_comp] using em.fiberIso_isMonHom p piK P
+  have h₂ : IsMonHom e₂.hom := by
+    change IsMonHom ((discreteObjectsInclusion X).map e.hom.hom.hom.hom)
+    infer_instance
+  have h₃ : IsMonHom e₃.hom := isMonHom_grpObjOfDiscreteIso hX A G.toGrp eG
+  refine ⟨e₁.symm ≪≫ e₂ ≪≫ e₃, ?_⟩
+  change IsMonHom (e₁.inv ≫ e₂.hom ≫ e₃.hom)
+  infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+/-- At the point of the chosen `K(G,m+2)`, any sphere and basepoint pullback presentation
+recovers the original coefficient as a group object. -/
+theorem exists_pointedFibreIso_abelianEMObject
+    (m : ℕ) (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (G : CommGrp (discreteObjectsCategory X)) (eG : G.X ≅ HomotopyCategory.mk A) :
+    let p := abelianEMObject hX (m + 2) G
+    ∀ (piK : SphereHomotopyGroupData hX (m + 1) (abelianEMTarget hX (m + 2) G))
+      (P : SlicePullback (SSet.const ((arrowEndpoint X 0).app (op ⦋0⦌) p.val))
+        (SSet.const (abelianEMTarget hX (m + 2) G))
+        (SSet.yonedaEquiv.symm (arrowVertexEdge p.val).edge)),
+    ∃ iso : (slicePullbackFibreFunctor P).obj (HomotopyCategory.mk piK.t) ≅
+        HomotopyCategory.mk A.val,
+      letI := piK.cartSlice
+      letI := piK.grpObj
+      letI := grpObjOfDiscreteIso hX A G.toGrp eG
+      letI : PreservesFiniteProducts (slicePullbackFibreFunctor P) :=
+        preservesFiniteProducts_slicePullbackFibreFunctor hX
+          (pointedObjects_source_isFinal
+            ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects (m + 2) _ p.property⟩) P
+      letI : (slicePullbackFibreFunctor P).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+      letI := (slicePullbackFibreFunctor P).monObjObj (HomotopyCategory.mk piK.t)
+      IsMonHom iso.hom := by
+  intro p piK P
+  obtain ⟨em, hem⟩ := exists_pureProp72212CommGrpInput_areHomotopic hX m
+  let h := (areHomotopic_homotopyGroupCommGrp_comp_inverse hX m hem).2
+  obtain ⟨e⟩ := h.nonempty_iso_app (nerveVertex G)
+  have he : (SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p) =
+      HomotopyCategory.mk ((eilenbergMacLaneCommGrpInverse hX m ≫ em.F).app (op ⦋0⦌)
+        (nerveVertex G)) := by
+    rw [SSet.mapHomotopyCategory_obj_mk]
+    rfl
+  have hG : (nerveHomotopyEquiv _).functor.obj (HomotopyCategory.mk (nerveVertex G)) = G := by
+    exact (nerveHomotopyEquiv_obj_mk _).trans (Equiv.apply_symm_apply _ _)
+  exact exists_pointedFibreIso_of_classificationIso hX em p A G eG
+    ((nerveHomotopyEquiv _).functor.mapIso (eqToIso he ≪≫ e) ≪≫ eqToIso hG) piK P
+
+end Coefficients
 
 end HigherToposTheory.RelativeBandFunctor
