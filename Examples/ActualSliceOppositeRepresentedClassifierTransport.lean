@@ -15,7 +15,8 @@ set_option maxHeartbeats 750000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- On the literal point-to-two-point inclusion, the represented classifier
 transports to the restricted marked coefficient with its exact opposite
-arrow coordinate and one comparison over the moving base. -/
+arrow coordinate and one comparison over the moving base. The same transport
+has categorical-equivalence evaluation at the two-point identity. -/
 theorem exists_actualSliceOppositeRepresentedClassifierTransport_finiteInclusion :
     ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
       ClassifiesCartesianFibration (targetEval spaces.{0}) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
@@ -48,7 +49,11 @@ theorem exists_actualSliceOppositeRepresentedClassifierTransport_finiteInclusion
       ∃ (i : T ⟶ P) (f : T ⟶ (Over.pullback b).obj Q) (M : Over S)
         (g₀ : M ⟶ Q) (g₁ : M ⟶ Q') (z : T ⟶ (Over.pullback b).obj M)
         (s : P ⟶ (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj X))),
+        let u := (actualSliceClassifierSliceMap ψ K).left.app (op ⦋0⦌) (overcategoryVertex (Edge.id k))
+        let v := ((s ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion X)).left ≫
+          pullback.fst Q'.hom b).app (op ⦋0⦌) u
         RightFibrationPointwiseEquivalence s ∧
+        categoricalEquivalences (coefficientVertexFunctor rlp_lTopMarkedFibration.{0} v) ∧
         f.left ≫ pullback.fst Q.hom b ≫ pullback.fst π q = (i ≫ m).left ≫ pullback.fst p' χ' ≫ t ∧
         SimplicialHomotopicOver (z ≫ (Over.pullback b).map g₀) f ∧
         z ≫ (Over.pullback b).map g₁ = i ≫ s ≫
@@ -59,9 +64,9 @@ theorem exists_actualSliceOppositeRepresentedClassifierTransport_finiteInclusion
   dsimp only at h
   obtain ⟨d', m', _, _, _, _⟩ := h
   let i : T ⟶ P := d' ≫ m'
-  obtain ⟨f, M, g₀, g₁, z, s, hF, _, _, _, hL, hR, hs⟩ :=
+  obtain ⟨f, M, g₀, g₁, z, s, hF, _, _, _, hL, hR, hs, hIdentity⟩ :=
     exists_actualSliceOppositeRepresentedClassifier_transport ψ K
-  refine ⟨i, i ≫ f, M, g₀, g₁, i ≫ z, s, hs, ?_, ?_, ?_⟩
+  refine ⟨i, i ≫ f, M, g₀, g₁, i ≫ z, s, hs, hIdentity, ?_, ?_, ?_⟩
   · change (i.left ≫ f.left) ≫ pullback.fst Q.hom b ≫ pullback.fst π q =
       (i.left ≫ m.left) ≫ pullback.fst p' χ' ≫ t
     simpa only [Category.assoc] using congrArg (i.left ≫ ·) hF

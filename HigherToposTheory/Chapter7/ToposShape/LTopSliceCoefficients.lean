@@ -14,6 +14,7 @@ import HigherToposTheory.Chapter2.SubcategoryMappingSpaces
 import HigherToposTheory.Chapter3.CatInfinityOppositeInvolution
 import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
 import HigherToposTheory.Chapter5.CocartesianClassifyingFunctors
+import all HigherToposTheory.Chapter5.AccessibleLocalizations
 import HigherToposTheory.Chapter5.ArrowLimits
 import HigherToposTheory.Chapter5.IdempotentCompletionKappaColimits
 import HigherToposTheory.Chapter5.PresentableSubcategories
@@ -23,6 +24,7 @@ import HigherToposTheory.Chapter6.GrothendieckTopologies
 import HigherToposTheory.Chapter6.LeftExactInfinityCategories
 import HigherToposTheory.Chapter6.LTopSubcategory
 import HigherToposTheory.Chapter6.PresheafLeftExactness
+import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter6.ToposSectionProperties
 import HigherToposTheory.Chapter6.TrivialHomotopyGroupCriterion
 import HigherToposTheory.Chapter7.ToposShape.UniversalClassifierIdentityCoeff
@@ -1340,8 +1342,105 @@ private theorem coefficientVertexFunctor_baseChange_post {S T K : SSet.{v}}
     ← Category.assoc ((Over.forget _).mapIso (coefficientProjectionBaseChangeIso K Z b)).hom,
     hBC, Category.assoc, Category.assoc, Category.assoc]
 
-/-- Matching of the inverse-image predicate across `lTopCoeffComparison X hX`. -/
-private theorem isInverseImageCoeffVertex_lTopCoeffComparison_iff
+private theorem isIso_homMk_δ2_iff_δ1_of_twoSimplex {C : SSet.{u}} [C.Quasicategory] (σ₂ : C _⦋2⦌)
+    (hd₀ : IsIso (SSet.HomotopyCategory.homMk (SSet.Edge.mk' (C.δ 0 σ₂)))) :
+    IsIso (SSet.HomotopyCategory.homMk (SSet.Edge.mk' (C.δ 2 σ₂))) ↔
+      IsIso (SSet.HomotopyCategory.homMk (SSet.Edge.mk' (C.δ 1 σ₂))) := by
+  let e₀₁ : SSet.Edge (C.δ 1 (C.δ 2 σ₂)) (C.δ 0 (C.δ 2 σ₂)) := SSet.Edge.mk' (C.δ 2 σ₂)
+  have h01 : C.δ 1 (C.δ 0 σ₂) = C.δ 0 (C.δ 2 σ₂) :=
+    (ConcreteCategory.congr_hom
+      (SimplicialObject.δ_comp_δ (X := C) (n := 0) (i := 0) (j := 1) (by decide)) σ₂).symm
+  have h10 : C.δ 1 (C.δ 1 σ₂) = C.δ 1 (C.δ 2 σ₂) :=
+    (ConcreteCategory.congr_hom
+      (SimplicialObject.δ_comp_δ (X := C) (n := 0) (i := 1) (j := 1) (by decide)) σ₂).symm
+  have h00 : C.δ 0 (C.δ 1 σ₂) = C.δ 0 (C.δ 0 σ₂) :=
+    ConcreteCategory.congr_hom
+      (SimplicialObject.δ_comp_δ (X := C) (n := 0) (i := 0) (j := 0) (by decide)) σ₂
+  let e₁₂ : SSet.Edge (C.δ 0 (C.δ 2 σ₂)) (C.δ 0 (C.δ 0 σ₂)) :=
+    (SSet.Edge.mk' (C.δ 0 σ₂)).ofEq h01 rfl
+  let e₀₂ : SSet.Edge (C.δ 1 (C.δ 2 σ₂)) (C.δ 0 (C.δ 0 σ₂)) :=
+    (SSet.Edge.mk' (C.δ 1 σ₂)).ofEq h10 h00
+  have he₁₂_iso : IsIso (SSet.HomotopyCategory.homMk e₁₂) :=
+    (LeanFormalizations.Quasicategories.edge_mem_equivalenceCore_iff_isIso_homMk e₁₂).mp
+      ((LeanFormalizations.Quasicategories.edge_mem_equivalenceCore_iff_isIso_homMk
+        (SSet.Edge.mk' (C.δ 0 σ₂))).mpr hd₀)
+  let t : SSet.Edge.CompStruct e₀₁ e₁₂ e₀₂ :=
+    SSet.Edge.CompStruct.ofTruncated
+      { simplex := σ₂
+        d₂ := rfl
+        d₀ := rfl
+        d₁ := rfl }
+  have h₂ : IsIso (SSet.HomotopyCategory.homMk (SSet.Edge.mk' (C.δ 2 σ₂))) ↔
+      IsIso (SSet.HomotopyCategory.homMk e₀₂) := by
+    change IsIso (SSet.HomotopyCategory.homMk e₀₁) ↔ _
+    rw [← SSet.HomotopyCategory.homMk_comp_homMk t]
+    constructor
+    · intro h
+      let : IsIso (SSet.HomotopyCategory.homMk e₀₁) := h
+      infer_instance
+    · intro h
+      let : IsIso (SSet.HomotopyCategory.homMk e₀₁ ≫ SSet.HomotopyCategory.homMk e₁₂) := h
+      exact IsIso.of_isIso_comp_right (SSet.HomotopyCategory.homMk e₀₁) (SSet.HomotopyCategory.homMk e₁₂)
+  exact h₂.trans ⟨isIso_homMk_of_edge_eq e₀₂ _ rfl, isIso_homMk_of_edge_eq _ e₀₂ rfl⟩
+
+private theorem isIso_dualFace_iff_of_twoSimplex {C : SSet.{u}} [C.Quasicategory]
+    (σ : (Δ[2] : SSet.{u}) ⟶ C)
+    (h : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 3) ≫ σ))))) :
+    IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (stdSimplex.δ (2 : Fin 3) ≫ σ)))) ↔
+      IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (stdSimplex.δ (1 : Fin 3) ≫ σ)))) := by
+  rw [stdSimplex.yonedaEquiv_δ_comp] at h
+  rw [stdSimplex.yonedaEquiv_δ_comp, stdSimplex.yonedaEquiv_δ_comp]
+  exact isIso_homMk_δ2_iff_δ1_of_twoSimplex _ h
+
+private theorem categoricalEquivalences_of_equivalentFunctors
+    {A B A' B' : SSet.{v}} [A.Quasicategory] [B.Quasicategory] [A'.Quasicategory] [B'.Quasicategory]
+    {f : A ⟶ B} {f' : A' ⟶ B'} (h : AreEquivalentFunctors f f') (hf' : categoricalEquivalences f') :
+    categoricalEquivalences f := by
+  obtain ⟨a, b, ha, hb, hab⟩ := h
+  exact categoricalEquivalences.of_postcomp f b hb
+    (categoricalEquivalences_of_areHomotopic hab.symm (categoricalEquivalences.comp_mem a f' ha hf'))
+
+set_option maxHeartbeats 650000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem categoricalEquivalences_associatedRight_universal_of_isIso
+    (g : (Δ[1] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+    (hIso : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv g)))) :
+    let p := (cartesianClassifierPullback (𝟙 catInfinity.{u + 1}.op)).hom.hom
+    ∀ {gStar : pullback p (edgeEndpointPoint g 1) ⟶ pullback p (edgeEndpointPoint g 0)},
+      (IntervalCorrespondence.ofEdge p g).IsAssociatedRight gStar → categoricalEquivalences gStar := by
+  intro p gStar hG
+  let C := catInfinity.{u + 1}
+  let i : C.op.op ⟶ C := SSet.opFunctorCompOpFunctorIso.hom.app C
+  let g' := opEdgeMap g ≫ i
+  have : C.op.Quasicategory := quasicategory_op
+  have : C.op.op.Quasicategory := quasicategory_op
+  obtain ⟨A, B, F, hF⟩ : ∃ (A B : SmallQuasicategory.{u + 1}) (F : A.1 ⟶ B.1),
+      g' = catInfinityEdgeOf F := ⟨_, _, exists_eq_catInfinityEdgeOf _ rfl rfl⟩
+  let e := Edge.mk' (SSet.yonedaEquiv (opEdgeMap g))
+  have he : IsIso (HomotopyCategory.homMk e) := isIso_homMk_opEdgeMap_of_isIso g hIso
+  have heMap : IsIso (HomotopyCategory.homMk (e.map i)) :=
+    (isIso_homMk_iff_nonempty_invStruct _).2
+      (((isIso_homMk_iff_nonempty_invStruct _).1 he).map fun I ↦ I.map i)
+  have hg' : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv g'))) := by
+    apply isIso_homMk_of_edge_eq (e.map i) _ _ heMap
+    change i.app (op ⦋1⦌) (SSet.yonedaEquiv (opEdgeMap g)) = SSet.yonedaEquiv (opEdgeMap g ≫ i)
+    rw [SSet.yonedaEquiv_comp]
+  have hFI : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (catInfinityEdgeOf F)))) := by
+    rw [← hF]
+    exact hg'
+  have hFCat := (isIso_homMk_catInfinity_iff_categoricalEquivalences F).1 hFI
+  have hEq := classifiesLargeCartesianFibration_universal.{u}.areEquivalentFunctors_edge g hG hF
+  have : InnerFibration p := classifiesLargeCartesianFibration_universal.{u}.1.innerFibration
+  have : (pullback p (edgeEndpointPoint g 0)).Quasicategory := quasicategory_of_innerFibration (pullback.snd p _)
+  have : (pullback p (edgeEndpointPoint g 1)).Quasicategory := quasicategory_of_innerFibration (pullback.snd p _)
+  have : A.1.Quasicategory := A.2
+  have : B.1.Quasicategory := B.2
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj A.1).Quasicategory := (quasicategory_ulift_iff _).2 A.2
+  have : ((SSet.uliftFunctor.{u + 2, u + 1}).obj B.1).Quasicategory := (quasicategory_ulift_iff _).2 B.2
+  exact categoricalEquivalences_of_equivalentFunctors hEq (categoricalEquivalences_uliftFunctor_map hFCat)
+
+/-- Matching of the inverse-image predicate and transport of equivalences across the coefficient comparison. -/
+private theorem lTopCoeffComparison_vertex_matching
     (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X)
     (h : (classifierCoefficientOver lTopOppositeClassifier.{u}
       ⟨X.op, @quasicategory_op _ hX.quasicategory⟩).left _⦋0⦌) :
@@ -1349,8 +1448,11 @@ private theorem isInverseImageCoeffVertex_lTopCoeffComparison_iff
     let w := categoricalClassifierVertex C
     let h₁ := (pullback.fst (simplicialOvercategoryProjection (SSet.const w :
         (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) lTopOppositeClassifier.{u}).app (op ⦋0⦌) h
-    isInverseImageCoeffVertex X ((lTopCoeffComparison X hX).left.app (op ⦋0⦌) h) ↔
-      isInverseImageOpEdge (overVertexEdge w h₁) := by
+    (isInverseImageCoeffVertex X ((lTopCoeffComparison X hX).left.app (op ⦋0⦌) h) ↔
+      isInverseImageOpEdge (overVertexEdge w h₁)) ∧
+    (IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (overVertexEdge w h₁)))) →
+      categoricalEquivalences (coefficientVertexFunctor rlp_lTopMarkedFibration.{u}
+        ((lTopCoeffComparison X hX).left.app (op ⦋0⦌) h))) := by
   intro C w h₁
   let B := catInfinity.{u + 1}.op
   let q := lTopOppositeClassifier.{u}
@@ -1587,14 +1689,33 @@ private theorem isInverseImageCoeffVertex_lTopCoeffComparison_iff
         hEdgeCart hgStar' hgStar
       have hEqG' := (AreEquivalentFunctors.of_areHomotopic hHomG).op
       exact ⟨hEqG'.preservesSmallColimits_iff.2 hCol, hEqG'.isLeftExact_iff.2 hLex⟩
-  rw [← hge_iff_h1, hge_iff_gStar]
-  exact ⟨fun ⟨h1, h2⟩ ↦ ⟨hEqOp.preservesSmallColimits_iff.1 h1, hEqOp.isLeftExact_iff.1 h2⟩,
-    fun ⟨h1, h2⟩ ↦ ⟨hEqOp.preservesSmallColimits_iff.2 h1, hEqOp.isLeftExact_iff.2 h2⟩⟩
+  constructor
+  · rw [← hge_iff_h1, hge_iff_gStar]
+    exact ⟨fun ⟨h1, h2⟩ ↦ ⟨hEqOp.preservesSmallColimits_iff.1 h1, hEqOp.isLeftExact_iff.1 h2⟩,
+      fun ⟨h1, h2⟩ ↦ ⟨hEqOp.preservesSmallColimits_iff.2 h1, hEqOp.isLeftExact_iff.2 h2⟩⟩
+  · intro hIso
+    have hgIso : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv g_e))) := by
+      rw [← hσ2]
+      apply (isIso_dualFace_iff_of_twoSimplex σSlice ?_).2
+      · rw [hσ1]
+        exact hIso
+      · rw [hσ0, Equiv.apply_symm_apply]
+        exact isIso_homMk_edgeMk'_id w
+    have hCatG : categoricalEquivalences gStar :=
+      categoricalEquivalences_associatedRight_universal_of_isIso g_e hgIso hgStar
+    exact (categoricalEquivalences_op_iff _).1
+      (categoricalEquivalences_of_equivalentFunctors hEqOp ((categoricalEquivalences_op_iff _).2 hCatG))
 
 /-! ### Assembling the `RightFibrationZigzag` over `LTopᵒᵖ` -/
 
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 500000 in
 /-- A fiberwise edge in `q^*(B_{/y})` has homotopic source and target edges in `B`. -/
-private theorem isInverseImageOpEdge_pullback_overcategory_fiber_edge
+private theorem property_overVertexEdge_pullback_overcategory_fiber_edge
+    (Pred : ((Δ[1] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op) → Prop)
+    (hPred : ∀ {x y : catInfinity.{u + 1}.op _⦋0⦌} (e₁ e₂ : catInfinity.{u + 1}.op.Edge x y),
+      HomotopyCategory.homMk e₁ = HomotopyCategory.homMk e₂ →
+      (Pred (SSet.yonedaEquiv.symm e₁.edge) ↔ Pred (SSet.yonedaEquiv.symm e₂.edge)))
     {S : SSet.{u + 2}} (q : S ⟶ catInfinity.{u + 1}.op) (y : catInfinity.{u + 1}.op _⦋0⦌)
     (e : (pullback (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) q) _⦋1⦌)
     (hDeg : (pullback.snd (simplicialOvercategoryProjection (SSet.const y)) q).app (op ⦋1⦌) e =
@@ -1602,9 +1723,9 @@ private theorem isInverseImageOpEdge_pullback_overcategory_fiber_edge
         ((pullback (simplicialOvercategoryProjection (SSet.const y)) q).σ 0
           ((pullback (simplicialOvercategoryProjection (SSet.const y)) q).δ 1 e))) :
     let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
-    isInverseImageOpEdge (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌)
+    Pred (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌)
         ((pullback π q).δ 1 e))) ↔
-      isInverseImageOpEdge (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌)
+      Pred (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌)
         ((pullback π q).δ 0 e))) := by
   intro π
   let B := catInfinity.{u + 1}.op
@@ -1716,7 +1837,46 @@ private theorem isInverseImageOpEdge_pullback_overcategory_fiber_edge
   have h0' : SSet.yonedaEquiv.symm ed0.edge = overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌) ((pullback π q).δ 0 e)) := by
     change SSet.yonedaEquiv.symm (SSet.yonedaEquiv _) = _; rw [Equiv.symm_apply_apply, hσ0]
   rw [← h1', ← h0']
-  exact isInverseImageOpEdge_iff_of_homMk_eq ed1 ed0 hHomEq
+  exact hPred ed1 ed0 hHomEq
+
+private theorem isInverseImageOpEdge_pullback_overcategory_fiber_edge
+    {S : SSet.{u + 2}} (q : S ⟶ catInfinity.{u + 1}.op) (y : catInfinity.{u + 1}.op _⦋0⦌)
+    (e : (pullback (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) q) _⦋1⦌)
+    (hDeg : (pullback.snd (simplicialOvercategoryProjection (SSet.const y)) q).app (op ⦋1⦌) e =
+      (pullback.snd (simplicialOvercategoryProjection (SSet.const y)) q).app (op ⦋1⦌)
+        ((pullback (simplicialOvercategoryProjection (SSet.const y)) q).σ 0
+          ((pullback (simplicialOvercategoryProjection (SSet.const y)) q).δ 1 e))) :
+    let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+    isInverseImageOpEdge (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌)
+        ((pullback π q).δ 1 e))) ↔
+      isInverseImageOpEdge (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌)
+        ((pullback π q).δ 0 e))) := by
+  exact property_overVertexEdge_pullback_overcategory_fiber_edge isInverseImageOpEdge
+    isInverseImageOpEdge_iff_of_homMk_eq q y e hDeg
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem isIso_mapped_overVertexEdge_pullback_overcategory_fiber_edge
+    {S : SSet.{u + 2}} (q : S ⟶ catInfinity.{u + 1}.op) (y : catInfinity.{u + 1}.op _⦋0⦌)
+    (e : (pullback (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) q) _⦋1⦌)
+    (hDeg : (pullback.snd (simplicialOvercategoryProjection (SSet.const y)) q).app (op ⦋1⦌) e =
+      (pullback.snd (simplicialOvercategoryProjection (SSet.const y)) q).app (op ⦋1⦌)
+        ((pullback (simplicialOvercategoryProjection (SSet.const y)) q).σ 0
+          ((pullback (simplicialOvercategoryProjection (SSet.const y)) q).δ 1 e))) :
+    let π := simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+    let J (a : (Δ[1] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op) :=
+      IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv a)))
+    J (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌) ((pullback π q).δ 1 e))) ↔
+      J (overVertexEdge y ((pullback.fst π q).app (op ⦋0⦌) ((pullback π q).δ 0 e))) := by
+  intro π J
+  apply property_overVertexEdge_pullback_overcategory_fiber_edge J _ q y e hDeg
+  intro x z f g h
+  let : catInfinity.{u + 1}.op.Quasicategory := quasicategory_op
+  have hE (r : catInfinity.{u + 1}.op.Edge x z) :
+      J (SSet.yonedaEquiv.symm r.edge) ↔ IsIso (HomotopyCategory.homMk r) := by
+    unfold J
+    rw [Equiv.apply_symm_apply]
+    exact ⟨isIso_homMk_of_edge_eq _ _ rfl, isIso_homMk_of_edge_eq _ _ rfl⟩
+  rw [hE f, hE g, h]
 
 /-- The opposite of a vertex-edge-determined subcomplex is edge-determined in the opposite. -/
 private def opSubcomplex {C : SSet.{v}} (A : C.Subcomplex) : C.op.Subcomplex :=
@@ -1995,6 +2155,18 @@ private def lTopRestrictedCoefficientSpanType (X : SSet.{u + 1}) (hX : IsInfinit
   RestrictedRightFibrationSpan (vertexRestrictionInclusion Q₁ Pred₁)
     (vertexRestrictionInclusion Q₃ (isInverseImageCoeffVertex X))
 
+private def LTopRestrictedCoefficientSpanIsoMatching (X : SSet.{u + 1})
+    (hX : IsInfinityTopos.{u, u + 1} X) (R : lTopRestrictedCoefficientSpanType X hX) : Prop :=
+  let q := lTopOppositeClassifier.{u}
+  let w := q.app (op ⦋0⦌) (lTopOpVertex X hX)
+  let π := simplicialOvercategoryProjection
+    (SSet.const w : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+  ∀ x : R.middle.left _⦋0⦌,
+    IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (overVertexEdge w
+      ((pullback.fst π q).app (op ⦋0⦌) (R.left.left.app (op ⦋0⦌) x)))))) →
+    categoricalEquivalences (coefficientVertexFunctor rlp_lTopMarkedFibration.{u}
+      (R.right.left.app (op ⦋0⦌) x))
+
 private def HasLTopRestrictedCoefficientPostcompAt (v : ((LTop.{u} : SSet.{u + 2}).op) _⦋0⦌) : Prop :=
   let S := (LTop.{u} : SSet.{u + 2}).op
   let B := catInfinity.{u + 1}.op
@@ -2018,7 +2190,7 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
     RightFibrationZigzag
       (Over.mk (simplicialOvercategoryProjection
         (SSet.const (lTopOpVertex X hX) : (Δ[0] : SSet.{u + 2}) ⟶ (LTop.{u} : SSet.{u + 2}).op)))
-      (Over.mk (lTopInverseImageCoeffProj X)) ∧ Nonempty (lTopRestrictedCoefficientSpanType X hX) ∧
+      (Over.mk (lTopInverseImageCoeffProj X)) ∧ (∃ R : lTopRestrictedCoefficientSpanType X hX, LTopRestrictedCoefficientSpanIsoMatching X hX R) ∧
       HasLTopRestrictedCoefficientPostcompAt (lTopOpVertex X hX) := by
   let S := (LTop.{u} : SSet.{u + 2}).op
   let B := catInfinity.{u + 1}.op
@@ -2212,10 +2384,11 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
     exists_vertexRestrictionMap hR_Q2 hR_Q3 (lTopCoeffComparison X hX)
       (rightFibrationPointwiseEquivalence_lTopCoeffComparison X hX)
       Pred₂ Pred₃ (isInverseImageCoeffVertex_fiber_edge X hX)
-      (fun h ↦ (isInverseImageCoeffVertex_lTopCoeffComparison_iff X hX h).symm)
+      (fun h ↦ (lTopCoeffComparison_vertex_matching X hX h).1.symm)
   have hZig23 : RightFibrationZigzag P₂ P₃ := .of_pointwise hR_P2 hR_P3 f₂₃ hf₂₃
   -- Bridge 2 uses the equivalence between the two opposite coefficient vertices.
-  have hZig12 : RightFibrationZigzag P₁ P₂ ∧ Nonempty (lTopRestrictedCoefficientSpanType X hX) := by
+  have hZig12 : RightFibrationZigzag P₁ P₂ ∧
+      ∃ R : lTopRestrictedCoefficientSpanType X hX, LTopRestrictedCoefficientSpanIsoMatching X hX R := by
     have hHomVert : AreHomotopic
         (SSet.const (q.app (op ⦋0⦌) vX) : (Δ[0] : SSet.{u + 2}) ⟶ B)
         (SSet.const wC) := by
@@ -2285,8 +2458,12 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
     let Pred₁₂ : Q₁₂.left _⦋0⦌ → Prop := fun h ↦
       Pred₁ (((Over.pullback q).map toSrc_B).left.app (op ⦋0⦌) h)
     have hMatch12 : ∀ h : Q₁₂.left _⦋0⦌,
-        Pred₁ (((Over.pullback q).map toSrc_B).left.app (op ⦋0⦌) h) ↔
-          Pred₂ (((Over.pullback q).map toTgt_B).left.app (op ⦋0⦌) h) := by
+        (Pred₁ (((Over.pullback q).map toSrc_B).left.app (op ⦋0⦌) h) ↔
+          Pred₂ (((Over.pullback q).map toTgt_B).left.app (op ⦋0⦌) h)) ∧
+        (IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (overVertexEdge (q.app (op ⦋0⦌) vX)
+          ((pullback.fst π₁_B q).app (op ⦋0⦌) (((Over.pullback q).map toSrc_B).left.app (op ⦋0⦌) h)))))) ↔
+          IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (overVertexEdge wC
+            ((pullback.fst π₂_B q).app (op ⦋0⦌) (((Over.pullback q).map toTgt_B).left.app (op ⦋0⦌) h))))))) := by
       intro h
       let u := (pullback.fst π_eX q).app (op ⦋0⦌) h
       let σ : (Δ[2] : SSet.{u + 2}) ⟶ B :=
@@ -2361,11 +2538,15 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
           (simplicialJoinStdIso 0 1).hom = _ at hNat
         rw [hNat]; change (simplicialJoinStdIso 0 0).hom ≫ stdSimplex.map (SimplexCategory.δ (1 : Fin 3)) = _
         congr 2; ext j; fin_cases j <;> rfl
-      change isInverseImageOpEdge _ ↔ isInverseImageOpEdge _
-      rw [← h2, ← h1]
-      refine isInverseImageOpEdge_iff_of_twoSimplex ?_
-      rw [h0]
-      exact (isIso_homMk_iff_nonempty_invStruct _).2 heXInv
+      have heXIso : IsIso (HomotopyCategory.homMk (Edge.mk' (SSet.yonedaEquiv (stdSimplex.δ (0 : Fin 3) ≫ σ)))) := by
+        rw [h0]
+        exact (isIso_homMk_iff_nonempty_invStruct _).2 heXInv
+      constructor
+      · change isInverseImageOpEdge _ ↔ isInverseImageOpEdge _
+        rw [← h2, ← h1]
+        exact isInverseImageOpEdge_iff_of_twoSimplex heXIso
+      · rw [← h2, ← h1]
+        exact isIso_dualFace_iff_of_twoSimplex σ heXIso
     let P₁₂ : Over S := Over.mk ((vertexSubcomplex Q₁₂.left Pred₁₂).ι ≫ Q₁₂.hom)
     have hR_P12 : rightFibrations P₁₂.hom := by
       refine rightFibrations_vertexSubcomplex_comp hR_Q12 fun e he ↦ ?_
@@ -2386,16 +2567,21 @@ private theorem rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_spa
     obtain ⟨f₂', hf₂', hc₂⟩ := exists_vertexRestrictionMap hR_Q12 hR_Q2
       f₂ hPW_tgt Pred₁₂ Pred₂
       (fun e hDeg ↦ isInverseImageOpEdge_pullback_overcategory_fiber_edge q _ e hDeg)
-      hMatch12
+      (fun h ↦ (hMatch12 h).1)
     refine ⟨(RightFibrationZigzag.of_pointwise hR_P12 hR_P1 f₁' hf₁').symm.trans
       (RightFibrationZigzag.of_pointwise hR_P12 hR_P2 f₂' hf₂'), ?_⟩
-    refine ⟨⟨Q₁₂, P₁₂, vertexRestrictionInclusion Q₁₂ Pred₁₂,
-      f₁, f₂ ≫ lTopCoeffComparison X hX, f₁', f₂' ≫ f₂₃,
-      hR_Q12, hR_P12, hR_P1, hPW_src, ?_, hf₁', ?_, hc₁, ?_⟩⟩
-    · exact rightFibrationPointwiseEquivalence_comp hR_Q12 hR_Q2 hR_Q3 hPW_tgt
-        (rightFibrationPointwiseEquivalence_lTopCoeffComparison X hX)
-    · exact rightFibrationPointwiseEquivalence_comp hR_P12 hR_P2 hR_P3 hf₂' hf₂₃
-    · rw [Category.assoc, hf₂₃_comm, ← Category.assoc, hc₂, Category.assoc]
+    let R : lTopRestrictedCoefficientSpanType X hX := by
+      refine ⟨Q₁₂, P₁₂, vertexRestrictionInclusion Q₁₂ Pred₁₂,
+        f₁, f₂ ≫ lTopCoeffComparison X hX, f₁', f₂' ≫ f₂₃,
+        hR_Q12, hR_P12, hR_P1, hPW_src, ?_, hf₁', ?_, hc₁, ?_⟩
+      · exact rightFibrationPointwiseEquivalence_comp hR_Q12 hR_Q2 hR_Q3 hPW_tgt
+          (rightFibrationPointwiseEquivalence_lTopCoeffComparison X hX)
+      · exact rightFibrationPointwiseEquivalence_comp hR_P12 hR_P2 hR_P3 hf₂' hf₂₃
+      · rw [Category.assoc, hf₂₃_comm, ← Category.assoc, hc₂, Category.assoc]
+    refine ⟨R, ?_⟩
+    intro h hIso
+    exact (lTopCoeffComparison_vertex_matching X hX (f₂.left.app (op ⦋0⦌) h)).2
+      ((hMatch12 h).2.1 hIso)
   -- Bridge 1: `P₀ ⟶ P₁` via `q : S ⟶ B`
   have hPost01 : HasLTopRestrictedCoefficientPostcompAt (lTopOpVertex X hX) := by
     let postQ : simplicialOvercategory (SSet.const vX : (Δ[0] : SSet.{u + 2}) ⟶ S) ⟶
