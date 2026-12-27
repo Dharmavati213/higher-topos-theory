@@ -58,8 +58,10 @@ private theorem finSetEdgeBangTwo_target_isFinal :
 
 /-- On `finSetNerve ⊗ finSetNerve` (which admits all finite limits) at `(2, 2) ∉ K`, the comma `T`
 is not a quasicategory, yet `@Yonoha`'s 3-step repair proves `wᵒᵖ : (Λ[2, 2])ᵒᵖ ⟶ Tᵒᵖ` is cofinal
-and recovers the pointwise pullback/product criterion for any functor `F`. -/
-example :
+and recovers the pointwise pullback/product criterion for any functor `F : finSetNerve ⊗ finSetNerve ⟶ E`. -/
+example (E : SSet.{0}) [E.Quasicategory] (F : finSetNerve.{0} ⊗ finSetNerve.{0} ⟶ E)
+    (hFinE : IsFinal E (((finSetEdgeBangTwo.{0} ⊗ₘ finSetEdgeBangTwo.{0}) ≫ F).app (op ⦋0⦌)
+      (squareShapeVertex 1 1))) :
     AdmitsFiniteColimits finSetNerve.{0}.op ∧
     ¬ (PointwiseKanExtension.relativeCoLink
         (productFinalBoundary finSetNerve.{0} finSetNerve.{0}).ι
@@ -67,10 +69,18 @@ example :
           (finSetNerve.{0} ⊗ finSetNerve.{0}) _⦋0⦌))).Quasicategory ∧
     IsCofinal (opFunctor.map
       (cospanToBoundaryComma finSetEdgeBangTwo.{0} finSetEdgeBangTwo.{0}
-        finSetEdgeBangTwo_target_isFinal finSetEdgeBangTwo_target_isFinal)) :=
+        finSetEdgeBangTwo_target_isFinal finSetEdgeBangTwo_target_isFinal)) ∧
+    (IsLimitDiagram (productSpanOfSquare ((finSetEdgeBangTwo.{0} ⊗ₘ finSetEdgeBangTwo.{0}) ≫ F)) ↔
+      IsLimitDiagram (PointwiseKanExtension.coLinkEvaluation
+        (productFinalBoundary finSetNerve.{0} finSetNerve.{0}).ι
+        (SSet.yonedaEquiv.symm
+          ((finSetEdgeBangTwo.{0} ⊗ₘ finSetEdgeBangTwo.{0}).app (op ⦋0⦌) (squareShapeVertex 0 0))) ≫ F)) :=
   ⟨admitsFiniteColimits_op_finSetNerve,
     not_quasicategory_boundaryComma_finSetNerve_two_two,
-    isCofinal_opFunctor_map_cospanToBoundaryComma _ _ _ _⟩
+    isCofinal_opFunctor_map_cospanToBoundaryComma _ _ _ _,
+    isLimitDiagram_productSpan_iff_isLimitDiagram_boundaryComma F
+      finSetEdgeBangTwo.{0} finSetEdgeBangTwo.{0}
+      finSetEdgeBangTwo_target_isFinal finSetEdgeBangTwo_target_isFinal hFinE⟩
 
 /-! ### 2. Non-monic collapse control on `C = D = Δ[0]` -/
 
@@ -110,7 +120,9 @@ example :
 
 /-! ### 3. Non-fullness, distinct mixed edges, non-quasicategory, and non-initiality on `finSetNerve` -/
 
-/-- Direct invocation of the concrete `FinSetSkel` erratum witnesses matching `#3732`. -/
+/-- Direct invocation of the concrete `FinSetSkel` erratum witnesses matching `#3732`, including
+non-initiality of the literal identity vertex `boundaryCommaIdVertex` at `(1, 2) ∈ K` (whose
+ambient projection in `(finSetNerve ⊗ finSetNerve)_{(1, 2)/}` is `simplicialUndercategoryIdVertex`). -/
 example :
     finSetMixedEdgeZero.{0} ≠ finSetMixedEdgeOne.{0} ∧
     SSet.yonedaEquiv finSetMixedEdgeZero.{0} ∉
@@ -120,12 +132,34 @@ example :
     (∀ P : ObjectProperty (finSetNerve.{0} ⊗ finSetNerve.{0}).HomotopyCategory,
       productFinalBoundary finSetNerve.{0} finSetNerve.{0} ≠
         fullSubcategory (finSetNerve.{0} ⊗ finSetNerve.{0}) P) ∧
-    ¬ (productFinalBoundary finSetNerve.{0} finSetNerve.{0} : SSet.{0}).Quasicategory :=
+    ¬ (productFinalBoundary finSetNerve.{0} finSetNerve.{0} : SSet.{0}).Quasicategory ∧
+    ¬ IsInitial
+      (PointwiseKanExtension.relativeCoLink
+        (productFinalBoundary finSetNerve.{0} finSetNerve.{0}).ι
+        (SSet.yonedaEquiv.symm ((finSetVertex 1, finSetVertex 2) :
+          (finSetNerve.{0} ⊗ finSetNerve.{0}) _⦋0⦌)))
+      (boundaryCommaIdVertex finSetVertex_one_two_mem_productFinalBoundary) ∧
+    (pullback.fst
+        (simplicialUndercategoryProjection
+          (SSet.yonedaEquiv.symm ((finSetVertex 1, finSetVertex 2) :
+            (finSetNerve.{0} ⊗ finSetNerve.{0}) _⦋0⦌)))
+        (productFinalBoundary finSetNerve.{0} finSetNerve.{0}).ι).app (op ⦋0⦌)
+      (boundaryCommaIdVertex finSetVertex_one_two_mem_productFinalBoundary) =
+      eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
+        (yonedaEquiv_symm_eq_const (X := finSetNerve.{0} ⊗ finSetNerve.{0})
+          ((finSetVertex 1, finSetVertex 2) :
+            (finSetNerve.{0} ⊗ finSetNerve.{0}) _⦋0⦌)).symm)
+        (simplicialUndercategoryIdVertex
+          (D := finSetNerve.{0} ⊗ finSetNerve.{0})
+          ((finSetVertex 1, finSetVertex 2) :
+            (finSetNerve.{0} ⊗ finSetNerve.{0}) _⦋0⦌)) :=
   ⟨finSetMixedEdgeZero_ne_finSetMixedEdgeOne,
     finSetMixedEdges_endpoints_mem_and_not_mem_productFinalBoundary.2.1,
     finSetMixedEdges_endpoints_mem_and_not_mem_productFinalBoundary.2.2,
     productFinalBoundary_finSetNerve_ne_fullSubcategory,
-    not_quasicategory_productFinalBoundary_finSetNerve⟩
+    not_quasicategory_productFinalBoundary_finSetNerve,
+    not_isInitial_idVertex_boundaryComma_finSetNerve_one_two,
+    boundaryCommaIdVertex_fst finSetVertex_one_two_mem_productFinalBoundary⟩
 
 /-! ### 4. Negative contrast: on the poset nerve `Δ[1]`, `productFinalBoundary Δ[1] Δ[1]` IS full -/
 

@@ -92,8 +92,10 @@ concerning [HTT Lemmas 7.3.3.4–7.3.3.5](https://www.math.ias.edu/~lurie/papers
   whose endpoints lie in `K = productFinalBoundary C D` but which does not lie in `K`, so
   `K ≠ fullSubcategory (C ⊗ D) P` for every `P` (blocking HTT Proposition 4.3.2.15 on `K`).
 - `not_quasicategory_productFinalBoundary`: `K` fails to fill an explicit inner horn `Λ[2, 1]`.
-- `not_isInitial_idVertex_boundaryComma`: at `x = (c₀, d) ∈ K`, the identity vertex `id_x` is
-  not initial in `K_{x/}`.
+- `boundaryCommaIdVertex`, `boundaryCommaIdVertex_fst`, `boundaryCommaIdVertex_coLinkProjection`,
+  `not_isInitial_idVertex_boundaryComma`: at `x = (c₀, d) ∈ K`, the literal identity vertex
+  `boundaryCommaIdVertex hx` (whose ambient projection in `(C ⊗ D)_{x/}` is
+  `simplicialUndercategoryIdVertex x`) is not initial in `K_{x/}`.
 - `not_quasicategory_boundaryComma`: for any composable `u : c' → c₀`, `f : c₀ → c` and
   `v : d' → d₀` (`c₀, d₀` final; `c, d'` non-final), the comma `T = K_{(c', d')/}` fails to fill
   an explicit inner horn `Λ[2, 1]` and is therefore not a quasicategory (blocking HTT
@@ -1809,62 +1811,89 @@ private theorem boundaryOneDesc_last {X : SSet.{u}} (x₀ x₁ : (Δ[0] : SSet.{
     (boundaryLastVertex.{u} 0).1) = SSet.yonedaEquiv x₁
   rw [h]; rfl
 
-/-- **Non-initiality of `id_x` in `K_{x/}` for `x = (c₀, d) ∈ K` (`@ochachacha`, Hub `#3732`).**
+/-- The literal identity vertex `id_x` inside the comma `T = K_{x/} = relativeCoLink K.ι x`
+for any boundary vertex `x ∈ K = productFinalBoundary C D`. Its first pullback projection into
+the ambient undercategory `(C ⊗ D)_{x/}` is the literal cast of `simplicialUndercategoryIdVertex x`
+(`boundaryCommaIdVertex_fst`), and its `coLinkProjection` target in `K` is `⟨x, hx⟩`
+(`boundaryCommaIdVertex_coLinkProjection`). -/
+def boundaryCommaIdVertex {C D : SSet.{u}} {x : (C ⊗ D) _⦋0⦌}
+    (hx : x ∈ (productFinalBoundary C D).obj (op ⦋0⦌)) :
+    (PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
+      (SSet.yonedaEquiv.symm x)) _⦋0⦌ :=
+  SSet.yonedaEquiv (pullback.lift
+    (SSet.const (eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
+      (yonedaEquiv_symm_eq_const x).symm) (simplicialUndercategoryIdVertex x)))
+    (SSet.yonedaEquiv.symm (⟨x, hx⟩ : (productFinalBoundary C D : SSet.{u}) _⦋0⦌))
+    (by
+      rw [simplicialUndercategoryProjection_homEquiv]
+      have h1 : (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm x) Δ[0]
+          (SSet.const (eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
+            (yonedaEquiv_symm_eq_const x).symm) (simplicialUndercategoryIdVertex x)))).val =
+          SSet.const x := by
+        have hcast : ∀ (p q : (Δ[0] : SSet.{u}) ⟶ C ⊗ D) (h : p = q)
+            (v : (simplicialUndercategory p) _⦋0⦌),
+            (simplicialUndercategoryHomEquiv q Δ[0]
+              (SSet.const (eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌) h) v))).val =
+              (simplicialUndercategoryHomEquiv p Δ[0] (SSet.const v)).val := by
+          rintro p _ rfl v; rfl
+        rw [hcast _ _ (yonedaEquiv_symm_eq_const x).symm (simplicialUndercategoryIdVertex x),
+          simplicialUndercategoryHomEquiv_pt_eq_vertexEquiv]
+        unfold simplicialUndercategoryIdVertex
+        rw [Equiv.apply_symm_apply]
+      rw [h1, SSet.comp_const]
+      apply SSet.yonedaEquiv.injective
+      rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]; rfl))
+
+/-- The ambient undercategory projection of `boundaryCommaIdVertex hx` is the literal identity
+vertex `simplicialUndercategoryIdVertex x` in `(C ⊗ D)_{x/}`. -/
+theorem boundaryCommaIdVertex_fst {C D : SSet.{u}} {x : (C ⊗ D) _⦋0⦌}
+    (hx : x ∈ (productFinalBoundary C D).obj (op ⦋0⦌)) :
+    (pullback.fst (simplicialUndercategoryProjection (SSet.yonedaEquiv.symm x))
+        (productFinalBoundary C D).ι).app (op ⦋0⦌) (boundaryCommaIdVertex hx) =
+      eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
+        (yonedaEquiv_symm_eq_const x).symm) (simplicialUndercategoryIdVertex x) := by
+  dsimp only [boundaryCommaIdVertex]
+  rw [← SSet.yonedaEquiv_comp, pullback.lift_fst, SSet.yonedaEquiv_const]
+
+/-- The `coLinkProjection` target of `boundaryCommaIdVertex hx` in `K = productFinalBoundary C D`
+is literally `⟨x, hx⟩`. -/
+theorem boundaryCommaIdVertex_coLinkProjection {C D : SSet.{u}} {x : (C ⊗ D) _⦋0⦌}
+    (hx : x ∈ (productFinalBoundary C D).obj (op ⦋0⦌)) :
+    (PointwiseKanExtension.coLinkProjection (productFinalBoundary C D).ι
+        (SSet.yonedaEquiv.symm x)).app (op ⦋0⦌) (boundaryCommaIdVertex hx) = ⟨x, hx⟩ := by
+  dsimp only [boundaryCommaIdVertex, PointwiseKanExtension.coLinkProjection]
+  rw [← SSet.yonedaEquiv_comp, pullback.lift_snd, Equiv.apply_symm_apply]
+
+/-- **Non-initiality of the literal identity vertex `id_x` in `K_{x/}` for `x = (c₀, d) ∈ K`
+(`@ochachacha`, Hub `#3732`).**
 With `f : c₀ → c` (`c₀` final, `c` non-final) and `g : d → d₀` (`d` non-final, `d₀` final), the
-identity vertex `id_{(c₀, d)}` lies in `T = K_{(c₀, d)/}`, yet the mixed edge `lift f g` defines a
-vertex of `T` with target `(c, d₀) ∈ K` that receives no 1-simplex from `id_{(c₀, d)}` inside `T`.
-Hence `id_{(c₀, d)}` is not initial in `T`. -/
+literal identity vertex `boundaryCommaIdVertex hx` lies in `T = K_{(c₀, d)/}`, yet the mixed edge
+`lift f g` defines a vertex of `T` with target `(c, d₀) ∈ K` that receives no 1-simplex from
+`boundaryCommaIdVertex hx` inside `T`. Hence `boundaryCommaIdVertex hx` is not initial in `T`. -/
 theorem not_isInitial_idVertex_boundaryComma {C D : SSet.{u}}
     (f : (Δ[1] : SSet.{u}) ⟶ C) (g : (Δ[1] : SSet.{u}) ⟶ D)
     (hf₀ : IsFinal C (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)))
     (hf₁ : ¬ IsFinal C (f.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)))
     (hg₀ : ¬ IsFinal D (g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)))
     (hg₁ : IsFinal D (g.app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1))) :
-    let x : (C ⊗ D) _⦋0⦌ := (lift f g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
-    let T := PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
-      (SSet.yonedaEquiv.symm x)
-    ∃ id_x : T _⦋0⦌,
-      (PointwiseKanExtension.coLinkProjection (productFinalBoundary C D).ι
-          (SSet.yonedaEquiv.symm x) ≫ (productFinalBoundary C D).ι).app (op ⦋0⦌) id_x = x ∧
-        ¬ IsInitial T id_x := by
-  intro x T
+    ¬ IsInitial
+      (PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
+        (SSet.yonedaEquiv.symm ((lift f g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0))))
+      (boundaryCommaIdVertex (mixedEdge_endpoints_mem_productFinalBoundary f g hf₀ hg₁).1) := by
+  intro hInit
+  let x : (C ⊗ D) _⦋0⦌ := (lift f g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)
+  let T := PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
+    (SSet.yonedaEquiv.symm x)
   have hx_mem : x ∈ (productFinalBoundary C D).obj (op ⦋0⦌) :=
     (mixedEdge_endpoints_mem_productFinalBoundary f g hf₀ hg₁).1
   let xSub : (productFinalBoundary C D : SSet.{u}) _⦋0⦌ := ⟨x, hx_mem⟩
-  let id_amb : (Δ[0] : SSet.{u}) ⟶ simplicialUndercategory (SSet.yonedaEquiv.symm x) :=
-    SSet.const (eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌)
-      (yonedaEquiv_symm_eq_const x).symm) (simplicialUndercategoryIdVertex x))
-  have hid_proj : id_amb ≫ simplicialUndercategoryProjection (SSet.yonedaEquiv.symm x) =
-      SSet.yonedaEquiv.symm xSub ≫ (productFinalBoundary C D).ι := by
-    rw [simplicialUndercategoryProjection_homEquiv]
-    have h1 : (simplicialUndercategoryHomEquiv (SSet.yonedaEquiv.symm x) Δ[0] id_amb).val =
-        SSet.const x := by
-      have hcast : ∀ (p q : (Δ[0] : SSet.{u}) ⟶ C ⊗ D) (h : p = q)
-          (v : (simplicialUndercategory p) _⦋0⦌),
-          (simplicialUndercategoryHomEquiv q Δ[0]
-            (SSet.const (eqToHom (congrArg (fun m ↦ (simplicialUndercategory m) _⦋0⦌) h) v))).val =
-            (simplicialUndercategoryHomEquiv p Δ[0] (SSet.const v)).val := by
-        rintro p _ rfl v; rfl
-      rw [hcast _ _ (yonedaEquiv_symm_eq_const x).symm (simplicialUndercategoryIdVertex x),
-        simplicialUndercategoryHomEquiv_pt_eq_vertexEquiv]
-      unfold simplicialUndercategoryIdVertex
-      rw [Equiv.apply_symm_apply]
-    rw [h1, SSet.comp_const]
+  let id_x : T _⦋0⦌ := boundaryCommaIdVertex hx_mem
+  let id_pt : (Δ[0] : SSet.{u}) ⟶ T := SSet.yonedaEquiv.symm id_x
+  have hid_pt_snd : id_pt ≫ PointwiseKanExtension.coLinkProjection (productFinalBoundary C D).ι
+      (SSet.yonedaEquiv.symm x) = SSet.yonedaEquiv.symm xSub := by
     apply SSet.yonedaEquiv.injective
-    rw [SSet.yonedaEquiv_const, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]; rfl
-  let id_pt : (Δ[0] : SSet.{u}) ⟶ T :=
-    pullback.lift id_amb (SSet.yonedaEquiv.symm xSub) hid_proj
-  let id_x : T _⦋0⦌ := SSet.yonedaEquiv id_pt
-  have hid_x_proj : (PointwiseKanExtension.coLinkProjection (productFinalBoundary C D).ι
-      (SSet.yonedaEquiv.symm x) ≫ (productFinalBoundary C D).ι).app (op ⦋0⦌) id_x = x := by
-    have h1 := congrArg SSet.yonedaEquiv (show id_pt ≫
-        PointwiseKanExtension.coLinkProjection (productFinalBoundary C D).ι
-          (SSet.yonedaEquiv.symm x) ≫ (productFinalBoundary C D).ι =
-        SSet.yonedaEquiv.symm xSub ≫ (productFinalBoundary C D).ι by
-      rw [← Category.assoc, pullback.lift_snd])
-    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply] at h1
-    exact h1
-  refine ⟨id_x, hid_x_proj, fun hInit ↦ ?_⟩
+    rw [SSet.yonedaEquiv_comp, Equiv.apply_symm_apply, Equiv.apply_symm_apply]
+    exact boundaryCommaIdVertex_coLinkProjection hx_mem
   let y : (C ⊗ D) _⦋0⦌ := (lift f g).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)
   have hy_mem : y ∈ (productFinalBoundary C D).obj (op ⦋0⦌) :=
     (mixedEdge_endpoints_mem_productFinalBoundary f g hf₀ hg₁).2
@@ -1881,7 +1910,9 @@ theorem not_isInitial_idVertex_boundaryComma {C D : SSet.{u}}
   let w_pt : (Δ[0] : SSet.{u}) ⟶ T :=
     pullback.lift w_amb (SSet.yonedaEquiv.symm ySub) hw_proj
   let bdy : (SSet.boundary 1 : SSet.{u}) ⟶ T := boundaryOneDesc id_pt w_pt
-  obtain ⟨α, hα⟩ := (isInitial_iff_boundary.1 hInit) 0 bdy (boundaryOneDesc_first id_pt w_pt)
+  have hbdy0 : bdy.app (op ⦋0⦌) (boundaryFirstVertex 0) = id_x :=
+    (boundaryOneDesc_first id_pt w_pt).trans (Equiv.apply_symm_apply _ _)
+  obtain ⟨α, hα⟩ := (isInitial_iff_boundary.1 hInit) 0 bdy hbdy0
   let eK : (Δ[1] : SSet.{u}) ⟶ (productFinalBoundary C D : SSet.{u}) :=
     α ≫ PointwiseKanExtension.coLinkProjection (productFinalBoundary C D).ι (SSet.yonedaEquiv.symm x)
   have heK_mem : SSet.yonedaEquiv (eK ≫ (productFinalBoundary C D).ι) ∈
@@ -1938,9 +1969,7 @@ theorem not_isInitial_idVertex_boundaryComma {C D : SSet.{u}}
       have h1 : stdSimplex.δ (1 : Fin 2) ≫ eK ≫ (productFinalBoundary C D).ι =
           SSet.yonedaEquiv.symm xSub ≫ (productFinalBoundary C D).ι := by
         dsimp only [eK]
-        rw [← Category.assoc, ← Category.assoc, hα_δ1, Category.assoc]
-        dsimp only [id_pt]
-        rw [← Category.assoc, pullback.lift_snd]
+        rw [← Category.assoc, ← Category.assoc, hα_δ1, hid_pt_snd]
       have h2 := congrArg (fun m ↦ SSet.yonedaEquiv (m ≫ snd C D)) h1
       rw [Category.assoc, Category.assoc, Category.assoc] at h2
       refine h2.trans ?_
@@ -2571,19 +2600,27 @@ theorem not_quasicategory_boundaryComma_finSetNerve_two_two :
     Prod.ext (finSetEdge_app_zero _) (finSetEdge_app_zero _)
   rwa [hx] at h
 
+/-- The vertex `(1, 2)` lies in `K = productFinalBoundary finSetNerve finSetNerve`. -/
+theorem finSetVertex_one_two_mem_productFinalBoundary :
+    ((finSetVertex 1, finSetVertex 2) : (finSetNerve.{u} ⊗ finSetNerve.{u}) _⦋0⦌) ∈
+      (productFinalBoundary finSetNerve.{u} finSetNerve.{u}).obj (op ⦋0⦌) := by
+  rw [mem_productFinalBoundary_obj_iff]
+  left
+  rw [mem_fullSubcategory_obj_zero, stronglyFinal_iff_isFinal]
+  exact isFinal_finSetNerve_one
+
 /-- **Concrete non-initiality witness at `(1, 2) ∈ K` (`@ochachacha`, Hub `#3732`).**
-At the boundary vertex `(1, 2) ∈ K`, the identity vertex `id_{(1, 2)}` is not initial in
+At the boundary vertex `(1, 2) ∈ K`, the literal identity vertex
+`boundaryCommaIdVertex finSetVertex_one_two_mem_productFinalBoundary` (whose ambient undercategory
+projection is `simplicialUndercategoryIdVertex (finSetVertex 1, finSetVertex 2)`) is not initial in
 `K_{(1, 2)/}`. -/
 theorem not_isInitial_idVertex_boundaryComma_finSetNerve_one_two :
-    let x : (finSetNerve.{u} ⊗ finSetNerve.{u}) _⦋0⦌ := (finSetVertex 1, finSetVertex 2)
-    let T := PointwiseKanExtension.relativeCoLink
-      (productFinalBoundary finSetNerve.{u} finSetNerve.{u}).ι (SSet.yonedaEquiv.symm x)
-    ∃ id_x : T _⦋0⦌,
-      (PointwiseKanExtension.coLinkProjection
-          (productFinalBoundary finSetNerve.{u} finSetNerve.{u}).ι
-          (SSet.yonedaEquiv.symm x) ≫
-        (productFinalBoundary finSetNerve.{u} finSetNerve.{u}).ι).app (op ⦋0⦌) id_x = x ∧
-      ¬ IsInitial T id_x := by
+    ¬ IsInitial
+      (PointwiseKanExtension.relativeCoLink
+        (productFinalBoundary finSetNerve.{u} finSetNerve.{u}).ι
+        (SSet.yonedaEquiv.symm ((finSetVertex 1, finSetVertex 2) :
+          (finSetNerve.{u} ⊗ finSetNerve.{u}) _⦋0⦌)))
+      (boundaryCommaIdVertex finSetVertex_one_two_mem_productFinalBoundary) := by
   have h := not_isInitial_idVertex_boundaryComma finSetEdgeConstZero.{u} finSetEdgeBangTwo.{u}
     (by rw [finSetEdgeConstZero, finSetEdge_app_zero]; exact isFinal_finSetNerve_one)
     (by rw [finSetEdgeConstZero, finSetEdge_app_one]; exact not_isFinal_finSetNerve_two)
@@ -2594,53 +2631,51 @@ theorem not_isInitial_idVertex_boundaryComma_finSetNerve_one_two :
       ((finSetVertex 1, finSetVertex 2) : (finSetNerve.{u} ⊗ finSetNerve.{u}) _⦋0⦌) :=
     Prod.ext (finSetEdge_app_zero _) (finSetEdge_app_zero _)
   revert h
+  generalize hmem :
+    (mixedEdge_endpoints_mem_productFinalBoundary finSetEdgeConstZero.{u} finSetEdgeBangTwo.{u}
+      (by rw [finSetEdgeConstZero, finSetEdge_app_zero]; exact isFinal_finSetNerve_one)
+      (by rw [finSetEdgeBangTwo, finSetEdge_app_one]; exact isFinal_finSetNerve_one)).1 = hm
+  clear hmem
   generalize (lift finSetEdgeConstZero.{u} finSetEdgeBangTwo.{u}).app (op ⦋0⦌)
-      (stdSimplex.obj₀Equiv.symm 0) = y at hx
+      (stdSimplex.obj₀Equiv.symm 0) = y at hx hm
   subst hx
   exact id
 
 /-- **Packaged Hub `#3732` erratum witness.**
 There exist small quasicategories `C, D : SSet.{u}` admitting all finite limits (satisfying all
 hypotheses of HTT Lemmas 7.3.3.4 and 7.3.3.5), a non-boundary vertex `x ∉ K`, and a boundary
-vertex `y ∈ K` such that:
+vertex `y ∈ K` (`hy`) such that:
 1. `K = productFinalBoundary C D` is not a full subcategory of `C ⊗ D` (blocking Prop. 4.3.2.15),
 2. `K` is not a quasicategory,
 3. the literal pointwise Kan-extension comma `T_x = K_{x/}` is not a quasicategory (blocking
    Theorem 4.1.3.1 on `T_x`), and
-4. the identity vertex `id_y` is not initial in `T_y = K_{y/}`. -/
+4. the literal identity vertex `boundaryCommaIdVertex hy` (projecting to
+   `simplicialUndercategoryIdVertex y` in `(C ⊗ D)_{y/}`) is not initial in `T_y = K_{y/}`. -/
 theorem exists_admitsFiniteLimits_productFinalBoundary_not_full_and_comma_not_quasicategory :
     ∃ (C D : SSet.{u}) (_ : C.Quasicategory) (_ : D.Quasicategory)
-      (x y : (C ⊗ D) _⦋0⦌),
+      (x y : (C ⊗ D) _⦋0⦌) (hy : y ∈ (productFinalBoundary C D).obj (op ⦋0⦌)),
       AdmitsFiniteColimits C.op ∧ AdmitsFiniteColimits D.op ∧
       x ∉ (productFinalBoundary C D).obj (op ⦋0⦌) ∧
-      y ∈ (productFinalBoundary C D).obj (op ⦋0⦌) ∧
       (∀ P : ObjectProperty (C ⊗ D).HomotopyCategory,
         productFinalBoundary C D ≠ fullSubcategory (C ⊗ D) P) ∧
       ¬ (productFinalBoundary C D : SSet.{u}).Quasicategory ∧
       ¬ (PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
           (SSet.yonedaEquiv.symm x)).Quasicategory ∧
-      (∃ id_y : (PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
-          (SSet.yonedaEquiv.symm y)) _⦋0⦌,
-        (PointwiseKanExtension.coLinkProjection (productFinalBoundary C D).ι
-            (SSet.yonedaEquiv.symm y) ≫ (productFinalBoundary C D).ι).app (op ⦋0⦌) id_y = y ∧
-        ¬ IsInitial (PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
-            (SSet.yonedaEquiv.symm y)) id_y) := by
+      ¬ IsInitial (PointwiseKanExtension.relativeCoLink (productFinalBoundary C D).ι
+          (SSet.yonedaEquiv.symm y)) (boundaryCommaIdVertex hy) := by
   refine ⟨finSetNerve.{u}, finSetNerve.{u}, inferInstance, inferInstance,
     ((finSetVertex 2, finSetVertex 2) : (finSetNerve.{u} ⊗ finSetNerve.{u}) _⦋0⦌),
     ((finSetVertex 1, finSetVertex 2) : (finSetNerve.{u} ⊗ finSetNerve.{u}) _⦋0⦌),
-    admitsFiniteColimits_op_finSetNerve, admitsFiniteColimits_op_finSetNerve, ?_, ?_,
+    finSetVertex_one_two_mem_productFinalBoundary,
+    admitsFiniteColimits_op_finSetNerve, admitsFiniteColimits_op_finSetNerve, ?_,
     productFinalBoundary_finSetNerve_ne_fullSubcategory,
     not_quasicategory_productFinalBoundary_finSetNerve,
     not_quasicategory_boundaryComma_finSetNerve_two_two,
     not_isInitial_idVertex_boundaryComma_finSetNerve_one_two⟩
-  · rw [mem_productFinalBoundary_obj_iff]
-    rintro (h | h) <;>
-    · rw [mem_fullSubcategory_obj_zero, stronglyFinal_iff_isFinal] at h
-      exact not_isFinal_finSetNerve_two h
-  · rw [mem_productFinalBoundary_obj_iff]
-    left
-    rw [mem_fullSubcategory_obj_zero, stronglyFinal_iff_isFinal]
-    exact isFinal_finSetNerve_one
+  rw [mem_productFinalBoundary_obj_iff]
+  rintro (h | h) <;>
+  · rw [mem_fullSubcategory_obj_zero, stronglyFinal_iff_isFinal] at h
+    exact not_isFinal_finSetNerve_two h
 
 end ConcreteFinSetWitness
 

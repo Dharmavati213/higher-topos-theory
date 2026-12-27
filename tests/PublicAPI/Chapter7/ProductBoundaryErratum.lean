@@ -37,6 +37,9 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProductBoundaryErratum.mixedEdge_not_mem_productFinalBoundary,
     ``HigherToposTheory.ProductBoundaryErratum.productFinalBoundary_ne_fullSubcategory,
     ``HigherToposTheory.ProductBoundaryErratum.not_quasicategory_productFinalBoundary,
+    ``HigherToposTheory.ProductBoundaryErratum.boundaryCommaIdVertex,
+    ``HigherToposTheory.ProductBoundaryErratum.boundaryCommaIdVertex_fst,
+    ``HigherToposTheory.ProductBoundaryErratum.boundaryCommaIdVertex_coLinkProjection,
     ``HigherToposTheory.ProductBoundaryErratum.not_isInitial_idVertex_boundaryComma,
     ``HigherToposTheory.ProductBoundaryErratum.not_quasicategory_boundaryComma,
     ``HigherToposTheory.ProductBoundaryErratum.admitsFiniteColimits_op_nerve_of_hasTerminal_hasPullbacks,
@@ -62,5 +65,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.ProductBoundaryErratum.productFinalBoundary_finSetNerve_ne_fullSubcategory,
     ``HigherToposTheory.ProductBoundaryErratum.not_quasicategory_productFinalBoundary_finSetNerve,
     ``HigherToposTheory.ProductBoundaryErratum.not_quasicategory_boundaryComma_finSetNerve_two_two,
+    ``HigherToposTheory.ProductBoundaryErratum.finSetVertex_one_two_mem_productFinalBoundary,
     ``HigherToposTheory.ProductBoundaryErratum.not_isInitial_idVertex_boundaryComma_finSetNerve_one_two,
     ``HigherToposTheory.ProductBoundaryErratum.exists_admitsFiniteLimits_productFinalBoundary_not_full_and_comma_not_quasicategory]
