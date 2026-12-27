@@ -353,33 +353,46 @@ private theorem uncurry_graph_initial {A E : SSet.{u}} (t : (Δ[2] : SSet.{u}) �
   rw [hu, ← Category.assoc]
   rw [show v ≫ fst A (Δ[0] : SSet.{u}) = 𝟙 A from lift_fst _ _, Category.id_comp]
 
-/-- On the full family of maps of spaces, the graph gives a vertical section
-of the actual pullback with base the source and coefficient the target. -/
-theorem exists_actualSliceGraphSections :
+/-- The far endpoint of the vertical edge in the graph triangle is the
+first endpoint of the specified Cartesian pullback cylinder, restricted
+along its bivariate parameter. -/
+theorem actualSliceGraphTriangle_target {A B E : SSet.{u}}
+    (l : (Δ[1] : SSet.{u}) ⟶ (ihom B).obj E)
+    (r : A ⟶ B) (t : (Δ[2] : SSet.{u}) ⟶ (ihom A).obj E)
+    (h : stdSimplex.δ 0 ≫ t = l ≫ (pre r).app E) :
+    SSet.ι₁ ≫ uncurry (stdSimplex.δ 2 ≫ t) = r ≫ SSet.ι₀ ≫ uncurry l := by
+  rw [graphMiddle_eq t, h, uncurry_pre_app, ← Category.assoc, SSet.ι₀_comp, Category.assoc]
+
+/-- Construct the graph triangle for specified terminal-arrow and Cartesian
+pullback families. These witnesses also determine the fixed-coefficient
+inverse-image functors. -/
+theorem exists_actualSliceGraphTriangle :
     let C := spaces.{u}
     let E := (ihom (Δ[1] : SSet.{u + 1})).obj C
     let p := targetEval C
     let q := (ihom E).map p
     let a := arrowEndpoint C 0
     let r := lift a p
-    ∃ (j : C ⟶ E) (l : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (C ⊗ C)).obj E)
-        (t : (Δ[2] : SSet.{u + 1}) ⟶ (ihom E).obj E),
-      j ≫ a = 𝟙 C ∧ j ≫ p = SSet.const (spaces.ofKan onePointSpace.{u}) ∧
-      l ≫ (ihom (C ⊗ C)).map p = swapFamily (fst C C ≫ j) ∧
-      IsCartesianEdge ((ihom (C ⊗ C)).map p) l ∧
-      stdSimplex.δ 0 ≫ t = l ≫ (pre r).app E ∧
-      stdSimplex.δ 1 ≫ t = curry (actualSliceGraphCylinder j (𝟙 E)) ∧
-      (stdSimplex.δ 1 ≫ t) ≫ (ihom E).map a = swapFamily (𝟙 E) ∧
-      stdSimplex.δ 2 ≫ t ≫ q = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint a ∧
-      SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t) = a ≫ curry (snd (Δ[1] : SSet.{u + 1}) C) ∧
-      (∀ (f : (Δ[1] : SSet.{u + 1}) ⟶ E),
-        IsCartesianEdge p (f ≫ SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t))) ∧
-      (∀ (K : C _⦋0⦌) (f : (Δ[1] : SSet.{u + 1}) ⟶ E),
-        f ≫ p = SSet.const K →
-        IsCartesianEdge p (f ≫ SSet.ι₁ ≫ uncurry (stdSimplex.δ 2 ≫ t))) := by
-  intro C E p q a r
-  obtain ⟨j, l, t₀, hj₀, hj₁, hl₀, hlq, hl, hcart, ht⟩ :=
-    exists_coherentActualSliceCoefficientSection.{u}
+    ∀ (j : C ⟶ E) (l : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (C ⊗ C)).obj E),
+      j ≫ a = 𝟙 C →
+      j ≫ p = SSet.const (spaces.ofKan onePointSpace.{u}) →
+      stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd C C ≫ j) →
+      l ≫ (ihom (C ⊗ C)).map p = swapFamily (fst C C ≫ j) →
+      IsCartesianEdge ((ihom (C ⊗ C)).map p) l →
+      (∀ (k : C _⦋0⦌) (f : (Δ[1] : SSet.{u + 1}) ⟶ C),
+        IsCartesianEdge p (lift f (SSet.const k) ≫ SSet.ι₀ ≫ uncurry l)) →
+      ∃ t : (Δ[2] : SSet.{u + 1}) ⟶ (ihom E).obj E,
+        stdSimplex.δ 0 ≫ t = l ≫ (pre r).app E ∧
+        stdSimplex.δ 1 ≫ t = curry (actualSliceGraphCylinder j (𝟙 E)) ∧
+        (stdSimplex.δ 1 ≫ t) ≫ (ihom E).map a = swapFamily (𝟙 E) ∧
+        stdSimplex.δ 2 ≫ t ≫ q = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint a ∧
+        SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t) = a ≫ curry (snd (Δ[1] : SSet.{u + 1}) C) ∧
+        (∀ f : (Δ[1] : SSet.{u + 1}) ⟶ E,
+          IsCartesianEdge p (f ≫ SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t))) ∧
+        (∀ (K : C _⦋0⦌) (f : (Δ[1] : SSet.{u + 1}) ⟶ E),
+          f ≫ p = SSet.const K →
+          IsCartesianEdge p (f ≫ SSet.ι₁ ≫ uncurry (stdSimplex.δ 2 ≫ t))) := by
+  intro C E p q a r j l hj₀ hj₁ hl₀ hlq hl hcart
   let A := C ⊗ C
   let lp := l ≫ (pre r).app E
   let h := curry (actualSliceGraphCylinder j (𝟙 E))
@@ -449,7 +462,7 @@ theorem exists_actualSliceGraphSections :
   have hInitial : SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t) = a ≫ sliceIdentityArrows C := by
     apply uncurry_graph_initial
     rw [ht₁, hh₀]
-  refine ⟨j, l, t, hj₀, hj₁, hlq, hl, ht₀, ht₁, ?_, ?_, hInitial, ?_, ?_⟩
+  refine ⟨t, ht₀, ht₁, ?_, ?_, hInitial, ?_, ?_⟩
   · rw [ht₁]
     apply uncurry_injective
     change uncurry (curry (actualSliceGraphCylinder j (𝟙 E)) ≫ (ihom E).map (arrowEndpoint C 0)) = _
@@ -462,15 +475,41 @@ theorem exists_actualSliceGraphSections :
     rw [← Category.assoc, sliceIdentityArrows, uncurry_natural_left, uncurry_curry, whiskerLeft_snd]
     exact isPullbackSquare_snd_comp _
   · intro K f hf
-    have hpre : SSet.ι₀ ≫ uncurry (l ≫ (pre r).app E) = r ≫ SSet.ι₀ ≫ uncurry l := by
-      rw [uncurry_pre_app, ← Category.assoc, SSet.ι₀_comp, Category.assoc]
     have hf' : f ≫ r = lift (f ≫ a) (SSet.const K) := by
       change f ≫ lift a p = _
       rw [CartesianMonoidalCategory.comp_lift, hf]
-    rw [graphMiddle_eq t, ht₀]
-    change IsCartesianEdge p (f ≫ SSet.ι₀ ≫ uncurry (l ≫ (pre r).app E))
-    rw [hpre, ← Category.assoc f r, hf']
+    rw [actualSliceGraphTriangle_target l r t ht₀, ← Category.assoc f r, hf']
     exact hcart K (f ≫ a)
+
+/-- On the full family of maps of spaces, the graph gives a vertical section
+of the actual pullback with base the source and coefficient the target. -/
+theorem exists_actualSliceGraphSections :
+    let C := spaces.{u}
+    let E := (ihom (Δ[1] : SSet.{u + 1})).obj C
+    let p := targetEval C
+    let q := (ihom E).map p
+    let a := arrowEndpoint C 0
+    let r := lift a p
+    ∃ (j : C ⟶ E) (l : (Δ[1] : SSet.{u + 1}) ⟶ (ihom (C ⊗ C)).obj E)
+        (t : (Δ[2] : SSet.{u + 1}) ⟶ (ihom E).obj E),
+      j ≫ a = 𝟙 C ∧ j ≫ p = SSet.const (spaces.ofKan onePointSpace.{u}) ∧
+      l ≫ (ihom (C ⊗ C)).map p = swapFamily (fst C C ≫ j) ∧
+      IsCartesianEdge ((ihom (C ⊗ C)).map p) l ∧
+      stdSimplex.δ 0 ≫ t = l ≫ (pre r).app E ∧
+      stdSimplex.δ 1 ≫ t = curry (actualSliceGraphCylinder j (𝟙 E)) ∧
+      (stdSimplex.δ 1 ≫ t) ≫ (ihom E).map a = swapFamily (𝟙 E) ∧
+      stdSimplex.δ 2 ≫ t ≫ q = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint a ∧
+      SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t) = a ≫ curry (snd (Δ[1] : SSet.{u + 1}) C) ∧
+      (∀ (f : (Δ[1] : SSet.{u + 1}) ⟶ E),
+        IsCartesianEdge p (f ≫ SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t))) ∧
+      (∀ (K : C _⦋0⦌) (f : (Δ[1] : SSet.{u + 1}) ⟶ E),
+        f ≫ p = SSet.const K →
+        IsCartesianEdge p (f ≫ SSet.ι₁ ≫ uncurry (stdSimplex.δ 2 ≫ t))) := by
+  intro C E p q a r
+  obtain ⟨j, l, t₀, hj₀, hj₁, hl₀, hlq, hl, hcart, ht⟩ :=
+    exists_coherentActualSliceCoefficientSection.{u}
+  obtain ⟨t, ht⟩ := exists_actualSliceGraphTriangle.{u} j l hj₀ hj₁ hl₀ hlq hl hcart
+  exact ⟨j, l, t, hj₀, hj₁, hlq, hl, ht⟩
 
 end
 end HigherToposTheory.ToposShape
