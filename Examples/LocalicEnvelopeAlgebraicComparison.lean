@@ -29,15 +29,30 @@ Concrete positive and negative witnesses exercising
    `exists_nLocalicEnvelopePushforward` to the `3`-topos `τ≤2 𝒮` to produce a `2`-localic `3`-topos
    `Y` (`IsNLocalic 2 3 Y`) and a unique-up-to-homotopy geometric pushforward `τ≤2 𝒮 ⟶ Y` inducing
    an equivalence on `1`-truncated objects.
-4. **Concrete `k = 2` groupoid-level positive and negative witnesses in `B2Z2Grpd.{0}`**:
+4. **Concrete `k = 2` strict ordinary groupoid-model witnesses and mapping-groupoid /
+   homotopy-quotient comparison in `B2Z2Grpd.{0}`** (following `@u9lyfish`'s analysis on
+   Hub `#4724`:
+   https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4724#issuecomment-8123987883):
    - Positive discrete witness `discreteBoolB2Z2`: the discrete 2-object groupoid `Discrete Bool`
      with trivial `2`-action satisfies `IsDiscreteB2Z2`, `IsTrivial2Action`, and belongs to
      `b2Z2ImageObjects`.
    - Non-single-object moving negative witness `boolTimesBZ2Gerbe`: the 2-component groupoid
      `Discrete Bool × Z2Star` equipped with the nontrivial central involution `(𝟙, z2Gen)`
      has two distinct objects, no `2`-fixed points, and lies outside `b2Z2ImageObjects` (alongside
-     `bZ2Gerbe`), separating `B²(ℤ/2ℤ)` from `Grpd` even though the two have equivalent discrete
-     subcategories (`discreteEquivalence_b2Z2_grpd`).
+     `bZ2Gerbe`), separating `B²(ℤ/2ℤ)` from `Grpd` in the strict ordinary model.
+   - Strict ordinary separating test: `discreteToIndiscreteBool` is both `Mono` and `Epi` yet not
+     `IsIso` in `DiscreteGroupoidProperty.FullSubcategory`, and the naturally isomorphic point
+     equivalences `indiscretePointFalse`, `indiscretePointTrue` have strict pullbacks `1` vs `∅`.
+   - Homotopy-quotient equivalences with `Type u` (`discreteGroupoidNatIsoQuotientEquivType`,
+     `discreteB2Z2NatIsoQuotientEquivType`, `discreteQuotientEquivalence_b2Z2_grpd_comm`),
+     single-probe mapping-groupoid detection (`bZ2GerbeMappingGroupoidEquiv`,
+     `isDiscreteB2Z2_iff_isDiscrete_bZ2GerbeMappingGroupoid`), lifted adjunction mapping-groupoid
+     equivalences (`killTrivial2MappingGroupoidEquiv`, `trivialFixed2MappingGroupoidEquiv`,
+     `trivial2ActionMappingGroupoidEquiv`), equivariant-equivalence survival of the gerbe
+     obstruction (`not_equivariantEquiv_trivial2Action_bZ2Gerbe`), and central-involution
+     whiskering / conditional homotopy-(co)cone closure (`whiskerRight_centralInvolutionEnd_eq_id`,
+     `whiskerLeft_centralInvolutionEnd_eq_id`, `isTrivial2Action_of_coneLegs_detect_modifications`,
+     `isTrivial2Action_of_coconeLegs_detect_modifications`).
    - ∞-topos étale contrast via `isAlgebraic_of_isEtale_contrast`.
 -/
 
@@ -185,9 +200,10 @@ theorem boolTimesBZ2Gerbe_not_mem_image :
   intro h
   exact z2Gen_ne_one (congrArg Prod.snd (h (Discrete.mk false, Z2Star.star)))
 
-/-- Combined `k = 2` groupoid-level summary witness in universe `0`: fully faithful inverse image
-inducing an equivalence on discrete objects, reaching `discreteBoolB2Z2` while omitting both
-`bZ2Gerbe` and the 2-component gerbe `boolTimesBZ2Gerbe`. -/
+/-- Combined strict ordinary `1`-categorical `k = 2` groupoid-model summary witness in universe
+`0`: fully faithful inverse image inducing an equivalence on strict ordinary discrete objects,
+reaching `discreteBoolB2Z2` while omitting both `bZ2Gerbe` and the 2-component gerbe
+`boolTimesBZ2Gerbe`. -/
 example :
     trivial2ActionFunctor.{0}.Full ∧
     trivial2ActionFunctor.{0}.Faithful ∧
@@ -207,9 +223,70 @@ example :
    not_essSurj_trivial2ActionFunctor,
    not_isEquivalence_fixed2PointsFunctor⟩
 
+/-- Strict ordinary separating test witness at symbolic universe `u`: `discreteToIndiscreteBool` is
+both `Mono` and `Epi` yet not `IsIso`, and the naturally isomorphic point equivalences
+`indiscretePointFalse`, `indiscretePointTrue` have strict pullbacks `Discrete PUnit` (nonempty) vs
+`Discrete PEmpty` (empty). -/
+example :
+    Mono discreteToIndiscreteBool.{u} ∧
+    Epi discreteToIndiscreteBool.{u} ∧
+    ¬ IsIso discreteToIndiscreteBool.{u} ∧
+    Nonempty (@CategoryTheory.Iso (Discrete PUnit.{u + 1} ⥤ IndiscreteBool.{u}) _
+      indiscretePointFalse.{u} indiscretePointTrue.{u}) ∧
+    Nonempty (IsLimit strictPullbackCone_indiscretePoint_same.{u}) ∧
+    Nonempty (IsLimit strictPullbackCone_indiscretePoint_diff.{u}) ∧
+    Nonempty (strictPullbackCone_indiscretePoint_same.{u}.pt) ∧
+    IsEmpty (strictPullbackCone_indiscretePoint_diff.{u}.pt) :=
+  ⟨mono_discreteToIndiscreteBool,
+   epi_discreteToIndiscreteBool,
+   not_isIso_discreteToIndiscreteBool,
+   ⟨indiscretePointFalseIsoTrue⟩,
+   ⟨isLimit_strictPullbackCone_indiscretePoint_same⟩,
+   ⟨isLimit_strictPullbackCone_indiscretePoint_diff⟩,
+   ⟨Discrete.mk PUnit.unit⟩,
+   ⟨fun x ↦ PEmpty.elim x.as⟩⟩
+
+/-- Homotopy-quotient equivalences with `Type u`, single-probe mapping-groupoid detection, lifted
+adjunction equivalences, equivariant-equivalence survival of `bZ2Gerbe`, and central-involution
+whiskering at symbolic universe `u` (and on `boolTimesBZ2Gerbe` / `discreteBoolB2Z2`). -/
+example (G : Grpd.{u, u}) (X : B2Z2Grpd.{u}) :
+    Nonempty (CategoryTheory.Quotient natIsoHomRelGrpd.{u} ≌ Type u) ∧
+    Nonempty (CategoryTheory.Quotient natIsoHomRelB2Z2.{u} ≌ Type u) ∧
+    Nonempty (B2Z2Grpd.HomCat bZ2Gerbe.{u} X ≌ X.carrier) ∧
+    Nonempty ((kill2ActionFunctor.{u}.obj X ⥤ G) ≌
+      B2Z2Grpd.HomCat X (trivial2ActionFunctor.{u}.obj G)) ∧
+    Nonempty (B2Z2Grpd.HomCat (trivial2ActionFunctor.{u}.obj G) X ≌
+      (G ⥤ fixed2PointsFunctor.{u}.obj X)) ∧
+    Nonempty ((G ⥤ G) ≌
+      B2Z2Grpd.HomCat (trivial2ActionFunctor.{u}.obj G) (trivial2ActionFunctor.{u}.obj G)) ∧
+    IsEmpty (B2Z2Grpd.EquivariantEquiv bZ2Gerbe.{u} (trivial2ActionFunctor.{u}.obj G)) :=
+  ⟨⟨discreteGroupoidNatIsoQuotientEquivType⟩,
+   ⟨discreteB2Z2NatIsoQuotientEquivType⟩,
+   ⟨bZ2GerbeMappingGroupoidEquiv X⟩,
+   ⟨killTrivial2MappingGroupoidEquiv X G⟩,
+   ⟨trivialFixed2MappingGroupoidEquiv G X⟩,
+   ⟨trivial2ActionMappingGroupoidEquiv G G⟩,
+   not_equivariantEquiv_trivial2Action_bZ2Gerbe G⟩
+
+/-- Concrete whiskering and single-probe detection check in universe `0`: the central involution on
+`boolTimesBZ2Gerbe` is non-identity (`¬ IsTrivial2Action`), vanishes upon whiskering with any
+morphism into `discreteBoolB2Z2`, and `bZ2GerbeMappingGroupoidEquiv` separates discrete
+`discreteBoolB2Z2` from non-discrete `boolTimesBZ2Gerbe`. -/
+example (F : boolTimesBZ2Gerbe ⟶ discreteBoolB2Z2) :
+    B2Z2Grpd.whiskerRight (B2Z2Grpd.centralInvolutionEnd boolTimesBZ2Gerbe) F =
+      𝟙 (⟨F⟩ : B2Z2Grpd.HomCat boolTimesBZ2Gerbe discreteBoolB2Z2) ∧
+    (∀ (H₁ H₂ : B2Z2Grpd.HomCat bZ2Gerbe.{0} discreteBoolB2Z2), Subsingleton (H₁ ⟶ H₂)) ∧
+    IsEmpty (B2Z2Grpd.EquivariantEquiv boolTimesBZ2Gerbe discreteBoolB2Z2) :=
+  ⟨B2Z2Grpd.whiskerRight_centralInvolutionEnd_eq_id F discreteBoolB2Z2_mem_image.2.1,
+   (isDiscreteB2Z2_iff_isDiscrete_bZ2GerbeMappingGroupoid discreteBoolB2Z2).1
+     discreteBoolB2Z2_mem_image.1,
+   ⟨fun e ↦ boolTimesBZ2Gerbe_not_mem_image.2 (by
+     rw [b2Z2ImageObjects_eq_trivial2ActionProperty]
+     exact isTrivial2Action_of_equivariantEquiv e discreteBoolB2Z2_mem_image.2.1)⟩⟩
+
 /-- ∞-topos étale contrast: every étale geometric morphism `π : X → Y` (in particular
-`𝒮_{/U} → 𝒮`) is algebraic in ∞-topoi, contrasting with the non-algebraic `2`-topos morphism
-`B²(ℤ/2ℤ) → Grpd`. -/
+`𝒮_{/U} → 𝒮`) is algebraic in ∞-topoi, contrasting with the non-algebraic strict ordinary
+groupoid model `B²(ℤ/2ℤ) → Grpd`. -/
 example {X Y : SSet.{1}} (π : GeometricMorphism.{0, 1} X Y) (hπ : π.IsEtale) :
     π.IsAlgebraic :=
   isAlgebraic_of_isEtale_contrast π hπ

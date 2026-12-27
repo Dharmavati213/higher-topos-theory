@@ -5,7 +5,10 @@ public import HigherToposTheory.Chapter6.LocalicAlgebraicComparison
 public import HigherToposTheory.Chapter6.LocalicCorollaryContract
 public import HigherToposTheory.Chapter6.LocalicEnvelopes
 public import HigherToposTheory.Chapter6.LocalicPresheafCharacterization
+public import Mathlib.CategoryTheory.ConnectedComponents
+public import Mathlib.CategoryTheory.Groupoid.Discrete
 public import Mathlib.CategoryTheory.Groupoid.Grpd.Basic
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.HasPullback
 public import Mathlib.CategoryTheory.Quotient
 
 import all HigherToposTheory.Chapter6.LocalicEnvelopes
@@ -66,26 +69,62 @@ question at the end of Remark 6.3.6.9.
 ### Part 2: The `k = 2` question at the end of Remark 6.3.6.9
 
 Lurie asks at the end of Remark 6.3.6.9 whether Proposition 6.3.6.6 remains valid if `f^*` is only
-assumed to be essentially surjective on discrete (`0`-truncated) objects. We record two sharp,
+assumed to be essentially surjective on discrete (`0`-truncated) objects. We record three
 complementary results:
 
-1. **Unconditional `2`-topos / groupoid-level `k = 2` failure (`B²(ℤ/2ℤ) → Grpd`)**:
-   - `B2Z2Grpd`: the category of `u`-small groupoids equipped with a central involution
-     `σ : 𝟭 G ≅ 𝟭 G`, `σ ≫ σ = 𝟙` (modeling the `2`-topos `τ≤1(𝒮_{/K(ℤ/2ℤ, 2)}) = Fun(B²(ℤ/2ℤ), Grpd)`).
-   - `kill2ActionFunctor ⊣ trivial2ActionFunctor ⊣ fixed2PointsFunctor`: an explicit adjoint triple
-     between `B2Z2Grpd` and `Grpd` whose middle functor `trivial2ActionFunctor` is fully faithful
-     (`fullyFaithful_trivial2ActionFunctor`) and preserves all limits and colimits.
+1. **Strict ordinary `1`-categorical groupoid model `B²(ℤ/2ℤ) → Grpd` (`k = 2` failure in the
+   strict ordinary model)**:
+   - `B2Z2Grpd`: the strict ordinary `1`-category of `u`-small groupoids equipped with a central
+     involution `σ : 𝟭 G ≅ 𝟭 G`, `σ ≫ σ = 𝟙` (with strict intertwining functors as morphisms,
+     providing a strict `1`-categorical model of `Fun(B²(ℤ/2ℤ), Grpd)`).
+   - `kill2ActionFunctor ⊣ trivial2ActionFunctor ⊣ fixed2PointsFunctor`: an explicit ordinary adjoint
+     triple between `B2Z2Grpd` and `Grpd` whose middle functor `trivial2ActionFunctor` is fully
+     faithful (`fullyFaithful_trivial2ActionFunctor`) and preserves all ordinary limits and
+     colimits.
    - `discreteEquivalence_b2Z2_grpd`: on discrete (`0`-truncated, i.e. thin) groupoids, the
      adjunction `trivialFixed2Adjunction : trivial2ActionFunctor ⊣ fixed2PointsFunctor` restricts
-     to an equivalence of categories.
+     to an equivalence of ordinary categories.
    - `b2Z2ImageObjects_eq_trivial2ActionProperty`, `Z2Star`, `bZ2Gerbe`,
      `not_mem_b2Z2ImageObjects_bZ2Gerbe`, `not_mem_allSmallLimitsColimitsClosure_bZ2Gerbe`,
-     `not_essSurj_trivial2ActionFunctor`, `k_eq_two_groupoid_failure_b2Z2ToGrpd`: the
-     trivial-`2`-action subcategory is closed under ALL `u`-small colimits and ALL `u`-small limits
-     in `B2Z2Grpd`, yet omits the `1`-truncated `ℤ/2ℤ`-gerbe `bZ2Gerbe = (Z2Star, z2Gen)`. Thus
-     `trivial2ActionFunctor ⊣ fixed2PointsFunctor` is neither algebraic nor an equivalence despite
-     having fully faithful inverse image and inducing an equivalence on discrete objects.
-2. **∞-topos étale contrast (`isAlgebraic_of_isEtale_contrast`)**:
+     `not_essSurj_trivial2ActionFunctor`, `k_eq_two_groupoid_failure_b2Z2ToGrpd`: in this strict
+     ordinary model, the trivial-`2`-action subcategory is closed under ALL ordinary `u`-small
+     colimits and ALL ordinary `u`-small limits in `B2Z2Grpd`, yet omits the `1`-truncated
+     `ℤ/2ℤ`-gerbe `bZ2Gerbe = (Z2Star, z2Gen)`. Passing from strict functors and ordinary
+     (co)limits to mapping groupoids and homotopy (co)limits is tracked separately in item 2 below.
+2. **Separating test, homotopy-quotient comparison, mapping groupoids, and conditional
+   homotopy-(co)cone closure** (following `@u9lyfish`'s scope analysis and Lean-checked repair on
+   Hub `#4724`:
+   https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4724#issuecomment-8123987883):
+   - **Strict ordinary separating test**: inside `DiscreteGroupoidProperty.FullSubcategory`, the
+     objectwise identity `discreteToIndiscreteBool` from `Discrete (ULift Bool)` to
+     `IndiscreteBool` is both `Mono` and `Epi` yet not `IsIso`, so the strict ordinary subcategory
+     of thin groupoids is unbalanced (not equivalent to `Type u`); moreover the two naturally
+     isomorphic point equivalences `indiscretePointFalse`, `indiscretePointTrue : 1 ⟶ IndiscreteBool`
+     have strict pullbacks `1` (for `(u, u)`) and `∅` (for `(u, v)`) in `Grpd`.
+   - **Homotopy-quotient equivalences with `Type u`**: quotienting morphisms by natural isomorphism
+     (`natIsoHomRelGrpd`, `natIsoHomRelB2Z2`) yields equivalences
+     `discreteGroupoidNatIsoQuotientEquivType` and `discreteB2Z2NatIsoQuotientEquivType` with
+     `Type u` via `ConnectedComponents`, compatible with `discreteEquivalence_b2Z2_grpd`
+     (`discreteQuotientEquivalence_b2Z2_grpd`).
+   - **Mapping groupoids and single-probe detection**: `B2Z2Grpd.HomCat X Y` is a groupoid whose
+     2-cells automatically commute with central involutions (`B2Z2Grpd.natTrans_comm_involution`);
+     evaluation at `Z2Star.star` gives `bZ2GerbeMappingGroupoidEquiv : HomCat bZ2Gerbe Y ≌ Y.carrier`,
+     detecting thinness (`isDiscreteB2Z2_iff_isDiscrete_bZ2GerbeMappingGroupoid`). Both Hom
+     bijections (`killTrivial2Adjunction`, `trivialFixed2Adjunction`) lift individually to
+     equivalences of mapping groupoids (`killTrivial2MappingGroupoidEquiv`,
+     `trivialFixed2MappingGroupoidEquiv`), `trivial2ActionFunctor` is `2`-fully-faithful
+     (`trivial2ActionMappingGroupoidEquiv`), and the gerbe obstruction survives equivariant
+     equivalence (`isTrivial2Action_of_equivariantEquiv`,
+     `not_equivariantEquiv_trivial2Action_bZ2Gerbe`).
+   - **Central-involution whiskering & conditional homotopy-(co)cone closure**: the central
+     involution `B2Z2Grpd.centralInvolutionEnd X` is a 2-cell on `𝟙 X` killed by whiskering with
+     any cone or cocone leg at a trivial-action object (`whiskerRight_centralInvolutionEnd_eq_id`,
+     `whiskerLeft_centralInvolutionEnd_eq_id`), yielding `IsTrivial2Action X` conditionally whenever
+     cone/cocone legs into/from trivial-action objects jointly detect modifications on `𝟙 X`
+     (`isTrivial2Action_of_coneLegs_detect_modifications`,
+     `isTrivial2Action_of_coconeLegs_detect_modifications`). This isolates the exact homotopy-cone
+     comparison needed beyond the strict ordinary model.
+3. **∞-topos étale contrast (`isAlgebraic_of_isEtale_contrast`)**:
    - At the ∞-topos level, by contrast, every étale geometric morphism (in particular
      `𝒮_{/U} → 𝒮` for any space `U`, including `U = K(ℤ/2ℤ, 2)`) IS algebraic by HTT Proposition
      6.3.6.4(1) (`GeometricMorphism.IsEtale.isAlgebraic`). Consequently, `𝒮_{/K(ℤ/2ℤ, 2)} → 𝒮` is
@@ -93,6 +132,15 @@ complementary results:
      full faithfulness on `2`-truncated objects); a genuine ∞-topos counterexample (such as
      Hoyois's `𝒫(Σ(BG)) → 𝒫(Δ¹)` for a nontrivial acyclic group `G`) requires a non-étale morphism
      and remains open in the Book.
+
+## Attribution
+
+- The separating test in `DiscreteGroupoidProperty.FullSubcategory`, the homotopy-quotient
+  equivalences with `Type u`, the single-probe mapping-groupoid equivalence from `bZ2Gerbe`, the
+  mapping-groupoid lifts of both adjunction Hom bijections, and the central-involution whiskering /
+  conditional homotopy-(co)cone closure analysis follow `@u9lyfish`'s independent check and
+  Lean-checked repair on Hub `#4724`:
+  https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4724#issuecomment-8123987883.
 -/
 
 public section
@@ -512,9 +560,10 @@ theorem categoricalEquivalences_of_isLocalic_both {m : ℕ} {X Y : SSet.{u + 1}}
     exact ⟨hInvEq, hPushEq⟩
 
 /-- **HTT Remark 6.3.6.9 wired to Proposition 6.4.5.7 & Definition 6.4.5.8 (via
-`SatisfiesCorollary6367`).** For any ∞-topos `X : SSet.{u + 1}` satisfying Corollary 6.3.6.7, the
-`2`-localic ∞-topos `Y` associated to `τ≤1 X` and the canonical geometric morphism `f : X → Y`
-exist, are unique up to homotopy, induce equivalences on `τ≤1`, and satisfy `f.IsAlgebraic`. -/
+`SatisfiesCorollary6367`).** For any ∞-topos `X : SSet.{u + 1}` satisfying Corollary 6.3.6.7, there
+exist a `2`-localic ∞-topos `Y` associated to `τ≤1 X`, an equivalence `e : τ≤1 Y ⟶ τ≤1 X`, and a
+geometric morphism `f : X → Y` (whose uniqueness up to homotopy is recorded in
+`exists_localicEnvelopeMorphism`) inducing equivalences on `τ≤1` and satisfying `f.IsAlgebraic`. -/
 theorem exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_satisfiesCorollary6367
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
     (h6367 : SatisfiesCorollary6367.{u} X) :
@@ -640,13 +689,13 @@ theorem exists_oneLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_one
 
 end LocalicEnvelopesWiring
 
-/-! ### Part 2: The `k = 2` question — unconditional `2`-topos / groupoid failure `B²(ℤ/2ℤ) → Grpd` -/
+/-! ### Part 2: The `k = 2` question — strict ordinary groupoid model `B²(ℤ/2ℤ) → Grpd` -/
 
 section GroupoidLevelKEqTwo
 
 /-- A `u`-small groupoid equipped with a central involution of its identity functor
-(`σ : 𝟭 G ≅ 𝟭 G` with `σ ≫ σ = 𝟙`), modeling an object of the `2`-topos
-`τ≤1(𝒮_{/K(ℤ/2ℤ, 2)}) ≃ Fun(B²(ℤ/2ℤ), Grpd)` of groupoids with a `2`-action of `ℤ/2ℤ`. -/
+(`σ : 𝟭 G ≅ 𝟭 G` with `σ ≫ σ = 𝟙`). With strict intertwining functors (`B2Z2Grpd.Hom`), this
+forms the strict ordinary `1`-categorical model of `Fun(B²(ℤ/2ℤ), Grpd)`. -/
 structure B2Z2Grpd : Type (u + 1) where
   /-- The underlying `u`-small groupoid. -/
   carrier : Grpd.{u, u}
@@ -1125,12 +1174,16 @@ theorem not_isEquivalence_fixed2PointsFunctor :
   have : trivial2ActionFunctor.{u}.IsEquivalence := Functor.isEquivalence_of_iso hIso.symm
   exact not_isEquivalence_trivial2ActionFunctor this
 
-/-- **Unconditional `2`-topos / groupoid-level `k = 2` failure theorem (HTT Remark 6.3.6.9).**
-The geometric morphism `B²(ℤ/2ℤ) → Grpd` (`trivial2ActionFunctor ⊣ fixed2PointsFunctor`, with
-`trivial2ActionFunctor` preserving all limits and colimits via `killTrivial2Adjunction`) has
-fully faithful inverse image and induces an equivalence on discrete (`0`-truncated) objects, yet is
-neither algebraic nor an equivalence (witnessed by the `1`-truncated `ℤ/2ℤ`-gerbe `bZ2Gerbe` lying
-outside the closure under all small limits and colimits). -/
+/-- **Strict ordinary `1`-categorical groupoid model `k = 2` failure theorem (HTT Remark 6.3.6.9).**
+In the strict ordinary `1`-categorical model `B2Z2Grpd` / `Grpd` (strict functors and ordinary
+limits/colimits), the adjoint triple `kill2ActionFunctor ⊣ trivial2ActionFunctor ⊣ fixed2PointsFunctor`
+has fully faithful inverse image and induces an equivalence on the strict ordinary full
+subcategories of discrete (`0`-truncated, i.e. thin) objects, yet is neither ordinarily algebraic
+nor an equivalence (witnessed by the `1`-truncated `ℤ/2ℤ`-gerbe `bZ2Gerbe` lying outside the
+closure under all ordinary small limits and colimits). See `MappingGroupoidAndHomotopyComparison`
+below for the separating test on strict ordinary thin groupoids, the homotopy-quotient equivalences
+with `Type u`, the mapping-groupoid lifts, equivariant-equivalence survival of the gerbe
+obstruction, and the conditional homotopy-(co)cone closure criterion. -/
 theorem k_eq_two_groupoid_failure_b2Z2ToGrpd :
     trivial2ActionFunctor.{u}.Full ∧
     trivial2ActionFunctor.{u}.Faithful ∧
@@ -1145,6 +1198,928 @@ theorem k_eq_two_groupoid_failure_b2Z2ToGrpd :
    not_essSurj_trivial2ActionFunctor⟩
 
 end GroupoidLevelKEqTwo
+
+/-! ### Part 2B: Separating test, homotopy quotients, mapping groupoids, and homotopy cones -/
+
+section MappingGroupoidAndHomotopyComparison
+
+/-! #### 1. Separating test in the strict ordinary `1`-categorical model -/
+
+/-- The indiscrete (codiscrete / contractible) groupoid on two objects in universe `u`: two
+distinct objects `IndiscreteBool.ptFalse` and `IndiscreteBool.ptTrue` with a unique morphism
+between any pair of objects. -/
+structure IndiscreteBool : Type u where
+  /-- The underlying Boolean label distinguishing the two isomorphic objects. -/
+  val : Bool
+
+/-- The `false` object of `IndiscreteBool`. -/
+@[expose] def IndiscreteBool.ptFalse : IndiscreteBool.{u} := ⟨false⟩
+
+/-- The `true` object of `IndiscreteBool`. -/
+@[expose] def IndiscreteBool.ptTrue : IndiscreteBool.{u} := ⟨true⟩
+
+instance : Groupoid.{u} IndiscreteBool.{u} where
+  Hom _ _ := PUnit.{u + 1}
+  id _ := PUnit.unit
+  comp _ _ := PUnit.unit
+  inv _ := PUnit.unit
+  id_comp _ := rfl
+  comp_id _ := rfl
+  assoc _ _ _ := rfl
+  inv_comp _ := rfl
+  comp_inv _ := rfl
+
+/-- The discrete two-object groupoid as an object of `DiscreteGroupoidProperty.FullSubcategory`. -/
+@[expose] def discreteBoolGrpdObj : DiscreteGroupoidProperty.{u}.FullSubcategory :=
+  ⟨Grpd.of (Discrete (ULift.{u} Bool)),
+    fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y⟩
+
+/-- The indiscrete two-object groupoid as an object of `DiscreteGroupoidProperty.FullSubcategory`. -/
+@[expose] def indiscreteBoolGrpdObj : DiscreteGroupoidProperty.{u}.FullSubcategory :=
+  ⟨Grpd.of IndiscreteBool.{u}, fun _ _ ↦ inferInstanceAs (Subsingleton PUnit.{u + 1})⟩
+
+/-- Two functors into a thin groupoid are equal as soon as they agree on objects. -/
+theorem functor_ext_of_isDiscreteGroupoid {C : Type u} [Category.{u} C] {G : Grpd.{u, u}}
+    (hG : IsDiscreteGroupoid G) {F₁ F₂ : C ⥤ G} (hobj : ∀ x, F₁.obj x = F₂.obj x) :
+    F₁ = F₂ := by
+  refine Functor.hext hobj fun x y f ↦ ?_
+  have aux : ∀ {a b : G} (_ : a = F₂.obj x) (_ : b = F₂.obj y)
+      (u : a ⟶ b) (v : F₂.obj x ⟶ F₂.obj y), HEq u v := by
+    rintro _ _ rfl rfl u v
+    exact ((hG _ _).elim u v).heq
+  exact aux (hobj x) (hobj y) (F₁.map f) (F₂.map f)
+
+/-- The objectwise identity morphism `Discrete (ULift Bool) ⟶ IndiscreteBool` in
+`DiscreteGroupoidProperty.FullSubcategory`. -/
+@[expose] def discreteToIndiscreteBool :
+    discreteBoolGrpdObj.{u} ⟶ indiscreteBoolGrpdObj.{u} :=
+  ObjectProperty.homMk
+    { obj := fun x ↦ if x.as.down then IndiscreteBool.ptTrue else IndiscreteBool.ptFalse
+      map := fun _ ↦ PUnit.unit
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+
+/-- `discreteToIndiscreteBool` is a monomorphism in `DiscreteGroupoidProperty.FullSubcategory`. -/
+theorem mono_discreteToIndiscreteBool : Mono discreteToIndiscreteBool.{u} where
+  right_cancellation {Z} g₁ g₂ h := by
+    ext1
+    apply functor_ext_of_isDiscreteGroupoid discreteBoolGrpdObj.{u}.property
+    intro z
+    have hobj : (g₁.hom ⋙ discreteToIndiscreteBool.{u}.hom).obj z =
+        (g₂.hom ⋙ discreteToIndiscreteBool.{u}.hom).obj z :=
+      congrArg (fun k : Z ⟶ indiscreteBoolGrpdObj.{u} ↦ k.hom.obj z) h
+    rcases hg₁ : g₁.hom.obj z with ⟨⟨b₁⟩⟩
+    rcases hg₂ : g₂.hom.obj z with ⟨⟨b₂⟩⟩
+    simp only [Functor.comp_obj, discreteToIndiscreteBool, ObjectProperty.homMk_hom, hg₁, hg₂] at hobj
+    cases b₁ <;> cases b₂
+    · rfl
+    · exact absurd (congrArg IndiscreteBool.val hobj) Bool.false_ne_true
+    · exact absurd (congrArg IndiscreteBool.val hobj).symm Bool.false_ne_true
+    · rfl
+
+/-- `discreteToIndiscreteBool` is an epimorphism in `DiscreteGroupoidProperty.FullSubcategory`. -/
+theorem epi_discreteToIndiscreteBool : Epi discreteToIndiscreteBool.{u} where
+  left_cancellation {Z} g₁ g₂ h := by
+    ext1
+    apply functor_ext_of_isDiscreteGroupoid Z.property
+    intro b
+    rcases b with ⟨b⟩
+    cases b with
+    | false =>
+      exact congrArg (fun k : discreteBoolGrpdObj.{u} ⟶ Z ↦
+        k.hom.obj (Discrete.mk (ULift.up false))) h
+    | true =>
+      exact congrArg (fun k : discreteBoolGrpdObj.{u} ⟶ Z ↦
+        k.hom.obj (Discrete.mk (ULift.up true))) h
+
+/-- `discreteToIndiscreteBool` is NOT an isomorphism in `DiscreteGroupoidProperty.FullSubcategory`:
+any functor `IndiscreteBool ⥤ Discrete (ULift Bool)` collapses the two objects. -/
+theorem not_isIso_discreteToIndiscreteBool : ¬ IsIso discreteToIndiscreteBool.{u} := by
+  intro hIso
+  let invF : indiscreteBoolGrpdObj.{u} ⟶ discreteBoolGrpdObj.{u} := inv discreteToIndiscreteBool.{u}
+  have hcomp : discreteToIndiscreteBool.{u} ≫ invF = 𝟙 discreteBoolGrpdObj.{u} :=
+    IsIso.hom_inv_id discreteToIndiscreteBool.{u}
+  have hfalse : invF.hom.obj IndiscreteBool.ptFalse = Discrete.mk (ULift.up false) :=
+    congrArg (fun k : discreteBoolGrpdObj.{u} ⟶ discreteBoolGrpdObj.{u} ↦
+      k.hom.obj (Discrete.mk (ULift.up false))) hcomp
+  have htrue : invF.hom.obj IndiscreteBool.ptTrue = Discrete.mk (ULift.up true) :=
+    congrArg (fun k : discreteBoolGrpdObj.{u} ⟶ discreteBoolGrpdObj.{u} ↦
+      k.hom.obj (Discrete.mk (ULift.up true))) hcomp
+  have heq : invF.hom.obj IndiscreteBool.ptFalse = invF.hom.obj IndiscreteBool.ptTrue :=
+    Discrete.ext (Discrete.eq_of_hom (invF.hom.map (PUnit.unit :
+      IndiscreteBool.ptFalse.{u} ⟶ IndiscreteBool.ptTrue.{u})))
+  rw [hfalse, htrue] at heq
+  have : false = true := congrArg (fun d : Discrete (ULift.{u} Bool) ↦ d.as.down) heq
+  cases this
+
+/-- The first point functor `1 ⟶ IndiscreteBool` selecting `IndiscreteBool.ptFalse`. -/
+@[expose] def indiscretePointFalse :
+    Grpd.of (Discrete PUnit.{u + 1}) ⟶ Grpd.of IndiscreteBool.{u} where
+  obj _ := IndiscreteBool.ptFalse
+  map _ := PUnit.unit
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+/-- The second point functor `1 ⟶ IndiscreteBool` selecting `IndiscreteBool.ptTrue`. -/
+@[expose] def indiscretePointTrue :
+    Grpd.of (Discrete PUnit.{u + 1}) ⟶ Grpd.of IndiscreteBool.{u} where
+  obj _ := IndiscreteBool.ptTrue
+  map _ := PUnit.unit
+  map_id _ := rfl
+  map_comp _ _ := rfl
+
+/-- `indiscretePointFalse` and `indiscretePointTrue` are naturally isomorphic as functors. -/
+@[expose] def indiscretePointFalseIsoTrue :
+    @CategoryTheory.Iso (Discrete PUnit.{u + 1} ⥤ IndiscreteBool.{u}) _
+      indiscretePointFalse.{u} indiscretePointTrue.{u} :=
+  NatIso.ofComponents
+    (F := (indiscretePointFalse.{u} : Discrete PUnit.{u + 1} ⥤ IndiscreteBool.{u}))
+    (G := (indiscretePointTrue.{u} : Discrete PUnit.{u + 1} ⥤ IndiscreteBool.{u}))
+    (fun _ ↦ { hom := (PUnit.unit : IndiscreteBool.ptFalse ⟶ IndiscreteBool.ptTrue),
+               inv := (PUnit.unit : IndiscreteBool.ptTrue ⟶ IndiscreteBool.ptFalse),
+               hom_inv_id := rfl,
+               inv_hom_id := rfl })
+    (fun _ ↦ rfl)
+
+/-- `indiscretePointFalse` is an equivalence of groupoids. -/
+@[expose] def indiscretePointFalseEquiv :
+    Discrete PUnit.{u + 1} ≌ IndiscreteBool.{u} where
+  functor := indiscretePointFalse.{u}
+  inverse :=
+    { obj := fun _ ↦ Discrete.mk PUnit.unit
+      map := fun _ ↦ 𝟙 _
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+  unitIso := NatIso.ofComponents (fun ⟨⟨⟩⟩ ↦ Iso.refl _) (fun _ ↦ Subsingleton.elim _ _)
+  counitIso := NatIso.ofComponents (fun _ ↦ { hom := PUnit.unit, inv := PUnit.unit }) (fun _ ↦ rfl)
+
+/-- `indiscretePointTrue` is an equivalence of groupoids. -/
+@[expose] def indiscretePointTrueEquiv :
+    Discrete PUnit.{u + 1} ≌ IndiscreteBool.{u} where
+  functor := indiscretePointTrue.{u}
+  inverse := indiscretePointFalseEquiv.{u}.inverse
+  unitIso := NatIso.ofComponents (fun ⟨⟨⟩⟩ ↦ Iso.refl _) (fun _ ↦ Subsingleton.elim _ _)
+  counitIso := NatIso.ofComponents (fun _ ↦ { hom := PUnit.unit, inv := PUnit.unit }) (fun _ ↦ rfl)
+
+/-- The strict pullback cone of `(indiscretePointFalse, indiscretePointFalse)` in `Grpd` has vertex
+`Discrete PUnit` (a point). -/
+@[expose] def strictPullbackCone_indiscretePoint_same :
+    PullbackCone indiscretePointFalse.{u} indiscretePointFalse.{u} :=
+  PullbackCone.mk (W := Grpd.of (Discrete PUnit.{u + 1})) (𝟙 _) (𝟙 _) rfl
+
+/-- `Discrete PUnit` is the strict pullback of `(indiscretePointFalse, indiscretePointFalse)` in
+`Grpd`. -/
+@[expose] def isLimit_strictPullbackCone_indiscretePoint_same :
+    IsLimit strictPullbackCone_indiscretePoint_same.{u} :=
+  PullbackCone.IsLimit.mk rfl (fun s ↦ s.fst) (fun _ ↦ rfl)
+    (fun s ↦ functor_ext_of_isDiscreteGroupoid
+      (fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y)
+      (fun x ↦ by
+        rcases h₁ : (s.fst ≫ 𝟙 (Grpd.of (Discrete PUnit.{u + 1}))).obj x with ⟨⟨⟩⟩
+        rcases h₂ : s.snd.obj x with ⟨⟨⟩⟩
+        rfl))
+    (fun _ m hm _ ↦ hm)
+
+/-- The strict pullback cone of `(indiscretePointFalse, indiscretePointTrue)` in `Grpd` has empty
+vertex `Discrete PEmpty`. -/
+@[expose] def strictPullbackCone_indiscretePoint_diff :
+    PullbackCone indiscretePointFalse.{u} indiscretePointTrue.{u} :=
+  PullbackCone.mk (W := Grpd.of (Discrete PEmpty.{u + 1}))
+    ({ obj := fun x ↦ PEmpty.elim x.as
+       map := fun {x} _ _ ↦ PEmpty.elim x.as
+       map_id := fun x ↦ PEmpty.elim x.as
+       map_comp := fun {x} _ _ _ _ ↦ PEmpty.elim x.as })
+    ({ obj := fun x ↦ PEmpty.elim x.as
+       map := fun {x} _ _ ↦ PEmpty.elim x.as
+       map_id := fun x ↦ PEmpty.elim x.as
+       map_comp := fun {x} _ _ _ _ ↦ PEmpty.elim x.as })
+    (Functor.hext (fun x ↦ PEmpty.elim x.as) (fun x _ _ ↦ PEmpty.elim x.as))
+
+/-- Any pullback cone over `(indiscretePointFalse, indiscretePointTrue)` in `Grpd` has empty
+vertex. -/
+theorem isEmpty_of_pullbackCone_indiscretePoint_diff
+    (s : PullbackCone indiscretePointFalse.{u} indiscretePointTrue.{u}) :
+    IsEmpty s.pt :=
+  ⟨fun x ↦ by
+    have hobj : (s.fst ≫ indiscretePointFalse.{u}).obj x =
+        (s.snd ≫ indiscretePointTrue.{u}).obj x :=
+      congrArg (fun F : s.pt ⟶ Grpd.of IndiscreteBool.{u} ↦ F.obj x) s.condition
+    have hbool : false = true := congrArg IndiscreteBool.val hobj
+    cases hbool⟩
+
+/-- `Discrete PEmpty` is the strict pullback of `(indiscretePointFalse, indiscretePointTrue)` in
+`Grpd`: even though `indiscretePointFalse ≅ indiscretePointTrue`, their strict pullback is empty
+while the strict pullback of `(indiscretePointFalse, indiscretePointFalse)` is a point. -/
+@[expose] def isLimit_strictPullbackCone_indiscretePoint_diff :
+    IsLimit strictPullbackCone_indiscretePoint_diff.{u} :=
+  PullbackCone.IsLimit.mk strictPullbackCone_indiscretePoint_diff.{u}.condition
+    (fun s ↦
+      have hEmpty := isEmpty_of_pullbackCone_indiscretePoint_diff s
+      { obj := fun x ↦ hEmpty.elim x
+        map := fun {x} _ _ ↦ hEmpty.elim x
+        map_id := fun x ↦ hEmpty.elim x
+        map_comp := fun {x} _ _ _ _ ↦ hEmpty.elim x })
+    (fun s ↦ by
+      have hEmpty := isEmpty_of_pullbackCone_indiscretePoint_diff s
+      apply Functor.hext
+      · intro x; exact hEmpty.elim x
+      · intro x; exact hEmpty.elim x)
+    (fun s ↦ by
+      have hEmpty := isEmpty_of_pullbackCone_indiscretePoint_diff s
+      apply Functor.hext
+      · intro x; exact hEmpty.elim x
+      · intro x; exact hEmpty.elim x)
+    (fun s _ _ _ ↦ by
+      have hEmpty := isEmpty_of_pullbackCone_indiscretePoint_diff s
+      apply Functor.hext
+      · intro x; exact hEmpty.elim x
+      · intro x; exact hEmpty.elim x)
+
+/-! #### 2. Homotopy-quotient equivalences of thin subcategories with `Type u` -/
+
+/-- In a groupoid, two objects lie in the same connected component iff there is a morphism between
+them. -/
+theorem nonempty_hom_of_zigzag_groupoid {G : Type u} [Groupoid.{u} G] {x y : G}
+    (h : Zigzag x y) : Nonempty (x ⟶ y) := by
+  induction h with
+  | refl => exact ⟨𝟙 x⟩
+  | tail _ hstep ih =>
+    rcases ih with ⟨f⟩
+    rcases hstep with ⟨⟨g⟩⟩ | ⟨⟨g⟩⟩
+    · exact ⟨f ≫ g⟩
+    · exact ⟨f ≫ Groupoid.inv g⟩
+
+/-- In a groupoid, `CategoryTheory.ConnectedComponents.mk x = CategoryTheory.ConnectedComponents.mk y`
+iff `Nonempty (x ⟶ y)`. -/
+theorem connectedComponents_mk_eq_iff_nonempty_hom {G : Type u} [Groupoid.{u} G] (x y : G) :
+    CategoryTheory.ConnectedComponents.mk x = CategoryTheory.ConnectedComponents.mk y ↔
+      Nonempty (x ⟶ y) :=
+  ⟨fun h ↦ nonempty_hom_of_zigzag_groupoid (Quotient.exact' h),
+   fun ⟨f⟩ ↦ Quotient.sound' (Zigzag.of_hom f)⟩
+
+/-- For functors into a thin groupoid, `F₁ ≅ F₂` iff `F₁` and `F₂` induce the same map on connected
+components. -/
+theorem nonempty_natIso_iff_mapConnectedComponents_eq {G H : Grpd.{u, u}}
+    (hH : IsDiscreteGroupoid H) (F₁ F₂ : G ⥤ H) :
+    Nonempty (F₁ ≅ F₂) ↔ F₁.mapConnectedComponents = F₂.mapConnectedComponents := by
+  constructor
+  · rintro ⟨e⟩
+    funext c
+    induction c using Quotient.inductionOn' with
+    | h x => exact Quotient.sound' (Zigzag.of_hom (e.hom.app x))
+  · intro h
+    have hhom : ∀ x : G, Nonempty (F₁.obj x ⟶ F₂.obj x) := fun x ↦
+      (connectedComponents_mk_eq_iff_nonempty_hom _ _).1
+        (congrFun h (CategoryTheory.ConnectedComponents.mk x))
+    refine ⟨NatIso.ofComponents
+      (fun x ↦
+        let f : F₁.obj x ⟶ F₂.obj x := Classical.choice (hhom x)
+        { hom := f
+          inv := Groupoid.inv f
+          hom_inv_id := Groupoid.comp_inv f
+          inv_hom_id := Groupoid.inv_comp f })
+      (fun _ ↦ (hH _ _).elim _ _)⟩
+
+/-- Natural-isomorphism relation on morphisms of `DiscreteGroupoidProperty.FullSubcategory`. -/
+@[expose] def natIsoHomRelGrpd : HomRel DiscreteGroupoidProperty.{u}.FullSubcategory :=
+  fun G H f g ↦ Nonempty (@CategoryTheory.Iso (G.obj ⥤ H.obj) _ f.hom g.hom)
+
+/-- Natural-isomorphism relation on morphisms of `DiscreteB2Z2Property.FullSubcategory`. -/
+@[expose] def natIsoHomRelB2Z2 : HomRel DiscreteB2Z2Property.{u}.FullSubcategory :=
+  fun _ _ f g ↦ Nonempty (f.hom.toFunctor ≅ g.hom.toFunctor)
+
+/-- The connected-components functor from the natural-isomorphism quotient of thin groupoids to
+`Type u`. -/
+@[expose] def discreteGroupoidNatIsoQuotientToType :
+    CategoryTheory.Quotient natIsoHomRelGrpd.{u} ⥤ Type u :=
+  CategoryTheory.Quotient.lift natIsoHomRelGrpd.{u}
+    { obj := fun G ↦ CategoryTheory.ConnectedComponents G.obj
+      map := fun {G H} f ↦ TypeCat.ofHom (Functor.mapConnectedComponents (f.hom : G.obj ⥤ H.obj))
+      map_id := fun G ↦ by
+        ext c
+        induction c using Quotient.inductionOn' with
+        | h x => rfl
+      map_comp := fun {G H K} f g ↦ by
+        ext c
+        induction c using Quotient.inductionOn' with
+        | h x => rfl }
+    (fun G H f g hfg ↦ by
+      ext c
+      exact congrFun ((nonempty_natIso_iff_mapConnectedComponents_eq H.property
+        (f.hom : G.obj.α ⥤ H.obj.α) (g.hom : G.obj.α ⥤ H.obj.α)).1 hfg) c)
+
+/-- The discrete-groupoid functor from `Type u` to the natural-isomorphism quotient of thin
+groupoids. -/
+@[expose] def typeToDiscreteGroupoidNatIsoQuotient :
+    Type u ⥤ CategoryTheory.Quotient natIsoHomRelGrpd.{u} where
+  obj S :=
+    (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).obj
+      ⟨Grpd.of (Discrete S), fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y⟩
+  map {S T} φ :=
+    (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map
+      (ObjectProperty.homMk (Discrete.functor (fun s ↦ Discrete.mk (φ s))))
+  map_id S := by
+    change (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map _ =
+      (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map (𝟙 _)
+    congr 1
+    ext1
+    exact functor_ext_of_isDiscreteGroupoid
+      (fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y)
+      (fun _ ↦ rfl)
+  map_comp {S T U} φ ψ := by
+    rw [← Functor.map_comp]
+    congr 1
+
+/-- Quotienting `DiscreteGroupoidProperty.FullSubcategory` by natural isomorphism yields an
+equivalence of categories with `Type u` via connected components. -/
+@[expose] def discreteGroupoidNatIsoQuotientEquivType :
+    CategoryTheory.Quotient natIsoHomRelGrpd.{u} ≌ Type u where
+  functor := discreteGroupoidNatIsoQuotientToType.{u}
+  inverse := typeToDiscreteGroupoidNatIsoQuotient.{u}
+  unitIso :=
+    NatIso.ofComponents
+      (fun ⟨G⟩ ↦
+        let target : DiscreteGroupoidProperty.{u}.FullSubcategory :=
+          ⟨Grpd.of (Discrete (CategoryTheory.ConnectedComponents G.obj)),
+            fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y⟩
+        let toDisc : G ⟶ target :=
+          ObjectProperty.homMk (CategoryTheory.ConnectedComponents.functorToDiscrete _ id)
+        let rep : CategoryTheory.ConnectedComponents G.obj → G.obj :=
+          fun c ↦ Classical.choose (Quotient.exists_rep c)
+        let hrep : ∀ c, CategoryTheory.ConnectedComponents.mk (rep c) = c :=
+          fun c ↦ Classical.choose_spec (Quotient.exists_rep c)
+        let fromDisc : target ⟶ G :=
+          ObjectProperty.homMk (Discrete.functor rep)
+        Iso.mk
+          ((CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map toDisc)
+          ((CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map fromDisc)
+          (by
+            change (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map toDisc ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map fromDisc =
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map (𝟙 G)
+            rw [← Functor.map_comp]
+            apply CategoryTheory.Quotient.sound natIsoHomRelGrpd.{u}
+            exact ((nonempty_natIso_iff_mapConnectedComponents_eq G.property
+              ((toDisc ≫ fromDisc).hom : G.obj.α ⥤ G.obj.α)
+              ((𝟙 G : G ⟶ G).hom : G.obj.α ⥤ G.obj.α)).2 (by
+                funext c
+                induction c using Quotient.inductionOn' with
+                | h x => exact hrep (CategoryTheory.ConnectedComponents.mk x))))
+          (by
+            change (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map fromDisc ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map toDisc =
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map (𝟙 target)
+            rw [← Functor.map_comp]
+            congr 1
+            ext1
+            exact functor_ext_of_isDiscreteGroupoid
+              (fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y)
+              (fun c ↦ Discrete.ext (hrep c.as))))
+      (fun {X Y} q ↦ by
+        rcases X with ⟨G⟩
+        rcases Y with ⟨H⟩
+        induction q using Quot.inductionOn with
+        | h f =>
+          let toDiscG : G ⟶ ⟨Grpd.of (Discrete (CategoryTheory.ConnectedComponents G.obj)),
+              fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y⟩ :=
+            ObjectProperty.homMk (CategoryTheory.ConnectedComponents.functorToDiscrete _ id)
+          let toDiscH : H ⟶ ⟨Grpd.of (Discrete (CategoryTheory.ConnectedComponents H.obj)),
+              fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y⟩ :=
+            ObjectProperty.homMk (CategoryTheory.ConnectedComponents.functorToDiscrete _ id)
+          let mapDisc :
+              (⟨Grpd.of (Discrete (CategoryTheory.ConnectedComponents G.obj)),
+                fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y⟩ :
+                DiscreteGroupoidProperty.{u}.FullSubcategory) ⟶
+              ⟨Grpd.of (Discrete (CategoryTheory.ConnectedComponents H.obj)),
+                fun x y ↦ CategoryTheory.Discrete.instSubsingletonDiscreteHom x y⟩ :=
+            ObjectProperty.homMk (Discrete.functor fun s ↦
+              Discrete.mk (Functor.mapConnectedComponents (f.hom : G.obj ⥤ H.obj) s))
+          change (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map f ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map toDiscH =
+            (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map toDiscG ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map mapDisc
+          rw [← Functor.map_comp, ← Functor.map_comp]
+          congr 1)
+  counitIso :=
+    NatIso.ofComponents
+      (fun S ↦
+        Iso.mk
+          (TypeCat.ofHom fun c : CategoryTheory.ConnectedComponents (Discrete S) ↦
+            CategoryTheory.ConnectedComponents.liftFunctor (Discrete S) (𝟭 (Discrete S)) c)
+          (TypeCat.ofHom fun s : S ↦
+            (CategoryTheory.ConnectedComponents.mk (Discrete.mk s) :
+              CategoryTheory.ConnectedComponents (Discrete S)))
+          (by
+            ext c
+            induction c using Quotient.inductionOn' with
+            | h x =>
+              rcases x with ⟨s⟩
+              rfl)
+          (by
+            ext s
+            rfl))
+      (fun {S T} φ ↦ by
+        ext c
+        induction c using Quotient.inductionOn' with
+        | h x =>
+          rcases x with ⟨s⟩
+          rfl)
+  functor_unitIso_comp := fun ⟨G⟩ ↦ by
+    ext c
+    induction c using Quotient.inductionOn' with
+    | h x => rfl
+
+/-- `discreteEquivalence_b2Z2_grpd` descends to an equivalence between the natural-isomorphism
+quotients of `DiscreteB2Z2Property.FullSubcategory` and `DiscreteGroupoidProperty.FullSubcategory`. -/
+@[expose] def discreteQuotientEquivalence_b2Z2_grpd :
+    CategoryTheory.Quotient natIsoHomRelB2Z2.{u} ≌
+      CategoryTheory.Quotient natIsoHomRelGrpd.{u} where
+  functor :=
+    CategoryTheory.Quotient.lift natIsoHomRelB2Z2.{u}
+      (discreteEquivalence_b2Z2_grpd.{u}.functor ⋙
+        CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u})
+      (fun X Y f g ⟨e⟩ ↦
+        CategoryTheory.Quotient.sound natIsoHomRelGrpd.{u}
+          ⟨NatIso.ofComponents
+            (F := ((discreteEquivalence_b2Z2_grpd.{u}.functor.map f).hom :
+              Fixed2PointsObj X.obj ⥤ Fixed2PointsObj Y.obj))
+            (G := ((discreteEquivalence_b2Z2_grpd.{u}.functor.map g).hom :
+              Fixed2PointsObj X.obj ⥤ Fixed2PointsObj Y.obj))
+            (fun (a : Fixed2PointsObj X.obj) ↦
+              { hom := e.hom.app a.1
+                inv := e.inv.app a.1
+                hom_inv_id := congrArg (fun τ : f.hom.toFunctor ⟶ f.hom.toFunctor ↦ τ.app a.1)
+                  e.hom_inv_id
+                inv_hom_id := congrArg (fun τ : g.hom.toFunctor ⟶ g.hom.toFunctor ↦ τ.app a.1)
+                  e.inv_hom_id })
+            (fun {a b} α ↦ e.hom.naturality α)⟩)
+  inverse :=
+    CategoryTheory.Quotient.lift natIsoHomRelGrpd.{u}
+      (discreteEquivalence_b2Z2_grpd.{u}.inverse ⋙
+        CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u})
+      (fun G H f g ⟨e⟩ ↦
+        CategoryTheory.Quotient.sound natIsoHomRelB2Z2.{u} ⟨e⟩)
+  unitIso :=
+    NatIso.ofComponents
+      (fun ⟨X⟩ ↦
+        (CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u}).mapIso
+          (discreteEquivalence_b2Z2_grpd.{u}.unitIso.app X))
+      (fun {X Y} q ↦ by
+        rcases X with ⟨X⟩
+        rcases Y with ⟨Y⟩
+        induction q using Quot.inductionOn with
+        | h f =>
+          change (CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u}).map f ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u}).map _ =
+            (CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u}).map _ ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u}).map _
+          rw [← Functor.map_comp, ← Functor.map_comp]
+          exact congrArg (CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u}).map
+            (discreteEquivalence_b2Z2_grpd.{u}.unitIso.hom.naturality f))
+  counitIso :=
+    NatIso.ofComponents
+      (fun ⟨G⟩ ↦
+        (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).mapIso
+          (discreteEquivalence_b2Z2_grpd.{u}.counitIso.app G))
+      (fun {G H} q ↦ by
+        rcases G with ⟨G⟩
+        rcases H with ⟨H⟩
+        induction q using Quot.inductionOn with
+        | h f =>
+          change (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map _ ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map _ =
+            (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map _ ≫
+              (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map f
+          rw [← Functor.map_comp, ← Functor.map_comp]
+          exact congrArg (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map
+            (discreteEquivalence_b2Z2_grpd.{u}.counitIso.hom.naturality f))
+  functor_unitIso_comp := fun ⟨X⟩ ↦ by
+    change (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map _ ≫
+        (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map _ =
+      (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map (𝟙 _)
+    rw [← Functor.map_comp]
+    exact congrArg (CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u}).map
+      (discreteEquivalence_b2Z2_grpd.{u}.functor_unitIso_comp X)
+
+/-- Quotienting `DiscreteB2Z2Property.FullSubcategory` by natural isomorphism yields an equivalence
+with `Type u` via connected components, compatible with `discreteEquivalence_b2Z2_grpd`. -/
+@[expose] def discreteB2Z2NatIsoQuotientEquivType :
+    CategoryTheory.Quotient natIsoHomRelB2Z2.{u} ≌ Type u :=
+  discreteQuotientEquivalence_b2Z2_grpd.{u}.trans discreteGroupoidNatIsoQuotientEquivType.{u}
+
+/-- The quotiented equivalence `discreteQuotientEquivalence_b2Z2_grpd` intertwines the quotient
+projections with `discreteEquivalence_b2Z2_grpd`. -/
+theorem discreteQuotientEquivalence_b2Z2_grpd_comm :
+    CategoryTheory.Quotient.functor natIsoHomRelB2Z2.{u} ⋙
+        discreteQuotientEquivalence_b2Z2_grpd.{u}.functor =
+      discreteEquivalence_b2Z2_grpd.{u}.functor ⋙
+        CategoryTheory.Quotient.functor natIsoHomRelGrpd.{u} :=
+  rfl
+
+/-! #### 3. Mapping groupoids, single-probe detection by `bZ2Gerbe`, and lifted adjunctions -/
+
+/-- Every natural transformation between underlying functors of morphisms in `B2Z2Grpd`
+automatically commutes with the central involutions. -/
+theorem B2Z2Grpd.natTrans_comm_involution {X Y : B2Z2Grpd.{u}} {F G : X ⟶ Y}
+    (η : F.toFunctor ⟶ G.toFunctor) (x : X.carrier) :
+    η.app x ≫ Y.involution.hom.app (G.toFunctor.obj x) =
+      Y.involution.hom.app (F.toFunctor.obj x) ≫ η.app x := by
+  rw [← G.map_involution x, ← F.map_involution x]
+  exact (η.naturality (X.involution.hom.app x)).symm
+
+/-- Wrapper type for the mapping groupoid of morphisms `X ⟶ Y` in `B2Z2Grpd` with natural
+transformations (automatically natural isomorphisms intertwining the central involutions) as
+`2`-cells. -/
+structure B2Z2Grpd.HomCat (X Y : B2Z2Grpd.{u}) : Type u where
+  /-- The underlying `1`-morphism in `B2Z2Grpd`. -/
+  hom : X ⟶ Y
+
+instance B2Z2Grpd.instGroupoidHomCat (X Y : B2Z2Grpd.{u}) :
+    Groupoid.{u} (B2Z2Grpd.HomCat X Y) where
+  Hom F G := F.hom.toFunctor ⟶ G.hom.toFunctor
+  id F := 𝟙 F.hom.toFunctor
+  comp α β := α ≫ β
+  inv {F G} α :=
+    { app := fun x ↦ Groupoid.inv (α.app x)
+      naturality := fun {x y} f ↦ by
+        have hnat := α.naturality f
+        calc
+          G.hom.toFunctor.map f ≫ Groupoid.inv (α.app y)
+              = Groupoid.inv (α.app x) ≫ (α.app x ≫ G.hom.toFunctor.map f) ≫
+                  Groupoid.inv (α.app y) := by
+                simp [Category.assoc]
+          _ = Groupoid.inv (α.app x) ≫ (F.hom.toFunctor.map f ≫ α.app y) ≫
+                  Groupoid.inv (α.app y) := by
+                rw [hnat]
+          _ = Groupoid.inv (α.app x) ≫ F.hom.toFunctor.map f := by
+                simp [Category.assoc] }
+  id_comp _ := Category.id_comp _
+  comp_id _ := Category.comp_id _
+  assoc _ _ _ := Category.assoc _ _ _
+  inv_comp α := by
+    ext x
+    exact Groupoid.inv_comp (α.app x)
+  comp_inv α := by
+    ext x
+    exact Groupoid.comp_inv (α.app x)
+
+@[ext]
+theorem B2Z2Grpd.HomCat.hom_ext {X Y : B2Z2Grpd.{u}} {F G : B2Z2Grpd.HomCat X Y}
+    {α β : F ⟶ G} (h : ∀ x : X.carrier, α.app x = β.app x) : α = β :=
+  NatTrans.ext (funext h)
+
+@[simp]
+theorem B2Z2Grpd.HomCat.id_app {X Y : B2Z2Grpd.{u}} (F : B2Z2Grpd.HomCat X Y) (x : X.carrier) :
+    (𝟙 F : F ⟶ F).app x = 𝟙 (F.hom.toFunctor.obj x) :=
+  rfl
+
+@[simp]
+theorem B2Z2Grpd.HomCat.comp_app {X Y : B2Z2Grpd.{u}} {F G H : B2Z2Grpd.HomCat X Y}
+    (α : F ⟶ G) (β : G ⟶ H) (x : X.carrier) :
+    (α ≫ β).app x = α.app x ≫ β.app x :=
+  rfl
+
+/-- Evaluation at the unique object `Z2Star.star` identifies the mapping groupoid
+`B2Z2Grpd.HomCat bZ2Gerbe Y` with the underlying groupoid `Y.carrier`. -/
+@[expose] def bZ2GerbeMappingGroupoidEquiv (Y : B2Z2Grpd.{u}) :
+    B2Z2Grpd.HomCat bZ2Gerbe.{u} Y ≌ Y.carrier := by
+  classical
+  exact
+    { functor :=
+        { obj := fun F ↦ F.hom.toFunctor.obj Z2Star.star
+          map := fun α ↦ α.app Z2Star.star
+          map_id := fun _ ↦ rfl
+          map_comp := fun _ _ ↦ rfl }
+      inverse :=
+        { obj := fun y ↦
+            ⟨⟨{ obj := fun _ ↦ y
+                map := fun {_ _} g ↦
+                  let g' : Z2.{u} := g
+                  if g' = 1 then 𝟙 y else Y.involution.hom.app y
+                map_id := fun _ ↦ by
+                  change (if (1 : Z2.{u}) = 1 then 𝟙 y else Y.involution.hom.app y) = 𝟙 y
+                  simp
+                map_comp := fun {a b c} g h ↦ by
+                  rcases a with ⟨⟩; rcases b with ⟨⟩; rcases c with ⟨⟩
+                  let g' : Z2.{u} := g
+                  let h' : Z2.{u} := h
+                  change (if h' * g' = 1 then 𝟙 y else Y.involution.hom.app y) =
+                    (if g' = 1 then 𝟙 y else Y.involution.hom.app y) ≫
+                    (if h' = 1 then 𝟙 y else Y.involution.hom.app y)
+                  rcases z2_eq_one_or_gen g' with hg | hg <;>
+                    rcases z2_eq_one_or_gen h' with hh | hh
+                  · simp [hg, hh]
+                  · simp [hg, hh, z2Gen_ne_one]
+                  · simp [hg, hh, z2Gen_ne_one]
+                  · simp only [hg, hh, z2Gen_mul_self, ↓reduceIte, z2Gen_ne_one]
+                    exact (congrArg (fun τ : 𝟭 Y.carrier ⟶ 𝟭 Y.carrier ↦ τ.app y)
+                      Y.involution_sq).symm },
+              fun x ↦ by
+                cases x
+                change (if z2Gen.{u} = 1 then 𝟙 y else Y.involution.hom.app y) =
+                  Y.involution.hom.app y
+                simp [z2Gen_ne_one]⟩⟩
+          map := fun {y₁ y₂} f ↦
+            { app := fun _ ↦ f
+              naturality := fun {a b} g ↦ by
+                rcases a with ⟨⟩; rcases b with ⟨⟩
+                let g' : Z2.{u} := g
+                change (if g' = 1 then 𝟙 y₁ else Y.involution.hom.app y₁) ≫ f =
+                  f ≫ (if g' = 1 then 𝟙 y₂ else Y.involution.hom.app y₂)
+                rcases z2_eq_one_or_gen g' with hg | hg
+                · simp [hg]
+                · simp only [hg, z2Gen_ne_one, ↓reduceIte]
+                  exact (Y.involution.hom.naturality f).symm }
+          map_id := fun _ ↦ by ext x; cases x; rfl
+          map_comp := fun _ _ ↦ by ext x; cases x; rfl }
+      unitIso :=
+        NatIso.ofComponents
+          (fun F ↦
+            { hom :=
+                { app := fun x ↦ by cases x; exact 𝟙 _
+                  naturality := fun {a b} g ↦ by
+                    rcases a with ⟨⟩; rcases b with ⟨⟩
+                    let g' : Z2.{u} := g
+                    change F.hom.toFunctor.map g' ≫ 𝟙 _ =
+                      𝟙 _ ≫ (if g' = 1 then 𝟙 _ else Y.involution.hom.app _)
+                    rcases z2_eq_one_or_gen g' with hg | hg
+                    · simp only [hg, ↓reduceIte, Category.comp_id]
+                      exact F.hom.toFunctor.map_id Z2Star.star
+                    · simp only [hg, z2Gen_ne_one, ↓reduceIte, Category.comp_id, Category.id_comp]
+                      exact F.hom.map_involution Z2Star.star }
+              inv :=
+                { app := fun x ↦ by cases x; exact 𝟙 _
+                  naturality := fun {a b} g ↦ by
+                    rcases a with ⟨⟩; rcases b with ⟨⟩
+                    let g' : Z2.{u} := g
+                    change (if g' = 1 then 𝟙 _ else Y.involution.hom.app _) ≫ 𝟙 _ =
+                      𝟙 _ ≫ F.hom.toFunctor.map g'
+                    rcases z2_eq_one_or_gen g' with hg | hg
+                    · simp only [hg, ↓reduceIte, Category.comp_id, Category.id_comp]
+                      exact (F.hom.toFunctor.map_id Z2Star.star).symm
+                    · simp only [hg, z2Gen_ne_one, ↓reduceIte, Category.comp_id, Category.id_comp]
+                      exact (F.hom.map_involution Z2Star.star).symm }
+              hom_inv_id := by ext x; cases x; exact Category.id_comp _
+              inv_hom_id := by ext x; cases x; exact Category.id_comp _ })
+          (fun {F G} α ↦ by
+            ext x
+            cases x
+            exact (Category.comp_id _).trans (Category.id_comp _).symm)
+      counitIso := NatIso.ofComponents (fun _ ↦ Iso.refl _) (fun _ ↦ by simp)
+      functor_unitIso_comp := fun _ ↦ Category.id_comp _ }
+
+/-- The single mapping-groupoid probe `B2Z2Grpd.HomCat bZ2Gerbe Y` detects thinness
+(`IsDiscreteB2Z2 Y`). -/
+theorem isDiscreteB2Z2_iff_isDiscrete_bZ2GerbeMappingGroupoid (Y : B2Z2Grpd.{u}) :
+    IsDiscreteB2Z2 Y ↔
+      ∀ (F G : B2Z2Grpd.HomCat bZ2Gerbe.{u} Y), Subsingleton (F ⟶ G) := by
+  let E := bZ2GerbeMappingGroupoidEquiv.{u} Y
+  constructor
+  · intro hY F G
+    exact ⟨fun α β ↦ E.functor.map_injective ((hY _ _).elim _ _)⟩
+  · intro hProbe x y
+    exact ⟨fun f g ↦ E.inverse.map_injective ((hProbe _ _).elim _ _)⟩
+
+/-- The Hom bijection of `killTrivial2Adjunction` lifts to an equivalence of mapping groupoids
+`(kill2ActionFunctor.obj X ⥤ G) ≌ B2Z2Grpd.HomCat X (trivial2ActionFunctor.obj G)`. -/
+@[expose] def killTrivial2MappingGroupoidEquiv (X : B2Z2Grpd.{u}) (G : Grpd.{u, u}) :
+    (kill2ActionFunctor.{u}.obj X ⥤ G) ≌
+      B2Z2Grpd.HomCat X (trivial2ActionFunctor.{u}.obj G) where
+  functor :=
+    { obj := fun H ↦ ⟨killTrivial2Adjunction.{u}.homEquiv X G H⟩
+      map := fun α ↦ Functor.whiskerLeft (CategoryTheory.Quotient.functor (centralInvRel X)) α
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+  inverse :=
+    { obj := fun F ↦ (killTrivial2Adjunction.{u}.homEquiv X G).symm F.hom
+      map := fun {F₁ F₂} β ↦
+        { app := fun ⟨x⟩ ↦ β.app x
+          naturality := fun {x y} q ↦ by
+            rcases x with ⟨x⟩; rcases y with ⟨y⟩
+            induction q using Quot.inductionOn with
+            | h f => exact β.naturality f }
+      map_id := fun _ ↦ by ext ⟨x⟩; rfl
+      map_comp := fun _ _ ↦ by ext ⟨x⟩; rfl }
+  unitIso :=
+    NatIso.ofComponents
+      (fun H ↦
+        NatIso.ofComponents
+          (fun ⟨x⟩ ↦ Iso.refl (H.obj ⟨x⟩))
+          (fun {x y} q ↦ by
+            rcases x with ⟨x⟩; rcases y with ⟨y⟩
+            induction q using Quot.inductionOn with
+            | h f =>
+              change H.map (Quot.mk _ f) ≫ 𝟙 _ = 𝟙 _ ≫ H.map (Quot.mk _ f)
+              simp))
+      (fun {H₁ H₂} α ↦ by
+        ext ⟨x⟩
+        exact (Category.comp_id _).trans (Category.id_comp _).symm)
+  counitIso :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _)
+      (fun α ↦ by
+        ext x
+        exact (Category.comp_id _).trans (Category.id_comp _).symm)
+  functor_unitIso_comp := fun _ ↦ by
+    ext x
+    exact Category.id_comp _
+
+/-- On objects, `killTrivial2MappingGroupoidEquiv` agrees definitionally with
+`killTrivial2Adjunction.homEquiv`. -/
+theorem killTrivial2MappingGroupoidEquiv_obj_eq (X : B2Z2Grpd.{u}) (G : Grpd.{u, u})
+    (H : kill2ActionFunctor.{u}.obj X ⥤ G) :
+    ((killTrivial2MappingGroupoidEquiv.{u} X G).functor.obj H).hom =
+      killTrivial2Adjunction.{u}.homEquiv X G H :=
+  rfl
+
+/-- The Hom bijection of `trivialFixed2Adjunction` lifts to an equivalence of mapping groupoids
+`B2Z2Grpd.HomCat (trivial2ActionFunctor.obj G) X ≌ (G ⥤ fixed2PointsFunctor.obj X)`. -/
+@[expose] def trivialFixed2MappingGroupoidEquiv (G : Grpd.{u, u}) (X : B2Z2Grpd.{u}) :
+    B2Z2Grpd.HomCat (trivial2ActionFunctor.{u}.obj G) X ≌
+      (G ⥤ fixed2PointsFunctor.{u}.obj X) where
+  functor :=
+    { obj := fun F ↦ trivialFixed2Adjunction.{u}.homEquiv G X F.hom
+      map := fun α ↦
+        { app := fun g ↦ α.app g
+          naturality := fun {_ _} f ↦ α.naturality f }
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+  inverse :=
+    { obj := fun H ↦ ⟨(trivialFixed2Adjunction.{u}.homEquiv G X).symm H⟩
+      map := fun β ↦
+        { app := fun g ↦ β.app g
+          naturality := fun {_ _} f ↦ β.naturality f }
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+  unitIso :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _)
+      (fun α ↦ by
+        ext g
+        exact (Category.comp_id _).trans (Category.id_comp _).symm)
+  counitIso :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _)
+      (fun β ↦ by
+        ext g
+        exact (Category.comp_id _).trans (Category.id_comp _).symm)
+  functor_unitIso_comp := fun _ ↦ by
+    ext g
+    exact Category.id_comp _
+
+/-- On objects, `trivialFixed2MappingGroupoidEquiv` agrees definitionally with
+`trivialFixed2Adjunction.homEquiv`. -/
+theorem trivialFixed2MappingGroupoidEquiv_obj_eq (G : Grpd.{u, u}) (X : B2Z2Grpd.{u})
+    (F : B2Z2Grpd.HomCat (trivial2ActionFunctor.{u}.obj G) X) :
+    (trivialFixed2MappingGroupoidEquiv.{u} G X).functor.obj F =
+      trivialFixed2Adjunction.{u}.homEquiv G X F.hom :=
+  rfl
+
+/-- `trivial2ActionFunctor` induces an equivalence on mapping groupoids (`2`-fully-faithful). -/
+@[expose] def trivial2ActionMappingGroupoidEquiv (G H : Grpd.{u, u}) :
+    (G ⥤ H) ≌
+      B2Z2Grpd.HomCat (trivial2ActionFunctor.{u}.obj G) (trivial2ActionFunctor.{u}.obj H) where
+  functor :=
+    { obj := fun F ↦ ⟨trivial2ActionFunctor.{u}.map F⟩
+      map := fun α ↦ α
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+  inverse :=
+    { obj := fun F ↦ F.hom.toFunctor
+      map := fun α ↦ α
+      map_id := fun _ ↦ rfl
+      map_comp := fun _ _ ↦ rfl }
+  unitIso :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _)
+      (fun α ↦ by
+        ext g
+        exact (Category.comp_id _).trans (Category.id_comp _).symm)
+  counitIso :=
+    NatIso.ofComponents (fun _ ↦ Iso.refl _)
+      (fun α ↦ by
+        ext g
+        exact (Category.comp_id _).trans (Category.id_comp _).symm)
+  functor_unitIso_comp := fun _ ↦ by
+    ext g
+    exact Category.id_comp _
+
+/-- An equivariant equivalence (`2`-categorical equivalence) between objects of `B2Z2Grpd`. -/
+structure B2Z2Grpd.EquivariantEquiv (X Y : B2Z2Grpd.{u}) : Type u where
+  /-- Forward equivariant functor. -/
+  functor : X ⟶ Y
+  /-- Inverse equivariant functor. -/
+  inverse : Y ⟶ X
+  /-- Unit natural isomorphism `𝟙 X ≅ functor ≫ inverse`. -/
+  unitIso : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ≅ ⟨functor ≫ inverse⟩
+  /-- Counit natural isomorphism `inverse ≫ functor ≅ 𝟙 Y`. -/
+  counitIso : (⟨inverse ≫ functor⟩ : B2Z2Grpd.HomCat Y Y) ≅ ⟨𝟙 Y⟩
+
+/-- `IsTrivial2Action` is invariant under equivariant equivalence (not only strict isomorphism). -/
+theorem isTrivial2Action_of_equivariantEquiv {X Y : B2Z2Grpd.{u}}
+    (e : B2Z2Grpd.EquivariantEquiv X Y) (hY : IsTrivial2Action Y) :
+    IsTrivial2Action X := by
+  intro x
+  have hcomm := B2Z2Grpd.natTrans_comm_involution (F := 𝟙 X) (G := e.functor ≫ e.inverse)
+    e.unitIso.hom x
+  have htriv : X.involution.hom.app ((e.functor ≫ e.inverse).toFunctor.obj x) =
+      𝟙 ((e.functor ≫ e.inverse).toFunctor.obj x) := by
+    change X.involution.hom.app (e.inverse.toFunctor.obj (e.functor.toFunctor.obj x)) = _
+    rw [← e.inverse.map_involution, hY]
+    exact e.inverse.toFunctor.map_id _
+  rw [htriv] at hcomm
+  have hcomm' : e.unitIso.hom.app x = X.involution.hom.app x ≫ e.unitIso.hom.app x := by
+    change e.unitIso.hom.app x ≫ 𝟙 ((e.functor ≫ e.inverse).toFunctor.obj x) =
+      X.involution.hom.app x ≫ e.unitIso.hom.app x at hcomm
+    rwa [Category.comp_id] at hcomm
+  have hEq : X.involution.hom.app x ≫ e.unitIso.hom.app x = 𝟙 x ≫ e.unitIso.hom.app x := by
+    rw [Category.id_comp]
+    exact hcomm'.symm
+  exact (cancel_mono (e.unitIso.hom.app x)).1 hEq
+
+/-- The gerbe obstruction `bZ2Gerbe` survives equivariant equivalence: `bZ2Gerbe` is not
+equivariantly equivalent to `trivial2ActionFunctor.obj G` for any groupoid `G`. -/
+theorem not_equivariantEquiv_trivial2Action_bZ2Gerbe (G : Grpd.{u, u}) :
+    IsEmpty (B2Z2Grpd.EquivariantEquiv bZ2Gerbe.{u} (trivial2ActionFunctor.{u}.obj G)) :=
+  ⟨fun e ↦ not_isTrivial2Action_bZ2Gerbe
+    (isTrivial2Action_of_equivariantEquiv e (isTrivial2Action_trivial2ActionFunctor G))⟩
+
+/-! #### 4. Central-involution whiskering and conditional homotopy-(co)cone closure -/
+
+/-- The central involution of `X : B2Z2Grpd` viewed as a `2`-cell (endomorphism) of `𝟙 X` in the
+mapping groupoid `B2Z2Grpd.HomCat X X`. -/
+@[expose] def B2Z2Grpd.centralInvolutionEnd (X : B2Z2Grpd.{u}) :
+    (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩ :=
+  X.involution.hom
+
+/-- `IsTrivial2Action X` holds iff `B2Z2Grpd.centralInvolutionEnd X` equals `𝟙 ⟨𝟙 X⟩`. -/
+theorem isTrivial2Action_iff_centralInvolutionEnd_eq_id (X : B2Z2Grpd.{u}) :
+    IsTrivial2Action X ↔ B2Z2Grpd.centralInvolutionEnd X = 𝟙 (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) :=
+  ⟨fun h ↦ by ext x; exact h x,
+   fun h x ↦ congrArg (fun τ : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩ ↦ τ.app x) h⟩
+
+/-- Right whiskering of a `2`-cell `α : F₁ ⟶ F₂` in `B2Z2Grpd.HomCat X Y` with a `1`-morphism
+`G : Y ⟶ Z`. -/
+@[expose] def B2Z2Grpd.whiskerRight {X Y Z : B2Z2Grpd.{u}} {F₁ F₂ : B2Z2Grpd.HomCat X Y}
+    (α : F₁ ⟶ F₂) (G : Y ⟶ Z) :
+    (⟨F₁.hom ≫ G⟩ : B2Z2Grpd.HomCat X Z) ⟶ ⟨F₂.hom ≫ G⟩ :=
+  Functor.whiskerRight α G.toFunctor
+
+/-- Left whiskering of a `1`-morphism `F : X ⟶ Y` with a `2`-cell `β : G₁ ⟶ G₂` in
+`B2Z2Grpd.HomCat Y Z`. -/
+@[expose] def B2Z2Grpd.whiskerLeft {X Y Z : B2Z2Grpd.{u}} (F : X ⟶ Y)
+    {G₁ G₂ : B2Z2Grpd.HomCat Y Z} (β : G₁ ⟶ G₂) :
+    (⟨F ≫ G₁.hom⟩ : B2Z2Grpd.HomCat X Z) ⟶ ⟨F ≫ G₂.hom⟩ :=
+  Functor.whiskerLeft F.toFunctor β
+
+/-- Whiskering `centralInvolutionEnd X` with any cone leg `F : X ⟶ Y` into a trivial-action object
+`Y` kills it. -/
+theorem B2Z2Grpd.whiskerRight_centralInvolutionEnd_eq_id {X Y : B2Z2Grpd.{u}}
+    (F : X ⟶ Y) (hY : IsTrivial2Action Y) :
+    B2Z2Grpd.whiskerRight (B2Z2Grpd.centralInvolutionEnd X) F = 𝟙 (⟨F⟩ : B2Z2Grpd.HomCat X Y) := by
+  ext x
+  change F.toFunctor.map (X.involution.hom.app x) = 𝟙 (F.toFunctor.obj x)
+  rw [F.map_involution x, hY]
+
+/-- Whiskering `centralInvolutionEnd X` with any cocone leg `F : Y ⟶ X` from a trivial-action
+object `Y` kills it. -/
+theorem B2Z2Grpd.whiskerLeft_centralInvolutionEnd_eq_id {X Y : B2Z2Grpd.{u}}
+    (F : Y ⟶ X) (hY : IsTrivial2Action Y) :
+    B2Z2Grpd.whiskerLeft F (B2Z2Grpd.centralInvolutionEnd X) = 𝟙 (⟨F⟩ : B2Z2Grpd.HomCat Y X) := by
+  ext y
+  change X.involution.hom.app (F.toFunctor.obj y) = 𝟙 (F.toFunctor.obj y)
+  rw [← F.map_involution y, hY]
+  exact F.toFunctor.map_id y
+
+/-- **Conditional homotopy-cone closure criterion.** If `X` admits a family of cone legs
+`π i : X ⟶ D i` into trivial-action objects `D i` that jointly detect modifications on `𝟙 X` (i.e.
+any `2`-cell `α : ⟨𝟙 X⟩ ⟶ ⟨𝟙 X⟩` whose right whiskering with every `π i` is the identity must equal
+`𝟙 ⟨𝟙 X⟩`), then `IsTrivial2Action X`. This conditional result isolates the exact homotopy-limit
+faithfulness/detection hypothesis needed beyond strict ordinary limits. -/
+theorem isTrivial2Action_of_coneLegs_detect_modifications {X : B2Z2Grpd.{u}}
+    {ι : Type w} (D : ι → B2Z2Grpd.{u}) (π : ∀ i, X ⟶ D i)
+    (hD : ∀ i, IsTrivial2Action (D i))
+    (hDetect : ∀ α : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩,
+      (∀ i, B2Z2Grpd.whiskerRight α (π i) = 𝟙 (⟨π i⟩ : B2Z2Grpd.HomCat X (D i))) →
+      α = 𝟙 (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X)) :
+    IsTrivial2Action X :=
+  (isTrivial2Action_iff_centralInvolutionEnd_eq_id X).2
+    (hDetect (B2Z2Grpd.centralInvolutionEnd X) fun i ↦
+      B2Z2Grpd.whiskerRight_centralInvolutionEnd_eq_id (π i) (hD i))
+
+/-- **Conditional homotopy-cocone closure criterion.** Dual to
+`isTrivial2Action_of_coneLegs_detect_modifications`: if `X` admits cocone legs `ι_leg i : D i ⟶ X`
+from trivial-action objects that jointly detect modifications on `𝟙 X`, then `IsTrivial2Action X`.
+This conditional result isolates the exact homotopy-colimit faithfulness/detection hypothesis needed
+beyond strict ordinary colimits. -/
+theorem isTrivial2Action_of_coconeLegs_detect_modifications {X : B2Z2Grpd.{u}}
+    {ι : Type w} (D : ι → B2Z2Grpd.{u}) (ι_leg : ∀ i, D i ⟶ X)
+    (hD : ∀ i, IsTrivial2Action (D i))
+    (hDetect : ∀ α : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩,
+      (∀ i, B2Z2Grpd.whiskerLeft (ι_leg i) α = 𝟙 (⟨ι_leg i⟩ : B2Z2Grpd.HomCat (D i) X)) →
+      α = 𝟙 (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X)) :
+    IsTrivial2Action X :=
+  (isTrivial2Action_iff_centralInvolutionEnd_eq_id X).2
+    (hDetect (B2Z2Grpd.centralInvolutionEnd X) fun i ↦
+      B2Z2Grpd.whiskerLeft_centralInvolutionEnd_eq_id (ι_leg i) (hD i))
+
+end MappingGroupoidAndHomotopyComparison
 
 /-! ### Part 3: ∞-topos étale contrast (why `𝒮_{/K(ℤ/2ℤ, 2)} → 𝒮` is algebraic in ∞-topoi) -/
 
