@@ -15,6 +15,9 @@ public import HigherToposTheory.Chapter7.ToposSpaceTensoring
 public import LeanFormalizations.Quasicategories.KanReplacement
 
 import HigherToposTheory.Chapter1.DiscreteSpaces
+import HigherToposTheory.Chapter1.RealizedLiftingTests
+import HigherToposTheory.Chapter5.ColimitDiagramRestriction
+import HigherToposTheory.Chapter5.SiftedPresheafGeneration
 import HigherToposTheory.Chapter1.OppositeEdgeHomotopies
 import HigherToposTheory.Chapter1.SimplicialNerveHomotopyCategory
 import HigherToposTheory.Chapter3.OppositeFunctorSimplicialSets
@@ -46,6 +49,7 @@ import HigherToposTheory.Chapter6.SliceProducts
 import HigherToposTheory.Chapter6.SliceProjectionAdjoint
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter7.TensoringCorepresentedAdjunction
+import LeanFormalizations.Quasicategories.FilteredUniverse
 import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 import Mathlib.CategoryTheory.Adjunction.Opposites
 import Mathlib.CategoryTheory.Adjunction.Unique
@@ -1912,7 +1916,7 @@ theorem exists_cover_of_section {Y : SSet.{u + 1}}
     rw [← Category.assoc (homMk b), hSecond']
     simp only [Category.assoc]
 
-/-! ### Restriction of maps of constant objects to the charts -/
+/-! ### Exponentials by finite realizations -/
 
 private theorem uncurry_projection_face {A X : SSet.{v}}
     (g : (Δ[1] : SSet.{v}) ⟶ (ihom A).obj X) (i : Fin 2) :
@@ -2104,6 +2108,978 @@ private theorem exists_lift_tensorProjection {Y : SSet.{u + 1}}
     rw [tensorProjection, Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
     exact congrArg Prod.snd hk
 
+private theorem pushPullTransform_natural_along_functors
+    {C' D' C D : Type*} [Category C'] [Category D'] [Category C] [Category D]
+    {q' : C' ⥤ D'} {q'L : D' ⥤ C'} {q : C ⥤ D} {qL : D ⥤ C}
+    (adj : qL ⊣ q) (adj' : q'L ⊣ q')
+    {p'₁ p'₂ : C' ⥤ C} {p₁ p₂ : D' ⥤ D}
+    (η₁ : q' ⋙ p₁ ⟶ p'₁ ⋙ q) (η₂ : q' ⋙ p₂ ⟶ p'₂ ⋙ q)
+    (τ : p₁ ⟶ p₂) (τ' : p'₁ ⟶ p'₂)
+    (h : η₁ ≫ Functor.whiskerRight τ' q = Functor.whiskerLeft q' τ ≫ η₂) :
+    Functor.whiskerRight τ qL ≫ pushPullTransform adj adj' η₂ =
+      pushPullTransform adj adj' η₁ ≫ Functor.whiskerLeft q'L τ' := by
+  ext X
+  apply (adj.homEquiv (p₁.obj X) (p'₂.obj (q'L.obj X))).injective
+  dsimp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    Functor.comp_obj]
+  rw [adj.homEquiv_naturality_left, adj.homEquiv_naturality_right,
+    adj_homEquiv_pushPullTransform, adj_homEquiv_pushPullTransform]
+  have hnat := τ.naturality (adj'.unit.app X)
+  have hX := congrArg (fun α ↦ α.app (q'L.obj X)) h
+  dsimp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+    Functor.comp_obj, Functor.comp_map, Functor.id_obj] at hnat hX ⊢
+  rw [Category.assoc, hX, ← Category.assoc, ← hnat, Category.assoc]
+
+private theorem pushPullTransform_paste_horizontal
+    {C'' D'' C' D' C D : Type*}
+    [Category C''] [Category D''] [Category C'] [Category D'] [Category C] [Category D]
+    {q'' : C'' ⥤ D''} {q''L : D'' ⥤ C''} {q' : C' ⥤ D'} {q'L : D' ⥤ C'}
+    {q : C ⥤ D} {qL : D ⥤ C}
+    (adj : qL ⊣ q) (adj' : q'L ⊣ q') (adj'' : q''L ⊣ q'')
+    {p'₁ : C'' ⥤ C'} {p'₂ : C' ⥤ C} {p₁ : D'' ⥤ D'} {p₂ : D' ⥤ D}
+    (η₁ : q'' ⋙ p₁ ⟶ p'₁ ⋙ q') (η₂ : q' ⋙ p₂ ⟶ p'₂ ⋙ q) :
+    pushPullTransform adj adj''
+        ((Functor.associator q'' p₁ p₂).inv ≫ Functor.whiskerRight η₁ p₂ ≫
+          (Functor.associator p'₁ q' p₂).hom ≫ Functor.whiskerLeft p'₁ η₂ ≫
+          (Functor.associator p'₁ p'₂ q).inv) =
+      (Functor.associator p₁ p₂ qL).hom ≫ Functor.whiskerLeft p₁ (pushPullTransform adj adj' η₂) ≫
+        (Functor.associator p₁ q'L p'₂).inv ≫
+        Functor.whiskerRight (pushPullTransform adj' adj'' η₁) p'₂ ≫
+        (Functor.associator q''L p'₁ p'₂).hom := by
+  let θ₁ := TwoSquare.mk q'' p'₁ p₁ q' η₁
+  let θ₂ := TwoSquare.mk q' p'₂ p₂ q η₂
+  let τ₁ := (mateEquiv adj'' adj').symm θ₁
+  let τ₂ := (mateEquiv adj' adj).symm θ₂
+  rw [pushPullTransform_eq_mateEquiv_symm, pushPullTransform_eq_mateEquiv_symm,
+    pushPullTransform_eq_mateEquiv_symm]
+  change (mateEquiv adj'' adj).symm (TwoSquare.vComp θ₁ θ₂) = TwoSquare.hComp τ₁ τ₂
+  apply (mateEquiv adj'' adj).injective
+  rw [Equiv.apply_symm_apply, mateEquiv_vcomp adj'' adj' adj]
+  simp only [τ₁, τ₂, Equiv.apply_symm_apply]
+
+private def leftProjectionHomotopy {X S : SSet.{v}} {f : S ⟶ X}
+    {c : simplicialLeftCone binaryProductShape.{v} ⟶ functorSimplicialSet (X ⊗ S) X}
+    (hc : IsTensoringCone f c) (s : S _⦋0⦌) :
+    SSet.Homotopy (tensorRight (tensoringFunctor c) s) (𝟙 X) where
+  h := (lift (𝟙 X) (SSet.const s) ▷ Δ[1]) ≫ uncurry (leftProjectionNatTrans c)
+  h₀ := by
+    have h0 : SSet.ι₀ ≫ (lift (𝟙 X) (SSet.const s) ▷ (Δ[1] : SSet.{v})) =
+        lift (𝟙 X) (SSet.const s) ≫ SSet.ι₀ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀, SSet.comp_const]
+    rw [← Category.assoc, h0, Category.assoc]
+    congr 1
+    have he : lift (𝟙 (X ⊗ S)) (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2))) =
+        SSet.ι₀ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀]
+    rw [← he, uncurry_projection_face]
+    exact leftProjectionArrow_source c
+  h₁ := by
+    have h1 : SSet.ι₁ ≫ (lift (𝟙 X) (SSet.const s) ▷ (Δ[1] : SSet.{v})) =
+        lift (𝟙 X) (SSet.const s) ≫ SSet.ι₁ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁, SSet.comp_const]
+    have htgt : SSet.ι₁ ≫ uncurry (leftProjectionNatTrans c) = fst X S := by
+      have he : lift (𝟙 (X ⊗ S)) (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2))) =
+          SSet.ι₁ := by
+        apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁]
+      rw [← he, uncurry_projection_face]
+      exact hc.leftProjectionArrow_target
+    rw [← Category.assoc, h1, Category.assoc, htgt, lift_fst]
+    rfl
+  rel := by
+    apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; rintro ⟨⟨_, h⟩, _⟩
+    exact h.elim
+
+private theorem leftProjectionHomotopy_edge {X S : SSet.{v}} {f : S ⟶ X}
+    {c : simplicialLeftCone binaryProductShape.{v} ⟶ functorSimplicialSet (X ⊗ S) X}
+    (hc : IsTensoringCone f c) (s : S _⦋0⦌) (x : X _⦋0⦌) :
+    (Edge.ofSimplicialObjectHomotopy (leftProjectionHomotopy hc s).toSimplicialObjectHomotopy x).edge =
+      (leftProjectionEdge hc x s).edge := by
+  rw [edge_ofSimplicialObjectHomotopy_edge]
+  change SSet.yonedaEquiv (lift (SSet.const x) (𝟙 Δ[1]) ≫
+      (lift (𝟙 X) (SSet.const s) ▷ Δ[1]) ≫ uncurry (leftProjectionNatTrans c)) =
+    SSet.yonedaEquiv (leftProjectionNatTrans c ≫ evalAtVertex (x, s) X)
+  refine congrArg SSet.yonedaEquiv ?_
+  rw [← Category.assoc]
+  have hl : lift (SSet.const x) (𝟙 (Δ[1] : SSet.{v})) ≫ (lift (𝟙 X) (SSet.const s) ▷ Δ[1]) =
+      lift (SSet.const (x, s)) (𝟙 Δ[1]) := by
+    apply CartesianMonoidalCategory.hom_ext
+    · apply CartesianMonoidalCategory.hom_ext
+      · simp [SSet.comp_const]; rfl
+      · simp [SSet.comp_const]; rfl
+    · simp
+  rw [hl, ← comp_evalAtVertex]
+
+private theorem isIso_leftProjectionEdge_of_isFinal {X S : SSet.{v}} [X.Quasicategory]
+    (hprod : ∀ d : binaryProductShape.{v} ⟶ X,
+      ∃ c' : simplicialLeftCone binaryProductShape.{v} ⟶ X,
+        simplicialLeftConeDiagram.app binaryProductShape.{v} ≫ c' = d ∧ IsLimitDiagram c')
+    {f : S ⟶ X} {c : simplicialLeftCone binaryProductShape.{v} ⟶ functorSimplicialSet (X ⊗ S) X}
+    (hc : IsTensoringCone f c) (x : X _⦋0⦌) {s : S _⦋0⦌}
+    (hs : IsFinal X (f.app (op ⦋0⦌) s)) :
+    IsIso (homMk (leftProjectionEdge hc x s)) := by
+  have hP := hc.isHoProduct_eval hprod x s
+  obtain ⟨ht⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hs).isTerminal_homotopyCategory
+  obtain ⟨k, hk⟩ := (hP x).2 (𝟙 (HomotopyCategory.mk x), ht.from (HomotopyCategory.mk x))
+  have hk₁ : k ≫ homMk (leftProjectionEdge hc x s) = 𝟙 _ := congrArg Prod.fst hk
+  refine ⟨⟨k, ?_, hk₁⟩⟩
+  apply (hP ((tensoringFunctor c).app (op ⦋0⦌) (x, s))).1
+  refine Prod.ext ?_ (ht.hom_ext _ _)
+  change (homMk (leftProjectionEdge hc x s) ≫ k) ≫ homMk (leftProjectionEdge hc x s) =
+    𝟙 _ ≫ homMk (leftProjectionEdge hc x s)
+  simp only [Category.assoc, hk₁, Category.comp_id, Category.id_comp]
+
+private noncomputable def lambdaIso {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) :
+    mapHomotopyCategory (toposTensorRight q (spaces.ofKan onePointSpace.{u})) ≅
+      𝟭 Y.HomotopyCategory := by
+  let : Y.Quasicategory := q.sourceTopos.quasicategory_ambient
+  let pt := spaces.ofKan onePointSpace.{u}
+  let hcY := isTensoringCone_tensoringCone_geometricMorphism q
+  have hFin : IsFinal Y (q.inverseImage.app (op ⦋0⦌) pt) :=
+    q.leftExact.isFinal_image isFinal_onePointSpace
+  have hprod : ∀ d : binaryProductShape.{u + 1} ⟶ Y,
+      ∃ c' : simplicialLeftCone binaryProductShape.{u + 1} ⟶ Y,
+        simplicialLeftConeDiagram.app binaryProductShape.{u + 1} ≫ c' = d ∧ IsLimitDiagram c' := by
+    intro d
+    obtain ⟨c, hc⟩ := admitsFiniteColimits_op_iff_exists_isInfinityLimit.1
+      q.sourceTopos.admitsFiniteColimits_op binaryProductShape.{u + 1} d
+    exact ⟨(simplicialOvercategoryVertexEquiv d c).val,
+      (simplicialOvercategoryVertexEquiv d c).property,
+      (isInfinityLimit_iff_isLimitDiagram d c).1 hc⟩
+  haveI : IsIso (homotopyNatTransOfHomotopy (leftProjectionHomotopy hcY pt)) := by
+    rw [NatTrans.isIso_iff_isIso_app]
+    intro y
+    induction y using HomotopyCategory.rec with
+    | mk y =>
+      rw [homotopyNatTransOfHomotopy_app]
+      have hEdge := leftProjectionHomotopy_edge hcY pt y
+      have hSrc : (toposTensorRight q pt).app (op ⦋0⦌) y =
+          (tensoringFunctor_geometricMorphism q).app (op ⦋0⦌) (y, pt) :=
+        tensorRight_app_zero (tensoringFunctor_geometricMorphism q) pt y
+      have hEq : Edge.ofSimplicialObjectHomotopy
+          (leftProjectionHomotopy hcY pt).toSimplicialObjectHomotopy y =
+          (leftProjectionEdge hcY y pt).ofEq hSrc.symm rfl := Edge.ext hEdge
+      rw [hEq]
+      have : ∀ {a a' b b' : Y _⦋0⦌} (ha : a = a') (hb : b = b') (e : Y.Edge a b),
+          IsIso (homMk e) → IsIso (homMk (e.ofEq ha hb)) := by
+        rintro a _ b _ rfl rfl e h; exact h
+      exact this hSrc.symm rfl _ (isIso_leftProjectionEdge_of_isFinal hprod hcY y hFin)
+  exact asIso (homotopyNatTransOfHomotopy (leftProjectionHomotopy hcY pt)) ≪≫
+    eqToIso (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_id Y))
+
+private theorem lambdaIso_hom_app_eq {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (y : Y _⦋0⦌) :
+    have := q.sourceTopos.quasicategory_ambient
+    (lambdaIso q).hom.app (HomotopyCategory.mk y) =
+      eqToHom (congrArg HomotopyCategory.mk
+          (tensorRight_app_zero (tensoringFunctor_geometricMorphism q)
+            (spaces.ofKan onePointSpace.{u}) y)) ≫
+        homMk (leftProjectionEdge (isTensoringCone_tensoringCone_geometricMorphism q)
+          y (spaces.ofKan onePointSpace.{u})) := by
+  let : Y.Quasicategory := q.sourceTopos.quasicategory_ambient
+  let pt := spaces.ofKan onePointSpace.{u}
+  let hcY := isTensoringCone_tensoringCone_geometricMorphism q
+  dsimp only [lambdaIso, Iso.trans_hom, NatTrans.comp_app, eqToIso.hom, asIso_hom]
+  rw [eqToHom_app, eqToHom_refl, Category.comp_id, homotopyNatTransOfHomotopy_app]
+  simpa only [eqToHom_refl, Category.comp_id] using
+    eqToHom_homMk_eq_homMk_eqToHom
+      (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) pt y)
+      rfl
+      (leftProjectionHomotopy_edge hcY pt y)
+
+private theorem tensorAlpha_pt_comp_lambdaIso_app {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (x : spaces.{u} _⦋0⦌) :
+    (tensorAlpha q point.{u}).hom.app (HomotopyCategory.mk x) ≫
+      (lambdaIso q).hom.app (HomotopyCategory.mk (q.inverseImage.app (op ⦋0⦌) x)) =
+      (mapHomotopyCategory q.inverseImage).map
+        ((lambdaIso idGeomSpaces.{u}).hom.app (HomotopyCategory.mk x)) := by
+  let : Y.Quasicategory := q.sourceTopos.quasicategory_ambient
+  rw [lambdaIso_hom_app_eq q, lambdaIso_hom_app_eq idGeomSpaces, Functor.map_comp,
+    ← Category.assoc, tensorAlpha_hom_app_eq, Category.assoc, tensorCompHomotopy_leftProjection,
+    eqToHom_map]
+
+/-- Any edge `e : x₁ ⟶ x₂` in `X` induces a simplicial homotopy `tensorLeft t x₁ ⟹ tensorLeft t x₂`. -/
+private def tensorLeftEdgeHomotopy {X : SSet.{u + 1}} (t : X ⊗ spaces.{u} ⟶ X)
+    {x₁ x₂ : X _⦋0⦌} (e : X.Edge x₁ x₂) :
+    SSet.Homotopy (tensorLeft t x₁) (tensorLeft t x₂) where
+  h := lift (snd spaces.{u} Δ[1] ≫ SSet.yonedaEquiv.symm e.edge) (fst spaces.{u} Δ[1]) ≫ t
+  h₀ := by
+    change SSet.ι₀ ≫ lift (snd spaces.{u} Δ[1] ≫ SSet.yonedaEquiv.symm e.edge)
+        (fst spaces.{u} Δ[1]) ≫ t = lift (SSet.const x₁) (𝟙 spaces.{u}) ≫ t
+    rw [← Category.assoc]
+    refine congrArg (· ≫ t) ?_
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [comp_lift, lift_fst]
+      have h0 : SSet.ι₀ ≫ snd spaces.{u} (Δ[1] : SSet.{u + 1}) =
+          SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) := by
+        simp [SSet.ι₀]
+      rw [← Category.assoc, h0, SSet.const_comp]
+      congr 1
+      have hδ : SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) =
+          stdSimplex.δ (1 : Fin 2) := (stdSimplex.δ_one_eq_const).symm
+      rw [← SSet.yonedaEquiv_const (X := X)
+        ((SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 0)),
+        ← SSet.const_comp, hδ, stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+      exact e.src_eq
+    · simp [SSet.ι₀]
+  h₁ := by
+    change SSet.ι₁ ≫ lift (snd spaces.{u} Δ[1] ≫ SSet.yonedaEquiv.symm e.edge)
+        (fst spaces.{u} Δ[1]) ≫ t = lift (SSet.const x₂) (𝟙 spaces.{u}) ≫ t
+    rw [← Category.assoc]
+    refine congrArg (· ≫ t) ?_
+    apply CartesianMonoidalCategory.hom_ext
+    · simp only [comp_lift, lift_fst]
+      have h1 : SSet.ι₁ ≫ snd spaces.{u} (Δ[1] : SSet.{u + 1}) =
+          SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) := by
+        simp [SSet.ι₁]
+      rw [← Category.assoc, h1, SSet.const_comp]
+      congr 1
+      have hδ : SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) =
+          stdSimplex.δ (0 : Fin 2) := (stdSimplex.δ_zero_eq_const).symm
+      rw [← SSet.yonedaEquiv_const (X := X)
+        ((SSet.yonedaEquiv.symm e.edge).app (op ⦋0⦌) (stdSimplex.obj₀Equiv.symm 1)),
+        ← SSet.const_comp, hδ, stdSimplex.yonedaEquiv_δ_comp, Equiv.apply_symm_apply]
+      exact e.tgt_eq
+    · simp [SSet.ι₁]
+  rel := by
+    apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; rintro ⟨⟨_, h⟩, _⟩
+    exact h.elim
+
+private theorem tensorLeftEdgeHomotopy_app {X : SSet.{u + 1}} [X.Quasicategory]
+    (t : X ⊗ spaces.{u} ⟶ X) {x₁ x₂ : X _⦋0⦌} (e : X.Edge x₁ x₂) (K : spaces.{u} _⦋0⦌) :
+    (homotopyNatTransOfHomotopy (tensorLeftEdgeHomotopy t e)).app (HomotopyCategory.mk K) ≫
+        eqToHom (congrArg HomotopyCategory.mk
+          ((tensorLeft_app_zero t x₂ K).trans (tensorRight_app_zero t K x₂).symm)) =
+      eqToHom (congrArg HomotopyCategory.mk
+          ((tensorLeft_app_zero t x₁ K).trans (tensorRight_app_zero t K x₁).symm)) ≫
+        (mapHomotopyCategory (tensorRight t K)).map (homMk e) := by
+  rw [homotopyNatTransOfHomotopy_app, mapHomotopyCategory_map_homMk]
+  refine eqToHom_homMk_eq_homMk_eqToHom
+    ((tensorLeft_app_zero t x₁ K).trans (tensorRight_app_zero t K x₁).symm)
+    ((tensorLeft_app_zero t x₂ K).trans (tensorRight_app_zero t K x₂).symm) ?_
+  rw [edge_ofSimplicialObjectHomotopy_edge]
+  have hr : (e.map (tensorRight t K)).edge =
+      SSet.yonedaEquiv (SSet.yonedaEquiv.symm e.edge ≫ tensorRight t K) := by
+    rw [Edge.map_edge, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
+  rw [hr]
+  refine congrArg SSet.yonedaEquiv ?_
+  change lift (SSet.const K) (𝟙 Δ[1]) ≫
+      (lift (snd spaces.{u} Δ[1] ≫ SSet.yonedaEquiv.symm e.edge) (fst spaces.{u} Δ[1]) ≫ t) =
+    SSet.yonedaEquiv.symm e.edge ≫ (lift (𝟙 X) (SSet.const K) ≫ t)
+  rw [← Category.assoc, ← Category.assoc]
+  refine congrArg (· ≫ t) ?_
+  apply CartesianMonoidalCategory.hom_ext
+  · simp
+  · simp [SSet.comp_const]
+
+/-- Restricting `tensorCompHomotopy q` to a fixed first variable `x : spaces.{u} _⦋0⦌` yields a
+simplicial homotopy `tensorLeft spacesTensor x ≫ Δ ≃ tensorLeft (⊗_Y) (Δ x)`. -/
+private def tensorCompHomotopyAtLeft {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (x : spaces.{u} _⦋0⦌) :
+    SSet.Homotopy (tensorLeft spacesTensor.{u} x ≫ q.inverseImage)
+      (tensorLeft (tensoringFunctor_geometricMorphism q) (q.inverseImage.app (op ⦋0⦌) x)) where
+  h := (lift (SSet.const x) (𝟙 spaces.{u}) ▷ Δ[1]) ≫ (tensorCompHomotopy q).h
+  h₀ := by
+    have h0 : SSet.ι₀ ≫ (lift (SSet.const x) (𝟙 spaces.{u}) ▷ (Δ[1] : SSet.{u + 1})) =
+        lift (SSet.const x) (𝟙 spaces.{u}) ≫ SSet.ι₀ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₀, SSet.comp_const]
+    rw [← Category.assoc, h0, Category.assoc, (tensorCompHomotopy q).h₀]
+    rfl
+  h₁ := by
+    have h1 : SSet.ι₁ ≫ (lift (SSet.const x) (𝟙 spaces.{u}) ▷ (Δ[1] : SSet.{u + 1})) =
+        lift (SSet.const x) (𝟙 spaces.{u}) ≫ SSet.ι₁ := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [SSet.ι₁, SSet.comp_const]
+    rw [← Category.assoc, h1, Category.assoc, (tensorCompHomotopy q).h₁, ← Category.assoc]
+    change (lift (SSet.const x) (𝟙 spaces.{u}) ≫ (q.inverseImage ⊗ₘ 𝟙 spaces.{u})) ≫
+        tensoringFunctor_geometricMorphism q =
+      lift (SSet.const (q.inverseImage.app (op ⦋0⦌) x)) (𝟙 spaces.{u}) ≫
+        tensoringFunctor_geometricMorphism q
+    refine congrArg (· ≫ tensoringFunctor_geometricMorphism q) ?_
+    apply CartesianMonoidalCategory.hom_ext
+    · simp
+    · simp
+  rel := by
+    apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; rintro ⟨⟨_, h⟩, _⟩
+    exact h.elim
+
+private theorem tensorCompHomotopyAtLeft_edge {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (x K : spaces.{u} _⦋0⦌) :
+    (Edge.ofSimplicialObjectHomotopy
+        (tensorCompHomotopyAtLeft q x).toSimplicialObjectHomotopy K).edge =
+      (Edge.ofSimplicialObjectHomotopy
+        (tensorCompHomotopy q).toSimplicialObjectHomotopy (x, K)).edge := by
+  rw [edge_ofSimplicialObjectHomotopy_edge, edge_ofSimplicialObjectHomotopy_edge]
+  change SSet.yonedaEquiv (lift (SSet.const K) (𝟙 Δ[1]) ≫
+      (lift (SSet.const x) (𝟙 spaces.{u}) ▷ Δ[1]) ≫ (tensorCompHomotopy q).h) =
+    SSet.yonedaEquiv (lift (SSet.const (x, K)) (𝟙 Δ[1]) ≫ (tensorCompHomotopy q).h)
+  rw [← Category.assoc]
+  refine congrArg (fun m ↦ SSet.yonedaEquiv (m ≫ (tensorCompHomotopy q).h)) ?_
+  apply CartesianMonoidalCategory.hom_ext
+  · apply CartesianMonoidalCategory.hom_ext
+    · simp [SSet.comp_const]; rfl
+    · simp [SSet.comp_const]; rfl
+  · simp
+
+/-- The cylinder of postcomposition, with its formula retained for comparison on constant
+charts. -/
+private def ihomHomotopy (J : SSet.{v}) {A B : SSet.{v}} {F G : A ⟶ B} (H : SSet.Homotopy F G) :
+    SSet.Homotopy ((ihom J).map F) ((ihom J).map G) where
+  h := curry (lift
+      (lift (fst J (((ihom J).obj A) ⊗ Δ[1]))
+        (snd J (((ihom J).obj A) ⊗ Δ[1]) ≫ fst ((ihom J).obj A) Δ[1]) ≫ (ihom.ev J).app A)
+      (snd J (((ihom J).obj A) ⊗ Δ[1]) ≫ snd ((ihom J).obj A) Δ[1]) ≫ H.h)
+  h₀ := by
+    apply uncurry_injective
+    rw [uncurry_natural_left, uncurry_curry]
+    have h1 : (J ◁ SSet.ι₀) ≫
+        lift (lift (fst J _) (snd J _ ≫ fst ((ihom J).obj A) Δ[1]) ≫ (ihom.ev J).app A)
+          (snd J _ ≫ snd ((ihom J).obj A) Δ[1]) =
+        (ihom.ev J).app A ≫ SSet.ι₀ := by
+      apply CartesianMonoidalCategory.hom_ext
+      · rw [Category.assoc, lift_fst, ← Category.assoc, Category.assoc]
+        have h2 : (J ◁ SSet.ι₀) ≫ lift (fst J _) (snd J _ ≫ fst ((ihom J).obj A) Δ[1]) =
+            𝟙 (J ⊗ (ihom J).obj A) := by
+          apply CartesianMonoidalCategory.hom_ext
+          · simp
+          · simp [SSet.ι₀]
+        rw [← Category.assoc, h2, Category.id_comp]
+        simp [SSet.ι₀]
+      · simp [SSet.ι₀, SSet.comp_const]
+    rw [← Category.assoc, h1, Category.assoc, H.h₀]
+    change (ihom.ev J).app A ≫ F = uncurry ((ihom J).map F)
+    rw [uncurry_eq, ihom.ev_naturality]
+  h₁ := by
+    apply uncurry_injective
+    rw [uncurry_natural_left, uncurry_curry]
+    have h1 : (J ◁ SSet.ι₁) ≫
+        lift (lift (fst J _) (snd J _ ≫ fst ((ihom J).obj A) Δ[1]) ≫ (ihom.ev J).app A)
+          (snd J _ ≫ snd ((ihom J).obj A) Δ[1]) =
+        (ihom.ev J).app A ≫ SSet.ι₁ := by
+      apply CartesianMonoidalCategory.hom_ext
+      · rw [Category.assoc, lift_fst, ← Category.assoc, Category.assoc]
+        have h2 : (J ◁ SSet.ι₁) ≫ lift (fst J _) (snd J _ ≫ fst ((ihom J).obj A) Δ[1]) =
+            𝟙 (J ⊗ (ihom J).obj A) := by
+          apply CartesianMonoidalCategory.hom_ext
+          · simp
+          · simp [SSet.ι₁]
+        rw [← Category.assoc, h2, Category.id_comp]
+        simp [SSet.ι₁]
+      · simp [SSet.ι₁, SSet.comp_const]
+    rw [← Category.assoc, h1, Category.assoc, H.h₁]
+    change (ihom.ev J).app A ≫ G = uncurry ((ihom J).map G)
+    rw [uncurry_eq, ihom.ev_naturality]
+  rel := by
+    apply SSet.hom_ext; intro n; apply ConcreteCategory.hom_ext; rintro ⟨⟨_, h⟩, _⟩
+    exact h.elim
+
+set_option maxHeartbeats 600000 in
+/-- Postcomposition of the cylinder commutes with the diagonal on homotopy categories. -/
+private theorem ihomHomotopy_leftSquare (J : SSet.{v}) {A B : SSet.{v}} [B.Quasicategory]
+    {F G : A ⟶ B} (H : SSet.Homotopy F G) :
+    let : ((ihom J).obj B).Quasicategory := functorSimplicialSet_quasicategory J B
+    (leftSquareIso J F).hom ≫
+        Functor.whiskerRight (homotopyNatTransOfHomotopy H) (mapHomotopyCategory (diagonalFunctor J B)) =
+      Functor.whiskerLeft (mapHomotopyCategory (diagonalFunctor J A))
+        (homotopyNatTransOfHomotopy (ihomHomotopy J H)) ≫ (leftSquareIso J G).hom := by
+  let : ((ihom J).obj B).Quasicategory := functorSimplicialSet_quasicategory J B
+  ext a
+  induction a using HomotopyCategory.rec with
+  | mk a =>
+    dsimp only [NatTrans.comp_app, Functor.whiskerRight_app, Functor.whiskerLeft_app,
+      Functor.comp_obj, leftSquareIso, eqToIso.hom]
+    dsimp only [mapHomotopyCategory_obj_mk]
+    rw [eqToHom_app, eqToHom_app, homotopyNatTransOfHomotopy_app, homotopyNatTransOfHomotopy_app,
+      mapHomotopyCategory_map_homMk]
+    have hF : ((ihom J).map F).app (op ⦋0⦌) ((diagonalFunctor J A).app (op ⦋0⦌) a) =
+        (diagonalFunctor J B).app (op ⦋0⦌) (F.app (op ⦋0⦌) a) :=
+      congrArg (fun m ↦ m.app (op ⦋0⦌) a) (diagonalFunctor_naturality J F)
+    have hG : ((ihom J).map G).app (op ⦋0⦌) ((diagonalFunctor J A).app (op ⦋0⦌) a) =
+        (diagonalFunctor J B).app (op ⦋0⦌) (G.app (op ⦋0⦌) a) :=
+      congrArg (fun m ↦ m.app (op ⦋0⦌) a) (diagonalFunctor_naturality J G)
+    symm
+    refine eqToHom_homMk_eq_homMk_eqToHom hF hG ?_
+    rw [Edge.map_edge, edge_ofSimplicialObjectHomotopy_edge, edge_ofSimplicialObjectHomotopy_edge]
+    have hL : ((diagonalFunctor J B).app (op ⦋1⦌))
+        (SSet.yonedaEquiv (lift (SSet.const a) (𝟙 Δ[1]) ≫ H.h)) =
+        SSet.yonedaEquiv ((lift (SSet.const a) (𝟙 Δ[1]) ≫ H.h) ≫ diagonalFunctor J B) :=
+      (SSet.yonedaEquiv_comp _ _).symm
+    rw [hL]
+    refine congrArg SSet.yonedaEquiv ?_
+    apply uncurry_injective
+    rw [uncurry_natural_left, uncurry_natural_left]
+    change (J ◁ lift (SSet.const ((diagonalFunctor J A).app (op ⦋0⦌) a)) (𝟙 Δ[1])) ≫
+        uncurry (ihomHomotopy J H).h =
+      (J ◁ (lift (SSet.const a) (𝟙 Δ[1]) ≫ H.h)) ≫ uncurry (diagonalFunctor J B)
+    dsimp only [ihomHomotopy]
+    rw [uncurry_curry]
+    have hDiagB : uncurry (diagonalFunctor J B) = snd J B := uncurry_curry _
+    rw [hDiagB, whiskerLeft_snd, ← Category.assoc, ← Category.assoc]
+    refine congrArg (· ≫ H.h) ?_
+    apply CartesianMonoidalCategory.hom_ext
+    · rw [Category.assoc, lift_fst, ← Category.assoc, Category.assoc]
+      have h1 : (J ◁ lift (SSet.const ((diagonalFunctor J A).app (op ⦋0⦌) a)) (𝟙 Δ[1])) ≫
+          lift (fst J _) (snd J _ ≫ fst ((ihom J).obj A) Δ[1]) =
+          (J ◁ SSet.const ((diagonalFunctor J A).app (op ⦋0⦌) a)) := by
+        apply CartesianMonoidalCategory.hom_ext
+        · simp
+        · simp [SSet.comp_const]
+      rw [← Category.assoc, h1, ← uncurry_eq]
+      have h2 : SSet.const ((diagonalFunctor J A).app (op ⦋0⦌) a) =
+          (SSet.const a : (Δ[1] : SSet.{v}) ⟶ A) ≫ diagonalFunctor J A :=
+        (SSet.const_comp _ _).symm
+      rw [h2, uncurry_natural_left]
+      have hDiagA : uncurry (diagonalFunctor J A) = snd J A := uncurry_curry _
+      rw [hDiagA]
+      simp [SSet.comp_const]
+    · simp only [Category.assoc, whiskerLeft_snd_assoc, Functor.id_obj, lift_snd, Category.comp_id]
+
+
+set_option maxHeartbeats 1000000 in
+private theorem isIso_expMate_of_constPoint_colimit {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u})
+    (J : SSet.{u + 1}) [J.Finite] [FunctorToTypes.Small.{u} J]
+    {A : spaces.{u} _⦋0⦌}
+    (cA : simplicialRightCone J ⟶ spaces.{u})
+    (hcA_base : simplicialRightConeDiagram.app J ≫ cA = SSet.const (spaces.ofKan onePointSpace.{u}))
+    (hcA : IsColimitDiagram cA)
+    (hcA_apex : colimitConeApex cA = A) :
+    IsIso (expMate q A) := by
+  let : Y.Quasicategory := q.sourceTopos.quasicategory_ambient
+  let S := spaces.{u}
+  let Δ := q.inverseImage
+  let pt := spaces.ofKan onePointSpace.{u}
+  let : ((ihom J).obj S).Quasicategory := functorSimplicialSet_quasicategory J S
+  let : ((ihom J).obj Y).Quasicategory := functorSimplicialSet_quasicategory J Y
+  obtain ⟨sS, hsS⟩ := exists_colimitDiagramSection_of_colimits (K := J) (X := S)
+    (fun d ↦ isInfinityTopos_spaces.admitsSmallColimits d)
+  let colimS : ((ihom J).obj S) ⟶ S := colimitFunctorFromSection sS
+  have hColimS : IsQuasicategoryLeftAdjoint colimS (diagonalFunctor J S) :=
+    colimitFunctorFromSection_isQuasicategoryLeftAdjoint J isInfinityTopos_spaces.admitsSmallColimits
+      sS hsS
+  let adjColimS : mapHomotopyCategory colimS ⊣ mapHomotopyCategory (diagonalFunctor J S) :=
+    hColimS.nonempty_adjunction.some
+  obtain ⟨colimY, hColimY⟩ := exists_leftAdjoint_diagonalFunctor J q.sourceTopos.admitsSmallColimits
+  let adjColimY : mapHomotopyCategory colimY ⊣ mapHomotopyCategory (diagonalFunctor J Y) :=
+    hColimY.nonempty_adjunction.some
+  obtain ⟨RS, RY, adjDiagS, adjDiagY, hIsoDiagMate⟩ := exists_finiteDiagonalAdjunctions_with_isIso_mate q J
+  -- The pasted square uses preservation of colimits and the finite diagonal mate.
+  let α₁ : mapHomotopyCategory Δ ⋙ mapHomotopyCategory (diagonalFunctor J Y) ⟶
+      mapHomotopyCategory (diagonalFunctor J S) ⋙ mapHomotopyCategory ((ihom J).map Δ) :=
+    (leftSquareIso J Δ).inv
+  let α₂ : mapHomotopyCategory ((ihom J).map Δ) ⋙ mapHomotopyCategory colimY ⟶
+      mapHomotopyCategory colimS ⋙ mapHomotopyCategory Δ :=
+    pushPullTransform adjColimY adjColimS (leftSquareIso J Δ).hom
+  have hIsoα₂ : IsIso α₂ := by
+    have hPres : PreservesColimitsOfShape J Δ := fun c hc ↦ q.adjunction.isColimitDiagram_comp c hc
+    exact (isLeftAdjointable_iff_isIso_pushPullTransform adjColimY adjColimS
+      (leftSquareIso J Δ)).1
+      ((isLeftAdjointableSquare_leftSquare_iff_preservesColimitsOfShape
+        (fun d ↦ isInfinityTopos_spaces.admitsSmallColimits d)
+        (fun d ↦ q.sourceTopos.admitsSmallColimits d) Δ).2 hPres)
+  let γ : mapHomotopyCategory Δ ⋙
+        (mapHomotopyCategory (diagonalFunctor J Y) ⋙ mapHomotopyCategory colimY) ⟶
+      (mapHomotopyCategory (diagonalFunctor J S) ⋙ mapHomotopyCategory colimS) ⋙
+        mapHomotopyCategory Δ :=
+    (Functor.associator _ _ _).inv ≫
+      Functor.whiskerRight α₁ (mapHomotopyCategory colimY) ≫
+      (Functor.associator _ _ _).hom ≫
+      Functor.whiskerLeft (mapHomotopyCategory (diagonalFunctor J S)) α₂ ≫
+      (Functor.associator _ _ _).inv
+  have hIsoGammaMate : IsIso (rightMate (adjDiagS.comp adjColimS) (adjDiagY.comp adjColimY) γ) := by
+    rw [rightMate_comp, rightMate_pushPullTransform]
+    infer_instance
+  -- Realize the indexing shape as the colimit of the constant point diagram.
+  let dPt : ((ihom J).obj S) _⦋0⦌ := (diagonalFunctor J S).app (op ⦋0⦌) pt
+  have heA : Nonempty ((mapHomotopyCategory colimS).obj
+      ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≅
+      HomotopyCategory.mk A) := by
+    obtain ⟨hBase0, hCol0, hApex0⟩ := colimitFunctorFromSection_vertex (K := J) (C := S) hsS dPt
+    let c₀ := functorSimplicialSetVertexEquiv (simplicialJoin J Δ[0]) S
+      (sS.app (op ⦋0⦌) dPt).val
+    have hBaseEq : simplicialRightConeDiagram.app J ≫ c₀ = simplicialRightConeDiagram.app J ≫ cA := by
+      rw [hcA_base]
+      exact hBase0.trans (diagonalFunctor_vertex J S pt)
+    obtain ⟨i⟩ := hCol0.nonempty_apex_iso hcA (hBaseEq ▸ AreHomotopic.refl _)
+    exact ⟨eqToIso (congrArg HomotopyCategory.mk hApex0) ≪≫ i ≪≫
+      eqToIso (congrArg HomotopyCategory.mk hcA_apex)⟩
+  obtain ⟨eA⟩ := heA
+  -- Tensoring in the second variable preserves this colimit for each first variable.
+  let mkBeta (X : SSet.{u + 1}) (p : GeometricMorphism.{u, u + 1} X spaces.{u})
+      (colimX : ((ihom J).obj X) ⟶ X)
+      (adjColimX :
+        have := p.sourceTopos.quasicategory_ambient
+        have := functorSimplicialSet_quasicategory J X
+        mapHomotopyCategory colimX ⊣ mapHomotopyCategory (diagonalFunctor J X)) :
+      have := p.sourceTopos.quasicategory_ambient
+      have := functorSimplicialSet_quasicategory J X
+      mapHomotopyCategory (diagonalFunctor J X) ⋙ mapHomotopyCategory colimX ≅
+        mapHomotopyCategory (toposTensorRight p A) := by
+    let : X.Quasicategory := p.sourceTopos.quasicategory_ambient
+    let : ((ihom J).obj X).Quasicategory := functorSimplicialSet_quasicategory J X
+    let tX := tensoringFunctor_geometricMorphism p
+    let hcX := isTensoringCone_tensoringCone_geometricMorphism p
+    let Lx (x : X _⦋0⦌) : S ⟶ X := tensorLeft tX x
+    have hIsoPhi (x : X _⦋0⦌) :
+        IsIso (pushPullTransform adjColimX adjColimS (leftSquareIso J (Lx x)).hom) := by
+      have hPres : PreservesColimitsOfShape J (Lx x) := fun c hc ↦
+        preservesSmallColimits_tensorLeft_geometricMorphism p hcX x c hc
+      exact (isLeftAdjointable_iff_isIso_pushPullTransform adjColimX adjColimS
+        (leftSquareIso J (Lx x))).1
+        ((isLeftAdjointableSquare_leftSquare_iff_preservesColimitsOfShape
+          (fun d ↦ isInfinityTopos_spaces.admitsSmallColimits d)
+          (fun d ↦ p.sourceTopos.admitsSmallColimits d) (Lx x)).2 hPres)
+    let βApp (x : X _⦋0⦌) :
+        (mapHomotopyCategory (diagonalFunctor J X) ⋙ mapHomotopyCategory colimX).obj
+            (HomotopyCategory.mk x) ≅
+          (mapHomotopyCategory (toposTensorRight p A)).obj (HomotopyCategory.mk x) :=
+      (mapHomotopyCategory colimX).mapIso
+          ((mapHomotopyCategory (diagonalFunctor J X)).mapIso
+            (((lambdaIso p).symm.app (HomotopyCategory.mk x)) ≪≫
+              eqToIso (congrArg HomotopyCategory.mk
+                ((tensorRight_app_zero tX pt x).trans (tensorLeft_app_zero tX x pt).symm)))) ≪≫
+        (mapHomotopyCategory colimX).mapIso
+          ((leftSquareIso J (Lx x)).symm.app (HomotopyCategory.mk pt)) ≪≫
+        (@asIso _ _ _ _ _ (hIsoPhi x)).app
+          ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≪≫
+        (mapHomotopyCategory (Lx x)).mapIso eA ≪≫
+        eqToIso (congrArg HomotopyCategory.mk
+          ((tensorLeft_app_zero tX x A).trans (tensorRight_app_zero tX A x).symm))
+    refine NatIso.ofComponents (HomotopyCategory.rec βApp) (fun {x₁ x₂} f ↦ ?_)
+    induction x₁ using HomotopyCategory.rec with
+    | mk x₁ =>
+      induction x₂ using HomotopyCategory.rec with
+      | mk x₂ =>
+        obtain ⟨e, he⟩ := exists_edge_of_homotopyCategory_hom f
+        let e' : X.Edge x₁ x₂ := Edge.mk e.edge e.src_eq e.tgt_eq
+        have he' : homMk e' = f := he
+        rw [← he']
+        let τ := homotopyNatTransOfHomotopy (tensorLeftEdgeHomotopy tX e')
+        let τJ := homotopyNatTransOfHomotopy (ihomHomotopy J (tensorLeftEdgeHomotopy tX e'))
+        have hPP := pushPullTransform_natural_along_functors adjColimX adjColimS
+          (leftSquareIso J (Lx x₁)).hom (leftSquareIso J (Lx x₂)).hom τJ τ
+          (ihomHomotopy_leftSquare J (tensorLeftEdgeHomotopy tX e'))
+        have hPPPt := congrArg (fun α ↦ α.app
+          ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) hPP
+        have hLeftPt := tensorLeftEdgeHomotopy_app tX e' pt
+        have hLeftA := tensorLeftEdgeHomotopy_app tX e' A
+        have hLamNat := (lambdaIso p).inv.naturality (homMk e')
+        have hTauNat := τ.naturality eA.hom
+        have hSqPt := congrArg (fun α ↦ α.app (HomotopyCategory.mk pt))
+          (ihomHomotopy_leftSquare J (tensorLeftEdgeHomotopy tX e'))
+        dsimp only [βApp, Iso.trans_hom, Iso.app_hom, Iso.symm_hom, Functor.mapIso_hom, asIso_hom, HomotopyCategory.rec_mk,
+          NatTrans.comp_app, Functor.comp_obj, Functor.comp_map, Functor.id_map, Functor.whiskerRight_app,
+          Functor.whiskerLeft_app, eqToIso.hom] at hPPPt hLamNat hTauNat hSqPt ⊢
+        simp only [Category.assoc]
+        have hLeftPtInv : (mapHomotopyCategory (tensorRight tX pt)).map (homMk e') ≫
+            eqToHom (congrArg HomotopyCategory.mk
+              ((tensorRight_app_zero tX pt x₂).trans (tensorLeft_app_zero tX x₂ pt).symm)) =
+            eqToHom (congrArg HomotopyCategory.mk
+              ((tensorRight_app_zero tX pt x₁).trans (tensorLeft_app_zero tX x₁ pt).symm)) ≫
+              τ.app (HomotopyCategory.mk pt) := by
+          apply (cancel_mono (eqToHom (congrArg HomotopyCategory.mk
+            ((tensorLeft_app_zero tX x₂ pt).trans (tensorRight_app_zero tX pt x₂).symm)))).1
+          rw [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id,
+            Category.assoc, hLeftPt, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
+        have hStep1 : (mapHomotopyCategory (diagonalFunctor J X)).map (homMk e') ≫
+            (mapHomotopyCategory (diagonalFunctor J X)).map
+              ((lambdaIso p).inv.app (HomotopyCategory.mk x₂) ≫
+                eqToHom (congrArg HomotopyCategory.mk
+                  ((tensorRight_app_zero tX pt x₂).trans (tensorLeft_app_zero tX x₂ pt).symm))) ≫
+            (leftSquareIso J (Lx x₂)).inv.app (HomotopyCategory.mk pt) =
+            (mapHomotopyCategory (diagonalFunctor J X)).map
+              ((lambdaIso p).inv.app (HomotopyCategory.mk x₁) ≫
+                eqToHom (congrArg HomotopyCategory.mk
+                  ((tensorRight_app_zero tX pt x₁).trans (tensorLeft_app_zero tX x₁ pt).symm))) ≫
+            (leftSquareIso J (Lx x₁)).inv.app (HomotopyCategory.mk pt) ≫
+            τJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) := by
+          rw [← Category.assoc, ← (mapHomotopyCategory (diagonalFunctor J X)).map_comp,
+            ← Category.assoc, hLamNat, Category.assoc, hLeftPtInv]
+          simp only [Functor.map_comp, Category.assoc]
+          have hinv : (mapHomotopyCategory (diagonalFunctor J X)).map (τ.app (HomotopyCategory.mk pt)) ≫
+              (leftSquareIso J (Lx x₂)).inv.app (HomotopyCategory.mk pt) =
+              (leftSquareIso J (Lx x₁)).inv.app (HomotopyCategory.mk pt) ≫
+              τJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) := by
+            apply (cancel_mono ((leftSquareIso J (Lx x₂)).hom.app (HomotopyCategory.mk pt))).1
+            have hSqPt' : (leftSquareIso J (Lx x₁)).hom.app (HomotopyCategory.mk pt) ≫
+                (mapHomotopyCategory (diagonalFunctor J X)).map (τ.app (HomotopyCategory.mk pt)) =
+                τJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≫
+                  (leftSquareIso J (Lx x₂)).hom.app (HomotopyCategory.mk pt) := hSqPt
+            have h := congrArg (fun m ↦
+              (leftSquareIso J (Lx x₁)).inv.app (HomotopyCategory.mk pt) ≫ m) hSqPt'
+            rw [Iso.inv_hom_id_app_assoc] at h
+            calc
+              ((mapHomotopyCategory (diagonalFunctor J X)).map (τ.app (HomotopyCategory.mk pt)) ≫
+                  (leftSquareIso J (Lx x₂)).inv.app (HomotopyCategory.mk pt)) ≫
+                  (leftSquareIso J (Lx x₂)).hom.app (HomotopyCategory.mk pt) =
+                  (mapHomotopyCategory (diagonalFunctor J X)).map (τ.app (HomotopyCategory.mk pt)) := by
+                rw [Category.assoc, Iso.inv_hom_id_app]
+                exact Category.comp_id _
+              _ = _ := by simpa only [Category.assoc] using h
+          erw [hinv]
+        calc
+          (mapHomotopyCategory colimX).map ((mapHomotopyCategory (diagonalFunctor J X)).map (homMk e')) ≫
+              (mapHomotopyCategory colimX).map
+                ((mapHomotopyCategory (diagonalFunctor J X)).map
+                  ((lambdaIso p).inv.app (HomotopyCategory.mk x₂) ≫
+                    eqToHom (congrArg HomotopyCategory.mk
+                      ((tensorRight_app_zero tX pt x₂).trans (tensorLeft_app_zero tX x₂ pt).symm)))) ≫
+              (mapHomotopyCategory colimX).map
+                ((leftSquareIso J (Lx x₂)).inv.app (HomotopyCategory.mk pt)) ≫
+              (pushPullTransform adjColimX adjColimS (leftSquareIso J (Lx x₂)).hom).app
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≫
+              (mapHomotopyCategory (Lx x₂)).map eA.hom ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero tX x₂ A).trans (tensorRight_app_zero tX A x₂).symm))
+            = (mapHomotopyCategory colimX).map
+                ((mapHomotopyCategory (diagonalFunctor J X)).map (homMk e') ≫
+                  (mapHomotopyCategory (diagonalFunctor J X)).map
+                    ((lambdaIso p).inv.app (HomotopyCategory.mk x₂) ≫
+                      eqToHom (congrArg HomotopyCategory.mk
+                        ((tensorRight_app_zero tX pt x₂).trans (tensorLeft_app_zero tX x₂ pt).symm))) ≫
+                  (leftSquareIso J (Lx x₂)).inv.app (HomotopyCategory.mk pt)) ≫
+              (pushPullTransform adjColimX adjColimS (leftSquareIso J (Lx x₂)).hom).app
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≫
+              (mapHomotopyCategory (Lx x₂)).map eA.hom ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero tX x₂ A).trans (tensorRight_app_zero tX A x₂).symm)) := by
+              simp only [Functor.map_comp, Category.assoc]
+          _ = (mapHomotopyCategory colimX).map
+                ((mapHomotopyCategory (diagonalFunctor J X)).map
+                  ((lambdaIso p).inv.app (HomotopyCategory.mk x₁) ≫
+                    eqToHom (congrArg HomotopyCategory.mk
+                      ((tensorRight_app_zero tX pt x₁).trans (tensorLeft_app_zero tX x₁ pt).symm)))) ≫
+              (mapHomotopyCategory colimX).map
+                ((leftSquareIso J (Lx x₁)).inv.app (HomotopyCategory.mk pt)) ≫
+              ((mapHomotopyCategory colimX).map
+                (τJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) ≫
+              (pushPullTransform adjColimX adjColimS (leftSquareIso J (Lx x₂)).hom).app
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) ≫
+              (mapHomotopyCategory (Lx x₂)).map eA.hom ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero tX x₂ A).trans (tensorRight_app_zero tX A x₂).symm)) := by
+              rw [hStep1]; simp only [Functor.map_comp, Category.assoc]
+          _ = (mapHomotopyCategory colimX).map
+                ((mapHomotopyCategory (diagonalFunctor J X)).map
+                  ((lambdaIso p).inv.app (HomotopyCategory.mk x₁) ≫
+                    eqToHom (congrArg HomotopyCategory.mk
+                      ((tensorRight_app_zero tX pt x₁).trans (tensorLeft_app_zero tX x₁ pt).symm)))) ≫
+              (mapHomotopyCategory colimX).map
+                ((leftSquareIso J (Lx x₁)).inv.app (HomotopyCategory.mk pt)) ≫
+              (pushPullTransform adjColimX adjColimS (leftSquareIso J (Lx x₁)).hom).app
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≫
+              ((τ.app ((mapHomotopyCategory colimS).obj
+                  ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) ≫
+                (mapHomotopyCategory (Lx x₂)).map eA.hom) ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero tX x₂ A).trans (tensorRight_app_zero tX A x₂).symm))) := by
+              rw [hPPPt]; simp only [Category.assoc]
+          _ = (mapHomotopyCategory colimX).map
+                ((mapHomotopyCategory (diagonalFunctor J X)).map
+                  ((lambdaIso p).inv.app (HomotopyCategory.mk x₁) ≫
+                    eqToHom (congrArg HomotopyCategory.mk
+                      ((tensorRight_app_zero tX pt x₁).trans (tensorLeft_app_zero tX x₁ pt).symm)))) ≫
+              (mapHomotopyCategory colimX).map
+                ((leftSquareIso J (Lx x₁)).inv.app (HomotopyCategory.mk pt)) ≫
+              (pushPullTransform adjColimX adjColimS (leftSquareIso J (Lx x₁)).hom).app
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≫
+              (mapHomotopyCategory (Lx x₁)).map eA.hom ≫
+              (τ.app (HomotopyCategory.mk A) ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero tX x₂ A).trans (tensorRight_app_zero tX A x₂).symm))) := by
+              rw [← hTauNat]; simp only [Category.assoc, Lx]
+          _ = _ := by
+              erw [hLeftA]
+  let βS : mapHomotopyCategory (diagonalFunctor J S) ⋙ mapHomotopyCategory colimS ≅
+      mapHomotopyCategory (spacesTensorRight A) :=
+    mkBeta S idGeomSpaces.{u} colimS adjColimS
+  let βY : mapHomotopyCategory (diagonalFunctor J Y) ⋙ mapHomotopyCategory colimY ≅
+      mapHomotopyCategory (toposTensorRight q A) :=
+    mkBeta Y q colimY adjColimY
+  -- The pasted square transports to the canonical product comparison.
+  have hCoh : Functor.whiskerLeft (mapHomotopyCategory Δ) βY.symm.hom ≫ γ ≫
+      Functor.whiskerRight βS.symm.inv (mapHomotopyCategory Δ) = (tensorAlpha q A).inv := by
+    have hEq : γ ≫ Functor.whiskerRight βS.hom (mapHomotopyCategory Δ) ≫ (tensorAlpha q A).hom =
+        Functor.whiskerLeft (mapHomotopyCategory Δ) βY.hom := by
+      ext x
+      induction x using HomotopyCategory.rec with
+      | mk x =>
+        let yx := Δ.app (op ⦋0⦌) x
+        let LxS : S ⟶ S := tensorLeft spacesTensor.{u} x
+        let LxY : S ⟶ Y := tensorLeft (tensoringFunctor_geometricMorphism q) yx
+        let Hx := tensorCompHomotopyAtLeft q x
+        let σ : mapHomotopyCategory LxS ⋙ mapHomotopyCategory Δ ⟶ mapHomotopyCategory LxY :=
+          eqToHom (congrArg Cat.Hom.toFunctor (SSet.hoFunctor.map_comp _ _)).symm ≫
+            homotopyNatTransOfHomotopy Hx
+        let σJ : mapHomotopyCategory ((ihom J).map LxS) ⋙ mapHomotopyCategory ((ihom J).map Δ) ⟶
+            mapHomotopyCategory ((ihom J).map LxY) :=
+          eqToHom (congrArg Cat.Hom.toFunctor
+              ((SSet.hoFunctor.map_comp ((ihom J).map LxS) ((ihom J).map Δ)).symm.trans
+                (congrArg SSet.hoFunctor.map ((ihom J).map_comp LxS Δ).symm))) ≫
+            homotopyNatTransOfHomotopy (ihomHomotopy J Hx)
+        -- The homotopy `σ` intertwines the diagonal squares for the tensor functors.
+        have hCompSq : (Functor.associator _ _ _).inv ≫
+            Functor.whiskerRight (leftSquareIso J LxS).hom (mapHomotopyCategory ((ihom J).map Δ)) ≫
+            (Functor.associator _ _ _).hom ≫
+            Functor.whiskerLeft (mapHomotopyCategory LxS) (leftSquareIso J Δ).hom ≫
+            (Functor.associator _ _ _).inv ≫
+            Functor.whiskerRight σ (mapHomotopyCategory (diagonalFunctor J Y)) =
+            Functor.whiskerLeft (mapHomotopyCategory (diagonalFunctor J S)) σJ ≫
+              (leftSquareIso J LxY).hom := by
+          have hIH := ihomHomotopy_leftSquare J Hx
+          ext z
+          induction z using HomotopyCategory.rec with
+          | mk z =>
+            have hIH_z := congrArg (fun α ↦ α.app (HomotopyCategory.mk z)) hIH
+            have hσz : σ.app (HomotopyCategory.mk z) =
+                (homotopyNatTransOfHomotopy Hx).app (HomotopyCategory.mk z) := by
+              dsimp only [σ, NatTrans.comp_app]
+              rw [eqToHom_app, eqToHom_refl]
+              exact Category.id_comp _
+            have hσJz : σJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk z)) =
+                (homotopyNatTransOfHomotopy (ihomHomotopy J Hx)).app
+                  ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk z)) := by
+              dsimp only [σJ, NatTrans.comp_app]
+              rw [eqToHom_app, eqToHom_refl]
+              exact Category.id_comp _
+            dsimp only [leftSquareIso, NatTrans.comp_app, Functor.whiskerRight_app,
+              Functor.whiskerLeft_app, Functor.associator_hom_app, Functor.associator_inv_app,
+              eqToIso.hom, Functor.comp_obj, Functor.comp_map] at hIH_z ⊢
+            simp only [Category.id_comp, eqToHom_app, eqToHom_map,
+              eqToHom_trans_assoc] at hIH_z ⊢
+            rw [hσz, hσJz]
+            exact hIH_z
+        have hPPNat := pushPullTransform_natural_along_functors adjColimY adjColimS
+          ((Functor.associator _ _ _).inv ≫
+            Functor.whiskerRight (leftSquareIso J LxS).hom (mapHomotopyCategory ((ihom J).map Δ)) ≫
+            (Functor.associator _ _ _).hom ≫
+            Functor.whiskerLeft (mapHomotopyCategory LxS) (leftSquareIso J Δ).hom ≫
+            (Functor.associator _ _ _).inv)
+          (leftSquareIso J LxY).hom σJ σ (by simpa only [Category.assoc] using hCompSq)
+        rw [pushPullTransform_paste_horizontal adjColimY adjColimS adjColimS
+          (leftSquareIso J LxS).hom (leftSquareIso J Δ).hom] at hPPNat
+        have hPP_pt := congrArg (fun α ↦ α.app
+          ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) hPPNat
+        -- Evaluation of this homotopy gives the product comparison.
+        have hSigmaAt (K : S _⦋0⦌) :
+            eqToHom (congrArg HomotopyCategory.mk
+                (congrArg (Δ.app (op ⦋0⦌))
+                  ((tensorRight_app_zero spacesTensor.{u} K x).trans
+                    (tensorLeft_app_zero spacesTensor.{u} x K).symm))) ≫
+              σ.app (HomotopyCategory.mk K) ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero (tensoringFunctor_geometricMorphism q) yx K).trans
+                  (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) K yx).symm)) =
+              (tensorAlpha q K).hom.app (HomotopyCategory.mk x) := by
+          dsimp only [σ, NatTrans.comp_app]
+          rw [eqToHom_app, eqToHom_refl, Category.id_comp, homotopyNatTransOfHomotopy_app]
+          have hA := tensorAlpha_hom_app_eq q K x
+          apply (cancel_mono (eqToHom (congrArg HomotopyCategory.mk
+            (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) K yx)))).1
+          rw [hA, Category.assoc, Category.assoc, eqToHom_trans]
+          have hEq := eqToHom_homMk_eq_homMk_eqToHom
+            (congrArg (Δ.app (op ⦋0⦌)) (tensorLeft_app_zero spacesTensor.{u} x K))
+            (tensorLeft_app_zero (tensoringFunctor_geometricMorphism q) yx K)
+            (tensorCompHomotopyAtLeft_edge q x K)
+          rw [hEq, ← Category.assoc, eqToHom_trans]
+        have hLamCoh := tensorAlpha_pt_comp_lambdaIso_app q x
+        have hSigmaNat := σ.naturality eA.hom
+        have hSqPt := congrArg (fun α ↦ α.app (HomotopyCategory.mk pt)) hCompSq
+        dsimp only [γ, α₁, βS, βY, mkBeta, NatIso.ofComponents_hom_app, mapHomotopyCategory_obj_mk,
+          HomotopyCategory.rec_mk, Iso.trans_hom, Iso.app_hom,
+          Iso.symm_hom, Functor.mapIso_hom, asIso_hom, NatTrans.comp_app, Functor.whiskerLeft_app,
+          Functor.whiskerRight_app, Functor.associator_hom_app, Functor.associator_inv_app,
+          Functor.leftUnitor_hom_app, Functor.rightUnitor_inv_app, eqToIso.hom,
+          Functor.comp_obj, Functor.comp_map]
+        dsimp only [NatTrans.comp_app, Functor.whiskerLeft_app, Functor.whiskerRight_app,
+          Functor.associator_hom_app, Functor.associator_inv_app,
+          Functor.comp_obj, Functor.comp_map] at hPP_pt hSigmaNat hSqPt
+        simp only [Category.id_comp, Category.comp_id, Category.assoc] at hPP_pt hSigmaNat hSqPt ⊢
+        have hLamInv : (mapHomotopyCategory Δ).map ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x)) ≫
+            (tensorAlpha q pt).hom.app (HomotopyCategory.mk x) =
+            (lambdaIso q).inv.app (HomotopyCategory.mk yx) := by
+          apply (cancel_mono ((lambdaIso q).hom.app (HomotopyCategory.mk yx))).1
+          rw [Category.assoc, hLamCoh, ← Functor.map_comp, Iso.inv_hom_id_app,
+            (mapHomotopyCategory Δ).map_id, Iso.inv_hom_id_app]
+          rfl
+        have hStepLeft : (leftSquareIso J Δ).inv.app (HomotopyCategory.mk x) ≫
+            ((mapHomotopyCategory ((ihom J).map Δ)).map
+              ((mapHomotopyCategory (diagonalFunctor J S)).map
+                ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x) ≫
+                  eqToHom (congrArg HomotopyCategory.mk
+                    ((tensorRight_app_zero spacesTensor.{u} pt x).trans
+                      (tensorLeft_app_zero spacesTensor.{u} x pt).symm)))) ≫
+            (mapHomotopyCategory ((ihom J).map Δ)).map
+              ((leftSquareIso J LxS).inv.app (HomotopyCategory.mk pt))) ≫
+            σJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) =
+            (mapHomotopyCategory (diagonalFunctor J Y)).map
+              ((lambdaIso q).inv.app (HomotopyCategory.mk yx) ≫
+                eqToHom (congrArg HomotopyCategory.mk
+                  ((tensorRight_app_zero (tensoringFunctor_geometricMorphism q) pt yx).trans
+                    (tensorLeft_app_zero (tensoringFunctor_geometricMorphism q) yx pt).symm))) ≫
+              (leftSquareIso J LxY).inv.app (HomotopyCategory.mk pt) := by
+          have hNatL := (leftSquareIso J Δ).inv.naturality
+            ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x) ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorRight_app_zero spacesTensor.{u} pt x).trans
+                  (tensorLeft_app_zero spacesTensor.{u} x pt).symm)))
+          dsimp only [Functor.comp_map, Functor.id_obj] at hNatL
+          rw [← Category.assoc, ← Category.assoc, ← hNatL]
+          simp only [Category.assoc]
+          have hSqInv : (leftSquareIso J Δ).inv.app ((mapHomotopyCategory LxS).obj (HomotopyCategory.mk pt)) ≫
+              (mapHomotopyCategory ((ihom J).map Δ)).map ((leftSquareIso J LxS).inv.app (HomotopyCategory.mk pt)) ≫
+              σJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) =
+              (mapHomotopyCategory (diagonalFunctor J Y)).map (σ.app (HomotopyCategory.mk pt)) ≫
+              (leftSquareIso J LxY).inv.app (HomotopyCategory.mk pt) := by
+            have hSqPt' :
+                (mapHomotopyCategory ((ihom J).map Δ)).map ((leftSquareIso J LxS).hom.app (HomotopyCategory.mk pt)) ≫
+                  (leftSquareIso J Δ).hom.app ((mapHomotopyCategory LxS).obj (HomotopyCategory.mk pt)) ≫
+                  (mapHomotopyCategory (diagonalFunctor J Y)).map (σ.app (HomotopyCategory.mk pt)) =
+                σJ.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≫
+                  (leftSquareIso J LxY).hom.app (HomotopyCategory.mk pt) := hSqPt
+            apply (cancel_mono ((leftSquareIso J LxY).hom.app (HomotopyCategory.mk pt))).1
+            simp only [Category.assoc, Iso.inv_hom_id_app]
+            erw [Category.comp_id ((mapHomotopyCategory (diagonalFunctor J Y)).map
+              (σ.app (HomotopyCategory.mk pt)))]
+            rw [← hSqPt']
+            let P := mapHomotopyCategory ((ihom J).map Δ)
+            let e := (leftSquareIso J LxS).app (HomotopyCategory.mk pt)
+            have he : P.map e.inv ≫ P.map e.hom = 𝟙 (P.obj ((mapHomotopyCategory LxS ⋙
+                mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) := by
+              rw [← P.map_comp, e.inv_hom_id]
+              exact P.map_id _
+            slice_lhs 2 3 => erw [he]
+            let e' := (leftSquareIso J Δ).app ((mapHomotopyCategory LxS).obj (HomotopyCategory.mk pt))
+            change e'.inv ≫ (𝟙 _ ≫ e'.hom) ≫ _ = _
+            simp only [Category.id_comp, Iso.inv_hom_id_assoc]
+          erw [hSqInv, ← Category.assoc, ← (mapHomotopyCategory (diagonalFunctor J Y)).map_comp,
+            (mapHomotopyCategory Δ).map_comp, Category.assoc, eqToHom_map]
+          have hSpt := hSigmaAt pt
+          rw [← hLamInv]
+          have hPt' : ((mapHomotopyCategory Δ).map
+                ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x)) ≫
+              (tensorAlpha q pt).hom.app (HomotopyCategory.mk x)) ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorRight_app_zero (tensoringFunctor_geometricMorphism q) pt yx).trans
+                  (tensorLeft_app_zero (tensoringFunctor_geometricMorphism q) yx pt).symm)) =
+              (mapHomotopyCategory Δ).map
+                ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x)) ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                (congrArg (Δ.app (op ⦋0⦌))
+                  ((tensorRight_app_zero spacesTensor.{u} pt x).trans
+                    (tensorLeft_app_zero spacesTensor.{u} x pt).symm))) ≫
+              σ.app (HomotopyCategory.mk pt) := by
+            rw [← hSpt, Category.assoc, Category.assoc, Category.assoc, eqToHom_trans,
+              eqToHom_refl, Category.comp_id]
+          rw [hPt']
+        have hNatA2 := α₂.naturality
+          ((mapHomotopyCategory (diagonalFunctor J S)).map
+            ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x) ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorRight_app_zero spacesTensor.{u} pt x).trans
+                  (tensorLeft_app_zero spacesTensor.{u} x pt).symm))) ≫
+            (leftSquareIso J LxS).inv.app (HomotopyCategory.mk pt))
+        dsimp only [Functor.comp_map, Functor.comp_obj, Functor.id_obj] at hNatA2
+        have hStepRight : (mapHomotopyCategory colimY).map
+              ((leftSquareIso J Δ).inv.app (HomotopyCategory.mk x)) ≫
+            α₂.app ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk x)) ≫
+            (mapHomotopyCategory Δ).map
+              ((mapHomotopyCategory colimS).map
+                ((mapHomotopyCategory (diagonalFunctor J S)).map
+                  ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x) ≫
+                    eqToHom (congrArg HomotopyCategory.mk
+                      ((tensorRight_app_zero spacesTensor.{u} pt x).trans
+                        (tensorLeft_app_zero spacesTensor.{u} x pt).symm))) ≫
+                (leftSquareIso J LxS).inv.app (HomotopyCategory.mk pt))) =
+            (mapHomotopyCategory colimY).map
+              ((leftSquareIso J Δ).inv.app (HomotopyCategory.mk x) ≫
+                (mapHomotopyCategory ((ihom J).map Δ)).map
+                  ((mapHomotopyCategory (diagonalFunctor J S)).map
+                    ((lambdaIso idGeomSpaces.{u}).inv.app (HomotopyCategory.mk x) ≫
+                      eqToHom (congrArg HomotopyCategory.mk
+                        ((tensorRight_app_zero spacesTensor.{u} pt x).trans
+                          (tensorLeft_app_zero spacesTensor.{u} x pt).symm)))) ≫
+                (mapHomotopyCategory ((ihom J).map Δ)).map
+                  ((leftSquareIso J LxS).inv.app (HomotopyCategory.mk pt))) ≫
+              α₂.app ((mapHomotopyCategory ((ihom J).map LxS)).obj
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) := by
+          rw [← hNatA2]
+          simp only [CategoryTheory.Functor.map_comp, Category.assoc]
+        have hSA := hSigmaAt A
+        have hEnd : (mapHomotopyCategory Δ).map ((mapHomotopyCategory LxS).map eA.hom) ≫
+            (mapHomotopyCategory Δ).map
+              (eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero spacesTensor.{u} x A).trans
+                  (tensorRight_app_zero spacesTensor.{u} A x).symm))) ≫
+            (tensorAlpha q A).hom.app (HomotopyCategory.mk x) =
+            σ.app ((mapHomotopyCategory colimS).obj
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) ≫
+              (mapHomotopyCategory LxY).map eA.hom ≫
+              eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero (tensoringFunctor_geometricMorphism q) yx A).trans
+                  (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) A yx).symm)) := by
+          rw [← hSA, eqToHom_map, ← Category.assoc (eqToHom _), eqToHom_trans, eqToHom_refl,
+            Category.id_comp, ← Category.assoc, hSigmaNat, Category.assoc]
+        have h1 := congrArg (· ≫
+            (mapHomotopyCategory Δ).map
+              ((pushPullTransform adjColimS adjColimS (leftSquareIso J LxS).hom).app
+                ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt))) ≫
+            (mapHomotopyCategory Δ).map ((mapHomotopyCategory LxS).map eA.hom) ≫
+            (mapHomotopyCategory Δ).map
+              (eqToHom (congrArg HomotopyCategory.mk
+                ((tensorLeft_app_zero spacesTensor.{u} x A).trans
+                  (tensorRight_app_zero spacesTensor.{u} A x).symm))) ≫
+            (tensorAlpha q A).hom.app (HomotopyCategory.mk x)) hStepRight
+        simp only [Functor.map_comp, Category.assoc] at h1 ⊢
+        erw [h1, hEnd]
+        dsimp only [α₂]
+        slice_lhs 5 7 => erw [← hPP_pt]
+        have hLeft := congrArg (fun g ↦ (mapHomotopyCategory colimY).map g ≫
+          (pushPullTransform adjColimY adjColimS (leftSquareIso J LxY).hom).app
+            ((mapHomotopyCategory (diagonalFunctor J S)).obj (HomotopyCategory.mk pt)) ≫
+          (mapHomotopyCategory LxY).map eA.hom ≫
+          eqToHom (congrArg HomotopyCategory.mk
+            ((tensorLeft_app_zero (tensoringFunctor_geometricMorphism q) yx A).trans
+              (tensorRight_app_zero (tensoringFunctor_geometricMorphism q) A yx).symm))) hStepLeft
+        simpa only [Functor.map_comp, Category.assoc] using! hLeft
+    apply (cancel_mono (tensorAlpha q A).hom).1
+    simp only [Iso.symm_hom, Iso.symm_inv, Category.assoc, Iso.inv_hom_id]
+    rw [hEq, ← Functor.whiskerLeft_comp, Iso.inv_hom_id, Functor.whiskerLeft_id']
+  -- Transport the pasted mate to the chosen exponential adjunctions.
+  have hFinal := rightMate_conjugate (adjDiagS.comp adjColimS) (spacesExpAdj A)
+    (adjDiagY.comp adjColimY) (toposExpAdj q A) βS.symm βY.symm γ
+  rw [hCoh] at hFinal
+  unfold expMate
+  rw [hFinal]
+  infer_instance
+
+
+/-- The constant-sheaf functor preserves the exponential by the realization of a finite simplicial
+set. The indicated map is the mate of its product comparison. -/
+theorem isIso_expMate_of_finiteRealization {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (Z : SSet.{u}) [Z.Finite] :
+    IsIso (expMate q (spaces.ofKan ⟨kanReplacement.obj Z, kanComplex_kanReplacement Z⟩)) := by
+  let A : KanCat.{u} := ⟨kanReplacement.obj Z, kanComplex_kanReplacement Z⟩
+  let J := (SSet.uliftFunctor.{u + 1, u}).obj Z
+  have : J.Finite := ⟨Finite.of_surjective (α := Z.N)
+    (fun s ↦ SSet.N.mk (ULift.up s.simplex)
+      ((LeanFormalizations.Quasicategories.nonDegenerate_ulift_iff Z s.simplex).2 s.nonDegenerate))
+    (fun s ↦ ⟨SSet.N.mk s.simplex.down
+      ((LeanFormalizations.Quasicategories.nonDegenerate_ulift_iff Z s.simplex.down).1 s.nonDegenerate), rfl⟩)⟩
+  let : FunctorToTypes.Small.{u} J := fun _ ↦ small_of_injective ULift.down_injective
+  obtain ⟨c, hb, hc, ha⟩ := exists_isColimitDiagram_constPoint_of_geometric A (kanReplacementUnit.app Z)
+    (simplicialGeometricWeakEquivalences_of_anodyneExtensions (anodyneExtensions_kanReplacementUnit Z))
+  exact isIso_expMate_of_constPoint_colimit q J c hb hc ha
+
+/-- The constant-sheaf functor preserves exponentials whose exponent is compact. -/
+theorem isIso_expMate_of_isCompactObject {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u})
+    {K : spaces.{u} _⦋0⦌} (hK : IsCompactObject.{u + 1, u} K) : IsIso (expMate q K) :=
+  isIso_expMate_of_isCompactObject_of_finiteRealizations q
+    (fun Z hZ ↦ @isIso_expMate_of_finiteRealization Y q Z hZ) hK
+
+
+/-! ### Restriction of maps of constant objects to the charts -/
+
 open HigherToposTheory.SliceClassification (sliceOver sliceProj structEdge homEdge exists_counit)
 
 private theorem map_sliceInverseImage_eq_of_tensorProjection {Y : SSet.{u + 1}}
@@ -2284,6 +3260,30 @@ theorem exists_etale_charts_of_expMate {Y : SSet.{u + 1}}
   refine ⟨a, π, qU, i, hπ, ?_⟩
   exact (i.hom.naturality (homMk a)).symm.trans
     (congrArg (· ≫ i.hom.app (HomotopyCategory.mk M)) h.symm)
+
+/-- Martini–Wolf B.3 for maps between constants. If the source space is compact, the map becomes
+a constant map of spaces after pullback to an effective-epimorphic family of étale charts. -/
+theorem exists_etale_charts_of_isCompactObject {Y : SSet.{u + 1}}
+    (q : GeometricMorphism.{u, u + 1} Y spaces.{u}) (K M : spaces.{u} _⦋0⦌)
+    (f : Edge (q.inverseImage.app _ K) (q.inverseImage.app _ M))
+    (hK : IsCompactObject.{u + 1, u} K) :
+    let := q.sourceTopos.quasicategory_ambient
+    let t := q.inverseImage.app (op ⦋0⦌) (spaces.ofKan onePointSpace.{u})
+    IsFinal Y t ∧
+      ∃ (I : Type u) (c : simplicialRightCone (nerve (Discrete (ULift.{u + 1} I))) ⟶ Y)
+        (p : Edge (colimitConeApex c) t),
+        IsColimitDiagram c ∧ IsEffectiveEpimorphism p ∧
+        ∀ j : (nerve (Discrete (ULift.{u + 1} I))) _⦋0⦌,
+          let U := (simplicialJoinInl _ Δ[0] ≫ c).app (op ⦋0⦌) j
+          ∃ (a : spaces.{u}.Edge K M) (π : GeometricMorphism.{u, u + 1} (sliceOver U) Y)
+            (qU : GeometricMorphism.{u, u + 1} (sliceOver U) spaces.{u})
+            (i : mapHomotopyCategory q.inverseImage ⋙ mapHomotopyCategory π.inverseImage ≅
+              mapHomotopyCategory qU.inverseImage),
+            IsQuasicategoryLeftAdjoint (sliceProj U) π.inverseImage ∧
+            i.hom.app (HomotopyCategory.mk K) ≫ (mapHomotopyCategory qU.inverseImage).map (homMk a) =
+              (mapHomotopyCategory π.inverseImage).map (homMk f) ≫ i.hom.app (HomotopyCategory.mk M) := by
+  have : IsIso (expMate q K) := isIso_expMate_of_isCompactObject q hK
+  exact exists_etale_charts_of_expMate q K M f
 
 end
 
