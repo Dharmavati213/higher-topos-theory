@@ -157,6 +157,47 @@ private theorem sliceArrow_edge_injective {D : SSet.{u}} (y : D _⦋0⦌) :
     ← simplicialOvercategoryVertexEquiv_apply_val, ← simplicialOvercategoryVertexEquiv_apply_val] at h'
   exact (cancel_epi (HigherToposTheory.simplicialJoinStdIso 0 0).inv).mp h'
 
+set_option backward.isDefEq.respectTransparency false in
+/-- The join-model identity maps to the literal strict identity arrow. -/
+theorem overcategoryToFixedTargetArrowFiber_identity (K : spaces.{u} _⦋0⦌)
+    (x : fixedTargetArrowFiber (SSet.const K : (Δ[0] : SSet.{u + 1}) ⟶ spaces.{u}) _⦋0⦌)
+    (hx : (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ _) ≫ pullback.fst _ _ =
+        SSet.const K ≫ curry (snd (Δ[1] : SSet.{u + 1}) spaces.{u})) :
+    (overcategoryToFixedTargetArrowFiber (SSet.const K)).app (op ⦋0⦌)
+      (overcategoryVertex (Edge.id K)) = x := by
+  let C := spaces.{u}
+  let I := (Δ[1] : SSet.{u + 1})
+  let A := (Δ[0] : SSet.{u + 1})
+  let d : A ⟶ C := SSet.const K
+  let i := pullback.fst (arrowEndpoint C 1) d
+  let q := overcategoryToFixedTargetArrowFiber d
+  let v := overcategoryVertex (Edge.id K)
+  apply SSet.yonedaEquiv.symm.injective
+  apply pullback.hom_ext
+  · have hArrow := arrowVertexEdge_overcategoryArrow v
+    have h₀ := overVertexEdgeStruct_overcategoryVertex (Edge.id K)
+    have h₁ : arrowVertexEquiv C (i.app (op ⦋0⦌) x) = SSet.const K := by
+      have hCast : (SSet.const (i.app (op ⦋0⦌) x) : A ⟶ (ihom I).obj C) =
+          curry (snd I A ≫ SSet.const K) := by
+        rw [← SSet.const_comp, hx, ← curry_natural_left, whiskerLeft_snd]
+      have hEq := congrArg SSet.yonedaEquiv hCast
+      rw [SSet.yonedaEquiv_const] at hEq
+      rw [hEq, arrowVertexEquiv_yonedaEquiv_curry, lift_snd_assoc, SSet.comp_const]
+    have hId : SSet.yonedaEquiv.symm (Edge.id K).edge = (SSet.const K : I ⟶ C) := by
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, Edge.id_edge, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)) K,
+        stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
+    have h₂ : (overcategoryArrow d).app (op ⦋0⦌) v = i.app (op ⦋0⦌) x := by
+      apply (arrowVertexEquiv C).injective
+      apply SSet.yonedaEquiv.injective
+      rw [← arrowVertexEdge_edge_eq, h₁, hArrow, h₀, ← hId, Equiv.apply_symm_apply]
+    change SSet.yonedaEquiv.symm (q.app (op ⦋0⦌) v) ≫ i = SSet.yonedaEquiv.symm x ≫ i
+    rw [← (SSet.yonedaEquiv_symm_comp v q), Category.assoc]
+    exact (SSet.yonedaEquiv_symm_comp v (overcategoryArrow d)).trans
+      (congrArg (fun z ↦ SSet.yonedaEquiv.symm z) h₂ |>.trans
+        (SSet.yonedaEquiv_symm_comp x i).symm)
+  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
 set_option maxHeartbeats 1000000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The comparison from the actual slice is based at the literal identity
@@ -193,35 +234,7 @@ theorem actualSliceStrictSourceComparison_identity
     change (e.hom ≫ e.inv).app (op ⦋0⦌) w = w
     rw [e.hom_inv_id]
     rfl
-  have hz' : (overcategoryToFixedTargetArrowFiber d).app (op ⦋0⦌) v₀ = z := by
-    apply SSet.yonedaEquiv.symm.injective
-    apply pullback.hom_ext
-    · have hArrow := arrowVertexEdge_overcategoryArrow v₀
-      have h₀ := overVertexEdgeStruct_overcategoryVertex (Edge.id K)
-      have h₁ : arrowVertexEquiv C (i.app (op ⦋0⦌) z) = SSet.const K := by
-        let A := (Δ[0] : SSet.{u + 1})
-        let I := (Δ[1] : SSet.{u + 1})
-        have hCast : (SSet.const (i.app (op ⦋0⦌) z) : A ⟶ (ihom I).obj C) =
-            curry (snd I A ≫ SSet.const K) := by
-          rw [← SSet.const_comp, hz, ← curry_natural_left, whiskerLeft_snd]
-        have hEq := congrArg SSet.yonedaEquiv hCast
-        rw [SSet.yonedaEquiv_const] at hEq
-        rw [hEq, arrowVertexEquiv_yonedaEquiv_curry, lift_snd_assoc, SSet.comp_const]
-      have hId : SSet.yonedaEquiv.symm (Edge.id K).edge =
-          (SSet.const K : (Δ[1] : SSet.{u + 1}) ⟶ C) := by
-        apply SSet.yonedaEquiv.injective
-        rw [Equiv.apply_symm_apply, Edge.id_edge, ← SSet.comp_const (stdSimplex.σ (0 : Fin 1)) K,
-          stdSimplex.yonedaEquiv_σ_comp, SSet.yonedaEquiv_const]
-      have h₂ : (overcategoryArrow d).app (op ⦋0⦌) v₀ = i.app (op ⦋0⦌) z := by
-        apply (arrowVertexEquiv C).injective
-        apply SSet.yonedaEquiv.injective
-        rw [← arrowVertexEdge_edge_eq, h₁, hArrow, h₀, ← hId, Equiv.apply_symm_apply]
-      change SSet.yonedaEquiv.symm ((overcategoryToFixedTargetArrowFiber d).app (op ⦋0⦌) v₀) ≫ i =
-        SSet.yonedaEquiv.symm z ≫ i
-      rw [← (SSet.yonedaEquiv_symm_comp v₀ (overcategoryToFixedTargetArrowFiber d)), Category.assoc]
-      exact (SSet.yonedaEquiv_symm_comp v₀ (overcategoryArrow d)).trans
-        ((congrArg SSet.yonedaEquiv.symm h₂).trans (SSet.yonedaEquiv_symm_comp z i).symm)
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+  have hz' := overcategoryToFixedTargetArrowFiber_identity K z hz
   change ((e.inv ≫ U.map (overcategoryToFixedTargetArrowFiber d)).app (op ⦋0⦌)) v = _
   change (U.map (overcategoryToFixedTargetArrowFiber d)).app (op ⦋0⦌) (e.inv.app (op ⦋0⦌) v) = _
   rw [he']
