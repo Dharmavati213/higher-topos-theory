@@ -121,6 +121,19 @@ def sliceRightAdjointConstantIso {R : X.HomotopyCategory ⥤
     change proj.map (c ≫ b) ≫ π = proj.map (𝟙 product) ≫ π
     rw [CategoryTheory.Functor.map_comp, CategoryTheory.Functor.map_id, Category.id_comp, Category.assoc, hb, hc]
 
+/-- The coefficient projection of the right-adjoint comparison is the adjunction counit. -/
+theorem sliceRightAdjointConstantIso_hom_projection {R : X.HomotopyCategory ⥤
+    (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)).HomotopyCategory}
+    (adj : SSet.mapHomotopyCategory (simplicialOvercategoryProjection
+      (SSet.const y : (Δ[0] : SSet.{u}) ⟶ X)) ⊣ R) :
+    (SSet.mapHomotopyCategory (simplicialOvercategoryProjection (SSet.const y))).map
+        (sliceRightAdjointConstantIso hq hlim h₁ h₂ adj).hom ≫
+      eqToHom (congrArg HomotopyCategory.mk (simplicialOvercategoryProjection_overcategoryVertex p₁)) ≫
+      homMk p₂ = adj.counit.app (HomotopyCategory.mk A) := by
+  simpa only [sliceRightAdjointConstantIso, constantSliceRepresentableEquiv_apply, Category.assoc] using
+    (constantSliceRepresentableEquiv hq hlim h₁ h₂ (R.obj (HomotopyCategory.mk A))).apply_symm_apply
+      (adj.counit.app (HomotopyCategory.mk A))
+
 end
 
 /-- Two presentations of the same relative sphere group agree under its sphere evaluation. -/
@@ -188,6 +201,40 @@ theorem GerbeBandDescentData.markingOfBanding_pullback :
   exact (congrArg (fun u ↦ homMk D.τ ≫ D.δ.inv ≫ u ≫ coeff.hom) hMap).trans
     ((congrArg (homMk D.τ ≫ ·) hReduce).trans
       ((Category.assoc _ _ _).symm.trans (congrArg (· ≫ bnd.iso.hom) hTrunc)))
+
+/-- The descended marking composed with the total sphere truncation is the coefficient
+projection of the given gerbe banding. -/
+private theorem GerbeBandDescentData.markingOfBanding_totalTruncation :
+    let J := SSet.mapHomotopyCategory (simplicialOvercategoryProjection
+      (SSet.const (unbandedGerbeSliceVertex f) : (Δ[0] : SSet.{u + 1}) ⟶ sliceAt X D.band.base))
+    homMk D.totalTruncationEdge ≫ (D.markingOfBanding hq hl h₁ h₂ bnd).hom =
+      J.map (homMk (bnd.piData.transportedTruncation D.hq D.hlim) ≫ bnd.iso.hom) ≫
+        eqToHom (congrArg HomotopyCategory.mk (simplicialOvercategoryProjection_overcategoryVertex p₁)) ≫
+        homMk p₂ := by
+  intro J
+  let mark := (D.markingOfBanding hq hl h₁ h₂ bnd).hom
+  let R := SSet.mapHomotopyCategory D.r
+  let π := homMk D.τ ≫ D.δ.inv
+  let e := sliceRightAdjointConstantIso hq hl h₁ h₂ D.adj
+  let b := homMk (bnd.piData.transportedTruncation D.hq D.hlim) ≫ bnd.iso.hom
+  let t : J.obj (HomotopyCategory.mk (overcategoryVertex p₁)) ⟶ HomotopyCategory.mk A.val :=
+    eqToHom (congrArg HomotopyCategory.mk
+    (simplicialOvercategoryProjection_overcategoryVertex p₁)) ≫ homMk p₂
+  have hPull : (π ≫ R.map mark) ≫ e.hom = b := by
+    simpa only [π, Category.assoc] using D.markingOfBanding_pullback hq hl h₁ h₂ bnd
+  have hProj : J.map e.hom ≫ t = D.adj.counit.app (HomotopyCategory.mk A.val) :=
+    sliceRightAdjointConstantIso_hom_projection hq hl h₁ h₂ D.adj
+  have hMap : J.map (π ≫ R.map mark) ≫ J.map e.hom ≫ t = J.map b ≫ t :=
+    ((Category.assoc _ _ t).symm).trans
+      (congrArg (· ≫ t) ((J.map_comp _ _).symm.trans (congrArg J.map hPull)))
+  have hStart : homMk D.totalTruncationEdge ≫ mark =
+      (D.adj.homEquiv _ _).symm (π ≫ R.map mark) := by
+    rw [Adjunction.homEquiv_naturality_right_symm]
+    exact congrArg (· ≫ mark) D.homMk_totalTruncationEdge
+  have hCompute :
+      (D.adj.homEquiv _ _).symm (π ≫ R.map mark) = J.map b ≫ t :=
+    (congrArg (J.map (π ≫ R.map mark) ≫ ·) hProj.symm).trans hMap
+  exact hStart.trans hCompute
 
 end
 
