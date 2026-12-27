@@ -82,7 +82,8 @@ private theorem transfer_nontrivial {F G : I ⥤ SSet.{0}} (a : F ⟶ G)
 
 /-- Relative coinduction of one ambient factor of the actual comparison gives a
 strict bifibrant factorization. The nonidentity element squares literally to
-the identity and acts nontrivially on components of the intermediate value. -/
+the identity and acts nontrivially on components of the intermediate value.
+The identity-coordinate section extends the original comparison component. -/
 theorem weightedInvolution_has_coinducedBifibrantFactorization :
     ∃ (B : SSet.{0}) (a : weighted.strict.obj j ⟶ B) (b : B ⟶ chosen.target.obj j)
       (fac : a ≫ b = chosen.η.app j),
@@ -92,7 +93,9 @@ theorem weightedInvolution_has_coinducedBifibrantFactorization :
       i ≫ p = chosen.η ∧
       (∀ k, IsCofibrant (Q.obj k) ∧ IsFibrant (Q.obj k) ∧
         trivialCofibrations SSet.{0} (i.app k) ∧ trivialFibrations SSet.{0} (p.app k)) ∧
-      Q.map flip ≫ Q.map flip = 𝟙 _ ∧ π₀Functor.map (Q.map flip) ≠ 𝟙 _ := by
+      Q.map flip ≫ Q.map flip = 𝟙 _ ∧ π₀Functor.map (Q.map flip) ≠ 𝟙 _ ∧
+      ∃ s : B ⟶ Q.obj j, a ≫ s = i.app j ∧
+        s ≫ coordinate chosen.target j b (𝟙 j) = 𝟙 B ∧ s ≫ p.app j = b := by
   let d := factorizationData (trivialCofibrations SSet.{0}) (fibrations SSet.{0}) (chosen.η.app j)
   let Q := relative chosen.target j d.p
   let i := lift chosen.η j d.i d.fac
@@ -117,12 +120,13 @@ theorem weightedInvolution_has_coinducedBifibrantFactorization :
       rw [← NatTrans.comp_app, hfac]
       exact (weakEquivalence_iff _).1 (chosen.weakEquivalence j)
     exact ⟨(cofibration_iff _).1 ((SSet.modelCategoryQuillen.cofibration_iff _).2
-      (mono_of_mono (i.app j) (coordinate chosen.target j d.p (𝟙 j)))), (weakEquivalences SSet.{0}).of_postcomp _ _ (hp j).2 hcomp⟩
+      (mono_of_mono (i.app j) (coordinate chosen.target j d.p (𝟙 j)))),
+      (weakEquivalences SSet.{0}).of_postcomp _ _ (hp j).2 hcomp⟩
   obtain ⟨q, hq⟩ := strictification_exists_weakCover seed
     (𝟙 coherent) kanEnrichedTensors kanEnrichedCotensors kanEnrichedTensors_isModelCompatible
     coherentCofibrant (fun x ↦ by rw [component_id]; infer_instance)
   change weighted.strict ⟶ seed at q
-  refine ⟨d.Z, d.i, d.p, d.fac, hfac, fun k ↦ ?_, ?_, ?_⟩
+  refine ⟨d.Z, d.i, d.p, d.fac, hfac, fun k ↦ ?_, ?_, ?_, ?_⟩
   · let := chosen.fibrant k
     let := ((mem_trivialFibrations_iff _).1 (hp k)).1
     exact ⟨(SSet.modelCategoryQuillen.cofibration_iff _).2 inferInstance,
@@ -131,6 +135,7 @@ theorem weightedInvolution_has_coinducedBifibrantFactorization :
     rw [← Q.map_comp, flip_sq, Q.map_id]
   · exact fun h ↦ flip_moves ((transfer_nontrivial q (hq j)).1
       ((transfer_nontrivial i ((mem_trivialCofibrations_iff _).1 (hi j)).2).2 h))
+  · exact exists_factorSection chosen.η j d.fac d.hi.1 hb
 
 end
 

@@ -169,6 +169,63 @@ theorem toTarget_trivialFibration (Y : I ⥤ A) (j : I) {B : A} (b : B ⟶ Y.obj
   exact h.symm ▸ (show trivialFibrations A (Limits.Pi.map (fun _ : k ⟶ j ↦ b)) from
     MorphismProperty.limMap _ (fun _ ↦ hb))
 
+/-- At the identity coordinate the other entries can be lifted independently.
+Thus the relative coinduction also projects by a trivial fibration to the
+chosen ambient factor. -/
+theorem identityCoordinate_trivialFibration (Y : I ⥤ A) (j : I) {B : A}
+    (b : B ⟶ Y.obj j) (hb : trivialFibrations A b) :
+    trivialFibrations A (coordinate Y j b (𝟙 j)) := by
+  classical
+  rw [← cofibrations_rlp]
+  intro U V i hi
+  constructor
+  intro u v sq
+  let p := v ≫ b
+  have overId : coordinate Y j b (𝟙 j) ≫ b = (toTarget Y j b).app j := by
+    simpa only [Y.map_id, Category.comp_id] using coordinate_over Y j b (𝟙 j)
+  have base : u ≫ (toTarget Y j b).app j = i ≫ p := by
+    rw [← overId, ← Category.assoc, sq.w, Category.assoc]
+  let s (g : j ⟶ j) : CommSq (u ≫ coordinate Y j b g) i b (p ≫ Y.map g) :=
+    ⟨by rw [Category.assoc, coordinate_over, ← Category.assoc, base, Category.assoc]⟩
+  let := hasLiftingProperty_of_wfs _ _ hi hb
+  let a (g : j ⟶ j) : V ⟶ B := if g = 𝟙 j then v else (s g).lift
+  have over (g : j ⟶ j) : a g ≫ b = p ≫ Y.map g := by
+    by_cases h : g = 𝟙 j
+    · subst g
+      simp [a, p]
+    · simpa only [a, ite_eq_right h] using (s g).fac_right
+  have left (g : j ⟶ j) : i ≫ a g = u ≫ coordinate Y j b g := by
+    by_cases h : g = 𝟙 j
+    · subst g
+      simpa [a] using sq.w.symm
+    · simpa only [a, ite_eq_right h] using (s g).fac_left
+  let l := pointwiseLift Y j b p a over
+  refine ⟨⟨l, ?_, ?_⟩⟩
+  · apply hom_ext Y j b
+    · rw [Category.assoc, pointwiseLift_toTarget, base]
+    · intro g
+      rw [Category.assoc, pointwiseLift_coordinate, left]
+  · rw [pointwiseLift_coordinate]
+    simp [a]
+
+/-- A cofibration in the chosen ambient factor extends to a section of the
+identity coordinate, over the target and under the original component. -/
+theorem exists_factorSection {X Y : I ⥤ A} (η : X ⟶ Y) (j : I)
+    {B : A} {a : X.obj j ⟶ B} {b : B ⟶ Y.obj j} (fac : a ≫ b = η.app j)
+    (ha : cofibrations A a) (hb : trivialFibrations A b) :
+    ∃ s : B ⟶ (relative Y j b).obj j,
+      a ≫ s = (lift η j a fac).app j ∧ s ≫ coordinate Y j b (𝟙 j) = 𝟙 B ∧
+      s ≫ (toTarget Y j b).app j = b := by
+  have ha' : (lift η j a fac).app j ≫ coordinate Y j b (𝟙 j) = a := by
+    simpa only [X.map_id, Category.id_comp] using lift_coordinate η j a fac (𝟙 j)
+  let sq : CommSq ((lift η j a fac).app j) a (coordinate Y j b (𝟙 j)) (𝟙 B) :=
+    ⟨ha'.trans (Category.comp_id _).symm⟩
+  let := hasLiftingProperty_of_wfs _ _ ha (identityCoordinate_trivialFibration Y j b hb)
+  refine ⟨sq.lift, sq.fac_left, sq.fac_right, ?_⟩
+  have overId : coordinate Y j b (𝟙 j) ≫ b = (toTarget Y j b).app j := by
+    simpa only [Y.map_id, Category.comp_id] using coordinate_over Y j b (𝟙 j)
+  rw [← overId, ← Category.assoc, sq.fac_right, Category.id_comp]
+
 end
 
 end HigherToposTheory.StrictificationCoinducedCover
