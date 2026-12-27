@@ -1,0 +1,7 @@
+module
+
+import HigherToposTheory
+
+#check HigherToposTheory.ToposShape.actualSliceGraphCylinder
+#check HigherToposTheory.ToposShape.actualSliceGraphCylinder_restrictIdentity
+#check HigherToposTheory.ToposShape.exists_actualSliceGraphSections
