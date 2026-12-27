@@ -49,7 +49,7 @@ attribute [local instance] kanQuillenModelCategory
 
 variable {D : Type (u + 1)} [Category.{u} D] [EnrichedOrdinaryCategory V D] [ModelCategory D]
 
-local instance : ModelCategory (U D) := transportModelToForgetEnrichment D
+local instance nativeCoefficientModel : ModelCategory (U D) := transportModelToForgetEnrichment D
 
 private abbrev Whole (D : Type (u + 1)) [Category.{u} D] [ModelCategory D] :=
   (bifibrantObjects (⊤ : ObjectProperty D)).FullSubcategory
@@ -229,10 +229,11 @@ variable {M N : Type (u + 1)}
   [Category.{u} M] [EnrichedOrdinaryCategory V M] [ModelCategory M]
   [Category.{u} N] [EnrichedOrdinaryCategory V N] [ModelCategory N]
 
-local instance : ModelCategory (U M) := transportModelToForgetEnrichment M
-local instance : ModelCategory (U N) := transportModelToForgetEnrichment N
-local instance (K : SSet.{u}) : ModelCategory (Pr (Idx K)) := (strictPresheafModel (Idx K)).model
-local instance (K : SSet.{u}) : ModelCategory (U (Pr (Idx K))) :=
+local instance nativeFirstTargetModel : ModelCategory (U M) := transportModelToForgetEnrichment M
+local instance nativeSecondTargetModel : ModelCategory (U N) := transportModelToForgetEnrichment N
+local instance nativeProjectivePresheafModel (K : SSet.{u}) : ModelCategory (Pr (Idx K)) :=
+  (strictPresheafModel (Idx K)).model
+local instance nativeProjectiveUnderlyingModel (K : SSet.{u}) : ModelCategory (U (Pr (Idx K))) :=
   transportModelToForgetEnrichment (Pr (Idx K))
 
 /-- The reflector of the first native bifibrant nerve supplies a common small
