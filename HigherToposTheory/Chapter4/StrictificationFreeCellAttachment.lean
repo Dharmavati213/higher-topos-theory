@@ -116,4 +116,38 @@ theorem exists_attachFreeTrivialCofibrations
     rw [← (adj k).homEquiv_naturality_right, he]
     exact ((adj k).homEquiv (E k) Y).apply_symm_apply _
 
+/-- The comparison `i ≫ p` lifts every componentwise trivial-cofibration
+square after its top map is composed with `i`. -/
+@[expose] def ExtendsTrivialCofibrationLifts {G H Y : I ⥤ A} (i : G ⟶ H) (p : H ⟶ Y) : Prop :=
+  ∀ (j : I) {D E : A} (g : D ⟶ E), trivialCofibrations A g →
+    ∀ (a : D ⟶ G.obj j) (b : E ⟶ Y.obj j), CommSq a g ((i ≫ p).app j) b →
+      ∃ l : E ⟶ H.obj j, g ≫ l = a ≫ i.app j ∧ l ≫ p.app j = b
+
+/-- One ambient factorization per object suffices to solve, at the next
+stage, every componentwise lifting problem against the old comparison.
+The pushout assembles these choices into a strict natural transformation. -/
+theorem exists_extendTrivialCofibrationLifts {G Y : I ⥤ A} (η : G ⟶ Y) :
+    ∃ (H : I ⥤ A) (i : G ⟶ H) (p : H ⟶ Y),
+      i ≫ p = η ∧ (projectiveFibrations I A).llp i ∧
+      (∀ j, trivialCofibrations A (i.app j)) ∧ ExtendsTrivialCofibrationLifts i p := by
+  let d (j : I) := factorizationData (trivialCofibrations A) (fibrations A) (η.app j)
+  obtain ⟨H, i, p, k, fac, hi, hTC, hk⟩ :=
+    exists_attachFreeTrivialCofibrations η (fun j : I ↦ j) (fun j ↦ (d j).i)
+      (fun j ↦ (d j).hi) (fun _ ↦ 𝟙 _) (fun j ↦ (d j).p)
+      (fun j ↦ (d j).fac.trans (Category.id_comp _).symm)
+  refine ⟨H, i, p, fac, hi, hTC, ?_⟩
+  intro j D E g hg a b sq
+  have comm : a ≫ η.app j = g ≫ b := by
+    have h := sq.w
+    rwa [fac] at h
+  let sq' : CommSq (a ≫ (d j).i) g (d j).p b :=
+    ⟨by rw [Category.assoc, (d j).fac, comm]⟩
+  let := hasLiftingProperty_of_wfs _ _ hg (d j).hp
+  refine ⟨sq'.lift ≫ k j, ?_, ?_⟩
+  · calc
+      g ≫ (sq'.lift ≫ k j) = a ≫ (d j).i ≫ k j := by
+        rw [← Category.assoc, sq'.fac_left, Category.assoc]
+      _ = a ≫ i.app j := by rw [(hk j).1, Category.id_comp]
+  · rw [Category.assoc, (hk j).2, sq'.fac_right]
+
 end HigherToposTheory

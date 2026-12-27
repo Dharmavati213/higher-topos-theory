@@ -2,7 +2,8 @@ module
 
 import HigherToposTheory.Chapter4.WeightedStrictificationLifting
 import HigherToposTheory.Chapter4.OrdinaryWeakFibrantReplacement
-import HigherToposTheory.Chapter4.StrictificationFreeCellAttachment
+import HigherToposTheory.Chapter4.StrictificationTransfiniteLifts
+import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
 import HigherToposTheory.Chapter4.StrictDiagramMappingPath
 import HigherToposTheory.Chapter4.EnrichedChunkPathObject
 import HigherToposTheory.Chapter4.NativeKanEnrichedPresheafModels
@@ -170,6 +171,26 @@ theorem weakFibrantReplacement_moves (b : Bool) :
   exact ⟨r.target, r.η, fun j ↦ ⟨r.fibrant j, r.weakEquivalence j⟩,
     moving_of_weak b r.η r.weakEquivalence⟩
 
+/-- Solve all trivial-cofibration squares against the actual weighted comparison
+at the next strict stage. The pointwise cofibrant extension retains the
+different component counts of the walking span. -/
+theorem localLiftExtension_over_weakFibrantReplacement_moves (b : Bool) :
+    let r := weakFibrantDiagramReplacement kanModelCompatible (result b).strict
+    ∃ (H : WalkingSpan ⥤ SSet.{0}) (i : (result b).strict ⟶ H) (p : H ⟶ r.target),
+      i ≫ p = r.η ∧ (∀ j, IsCofibrant (H.obj j) ∧ WeakEquivalence (p.app j)) ∧
+      ExtendsTrivialCofibrationLifts i p ∧
+      IsEmpty (H.obj WalkingSpan.left ≅ H.obj WalkingSpan.zero) := by
+  intro r
+  obtain ⟨H, i, p, hh, _, hi, hLift⟩ := exists_extendTrivialCofibrationLifts r.η
+  have hiw (j : WalkingSpan) : WeakEquivalence (i.app j) := ((mem_trivialCofibrations_iff _).1 (hi j)).2
+  refine ⟨H, i, p, hh, fun j ↦ ⟨?_, ?_⟩, hLift, moving_of_weak b i hiw⟩
+  · let := (result b).cofibrant j
+    let := ((mem_trivialCofibrations_iff _).1 (hi j)).1
+    exact isCofibrant_of_cofibration (i.app j)
+  · let := hiw j
+    let := r.weakEquivalence j
+    exact weakEquivalence_of_precomp_of_fac (congrArg (fun α ↦ α.app j) hh)
+
 /-- Simultaneously attach the chosen component factorizations over the actual
 weak replacement of the walking span. The strict extension is still
 pointwise cofibrant and retains the different component counts. -/
@@ -179,20 +200,70 @@ theorem freeCellExtension_over_weakFibrantReplacement_moves (b : Bool) :
       i ≫ p = r.η ∧ (∀ j, IsCofibrant (H.obj j) ∧ WeakEquivalence (p.app j)) ∧
       IsEmpty (H.obj WalkingSpan.left ≅ H.obj WalkingSpan.zero) := by
   intro r
-  let d (j : WalkingSpan) := MorphismProperty.factorizationData (trivialCofibrations SSet.{0})
-    (fibrations SSet.{0}) (r.η.app j)
-  obtain ⟨H, i, p, _, hh, _, hi, _⟩ :=
-    exists_attachFreeTrivialCofibrations r.η (fun j : WalkingSpan ↦ j)
-      (fun j ↦ (d j).i) (fun j ↦ (d j).hi) (fun _ ↦ 𝟙 _) (fun j ↦ (d j).p)
-      (fun j ↦ (d j).fac.trans (Category.id_comp _).symm)
+  obtain ⟨H, i, p, fac, h, _, moves⟩ := localLiftExtension_over_weakFibrantReplacement_moves b
+  exact ⟨H, i, p, fac, h, moves⟩
+
+/-- The countable extension of the actual weighted walking span is bifibrant.
+The finite horn domains factor through the stages, and the two different
+component counts survive in the resulting strict diagram. -/
+theorem countableLiftExtension_over_weakFibrantReplacement_moves (b : Bool) :
+    let r := weakFibrantDiagramReplacement kanModelCompatible (result b).strict
+    ∃ (H : WalkingSpan ⥤ SSet.{0}) (i : (result b).strict ⟶ H) (p : H ⟶ r.target),
+      i ≫ p = r.η ∧ (∀ j, IsCofibrant (H.obj j) ∧ IsFibrant (H.obj j) ∧
+        Fibration (p.app j) ∧ WeakEquivalence (p.app j)) ∧
+      IsEmpty (H.obj WalkingSpan.left ≅ H.obj WalkingSpan.zero) := by
+  intro r
+  obtain ⟨H, i, p, T, fac, hi, hLift⟩ := exists_transfiniteLiftExtension r.η ℕ
   have hiw (j : WalkingSpan) : WeakEquivalence (i.app j) := ((mem_trivialCofibrations_iff _).1 (hi j)).2
-  refine ⟨H, i, p, hh, fun j ↦ ⟨?_, ?_⟩, moving_of_weak b i hiw⟩
-  · let := (result b).cofibrant j
-    let := ((mem_trivialCofibrations_iff _).1 (hi j)).1
-    exact isCofibrant_of_cofibration (i.app j)
-  · let := hiw j
-    let := r.weakEquivalence j
-    exact weakEquivalence_of_precomp_of_fac (congrArg (fun α ↦ α.app j) hh)
+  have hp (j : WalkingSpan) : Fibration (p.app j) := by
+    apply (SSet.modelCategoryQuillen.fibration_iff _).2
+    intro D E g hg
+    have hD : IsFinitelyPresentable.{0} D := by
+      simp only [SSet.modelCategoryQuillen.J, MorphismProperty.iSup_iff] at hg
+      obtain ⟨n, ⟨k⟩⟩ := hg
+      infer_instance
+    have hTC : trivialCofibrations SSet.{0} g := by
+      rw [← fibrations_llp]
+      intro X Z q hq
+      exact (SSet.modelCategoryQuillen.fibration_iff q).1 ((fibration_iff _).2 hq) g hg
+    constructor
+    intro a c sq
+    let : Fact Cardinal.aleph0.{0}.IsRegular := Cardinal.fact_isRegular_aleph0
+    let := (isCardinalFiltered_aleph0_iff.{0} ℕ).2 inferInstance
+    have hC := isColimitOfPreserves ((evaluation WalkingSpan SSet).obj j) T.isColimit
+    obtain ⟨m, a', ha⟩ := IsCardinalPresentable.exists_hom_of_isColimit (κ := Cardinal.aleph0) hC a
+    change a' ≫ (T.incl.app m).app j = a at ha
+    subst a
+    obtain ⟨l, hl, hr⟩ := hLift m j g hTC a' c sq
+    exact ⟨⟨l, hl, hr⟩⟩
+  refine ⟨H, i, p, fac, fun j ↦ ?_, moving_of_weak b i hiw⟩
+  let := (result b).cofibrant j
+  let := ((mem_trivialCofibrations_iff _).1 (hi j)).1
+  let := hiw j
+  let := hp j
+  let := r.fibrant j
+  let := r.weakEquivalence j
+  exact ⟨isCofibrant_of_cofibration (i.app j), isFibrant_of_fibration (p.app j), hp j,
+    weakEquivalence_of_precomp_of_fac (NatTrans.congr_app fac j)⟩
+
+/-- A factorization of the final comparison on the two-component value can
+be retracted over its chosen target on every bounded part of the countable
+diagram. The comparison still distinguishes the left value and the apex. -/
+theorem countableLiftExtension_retractsThroughWeightedStages (b : Bool) :
+    let r := weakFibrantDiagramReplacement kanModelCompatible (result b).strict
+    ∃ (H : WalkingSpan ⥤ SSet.{0}) (i : (result b).strict ⟶ H) (p : H ⟶ r.target)
+      (T : (projectiveFibrations WalkingSpan SSet.{0}).llp.TransfiniteCompositionOfShape ℕ i),
+      i ≫ p = r.η ∧ IsEmpty (H.obj WalkingSpan.left ≅ H.obj WalkingSpan.zero) ∧
+      ∃ (E : SSet.{0}) (g : H.obj WalkingSpan.left ⟶ E) (q : E ⟶ r.target.obj WalkingSpan.left),
+        trivialCofibrations SSet.{0} g ∧ Fibration q ∧ g ≫ q = p.app WalkingSpan.left ∧
+        ∀ m : ℕ, ∃ l : E ⟶ H.obj WalkingSpan.left, l ≫ p.app WalkingSpan.left = q ∧
+          ∀ n ≤ m, (T.incl.app n).app WalkingSpan.left ≫ g ≫ l = (T.incl.app n).app WalkingSpan.left := by
+  intro r
+  obtain ⟨H, i, p, T, fac, hi, hRetract⟩ := exists_transfiniteLiftExtension_stageRetractions r.η ℕ
+  let d := MorphismProperty.factorizationData (trivialCofibrations SSet.{0}) (fibrations SSet.{0}) (p.app WalkingSpan.left)
+  have hmove := moving_of_weak b i (fun j ↦ ((mem_trivialCofibrations_iff _).1 (hi j)).2)
+  exact ⟨H, i, p, T, fac, hmove, d.Z, d.i, d.p, d.hi, (fibration_iff _).2 d.hp,
+    d.fac, hRetract WalkingSpan.left d.i d.hi d.p d.fac⟩
 
 /-- The mapping path of the identity of the chosen fibrant replacement
 has a fibration to that replacement. The two component counts of the
