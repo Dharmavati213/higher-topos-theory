@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.CompactOpenPullbackReadback
+import HigherToposTheory.Chapter7.CalibratedSpaceChartCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
@@ -259,6 +259,60 @@ private theorem calibratedProduct_compact_counit_readback_moving :
   apply spaceDirectImageReadback_of_isIso_counit productMap productChart productAdjunction F _ h.2.2.2.1
   exact isColimitDiagram_spaceDirectImageReadback_pullback productMap productChart e.symm hg hs
     calibratedProduct_pullback_fullyFaithful h.1 _
+
+/-- On the actual chart to its image, both calibrated valuations are present.
+The literal rational domain keeps only the first valuation and the chart
+counit gives colimit readback for its subterminal. -/
+private theorem calibratedProduct_openChart_counit_moving :
+    let U : Opens (TopCat.of Bool) := ⊤
+    let q := openChartMap productMap U
+    let V := (Opens.map U.inclusion').obj productChart
+    let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm V)
+    let adj := (sheafPullback_isLeftAdjoint (uliftContinuousMap.{0, 1} q.hom)).nonempty_adjunction.some
+    q ⟨false, trivial⟩ ≠ q ⟨true, trivial⟩ ∧
+      (⟨false, trivial⟩ : U) ∈ V ∧ (⟨true, trivial⟩ : U) ∉ V ∧
+      IsIso (adj.counit.app (HomotopyCategory.mk F)) ∧
+      IsColimitDiagram (spaceDirectImageReadback q V F) := by
+  dsimp only
+  let U : Opens (TopCat.of Bool) := ⊤
+  let q := openChartMap productMap U
+  let V := (Opens.map U.inclusion').obj productChart
+  let F := openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm V)
+  let adj := (sheafPullback_isLeftAdjoint (uliftContinuousMap.{0, 1} q.hom)).nonempty_adjunction.some
+  let e : Bool ≃ₜ Y := product_homeo laws
+  have hp (x : Bool) : productMap x = e x := calibratedMap_eq_product_homeo x
+  have hg (x : Bool) : e.symm (productMap x) ⤳ x := by rw [hp, e.symm_apply_apply]
+  have hs (y : Y) : productMap (e.symm y) = y := (hp (e.symm y)).trans (e.apply_symm_apply y)
+  have hU : IsCompact (U : Set Bool) := isCompact_univ
+  have hFF := isFullyFaithful_sheafPullback_openChartMap productMap U
+    (hasCoveringDimLE_zero_of_discrete Y) e.symm hg hs hU
+  have hi : Function.Injective q := by
+    intro x y h
+    apply Subtype.ext
+    have h' : productMap x.val = productMap y.val := congrArg Subtype.val h
+    exact e.injective ((hp x.val).symm.trans (h'.trans (hp y.val)))
+  have hc : IsClosedMap (uliftContinuousMap.{0, 1} q.hom) := fun _ _ ↦ isClosed_discrete _
+  have hε : IsIso (adj.counit.app (HomotopyCategory.mk F)) := by
+    apply (isIso_counit_openSubterminal_iff _ hc adj _).2
+    intro x y h hx
+    exact ULift.ext (hi (congrArg ULift.down h)) ▸ hx
+  refine ⟨fun h ↦ Bool.noConfusion (congrArg Subtype.val (hi h)), Set.mem_singleton _,
+    Bool.noConfusion ∘ Set.mem_singleton_iff.1, hε, ?_⟩
+  have : CompactSpace (productMap '' (U : Set Bool)) :=
+    isCompact_iff_compactSpace.mp (hU.image productMap.hom.continuous)
+  have hV : IsCompact (V : Set ↑((Opens.toTopCat (TopCat.of Bool)).obj U)) :=
+    U.isOpenEmbedding.isInducing.isCompact_preimage' isCompact_singleton (by
+      rw [Opens.set_range_inclusion']
+      exact Set.subset_univ _)
+  have : QuasiSeparatedSpace ↑((Opens.toTopCat (TopCat.of Bool)).obj U) :=
+    U.isOpenEmbedding.quasiSeparatedSpace
+  have : PrespectralSpace ↑((Opens.toTopCat (TopCat.of Bool)).obj U) :=
+    U.isOpenEmbedding.prespectralSpace
+  apply spaceDirectImageReadback_of_isIso_counit q V adj F _ hε
+  exact isColimitDiagram_spaceDirectImageReadback_pullback q V
+    (openChartGeneric productMap U e.symm hg)
+    (openChartGeneric_specializes productMap U e.symm hg)
+    (openChartMap_generic productMap U e.symm hg hs) hFF hV _
 
 end
 
