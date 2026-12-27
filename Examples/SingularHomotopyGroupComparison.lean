@@ -14,8 +14,8 @@ import Mathlib.Topology.Covering.FundamentalGroupCircle
    homotopy group of `cgSingular.obj punitCG` is trivial, and `singularHomotopyGroupEquiv_natural`
    shows the unique map `addCircleCG ⟶ punitCG` kills the nontrivial class on `addCircleCG`.
 3. On `EuclideanSphere 2` with two distinct poles `o₁ ≠ o₂`, `SpherePower.poleTransferHomeo`
-   is a non-identity homeomorphism sending `o₁` to `o₂`, preserving `SpherePower.classAt` on the
-   nose, and strictly conjugating `SpherePower.powerMap o₁ 3` to `SpherePower.powerMap o₂ 3`.
+   is a non-identity homeomorphism sending `o₁` to `o₂` and strictly conjugating
+   `SpherePower.powerMap o₁ 3` to `SpherePower.powerMap o₂ 3`.
 -/
 
 open CategoryTheory Opposite Simplicial SSet HigherToposTheory
@@ -112,9 +112,9 @@ example (n : ℕ) (y : (cgSingular.obj addCircleCG) _⦋0⦌)
   subst hconst
   rfl
 
-/-- Witness 3: Strict pole transfer between two distinct poles on `EuclideanSphere 2` is not the
-identity map, yet preserves `SpherePower.classAt` on the nose and conjugates `powerMap o₁ 3` to
-`powerMap o₂ 3`. -/
+/-- Witness 3: Strict pole transfer between two distinct poles `o₁ ≠ o₂` on `EuclideanSphere 2`
+sends `o₁` to `o₂`, is not the identity map, and strictly conjugates `SpherePower.powerMap o₁ 3`
+to `SpherePower.powerMap o₂ 3`. -/
 example :
     ∃ (o₁ o₂ : EuclideanSphere 2),
       o₁ ≠ o₂ ∧
