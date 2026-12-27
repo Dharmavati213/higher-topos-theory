@@ -18,9 +18,8 @@ and the recursive definition of Heyting dimension immediately preceding **Remark
 
 In the forward transfinite induction of the printed proof of HTT Proposition 7.2.4.7
 (printed p. 743 / PDF p. 761; same wording in arXiv:math/0608040v4, printed p. 585 / PDF p. 586),
-Lurie writes:
-> "Consider any open subset $U \subseteq X$ and let $Y$ be its boundary. We must show that $Y$
-> has Heyting dimension $\le \alpha$."
+the text takes an open subset $U \subseteq X$ with boundary $Y$ and states as the induction goal
+that $Y$ has Heyting dimension $\le \alpha$ (non-strict inequality).
 
 By the recursive definition of Heyting dimension immediately preceding Remark 7.2.4.4, showing
 that $X$ has Heyting dimension $\le \alpha$ requires the **strict** inequality that the boundary
