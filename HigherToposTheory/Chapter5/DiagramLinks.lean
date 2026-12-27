@@ -372,26 +372,54 @@ theorem isColimitDiagram_linkEvaluation_diagrams
 
 end Links
 
-private theorem exists_final_arrowsFromTarget_fiber
+private def relativeLinkToArrowsFromFiber {C D : SSet.{v}} (F : C ⟶ D)
+    (y : (Δ[0] : SSet.{v}) ⟶ D) : relativeLink F y ⟶ pullback (arrowsFromTarget F) y :=
+  (isPullback_fiber F y).lift (pullback.fst _ _ ≫ overcategoryToFixedTargetArrowFiber y)
+    (linkProjection F y) (by
+      rw [Category.assoc, overcategoryToFixedTargetArrowFiber_source, pullback.condition])
+
+private theorem isFinal_relativeLinkToArrowsFromFiber
     {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D)
-    (y : D _⦋0⦌)
-    (h : ∃ a : (relativeLink F (SSet.const y : Δ[0] ⟶ D)) _⦋0⦌, IsFinal _ a) :
-    ∃ a : (pullback (arrowsFromTarget F) (SSet.const y : Δ[0] ⟶ D)) _⦋0⦌, IsFinal _ a := by
-  let b : (Δ[0] : SSet.{v}) ⟶ D := SSet.const y
-  let p := isPullback_fiber F b
-  let f : relativeLink F b ⟶ pullback (arrowsFromTarget F) b :=
-    p.lift (pullback.fst _ _ ≫ overcategoryToFixedTargetArrowFiber b)
-      (linkProjection F b) (by rw [Category.assoc, overcategoryToFixedTargetArrowFiber_source,
-        pullback.condition])
-  have hf : categoricalEquivalences f := categoricalEquivalences_link p
-  let : (relativeLink F b).Quasicategory := quasicategory_relativeLink F b
-  let : (pullback (arrowsFromTarget F) b).Quasicategory := quasicategory_fiber F b
-  obtain ⟨a, ha⟩ := h
-  refine ⟨f.app (op ⦋0⦌) a, ?_⟩
+    (y : (Δ[0] : SSet.{v}) ⟶ D) {a : (relativeLink F y) _⦋0⦌} (ha : IsFinal _ a) :
+    IsFinal _ ((relativeLinkToArrowsFromFiber F y).app (op ⦋0⦌) a) := by
+  let f := relativeLinkToArrowsFromFiber F y
+  have hf : categoricalEquivalences f := categoricalEquivalences_link (isPullback_fiber F y)
+  let : (relativeLink F y).Quasicategory := quasicategory_relativeLink F y
+  let : (pullback (arrowsFromTarget F) y).Quasicategory := quasicategory_fiber F y
   rw [← SimplicialMap.isHFinal_iff_isFinal]
   exact (SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence
     (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences f hf) a).2
       ((SimplicialMap.isHFinal_iff_isFinal a).2 ha)
+
+/-- The source of a fiber-final arrow is equivalent to the source of any final vertex of the
+corresponding point right comma. -/
+theorem nonempty_iso_arrowSource_of_finalRelativeLink
+    {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory] (F : C ⟶ D)
+    {y : D _⦋0⦌} {w : (arrowsFrom F) _⦋0⦌}
+    (hw : (arrowsFromTarget F).app (op ⦋0⦌) w = y)
+    (h : IsFiberFinal (arrowsFromTarget F) w)
+    {z : (relativeLink F (SSet.const y : Δ[0] ⟶ D)) _⦋0⦌} (hz : IsFinal _ z) :
+    Nonempty (HomotopyCategory.mk ((pullback.snd (arrowEndpoint D 0) F).app (op ⦋0⦌) w) ≅
+      HomotopyCategory.mk ((linkProjection F (SSet.const y)).app (op ⦋0⦌) z)) := by
+  let b : (Δ[0] : SSet.{v}) ⟶ D := SSet.const y
+  let q := arrowsFromTarget F
+  let : (pullback q b).Quasicategory := quasicategory_fiber F b
+  let a := strictFiberVertex q w hw
+  let z' := (relativeLinkToArrowsFromFiber F b).app (op ⦋0⦌) z
+  let s := pullback.fst q b ≫ pullback.snd (arrowEndpoint D 0) F
+  have ha : IsFinal _ a := (isFiberFinal_iff q hw).1 h
+  have hz' : IsFinal _ z' := isFinal_relativeLinkToArrowsFromFiber F b hz
+  obtain ⟨ta⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 ha).isTerminal_homotopyCategory
+  obtain ⟨tz⟩ := ((SimplicialMap.isHFinal_iff_isFinal _).2 hz').isTerminal_homotopyCategory
+  have hsa : s.app (op ⦋0⦌) a = (pullback.snd (arrowEndpoint D 0) F).app (op ⦋0⦌) w :=
+    congrArg (fun v ↦ (pullback.snd (arrowEndpoint D 0) F).app (op ⦋0⦌) v)
+      (strictFiberVertex_fst q w hw)
+  have hsz : s.app (op ⦋0⦌) z' = (linkProjection F b).app (op ⦋0⦌) z :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app
+      ((isPullback_fiber F b).lift_snd _ _ _) (op ⦋0⦌)) z
+  exact ⟨by
+    simpa only [mapHomotopyCategory_obj_mk, hsa, hsz] using
+      (mapHomotopyCategory s).mapIso (ta.uniqueUpToIso tz)⟩
 
 /-- Final vertices in the pointwise right commas of a diagram assemble into a single family
 of arrows over the diagram, with a final vertex in each target fiber. -/
@@ -414,11 +442,12 @@ theorem exists_arrowFamily_of_finalRelativeLinks
   let iso (a : A _⦋0⦌) := (pb a).isoPullback
   have hFinal (a : A _⦋0⦌) : ∃ z : (pullback p (SSet.const a : Δ[0] ⟶ A)) _⦋0⦌,
       SimplicialMap.IsHFinal z := by
-    obtain ⟨z, hz⟩ := exists_final_arrowsFromTarget_fiber F _ (h a)
+    obtain ⟨z, hz⟩ := h a
+    have hImage := isFinal_relativeLinkToArrowsFromFiber F _ hz
     let : InnerFibration p := ⟨((isCocartesianFibration_iff_shared p).1 hp).1⟩
     let : (pullback p (SSet.const a : Δ[0] ⟶ A)).Quasicategory :=
       quasicategory_of_innerFibration (pullback.snd p (SSet.const a))
-    exact ⟨_, (SimplicialMap.isHFinal_iff_isFinal _).2 (hz.map_iso (iso a).symm)⟩
+    exact ⟨_, (SimplicialMap.isHFinal_iff_isFinal _).2 (hImage.map_iso (iso a).symm)⟩
   have he := hp.trivialKanFibrations_fiberFinalProjection hFinal
   obtain ⟨s, hs⟩ := exists_section_of_trivialKanFibrations he
   let r := s ≫ (fiberFinalSubcomplex p).ι
