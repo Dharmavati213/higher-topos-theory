@@ -13,6 +13,8 @@ import all HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import all Examples.EilenbergMacLaneObjects
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSquareLift
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.BandMarkConstruction
+import all HigherToposTheory.Chapter7.RelativeBandFunctor.FinalBandCoefficient
 
 /-!
 # Descended bands over a moving base
@@ -22,7 +24,7 @@ two-element group. It also lifts the resulting slice isomorphism to a coherent e
 with the same base edge, slice factor, and ambient homotopy class.
 -/
 
-open CategoryTheory Opposite SSet
+open CategoryTheory Limits Opposite SSet
 open HigherToposTheory HigherToposTheory.GerbeCohomologyClassification HigherToposTheory.RelativeBandFunctor
 open HigherToposTheory.Examples.ConnectiveMorphisms
 open HigherToposTheory.Examples.SpacesEffectiveEpimorphisms
@@ -133,6 +135,70 @@ example :
     exact congrArg (readback (s.map p) P) (eq_of_heq hφ)
   exact (homMk_unbandedGerbeSquare_eq_sliceFactor_comp_cartesian t (ht.symm ▸ P)).trans
     ((hReadback _ ht _ hfactor).trans (homMk_unbandedGerbeSquare_eq_sliceFactor_comp_cartesian s P).symm)
+
+section
+
+local instance : HasFiniteProducts (discreteObjectsCategory spaces.{0}) :=
+  isInfinityTopos_spaces.{0}.hasFiniteProducts_discreteObjectsCategory
+
+local instance : CartesianMonoidalCategory (discreteObjectsCategory spaces.{0}) :=
+  .ofHasFiniteProducts
+
+local instance : BraidedCategory (discreteObjectsCategory spaces.{0}) :=
+  .ofCartesianMonoidalCategory
+
+/- The fixed band over the point receives a square from the band over `B(ℤ/2)`.
+The prescribed slice isomorphism recovers the original band morphism. -/
+set_option maxHeartbeats 700000 in
+set_option backward.isDefEq.respectTransparency false in
+example :
+    let hX := isInfinityTopos_spaces.{0}
+    let A := CommGrp.trivial (discreteObjectsCategory spaces.{0})
+    let b := finalBandObject hX isFinal_pt A
+    ∃ (a : RelativeBand hX),
+      Nonempty (HomotopyCategory.mk a.base ≅ HomotopyCategory.mk xB2) ∧
+      ¬ IsFinal spaces.{0} a.base ∧
+      Nonempty ((bandToSource hX).obj b ≅ (discreteObjectsInclusion spaces.{0}).obj A.X) ∧
+      ∃ (f : a ⟶ b) (s : Edge a.arrowVertex b.arrowVertex) (_ : homMk s = f.hom)
+        (P : SlicePullback (SSet.const a.base) (SSet.const b.base)
+          (SSet.yonedaEquiv.symm ((s.map (discreteArrowCartTarget spaces.{0})).ofEq
+            a.discreteArrowCartTarget_arrowVertex b.discreteArrowCartTarget_arrowVertex).edge)),
+        ∃! g : a ⟶ b,
+          eqToHom (bandToSource_obj a).symm ≫ (bandToSource hX).map g ≫ eqToHom (bandToSource_obj b) =
+            homotopyCategoryMap (simplicialOvercategoryProjection (SSet.const a.base))
+              (sliceMapOfEdge s P) ≫ homMk (P.edge b.sliceVertex) := by
+  intro hX A b
+  let F := fixedBandToBase hX isFinal_pt A
+  let : F.IsEquivalence := isEquivalence_fixedBandToBase hX isFinal_pt A
+  let z := F.asEquivalence.inverse.obj (HomotopyCategory.mk xB2)
+  let a := z.left
+  let f : a ⟶ b := z.hom
+  let i : HomotopyCategory.mk a.base ≅ HomotopyCategory.mk xB2 := by
+    change (F.asEquivalence.inverse ⋙ F.asEquivalence.functor).obj (HomotopyCategory.mk xB2) ≅
+      (𝟭 spaces.{0}.HomotopyCategory).obj (HomotopyCategory.mk xB2)
+    exact F.asEquivalence.counitIso.app _
+  have ha : ¬ IsFinal spaces.{0} a.base := by
+    intro h
+    exact not_isFinal_xB2 ((isTruncatedObject_neg_two_iff_isFinal _).1
+      ((isTruncatedObject_iff_of_iso i (-2)).1 ((isTruncatedObject_neg_two_iff_isFinal _).2 h)))
+  have hb : IsFinal spaces.{0} b.base := isFinal_pt
+  obtain ⟨s, hs, P, hMon⟩ := f.isGroupHom
+  let e := (s.map (discreteArrowCartTarget spaces.{0})).ofEq
+    a.discreteArrowCartTarget_arrowVertex b.discreteArrowCartTarget_arrowVertex
+  obtain ⟨g, hg⟩ := exists_bandMap_of_sliceMonIso e P (sliceMapOfEdge s P)
+    (isIso_sliceMapOfEdge s P) hMon
+  have hf := bandToSource_map_eq_sliceMapOfEdge f s hs P
+  have hgf : g = f := bandToSource_map_injective_of_final hb
+    ((cancel_mono (eqToHom (bandToSource_obj b))).1
+      ((cancel_epi (eqToHom (bandToSource_obj a).symm)).1 (hg.trans hf.symm)))
+  subst g
+  refine ⟨a, ⟨i⟩, ha, ⟨bandToSource_finalBandIso hX isFinal_pt A⟩, f, s, hs, P, f, hg, ?_⟩
+  intro k hk
+  exact bandToSource_map_injective_of_final hb
+    ((cancel_mono (eqToHom (bandToSource_obj b))).1
+      ((cancel_epi (eqToHom (bandToSource_obj a).symm)).1 (hk.trans hg.symm)))
+
+end
 
 end
 
