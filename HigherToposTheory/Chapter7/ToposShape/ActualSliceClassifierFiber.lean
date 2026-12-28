@@ -4,6 +4,15 @@ public import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedClassifie
 public import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedComparison
 public import HigherToposTheory.Chapter7.ToposShape.CoefficientFiberCoreComparison
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeFixedCoefficient
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalIdentityGraph
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeRepresentedClassifierTransport
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceLiteralCoefficientComparison
+import all HigherToposTheory.Chapter7.ToposShape.LTopSliceCoefficients
+import HigherToposTheory.Chapter6.GrothendieckTopologies
+import HigherToposTheory.Chapter6.LeftExactInfinityCategories
+import HigherToposTheory.Chapter6.PresheafLeftExactness
+import HigherToposTheory.Chapter5.PresentableSubcategories
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceRawRepresentedGraph
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalInitialArrows
 import all HigherToposTheory.Chapter7.ToposShape.LTopCoefficientFibrations
@@ -19,13 +28,14 @@ import HigherToposTheory.Chapter6.FunctorFamilies
 /-!
 # The actual classifier fiber on the mapping space
 
-Use the strict source isomorphism and the marked coefficient core to
-restrict the original evaluation at K. After changing charts, its
-restriction to the attached canonical pair is the graph of the full
-mapping space. This is the input to the section-pair criterion.
+The strict source isomorphism and the marked coefficient core restrict
+the original evaluation at K. The arrows of the geometric classifier
+land in inverse-image functors. Their comparison on the attached pair
+therefore gives an equivalence on the entire mapping space.
 -/
 
 public section
+
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
 open HigherToposTheory HigherToposTheory.EtaleSliceFibration HigherToposTheory.SliceClassification
 open LeanFormalizations.Quasicategories
@@ -200,11 +210,153 @@ private theorem exists_classifierFiberFamily {T D A F : SSet.{v}} [F.Quasicatego
   rw [← curry_uncurry (curry _ ≫ _), uncurry_pre_app, uncurry_curry]
   exact hh
 
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 800000 in
+private theorem inverseImage_actualClassifierEvaluation
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (L : spaces.{u} _⦋0⦌) :
+    let B := sliceClassifierSpaces.{u}
+    let t : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const (ULift.up L)
+    let b := actualSliceOppositeBase ψ
+    let χ := actualSliceRawClassifierDiagram ψ
+    let X := actualSliceRawClassifierCoefficient ψ L
+    let R := (Over.pullback b).obj (Over.mk (simplicialOvercategoryProjection (t ≫ b)))
+    let m := actualSliceClassifierForgetToRawCoefficient ψ L ≫ classifierCoefficientComparisonOver χ X
+    ∀ z : R.left _⦋0⦌,
+      let F := coefficientVertexFunctor (cartesianClassifierPullback_rlp χ) (m.left.app (op ⦋0⦌) z)
+      PresheafAmbient.PreservesSmallColimits.{u} F ∧ IsLeftExact F := by
+  intro B t b χ X R m z F
+  let a := actualSliceClassifierForgetToRawCoefficient ψ L
+  apply (inverseImage_coefficient_iff_mem_LTop_overVertexEdge b X
+    (isInfinityTopos_actualSliceRawClassifierCoefficient ψ L) (a.left.app (op ⦋0⦌) z)).2
+  let v := SSet.opFunctor.map LTop.{u}.ι
+  let w := categoricalClassifierVertex X
+  let p := simplicialOvercategoryProjection (t ≫ b)
+  let q := simplicialOvercategoryProjection (SSet.const w : Δ[0] ⟶ catInfinity.{u + 1}.op)
+  let h : (t ≫ b) ≫ v = SSet.const w := (Category.assoc _ _ _).trans (actualSliceRawClassifierPoint_eq ψ L)
+  let r := simplicialOvercategoryPostcomp (t ≫ b) v ≫ eqToHom (congrArg simplicialOvercategory h)
+  let y := (pullback.fst p b).app (op ⦋0⦌) z
+  have ha : a.left ≫ pullback.fst q χ = pullback.fst p b ≫ r := pullback.lift_fst _ _ _
+  let l := (simplicialJoinStdIso 0 0).inv ≫ (simplicialOvercategoryVertexEquiv (t ≫ b) y).val
+  have he : overVertexEdge w ((pullback.fst q χ).app (op ⦋0⦌) (a.left.app (op ⦋0⦌) z)) = l ≫ v := by
+    have hz : (pullback.fst q χ).app (op ⦋0⦌) (a.left.app (op ⦋0⦌) z) = r.app (op ⦋0⦌) y :=
+      ConcreteCategory.congr_hom (NatTrans.congr_app ha (op ⦋0⦌)) z
+    rw [hz, overVertexEdge, simplicialOvercategoryVertexEquiv_apply_val, ← SSet.yonedaEquiv_symm_comp]
+    unfold r
+    rw [simplicialOvercategoryHomEquiv_postcomp_eqToHom h, ← simplicialOvercategoryVertexEquiv_apply_val]
+    exact (Category.assoc _ _ _).symm
+  change SSet.yonedaEquiv (opEdgeMap (overVertexEdge w
+    ((pullback.fst q χ).app (op ⦋0⦌) (a.left.app (op ⦋0⦌) z))) ≫
+      SSet.opFunctorCompOpFunctorIso.hom.app catInfinity.{u+1}) ∈ _
+  rw [he]
+  have hL : opEdgeMap (l ≫ v) ≫ SSet.opFunctorCompOpFunctorIso.hom.app catInfinity.{u + 1} =
+      opEdgeMap l ≫ SSet.opFunctorCompOpFunctorIso.hom.app (LTop.{u} : SSet.{u + 2}) ≫ LTop.{u}.ι := by
+    dsimp only [opEdgeMap, v]
+    rw [SSet.opFunctor.map_comp, Category.assoc, Category.assoc]
+    have hNat := SSet.opFunctorCompOpFunctorIso.hom.naturality LTop.{u}.ι
+    change (stdSimplex.opIso ⦋1⦌).inv ≫ SSet.opFunctor.map l ≫
+      (SSet.opFunctor ⋙ SSet.opFunctor).map LTop.{u}.ι ≫
+      SSet.opFunctorCompOpFunctorIso.hom.app largeCatInfinity.{u} = _
+    rw [hNat]
+    simp only [Category.assoc]
+    rfl
+  rw [hL, SSet.yonedaEquiv_comp]
+  exact Subtype.property _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem inverseImage_in_strictCoefficientFiber
+    {B X : SSet.{u + 2}} {Z : MarkedSSetOver B}
+    (hZ : MarkedSSet.markedAnodyne.rlp Z.hom)
+    (s : (Δ[0] : SSet.{u + 2}) ⟶ B)
+    (z : (pullback (MarkedSSet.coefficientProjection X Z) s) _⦋0⦌) :
+    let p := MarkedSSet.coefficientProjection X Z
+    let y := (pullback.fst p s).app (op ⦋0⦌) z
+    let W := pullback Z.hom.hom s
+    let G := (functionSpaceVertexEquiv X W).symm
+      (((coefficientFiberCoreIso X Z hZ s).hom.app (op ⦋0⦌) z).val)
+    PresheafAmbient.PreservesSmallColimits.{u} (coefficientVertexFunctor hZ y) ∧
+      IsLeftExact (coefficientVertexFunctor hZ y) ↔
+    PresheafAmbient.PreservesSmallColimits.{u} G ∧ IsLeftExact G := by
+  intro p y W G
+  have hs : s = SSet.const (p.app (op ⦋0⦌) y) := by
+    have hz := congrArg (SSet.yonedaEquiv.symm z ≫ ·) (pullback.condition (f := p) (g := s))
+    rw [← Category.assoc, SSet.yonedaEquiv_symm_comp, SSet.yonedaEquiv_symm_zero,
+      SSet.const_comp, ← Category.assoc,
+      show SSet.yonedaEquiv.symm z ≫ pullback.snd p s = 𝟙 _ from stdSimplex.isTerminalObj₀.hom_ext _ _,
+      Category.id_comp] at hz
+    exact hz.symm
+  have he (b : (Δ[0] : SSet.{u + 2}) ⟶ B) (hb : b = SSet.const (p.app (op ⦋0⦌) y))
+      (r : (pullback p b) _⦋0⦌) (hr : (pullback.fst p b).app (op ⦋0⦌) r = y) :
+      let D := (functionSpaceVertexEquiv X (pullback Z.hom.hom b)).symm
+        (((coefficientFiberCoreIso X Z hZ b).hom.app (op ⦋0⦌) r).val)
+      PresheafAmbient.PreservesSmallColimits.{u} (coefficientVertexFunctor hZ y) ∧
+        IsLeftExact (coefficientVertexFunctor hZ y) ↔
+      PresheafAmbient.PreservesSmallColimits.{u} D ∧ IsLeftExact D := by
+    subst b
+    let b : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const (p.app (op ⦋0⦌) y)
+    let r₀ : (pullback p b) _⦋0⦌ := SSet.yonedaEquiv
+      (pullback.lift (SSet.const y) (𝟙 Δ[0]) (by unfold b; rw [SSet.const_comp, Category.id_comp]))
+    have h : r = r₀ := by
+      apply SSet.yonedaEquiv.symm.injective
+      unfold r₀
+      rw [Equiv.symm_apply_apply]
+      apply pullback.hom_ext
+      · rw [pullback.lift_fst, SSet.yonedaEquiv_symm_comp, hr, SSet.yonedaEquiv_symm_zero]
+      · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    subst r
+    exact Iff.rfl
+  exact he s hs z rfl
+
+open HigherToposTheory.LeftExactInfinityCategories
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem range_classifierFiberFamily {T A F : SSet.{u + 1}} [A.Quasicategory] [F.Quasicategory]
+    {Y W : SSet.{u + 2}} [Y.Quasicategory] [W.Quasicategory] (f : T ⟶ (ihom A).obj F) :
+    let U := SSet.uliftFunctor.{u + 2, u + 1}
+    ∀ (r : U.obj T ⟶ (ihom Y).obj W) (e : U.obj A ⟶ Y) (j : W ⟶ U.obj F),
+      categoricalEquivalences e → categoricalEquivalences j →
+      (Functor.Monoidal.μIso U T A).hom ≫ U.map ((β_ T A).hom ≫ uncurry f) =
+        (β_ (U.obj T) (U.obj A)).hom ≫ uncurry (r ≫ (MonoidalClosed.pre e).app W) ≫ j →
+      (∀ t : (U.obj T) _⦋0⦌,
+        let g := (functionSpaceVertexEquiv Y W).symm (r.app (op ⦋0⦌) t)
+        PresheafAmbient.PreservesSmallColimits.{u} g ∧ IsLeftExact g) →
+      Subcomplex.range f ≤ inverseImageFunctors A F := by
+  intro U r e j he hj h hr
+  let : (U.obj A).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
+  let : (U.obj F).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
+  apply range_le_inverseImageFunctors
+  intro t
+  let g := (functionSpaceVertexEquiv Y W).symm (r.app (op ⦋0⦌) (ULift.up t))
+  have hpre : (functionSpaceVertexEquiv (U.obj A) W).symm
+      ((r ≫ (MonoidalClosed.pre e).app W).app (op ⦋0⦌) (ULift.up t)) = e ≫ g := by
+    apply (functionSpaceVertexEquiv (U.obj A) W).injective
+    rw [Equiv.apply_symm_apply, ← functionSpaceVertexEquiv_pre]
+    unfold g
+    rw [Equiv.apply_symm_apply]
+    rfl
+  have h0 := swapFamily_evaluation f t
+  have h1 := (swapFamily_evaluation (r ≫ (MonoidalClosed.pre e).app W) (ULift.up t)).trans hpre
+  rw [swapFamily, comp_evalAtVertex, uncurry_curry] at h0 h1
+  have hv := congrArg (lift (SSet.const (ULift.up t)) (𝟙 (U.obj A)) ≫ ·) h
+  rw [← Category.assoc, uliftLiftConstFirst, ← Functor.map_comp, h0,
+    ← Category.assoc _ (uncurry _) j, ← Category.assoc, h1] at hv
+  have hg := hr (ULift.up t)
+  constructor
+  · apply (preservesSmallColimits_ulift_iff.{u,u+1} _).1
+    rw [hv]
+    exact preservesSmallColimits_comp (preservesSmallColimits_comp
+      (preservesSmallColimits_of_categoricalEquivalences he) hg.1)
+      (preservesSmallColimits_of_categoricalEquivalences hj)
+  · apply (isLeftExact_ulift_iff _).1
+    rw [hv]
+    exact ((isLeftExact_of_categoricalEquivalences he).comp hg.2).comp
+      (isLeftExact_of_categoricalEquivalences hj)
+
 set_option maxHeartbeats 1150000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- On the literal fiber at K, the raw represented evaluation of the
 classifier, precomposed with the normalized pair, agrees with the
-restriction of its Cartesian family on all of Map(K,L). -/
+restriction of its Cartesian family on all of Map(K,L). This family
+factors through inverse-image functors by a categorical equivalence. -/
 theorem exists_actualSliceClassifierFiberComparison
     (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2}))
     (K L : spaces.{u} _⦋0⦌) (D : SSet.{u + 1}) :
@@ -236,6 +388,7 @@ theorem exists_actualSliceClassifierFiberComparison
       ∀ (b : T ⟶ Q) (V : T ⊗ D ⟶ F) (H : Q ⊗ D ⟶ E)
         (N : D ⟶ spaceSliceTopos L) (m : S ⟶ R) (e : U.obj (spaceSliceTopos L) ⟶ catInfinity.lift X)
         (g : G ⟶ Z),
+      categoricalEquivalences e →
       b ≫ o = pullback.fst _ _ → b ≫ o ≫ a = SSet.const K →
       V ≫ i = (b ▷ D) ≫ H →
       g.left.hom = (Functor.Monoidal.μIso U Q D).hom ≫ U.map H ≫ c →
@@ -259,9 +412,9 @@ theorem exists_actualSliceClassifierFiberComparison
           (β_ (U.obj T) (U.obj (spaceSliceTopos L))).hom ≫
             uncurry ((δ.hom ≫ r) ≫ (MonoidalClosed.pre e).app W) ≫ j ∧
         AreHomotopic (f ≫ (MonoidalClosed.pre N).app F) (curry ((β_ D T).hom ≫ V)) ∧
-        ∀ f' : T ⟶ (inverseImageFunctors (spaceSliceTopos L) F : SSet.{u + 1}),
-          f' ≫ (inverseImageFunctors (spaceSliceTopos L) F).ι = f → categoricalEquivalences f' := by
-  intro C E A a F i Q o T U B s t S χ Z W X ρ R G c hc hcCart hcEq b V H N m e g hb ha hV hg M h hTest hZ Y r
+        ∃ f' : T ⟶ (inverseImageFunctors (spaceSliceTopos L) F : SSet.{u + 1}),
+          f' ≫ (inverseImageFunctors (spaceSliceTopos L) F).ι = f ∧ categoricalEquivalences f' := by
+  intro C E A a F i Q o T U B s t S χ Z W X ρ R G c hc hcCart hcEq b V H N m e g hEq hb ha hV hg M h hTest hZ Y r
   obtain ⟨δ, hδ⟩ := strictMappingFiberIso K L b hb ha
   change δ.hom ≫ pullback.fst S.hom s = U.map b at hδ
   have hi : i ≫ targetEval C = SSet.const K := by
@@ -293,9 +446,25 @@ theorem exists_actualSliceClassifierFiberComparison
     exact hHom.comp_left _
   obtain ⟨j, f, hj, hf, hN⟩ := exists_classifierFiberFamily N V (δ.hom ≫ r) e J hJE hFull
   refine ⟨δ, J, j, f, hδ, hJ, hJE, hj, hf, hN, ?_⟩
-  intro f' hf'
-  apply hTest f'
-  rw [← Category.assoc, hf']
+  let : (spaceSliceTopos L).Quasicategory := (isInfinityTopos_spaceSliceTopos L).quasicategory
+  let : Y.Quasicategory := (quasicategory_ulift_iff _).2 X.2
+  have hRange : Subcomplex.range f ≤ inverseImageFunctors (spaceSliceTopos L) F := by
+    apply range_classifierFiberFamily f (δ.hom ≫ r) e j hEq hj hf
+    intro u
+    let z := δ.hom.app (op ⦋0⦌) u
+    let y := ((Over.pullback s).map M).left.app (op ⦋0⦌) z
+    apply (inverseImage_in_strictCoefficientFiber hZ s y).1
+    let p := MarkedSSet.coefficientProjection Y Z
+    have hM : ((Over.pullback s).map M).left ≫ pullback.fst p s =
+        pullback.fst S.hom s ≫ M.left := pullback.lift_fst _ _ _
+    have hy : (pullback.fst p s).app (op ⦋0⦌) y =
+        M.left.app (op ⦋0⦌) ((pullback.fst S.hom s).app (op ⦋0⦌) z) :=
+      ConcreteCategory.congr_hom (NatTrans.congr_app hM (op ⦋0⦌)) z
+    rw [hy]
+    exact inverseImage_actualClassifierEvaluation ψ L
+      (m.left.app (op ⦋0⦌) ((pullback.fst S.hom s).app (op ⦋0⦌) z))
+  refine ⟨Subcomplex.lift f hRange, Subcomplex.lift_ι _ _, hTest _ ?_⟩
+  rw [← Category.assoc, Subcomplex.lift_ι]
   exact hN
 
 end

@@ -86,8 +86,8 @@ theorem exists_graphEquivalence_finiteInclusion :
               (f : T ⟶ (ihom (spaceSliceTopos L)).obj P),
               δ.hom ≫ pullback.fst _ _ = U.map b ∧
               AreHomotopic (f ≫ (pre N).app P) (curry ((β_ D T).hom ≫ V)) ∧
-              ∀ f' : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
-                f' ≫ (inverseImageFunctors (spaceSliceTopos L) P).ι = f → categoricalEquivalences f') ∧
+              ∃ f' : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
+                f' ≫ (inverseImageFunctors (spaceSliceTopos L) P).ι = f ∧ categoricalEquivalences f') ∧
       ∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
         AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
           (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
@@ -135,7 +135,7 @@ theorem exists_graphEquivalence_finiteInclusion :
       he.categoricalEquivalences N G H hNG hBase hEdges hAt
     obtain ⟨δ, _, _, f, hδ, _, _, _, _, hf, hFinal⟩ :=
       exists_actualSliceClassifierFiberComparison ψ K L D c hc hCart he.categoricalEquivalences
-        b V H N r u s hb ha hV hs (by simpa only [Category.assoc] using h) hTestV
+        b V H N r u s hu hb ha hV hs (by simpa only [Category.assoc] using h) hTestV
     exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, hFinal⟩
 
 end Examples.ActualSliceGraphEquivalence

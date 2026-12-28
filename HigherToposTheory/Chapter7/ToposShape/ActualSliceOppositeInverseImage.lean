@@ -264,7 +264,7 @@ private theorem exists_universalClassifierCoefficient_associatedRight
   exact ⟨e, g, hEq, hg, hgEq⟩
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 2500000 in
-private theorem mem_LTop_overVertexEdge_of_inverseImage_coefficient
+private theorem inverseImage_coefficient_iff_mem_LTop_overVertexEdge
     {S : SSet.{u + 2}} (b : S ⟶ (LTop.{u} : SSet.{u + 2}).op)
     (D : SmallQuasicategory.{u + 1}) (hD : IsInfinityTopos.{u, u + 1} D.1)
     (h : (classifierCoefficientOver (b ≫ opFunctor.map LTop.{u}.ι) D).left _⦋0⦌) :
@@ -275,10 +275,10 @@ private theorem mem_LTop_overVertexEdge_of_inverseImage_coefficient
     let h' := (pullback.fst π χ).app (op ⦋0⦌) h
     let x := (classifierCoefficientComparisonOver χ D).left.app (op ⦋0⦌) h
     let F := coefficientVertexFunctor (cartesianClassifierPullback_rlp χ) x
-    PresheafAmbient.PreservesSmallColimits.{u} F → IsLeftExact F →
+    PresheafAmbient.PreservesSmallColimits.{u} F ∧ IsLeftExact F ↔
       SSet.yonedaEquiv (opEdgeMap (overVertexEdge w h') ≫
         SSet.opFunctorCompOpFunctorIso.hom.app catInfinity.{u + 1}) ∈ LTop.{u}.obj (op ⦋1⦌) := by
-  intro B χ w π h' x F hCol hLex
+  intro B χ w π h' x F
   let P := classifierCoefficientOver χ D
   let P₀ := classifierCoefficientOver (𝟙 B) D
   let Z := cartesianClassifierPullback (𝟙 B)
@@ -353,8 +353,6 @@ private theorem mem_LTop_overVertexEdge_of_inverseImage_coefficient
   let : (pullback Z'.hom.hom t).Quasicategory :=
     quasicategory_of_innerFibration (pullback.snd Z'.hom.hom t)
   let : K.Quasicategory := (quasicategory_ulift_iff _).2 D.2
-  have hG : PresheafAmbient.PreservesSmallColimits.{u} g ∧ IsLeftExact g :=
-    ⟨hEqG.preservesSmallColimits_iff.1 hCol, hEqG.isLeftExact_iff.1 hLex⟩
   have hSrc : edgeVertex a 0 = π.app (op ⦋0⦌) h' := by
     have H := edge_δ_one a
     dsimp only [a] at H
@@ -374,11 +372,12 @@ private theorem mem_LTop_overVertexEdge_of_inverseImage_coefficient
     change SSet.opObjEquiv (categoricalClassifierVertex D) ∈ _
     rw [mem_LTop_vertex_iff]
     simpa only [categoricalClassifierVertex, Equiv.apply_symm_apply] using hD
-  have hMem := (mem_LTop_reversedEdge_iff_inverseImage_associatedRight a
-    (hSrc.symm ▸ ht₀) (hTgt.symm ▸ ht₁) hg).2 hG
+  refine (and_congr hEqG.preservesSmallColimits_iff hEqG.isLeftExact_iff).trans ?_
+  refine (mem_LTop_reversedEdge_iff_inverseImage_associatedRight a
+    (hSrc.symm ▸ ht₀) (hTgt.symm ▸ ht₁) hg).symm.trans ?_
   let pOp := SSet.opFunctor.map catInfinityOpposite.{u + 1}
-  have hOpp : isInverseImageOpEdge (a ≫ pOp) :=
-    (isInverseImageOpEdge_op_catInfinityOpposite_iff a (hSrc.symm ▸ ht₀) (hTgt.symm ▸ ht₁)).2 hMem
+  refine (isInverseImageOpEdge_op_catInfinityOpposite_iff a
+    (hSrc.symm ▸ ht₀) (hTgt.symm ▸ ht₁)).symm.trans ?_
   have hE : HomotopyCategory.homMk (e.map pOp) =
       HomotopyCategory.homMk ((overVertexEdgeStruct w
         ((pullback.fst π (𝟙 B)).app (op ⦋0⦌) hU)).map pOp) := by
@@ -387,21 +386,19 @@ private theorem mem_LTop_overVertexEdge_of_inverseImage_coefficient
       SSet.yonedaEquiv.symm (pOp.app (op ⦋1⦌) z) = SSet.yonedaEquiv.symm z ≫ pOp := by
     apply SSet.yonedaEquiv.injective
     rw [Equiv.apply_symm_apply, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]
-  have hInv := (isInverseImageOpEdge_iff_of_homMk_eq _ _ hE).1 (by
-    change isInverseImageOpEdge (SSet.yonedaEquiv.symm (pOp.app (op ⦋1⦌) e.edge))
-    rw [hComp]
-    exact hOpp)
-  have hG' : isInverseImageOpEdge (overVertexEdge w h' ≫ pOp) := by
-    change isInverseImageOpEdge (SSet.yonedaEquiv.symm (pOp.app (op ⦋1⦌) (SSet.yonedaEquiv
+  have hInv := isInverseImageOpEdge_iff_of_homMk_eq _ _ hE
+  change isInverseImageOpEdge (SSet.yonedaEquiv.symm (pOp.app (op ⦋1⦌) e.edge)) ↔
+    isInverseImageOpEdge (SSet.yonedaEquiv.symm (pOp.app (op ⦋1⦌) (SSet.yonedaEquiv
       (overVertexEdge w ((pullback.fst π (𝟙 B)).app (op ⦋0⦌) hU))))) at hInv
-    rw [hComp, Equiv.symm_apply_apply, hh] at hInv
-    exact hInv
+  rw [hComp, hComp, Equiv.symm_apply_apply] at hInv
+  refine hInv.trans ?_
+  rw [hh]
   have hs : edgeVertex (overVertexEdge w h') 0 = π.app (op ⦋0⦌) h' :=
     (edge_δ_one (overVertexEdge w h')).symm.trans (overVertexEdgeStruct w h').src_eq
   have ht : edgeVertex (overVertexEdge w h') 1 = w :=
     (edge_δ_zero (overVertexEdge w h')).symm.trans (overVertexEdgeStruct w h').tgt_eq
   exact (isInverseImageOpEdge_op_catInfinityOpposite_iff (overVertexEdge w h')
-    (hs.symm ▸ ht₀) (ht.symm ▸ ht₁)).1 hG'
+    (hs.symm ▸ ht₀) (ht.symm ▸ ht₁))
 
 
 
@@ -745,8 +742,8 @@ theorem exists_actualSliceOppositeInverseImageCoefficient_transport
     exact ⟨hEq.preservesSmallColimits_iff.2 (hs x).1, hEq.isLeftExact_iff.2 (hs x).2⟩
   obtain ⟨r', hr'⟩ := exists_restriction_actualSliceOppositeRepresentableCoefficient ψ r fun x ↦ by
     have hx := hr x
-    exact mem_LTop_overVertexEdge_of_inverseImage_coefficient b D isInfinityTopos_spaces.{u}
-      (r.left.app (op ⦋0⦌) x) hx.1 hx.2
+    exact (inverseImage_coefficient_iff_mem_LTop_overVertexEdge b D isInfinityTopos_spaces.{u}
+      (r.left.app (op ⦋0⦌) x)).1 hx
   obtain ⟨R, _⟩ := (rightFibrationZigzag_overcategory_lTopInverseImageCoeff_with_span
     spaces.{u} isInfinityTopos_spaces.{u}).2.1
   obtain ⟨m, t, hL, hR, _⟩ := R.exists_map_transport b r'
