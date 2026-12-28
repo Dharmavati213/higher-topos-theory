@@ -6,19 +6,28 @@ public import LeanFormalizations.Quasicategories.PointwiseFirstOuterHorn
 /-!
 # Relative homotopy over a base and the fiber of the Leibniz cotensor
 
-[HTT §2.3.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=120) (April 9, 2017, printed
-p. 102), in the paragraph before Definition 2.3.3.1, gives two descriptions of the relation
-"`f` and `f'` are homotopic relative to `A` over `S`" for an inner fibration `p : X ⟶ S`, an
-inclusion `A ⊆ B` and maps `f, f' : B ⟶ X`:
+[HTT §2.3.3](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=119) (April 9, 2017, printed
+p. 101), in the paragraph before Definition 2.3.3.1, gives two descriptions of the relation
+"`f` and `f'` are homotopic relative to `A` over `S`" for an inner fibration `p : X ⟶ S`, a map
+`i : A ⟶ B` and two fillers `f, f' : B ⟶ X` of a square `u : A ⟶ X`, `v : B ⟶ S`. The source
+draws `i` as an ordinary arrow, with no monomorphism hypothesis; Definition 2.3.3.1 only uses
+the boundary inclusions `∂Δⁿ ⊆ Δⁿ`. The two descriptions are:
 
 1. `f` and `f'` are equivalent as objects of the fiber of `X^B ⟶ X^A ×_{S^A} S^B`;
 2. there is a cylinder `B × Δ¹ ⟶ X` from `f` to `f'` lying over `p ∘ f ∘ π_B`, constant along
    `A`, whose edge at each vertex `b` is an equivalence in the fiber `X_{p(f(b))}`.
 
 The Book definition `IsHomotopicRelOver` is the second description. This module proves that
-the two agree for every inner fibration `p`, every simplicial monomorphism `i : A ⟶ B` and
-every base `S` (`isHomotopicRelOver_iff_relativeFiber_iso`). The terminal base is
-`RelativeHomotopyStrictFiber.isHomotopicRelOver_iff_fixedRestriction_iso`.
+the two agree for every inner fibration `p` and every base `S`, in two steps:
+
+* for a simplicial monomorphism `i : A ⟶ B` (`isHomotopicRelOver_iff_relativeFiber_iso`). All
+  the homotopy theory is in this case, and its statement assumes `[Mono i]`;
+* for an arbitrary map `i : A ⟶ B` (`isHomotopicRelOver_iff_relativeFiber_iso_of_hom`), by
+  reduction to the inclusion of the image of `i`.
+
+Here "the fiber" is the strict pullback `relativeFiber i p u v h` of the Leibniz cotensor along
+the point `(u, v)`, and "equivalent as objects" means isomorphic in its homotopy category. The
+terminal base is `RelativeHomotopyStrictFiber.isHomotopicRelOver_iff_fixedRestriction_iso`.
 
 ## Main declarations
 
@@ -29,10 +38,19 @@ every base `S` (`isHomotopicRelOver_iff_relativeFiber_iso`). The terminal base i
   restricting to `u` (`relativeFamilyEquiv`).
 * `isIso_homMk_iff_isFiberEquivalence`: an edge of the fiber is an equivalence exactly when
   its track at each vertex `b` of `B` is an equivalence in the fiber of `p` over `v(b)`.
-* `isHomotopicRelOver_iff_relativeFiber_iso`: the comparison of the two descriptions.
+  This statement assumes that `i` is a monomorphism.
+* `isHomotopicRelOver_iff_relativeFiber_iso`: the comparison of the two descriptions for a
+  monomorphism `i`.
 * `IsHomotopicRelOver.symm_of_innerFibration`, `IsHomotopicRelOver.trans_of_innerFibration`
   and `isHomotopicRelOver_equivalence`: the relation is an equivalence relation on fillers,
   for all monomorphisms and not only boundary inclusions.
+* `relativeFiberEpiIso`, `isHomotopicRelOver_epi_comp_iff`: for an epimorphism `e : A ⟶ I`
+  and any `m : I ⟶ B`, the strict relative fibers of `m` and of `e ≫ m` are isomorphic, and
+  the two relative homotopy relations agree.
+* `relativeFiber_quasicategory_of_hom`, `isHomotopicRelOver_iff_relativeFiber_iso_of_hom`,
+  `IsHomotopicRelOver.symm_of_innerFibration_of_hom`,
+  `IsHomotopicRelOver.trans_of_innerFibration_of_hom` and
+  `isHomotopicRelOver_equivalence_of_hom`: the same results for an arbitrary map `i`.
 
 ## Proof
 
@@ -52,6 +70,16 @@ fiber need not be `p`-coCartesian, so the same horn over an arbitrary simplex of
 fill. An informal example, not formalized here: in the quotient of `Δ²` that collapses the
 edge `{0, 1}`, the inclusion of the edge `{0, 2}` is an inner fibration `Δ¹ ⟶ Δ² / Δ^{0,1}`,
 and the degenerate edge at its source is not coCartesian.
+
+## Arbitrary maps
+
+For an arbitrary `i : A ⟶ B`, factor `i` through its image as `A ↠ I ↪ B`. Since the functor
+`- ⊗ K` preserves epimorphisms, a family `B ⊗ K ⟶ X` restricts to the constant family at `u`
+along `A` if and only if it restricts to the constant family at the induced map `w : I ⟶ X`
+along `I` (`restriction_iff_of_epi`). So the strict relative fibers for `i` and for `I ↪ B`
+represent the same families and are isomorphic (`relativeFiberEpiIso`), the cylinder
+descriptions agree (`isHomotopicRelOver_epi_comp_iff`), and the comparison follows from the
+monomorphism case. The reduction was suggested in review on Hub #4944.
 
 ## Attribution
 
@@ -896,12 +924,14 @@ theorem target_iff (i : A ⟶ B) (p : X ⟶ S) (u : A ⟶ X) (v : B ⟶ S) (g : 
     apply Subtype.ext
     rw [hk, relativePoint_family, h]
 
-/-- **HTT §2.3.3, the paragraph before Definition 2.3.3.1 (April 9, 2017, printed p. 102).**
-Let `p : X ⟶ S` be an inner fibration, `i : A ⟶ B` a monomorphism, and `f, g : B ⟶ X` two
-fillers of the square `u : A ⟶ X`, `v : B ⟶ S`. Then `f` and `g` are homotopic relative to `A`
-over `S` in the sense of the cylinder description (`IsHomotopicRelOver`) if and only if they
-are equivalent as objects of the fiber of `X^B ⟶ X^A ×_{S^A} S^B` over `(u, v)`: their points
-are isomorphic in the homotopy category of the quasicategory `relativeFiber i p u v _`. -/
+/-- **HTT §2.3.3, the paragraph before Definition 2.3.3.1 (April 9, 2017, printed p. 101), for
+a monomorphism `i`.** Let `p : X ⟶ S` be an inner fibration, `i : A ⟶ B` a monomorphism, and
+`f, g : B ⟶ X` two fillers of the square `u : A ⟶ X`, `v : B ⟶ S`. Then `f` and `g` are
+homotopic relative to `A` over `S` in the sense of the cylinder description
+(`IsHomotopicRelOver`) if and only if they are equivalent as objects of the fiber of
+`X^B ⟶ X^A ×_{S^A} S^B` over `(u, v)`: their points are isomorphic in the homotopy category of
+the quasicategory `relativeFiber i p u v _`. The source does not assume that `i` is a
+monomorphism; `isHomotopicRelOver_iff_relativeFiber_iso_of_hom` removes the hypothesis. -/
 theorem isHomotopicRelOver_iff_relativeFiber_iso (i : A ⟶ B) [Mono i] (p : X ⟶ S)
     [InnerFibration p] (u : A ⟶ X) (v : B ⟶ S) (f g : B ⟶ X)
     (hf : i ≫ f = u) (hf' : f ≫ p = v) (hg : i ≫ g = u) (hg' : g ≫ p = v) :
@@ -977,6 +1007,261 @@ theorem isHomotopicRelOver_equivalence (p : X ⟶ S) [InnerFibration p] (i : A �
   trans h₁ h₂ := h₁.trans_of_innerFibration h₂
 
 end Main
+
+/-! ### Arbitrary maps `i`, by reduction to the image -/
+
+section Image
+
+variable {A I B X S : SSet.{u}}
+
+private theorem epi_whiskerRight (e : A ⟶ I) [Epi e] (K : SSet.{u}) : Epi (e ▷ K) := by
+  have : Epi (K ◁ e) := (tensorLeft K).map_epi e
+  have h : e ▷ K = (β_ A K).hom ≫ (K ◁ e) ≫ (β_ K I).hom := by
+    rw [← BraidedCategory.braiding_naturality_left_assoc, SymmetricCategory.symmetry,
+      Category.comp_id]
+  rw [h]
+  infer_instance
+
+/-- Along an epimorphism `e : A ⟶ I`, a family restricts along `e ≫ m` to the constant family
+at `e ≫ w` if and only if it restricts along `m` to the constant family at `w`. -/
+theorem restriction_iff_of_epi (e : A ⟶ I) [Epi e] (m : I ⟶ B) (w : I ⟶ X) {K : SSet.{u}}
+    (G : B ⊗ K ⟶ X) :
+    ((e ≫ m) ▷ K) ≫ G = fst A K ≫ e ≫ w ↔ (m ▷ K) ≫ G = fst I K ≫ w := by
+  have := epi_whiskerRight e K
+  rw [comp_whiskerRight, Category.assoc, ← whiskerRight_fst_assoc e K, cancel_epi]
+
+/-- Homotopy relative to `A` over `S` along `e ≫ m`, for an epimorphism `e : A ⟶ I`, is
+homotopy relative to `I` over `S` along `m`. -/
+theorem isHomotopicRelOver_epi_comp_iff (p : X ⟶ S) (e : A ⟶ I) [Epi e] (m : I ⟶ B)
+    (w : I ⟶ X) (v : B ⟶ S) (f g : B ⟶ X) :
+    IsHomotopicRelOver p (e ≫ m) (e ≫ w) v f g ↔ IsHomotopicRelOver p m w v f g := by
+  constructor
+  · rintro ⟨F, h₀, h₁, hp, hi, hE⟩
+    exact ⟨F, h₀, h₁, hp, (restriction_iff_of_epi e m w F).1 hi, hE⟩
+  · rintro ⟨F, h₀, h₁, hp, hi, hE⟩
+    exact ⟨F, h₀, h₁, hp, (restriction_iff_of_epi e m w F).2 hi, hE⟩
+
+private theorem relativeFamilyEquiv_eq (i : A ⟶ B) (p : X ⟶ S) (u : A ⟶ X) (v : B ⟶ S)
+    (h : u ≫ p = i ≫ v) {K : SSet.{u}} (k : K ⟶ relativeFiber i p u v h) :
+    ((relativeFamilyEquiv i p u v h K) k).val =
+      (B ◁ k) ≫ ((relativeFamilyEquiv i p u v h _) (𝟙 _)).val := by
+  rw [← relativeFamilyEquiv_natural, Category.comp_id]
+
+/-- The comparison map between the strict relative fibers for `m` and for `e ≫ m`. It is the
+identity on families `B ⊗ K ⟶ X`. -/
+private def relativeFiberEpiMap (e : A ⟶ I) [Epi e] (m : I ⟶ B) (p : X ⟶ S) (w : I ⟶ X)
+    (v : B ⟶ S) (h : w ≫ p = m ≫ v) (h' : (e ≫ w) ≫ p = (e ≫ m) ≫ v) :
+    relativeFiber m p w v h ⟶ relativeFiber (e ≫ m) p (e ≫ w) v h' :=
+  (relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' _).symm
+    ⟨((relativeFamilyEquiv m p w v h _) (𝟙 _)).val,
+      (restriction_iff_of_epi e m w _).2 ((relativeFamilyEquiv m p w v h _) (𝟙 _)).property.1,
+      ((relativeFamilyEquiv m p w v h _) (𝟙 _)).property.2⟩
+
+private def relativeFiberEpiInv (e : A ⟶ I) [Epi e] (m : I ⟶ B) (p : X ⟶ S) (w : I ⟶ X)
+    (v : B ⟶ S) (h : w ≫ p = m ≫ v) (h' : (e ≫ w) ≫ p = (e ≫ m) ≫ v) :
+    relativeFiber (e ≫ m) p (e ≫ w) v h' ⟶ relativeFiber m p w v h :=
+  (relativeFamilyEquiv m p w v h _).symm
+    ⟨((relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' _) (𝟙 _)).val,
+      (restriction_iff_of_epi e m w _).1
+        ((relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' _) (𝟙 _)).property.1,
+      ((relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' _) (𝟙 _)).property.2⟩
+
+private theorem relativeFiberEpiMap_family (e : A ⟶ I) [Epi e] (m : I ⟶ B) (p : X ⟶ S)
+    (w : I ⟶ X) (v : B ⟶ S) (h : w ≫ p = m ≫ v) (h' : (e ≫ w) ≫ p = (e ≫ m) ≫ v)
+    {K : SSet.{u}} (k : K ⟶ relativeFiber m p w v h) :
+    ((relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' K)
+        (k ≫ relativeFiberEpiMap e m p w v h h')).val =
+      ((relativeFamilyEquiv m p w v h K) k).val := by
+  rw [relativeFamilyEquiv_natural, relativeFamilyEquiv_eq m p w v h k]
+  congr 1
+  exact congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+
+private theorem relativeFiberEpiInv_family (e : A ⟶ I) [Epi e] (m : I ⟶ B) (p : X ⟶ S)
+    (w : I ⟶ X) (v : B ⟶ S) (h : w ≫ p = m ≫ v) (h' : (e ≫ w) ≫ p = (e ≫ m) ≫ v)
+    {K : SSet.{u}} (k : K ⟶ relativeFiber (e ≫ m) p (e ≫ w) v h') :
+    ((relativeFamilyEquiv m p w v h K) (k ≫ relativeFiberEpiInv e m p w v h h')).val =
+      ((relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' K) k).val := by
+  rw [relativeFamilyEquiv_natural, relativeFamilyEquiv_eq (e ≫ m) p (e ≫ w) v h' k]
+  congr 1
+  exact congrArg Subtype.val (Equiv.apply_symm_apply _ _)
+
+/-- **The strict relative fiber only depends on the image of `i`.** For an epimorphism
+`e : A ⟶ I`, the strict fiber of the Leibniz cotensor of `m : I ⟶ B` over `(w, v)` is
+isomorphic to that of `e ≫ m` over `(e ≫ w, v)`. Both represent the same families
+`B ⊗ K ⟶ X`, because `e ▷ K` is an epimorphism (`restriction_iff_of_epi`). -/
+def relativeFiberEpiIso (e : A ⟶ I) [Epi e] (m : I ⟶ B) (p : X ⟶ S) (w : I ⟶ X)
+    (v : B ⟶ S) (h : w ≫ p = m ≫ v) (h' : (e ≫ w) ≫ p = (e ≫ m) ≫ v) :
+    relativeFiber m p w v h ≅ relativeFiber (e ≫ m) p (e ≫ w) v h' where
+  hom := relativeFiberEpiMap e m p w v h h'
+  inv := relativeFiberEpiInv e m p w v h h'
+  hom_inv_id := by
+    apply (relativeFamilyEquiv m p w v h _).injective
+    apply Subtype.ext
+    rw [relativeFiberEpiInv_family, ← Category.id_comp (relativeFiberEpiMap e m p w v h h'),
+      relativeFiberEpiMap_family]
+  inv_hom_id := by
+    apply (relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' _).injective
+    apply Subtype.ext
+    rw [relativeFiberEpiMap_family, ← Category.id_comp (relativeFiberEpiInv e m p w v h h'),
+      relativeFiberEpiInv_family]
+
+/-- The isomorphism `relativeFiberEpiIso` is the identity on families. -/
+theorem relativeFiberEpiIso_hom_family (e : A ⟶ I) [Epi e] (m : I ⟶ B) (p : X ⟶ S)
+    (w : I ⟶ X) (v : B ⟶ S) (h : w ≫ p = m ≫ v) (h' : (e ≫ w) ≫ p = (e ≫ m) ≫ v)
+    {K : SSet.{u}} (k : K ⟶ relativeFiber m p w v h) :
+    ((relativeFamilyEquiv (e ≫ m) p (e ≫ w) v h' K)
+        (k ≫ (relativeFiberEpiIso e m p w v h h').hom)).val =
+      ((relativeFamilyEquiv m p w v h K) k).val :=
+  relativeFiberEpiMap_family e m p w v h h' k
+
+/-- The isomorphism `relativeFiberEpiIso` sends the point of a filler to the point of the same
+filler. -/
+theorem relativePoint_comp_relativeFiberEpiIso_hom (e : A ⟶ I) [Epi e] (m : I ⟶ B)
+    (p : X ⟶ S) (w : I ⟶ X) (v : B ⟶ S) (f : B ⟶ X) (hw : m ≫ f = w) (hv : f ≫ p = v) :
+    relativePoint m p w v f hw hv ≫
+        (relativeFiberEpiIso e m p w v (by rw [← hw, ← hv, Category.assoc])
+          (by rw [← hw, ← hv, Category.assoc, Category.assoc, Category.assoc])).hom =
+      relativePoint (e ≫ m) p (e ≫ w) v f (by rw [Category.assoc, hw]) hv := by
+  apply (relativeFamilyEquiv (e ≫ m) p (e ≫ w) v _ _).injective
+  apply Subtype.ext
+  rw [relativeFiberEpiIso_hom_family, relativePoint_family, relativePoint_family]
+
+/-- Isomorphism of the points of two fillers in the homotopy category of the strict relative
+fiber does not change when `m` is precomposed with an epimorphism. -/
+theorem relativeFiber_iso_epi_comp_iff (e : A ⟶ I) [Epi e] (m : I ⟶ B) (p : X ⟶ S)
+    (w : I ⟶ X) (v : B ⟶ S) (f g : B ⟶ X)
+    (hf : m ≫ f = w) (hf' : f ≫ p = v) (hg : m ≫ g = w) (hg' : g ≫ p = v) :
+    Nonempty (HomotopyCategory.mk (SSet.yonedaEquiv
+          (relativePoint (e ≫ m) p (e ≫ w) v f (by rw [Category.assoc, hf]) hf')) ≅
+        HomotopyCategory.mk (SSet.yonedaEquiv
+          (relativePoint (e ≫ m) p (e ≫ w) v g (by rw [Category.assoc, hg]) hg'))) ↔
+      Nonempty (HomotopyCategory.mk (SSet.yonedaEquiv (relativePoint m p w v f hf hf')) ≅
+        HomotopyCategory.mk (SSet.yonedaEquiv (relativePoint m p w v g hg hg'))) := by
+  have h : w ≫ p = m ≫ v := by rw [← hf, ← hf', Category.assoc]
+  have h' : (e ≫ w) ≫ p = (e ≫ m) ≫ v := by rw [Category.assoc, h, Category.assoc]
+  let Φ := relativeFiberEpiIso e m p w v h h'
+  have hΦf := relativePoint_comp_relativeFiberEpiIso_hom e m p w v f hf hf'
+  have hΦg := relativePoint_comp_relativeFiberEpiIso_hom e m p w v g hg hg'
+  have key (x : (Δ[0] : SSet.{u}) ⟶ relativeFiber m p w v h) :
+      (mapHomotopyCategory Φ.hom).obj (HomotopyCategory.mk (SSet.yonedaEquiv x)) =
+        HomotopyCategory.mk (SSet.yonedaEquiv (x ≫ Φ.hom)) := by
+    rw [SSet.yonedaEquiv_comp]
+    rfl
+  have key' (x : (Δ[0] : SSet.{u}) ⟶ relativeFiber m p w v h) :
+      (mapHomotopyCategory Φ.inv).obj (HomotopyCategory.mk (SSet.yonedaEquiv (x ≫ Φ.hom))) =
+        HomotopyCategory.mk (SSet.yonedaEquiv x) := by
+    have := SSet.yonedaEquiv_comp (x ≫ Φ.hom) Φ.inv
+    rw [Category.assoc, Iso.hom_inv_id, Category.comp_id] at this
+    rw [this]
+    rfl
+  constructor
+  · rintro ⟨α⟩
+    rw [← hΦf, ← hΦg] at α
+    have β := (mapHomotopyCategory Φ.inv).mapIso α
+    exact ⟨eqToIso (key' _).symm ≪≫ β ≪≫ eqToIso (key' _)⟩
+  · rintro ⟨α⟩
+    have β := (mapHomotopyCategory Φ.hom).mapIso α
+    exact ⟨eqToIso (by rw [← hΦf, key]) ≪≫ β ≪≫ eqToIso (by rw [← hΦg, key])⟩
+
+private theorem exists_epi_mono_factorization (i : A ⟶ B) :
+    ∃ (I : SSet.{u}) (e : A ⟶ I) (m : I ⟶ B), Epi e ∧ Mono m ∧ e ≫ m = i :=
+  ⟨_, Subcomplex.toRange i, (Subcomplex.range i).ι, inferInstance, inferInstance,
+    Subcomplex.toRange_ι i⟩
+
+/-- The fiber of the Leibniz cotensor of an arbitrary map `i` and an inner fibration is a
+quasicategory. If it is nonempty the square has a filler, and the fiber is then isomorphic to
+the fiber for the inclusion of the image of `i` (`relativeFiberEpiIso`). -/
+theorem relativeFiber_quasicategory_of_hom (i : A ⟶ B) (p : X ⟶ S) [InnerFibration p]
+    (u : A ⟶ X) (v : B ⟶ S) (h : u ≫ p = i ≫ v) : (relativeFiber i p u v h).Quasicategory := by
+  constructor
+  intro n j σ₀ h0 hn
+  let x : (Λ[n + 2, j] : SSet.{u}) _⦋0⦌ :=
+    (Λ[n + 2, j] : SSet.{u}).map (SimplexCategory.const ⦋0⦌ ⦋n + 1⦌ 0).op
+      (horn.face j 0 (Ne.symm (ne_of_gt h0)))
+  let G := (relativeFamilyEquiv i p u v h Δ[0]) (SSet.yonedaEquiv.symm x ≫ σ₀)
+  let s : (Y : SSet.{u}) → (Y ⟶ Y ⊗ (Δ[0] : SSet.{u})) := fun Y ↦
+    lift (𝟙 Y) (SSet.const (stdSimplex.obj₀Equiv.symm 0))
+  let f : B ⟶ X := s B ≫ G.val
+  have hu : i ≫ f = u := by
+    have hs : i ≫ s B = s A ≫ (i ▷ Δ[0]) := by
+      apply CartesianMonoidalCategory.hom_ext <;> simp [s]
+    dsimp only [f]
+    rw [← Category.assoc, hs, Category.assoc, G.property.1]
+    simp [s]
+  have hv : f ≫ p = v := by
+    dsimp only [f]
+    rw [Category.assoc, G.property.2]
+    simp [s]
+  clear_value f
+  clear G x s
+  obtain ⟨I, e, m, _, _, rfl⟩ := exists_epi_mono_factorization i
+  obtain rfl : e ≫ m ≫ f = u := by rw [← hu, Category.assoc]
+  have hw : (m ≫ f) ≫ p = m ≫ v := by rw [Category.assoc, hv]
+  have := relativeFiber_quasicategory m p (m ≫ f) v hw
+  let Φ := relativeFiberEpiIso e m p (m ≫ f) v hw h
+  obtain ⟨σ, hσ⟩ := Quasicategory.hornFilling' (σ₀ ≫ Φ.inv) h0 hn
+  refine ⟨σ ≫ Φ.hom, ?_⟩
+  exact (Iso.comp_inv_eq Φ).1 hσ |>.trans (Category.assoc _ _ _)
+
+/-- **HTT §2.3.3, the paragraph before Definition 2.3.3.1 (April 9, 2017, printed p. 101), for
+an arbitrary map `i`.** Let `p : X ⟶ S` be an inner fibration, `i : A ⟶ B` any map of
+simplicial sets, and `f, g : B ⟶ X` two fillers of the square `u : A ⟶ X`, `v : B ⟶ S`. Then
+`f` and `g` are homotopic relative to `A` over `S` in the sense of the cylinder description
+(`IsHomotopicRelOver`) if and only if their points are isomorphic in the homotopy category of
+`relativeFiber i p u v _`, which is a quasicategory by `relativeFiber_quasicategory_of_hom`.
+The proof factors `i` through its image `A ↠ I ↪ B` and applies the monomorphism case
+`isHomotopicRelOver_iff_relativeFiber_iso` to `I ↪ B`. -/
+theorem isHomotopicRelOver_iff_relativeFiber_iso_of_hom (i : A ⟶ B) (p : X ⟶ S)
+    [InnerFibration p] (u : A ⟶ X) (v : B ⟶ S) (f g : B ⟶ X)
+    (hf : i ≫ f = u) (hf' : f ≫ p = v) (hg : i ≫ g = u) (hg' : g ≫ p = v) :
+    IsHomotopicRelOver p i u v f g ↔
+      Nonempty (HomotopyCategory.mk (SSet.yonedaEquiv (relativePoint i p u v f hf hf')) ≅
+        HomotopyCategory.mk (SSet.yonedaEquiv (relativePoint i p u v g hg hg'))) := by
+  obtain ⟨I, e, m, _, _, rfl⟩ := exists_epi_mono_factorization i
+  obtain rfl : e ≫ m ≫ f = u := by rw [← hf, Category.assoc]
+  have hmg : m ≫ g = m ≫ f := by
+    rw [← cancel_epi e, ← Category.assoc, hg]
+  exact (isHomotopicRelOver_epi_comp_iff p e m (m ≫ f) v f g).trans
+    ((isHomotopicRelOver_iff_relativeFiber_iso m p (m ≫ f) v f g rfl hf' hmg hg').trans
+      (relativeFiber_iso_epi_comp_iff e m p (m ≫ f) v f g rfl hf' hmg hg').symm)
+
+/-- For an inner fibration and an arbitrary map `i`, homotopy relative to `A` over `S` is
+symmetric. -/
+theorem _root_.HigherToposTheory.IsHomotopicRelOver.symm_of_innerFibration_of_hom
+    {p : X ⟶ S} [InnerFibration p] {i : A ⟶ B} {u : A ⟶ X} {v : B ⟶ S} {f g : B ⟶ X}
+    (h : IsHomotopicRelOver p i u v f g) : IsHomotopicRelOver p i u v g f := by
+  obtain ⟨⟨hf, hf'⟩, hg, hg'⟩ := h.fills
+  obtain ⟨e⟩ := (isHomotopicRelOver_iff_relativeFiber_iso_of_hom i p u v f g hf hf' hg hg').1 h
+  exact (isHomotopicRelOver_iff_relativeFiber_iso_of_hom i p u v g f hg hg' hf hf').2 ⟨e.symm⟩
+
+/-- For an inner fibration and an arbitrary map `i`, homotopy relative to `A` over `S` is
+transitive. -/
+theorem _root_.HigherToposTheory.IsHomotopicRelOver.trans_of_innerFibration_of_hom
+    {p : X ⟶ S} [InnerFibration p] {i : A ⟶ B} {u : A ⟶ X} {v : B ⟶ S} {f g k : B ⟶ X}
+    (h₁ : IsHomotopicRelOver p i u v f g) (h₂ : IsHomotopicRelOver p i u v g k) :
+    IsHomotopicRelOver p i u v f k := by
+  obtain ⟨⟨hf, hf'⟩, hg, hg'⟩ := h₁.fills
+  obtain ⟨-, hk, hk'⟩ := h₂.fills
+  obtain ⟨e₁⟩ :=
+    (isHomotopicRelOver_iff_relativeFiber_iso_of_hom i p u v f g hf hf' hg hg').1 h₁
+  obtain ⟨e₂⟩ :=
+    (isHomotopicRelOver_iff_relativeFiber_iso_of_hom i p u v g k hg hg' hk hk').1 h₂
+  exact (isHomotopicRelOver_iff_relativeFiber_iso_of_hom i p u v f k hf hf' hk hk').2
+    ⟨e₁ ≪≫ e₂⟩
+
+/-- For an inner fibration `p` and an arbitrary map `i`, homotopy relative to `A` over `S` is
+an equivalence relation on the fillers of a square `u : A ⟶ X`, `v : B ⟶ S`. -/
+theorem isHomotopicRelOver_equivalence_of_hom (p : X ⟶ S) [InnerFibration p] (i : A ⟶ B)
+    (u : A ⟶ X) (v : B ⟶ S) :
+    Equivalence fun f g : {f : B ⟶ X // i ≫ f = u ∧ f ≫ p = v} ↦
+      IsHomotopicRelOver p i u v f.val g.val where
+  refl f := by
+    obtain ⟨f, rfl, rfl⟩ := f
+    exact IsHomotopicRelOver.refl p i f
+  symm h := h.symm_of_innerFibration_of_hom
+  trans h₁ h₂ := h₁.trans_of_innerFibration_of_hom h₂
+
+end Image
 
 end
 
