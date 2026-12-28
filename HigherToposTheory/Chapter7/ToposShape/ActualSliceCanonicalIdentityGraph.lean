@@ -206,10 +206,7 @@ private theorem homMk_comp_of_compatibleFamilyAtPoint
 
 set_option maxHeartbeats 1300000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- The actual graph triangle restricted to the literal identity yields
-a diagonal homotopic to the canonical slice unit in the whole strict
-coefficient fiber. -/
-theorem exists_actualSliceIdentityGraph_comparesCanonicalUnit
+private theorem exists_actualSliceIdentityGraph_counit
     (K : spaces.{u} _⦋0⦌) :
     let C := spaces.{u}
     let I := (Δ[1] : SSet.{u + 1})
@@ -221,7 +218,6 @@ theorem exists_actualSliceIdentityGraph_comparesCanonicalUnit
     let i : P ⟶ E := pullback.fst _ _
     let q := overcategoryToFixedTargetArrowFiber (SSet.const K : A ⟶ C)
     let x := q.app (op ⦋0⦌) (overcategoryVertex (Edge.id K))
-    let y' := q.app (op ⦋0⦌) ((spaceSliceMorphism K).inverseImage.app (op ⦋0⦌) K)
     ∀ (j : C ⟶ E) (l : I ⟶ (ihom (C ⊗ C)).obj E)
       (hj : j ≫ a = 𝟙 C) (_hJ : j ≫ p = SSet.const (spaces.ofKan onePointSpace.{u}))
       (_hEnd : stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd C C ≫ j))
@@ -234,14 +230,18 @@ theorem exists_actualSliceIdentityGraph_comparesCanonicalUnit
       (stdSimplex.δ 1 ≫ t) ≫ (ihom E).map a = SliceClassification.swapFamily (𝟙 E) →
       let y := (actualSliceCoefficientFiberFunctor j l hl K 0 ≫
         (pullback.congrHom rfl (actualSliceCoefficientBaseEdge_zero_of_source j hj K)).hom).app _ K
-      ∃ (d : Edge x y) (θ : Edge y' y),
+      let m := i ≫ a
+      let hx : m.app (op ⦋0⦌) x = K := by
+        change (q ≫ m).app (op ⦋0⦌) (overcategoryVertex (Edge.id K)) = K
+        rw [overcategoryToFixedTargetArrowFiber_source]
+        exact simplicialOvercategoryProjection_overcategoryVertex _
+      ∃ (d : Edge x y) (ε : Edge (m.app (op ⦋0⦌) y) K),
         SSet.yonedaEquiv.symm d.edge ≫ i =
           lift (SSet.const K ≫ curry (snd I C)) (𝟙 I) ≫ uncurry (stdSimplex.δ 2 ≫ t) ∧
-        IsIso (homMk θ) ∧ homMk d = homMk ((actualSliceCanonicalUnitEdge K).map q) ≫ homMk θ ∧
-        AreHomotopic (SSet.yonedaEquiv.symm ((actualSliceCanonicalUnitEdge K).map q).edge)
-          (SSet.yonedaEquiv.symm d.edge) := by
-  intro C I A E p a P i q x y' j l hj hJ hEnd hl hCL t ht₀ ht hStart hInput y
-  let m := i ≫ a
+        SSet.yonedaEquiv.symm ε.edge = lift (SSet.const (K, K)) (𝟙 I) ≫ uncurry l ≫ a ∧
+        IsUniversalArrowTo m ε ∧
+        homMk (d.map m) ≫ homMk ε = homMk ((Edge.id K).ofEq hx.symm rfl) := by
+  intro C I A E p a P i q x j l hj hJ hEnd hl hCL t ht₀ ht hStart hInput y m hm
   let T := cylinderMappingFiber K K
   let r := pullback.fst (lift a p) (SSet.const (K, K) : A ⟶ C ⊗ C)
   let z : A ⟶ E := SSet.const K ≫ curry (snd I C)
@@ -281,10 +281,6 @@ theorem exists_actualSliceIdentityGraph_comparesCanonicalUnit
     (by rw [← stdSimplex.yonedaEquiv_δ_comp, show δ = _ from rfl, ← Category.assoc, hδ₁,
       Category.assoc, cylinderFamilyPrism_one, SSet.comp_const, SSet.yonedaEquiv_const])
   have hD : SSet.yonedaEquiv.symm d.edge = δ := Equiv.symm_apply_apply _ _
-  have hm : m.app (op ⦋0⦌) x = K := by
-    change ((q ≫ m).app (op ⦋0⦌)) (overcategoryVertex (Edge.id K)) = K
-    rw [overcategoryToFixedTargetArrowFiber_source]
-    exact simplicialOvercategoryProjection_overcategoryVertex _
   let e : Edge (m.app (op ⦋0⦌) x) K := (Edge.id K).ofEq hm.symm rfl
   have hP : lift (SSet.const v) (𝟙 I) ≫ cylinderFamilyPrism (𝟙 T) =
       SSet.yonedaEquiv.symm e.edge := by
@@ -312,11 +308,7 @@ theorem exists_actualSliceIdentityGraph_comparesCanonicalUnit
       exact SSet.yonedaEquiv_symm_comp d.edge m
     · rw [lift_snd_assoc, Category.id_comp]
     · exact hP
-  obtain ⟨θ, hθ, hEq⟩ := exists_actualSliceDiagonalComparison_toCanonicalUnit K ε hU d hComp
-  let : P.Quasicategory := (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces K).quasicategory
-  have hHom := areHomotopic_of_commSq (f := (actualSliceCanonicalUnitEdge K).map q) (g := d)
-    (Iso.refl _) (asIso (homMk θ)) (by rw [Iso.refl_hom, Category.id_comp]; exact hEq.symm)
-  refine ⟨d, θ, ?_, hθ, hEq, hHom⟩
+  refine ⟨d, ε, ?_, hε, hU, hComp⟩
   rw [hD, show δ = _ from rfl, Category.assoc, hg, ← Category.assoc, lift_whiskerRight]
   change lift ((SSet.const v : I ⟶ T) ≫ r) (𝟙 I) ≫ _ = _
   have hVI : (SSet.const v : I ⟶ T) ≫ r = SSet.const K ≫ curry (snd I C) := by
@@ -326,6 +318,51 @@ theorem exists_actualSliceIdentityGraph_comparesCanonicalUnit
     rw [← Category.assoc, ← Category.assoc, SSet.comp_const, SSet.comp_const] at hConst
     exact hConst
   rw [hVI]
+
+set_option maxHeartbeats 1300000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- The actual graph triangle restricted to the literal identity yields
+a diagonal homotopic to the canonical slice unit in the whole strict
+coefficient fiber. -/
+theorem exists_actualSliceIdentityGraph_comparesCanonicalUnit
+    (K : spaces.{u} _⦋0⦌) :
+    let C := spaces.{u}
+    let I := (Δ[1] : SSet.{u + 1})
+    let A := (Δ[0] : SSet.{u + 1})
+    let E := (ihom I).obj C
+    let p := targetEval C
+    let a := arrowEndpoint C 0
+    let P := fixedTargetArrowFiber (SSet.const K : A ⟶ C)
+    let i : P ⟶ E := pullback.fst _ _
+    let q := overcategoryToFixedTargetArrowFiber (SSet.const K : A ⟶ C)
+    let x := q.app (op ⦋0⦌) (overcategoryVertex (Edge.id K))
+    let y' := q.app (op ⦋0⦌) ((spaceSliceMorphism K).inverseImage.app (op ⦋0⦌) K)
+    ∀ (j : C ⟶ E) (l : I ⟶ (ihom (C ⊗ C)).obj E)
+      (hj : j ≫ a = 𝟙 C) (_hJ : j ≫ p = SSet.const (spaces.ofKan onePointSpace.{u}))
+      (_hEnd : stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd C C ≫ j))
+      (hl : l ≫ (ihom (C ⊗ C)).map p = SliceClassification.swapFamily (fst C C ≫ j))
+      (_hCL : HigherToposTheory.IsCartesianEdge ((ihom (C ⊗ C)).map p) l)
+      (t : (Δ[2] : SSet.{u + 1}) ⟶ (ihom E).obj E),
+      stdSimplex.δ 0 ≫ t = l ≫ (pre (lift a p)).app E →
+      stdSimplex.δ 2 ≫ t ≫ (ihom E).map p = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint a →
+      SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ t) = a ≫ curry (snd I C) →
+      (stdSimplex.δ 1 ≫ t) ≫ (ihom E).map a = SliceClassification.swapFamily (𝟙 E) →
+      let y := (actualSliceCoefficientFiberFunctor j l hl K 0 ≫
+        (pullback.congrHom rfl (actualSliceCoefficientBaseEdge_zero_of_source j hj K)).hom).app _ K
+      ∃ (d : Edge x y) (θ : Edge y' y),
+        SSet.yonedaEquiv.symm d.edge ≫ i =
+          lift (SSet.const K ≫ curry (snd I C)) (𝟙 I) ≫ uncurry (stdSimplex.δ 2 ≫ t) ∧
+        IsIso (homMk θ) ∧ homMk d = homMk ((actualSliceCanonicalUnitEdge K).map q) ≫ homMk θ ∧
+        AreHomotopic (SSet.yonedaEquiv.symm ((actualSliceCanonicalUnitEdge K).map q).edge)
+          (SSet.yonedaEquiv.symm d.edge) := by
+  intro C I A E p a P i q x y' j l hj hJ hEnd hl hCL t ht₀ ht hStart hInput y
+  obtain ⟨d, ε, hD, _, hU, hComp⟩ := exists_actualSliceIdentityGraph_counit K j l hj hJ hEnd hl hCL
+    t ht₀ ht hStart hInput
+  obtain ⟨θ, hθ, hEq⟩ := exists_actualSliceDiagonalComparison_toCanonicalUnit K ε hU d hComp
+  let : P.Quasicategory := (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces K).quasicategory
+  have hHom := areHomotopic_of_commSq (f := (actualSliceCanonicalUnitEdge K).map q) (g := d)
+    (Iso.refl _) (asIso (homMk θ)) (by rw [Iso.refl_hom, Category.id_comp]; exact hEq.symm)
+  exact ⟨d, θ, hD, hθ, hEq, hHom⟩
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem uliftLiftConstFirst {P I : SSet.{v}} (x : P _⦋0⦌) :
