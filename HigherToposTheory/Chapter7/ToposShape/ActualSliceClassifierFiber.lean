@@ -1,5 +1,12 @@
 module
 
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceStrictClassifierMap
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCoefficientRepresentation
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalSectionPairs
+import all HigherToposTheory.Chapter7.ToposShape.ActualSlicePointwiseCanonicalSections
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceReversedGraph
+import all HigherToposTheory.Chapter5.DiagramSliceMateTransport
+
 public import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedClassifier
 public import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedComparison
 public import HigherToposTheory.Chapter7.ToposShape.CoefficientFiberCoreComparison
@@ -432,12 +439,175 @@ private theorem factor_classifierFiberFamily {T A F : SSet.{u + 1}}
   rw [uliftIhomIso_uncurry_family, hf, ← Category.assoc p, ← Category.assoc,
     uncurry_natural_right]
 
-set_option maxHeartbeats 1150000 in
+private theorem homotopicOver_of_adjoint_maps {B S : SSet.{v}} (b : B ⟶ S) {P : Over B} {Q : Over S}
+    {f g : P ⟶ (Over.pullback b).obj Q}
+    (h : SimplicialHomotopicOver (((Over.mapPullbackAdj b).homEquiv P Q).symm f)
+      (((Over.mapPullbackAdj b).homEquiv P Q).symm g)) :
+    SimplicialHomotopicOver f g := by
+  simpa only [Equiv.apply_symm_apply] using homotopicOver_homEquiv_of_homotopicOver b h
+
+set_option maxHeartbeats 800000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_actualSliceRestrictedLeg_reflecting_homotopies
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
+    let B := sliceClassifierSpaces.{u}
+    let b := actualSliceOppositeBase ψ
+    let k : B _⦋0⦌ := ULift.up K
+    let d : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const k
+    let p := simplicialOvercategoryProjection (d ≫ b)
+    let P := (Over.pullback b).obj (Over.mk p)
+    let w := b.app (op ⦋0⦌) k
+    let Q := lTopOppositeRepresentedCoefficientAt w
+    let Pred := lTopOppositeRepresentedCoefficientAtPredicate w
+    let Q' := Over.mk ((vertexSubcomplex Q.left Pred).ι ≫ Q.hom)
+    ∃ F : P ⟶ (Over.pullback b).obj Q',
+      RightFibrationPointwiseEquivalence F ∧
+      ∀ {A : Over B} (x y : A ⟶ P),
+        SimplicialHomotopicOver (x ≫ actualSliceClassifierForgetToRawCoefficient ψ K)
+          (y ≫ actualSliceClassifierForgetToRawCoefficient ψ K) →
+        SimplicialHomotopicOver (x ≫ F) (y ≫ F) := by
+  intro B b k d p P w Q Pred Q'
+  let q := lTopOppositeClassifier.{u}
+  obtain ⟨F, hF, he⟩ := exists_actualSliceLiteralRestrictedLeg ψ K
+  refine ⟨F, hF, ?_⟩
+  intro A x y H
+  let χ := actualSliceRawClassifierDiagram ψ
+  let D := actualSliceRawClassifierCoefficient ψ K
+  let χ' := χ ≫ classifierOppositeMap
+  let w' := categoricalClassifierVertex (oppositeCoefficient D)
+  let p' := simplicialOvercategoryProjection (SSet.const w' : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+  let m := actualSliceClassifierForgetToRawCoefficient ψ K ≫ classifierCoefficientOppositeMap χ D
+  let h := actualSliceOppositeClassifierPoint_eq ψ K
+  let t := eqToHom (congrArg (fun y : (catInfinity.{u + 1}.op) _⦋0⦌ ↦
+      simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) h)
+  let π := simplicialOvercategoryProjection (SSet.const (q.app (op ⦋0⦌) w) : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)
+  have ht : t ≫ π = p' := simplicialOvercategory_eqToHom_projection
+    (congrArg (fun z ↦ (SSet.const z : (Δ[0] : SSet.{u + 2}) ⟶ catInfinity.{u + 1}.op)) h)
+  have hq : χ' = b ≫ q := by
+    simp only [χ', χ, b, q, classifierOppositeMap,
+      Functor.map_comp, Category.assoc]
+  have Hm : SimplicialHomotopicOver (x ≫ m) (y ≫ m) := by
+    simpa only [Category.assoc] using homotopicOver_postcompose H (classifierCoefficientOppositeMap χ D)
+  obtain ⟨a, ha⟩ := homotopicOver_forget_pullback (Q := Over.mk p') χ' Hm
+  apply homotopicOver_of_adjoint_maps b
+  apply homotopicOver_of_vertexRestrictionInclusion Pred
+  apply homotopicOver_of_adjoint_maps (Q := Over.mk π) q
+  let i := vertexRestrictionInclusion Q Pred
+  have eq (z : A ⟶ P) :
+      (z.left ≫ m.left ≫ pullback.fst p' χ') ≫ t =
+      ((z.left ≫ F.left) ≫ pullback.fst Q'.hom b) ≫ i.left ≫ pullback.fst π q := by
+    have he' : (F.left ≫ ((Over.pullback b).map i).left) ≫ pullback.fst Q.hom b ≫ pullback.fst π q =
+        m.left ≫ pullback.fst p' χ' ≫ t := he
+    rw [Category.assoc, Category.assoc, ← he']
+    simp only [Category.assoc]
+    rw [← Category.assoc ((Over.pullback b).map i).left, show ((Over.pullback b).map i).left ≫ pullback.fst Q.hom b = pullback.fst Q'.hom b ≫ i.left from pullback.lift_fst _ _ _, Category.assoc]
+  refine ⟨simplicialHomotopyOfCylinder (a.h ≫ t) ?_ ?_, ?_⟩
+  · rw [← Category.assoc, a.h₀]
+    change ((x.left ≫ m.left) ≫ pullback.fst p' χ') ≫ t =
+      (((x.left ≫ F.left) ≫ pullback.fst Q'.hom b) ≫ i.left) ≫ pullback.fst π q
+    simpa only [Category.assoc] using eq x
+  · rw [← Category.assoc, a.h₁]
+    change ((y.left ≫ m.left) ≫ pullback.fst p' χ') ≫ t =
+      (((y.left ≫ F.left) ≫ pullback.fst Q'.hom b) ≫ i.left) ≫ pullback.fst π q
+    simpa only [Category.assoc] using eq y
+  · change (a.h ≫ t) ≫ π = fst A.left Δ[1] ≫ (A.hom ≫ b) ≫ q
+    change a.h ≫ p' = fst A.left Δ[1] ≫ A.hom ≫ χ' at ha
+    rw [Category.assoc, ht, ha, hq, Category.assoc]
+
+
+private theorem areHomotopic_of_pointwise_equivalence_fiber {B : SSet.{v}} {P Q : Over B}
+    (s : (Δ[0] : SSet.{v}) ⟶ B) [_hP : (pullback P.hom s).KanComplex]
+    (F : P ⟶ Q) (hF : RightFibrationPointwiseEquivalence F)
+    {T : SSet.{v}} {x y : T ⟶ pullback P.hom s}
+    (H : SSet.Homotopy (x ≫ ((Over.pullback s).map F).left)
+      (y ≫ ((Over.pullback s).map F).left)) : AreHomotopic x y := by
+  let f : pullback P.hom s ⟶ pullback Q.hom s := ((Over.pullback s).map F).left
+  have h : HasSimplicialHomotopyInverse f := hF s
+  obtain ⟨r, ⟨hr⟩, _⟩ := h
+  have hr' := areHomotopic_of_homotopy_kan hr
+  have hxy := areHomotopic_of_homotopy_kan (homotopyPostcomp r H)
+  simp only [Category.assoc] at hxy
+  simpa only [Category.comp_id] using ((hr'.comp_left x).symm.trans hxy).trans (hr'.comp_left y)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem areHomotopic_of_actualSliceForget_fiber
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) (K : spaces.{u} _⦋0⦌) :
+    let B := sliceClassifierSpaces.{u}
+    let b := actualSliceOppositeBase ψ
+    let d : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const (ULift.up K)
+    let P := (Over.pullback b).obj (Over.mk (simplicialOvercategoryProjection (d ≫ b)))
+    let f := actualSliceClassifierForgetToRawCoefficient ψ K
+    ∀ (s : (Δ[0] : SSet.{u + 2}) ⟶ B) [_hP : (pullback P.hom s).KanComplex]
+      {T : SSet.{u + 2}} (x y : T ⟶ pullback P.hom s),
+      SSet.Homotopy (x ≫ ((Over.pullback s).map f).left)
+        (y ≫ ((Over.pullback s).map f).left) → AreHomotopic x y := by
+  intro B b d P f s hP T x y H
+  obtain ⟨F, hF, h⟩ := exists_actualSliceRestrictedLeg_reflecting_homotopies ψ K
+  let A := Over.mk (stdSimplex.isTerminalObj₀.from T)
+  let z (x : T ⟶ pullback P.hom s) : A ⟶ (Over.pullback s).obj P :=
+    Over.homMk x (stdSimplex.isTerminalObj₀.hom_ext _ _)
+  let r := ((Over.mapPullbackAdj s).homEquiv A P).symm
+  have HH : SimplicialHomotopicOver (z x ≫ (Over.pullback s).map f)
+      (z y ≫ (Over.pullback s).map f) := ⟨H, stdSimplex.isTerminalObj₀.hom_ext _ _⟩
+  have HH' := homotopicOver_forget_pullback s HH
+  rw [Adjunction.homEquiv_naturality_right_symm, Adjunction.homEquiv_naturality_right_symm] at HH'
+  have HF : SimplicialHomotopicOver (z x ≫ (Over.pullback s).map F)
+      (z y ≫ (Over.pullback s).map F) := by
+    apply homotopicOver_of_adjoint_maps s
+    rw [Adjunction.homEquiv_naturality_right_symm, Adjunction.homEquiv_naturality_right_symm]
+    exact h (r (z x)) (r (z y)) HH'
+  obtain ⟨a, _⟩ := HF
+  exact areHomotopic_of_pointwise_equivalence_fiber s F hF a
+
+
+open HomotopicalAlgebra in
+open scoped SSet.modelCategoryQuillen in
+private theorem areHomotopic_of_core_inclusion_kan {T C : SSet.{v}} [T.KanComplex] [C.Quasicategory]
+    {x y : T ⟶ (equivalenceCore C : SSet.{v})}
+    (h : AreHomotopic (x ≫ (equivalenceCore C).ι) (y ≫ (equivalenceCore C).ι)) :
+    AreHomotopic x y := by
+  let J := SSet.coherentIso.{v}
+  let : J.KanComplex := coherentIso_kanComplex
+  let : (T ⊗ J).KanComplex := by
+    let : Fibration (terminalIsTerminal.from T) :=
+      (isFibrant_iff_of_isTerminal _ terminalIsTerminal).1 inferInstance
+    let : Fibration (snd T J) := (modelCategoryQuillen.fibration_iff _).2
+      (modelCategoryQuillen.J.rlp.of_isPullback
+        (IsPullback.of_isLimit_binaryFan_of_isTerminal
+          (CartesianMonoidalCategory.tensorProductIsBinaryProduct T J) terminalIsTerminal)
+        ((modelCategoryQuillen.fibration_iff (terminalIsTerminal.from T)).1 inferInstance))
+    exact isFibrant_of_fibration (snd T J)
+  obtain ⟨H, h₀, h₁⟩ := (areHomotopic_iff_exists_contractibleKanCylinder_hom
+    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).1 h
+  obtain ⟨H', he⟩ := (bijective_comp_equivalenceCore_ι C (T ⊗ J)).surjective H
+  change H' ≫ (equivalenceCore C).ι = H at he
+  let : (equivalenceCore C : SSet.{v}).KanComplex := equivalenceCore_kanComplex _
+  refine (areHomotopic_iff_exists_contractibleKanCylinder_hom
+    coherentIso_isWeaklyContractible coherentIso_x₀_ne_x₁ _ _).2 ⟨H', ?_, ?_⟩
+  · apply (cancel_mono (equivalenceCore C).ι).1
+    rw [Category.assoc, he, h₀]
+  · apply (cancel_mono (equivalenceCore C).ι).1
+    rw [Category.assoc, he, h₁]
+
+private theorem categoricalEquivalences_of_reflecting_evaluation {A B C : SSet.{v}} [A.Quasicategory] [B.Quasicategory]
+    [C.Quasicategory] (f : A ⟶ B) (g : B ⟶ C) (h : categoricalEquivalences (f ≫ g))
+    (hr : ∀ x y : B ⟶ B, AreHomotopic (x ≫ g) (y ≫ g) → AreHomotopic x y) :
+    categoricalEquivalences f := by
+  obtain ⟨i, hi, hi'⟩ := (categoricalEquivalences_iff_exists_inverse _).1 h
+  refine (categoricalEquivalences_iff_exists_inverse _).2 ⟨g ≫ i, by rw [← Category.assoc]; exact hi, ?_⟩
+  apply (areHomotopic_iff_functionSpaceIsoClass_eq _ _).1
+  apply hr
+  simpa only [Category.assoc, Category.id_comp, Category.comp_id] using
+    ((areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hi').comp_left g
+
+set_option maxHeartbeats 1750000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- On the literal fiber at K, the raw represented evaluation of the
 classifier, precomposed with the normalized pair, agrees with the
 restriction of its Cartesian family on all of Map(K,L). This family
-factors through inverse-image functors by a categorical equivalence. -/
+factors through inverse-image functors by a categorical equivalence.
+The geometric restriction reflects homotopies, so the original strict
+fiber map itself is a categorical equivalence. -/
 theorem exists_actualSliceClassifierFiberComparison
     (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2}))
     (K L : spaces.{u} _⦋0⦌) (D : SSet.{u + 1}) :
@@ -503,7 +673,8 @@ theorem exists_actualSliceClassifierFiberComparison
               r₀ ≫ (MonoidalClosed.pre e).app W ≫ (ihom (U.obj (spaceSliceTopos L))).map j ≫
                 (uliftIhomIso (spaceSliceTopos L) F).hom ∧
             δ.hom ≫ ((Over.pullback s).map m).left ≫ G₀ = U.map f' ∧
-            categoricalEquivalences (((Over.pullback s).map m).left ≫ G₀) := by
+            categoricalEquivalences (((Over.pullback s).map m).left ≫ G₀) ∧
+            categoricalEquivalences ((Over.pullback s).map m).left := by
   intro C E A a F i Q o T U B s t S χ Z W X ρ R G c hc hcCart hcEq b V H N m e g hEq hb ha hV hg M h hTest hZ Y r M₀ r₀
   obtain ⟨δ, hδ⟩ := strictMappingFiberIso K L b hb ha
   change δ.hom ≫ pullback.fst S.hom s = U.map b at hδ
@@ -564,10 +735,68 @@ theorem exists_actualSliceClassifierFiberComparison
     rw [← Category.assoc, hf']
     exact hN
   rw [Category.assoc] at hG
-  refine ⟨f', hf', hF', G₀, hG₀, hG, ?_⟩
-  apply categoricalEquivalences.of_precomp δ.hom _ (categoricalEquivalences.of_isIso δ.hom)
-  rw [hG]
-  exact categoricalEquivalences_uliftFunctor_map hF'
+  have hComp : categoricalEquivalences (((Over.pullback s).map m).left ≫ G₀) := by
+    apply categoricalEquivalences.of_precomp δ.hom _ (categoricalEquivalences.of_isIso δ.hom)
+    rw [hG]
+    exact categoricalEquivalences_uliftFunctor_map hF'
+  refine ⟨f', hf', hF', G₀, hG₀, hG, hComp, ?_⟩
+  let : (Δ[0] : SSet.{u + 2}).KanComplex := kanComplex_standardPoint
+  let : (LTop.{u} : SSet.{u + 2}).op.Quasicategory := quasicategory_op
+  have hS : rightFibrations S.hom :=
+    rightFibrations_ulift (rightFibrations_actualStrictSource (SSet.const L : A ⟶ C))
+  have hR : rightFibrations R.hom := rightFibrations.pullback_snd _ _
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection (t ≫ ρ)))
+  let : (pullback S.hom s).KanComplex := kanComplex_pullback_of_rightFibrations _ hS _
+  let : (pullback R.hom s).KanComplex := kanComplex_pullback_of_rightFibrations _ hR _
+  let : (U.obj (inverseImageFunctors (spaceSliceTopos L) F : SSet.{u + 1})).Quasicategory :=
+    (quasicategory_ulift_iff _).2 (quasicategory_inverseImageFunctors _ _)
+  apply categoricalEquivalences_of_reflecting_evaluation (A := pullback S.hom s) (B := pullback R.hom s) _ G₀ hComp
+  intro x y hxy
+  have h₁ := hxy.comp_right (U.map (inverseImageFunctors (spaceSliceTopos L) F).ι)
+  rw [Category.assoc, Category.assoc, hG₀] at h₁
+  let A' := U.obj (spaceSliceTopos L)
+  let : (U.obj F).Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
+  let : ((ihom A').obj W).Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : ((ihom Y).obj W).Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : ((ihom A').obj (U.obj F)).Quasicategory := functorSimplicialSet_quasicategory _ _
+  let : (U.obj ((ihom (spaceSliceTopos L)).obj F)).Quasicategory :=
+    (quasicategory_ulift_iff _).2 (functorSimplicialSet_quasicategory _ _)
+  have heq : categoricalEquivalences ((MonoidalClosed.pre e).app W) :=
+    ((SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences e hEq).functorSimplicialSet_precomp W).categoricalEquivalences
+  have hjq : categoricalEquivalences ((ihom A').map j) :=
+    ((SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences j hj).functorSimplicialSet_postcomp A').categoricalEquivalences
+  have h₂ : AreHomotopic (x ≫ r₀) (y ≫ r₀) := by
+    apply DiagramSliceAdjunction.areHomotopic_cancel_equivalence _ heq
+    apply DiagramSliceAdjunction.areHomotopic_cancel_equivalence _ hjq
+    apply DiagramSliceAdjunction.areHomotopic_cancel_equivalence (uliftIhomIso (spaceSliceTopos L) F).hom
+      (categoricalEquivalences.of_isIso _)
+    simpa only [Category.assoc] using h₁
+  let p := MarkedSSet.coefficientProjection Y Z
+  let : (pullback p s).KanComplex := kanComplex_pullback_of_rightFibrations _
+    (MarkedSSet.rightFibrations_coefficientProjection Y Z hZ) _
+  let : (equivalenceCore ((ihom Y).obj W) : SSet.{u + 2}).KanComplex := equivalenceCore_kanComplex _
+  have h₃ : AreHomotopic (x ≫ ((Over.pullback s).map M₀).left)
+      (y ≫ ((Over.pullback s).map M₀).left) := by
+    apply DiagramSliceAdjunction.areHomotopic_cancel_equivalence (X := pullback p s)
+      (coefficientFiberCoreIso Y Z hZ s).hom (categoricalEquivalences.of_isIso _)
+    apply areHomotopic_of_core_inclusion_kan
+    simpa only [r₀, Category.assoc] using h₂
+  let f := actualSliceClassifierForgetToRawCoefficient ψ L
+  let P := classifierCoefficientOver χ X
+  let : catInfinity.{u + 1}.op.Quasicategory := quasicategory_op
+  have hP : rightFibrations P.hom := rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
+    ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
+  let : (pullback P.hom s).KanComplex := kanComplex_pullback_of_rightFibrations _ hP _
+  have h₄ : AreHomotopic (x ≫ ((Over.pullback s).map f).left)
+      (y ≫ ((Over.pullback s).map f).left) := by
+    apply areHomotopic_of_pointwise_equivalence_fiber s _ (classifierCoefficientComparisonOver_pointwise χ X)
+    have h₃' : AreHomotopic (C := pullback p s) (x ≫ ((Over.pullback s).map M₀).left)
+        (y ≫ ((Over.pullback s).map M₀).left) := h₃
+    have a := h₃'.exists_homotopy.choose
+    simpa only [M₀, f, Functor.map_comp, Over.comp_left, Category.assoc] using a
+  apply areHomotopic_of_actualSliceForget_fiber ψ L s x y
+  let : ((Over.pullback s).obj P).left.KanComplex := kanComplex_pullback_of_rightFibrations _ hP _
+  exact h₄.exists_homotopy.choose
 
 end
 end HigherToposTheory.ToposShape

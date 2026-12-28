@@ -91,7 +91,8 @@ theorem exists_graphEquivalence_finiteInclusion :
                 f' ≫ (inverseImageFunctors (spaceSliceTopos L) P).ι = f ∧ categoricalEquivalences f' ∧
                 ∃ G₀ : pullback R.hom k₀ ⟶ U.obj (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
                   δ.hom ≫ ((Over.pullback k₀).map r).left ≫ G₀ = U.map f' ∧
-                  categoricalEquivalences (((Over.pullback k₀).map r).left ≫ G₀)) ∧
+                  categoricalEquivalences (((Over.pullback k₀).map r).left ≫ G₀) ∧
+                  categoricalEquivalences ((Over.pullback k₀).map r).left) ∧
       ∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
         AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
           (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
@@ -137,9 +138,9 @@ theorem exists_graphEquivalence_finiteInclusion :
     obtain ⟨c, hc, hCart, he⟩ := exists_actualSliceOriginalMarkedCoefficientChart hψ
     obtain ⟨r, u, s, hu, hs, hr, _, h⟩ := exists_actualSliceAttachedClassifier ψ L D c hc hCart
       he.categoricalEquivalences N G H hNG hBase hEdges hAt
-    obtain ⟨δ, _, _, f, hδ, _, _, _, _, hf, f', hf', hEq', G₀, _, hG₀, hCE⟩ :=
+    obtain ⟨δ, _, _, f, hδ, _, _, _, _, hf, f', hf', hEq', G₀, _, hG₀, hCE, hFiber⟩ :=
       exists_actualSliceClassifierFiberComparison ψ K L D c hc hCart he.categoricalEquivalences
         b V H N r u s hu hb ha hV hs (by simpa only [Category.assoc] using h) hTestV
-    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, f', hf', hEq', G₀, hG₀, hCE⟩
+    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, f', hf', hEq', G₀, hG₀, hCE, hFiber⟩
 
 end Examples.ActualSliceGraphEquivalence

@@ -39,14 +39,9 @@ def classifierCoefficientComparisonOver {S : SSet.{v + 1}} (χ : S ⟶ catInfini
     coefficientProjectionPost (catInfinity.lift D) (cartesianClassifierPullbackBaseChangeIso χ).hom
 
 set_option backward.isDefEq.respectTransparency false in
-/-- A section of the full marked coefficient fibration has a single
-representable section whose evaluation is homotopic to it over the base. -/
-theorem exists_classifierCoefficientSection_homotopicOver {S : SSet.{v + 1}}
-    (χ : S ⟶ catInfinity.{v}.op) (D : SmallQuasicategory.{v})
-    (s : Over.mk (𝟙 S) ⟶ Over.mk
-      (MarkedSSet.coefficientProjection (catInfinity.lift D) (cartesianClassifierPullback χ))) :
-    ∃ r : Over.mk (𝟙 S) ⟶ classifierCoefficientOver χ D,
-      SimplicialHomotopicOver (r ≫ classifierCoefficientComparisonOver χ D) s := by
+private theorem classifierCoefficientComparisonOver_pointwise {S : SSet.{v + 1}}
+    (χ : S ⟶ catInfinity.{v}.op) (D : SmallQuasicategory.{v}) :
+    RightFibrationPointwiseEquivalence (classifierCoefficientComparisonOver χ D) := by
   let B := catInfinity.{v}.op
   let K := catInfinity.lift D
   let Z := cartesianClassifierPullback (𝟙 B)
@@ -84,6 +79,25 @@ theorem exists_classifierCoefficientSection_homotopicOver {S : SSet.{v + 1}}
           (rightFibrationPointwiseEquivalence_of_iso (coefficientProjectionBaseChangeIso K Z χ))
           (rightFibrationPointwiseEquivalence_coefficientProjectionPost_of_iso K hw hz'
             (cartesianClassifierPullbackBaseChangeIso χ))))
+  exact hM
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A section of the full marked coefficient fibration has a single
+representable section whose evaluation is homotopic to it over the base. -/
+theorem exists_classifierCoefficientSection_homotopicOver {S : SSet.{v + 1}}
+    (χ : S ⟶ catInfinity.{v}.op) (D : SmallQuasicategory.{v})
+    (s : Over.mk (𝟙 S) ⟶ Over.mk
+      (MarkedSSet.coefficientProjection (catInfinity.lift D) (cartesianClassifierPullback χ))) :
+    ∃ r : Over.mk (𝟙 S) ⟶ classifierCoefficientOver χ D,
+      SimplicialHomotopicOver (r ≫ classifierCoefficientComparisonOver χ D) s := by
+  let M := classifierCoefficientComparisonOver χ D
+  have : catInfinity.{v}.op.Quasicategory := quasicategory_op
+  have hp : rightFibrations (classifierCoefficientOver χ D).hom :=
+    rightFibrations.of_isPullback (IsPullback.of_hasPullback _ _)
+      ((isRightFibration_iff_rightFibrations _).1 (isRightFibration_simplicialOvercategoryProjection _))
+  have hq := MarkedSSet.rightFibrations_coefficientProjection (catInfinity.lift D) _
+    (cartesianClassifierPullback_rlp χ)
+  have hM := classifierCoefficientComparisonOver_pointwise χ D
   obtain ⟨r, _, H⟩ := ((rightFibrationPointwiseEquivalence_tfae M hp hq).out 1 2).1 hM
   refine ⟨s ≫ r, ?_⟩
   simpa only [Category.assoc, Category.comp_id] using H.precomp s
