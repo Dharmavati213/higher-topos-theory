@@ -1,6 +1,8 @@
 module
 
-import HigherToposTheory.Chapter7.CalibratedSpaceChartCounit
+import HigherToposTheory.Chapter7.RationalChartCounitGluing
+import HigherToposTheory.Chapter7.SaturatedChartCounit
+import all HigherToposTheory.Chapter7.ProperTopologicalMaps
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
 import HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
@@ -341,6 +343,126 @@ private theorem calibratedProduct_openChart_counit_moving (U : Opens (TopCat.of 
     productRealize (hasCoveringDimLE_zero_of_discrete Y) U (Set.toFinite _).isCompact
     (fun _ _ _ _ ↦ (Set.toFinite _).isCompact) _ _).2
   exact calibratedProduct_rationalTraceReadback _ _
+
+private def rationalCoverDenominator : Bool → A := Bool.rec (1, 0) (0, 1)
+
+private theorem rationalCoverAdmits (b : Bool) :
+    RationalValuationTopology.Admits (rationalCoverDenominator b) [1] :=
+  RationalValuationTopology.admits_unit (e := 1) (by simp)
+
+private theorem rationalCover_domain (b : Bool) :
+    RationalValuationTopology.domain v (rationalCoverDenominator b) [1] = {b} := by
+  cases b
+  · exact productChart_eq_rational.symm
+  · ext x
+    cases x
+    · have h : v false (0, 1) = ⊤ := rawValuation.map_zero
+      simp [rationalCoverDenominator, RationalValuationTopology.domain, h]
+    · have h : v true (0, 1) = 0 := rawValuation.map_one
+      simp [rationalCoverDenominator, RationalValuationTopology.domain, h]
+
+private abbrev coverChart : Opens (TopCat.of Bool) := ⊤
+
+private abbrev coverMap :=
+  openChartMap (SpectralValuativeQuotient.nativeMap (data.pointMap productRationalTopology)) coverChart
+
+private abbrev coverOpen (b : Bool) := (Opens.map coverChart.inclusion').obj
+  (CalibrationData.rationalOpen (v := v) productRationalTopology (rationalCoverDenominator b)
+    [1] (rationalCoverAdmits b))
+
+private def coverAdjunction :
+    mapHomotopyCategory (spaceReadbackInverseImage coverMap) ⊣
+      mapHomotopyCategory (spaceReadbackDirectImage coverMap) :=
+  (sheafPullback_isLeftAdjoint _).nonempty_adjunction.some
+
+private def coverMemberAdjunction (b : Bool) :
+    mapHomotopyCategory (spaceReadbackInverseImage (openChartMap coverMap (coverOpen b))) ⊣
+      mapHomotopyCategory (spaceReadbackDirectImage (openChartMap coverMap (coverOpen b))) :=
+  (sheafPullback_isLeftAdjoint _).nonempty_adjunction.some
+
+private theorem coverMap_injective : Function.Injective coverMap := by
+  intro x y h
+  apply Subtype.ext
+  have h' : data.point x.val = data.point y.val := congrArg Subtype.val h
+  exact (product_homeo laws).injective ((calibratedMap_eq_product_homeo x.val).symm.trans
+    (h'.trans (calibratedMap_eq_product_homeo y.val)))
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem coverMember_counit_isIso (b : Bool)
+    (F : (sheavesOfSpace (ULift.{1} ↑((Opens.toTopCat _).obj (coverOpen b))) spaces.{0} :
+      SSet.{1}).HomotopyCategory) :
+    IsIso ((coverMemberAdjunction b).counit.app F) := by
+  let q := openChartMap coverMap (coverOpen b)
+  have hi : Function.Injective q := by
+    intro x y h
+    exact Subtype.ext (coverMap_injective (congrArg Subtype.val h))
+  have hs : Function.Surjective q := by
+    intro y
+    obtain ⟨x, hx, he⟩ := y.property
+    exact ⟨⟨x, hx⟩, Subtype.ext he⟩
+  let e := (Equiv.ofBijective q ⟨hi, hs⟩).toHomeomorphOfContinuousClosed
+    q.hom.continuous (fun _ _ ↦ isClosed_discrete _)
+  let e' := Homeomorph.ulift.{1, 0}.trans (e.trans Homeomorph.ulift.{1, 0}.symm)
+  have he : uliftContinuousMap.{0, 1} q.hom = (e' : C(_, _)) := by ext x; rfl
+  have hcat : SSet.categoricalEquivalences (spaceReadbackDirectImage q) := by
+    change SSet.categoricalEquivalences (sheafDirectImage (uliftContinuousMap.{0, 1} q.hom) spaces.{0})
+    rw [he]
+    exact ProperTopologicalMaps.categoricalEquivalences_sheafDirectImage_of_homeomorph e'
+  have : (mapHomotopyCategory (spaceReadbackDirectImage q)).IsEquivalence :=
+    (SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _ hcat).isEquivalence_mapHomotopyCategory
+  infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 650000 in
+/-- Two proper rational opens cover the literal two-point chart. Each retains
+a different projection valuation, and their actual counits glue for the
+left rational subterminal. -/
+private theorem calibratedProduct_rationalCover_counit_moving :
+    (∀ b c : Bool, (⟨c, trivial⟩ : coverChart) ∈ coverOpen b ↔ c = b) ∧
+      IsIso (coverAdjunction.counit.app (HomotopyCategory.mk
+        (spaceChartRestriction coverChart
+          (openSubterminal (Homeomorph.ulift.{1, 0}.opensCongr.symm productChart))))) := by
+  refine ⟨fun b c ↦ ?_, ?_⟩
+  · change c ∈ RationalValuationTopology.domain v (rationalCoverDenominator b) [1] ↔ c = b
+    rw [rationalCover_domain]
+    exact Set.mem_singleton_iff
+  · have hCover (x : coverChart) :
+        ∃ b, x.val ∈ RationalValuationTopology.domain v (rationalCoverDenominator b) [1] :=
+      ⟨x.val, (rationalCover_domain x.val).symm ▸ Set.mem_singleton x.val⟩
+    have hSat (b : Bool) : IsWideNeighborhood coverMap (coverOpen b) (coverOpen b) := by
+      rintro x ⟨y, hy, h⟩
+      exact coverMap_injective h ▸ hy
+    apply (data.isIso_calibratedChartCounit_iff_of_saturatedRationalCover productRationalTopology
+      coverChart isCompact_univ rationalCoverDenominator (fun _ ↦ [1]) rationalCoverAdmits
+      hCover _ hSat coverAdjunction coverMemberAdjunction).2
+    intro b
+    exact coverMember_counit_isIso b _
+
+private theorem coverOpen_image_open (b : Bool) :
+    IsOpen (coverMap '' (coverOpen b : Set ↑((Opens.toTopCat (TopCat.of Bool)).obj coverChart))) :=
+  isOpen_discrete _
+
+set_option backward.isDefEq.respectTransparency false in
+/-- Each rational open of the two-point cover has a genuinely moving
+saturation and one of the original rational widenings attains its trace. -/
+private theorem calibratedProduct_saturatedHull_moving (b : Bool) :
+    let H := saturatedOpenHull coverMap (coverOpen b) (coverOpen_image_open b)
+    (∀ c : Bool, (⟨c, trivial⟩ : coverChart) ∈ H ↔ c = b) ∧
+    ∃ n : ℕ, 0 < n ∧ (Opens.map coverChart.inclusion').obj
+      (data.rationalWidening productRationalTopology (rationalCoverDenominator b) [1]
+        (rationalCoverAdmits b) n) = H := by
+  dsimp only
+  have he : saturatedOpenHull coverMap (coverOpen b) (coverOpen_image_open b) = coverOpen b := by
+    refine le_antisymm ?_ (le_saturatedOpenHull coverMap (coverOpen b) (coverOpen_image_open b))
+    rintro x ⟨y, hy, he⟩
+    exact coverMap_injective he ▸ hy
+  refine ⟨fun c ↦ ?_, ?_⟩
+  · rw [he]
+    exact calibratedProduct_rationalCover_counit_moving.1 b c
+  · obtain ⟨n, hn, hSet⟩ := (data.isOpen_relativeImage_iff_exists_rationalWidening_trace_eq_saturation
+      productRationalTopology productRealize coverChart isCompact_univ (rationalCoverAdmits b)
+      le_top).1 (coverOpen_image_open b)
+    exact ⟨n, hn, Opens.ext hSet⟩
 
 end
 

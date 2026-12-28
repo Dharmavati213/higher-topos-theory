@@ -10,6 +10,8 @@ import HigherToposTheory.Chapter7.PointFiberSheafCounit
 import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
 import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
 import HigherToposTheory.Chapter7.SpaceRationalChartReadback
+import HigherToposTheory.Chapter7.PointChartPullbackReadback
+import HigherToposTheory.Chapter7.SaturatedChartCounit
 import Mathlib.CategoryTheory.Limits.Types.Filtered
 import Mathlib.Topology.Sheaves.SheafOfFunctions
 import Mathlib.RingTheory.Spectrum.Prime.Noetherian
@@ -438,6 +440,107 @@ private theorem gaussChart_spaceDirectImage_moving :
       ((Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj W.val)) = _ at h
   rw [he, h]
   exact isFinal_sheafValue_openSubterminal (fun z hz ↦ (show z.down ∈ (⊤ : Opens Fiber) ⊓ rawChart from hz).2)
+
+private instance : NoetherianSpace Fiber := (boundedFiberHomeo 2).isInducing.noetherianSpace
+
+/-- Compact-open readback for the chosen inverse image on the bounded Gauss
+chart. The test domain contains the generic point and excludes the origin in
+the same fiber, so the comparison genuinely restricts the sections. -/
+private theorem gaussChart_spacePullback_moving
+    (B : (sheavesOfSpace (ULift.{1} GaussTarget) spaces.{0} : SSet.{1}) _⦋0⦌) :
+    IsCompact (rawChart : Set Fiber) ∧
+      ¬ IsWideNeighborhood q rawChart rawChart ∧
+      IsColimitDiagram (spaceDirectImageReadback q rawChart
+        ((spaceReadbackInverseImage q).app (op ⦋0⦌) B)) := by
+  let : NoetherianSpace Fiber := (boundedFiberHomeo 2).isInducing.noetherianSpace
+  let : IrreducibleSpace Fiber :=
+    SpectralValuativeQuotient.irred_of_generic (etaBounded 2) gaussGeneric_specializes
+  refine ⟨NoetherianSpace.isCompact _, ?_,
+    isColimitDiagram_spaceDirectImageReadback_pullback_point q rawChart
+      ⟨etaBounded 2, eta_mem_chart⟩ B⟩
+  intro h
+  exact origin_notMem_chart (h ⟨etaBounded 2, eta_mem_chart, Subsingleton.elim _ _⟩)
+
+private def adjGaussImage :
+    mapHomotopyCategory (spaceReadbackInverseImage q) ⊣
+      mapHomotopyCategory (spaceReadbackDirectImage q) :=
+  (sheafPullback_isLeftAdjoint (uliftContinuousMap.{0, 1} gaussCorestriction)).nonempty_adjunction.some
+
+/-- The checked readback transports along the actual counit whenever it is
+invertible. The rational-open subterminal has noninvertible counit for this
+same map to the image. -/
+private theorem gaussChart_spacePullback_counit :
+    (∀ F : (sheavesOfSpace (ULift.{1} Fiber) spaces.{0} : SSet.{1}) _⦋0⦌,
+      IsIso (adjGaussImage.counit.app (HomotopyCategory.mk F)) →
+        IsColimitDiagram (spaceDirectImageReadback q rawChart F)) ∧
+    ¬ IsIso (adjGaussImage.counit.app (HomotopyCategory.mk (openSubterminal chart))) := by
+  refine ⟨fun F hε ↦ spaceDirectImageReadback_of_isIso_counit q rawChart adjGaussImage F
+    (gaussChart_spacePullback_moving ((spaceReadbackDirectImage q).app (op ⦋0⦌) F)).2.2 hε, ?_⟩
+  let f := uliftContinuousMap.{0, 1} gaussCorestriction
+  have hf : IsClosedMap f := fun _ _ ↦ isClosed_discrete _
+  intro h
+  exact origin_notMem_chart ((isIso_counit_openSubterminal_iff f hf adjGaussImage chart).1 h
+    (x := ULift.up (etaBounded 2)) (x' := ULift.up origin) (Subsingleton.elim _ _) eta_mem_chart)
+
+private theorem gauss_rationalImage_open : IsOpen (q '' (rawChart : Set Fiber)) :=
+  isOpen_discrete _
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem gauss_saturatedHull_eq_top :
+    saturatedOpenHull q rawChart gauss_rationalImage_open = ⊤ :=
+  saturatedOpenHull_eq_top_of_preconnectedSpace q rawChart gauss_rationalImage_open
+    (NoetherianSpace.isCompact _) ⟨etaBounded 2, eta_mem_chart⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The Gauss hull retains the origin omitted by the original rational open.
+Each original rational widening already gives this whole-fiber hull. -/
+private theorem gauss_rationalWidening_saturatedHull_moving :
+    let H := saturatedOpenHull q rawChart gauss_rationalImage_open
+    origin ∉ rawChart ∧ origin ∈ H ∧ IsCompact (H : Set Fiber) ∧
+      ∀ n, calibration.rationalWidening rationalTopology_fiber (coord 2) [1, coord 2]
+        (infChartAdmits 2) n = H := by
+  dsimp only
+  refine ⟨origin_notMem_chart, gauss_saturatedHull_eq_top.symm ▸ Opens.mem_top _,
+    isCompact_saturatedOpenHull q rawChart gauss_rationalImage_open
+      gaussCorestriction.continuous.isProperMap (NoetherianSpace.isCompact _), ?_⟩
+  intro n
+  rw [gauss_saturatedHull_eq_top]
+  apply top_unique
+  intro x _
+  exact calibration.isWideNeighborhood_rationalWidening rationalTopology_fiber (infChartAdmits 2) n
+    ⟨etaBounded 2, eta_mem_chart, (gaussMap_eq_gaussPoint _).trans (gaussMap_eq_gaussPoint x).symm⟩
+
+private abbrev gaussHullMap := saturatedOpenHullMap q rawChart gauss_rationalImage_open
+
+private def gaussHullAdjunction :
+    mapHomotopyCategory (spaceReadbackInverseImage gaussHullMap) ⊣
+      mapHomotopyCategory (spaceReadbackDirectImage gaussHullMap) :=
+  (sheafPullback_isLeftAdjoint _).nonempty_adjunction.some
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 600000 in
+/-- The single proper Gauss rational domain covers the rank-one image.
+Its saturated hull counit detects the change from the whole subterminal
+to the original rational-open subterminal. -/
+private theorem gauss_saturatedHull_counit_moving :
+    let H := saturatedOpenHull q rawChart gauss_rationalImage_open
+    IsIso (gaussHullAdjunction.counit.app
+      (HomotopyCategory.mk (spaceChartRestriction H (openSubterminal ⊤)))) ∧
+    ¬ IsIso (gaussHullAdjunction.counit.app
+      (HomotopyCategory.mk (spaceChartRestriction H (openSubterminal chart)))) := by
+  dsimp only
+  have hCover (x : Fiber) : ∃ _ : Unit, q x ∈ q '' (rawChart : Set Fiber) :=
+    ⟨(), etaBounded 2, eta_mem_chart, Subsingleton.elim _ _⟩
+  let hIso F := isIso_saturatedOpenHullCounit_iff_of_openImageCover q adjGaussImage
+    (fun _ : Unit ↦ rawChart) (fun _ ↦ gauss_rationalImage_open) hCover
+    (fun _ ↦ gaussHullAdjunction) F
+  let f := uliftContinuousMap.{0, 1} gaussCorestriction
+  have hf : IsClosedMap f := fun _ _ ↦ isClosed_discrete _
+  have hTop : IsIso (adjGaussImage.counit.app
+      (HomotopyCategory.mk (openSubterminal (⊤ : Opens (ULift.{1} Fiber))))) :=
+    (isIso_counit_openSubterminal_iff f hf adjGaussImage ⊤).2
+      (fun _ _ _ _ ↦ Opens.mem_top _)
+  exact ⟨(hIso _).1 hTop (), fun h ↦ gaussChart_spacePullback_counit.2 ((hIso _).2 fun _ ↦ h)⟩
 
 end
 end HigherToposTheory.CalibratedValuationSheafCounit.Examples
