@@ -24,4 +24,8 @@ example : List Lean.Name := [
   ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSphereUnit_isMonHom,
   ``HigherToposTheory.RelativeHomotopyActionReconciliation.exists_canonicalTriangleGroupAction,
   ``HigherToposTheory.RelativeHomotopyActionReconciliation.ReconciledOriginalGroupAction,
-  ``HigherToposTheory.RelativeHomotopyActionReconciliation.ReconciledOriginalGroupActionInDisc]
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.ReconciledOriginalGroupActionInDisc,
+  ``HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconcile_sourceGroup_and_δMap,
+  ``HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconciled_degreeZeroGroupAction_with_incident,
+  ``HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconciled_degreeZeroGroupAction,
+  ``HigherToposTheory.IsInfinityTopos.exists_originalTriangleBoundary_reconciledGroupAction]
