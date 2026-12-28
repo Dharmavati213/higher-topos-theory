@@ -1,7 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedClassifier
-import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedComparison
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceClassifierFiber
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
 import all HigherToposTheory.Chapter7.ToposShape.LTopCoefficientFibrations
 import all HigherToposTheory.Chapter3.CartesianClassifierCoefficientComparison
@@ -82,7 +81,13 @@ theorem exists_graphEquivalence_finiteInclusion :
             SimplicialHomotopicOver (actualSliceStrictSourceComparison L ≫ r) (actualSliceClassifierSliceMap ψ L) ∧
             SimplicialHomotopicOver (r ≫ actualSliceClassifierForgetToRawCoefficient ψ L ≫
               classifierCoefficientComparisonOver χ X ≫ coefficientProjectionPre (U.map N ≫ u) Z)
-              (actualSliceMarkedGraphTranspose (U.obj D) S Z s)) ∧
+              (actualSliceMarkedGraphTranspose (U.obj D) S Z s) ∧
+            ∃ (δ : U.obj T ≅ pullback S.hom (SSet.const (ULift.up K : B _⦋0⦌) : (Δ[0] : SSet.{2}) ⟶ B))
+              (f : T ⟶ (ihom (spaceSliceTopos L)).obj P),
+              δ.hom ≫ pullback.fst _ _ = U.map b ∧
+              AreHomotopic (f ≫ (pre N).app P) (curry ((β_ D T).hom ≫ V)) ∧
+              ∀ f' : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
+                f' ≫ (inverseImageFunctors (spaceSliceTopos L) P).ι = f → categoricalEquivalences f') ∧
       ∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
         AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
           (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
@@ -119,7 +124,7 @@ theorem exists_graphEquivalence_finiteInclusion :
   obtain ⟨N, G, hN, hNr, _, _, hNG, H, hBase, hL, hH, hEdges, hAt⟩ :=
     exists_actualSliceAttachedGraph L j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
       hc hSrc (hTgt L)
-  obtain ⟨b, V, hb, _, hV, hTestV⟩ := exists_actualSliceAttachedMappingFiber K L
+  obtain ⟨b, V, hb, ha, hV, hTestV⟩ := exists_actualSliceAttachedMappingFiber K L
     j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput N H hN hNr hBase hL hH
   refine ⟨v, t, _, hφ, x, g, d, hv, hg, hInv, hd₀, hd₁, hd, ⟨_, hψ, _, hz, hq, δ, hδ, hPair⟩,
     ⟨N, G, H, b, V, hN, hNG, hb, hV, hTestV, ?_, ?_⟩, hTest⟩
@@ -128,6 +133,9 @@ theorem exists_graphEquivalence_finiteInclusion :
     obtain ⟨c, hc, hCart, he⟩ := exists_actualSliceOriginalMarkedCoefficientChart hψ
     obtain ⟨r, u, s, hu, hs, hr, _, h⟩ := exists_actualSliceAttachedClassifier ψ L D c hc hCart
       he.categoricalEquivalences N G H hNG hBase hEdges hAt
-    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h⟩
+    obtain ⟨δ, _, _, f, hδ, _, _, _, _, hf, hFinal⟩ :=
+      exists_actualSliceClassifierFiberComparison ψ K L D c hc hCart he.categoricalEquivalences
+        b V H N r u s hb ha hV hs (by simpa only [Category.assoc] using h) hTestV
+    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, hFinal⟩
 
 end Examples.ActualSliceGraphEquivalence
