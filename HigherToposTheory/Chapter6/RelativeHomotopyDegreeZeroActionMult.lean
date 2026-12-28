@@ -3503,6 +3503,130 @@ private theorem arrowShapeMap_base_const {A B B' : SSet.{u}} {i : A ⟶ B}
     (arrowShapeZero_map (SSet.const a) v hv) (op ⦋0⦌)) (stdSimplex.obj₀Equiv.symm 0)
   exact h.trans (congrArg ((arrowShapeZero i).app (op ⦋0⦌)) (const_app_zero a _))
 
+section
+
+attribute [local instance] quasicategory_simplicialOvercategory
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1200000 in
+/-- The raw pullback multiplication and the truncation homomorphism determine
+the point and the double-action formula for the specified group. -/
+private theorem pullObj_unit_and_mulAct2_of_trunc (hX : IsInfinityTopos.{u, u + 1} X)
+    {f : Edge x y} (S : RelativeHomotopySeq f)
+    [CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory]
+    [CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory]
+    [CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const (overcategoryVertex f) :
+        (Δ[0] : SSet.{u + 1}) ⟶ simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X))).HomotopyCategory]
+    {qS : simplicialJoin (Δ[0] : SSet.{u + 1}) (Sphere.{u + 1} 0) ⟶ X}
+    (hqS : simplicialJoinInr _ _ ≫ qS = SSet.const y) (hlimS : IsLimitDiagram qS)
+    (P_S : SliceProdCone f (cotensorEvaluation qS hqS (boundaryLastVertex 1)))
+    [GrpObj (HomotopyCategory.mk (S.cones.pullVertex 1))]
+    [GrpObj (HomotopyCategory.mk (S.pullObj 1).obj)]
+    (hGrpComp :
+      letI := sphereEvaluationGrpObj hqS hlimS
+      letI := sliceProdGrpObj f P_S
+      let eS := pullShapeIsoSliceProd f (boundaryLastVertex 1) hqS hlimS P_S (S.cones.pull 1)
+      ∀ {z₁ : (simplicialOvercategory (SSet.const (overcategoryVertex f) :
+          (Δ[0] : SSet.{u + 1}) ⟶ simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X))) _⦋0⦌}
+        (a b : HomotopyCategory.mk z₁ ⟶ HomotopyCategory.mk (overcategoryVertex P_S.ev₁)),
+        (homMapEq (iterSliceToSource f) rfl rfl (a * b) ≫ eS.inv) =
+        (homMapEq (iterSliceToSource f) rfl rfl a ≫ eS.inv) *
+        (homMapEq (iterSliceToSource f) rfl rfl b ≫ eS.inv))
+    (hτGMon : IsMonHom (homMk (S.pullTrunc 1).truncEdge)) :
+    homMk (S.pullObj 1).point = toUnit _ ≫ η[HomotopyCategory.mk (S.pullObj 1).obj] ∧
+    ∀ (cPullAct2 : EdgeLimitCone f (arrowShapeProj (SSet.const act2BaseVertex))),
+      cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
+          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+          (arrowShapeMap_base_id _ _ _) ≫ homMk (S.pullTrunc 1).truncEdge =
+        lift
+          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _) ≫ homMk (S.pullTrunc 1).truncEdge)
+          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _) ≫ homMk (S.pullTrunc 1).truncEdge) ≫
+          μ[HomotopyCategory.mk (S.pullObj 1).obj] := by
+  let : GrpObj (HomotopyCategory.mk (cotensorEvaluation qS hqS (boundaryLastVertex 1))) :=
+    sphereEvaluationGrpObj hqS hlimS
+  let : GrpObj (HomotopyCategory.mk (overcategoryVertex P_S.ev₁)) := sliceProdGrpObj f P_S
+  let eS := pullShapeIsoSliceProd f (boundaryLastVertex 1) hqS hlimS P_S (S.cones.pull 1)
+  dsimp only at hGrpComp
+  constructor
+  · have hRawUnit := pullShapeIsoSliceProd_basePoint hX f hqS hlimS P_S (S.cones.pull 1) hGrpComp
+    rw [← (S.pullTrunc 1).comm, EdgeLimitCone.homMk_basePointEdge, hRawUnit, Category.assoc,
+      hτGMon.one_hom]
+  · intro cPullAct2
+    have hFinAct2 : (act2Base.{u + 1}).Finite := finite_act2Base
+    obtain ⟨qA, hqA, hlimA⟩ := hX.connectivityAmbient.exists_isLimitDiagram act2Base.{u + 1}
+      (SSet.const y)
+    obtain ⟨P_A⟩ := exists_sliceProdCone hX f (cotensorEvaluation qA hqA act2BaseVertex)
+    have h1 : act2Sphere1.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
+      dsimp only [act2Sphere1, act2BaseVertex]
+    have h2 : act2Sphere2.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
+      have hc := congrArg SSet.yonedaEquiv const_act2BaseVertex_eq_sphere2.{u + 1}
+      rw [SSet.const_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hc
+      exact hc.symm
+    have h12 : act2Sphere12.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
+      have hc := congrArg SSet.yonedaEquiv const_act2BaseVertex_eq_sphere12.{u + 1}
+      rw [SSet.const_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hc
+      exact hc.symm
+    have hSliceMul : sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere12 h12) =
+        sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere1 h1) *
+        sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere2 h2) := by
+      refine P_S.isLimit.eq_of_sliceSourceHom_comp_eq P_S.base_eq P_S.hev₁ P_S.hev₂ ?_
+      rw [sliceProdMap_spec, sliceProdGrpObj_mul_spec, sliceProdMap_spec, sliceProdMap_spec,
+        cotensorMap_act2Sphere12_eq_mul hqS hlimS hqA hlimA]
+      simp only [Hom.mul_def, comp_lift_assoc]
+    let eA := pullShapeIsoSliceProd f act2BaseVertex hqA hlimA P_A cPullAct2
+    have hNat1 := pullShapeIsoSliceProd_natural f act2Sphere1 h1 hqA hlimA hqS hlimS P_A P_S
+      cPullAct2 (S.cones.pull 1)
+    have hNat2 := pullShapeIsoSliceProd_natural f act2Sphere2 h2 hqA hlimA hqS hlimS P_A P_S
+      cPullAct2 (S.cones.pull 1)
+    have hNat12 := pullShapeIsoSliceProd_natural f act2Sphere12 h12 hqA hlimA hqS hlimS P_A P_S
+      cPullAct2 (S.cones.pull 1)
+    have hRawMul : cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
+          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+          (arrowShapeMap_base_id _ _ _) =
+        lift
+          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _))
+          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _)) ≫
+          μ[HomotopyCategory.mk (S.cones.pullVertex 1)] := by
+      have hR1 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _) =
+          eA.hom ≫ homMapEq (iterSliceToSource f) rfl rfl
+            (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere1 h1)) ≫ eS.inv := by
+        rw [← Category.assoc, ← hNat1, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+        dsimp only [EdgeLimitCone.res]
+        exact edgeConeResMap_congr f _ _ _ _ _ rfl _ _ _ _ _ _ _ _
+      have hR2 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _) =
+          eA.hom ≫ homMapEq (iterSliceToSource f) rfl rfl
+            (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere2 h2)) ≫ eS.inv := by
+        rw [← Category.assoc, ← hNat2, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+        dsimp only [EdgeLimitCone.res]
+        exact edgeConeResMap_congr f _ _ _ _ _ rfl _ _ _ _ _ _ _ _
+      have hR12 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _) =
+          eA.hom ≫ homMapEq (iterSliceToSource f) rfl rfl
+            (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere12 h12)) ≫ eS.inv := by
+        rw [← Category.assoc, ← hNat12, Category.assoc, Iso.hom_inv_id, Category.comp_id]
+        dsimp only [EdgeLimitCone.res]
+        exact edgeConeResMap_congr f _ _ _ _ _ rfl _ _ _ _ _ _ _ _
+      rw [hR12, hR1, hR2, hSliceMul, hGrpComp, Hom.mul_def, comp_lift_assoc]
+    rw [hRawMul, Category.assoc, hτGMon.mul_hom, lift_map_assoc]
+
+end
+
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 1200000 in
 /-- **Theorem B (canonical `GrpObj` on `f^* π₁(y)` agrees with the double-action multiplication):**
@@ -3566,18 +3690,14 @@ private theorem exists_grpObj_pullObj_one_eq_mulAct2 (hX : IsInfinityTopos.{u, u
         (Δ[0] : SSet.{u + 1}) ⟶ simplicialOvercategory (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ X))).HomotopyCategory :=
     CartesianMonoidalCategory.ofChosenFiniteProducts
       (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
-  -- Step 1: Build limit cones `qS` (over `Sphere 0`) and `qA` (over `act2Base`) and product cones `P_S`, `P_A`.
+  -- Choose the sphere cone and its slice product.
   obtain ⟨qS, hqS, hlimS⟩ := hX.connectivityAmbient.exists_isLimitDiagram (Sphere.{u + 1} 0)
-    (SSet.const y)
-  have hFinAct2 : (act2Base.{u + 1}).Finite := finite_act2Base
-  obtain ⟨qA, hqA, hlimA⟩ := hX.connectivityAmbient.exists_isLimitDiagram act2Base.{u + 1}
     (SSet.const y)
   let : GrpObj (HomotopyCategory.mk (cotensorEvaluation qS hqS (boundaryLastVertex 1))) :=
     sphereEvaluationGrpObj hqS hlimS
   obtain ⟨P_S⟩ := exists_sliceProdCone hX f (cotensorEvaluation qS hqS (boundaryLastVertex 1))
-  obtain ⟨P_A⟩ := exists_sliceProdCone hX f (cotensorEvaluation qA hqA act2BaseVertex)
   let : GrpObj (HomotopyCategory.mk (overcategoryVertex P_S.ev₁)) := sliceProdGrpObj f P_S
-  -- Step 2: Transport `sliceProdGrpObj f P_S` along the equivalence `Ψ := iterSliceToSource f` and
+  -- Transport `sliceProdGrpObj f P_S` along the equivalence `Ψ := iterSliceToSource f` and
   -- `eS := (pullShapeIsoSliceProd ...).symm` to `S.cones.pullVertex 1` in `ho(pointSlice X x)`.
   let Ψ := mapHomotopyCategory (iterSliceToSource f)
   have hEqΨ := (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences
@@ -3630,78 +3750,10 @@ private theorem exists_grpObj_pullObj_one_eq_mulAct2 (hX : IsInfinityTopos.{u, u
       dsimp only [homMapEq, Ψ]; simp
     rw [hMap (a * b), hMap a, hMap b, hΨMul a b, Hom.mul_def, Hom.mul_def, Category.assoc,
       heSInvMon.mul_hom, lift_map_assoc]
-  -- Step 3: Verify raw basepoint = unit and raw `act2Sphere12 = act2Sphere1 * act2Sphere2`!
-  have hRawUnit : (S.cones.pull 1).basePointHom (pullBase 1) (pullBase_proj 1) =
-      toUnit _ ≫ η[HomotopyCategory.mk (S.cones.pullVertex 1)] :=
-    pullShapeIsoSliceProd_basePoint hX f hqS hlimS P_S (S.cones.pull 1) hGrpComp
-  have h1 : act2Sphere1.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
-    dsimp only [act2Sphere1, act2BaseVertex]
-  have h2 : act2Sphere2.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
-    have hc := congrArg SSet.yonedaEquiv const_act2BaseVertex_eq_sphere2.{u + 1}
-    rw [SSet.const_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hc
-    exact hc.symm
-  have h12 : act2Sphere12.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
-    have hc := congrArg SSet.yonedaEquiv const_act2BaseVertex_eq_sphere12.{u + 1}
-    rw [SSet.const_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hc
-    exact hc.symm
-  have hSliceMul : sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere12 h12) =
-      sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere1 h1) *
-      sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere2 h2) := by
-    refine P_S.isLimit.eq_of_sliceSourceHom_comp_eq P_S.base_eq P_S.hev₁ P_S.hev₂ ?_
-    rw [sliceProdMap_spec, sliceProdGrpObj_mul_spec, sliceProdMap_spec, sliceProdMap_spec,
-      cotensorMap_act2Sphere12_eq_mul hqS hlimS hqA hlimA]
-    simp only [Hom.mul_def, comp_lift_assoc]
-  let eA := pullShapeIsoSliceProd f act2BaseVertex hqA hlimA P_A cPullAct2
-  have hNat1 := pullShapeIsoSliceProd_natural f act2Sphere1 h1 hqA hlimA hqS hlimS P_A P_S
-    cPullAct2 (S.cones.pull 1)
-  have hNat2 := pullShapeIsoSliceProd_natural f act2Sphere2 h2 hqA hlimA hqS hlimS P_A P_S
-    cPullAct2 (S.cones.pull 1)
-  have hNat12 := pullShapeIsoSliceProd_natural f act2Sphere12 h12 hqA hlimA hqS hlimS P_A P_S
-    cPullAct2 (S.cones.pull 1)
-  have hRawMul : cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
-        pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-        (arrowShapeMap_base_id _ _ _) =
-      lift
-        (cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _))
-        (cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _)) ≫
-        μ[HomotopyCategory.mk (S.cones.pullVertex 1)] := by
-    have hR1 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _) =
-        eA.hom ≫ homMapEq (iterSliceToSource f) rfl rfl
-          (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere1 h1)) ≫ eS.inv := by
-      rw [← Category.assoc, ← hNat1, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      dsimp only [EdgeLimitCone.res]
-      exact edgeConeResMap_congr f _ _ _ _ _ rfl _ _ _ _ _ _ _ _
-    have hR2 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _) =
-        eA.hom ≫ homMapEq (iterSliceToSource f) rfl rfl
-          (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere2 h2)) ≫ eS.inv := by
-      rw [← Category.assoc, ← hNat2, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      dsimp only [EdgeLimitCone.res]
-      exact edgeConeResMap_congr f _ _ _ _ _ rfl _ _ _ _ _ _ _ _
-    have hR12 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _) =
-        eA.hom ≫ homMapEq (iterSliceToSource f) rfl rfl
-          (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere12 h12)) ≫ eS.inv := by
-      rw [← Category.assoc, ← hNat12, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      dsimp only [EdgeLimitCone.res]
-      exact edgeConeResMap_congr f _ _ _ _ _ rfl _ _ _ _ _ _ _ _
-    rw [hR12, hR1, hR2, hSliceMul, hGrpComp, Hom.mul_def, comp_lift_assoc]
-  -- Step 4: Descend `grpRaw` along the `0`-truncation `τ_G : pullVertex 1 ⟶ S.pullObj 1`!
   obtain ⟨grpG, hτGMon, -⟩ := hEx.existsUnique_grpObj_zeroTruncation (S.pullTrunc 1).isLoc
-  refine ⟨grpG, ?_, ?_⟩
-  · let : GrpObj (HomotopyCategory.mk (S.pullObj 1).obj) := grpG
-    rw [← (S.pullTrunc 1).comm, EdgeLimitCone.homMk_basePointEdge, hRawUnit, Category.assoc,
-      hτGMon.one_hom]
-  · let : GrpObj (HomotopyCategory.mk (S.pullObj 1).obj) := grpG
-    rw [hRawMul, Category.assoc, hτGMon.mul_hom, lift_map_assoc]
+  let _ : GrpObj (HomotopyCategory.mk (S.pullObj 1).obj) := grpG
+  obtain ⟨hUnit, hMul⟩ := pullObj_unit_and_mulAct2_of_trunc hX S hqS hlimS P_S hGrpComp hτGMon
+  exact ⟨grpG, hUnit, hMul cPullAct2⟩
 
 private def pullAct2LimitCone (hX : IsInfinityTopos.{u, u + 1} X) (f : Edge x y) :
     EdgeLimitCone f (arrowShapeProj (SSet.const act2BaseVertex : (Δ[0] : SSet.{u + 1}) ⟶ act2Base)) := by

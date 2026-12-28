@@ -460,74 +460,7 @@ private theorem canonicalPullObjGrpObj_unit_and_mulAct2 {D : SSet.{u + 1}} [D.Qu
   have hτGMon : letI := canonicalPullObjGrpObj hD S; IsMonHom (homMk (S.pullTrunc 1).truncEdge) :=
     canonicalPullObjGrpObj_isMonHom_trunc hD S hqS hlimS P_S
   let _ : GrpObj (HomotopyCategory.mk (S.pullObj 1).obj) := canonicalPullObjGrpObj hD S
-  constructor
-  · have hRawUnit := pullShapeIsoSliceProd_basePoint hD e hqS hlimS P_S (S.cones.pull 1) hGrpComp
-    rw [← (S.pullTrunc 1).comm, EdgeLimitCone.homMk_basePointEdge, hRawUnit, Category.assoc,
-      hτGMon.one_hom]
-  · intro cPullAct2
-    have hFinAct2 : (act2Base.{u + 1}).Finite := finite_act2Base
-    obtain ⟨qA, hqA, hlimA⟩ := hD.connectivityAmbient.exists_isLimitDiagram act2Base.{u + 1} (SSet.const b)
-    obtain ⟨P_A⟩ := exists_sliceProdCone hD e (cotensorEvaluation qA hqA act2BaseVertex)
-    have h1 : act2Sphere1.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := rfl
-    have h2 : act2Sphere2.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
-      have hc := congrArg SSet.yonedaEquiv const_act2BaseVertex_eq_sphere2.{u + 1}
-      rw [SSet.const_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hc
-      exact hc.symm
-    have h12 : act2Sphere12.{u + 1}.app (op ⦋0⦌) (boundaryLastVertex 1) = act2BaseVertex := by
-      have hc := congrArg SSet.yonedaEquiv const_act2BaseVertex_eq_sphere12.{u + 1}
-      rw [SSet.const_comp, SSet.yonedaEquiv_const, SSet.yonedaEquiv_const] at hc
-      exact hc.symm
-    have hSliceMul : sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere12 h12) =
-        sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere1 h1) *
-        sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere2 h2) := by
-      refine P_S.isLimit.eq_of_sliceSourceHom_comp_eq P_S.base_eq P_S.hev₁ P_S.hev₂ ?_
-      rw [sliceProdMap_spec, sliceProdGrpObj_mul_spec, sliceProdMap_spec, sliceProdMap_spec,
-        cotensorMap_act2Sphere12_eq_mul hqS hlimS hqA hlimA]
-      simp only [Hom.mul_def, comp_lift_assoc]
-    let eA := pullShapeIsoSliceProd e act2BaseVertex hqA hlimA P_A cPullAct2
-    have hNat1 := pullShapeIsoSliceProd_natural e act2Sphere1 h1 hqA hlimA hqS hlimS P_A P_S
-      cPullAct2 (S.cones.pull 1)
-    have hNat2 := pullShapeIsoSliceProd_natural e act2Sphere2 h2 hqA hlimA hqS hlimS P_A P_S
-      cPullAct2 (S.cones.pull 1)
-    have hNat12 := pullShapeIsoSliceProd_natural e act2Sphere12 h12 hqA hlimA hqS hlimS P_A P_S
-      cPullAct2 (S.cones.pull 1)
-    have hR1 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _) =
-        eA.hom ≫ homMapEq (iterSliceToSource e) rfl rfl
-          (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere1 h1)) ≫ eS.inv := by
-      rw [← Category.assoc, ← hNat1, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      dsimp only [EdgeLimitCone.res]
-      exact edgeConeResMap_congr e _ _ _ _ _ rfl _ _ _ _ _ _ _ _
-    have hR2 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _) =
-        eA.hom ≫ homMapEq (iterSliceToSource e) rfl rfl
-          (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere2 h2)) ≫ eS.inv := by
-      rw [← Category.assoc, ← hNat2, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      dsimp only [EdgeLimitCone.res]
-      exact edgeConeResMap_congr e _ _ _ _ _ rfl _ _ _ _ _ _ _ _
-    have hR12 : cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _) =
-        eA.hom ≫ homMapEq (iterSliceToSource e) rfl rfl
-          (sliceProdMap P_A P_S (cotensorMap hqA hqS hlimS act2Sphere12 h12)) ≫ eS.inv := by
-      rw [← Category.assoc, ← hNat12, Category.assoc, Iso.hom_inv_id, Category.comp_id]
-      dsimp only [EdgeLimitCone.res]
-      exact edgeConeResMap_congr e _ _ _ _ _ rfl _ _ _ _ _ _ _ _
-    have hRawMul : cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
-          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-          (arrowShapeMap_base_id _ _ _) =
-        lift
-          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
-            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-            (arrowShapeMap_base_id _ _ _))
-          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
-            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
-            (arrowShapeMap_base_id _ _ _)) ≫
-          μ[HomotopyCategory.mk (S.cones.pullVertex 1)] := by
-      rw [hR12, hR1, hR2, hSliceMul, hGrpComp, Hom.mul_def, comp_lift_assoc]
-    rw [hRawMul, Category.assoc, hτGMon.mul_hom, lift_map_assoc]
+  exact pullObj_unit_and_mulAct2_of_trunc hD S hqS hlimS P_S hGrpComp hτGMon
 
 end RelativeHomotopyActionReconciliation
 
