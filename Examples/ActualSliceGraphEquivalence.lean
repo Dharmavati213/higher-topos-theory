@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ToposShape.ActualSliceIdentitySectionPair
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedGraph
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import all Examples.CofilteredSliceConeComparison
 
@@ -29,6 +29,13 @@ theorem exists_graphEquivalence_finiteInclusion :
     let i : P ⟶ (ihom I).obj C := pullback.fst _ _
     let Q := fixedTargetArrowFiber (SSet.const L : A ⟶ C)
     let q := overcategoryToFixedTargetArrowFiber (SSet.const L : A ⟶ C)
+    let k := SSet.yonedaEquiv.symm L
+    let w : A ⟶ I := stdSimplex.δ 0
+    let D := pushout k w
+    let b : T ⟶ Q := pullback.lift (pullback.fst _ _) (pullback.snd _ _) (by
+      rw [← show arrowEndpoints C ≫ snd C C = arrowEndpoint C 1 from lift_snd _ _,
+        ← Category.assoc, pullback.condition, Category.assoc, SSet.const_comp]
+      rfl)
     let m : T ⟶ (ihom I).obj C := pullback.fst _ _
     ∃ (v : A ⟶ T) (t : (Δ[2] : SSet.{1}) ⟶ (ihom ((ihom I).obj C)).obj ((ihom I).obj C))
       (φ : C ⟶ P) (hφ : IsInverseImageFunctor φ) (x : P _⦋0⦌)
@@ -46,11 +53,15 @@ theorem exists_graphEquivalence_finiteInclusion :
         IsMapOfSectionPairs (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces L)
           (.of_geometricMorphism (spaceSliceMorphism L)) (actualSliceCanonicalUnitEdge L)
           (isFinal_overcategoryVertex_id L) hψ δ hz hq) ∧
+      (∃ (N : D ⟶ spaceSliceTopos L) (G : D ⟶ Q) (H : Q ⊗ D ⟶ (ihom I).obj C),
+        pushout.inl k w ≫ N = (spaceSliceMorphism L).inverseImage ∧
+        AreHomotopic (N ≫ q) G ∧
+        (b ▷ I) ≫ (Q ◁ pushout.inr k w) ≫ H = (m ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ t)) ∧
       ∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
         AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
           (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
         categoricalEquivalences f := by
-  intro C I K L A e T P i Q q m
+  intro C I K L A e T P i Q q k w D b m
   let a : A ⟶ (ihom I).obj C := curry (fst I A ≫ e)
   have ha₀ : a ≫ arrowEndpoint C 0 = SSet.const K := by
     rw [show a = curry (fst I A ≫ e) from rfl, curry_arrowEndpoint, leftCylinderEndpoint, lift_fst_assoc]
@@ -72,13 +83,20 @@ theorem exists_graphEquivalence_finiteInclusion :
       braiding_hom_fst_assoc]
   obtain ⟨j, l, _, hj, hJ, hEnd, hCoeff, hCart, hc, _, _, _⟩ :=
     exists_coherentActualSliceCoefficientSection.{0}
-  obtain ⟨t, h₀, _, hInput, hVert, hStart, _, _⟩ :=
+  obtain ⟨t, h₀, _, hInput, hVert, hStart, hSrc, hTgt⟩ :=
     exists_actualSliceGraphTriangle.{0} j l hj hJ hEnd hCoeff hCart hc
   obtain ⟨hφ, x, g, d, _, hg, hd₀, hd₁, hInv, hd, hTest⟩ :=
     exists_actualSliceFixedPair_sectionPair_equivalence K L
       j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
   obtain ⟨hψ, hz, hq, δ, hδ, hPair⟩ :=
     exists_actualSliceIdentitySectionPair L j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
-  exact ⟨v, t, _, hφ, x, g, d, hv, hg, hInv, hd₀, hd₁, hd, ⟨_, hψ, _, hz, hq, δ, hδ, hPair⟩, hTest⟩
+  obtain ⟨N, G, hN, _, _, _, hNG, H, _, _, hH, _, _⟩ :=
+    exists_actualSliceAttachedGraph L j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
+      hc hSrc (hTgt L)
+  refine ⟨v, t, _, hφ, x, g, d, hv, hg, hInv, hd₀, hd₁, hd, ⟨_, hψ, _, hz, hq, δ, hδ, hPair⟩,
+    ⟨N, G, H, hN, hNG, ?_⟩, hTest⟩
+  rw [hH, ← Category.assoc, ← comp_whiskerRight]
+  unfold b
+  rw [pullback.lift_fst]
 
 end Examples.ActualSliceGraphEquivalence
