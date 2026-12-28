@@ -967,6 +967,89 @@ private theorem reflectProductComparison
     (isIso_homMk_iff_nonempty_invStruct tDisc).1 htDiscIso,
     hDiscBdry, hs'Mon, hsDiscMon, hUnitEq, hUnitEqDisc, hSMap, hTMap⟩
 
+section IncidentComparison
+
+open RelativeHomotopyDeltaComparison
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem incidentCharts
+    {X : SSet.{u + 1}} [X.Quasicategory]
+    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+    {σ : Edge.CompStruct f g h} {i : ℕ}
+    {τ : SphereTruncation (overcategoryVertex g) (i + 1)}
+    {P : BoundarySourceProduct (triangleEdgeInSlice σ) τ}
+    {υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) i}
+    (seq : RelativeHomotopySeq (triangleEdgeInSlice σ))
+    (s : Edge ((triangleBoundaryProjection σ).app _ (overcategoryVertex P.evaluation))
+      (triangleRawPullVertex σ seq (i + 1)))
+    (t : Edge ((triangleBoundaryProjection σ).app _ (overcategoryVertex υ.evaluation))
+      (triangleRawRelVertex σ seq i)) [IsIso (homMk s)] [IsIso (homMk t)] :
+    ∃ C : TriangleHemisphereCharts σ seq i P υ,
+      C.outgoing = homMk t ≫ triangleRawI σ seq i ∧
+      C.incoming ≫ homMk s = triangleRawJ σ seq (i + 1) := by
+  obtain ⟨_, s₀, t₀, C, _, _, hi, hj, _⟩ :=
+    triangleBoundaryEdge_compare_triangleRawδ_with_incident σ seq i τ P υ
+  let C' : TriangleHemisphereCharts σ seq i P υ :=
+    ⟨asIso (homMk s) ≪≫ s₀.symm ≪≫ C.source, asIso (homMk t) ≪≫ t₀.symm ≪≫ C.target⟩
+  refine ⟨C', ?_, ?_⟩
+  · have he : C'.outgoing = homMk t ≫ t₀.inv ≫ C.outgoing := by
+      simp only [C', TriangleHemisphereCharts.outgoing, Iso.trans_hom, asIso_hom,
+        Iso.symm_hom, Category.assoc]
+    rw [he, hi, Iso.inv_hom_id_assoc]
+  · have he : C'.incoming = C.incoming ≫ s₀.hom ≫ inv (homMk s) := by
+      simp only [C', TriangleHemisphereCharts.incoming, Iso.trans_inv, asIso_inv,
+        Iso.symm_inv, Category.assoc]
+    rw [he, Category.assoc, Category.assoc, IsIso.inv_hom_id, Category.comp_id, hj]
+
+variable {X : SSet.{u + 1}} [X.Quasicategory]
+  {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+  {σ : Edge.CompStruct f g h} {i : ℕ}
+  {τ : SphereTruncation (overcategoryVertex g) (i + 1)}
+  {P : BoundarySourceProduct (triangleEdgeInSlice σ) τ}
+  {υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) i}
+  {F : RelativeHomotopyBoundary.pointSlice X y ⟶ RelativeHomotopyBoundary.pointSlice X x}
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem reflectIncidentCharts
+    (B : OriginalTriangleBoundary σ τ P υ F) (L : RelativeHomotopyTriangleSequence σ)
+    (s : Edge ((triangleBoundaryProjection σ).app _ (overcategoryVertex P.evaluation))
+      (triangleRawPullVertex σ L.seq (i + 1)))
+    (t : Edge ((triangleBoundaryProjection σ).app _ (overcategoryVertex υ.evaluation))
+      (triangleRawRelVertex σ L.seq i))
+    (s' : Edge (F.app _ ((sphereSliceProjection g).app _ τ.object)) (L.pullObj (i + 1)).obj)
+    (t' : Edge ((triangleBoundaryProjection σ).app _ υ.object) (L.relObj i).obj)
+    [IsIso (homMk s)] [IsIso (homMk t)]
+    (hs' : homMk B.sourceUnit ≫ homMk s' = homMk s ≫ homMk (pullUnit L (i + 1)))
+    (ht' : homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
+      homMk t ≫ homMk (relativeUnit L i)) :
+    letI : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+      fullSubcategory_quasicategory _
+    ∃ (C : TriangleHemisphereCharts σ L.seq i P υ) (I₀ : Edge ((triangleBoundaryProjection σ).app _ υ.object) (L.compObj i).obj)
+      (J₀ : Edge (L.compObj (i + 1)).obj (F.app _ ((sphereSliceProjection g).app _ τ.object))),
+      homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk I₀ =
+        C.outgoing ≫ homMk (compositeUnit L i) ∧
+      homMk (compositeUnit L (i + 1)) ≫ homMk J₀ = C.incoming ≫ homMk B.sourceUnit ∧
+      homMk (discreteEdge I₀ (OriginalTriangleBoundary.targetTruncated σ υ) (L.isTruncatedObject_comp i)) =
+        homMk (discreteEdge t' (OriginalTriangleBoundary.targetTruncated σ υ) (L.isTruncatedObject_rel i)) ≫
+          homMk (discreteEdge (L.iMap i).edge (L.isTruncatedObject_rel i) (L.isTruncatedObject_comp i)) ∧
+      homMk (discreteEdge J₀ (L.isTruncatedObject_comp (i + 1)) B.sourceTruncated) ≫
+        homMk (discreteEdge s' B.sourceTruncated (L.isTruncatedObject_pull (i + 1))) =
+          homMk (discreteEdge (L.jMap (i + 1)).edge (L.isTruncatedObject_comp (i + 1))
+            (L.isTruncatedObject_pull (i + 1))) := by
+  let : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  obtain ⟨C, hi, hj⟩ := incidentCharts (P := P) (υ := υ) L.seq s t
+  obtain ⟨ri, hri⟩ := exists_edge_of_homotopyCategory_hom C.outgoing
+  obtain ⟨rj, hrj⟩ := exists_edge_of_homotopyCategory_hom C.incoming
+  obtain ⟨I, J, hI, hJ, hiD, hjD⟩ :=
+    B.exists_incidentMaps_compare_disc_of_raw L s t s' t' hs' ht' ri rj
+      (hri.trans hi) (by rw [hrj]; exact hj)
+  rw [hri] at hI
+  rw [hrj] at hJ
+  exact ⟨C, I, J, hI, hJ, hiD, hjD⟩
+
+end IncidentComparison
+
 end RelativeHomotopyActionReconciliation
 
 end
