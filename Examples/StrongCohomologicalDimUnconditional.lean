@@ -10,9 +10,12 @@ import HigherToposTheory.Chapter7.StrongCohomologicalDimUnconditional
 1. On `spaces.{0}` the right-hand sides of the comparisons at `n = 0` and `n = 2` hold, and the
    condition of Theorem 7.2.2.29 follows at `n = 2` from cohomological dimension `≤ 2` alone. No
    separate proof of `GerbeObstructionClasses` for spaces is used.
-2. On the slice `spaces.{0}_{/B A₅}` the `n = 0` comparison separates its clauses. The universal
-   `A₅`-torsor is a `0`-gerbe without a global section, so the gerbe clause fails and the condition
-   of Theorem 7.2.2.29 fails at `n = 0`.
+2. The slice `spaces.{0}_{/B A₅}` is a negative witness for the `0`-gerbe clause of the `n = 0`
+   comparison. The universal `A₅`-torsor is a `0`-gerbe without a global section, so that clause
+   fails, the conjunction on the right-hand side fails, and the condition of Theorem 7.2.2.29
+   fails at `n = 0`. This does not show that the `0`-gerbe clause is independent of the
+   cohomological dimension clause, which quantifies over all coefficient objects and is not
+   proved to hold or to fail on this slice, and it says nothing about the `1`-gerbe clause.
 -/
 
 open CategoryTheory MonoidalCategory SSet
@@ -81,7 +84,8 @@ private instance : Limits.HasFiniteProducts (discreteObjectsCategory sliceBA5) :
   isInfinityTopos_sliceBA5.connectivityAmbient.hasFiniteProducts_discreteObjectsCategory
 
 /-- In `spaces_{/B A₅}` the `0`-gerbe clause of the `n = 0` comparison fails, so the conjunction
-on its right-hand side fails and some `0`-connective truncated object has no global section. -/
+on its right-hand side fails and some `0`-connective truncated object has no global section. The
+other two clauses are not decided here. -/
 example :
     ¬ (∀ x : sliceBA5 _⦋0⦌, IsGerbe 0 x → Nonempty (Edge sliceFinal x)) ∧
       ¬ ((∀ x : sliceBA5 _⦋0⦌, IsGerbe 0 x → Nonempty (Edge sliceFinal x)) ∧
