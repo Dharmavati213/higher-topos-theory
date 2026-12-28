@@ -3703,26 +3703,42 @@ private theorem exists_grpObj_pullObj_one_eq_mulAct2 (hX : IsInfinityTopos.{u, u
   · let : GrpObj (HomotopyCategory.mk (S.pullObj 1).obj) := grpG
     rw [hRawMul, Category.assoc, hτGMon.mul_hom, lift_map_assoc]
 
+private def pullAct2LimitCone (hX : IsInfinityTopos.{u, u + 1} X) (f : Edge x y) :
+    EdgeLimitCone f (arrowShapeProj (SSet.const act2BaseVertex : (Δ[0] : SSet.{u + 1}) ⟶ act2Base)) := by
+  let _ := finite_pullAct2Shape.{u + 1}
+  let π := arrowShapeProj (SSet.const act2BaseVertex.{u + 1} :
+    (Δ[0] : SSet.{u + 1}) ⟶ act2Base.{u + 1})
+  exact Classical.choice (show Nonempty (EdgeLimitCone f π) from by
+    obtain ⟨q, hq, hl⟩ := hX.connectivityAmbient.exists_isLimitDiagram _ (edgeDiagram f π)
+    exact ⟨⟨q, hq, hl⟩⟩)
+
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 2000000 in
-/-- **Main theorem — Group multiplication compatibility for the degree-0 action in every ∞-topos
-(HTT Remark 6.5.1.5):**
-For every morphism `f : Edge x y` in an ∞-topos `X` and every realization
-`S : RelativeHomotopySeq f` in `E := pointSlice X x`, there exists a full
-`PointedDegreeZeroGroupAction (S.δMap 0) (S.iMap 0)` equipping `G = f^* π₁(y)` with its canonical
-group object structure (unit `G.point`, compatible with `sphereEvaluationGrpObj`), proving the
-right-action multiplication law `act(g₁ * g₂, x) = act(g₂, act(g₁, x))` alongside the unit law,
-`δ₁`-compatibility, `i₀`-invariance, and orbit exactness — and therefore yielding the exact
-left-action associativity law `(g₁ * g₂) · x = g₁ · (g₂ · x)` (`left_mul_law`) on
-`leftActHom := (ι[G] ▷ F) ≫ actHom`. -/
-theorem exists_pointedDegreeZeroGroupAction_of_edge_infinityTopos {X : SSet.{u + 1}}
+/-- Parameterized form of `exists_pointedDegreeZeroGroupAction_of_edge_infinityTopos` retaining
+exact equality `A.grpObj = grpG` for any `grpG` satisfying `hUnitG` and `hMulAct2`. -/
+private theorem exists_pointedDegreeZeroGroupAction_of_grpObj {X : SSet.{u + 1}}
     [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
     {x y : X _⦋0⦌} {f : Edge x y} (S : RelativeHomotopySeq f)
     [CartesianMonoidalCategory
-      (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory] :
-    letI : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
-      quasicategory_simplicialOvercategory _
-    Nonempty (PointedDegreeZeroGroupAction (S.δMap 0) (S.iMap 0)) := by
+      (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory]
+    (grpG : GrpObj (HomotopyCategory.mk (S.pullObj 1).obj))
+    (hUnitG : letI := grpG
+      homMk (S.pullObj 1).point = toUnit _ ≫ η[HomotopyCategory.mk (S.pullObj 1).obj])
+    (cPullAct2 : EdgeLimitCone f (arrowShapeProj (SSet.const act2BaseVertex)))
+    (hMulAct2 :
+      letI := grpG
+      cPullAct2.res (S.cones.pull 1) pullToPullAct2_12 (arrowShapeMap_proj _ _ _)
+          pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+          (arrowShapeMap_base_id _ _ _) ≫ homMk (S.pullTrunc 1).truncEdge =
+        lift
+          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_1 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _) ≫ homMk (S.pullTrunc 1).truncEdge)
+          (cPullAct2.res (S.cones.pull 1) pullToPullAct2_2 (arrowShapeMap_proj _ _ _)
+            pullAct2Base pullAct2Base_proj (pullBase 1) (pullBase_proj 1)
+            (arrowShapeMap_base_id _ _ _) ≫ homMk (S.pullTrunc 1).truncEdge) ≫
+          μ[HomotopyCategory.mk (S.pullObj 1).obj]) :
+    ∃ A : PointedDegreeZeroGroupAction (S.δMap 0) (S.iMap 0), A.grpObj = grpG := by
   let : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
     quasicategory_simplicialOvercategory _
   have hE : IsInfinityTopos.{u, u + 1}
@@ -3761,13 +3777,9 @@ theorem exists_pointedDegreeZeroGroupAction_of_edge_infinityTopos {X : SSet.{u +
   let cBigon : EdgeLimitCone f (arrowShapeProj (SSet.const bigonVertex.{u + 1} :
       (Δ[0] : SSet.{u + 1}) ⟶ bigonShape.{u + 1})) :=
     let _ := finite_bigonPullShape.{u + 1}; (mkCone _).some
-  let cPullAct2 : EdgeLimitCone f (arrowShapeProj (SSet.const act2BaseVertex.{u + 1} :
-      (Δ[0] : SSet.{u + 1}) ⟶ act2Base.{u + 1})) :=
-    let _ := finite_pullAct2Shape.{u + 1}; (mkCone _).some
   let cAct2 : EdgeLimitCone f (arrowShapeProj (equatorUpper.{u + 1} 0 ≫ act2Inr.{u + 1})) :=
     let _ := finite_act2Shape.{u + 1}; (mkCone _).some
-  -- Step 2: Obtain canonical `grpG` on `G = S.pullObj 1` satisfying `unit_eq` and `hMulAct2`!
-  obtain ⟨grpG, hUnitG, hMulAct2⟩ := exists_grpObj_pullObj_one_eq_mulAct2 hX S cPullAct2
+  -- Step 2: Use the specified group structure for the multiplication law.
   let : GrpObj (HomotopyCategory.mk G.obj) := grpG
   -- Step 3: Canonical isos `isoHemiLow`, `isoHemiTgt`, `isoBigon`, and finality of `cLowPt`, `cUpPt`.
   have hProjLow : hemiLowToFibArrow ≫
@@ -4486,7 +4498,7 @@ theorem exists_pointedDegreeZeroGroupAction_of_edge_infinityTopos {X : SSet.{u +
     rw [edgeConeResMap_comp, edgeConeResMap_comp]
     exact edgeConeResMap_congr f _ _ _ _ _ hemiTgtToAct_comp_actToAct2_12 _ _ _ _ _ _ _ _
   -- Step 8: Assemble `PointedDegreeZeroGroupAction (S.δMap 0) (S.iMap 0)`!
-  exact Nonempty.intro
+  exact ⟨
     { action :=
         { prodObj := prodObj
           prG := prG
@@ -4515,7 +4527,32 @@ theorem exists_pointedDegreeZeroGroupAction_of_edge_infinityTopos {X : SSet.{u +
       prodIso := prodIso
       prodIso_fst := lift_fst _ _
       prodIso_snd := lift_snd _ _
-      right_mul_law := hRightMul }
+      right_mul_law := hRightMul }, rfl⟩
+
+/-- **Main theorem — Group multiplication compatibility for the degree-0 action in every ∞-topos
+(HTT Remark 6.5.1.5):**
+For every morphism `f : Edge x y` in an ∞-topos `X` and every realization
+`S : RelativeHomotopySeq f` in `E := pointSlice X x`, there exists a full
+`PointedDegreeZeroGroupAction (S.δMap 0) (S.iMap 0)` equipping `G = f^* π₁(y)` with its canonical
+group object structure (unit `G.point`, compatible with `sphereEvaluationGrpObj`), proving the
+right-action multiplication law `act(g₁ * g₂, x) = act(g₂, act(g₁, x))` alongside the unit law,
+`δ₁`-compatibility, `i₀`-invariance, and orbit exactness — and therefore yielding the exact
+left-action associativity law `(g₁ * g₂) · x = g₁ · (g₂ · x)` (`left_mul_law`) on
+`leftActHom := (ι[G] ▷ F) ≫ actHom`. -/
+theorem exists_pointedDegreeZeroGroupAction_of_edge_infinityTopos {X : SSet.{u + 1}}
+    [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    {x y : X _⦋0⦌} {f : Edge x y} (S : RelativeHomotopySeq f)
+    [CartesianMonoidalCategory
+      (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).HomotopyCategory] :
+    letI : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+      quasicategory_simplicialOvercategory _
+    Nonempty (PointedDegreeZeroGroupAction (S.δMap 0) (S.iMap 0)) := by
+  let : (simplicialOvercategory (SSet.const x : (Δ[0] : SSet.{u + 1}) ⟶ X)).Quasicategory :=
+    quasicategory_simplicialOvercategory _
+  let c := pullAct2LimitCone hX f
+  obtain ⟨G, hUnit, hMul⟩ := exists_grpObj_pullObj_one_eq_mulAct2 hX S c
+  obtain ⟨A, _⟩ := exists_pointedDegreeZeroGroupAction_of_grpObj hX S G hUnit c hMul
+  exact ⟨A⟩
 
 /-- **Ordinary-topos (`Disc(X_{/x})`) degree-0 group action with multiplication compatibility
 and orbit exactness** in every ∞-topos `X` (HTT Remark 6.5.1.5). -/
