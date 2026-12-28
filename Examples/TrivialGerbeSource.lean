@@ -13,7 +13,7 @@ open CategoryTheory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory HigherToposTheory.AbelianSheafCohomology
 open HigherToposTheory.BandedGerbeBaseChange HigherToposTheory.BandedGerbeCompatibility HigherToposTheory.BandedGerbeLemma72225 HigherToposTheory.GerbeCohomologyClassification
 open HigherToposTheory.LowDegreeNonabelianCohomologyDim HigherToposTheory.RelativeBandFunctor
-open HigherToposTheory.BandedGerbeFixedBandBridge
+open HigherToposTheory.BandedGerbeArrowInvariance HigherToposTheory.BandedGerbeFixedBandBridge
 open HigherToposTheory.BandedGerbeLemma HigherToposTheory.UndercategoryMappingFiber
 open HigherToposTheory.BandedGerbeMappingEquivalence HigherToposTheory.BandedGerbeMappingSpaces
 open HigherToposTheory.Examples.EilenbergMacLaneObjects
@@ -345,6 +345,66 @@ theorem witness_trivialOneGerbeComparison_over_B2 (g₀ : (unbandedGerbes spaces
     ?_, hMark, hν,
     fun c ↦ ⟨(hP c).mp, (hP c).mpr⟩, e, H, H.h₀, H.h₁, he⟩
   rw [hf_A, sectionArrow, ← Category.assoc, hα₁, SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+
+set_option maxHeartbeats 1800000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Both ends can be built from the discrete group ℤ/2. The source base is nonfinal
+and the target is the trivial gerbe over a point. -/
+theorem witness_trivialOneGerbeComparison_to_point :
+    let hX := isInfinityTopos_spaces.{0}
+    let A := HomotopyCategory.objEquiv twoCoefficients.X
+    let χ := relativeCircleMarkingClassifier hX
+    let ι := bandedGerbesIncl 1 χ (Over.forget (HomotopyCategory.mk A.val))
+    ∃ (a b : (relativeCircleMarks hX (HomotopyCategory.mk A.val)) _⦋0⦌),
+      (arrowEndpoint spaces.{0} 1).app (op ⦋0⦌) (ι.app (op ⦋0⦌) a) = xB2 ∧
+      ¬ IsFinal spaces.{0} xB2 ∧
+      IsFinal spaces.{0} ((arrowEndpoint spaces.{0} 1).app (op ⦋0⦌) (ι.app (op ⦋0⦌) b)) ∧
+      ∃ e : leftMappingSpace a b ⟶ leftMappingSpace xB2
+          ((arrowEndpoint spaces.{0} 0).app (op ⦋0⦌) (ι.app (op ⦋0⦌) b)),
+        HasSimplicialHomotopyInverse e := by
+  intro hX A χ ι
+  obtain ⟨Y, hY⟩ : ∃ Y, IsFinal spaces.{0} Y := ⟨_, isFinal_pt⟩
+  let := discSliceCart hX Y
+  let := discSliceBraided hX Y
+  let eA : twoCoefficients.X ≅ HomotopyCategory.mk A := Iso.refl _
+  obtain ⟨π, adjπ, -⟩ := hX.exists_geometricMorphism_slice Y
+  obtain ⟨qY, hqY, hlimY, πY₁, πY₂, hY₁, hY₂⟩ := exists_binaryProductCone hX Y A.val
+  let A_Y := constantSliceTruncatedVertex π adjπ A hqY hlimY hY₁ hY₂
+  have hAY := constantSliceTruncatedVertex_val π adjπ A hqY hlimY hY₁ hY₂
+  obtain ⟨qK, hqK, hlimK, _, _, h₁, h₂⟩ :=
+    exists_binaryProductCone hX Y (abelianEMTarget hX 1 twoCoefficients)
+  obtain ⟨g₀, hbase, β, hβ₀, -, hu, -, ⟨D⟩, -⟩ :=
+    exists_trivialGerbeProductBanding_succ hX 0 Y A twoCoefficients eA π adjπ
+      hqY hlimY hY₁ hY₂ A_Y hAY hqK hlimK h₁ h₂
+  subst Y
+  let Y := (unbandedGerbesTarget spaces.{0} 1).app (op ⦋0⦌) g₀
+  let : (sliceAt spaces.{0} Y).Quasicategory := quasicategory_simplicialOvercategory _
+  let := sliceHomotopyCart hX Y
+  let := grpObjOfDiscreteIso hX A twoCoefficients.toGrp eA
+  let : GrpObj (HomotopyCategory.mk A_Y.val) := hAY.symm ▸ constantSliceGrpObj hqY hlimY hY₁ hY₂
+  change unbandedGerbeSliceVertex g₀ = SSet.yonedaEquiv (targetPoint ≫ β) at hu
+  obtain ⟨q, hq, hl, p, r, hp, hr⟩ :=
+    exists_binaryProductCone π.sourceTopos (SSet.yonedaEquiv (targetPoint ≫ β)) A_Y.val
+  let band := gerbeBandingCastGrp π.sourceTopos
+    (grpObjOfDiscreteIso_constantSlice_eq hX π adjπ A twoCoefficients eA hqY hlimY hY₁ hY₂ A_Y hAY)
+    (canonicalGerbeBandingOfPointIso π.sourceTopos 0
+      (by rw [hβ₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id Y)
+      (hu ▸ isGerbe_unbandedGerbeSliceVertex hX g₀) A_Y (commGrpInverseImage π twoCoefficients)
+      (constantSliceDiscreteIso π adjπ A twoCoefficients eA hqY hlimY hY₁ hY₂ A_Y hAY)
+      hq hl hp hr (edgeOfArrowShape β) D.sphere D.pullback D.iso D.isMonHom)
+  have hq' : simplicialJoinInr _ _ ≫ q =
+      coprod.desc (SSet.const (unbandedGerbeSliceVertex g₀)) (SSet.const A_Y.val) := by
+    rw [hu]; exact hq
+  obtain ⟨hn, _, _, _, _, a, b, _, hb, _, _, _, _, _, ha, _, _, _, e, _, _, _, he⟩ :=
+    witness_trivialOneGerbeComparison_over_B2 g₀ hqY hlimY hY₁ hY₂ A_Y hAY
+      hq' hl (πgY₁ := p.ofEq rfl hu.symm) (by exact hp) hr (band.castBase hu.symm hq')
+  refine ⟨a, b, ?_, hn, ?_, ?_⟩
+  · rw [ha]
+    exact overcategoryArrow_app_arrowEndpoint_one _ _
+  · rw [hb, overcategoryArrow_app_arrowEndpoint_one]
+    exact hY
+  · rw [hb]
+    exact ⟨e, he⟩
 
 end MarkedComparison
 
