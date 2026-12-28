@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter3.EnrichedModel.CompatibleEnlargementStability
+public import HigherToposTheory.Chapter3.EnrichedModel.ChangeBaseLiftWeakEquivalences
 
 /-!
 # Reflection of enriched cofibrations and trivial cofibrations under compatible enlargements
@@ -40,6 +41,7 @@ This module completes the enriched model-class reflection interface for `changeB
 
 open CategoryTheory Limits MonoidalCategory CartesianMonoidalCategory HomotopicalAlgebra
   MorphismProperty
+open LeanFormalizations.Quasicategories (enrichedFunctorTransport)
 
 namespace HigherToposTheory.EnrichedModel
 
@@ -48,6 +50,96 @@ noncomputable section
 universe w v u u'
 
 attribute [local instance] enrichedCategory
+
+section CofibrationReflection
+
+variable {V : Type u} {W : Type u'} [Category.{w} V] [Category.{max w v} W]
+  [MonoidalCategory V] [MonoidalCategory W] [ModelCategory V] [ModelCategory W]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorLeft X)]
+  [∀ X : V, PreservesColimit (Functor.empty.{0} V) (tensorRight X)]
+  [∀ X : W, PreservesColimit (Functor.empty.{0} W) (tensorLeft X)]
+  [∀ X : W, PreservesColimit (Functor.empty.{0} W) (tensorRight X)]
+  (J : V ⥤ W) [J.Monoidal]
+
+/-- The enriched cell tests are preserved when change of base preserves base trivial fibrations. -/
+theorem enrichedCells_rlp_changeBaseLift
+    (hJ : trivialFibrations V ≤ (trivialFibrations W).inverseImage J)
+    {C D : EnrichedCat.{w, u, w} V} {p : C ⟶ D} (hp : (enrichedCells V).rlp p) :
+    (enrichedCells W).rlp ((changeBaseLift.{w, v} J).map p) := by
+  obtain ⟨hs, hh⟩ := (enrichedCells_rlp_iff p).1 hp
+  refine (enrichedCells_rlp_iff _).2 ⟨?_, fun ⟨x⟩ ⟨y⟩ ↦ hJ _ (hh x y)⟩
+  rintro ⟨y⟩
+  obtain ⟨x, hx⟩ := hs y
+  exact ⟨ULift.up x, congrArg ULift.up hx⟩
+
+/-- A fully faithful change of enrichment reflects cofibrations if it preserves base
+trivial fibrations. The two cofibration classes are defined by the enriched cell tests. -/
+theorem enrichedCofibrations_of_changeBaseLift
+    (hL : (changeBaseLift.{w, v} J).FullyFaithful)
+    (hJ : trivialFibrations V ≤ (trivialFibrations W).inverseImage J)
+    {A B : EnrichedCat.{w, u, w} V} {i : A ⟶ B}
+    (hi : enrichedCofibrations W ((changeBaseLift.{w, v} J).map i)) :
+    enrichedCofibrations V i := by
+  let L := changeBaseLift.{w, v} J
+  intro X Y p hp
+  have hlift := hi (L.map p) (enrichedCells_rlp_changeBaseLift J hJ hp)
+  constructor
+  intro f g sq
+  obtain ⟨m⟩ := (hlift.sq_hasLift (L.map_commSq sq)).exists_lift
+  exact CommSq.HasLift.mk' ⟨hL.preimage m.l,
+    hL.map_injective (by rw [L.map_comp, hL.map_preimage]; exact m.fac_left),
+    hL.map_injective (by rw [L.map_comp, hL.map_preimage]; exact m.fac_right)⟩
+
+end CofibrationReflection
+
+section WeakEquivalenceReflection
+
+variable {V : Type u} {W : Type u'} [Category.{w} V] [Category.{max w v} W]
+  [MonoidalCategory V] [MonoidalCategory W] [ModelCategory V] [ModelCategory W]
+  [(weakEquivalences V).IsMonoidal] [(weakEquivalences W).IsMonoidal]
+  (J : V ⥤ W) [J.Monoidal]
+  (hJ : ∀ {X Y : V} (f : X ⟶ Y), WeakEquivalence f → WeakEquivalence (J.map f))
+
+set_option backward.isDefEq.respectTransparency false in
+/-- A fully faithful comparison on the localized bases reflects the localized
+isomorphism witnesses. Together with reflection on the base Hom maps this gives
+reflection of native enriched weak equivalences on the original enriched arrows. -/
+theorem enrichedWeakEquivalences_of_changeBaseLift
+    (hL : ∀ X Y : V, Function.Bijective
+      (fun g : (homotopyBase V).obj X ⟶ (homotopyBase V).obj Y ↦
+        (localizedBaseChangeOfWeakEquivalences J hJ).map g))
+    (hReflect : (weakEquivalences W).inverseImage J ≤ weakEquivalences V)
+    {C D : EnrichedCat.{w, u, w} V} {f : C ⟶ D}
+    (hf : enrichedWeakEquivalences W ((changeBaseLift.{w, v} J).map f)) :
+    enrichedWeakEquivalences V f := by
+  let L := localizedBaseChangeOfWeakEquivalences J hJ
+  have hL' : Nonempty L.FullyFaithful :=
+    (Functor.FullyFaithful.nonempty_iff_map_bijective L).2 (by
+      intro X Y
+      obtain ⟨X, rfl⟩ := (Localization.Construction.objEquiv (weakEquivalences V)).surjective X
+      obtain ⟨Y, rfl⟩ := (Localization.Construction.objEquiv (weakEquivalences V)).surjective Y
+      exact hL X Y)
+  let e := localizedBaseChangeOfWeakEquivalencesIso J hJ
+  let compare := successiveChangeComparison (homotopyBase V) D L (J ⋙ homotopyBase W) e.hom
+  let hD : (localizedUnderlyingChangeBase J hJ D).FullyFaithful :=
+    (underlyingChangeBaseFullyFaithful L (TransportEnrichment (homotopyBase V) D) hL'.some).comp
+      ((underlyingFullyFaithful compare (fun x y ↦ by
+        change IsIso (e.hom.app ((show D from x) ⟶[V] (show D from y)))
+        infer_instance)).comp
+        (underlyingFullyFaithful (transportComp J D (homotopyBase W)) (fun _ _ ↦ by
+          change IsIso (𝟙 _)
+          infer_instance)))
+  have hf' : IsEnrichedWeakEquivalence (homotopyBase W) (weakEquivalences W)
+      (enrichedFunctorTransport J f) :=
+    (isEnrichedWeakEquivalence_objectULift_iff.{max w v, _, u', _, w, w, v, v}
+      (homotopyBase W) (weakEquivalences W) (enrichedFunctorTransport J f)).1
+      ⟨fun x y ↦ (weakEquivalence_iff _).1 (hf.1 x y), hf.2⟩
+  refine ⟨fun x y ↦ (weakEquivalence_iff _).2 (hReflect _ (hf'.1 x y)), ⟨fun y ↦ ?_⟩⟩
+  obtain ⟨x, ⟨i⟩⟩ := hf'.2.mem_essImage ((localizedUnderlyingChangeBase J hJ D).obj y)
+  let x₀ : homotopyCategory (homotopyBase V) C := x
+  exact ⟨x₀, ⟨hD.preimageIso ((localizedUnderlyingChangeBase_naturality J hJ f).app x₀ ≪≫ i)⟩⟩
+
+end WeakEquivalenceReflection
 
 private theorem trivialFibrations_enrichedCat_iff
     {V : Type u} [Category.{w} V] [MonoidalCategory V] [SymmetricCategory V] [ModelCategory V]
@@ -86,20 +178,15 @@ theorem enrichedCells_rlp_changeBaseLift_iff
     {C D : EnrichedCat.{w, u, w} S} (p : C ⟶ D) :
     (enrichedCells S').rlp ((changeBaseLift.{w, v} J).map p) ↔
       (enrichedCells S).rlp p := by
-  rw [enrichedCells_rlp_iff, enrichedCells_rlp_iff]
-  refine and_congr ?_ ?_
-  · constructor
-    · intro hsurj y
-      obtain ⟨⟨x⟩, hx⟩ := hsurj (ULift.up y)
-      exact ⟨x, congrArg ULift.down hx⟩
-    · intro hsurj ⟨y⟩
-      obtain ⟨x, hx⟩ := hsurj y
-      exact ⟨ULift.up x, congrArg ULift.up hx⟩
-  · constructor
-    · intro hhom x y
-      exact (h.trivialFibrations_map_iff (p.map x y)).1 (hhom (ULift.up x) (ULift.up y))
-    · intro hhom ⟨x⟩ ⟨y⟩
-      exact (h.trivialFibrations_map_iff (p.map x y)).2 (hhom x y)
+  refine ⟨?_, enrichedCells_rlp_changeBaseLift J
+    (fun _ _ f hf ↦ (h.trivialFibrations_map_iff f).2 hf)⟩
+  intro hp
+  obtain ⟨hs, hh⟩ := (enrichedCells_rlp_iff _).1 hp
+  refine (enrichedCells_rlp_iff p).2 ⟨?_, fun x y ↦
+    (h.trivialFibrations_map_iff (p.map x y)).1 (hh (ULift.up x) (ULift.up y))⟩
+  intro y
+  obtain ⟨⟨x⟩, hx⟩ := hs (ULift.up y)
+  exact ⟨x, congrArg ULift.down hx⟩
 
 /-! ### Part 2: Reflection (and iff) of enriched cofibrations -/
 
@@ -112,20 +199,8 @@ theorem cofibrations_of_changeBaseLift
     enrichedCofibrations S i := by
   have := hS.isLocallyPresentable
   have := hS'.isLocallyPresentable
-  let L := changeBaseLift.{w, v} J
-  let ff := fullyFaithful_changeBaseLift J h.core.fullyFaithful
-  intro X Y p hp
-  have hp' : (enrichedCells S').rlp (L.map p) :=
-    (h.enrichedCells_rlp_changeBaseLift_iff p).2 hp
-  have hlift : HasLiftingProperty (L.map i) (L.map p) := hi (L.map p) hp'
-  constructor
-  intro f g sq
-  let sq' : CommSq (L.map f) (L.map i) (L.map p) (L.map g) :=
-    ⟨by rw [← L.map_comp, ← L.map_comp, sq.w]⟩
-  obtain ⟨m⟩ := (hlift.sq_hasLift sq').exists_lift
-  refine CommSq.HasLift.mk' ⟨ff.preimage m.l,
-    ff.map_injective (by rw [L.map_comp, ff.map_preimage]; exact m.fac_left),
-    ff.map_injective (by rw [L.map_comp, ff.map_preimage]; exact m.fac_right)⟩
+  exact enrichedCofibrations_of_changeBaseLift J (fullyFaithful_changeBaseLift J h.core.fullyFaithful)
+    (fun _ _ f hf ↦ (h.trivialFibrations_map_iff f).2 hf) hi
 
 /-- Under a compatible same-model enlargement, `changeBaseLift J` preserves and reflects
 enriched cofibrations. -/

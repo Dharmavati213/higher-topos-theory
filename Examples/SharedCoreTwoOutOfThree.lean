@@ -1,6 +1,8 @@
 module
 
 import HigherToposTheory.Chapter3.EnrichedModel.SharedCoreFilteredDiagramDescent
+import HigherToposTheory.Chapter3.EnrichedModel.NativeEnrichedTrivialCofibrationReflection
+import HigherToposTheory.Chapter3.EnrichedModel.TrivialExcellentModelCategory
 import HigherToposTheory.Chapter1.TrivialModelStructure
 import Mathlib.CategoryTheory.Presentable.Type
 
@@ -199,5 +201,70 @@ example :
   core.imageModelStructure_weakEquivalences_filtered uncountableRank (Order.le_succ κ)
     genPair gen_small gen_left_uncountable gen_right_uncountable gen_trivialFibrations
     gen_fibrations source_filtered
+
+section NativeReflection
+
+noncomputable section
+
+open CategoryTheory.Limits MonoidalCategory
+open HigherToposTheory.PresentableUniverseCartesian
+open HigherToposTheory.PresentableUniverseCartesianColimits
+
+attribute [local instance] enrichedCategory
+
+local instance : (weakEquivalences (Type 0)).IsMonoidal :=
+  weakEquivalences_isMonoidal_trivial (Type 0)
+
+local instance : CartesianMonoidalCategory Enlarged :=
+  cartesianMonoidalCategory_continuousPresheaves.{0, 0} (Type 0) κ
+
+local instance : BraidedCategory Enlarged :=
+  braidedCategory_continuousPresheaves.{0, 0} (Type 0) κ
+
+private abbrev sourceExcellent := isExcellentModelCategory_trivial (Type 0)
+
+local instance (X : Type 0) : PreservesColimit (Functor.empty.{0} (Type 0)) (tensorLeft X) :=
+  have := sourceExcellent.preservesColimits_tensorLeft X
+  inferInstance
+
+local instance (X : Type 0) : PreservesColimit (Functor.empty.{0} (Type 0)) (tensorRight X) :=
+  have := sourceExcellent.preservesColimits_tensorRight X
+  inferInstance
+
+private abbrev NativeEnriched := EnrichedCat.{1, 2, 1} Enlarged
+private noncomputable abbrev continuousComparison := toContinuousPresheaves.{0, 1} (Type 0) κ
+
+private theorem actualMonoidal : letI := actualModel; (weakEquivalences Enlarged).IsMonoidal :=
+  imageModelStructure_weakEquivalences_isMonoidal.{0, 1, 0} κ source_filtered
+    sourceExcellent.preservesColimits_tensorLeft κ le_rfl genPair gen_small gen_left gen_right
+    gen_trivialFibrations gen_fibrations
+
+/-- The image of the empty-to-point arrow in the actual Type enlargement cannot be a
+native trivial cofibration. In the original localized category there is no source object
+to witness essential surjectivity. -/
+example (native : ModelCategory NativeEnriched)
+    (hCof : letI := actualModel
+      letI := preservesColimit_empty_tensorLeft.{0, 0} (Type 0) κ sourceExcellent.preservesColimits_tensorLeft
+      letI := preservesColimit_empty_tensorRight.{0, 0} (Type 0) κ sourceExcellent.preservesColimits_tensorLeft
+      letI := native
+      cofibrations NativeEnriched = enrichedCofibrations Enlarged)
+    (hWeak : letI := actualModel; letI := actualMonoidal; letI := native
+      weakEquivalences NativeEnriched = enrichedWeakEquivalences Enlarged) :
+    letI := native
+    ¬ trivialCofibrations NativeEnriched
+      ((changeBaseLift.{0, 1} continuousComparison).map (addObject (Type 0))) := by
+  intro hf
+  have hold := sourceExcellent.reflects_nativeEnrichedTrivialCofibrations_continuousPresheaves.{0, 0, 1}
+    κ κ le_rfl genPair gen_small gen_left gen_right gen_trivialFibrations gen_fibrations
+    native hCof hWeak (addObject (Type 0)) hf
+  have hWeakOld : enrichedWeakEquivalences (Type 0) (addObject (Type 0)) :=
+    sourceExcellent.enrichedModel_weakEquivalences ▸ hold.2
+  obtain ⟨x, _⟩ := hWeakOld.2.mem_essImage
+    (homotopyObject (homotopyBase (Type 0)) (C := EnrichedModel.point (Type 0)) PUnit.unit)
+  exact PEmpty.elim (show PEmpty from x)
+
+end
+
+end NativeReflection
 
 end HigherToposTheory.Examples.SharedCoreTwoOutOfThree

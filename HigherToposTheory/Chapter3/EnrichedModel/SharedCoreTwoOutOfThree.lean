@@ -274,18 +274,19 @@ def imageWeakEquivalences (κ : Cardinal.{w}) [Fact κ.IsRegular] (hκ : h.rank 
   letI := h.imageGenerators_isCardinalForSmallObjectArgument κ hκ J hJ hleft
   fun _ _ f ↦ (imageGenerators F I).rlp (πObj (imageGenerators F J) (Cardinal.lift.{v, w} κ) f)
 
-/-- The actual image factorization tests satisfy the three model-recognition
-conditions. The two types of generators are indexed by `true` for cofibrations
-and `false` for trivial cofibrations. -/
-theorem imageWeakEquivalences_modelTests [ModelCategory C]
+private theorem imageWeakEquivalences_modelTests_and_presentation [ModelCategory C]
     (κ : Cardinal.{w}) [Fact κ.IsRegular] (hκ : h.rank ≤ κ)
     (G : Bool → MorphismProperty C) (hG : ∀ b, Small.{w} (G b).toSet)
     (hleft : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.left κ)
     (hright : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.right κ)
     (hI : (G true).rlp = trivialFibrations C) (hJ : (G false).rlp = fibrations C) :
     let W := h.imageWeakEquivalences κ hκ (G true) (G false) (hG false) (hleft false)
-    W.HasTwoOutOfThreeProperty ∧ (imageGenerators F (G false)).rlp.llp ≤ W ∧
-      (imageGenerators F (G false)).rlp ⊓ W = (imageGenerators F (G true)).rlp := by
+    (W.HasTwoOutOfThreeProperty ∧ (imageGenerators F (G false)).rlp.llp ≤ W ∧
+      (imageGenerators F (G false)).rlp ⊓ W = (imageGenerators F (G true)).rlp) ∧
+    ∀ f : Arrow D, W f.hom →
+      ∃ (K : Type (max w v)) (_ : PartialOrder K) (_ : CategoryTheory.IsFiltered K),
+        (show ObjectProperty (Arrow D) from fun a ↦ ∃ g : Arrow C, weakEquivalences C g.hom ∧
+          Nonempty (F.mapArrow.obj g ≅ a)).colimitsOfShape K f := by
   let κ' := Cardinal.lift.{v, w} κ
   have : Fact κ'.IsRegular := ⟨Cardinal.IsRegular.lift Fact.out⟩
   let := cardinalIterationOrderBot κ'
@@ -372,7 +373,7 @@ theorem imageWeakEquivalences_modelTests [ModelCategory C]
       (hG false) (hleft false) f).symm
   have hindex : HasCardinalLT (Shrink.{max w v} (G' true).toSet) μ' :=
     (hasCardinalLT_iff_of_equiv e μ').1 (hsize true)
-  refine ⟨?_, ?_, ?_⟩
+  refine ⟨⟨?_, ?_, ?_⟩, ?_⟩
   · apply ModelTestPairs.twoOutOfThree_of_presentablePairs A B α hsharp hindex hB W hW
     intro p hp
     have : IsCardinalAccessibleCategory D μ' := hsharp.isCardinalAccessibleCategory D
@@ -528,6 +529,44 @@ theorem imageWeakEquivalences_modelTests [ModelCategory C]
         (fun g hg ht ↦ (hcompact g hg).2 ((direct true g).2 ht)) f ((direct true f).1 hf)
     exact le_antisymm (fun _ _ f hf ↦ hPQ (CategoryTheory.Arrow.mk f) hf)
       (fun _ _ f hf ↦ hQP (CategoryTheory.Arrow.mk f) hf)
+  · intro f hf
+    obtain ⟨K, hK, hKμ, ⟨p⟩⟩ :=
+      exists_small_surjectivity_presentation A B α hsharp hindex hB ((hW f).1 hf)
+    refine ⟨K, hK, isFiltered_of_isCardinalFiltered K μ', ⟨p.ofLE ?_⟩⟩
+    intro a ha
+    have : IsCardinalPresentable a μ' := ha.1
+    obtain ⟨g, _, ⟨iso⟩⟩ :=
+      h.mem_essImage_mapArrow_of_isCardinalPresentable μ (hκ.trans hκμ) a
+    exact ⟨g, (hsource g.hom).1 ((W.arrow_iso_iff iso).2 ((hW a).2 ha.2)), ⟨iso⟩⟩
+
+/-- The actual image factorization tests satisfy the three model-recognition
+conditions. The two types of generators are indexed by `true` for cofibrations
+and `false` for trivial cofibrations. -/
+theorem imageWeakEquivalences_modelTests [ModelCategory C]
+    (κ : Cardinal.{w}) [Fact κ.IsRegular] (hκ : h.rank ≤ κ)
+    (G : Bool → MorphismProperty C) (hG : ∀ b, Small.{w} (G b).toSet)
+    (hleft : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.left κ)
+    (hright : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.right κ)
+    (hI : (G true).rlp = trivialFibrations C) (hJ : (G false).rlp = fibrations C) :
+    let W := h.imageWeakEquivalences κ hκ (G true) (G false) (hG false) (hleft false)
+    W.HasTwoOutOfThreeProperty ∧ (imageGenerators F (G false)).rlp.llp ≤ W ∧
+      (imageGenerators F (G false)).rlp ⊓ W = (imageGenerators F (G true)).rlp :=
+  (h.imageWeakEquivalences_modelTests_and_presentation κ hκ G hG hleft hright hI hJ).1
+
+/-- Each weak arrow in the image-factorization model is an actual filtered
+colimit of arrows isomorphic to images of original weak equivalences. -/
+theorem imageWeakEquivalences_filteredPresentation [ModelCategory C]
+    (κ : Cardinal.{w}) [Fact κ.IsRegular] (hκ : h.rank ≤ κ)
+    (G : Bool → MorphismProperty C) (hG : ∀ b, Small.{w} (G b).toSet)
+    (hleft : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.left κ)
+    (hright : ∀ b (a : (G b).toSet), IsCardinalPresentable a.1.right κ)
+    (hI : (G true).rlp = trivialFibrations C) (hJ : (G false).rlp = fibrations C)
+    {f : Arrow D}
+    (hf : h.imageWeakEquivalences κ hκ (G true) (G false) (hG false) (hleft false) f.hom) :
+    ∃ (K : Type (max w v)) (_ : PartialOrder K) (_ : CategoryTheory.IsFiltered K),
+      (show ObjectProperty (Arrow D) from fun a ↦ ∃ g : Arrow C, weakEquivalences C g.hom ∧
+        Nonempty (F.mapArrow.obj g ≅ a)).colimitsOfShape K f :=
+  (h.imageWeakEquivalences_modelTests_and_presentation κ hκ G hG hleft hright hI hJ).2 f hf
 
 /-- Global two-out-of-three for the actual enlarged weak-equivalence test. -/
 theorem imageWeakEquivalences_twoOutOfThree [ModelCategory C]
