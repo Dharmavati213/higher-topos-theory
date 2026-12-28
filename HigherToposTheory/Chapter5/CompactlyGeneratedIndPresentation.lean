@@ -5,6 +5,7 @@ public import HigherToposTheory.Chapter5.CompactlyGeneratedCategories
 public import HigherToposTheory.Chapter5.IndCanonicalRepresentative
 public import HigherToposTheory.Chapter5.KappaClosed
 public import HigherToposTheory.Chapter5.KappaCompactLeftFibrations
+public import HigherToposTheory.Chapter5.ProductPreservingCompactGeneration
 import HigherToposTheory.Chapter2.MinimalModels
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.GeometricUniverseLift
@@ -50,10 +51,8 @@ Here `C : SSet.{u + 1}` is a quasicategory, `κ : Cardinal.{u}`, small means `u`
 * `IsKappaCompactlyGeneratedQuasicategory.exists_smallModel_kappaCompactObjects` and
   `IsKappaCompactlyGeneratedQuasicategory.exists_minimal_smallModel_kappaCompactObjects`: small
   models exist, and they can be chosen minimal in the sense of HTT Definition 2.3.3.1.
-* `isKappaCompactlyGeneratedQuasicategory_indObjects` and
-  `IsKappaCompactlyGeneratedQuasicategory.of_categoricalEquivalences`: `Ind_κ(D)` is `κ`-compactly
-  generated when `D` is small with `κ`-small colimits, and compact generation is invariant under
-  categorical equivalence.
+* `isKappaCompactlyGeneratedQuasicategory_indObjects`: `Ind_κ(D)` is `κ`-compactly generated when
+  `D` is small with `κ`-small colimits.
 * `isKappaCompactlyGeneratedQuasicategory_iff_exists_indObjects`: the equivalence of the first
   sentence. Regularity of `κ` is part of both sides (of `κ`-accessibility and of `IsKappaClosed`),
   so it is not a separate hypothesis.
@@ -206,15 +205,6 @@ theorem isKappaCompactlyGeneratedQuasicategory_indObjects {D : SSet.{u}}
     ⟨hD.isRegular, D, inferInstance, 𝟙 _, categoricalEquivalences.id_mem _⟩
   exact ⟨isPresentableQuasicategory_iff_isIndAccessible.2 ⟨⟨κ, hInd⟩, fun {K} hK d ↦
     admitsColimitsIndexedBy_smallShapes_indObjects hD hK d⟩, isIndKappaAccessible_iff.1 hInd⟩
-
-/-- Compact generation is invariant under categorical equivalence. -/
-theorem IsKappaCompactlyGeneratedQuasicategory.of_categoricalEquivalences
-    {B : SSet.{u + 1}} [B.Quasicategory] {f : B ⟶ C} (hf : categoricalEquivalences f)
-    (hB : IsKappaCompactlyGeneratedQuasicategory.{u, u + 1} B κ) :
-    IsKappaCompactlyGeneratedQuasicategory.{u, u + 1} C κ := by
-  obtain ⟨hκ, B₀, hB₀, g, hg⟩ := isIndKappaAccessible_iff.2 hB.2
-  exact ⟨hB.1.of_categoricalEquivalences hf, isIndKappaAccessible_iff.1
-    ⟨hκ, B₀, hB₀, g ≫ f, categoricalEquivalences.comp_mem _ _ hg hf⟩⟩
 
 /-- **HTT §5.5.7, after Definition 5.5.7.1.** A quasicategory `C` is `κ`-compactly generated if
 and only if there are a small quasicategory `D` which admits `κ`-small colimits and a categorical
