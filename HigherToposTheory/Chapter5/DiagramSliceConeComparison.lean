@@ -37,6 +37,11 @@ def Postcomposition.coneComparison (t : Postcomposition h) :
       rw [Category.assoc, t.functor_projection, simplicialOvercategoryPostcomp_projection]))
     (pullback.lift_snd _ _ _)
 
+theorem Postcomposition.coneComparison_left_fst (t : Postcomposition h) :
+    (t.coneComparison F).left ≫ pullback.fst (simplicialOvercategoryProjection d) F =
+      simplicialOvercategoryPostcomp p F ≫ t.functor :=
+  pullback.lift_fst _ _ _
+
 theorem Postcomposition.categoricalEquivalences_coneComparison [C.Quasicategory]
     [D.Quasicategory] (t : Postcomposition h)
     (hf : RightFibrationPointwiseEquivalence (t.coneComparison F)) :
