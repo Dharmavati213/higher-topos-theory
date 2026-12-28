@@ -8,3 +8,8 @@ import HigherToposTheory
 #check HigherToposTheory.ToposShape.exists_fixedCanonicalSectionPair_comparison
 #check HigherToposTheory.ToposShape.exists_arrowInitialPullback_matchedSpan
 #check HigherToposTheory.ToposShape.exists_canonicalSectionPair_lift_to_universalSections
+
+example : List Lean.Name :=
+  [``HigherToposTheory.ToposShape.exists_arrowInitialPullback_matchedSpan_over,
+   ``HigherToposTheory.ToposShape.exists_specifiedSectionPair_comparison,
+   ``HigherToposTheory.ToposShape.exists_actualSliceSpecifiedUniversalSections]

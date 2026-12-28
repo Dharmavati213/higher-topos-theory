@@ -2975,11 +2975,12 @@ theorem rightFibrations_lTopArrowInitialEvalZero :
 
 set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
-/-- A single span compares the marked arrows over the section with the unmarked
+/-- A single span compares the marked arrows over a diagram of points with the unmarked
 universal overcategory. Both legs are trivial Kan fibrations and their
 projections retain the same chosen marked lift. -/
-theorem exists_arrowInitialPullback_matchedSpan
-    (σ : Over.mk (𝟙 (LTop.{u} : SSet.{u + 2}).op) ⟶
+theorem exists_arrowInitialPullback_matchedSpan_over
+    {B : SSet.{u + 2}} {b : B ⟶ (LTop.{u} : SSet.{u + 2}).op}
+    (σ : Over.mk b ⟶
       Over.mk (MarkedSSet.coefficientProjection (Δ[0] : SSet.{u + 2}) lTopMarkedFibration.{u})) :
     let σ_E := σ.left ≫ (coefficientProjectionPointIso lTopMarkedFibration.{u}).hom.left ≫
       (MarkedSSet.markedCore lTopMarkedFibration.{u}.left).ι
@@ -3197,11 +3198,36 @@ theorem exists_arrowInitialPullback_matchedSpan
   · rw [trivialKanFibrations_eq_rlp_monomorphisms]
     exact (MorphismProperty.monomorphisms SSet.{u + 2}).rlp.comp_mem _ _
       (trivialKanFibrations_eq_rlp_monomorphisms ▸ hTriv_f2)
-      (MorphismProperty.of_isIso _ ((Over.forget S).mapIso isoEnd).hom)
+      (MorphismProperty.of_isIso _ ((Over.forget B).mapIso isoEnd).hom)
   · change (f2.left ≫ hPb_pt'.isoPullback.hom) ≫ pullback.fst lTopOverInitialProj.{u} σ_E = _
     rw [Category.assoc, hPb_pt'.isoPullback_hom_fst, ← Category.assoc f2.left]
     rw [show f2.left ≫ pullback.fst qPost.left σ.left = _ from pullback.lift_fst _ _ _,
       Category.assoc]
+
+set_option maxHeartbeats 1200000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- A single span compares the marked arrows over the section with the unmarked
+universal overcategory. Both legs are trivial Kan fibrations and their
+projections retain the same chosen marked lift. -/
+theorem exists_arrowInitialPullback_matchedSpan
+    (σ : Over.mk (𝟙 (LTop.{u} : SSet.{u + 2}).op) ⟶
+      Over.mk (MarkedSSet.coefficientProjection (Δ[0] : SSet.{u + 2}) lTopMarkedFibration.{u})) :
+    let σ_E := σ.left ≫ (coefficientProjectionPointIso lTopMarkedFibration.{u}).hom.left ≫
+      (MarkedSSet.markedCore lTopMarkedFibration.{u}.left).ι
+    let q := (coefficientProjectionPost (Δ[0] : SSet.{u + 2}) lTopOverInitialMap.{u}).left
+    let T := Over.mk (pullback.snd (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left)
+    let P := Over.mk (pullback.snd lTopArrowInitialEvalZero.{u}.left σ.left)
+    let Q := Over.mk (pullback.snd lTopOverInitialProj.{u} σ_E)
+    ∃ (f : T ⟶ P) (g : T ⟶ Q),
+      rightFibrations T.hom ∧
+      trivialKanFibrations f.left ∧ trivialKanFibrations g.left ∧
+      f.left ≫ pullback.fst lTopArrowInitialEvalZero.{u}.left σ.left =
+        pullback.fst (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left ≫ lTopArrowFinalToArrowInitial.{u}.left ∧
+      g.left ≫ pullback.fst lTopOverInitialProj.{u} σ_E =
+        pullback.fst (lTopArrowFinalEvalZero.{u}.left ≫ q) σ.left ≫ lTopArrowFinalEvalZero.{u}.left ≫
+          (coefficientProjectionPointIso lTopOverInitialMarked.{u}).hom.left ≫
+          (MarkedSSet.markedCore lTopOverInitialMarked.{u}.left).ι :=
+  exists_arrowInitialPullback_matchedSpan_over σ
 
 set_option backward.isDefEq.respectTransparency false in
 /-- **Universal-sections zigzag for `lTopMarkedFibration` (Step C).**

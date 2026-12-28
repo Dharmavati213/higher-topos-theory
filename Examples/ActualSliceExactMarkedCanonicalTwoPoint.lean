@@ -13,7 +13,7 @@ open scoped Simplicial
 
 namespace Examples.ActualSliceExactMarkedCanonicalTwoPoint
 
-set_option maxHeartbeats 1000000 in
+set_option maxHeartbeats 1800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The exact restricted marked transport evaluates the original graph's
 coefficient arrow to the opposite of the canonical slice unit at the
@@ -23,7 +23,9 @@ over the canonical section on the original strict slice. Recharting the
 same marked evaluation gives a pointwise equivalence to the varying
 section pairs, whose arrow matches that same marked evaluation. The entire
 comparison also lifts to pairs with the fixed canonical section and
-through the exact marked leg of the unmarked universal-section span. -/
+through the exact marked leg of the unmarked universal-section span.
+It also lifts over the inverse-image section transported from the very
+same graph triangle. -/
 theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
     ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
       ClassifiesCartesianFibration (targetEval spaces.{0}) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
@@ -99,11 +101,31 @@ theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
               ∃ (a : T₀ ⟶ Over.mk (pullback.snd p₀ c₀)) (g : T₀ ⟶ T₁)
                 (m : Q ⟶ (Over.pullback b).obj T₀) (i : (Over.pullback b).obj T₁ ≅ T₂),
                 m ≫ (Over.pullback b).map a = r ∧
-                RightFibrationPointwiseEquivalence (m ≫ (Over.pullback b).map g ≫ i.hom) := by
+                RightFibrationPointwiseEquivalence (m ≫ (Over.pullback b).map g ≫ i.hom) ∧
+                let π := lTopInverseImageCoeffProj spaces.{0}
+                let ev := (lTopSpacesEvalAt K).left
+                let V := (Over.pullback b).obj (Over.mk (pullback.snd p₀ ev ≫ π))
+                ∃ (t : Over.mk (𝟙 B) ⟶ (Over.pullback b).obj (Over.mk π)) (f' : Q ⟶ V)
+                  (a' : Q.left ⟶ (lTopArrowFinalOverInitialSub.{0} : SSet.{2})),
+                  let s' := t ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion C)
+                  let F' := (actualSliceOppositeCoefficientFamily (ψ := ψ) (𝟙 B) s').left.hom
+                  let d := lift (𝟙 B) (SSet.const (ULift.up (opObjEquiv.symm K))) ≫ F'
+                  ∃ w : Q ⟶ Over.mk (pullback.snd lTopOverInitialProj.{0} d),
+                    SimplicialHomotopicOver f' f ∧ RightFibrationPointwiseEquivalence w ∧
+                    f'.left ≫ pullback.fst (pullback.snd p₀ ev ≫ π) b ≫ pullback.snd p₀ ev =
+                      Q.hom ≫ t.left ≫ pullback.fst π b ∧
+                    a' ≫ lTopArrowFinalToArrowInitial.{0}.left =
+                      f'.left ≫ pullback.fst (pullback.snd p₀ ev ≫ π) b ≫ pullback.fst p₀ ev ∧
+                    w.left ≫ pullback.fst lTopOverInitialProj.{0} d =
+                      a' ≫ lTopArrowFinalEvalZero.{0}.left ≫
+                        (coefficientProjectionPointIso lTopOverInitialMarked.{0}).hom.left ≫
+                        (MarkedSSet.markedCore lTopOverInitialMarked.{0}.left).ι := by
   obtain ⟨ψ, hψ, h⟩ := Examples.ActualSliceCompatibleOppositeTwoPoint.exists_actualSliceCompatibleOppositeEvaluation_twoPoint
   refine ⟨ψ, hψ, ?_⟩
   intro K C I A E a U B P i q x k k₀ b S Q χ D χ' Z Z' G W W' X ZL p QL j u
-  obtain ⟨m, c, g, e, d₀, r, J, hM, hProj, hc, hcEq, hcCart, hF', hF, hr, hJ, hComp⟩ := h
+  obtain ⟨m, c, g, e, d₀, r, J, hM, hProj, hc, hcEq, hcCart, hF', hF, hr, hJ,
+    hComp, _, _, _, _, _, _, hRaw⟩ := h
+  obtain ⟨_, _, _, _, _, _, tRaw, _, _, _, _⟩ := hRaw
   obtain ⟨_, _, _, _, _, s, _, _, _, _, _, _, hs, hIdentity⟩ :=
     exists_actualSliceOppositeRepresentedClassifier_transport ψ K
   let M := m ≫ actualSliceClassifierForgetToRawCoefficient ψ K
@@ -140,8 +162,11 @@ theorem exists_actualSliceExactMarkedCanonicalChart_twoPoint :
   have Hproj := homotopicOver_postcompose Hfixed ((Over.pullback b).map (lTopSliceSectionPairArrow K))
   obtain ⟨a, g', m₀, i₀, hLift, hUnmarked, _, _⟩ :=
     exists_canonicalSectionPair_lift_to_universalSections b K hQ rFixed hrFixed
+  obtain ⟨fRaw, aRaw, wRaw, Hraw, hwRaw, hspace, harrow, hpoint⟩ :=
+    exists_actualSliceSpecifiedUniversalSections ψ K hQ tRaw _ hPair
   refine ⟨m, c, g, e, d₀, s, hM, hProj, hs, hIdentity, J', m', r₁, r₂, n, hJ', hFinal,
-    hEval, H₂, H₁, hn, ρ, hPair, ?_, rFixed, hrFixed, Hfixed, ?_, a, g', m₀, i₀, hLift, hUnmarked⟩
+    hEval, H₂, H₁, hn, ρ, hPair, ?_, rFixed, hrFixed, Hfixed, ?_, a, g', m₀, i₀, hLift, hUnmarked,
+    tRaw, fRaw, aRaw, wRaw, Hraw, hwRaw, hspace, harrow, hpoint⟩
   · simpa only [Category.assoc, ← Functor.map_comp, lTopSliceSectionComparison_comp_arrow] using H
   · have hiArrow : (Over.pullback b).map (lTopCanonicalSectionPairInclusion K) ≫
         (Over.pullback b).map (lTopSliceSectionPairArrow K) =

@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCompatibleOppositeCoefficientEvaluation
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeIdentityEvaluation
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceCanonicalIdentityGraph
@@ -15,7 +16,8 @@ set_option maxHeartbeats 1450000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The same certified actual graph and the opposite represented
 evaluation agree with the canonical slice unit at the two-point
-identity, in compatible strict coefficient charts. -/
+identity, in compatible strict coefficient charts. The same triangle
+and chart supply the raw coefficient for opposite transport. -/
 theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
     ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
       ClassifiesCartesianFibration (targetEval spaces.{0}) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
@@ -65,18 +67,27 @@ theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
             coefficientVertexFunctor (cartesianClassifierPullback_rlp χ') (f'.left.app (op ⦋0⦌) x') ≫
               (pullback.congrHom (rfl : Z'.hom.hom = Z'.hom.hom) hF').hom
           categoricalEquivalences F' ∧ categoricalEquivalences r ∧ categoricalEquivalences J ∧
-            AreHomotopic (SSet.opFunctor.map e ≫ r ≫ F') (SSet.opFunctor.map α ≫ J) := by
+            AreHomotopic (SSet.opFunctor.map e ≫ r ≫ F') (SSet.opFunctor.map α ≫ J) ∧
+            ∃ (l : I ⟶ (ihom (C ⊗ C)).obj E) (τ : (Δ[2] : SSet.{1}) ⟶ (ihom E).obj E)
+              (A : MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj (Over.mk (𝟙 B)))
+                (MarkedSSet.flat.obj B) ⟶ Z),
+              stdSimplex.δ 0 ≫ τ = l ≫ (pre (lift a (targetEval C))).app E ∧
+              g.left.hom = (Functor.Monoidal.μIso U P I).hom ≫
+                U.map ((i ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ τ)) ≫ c ∧
+              A.left.hom = (Functor.Monoidal.μIso U C C).hom ≫ U.map (SSet.ι₀ ≫ uncurry l) ≫ c ∧
+              HasActualSliceOppositeInverseImageCoefficientTransport ψ
+                (actualSliceRawCoefficientMarkedSection Z A) := by
   obtain ⟨ψ, hψ⟩ := exists_spacesSliceLTopClassifier.{0}
   refine ⟨ψ, hψ, ?_⟩
   intro K C I A E a U B P i q x k k₀ b S Q χ D χ' Z Z' G W W'
-  obtain ⟨j, l, _, hj, hJ, hEnd, hl, hCL, hCart, _, _, _⟩ :=
+  obtain ⟨j, l, _, hj, hjEnd, hEnd, hl, hCL, hCart, _, _, _⟩ :=
     exists_coherentActualSliceCoefficientSection.{0}
   obtain ⟨t, ht₀, _, hInput, ht, hStart, h₀, h₁⟩ :=
-    exists_actualSliceGraphTriangle.{0} j l hj hJ hEnd hl hCL hCart
+    exists_actualSliceGraphTriangle.{0} j l hj hjEnd hEnd hl hCL hCart
   obtain ⟨m, c, g, e, _, hmv, hc, hcEq, hcCart, hg, hMatch⟩ :=
     exists_actualSliceMarkedGraph_homotopicOver_rawClassifierEvaluation hψ K (stdSimplex.δ 2 ≫ t) ht h₀ (h₁ K)
   obtain ⟨d, _, hD, _, _, hHom⟩ :=
-    exists_actualSliceIdentityGraph_comparesCanonicalUnit K j l hj hJ hEnd hl hCL t ht₀ ht hStart hInput
+    exists_actualSliceIdentityGraph_comparesCanonicalUnit K j l hj hjEnd hEnd hl hCL t ht₀ ht hStart hInput
   have hx : (SSet.const x : A ⟶ P) ≫ i = SSet.const K ≫ curry (snd I C) :=
     (actualSliceStrictIdentity_mapped_from_join_and_lift K).1
   let hZ := cartesianClassifierPullback_rlp χ
@@ -103,6 +114,13 @@ theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
   let hR' := coefficientSection_basePoint_eq x' R' k₀ hp
   obtain ⟨r, J, _, hF', hr, hJ, _, h⟩ := exists_compatible_oppositeClassifierCoefficientEvaluation
     χ D x' M N e hId hM k₀ hp hR hR' hG α hCan
-  exact ⟨m, c, g, e, d₀, r, J, hM, hProj, hc, hcEq, hcCart, hR', hF', hr, hJ, h⟩
+  let A₀ := actualSliceRawCoefficientMarkedFamily hZ c hc hcCart j l hj hl hCart
+  have hA := actualSliceRawCoefficientMarkedFamily_left_hom hZ c hc hcCart j l hj hl hCart
+  refine ⟨m, c, g, e, d₀, r, J, hM, hProj, hc, hcEq, hcCart, hR', hF', hr, hJ, h,
+    l, t, A₀, ht₀, hg, hA, exists_actualSliceOppositeInverseImageCoefficient_transport ψ _ ?_⟩
+  dsimp only
+  rintro ⟨L⟩
+  exact inverseImage_actualSliceRawCoefficientMarkedSection hZ c hc hcCart
+    (.of_categoricalEquivalences _ hcEq) j l hj hjEnd hEnd hl hCL A₀ hA L
 
 end Examples.ActualSliceCompatibleOppositeTwoPoint
