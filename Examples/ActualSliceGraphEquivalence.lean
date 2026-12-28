@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceFullFaithfulness
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceClassifierFiber
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
 import all HigherToposTheory.Chapter7.ToposShape.LTopCoefficientFibrations
@@ -64,6 +65,10 @@ theorem exists_graphEquivalence_finiteInclusion :
         (b ▷ I) ≫ (Q ◁ pushout.inr k w) ≫ H = (m ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ t) ∧
         ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
           ClassifiesCartesianFibration (targetEval C) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
+          SimplicialMap.IsFullyFaithful (SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop ∧
+          Nonempty (HomotopyCategory.mk
+            ((SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop.app (Opposite.op ⦋0⦌) (ULift.up L)) ≅
+            HomotopyCategory.mk (spaceSliceVertex L)) ∧
           let U := SSet.uliftFunctor.{2, 1}
           let B := sliceClassifierSpaces.{0}
           let χ := actualSliceRawClassifierDiagram ψ
@@ -141,6 +146,7 @@ theorem exists_graphEquivalence_finiteInclusion :
     obtain ⟨δ, _, _, f, hδ, _, _, _, _, hf, f', hf', hEq', G₀, _, hG₀, hCE, hFiber⟩ :=
       exists_actualSliceClassifierFiberComparison ψ K L D c hc hCart he.categoricalEquivalences
         b V H N r u s hu hb ha hV hs (by simpa only [Category.assoc] using h) hTestV
-    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, f', hf', hEq', G₀, hG₀, hCE, hFiber⟩
+    exact ⟨ψ, hψ, isFullyFaithful_representableSliceFunctor hψ,
+      nonempty_iso_representableSliceFunctor_spaceSliceVertex hψ L, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, f', hf', hEq', G₀, hG₀, hCE, hFiber⟩
 
 end Examples.ActualSliceGraphEquivalence
