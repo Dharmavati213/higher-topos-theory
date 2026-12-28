@@ -3,12 +3,12 @@ module
 public import HigherToposTheory.Chapter7.ToposShape.AlgebraicLocalSystemsProjection
 public import HigherToposTheory.Chapter7.ToposShape.ActualSliceFullFaithfulness
 public import HigherToposTheory.Chapter7.ToposShape.PrintedLocalSystemsComparison
-import all HigherToposTheory.Chapter7.ToposShape.PrintedLocalSystemsComparison
-import all HigherToposTheory.Chapter7.ToposShape.CofilteredSliceLimitReceiver
-import all HigherToposTheory.Chapter7.ToposShape.CofilteredSliceConeComparison
-import HigherToposTheory.Chapter5.AdjointColimitPreservation
-import HigherToposTheory.Chapter5.HomotopicCones
-import HigherToposTheory.Chapter6.UniversalArrows
+import all HigherToposTheory.Chapter6.UniversalArrows
+import HigherToposTheory.Chapter6.AdjunctionCounits
+import HigherToposTheory.Chapter6.SlicePullbackSquares
+import HigherToposTheory.Chapter6.MonomorphismCriteria
+import all HigherToposTheory.Chapter5.DiagramLinks
+import HigherToposTheory.Chapter6.FunctorFamilies
 import HigherToposTheory.Chapter5.KappaFilteredColimitObjects
 import HigherToposTheory.Chapter5.PresheafColimitAdjunction
 import HigherToposTheory.Chapter5.PresentableSubcategories
@@ -33,38 +33,123 @@ map used to present the given pro-space.
 
 public section
 
-open CategoryTheory Limits Opposite SSet
+open CategoryTheory Limits MonoidalCategory MonoidalClosed CartesianMonoidalCategory Opposite SSet
+open HigherToposTheory.SliceClassification
 open HigherToposTheory.ProperGeometricMorphisms HigherToposTheory.EtaleSliceFibration
 open LeanFormalizations.Quasicategories
 open scoped Simplicial
-universe u
+
+universe u v
+
 namespace HigherToposTheory.ToposShape
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem isFiberFinal_of_universal_component {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
+    (F : C ⟶ D) (w : (arrowsFrom F) _⦋0⦌) {x : C _⦋0⦌} {y : D _⦋0⦌}
+    (s : Edge (F.app (op ⦋0⦌) x) y) (hs : IsUniversalArrowTo F s)
+    (hx : (pullback.snd (arrowEndpoint D 0) F).app (op ⦋0⦌) w = x)
+    (hy : (arrowsFromTarget F).app (op ⦋0⦌) w = y)
+    (ha : arrowVertexEquiv D ((pullback.fst (arrowEndpoint D 0) F).app (op ⦋0⦌) w) =
+      SSet.yonedaEquiv.symm s.edge) : IsFiberFinal (arrowsFromTarget F) w := by
+  let b : (Δ[0] : SSet.{v}) ⟶ D := SSet.const y
+  let j := simplicialOvercategoryPullbackIsoShared b F
+  let z := j.inv.app (op ⦋0⦌) (arrowsIntoVertex F s)
+  have hj : j.hom.app (op ⦋0⦌) z = arrowsIntoVertex F s :=
+    ConcreteCategory.congr_hom (NatTrans.congr_app j.inv_hom_id (op ⦋0⦌)) _
+  have hz : IsFinal _ z := ((isUniversalArrowTo_iff_isFinal F s).1 hs).map_iso j.symm
+  let M := relativeLinkToArrowsFromFiber F b
+  let p := arrowsFromTarget F
+  let l := (pullback.fst p b).app (op ⦋0⦌) (M.app (op ⦋0⦌) z)
+  have hl : l = w := by
+    apply pullback_simplex_ext
+    · have h₁ := ConcreteCategory.congr_hom
+        (NatTrans.congr_app (simplicialOvercategoryPullbackIsoShared_hom_fst b F) (op ⦋0⦌)) z
+      let u := (pullback.fst (simplicialOvercategoryProjection b) F).app (op ⦋0⦌) z
+      change (pullback.fst (leftJoinExtensionsProjection b) F).app (op ⦋0⦌) (j.hom.app (op ⦋0⦌) z) =
+        (simplicialOvercategoryIsoShared b).hom.app (op ⦋0⦌) u at h₁
+      rw [hj, arrowsIntoVertex_fst] at h₁
+      have hu : u = overcategoryVertex s := by
+        have h₂ := congrArg ((simplicialOvercategoryIsoShared b).inv.app (op ⦋0⦌)) h₁.symm
+        exact (ConcreteCategory.congr_hom (NatTrans.congr_app
+          (simplicialOvercategoryIsoShared b).hom_inv_id (op ⦋0⦌)) u).symm.trans h₂
+      have hA := ConcreteCategory.congr_hom
+        (NatTrans.congr_app (relativeLinkToArrowsFromFiber_arrow F b) (op ⦋0⦌)) z
+      change (pullback.fst (arrowEndpoint D 0) F).app (op ⦋0⦌) l =
+        (overcategoryArrow b).app (op ⦋0⦌) u at hA
+      rw [hA, hu]
+      apply (arrowVertexEquiv D).injective
+      rw [ha]
+      apply SSet.yonedaEquiv.injective
+      rw [Equiv.apply_symm_apply, ← arrowVertexEdge_edge_eq, arrowVertexEdge_overcategoryArrow,
+        overVertexEdgeStruct_overcategoryVertex]
+    · have h₂ := ConcreteCategory.congr_hom
+        (NatTrans.congr_app (simplicialOvercategoryPullbackIsoShared_hom_snd b F) (op ⦋0⦌)) z
+      change (arrowsIntoProjection F y).app (op ⦋0⦌) (j.hom.app (op ⦋0⦌) z) =
+        (pullback.snd (simplicialOvercategoryProjection b) F).app (op ⦋0⦌) z at h₂
+      rw [hj, arrowsIntoVertex_projection] at h₂
+      exact (ConcreteCategory.congr_hom (NatTrans.congr_app
+        (relativeLinkToArrowsFromFiber_source F b) (op ⦋0⦌)) z).trans (h₂.symm.trans hx.symm)
+  have ht : M.app (op ⦋0⦌) z = strictFiberVertex p w hy := by
+    apply pullback_simplex_ext
+    · exact hl.trans (strictFiberVertex_fst p w hy).symm
+    · exact stdSimplex.obj₀Equiv.injective (Subsingleton.elim (α := Fin 1) _ _)
+  apply (isFiberFinal_iff p hy).2
+  rw [← ht]
+  exact isFinal_relativeLinkToArrowsFromFiber F b hz
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem exists_family_of_universal_cylinder (p : spacesLifted.{u} ⟶ (rTop.{u} : SSet.{u + 2}))
+    (H : SSet.Homotopy (p ≫ coherentShapeFunctor.{u}) spacesToProSpacesLifted.{u})
+    (hu : ∀ x, IsUniversalArrowTo (w := p.app (op ⦋0⦌) x) coherentShapeFunctor.{u} (homEdge H x)) :
+    ∃ W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u}), W.sliceDiagram = p := by
+  let D := proSpacesLifted.{u}
+  let F := coherentShapeFunctor.{u}
+  let A := spacesLifted.{u}
+  let I := (Δ[1] : SSet.{u + 2})
+  let a := curry ((β_ I A).hom ≫ H.h)
+  have ha₀ : a ≫ arrowEndpoint D 0 = p ≫ F := by
+    rw [show a = curry ((β_ I A).hom ≫ H.h) from rfl, curry_arrowEndpoint,
+      ← ι₀_braiding_eq_leftCylinderEndpoint, Category.assoc, SymmetricCategory.symmetry_assoc, H.h₀]
+  have ha₁ : a ≫ arrowEndpoint D 1 = spacesToProSpacesLifted := by
+    rw [show a = curry ((β_ I A).hom ≫ H.h) from rfl, curry_arrowEndpoint,
+      ← ι₁_braiding_eq_leftCylinderEndpoint, Category.assoc, SymmetricCategory.symmetry_assoc, H.h₁]
+  let k : A ⟶ arrowsFrom F := pullback.lift a p ha₀
+  have h₀ : k ≫ pullback.fst (arrowEndpoint D 0) F = a := pullback.lift_fst _ _ _
+  have h₁ : k ≫ pullback.snd (arrowEndpoint D 0) F = p := pullback.lift_snd _ _ _
+  have ht : k ≫ arrowsFromTarget F = spacesToProSpacesLifted := by
+    rw [arrowsFromTarget, ← Category.assoc, h₀, ha₁]
+  refine ⟨⟨k, ht.trans (Category.id_comp _).symm, ?_⟩, h₁⟩
+  intro x
+  let : D.Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
+  apply isFiberFinal_of_universal_component F _ (homEdge H x) (hu x)
+    (ConcreteCategory.congr_hom (NatTrans.congr_app h₁ (op ⦋0⦌)) x)
+    (ConcreteCategory.congr_hom (NatTrans.congr_app ht (op ⦋0⦌)) x)
+  have hk := ConcreteCategory.congr_hom (NatTrans.congr_app h₀ (op ⦋0⦌)) x
+  change (pullback.fst (arrowEndpoint D 0) F).app (op ⦋0⦌) (k.app (op ⦋0⦌) x) = a.app (op ⦋0⦌) x at hk
+  refine (congrArg (arrowVertexEquiv D) hk).trans ?_
+  rw [homEdge_yoneda]
+  have he : a.app (op ⦋0⦌) x = SSet.yonedaEquiv ((SSet.const x : (Δ[0] : SSet.{u + 2}) ⟶ A) ≫ a) := by
+    rw [SSet.yonedaEquiv_comp, SSet.yonedaEquiv_const]
+  rw [he]
+  unfold a
+  rw [← curry_natural_left, arrowVertexEquiv_yonedaEquiv_curry, ← Category.assoc, ← Category.assoc]
+  congr 1
 
 private theorem nonempty_iso_coherentLocalSystems_spaceSliceVertex (K : spaces.{u} _⦋0⦌) :
     Nonempty (HomotopyCategory.mk
       ((spacesToProSpacesLifted.{u} ≫ coherentLocalSystemsFunctor.{u}).app (op ⦋0⦌) (ULift.up K)) ≅
         HomotopyCategory.mk (spaceSliceVertex K)) := by
-  let F := coherentShapeFunctor.{u}
-  let y := spacesToProSpacesLifted.{u}.app (op ⦋0⦌) (ULift.up K)
-  let p : (Δ[0] : SSet.{u + 2}) ⟶ proSpacesLifted.{u} := SSet.const y
   let : proSpacesLifted.{u}.Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
-  let : (arrowsInto F y).Quasicategory := quasicategory_arrowsInto F y
-  obtain ⟨w, hSource, hw⟩ := fixedSliceRepresentability K
-  let j := simplicialOvercategoryPullbackIsoShared p F
-  let z : (arrowsInto F y) _⦋0⦌ := j.hom.app (op ⦋0⦌) w
-  have hz : IsFinal (arrowsInto F y) z := hw.map_iso j
-  have hTarget : (arrowsIntoProjection F y).app (op ⦋0⦌) z = spaceSliceVertex K :=
-    (ConcreteCategory.congr_hom
-      (NatTrans.congr_app (simplicialOvercategoryPullbackIsoShared_hom_snd p F) (op ⦋0⦌)) w).trans hSource
+  let j := spacesToProSpacesLifted.{u}
   obtain ⟨ε, hε⟩ :=
     isQuasicategoryLeftAdjoint_coherentShape_coherentLocalSystems.{u}.exists_isUniversalArrowTo
-  let c := SliceClassification.homEdge ε y
-  have hc : IsFinal (arrowsInto F y) (arrowsIntoVertex F c) :=
-    (isUniversalArrowTo_iff_isFinal F c).1 (hε y)
-  obtain ⟨e⟩ := nonempty_iso_of_isFinal hc hz
-  have i := (mapHomotopyCategory (arrowsIntoProjection F y)).mapIso e
-  rw [mapHomotopyCategory_obj_mk, mapHomotopyCategory_obj_mk, arrowsIntoVertex_projection, hTarget] at i
-  exact ⟨i⟩
+  obtain ⟨W, hW⟩ := exists_family_of_universal_cylinder (j ≫ coherentLocalSystemsFunctor)
+    (homotopyPrecomp j ε) (fun x ↦ by
+      rw [homEdge_homotopyPrecomp]
+      exact hε _)
+  have h := W.nonempty_stage_iso fixedSliceRepresentability (ULift.up K)
+  rw [hW] at h
+  exact h
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem areHomotopic_restrictedRightAdjoint_id
@@ -137,6 +222,43 @@ theorem areHomotopic_coherentLocalSystems_representableSliceFunctor
   have hG := areHomotopic_restrictedRightAdjoint_id f g ha hPoint
   exact hg.symm.trans (by simpa only [Category.id_comp] using hG.comp_right i)
 
+/-- The counit restricts to a fiber-final arrow family whose source is
+literally the specified classifier in right-adjoint variance. -/
+theorem exists_representableSliceArrowFamily_of_classifier
+    {ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})}
+    (hψ : ClassifiesCartesianFibration (targetEval spaces.{u})
+      (oppositeOfClassifier (ψ ≫ LTop.{u}.ι))) :
+    ∃ W : RepresentableSliceArrowFamily (𝟙 spacesLifted.{u}),
+      W.sliceDiagram = (SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop := by
+  let F := coherentShapeFunctor.{u}
+  let G := coherentLocalSystemsFunctor.{u}
+  let j := spacesToProSpacesLifted.{u}
+  let p := (SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop
+  let : proSpacesLifted.{u}.Quasicategory := (quasicategory_ulift_iff _).2 inferInstance
+  obtain ⟨α, hα⟩ := (areHomotopic_coherentLocalSystems_representableSliceFunctor hψ).symm.exists_homotopy
+  obtain ⟨ε, hε⟩ := isQuasicategoryLeftAdjoint_coherentShape_coherentLocalSystems.{u}.exists_isUniversalArrowTo
+  let β : SSet.Homotopy ((j ≫ G) ≫ F) j := homotopyPrecomp j ε
+  obtain ⟨H, hH⟩ := exists_homotopy_comp (homotopyPostcomp F α) β
+  apply exists_family_of_universal_cylinder p H
+  intro x
+  have h := hH x
+  rw [homEdge_homotopyPostcomp] at h
+  have hb : homEdge β x = homEdge ε (j.app (op ⦋0⦌) x) := homEdge_homotopyPrecomp j ε x
+  rw [hb] at h
+  exact ((hε (j.app (op ⦋0⦌) x)).iff_isIso h).2 (hα x)
+
+/-- The original family used for the cofiltered limit comparison and the
+certified slice classifier agree on all simplices of the space base. -/
+theorem areHomotopic_coherentLocalSystemsSliceFamily_of_classifier
+    {ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})}
+    (hψ : ClassifiesCartesianFibration (targetEval spaces.{u})
+      (oppositeOfClassifier (ψ ≫ LTop.{u}.ι))) :
+    AreHomotopic coherentLocalSystemsSliceFamily.{u}.sliceDiagram
+      (SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop := by
+  obtain ⟨W, hW⟩ := exists_representableSliceArrowFamily_of_classifier hψ
+  rw [← hW]
+  exact coherentLocalSystemsSliceFamily.areHomotopic_sliceDiagram W
+
 /-- The value of the coherent right adjoint is the limit of the printed
 local-systems diagram on the literal classifier of the pro-space. -/
 theorem nonempty_iso_coherentLocalSystems_printedLimit
@@ -149,42 +271,8 @@ theorem nonempty_iso_coherentLocalSystems_printedLimit
     Nonempty (HomotopyCategory.mk
       (coherentLocalSystemsFunctor.{u}.app (op ⦋0⦌) (ULift.up (proVertex F hF))) ≅
       HomotopyCategory.mk L.apex) := by
-  obtain ⟨κ, hκ⟩ := hF.isAccessible
-  obtain ⟨I, j, q, hI, _, he, _, _, hbase, hlim, _, ht⟩ :=
-    hF.exists_small_limitCone_printedClassifier ((isSmallKappaContinuous_iff_isKappaContinuousOfSize F κ).2 hκ)
-  let e := j ≫ pullback.fst (proSpaceClassifierProjection F)
-    (presentableCompactSubcategory spaces.{u} κ).ι
-  let T : CofilteredProSpacePresentation (proVertex F hF) :=
-    ⟨I, hI, e ≫ proSpaceClassifierProjection F, simplicialLeftConeFunctor.map e ≫ q, hbase, ht, hlim⟩
-  let U := SSet.uliftFunctor.{u + 2, u + 1}
-  let L' := reindexCofilteredRTopLimitCone (U.map e) (isCofinal_op_liftClassifierRestriction e he) L
-  let G := coherentLocalSystemsFunctor.{u}
-  have hLimit : IsLimitDiagram (T.liftedCone ≫ G) :=
-    isQuasicategoryLeftAdjoint_coherentShape_coherentLocalSystems.isLimitDiagram_comp _ T.isLimit_liftedCone
-  have hCone : AreHomotopic (T.liftedCone ≫ G) L'.cone := by
-    apply hLimit.areHomotopic L'.isLimitInRTop
-    have hb : simplicialLeftConeDiagram.app T.sliceIndex.liftedIndex ≫ L'.cone =
-        U.map e ≫ U.map (proSpaceClassifierProjection F) ≫
-          (SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop := L'.cone_base
-    rw [hb]
-    erw [← Category.assoc _ T.liftedCone G, T.liftedCone_base, Category.assoc]
-    change AreHomotopic (U.map (e ≫ proSpaceClassifierProjection F) ≫
-      spacesToProSpacesLifted ≫ G)
-      (U.map e ≫ U.map (proSpaceClassifierProjection F) ≫
-        (SuppliedRepresentableSliceFunctor.ofLTop ψ).toRTop)
-    rw [← Category.assoc (U.map e), ← CategoryTheory.Functor.map_comp]
-    exact (areHomotopic_coherentLocalSystems_representableSliceFunctor hψ).comp_left _
-  have hApex := hCone.nonempty_iso_app (simplicialLeftConeVertex T.sliceIndex.liftedIndex)
-  have ht' : T.liftedCone.app (op ⦋0⦌) (simplicialLeftConeVertex T.sliceIndex.liftedIndex) =
-      ULift.up (proVertex F hF) := T.liftedCone_apex
-  change Nonempty (HomotopyCategory.mk (G.app (op ⦋0⦌)
-    (T.liftedCone.app (op ⦋0⦌) (simplicialLeftConeVertex T.sliceIndex.liftedIndex))) ≅
-      HomotopyCategory.mk L'.apex) at hApex
-  rw [ht'] at hApex
-  obtain ⟨a⟩ := hApex
-  obtain ⟨k⟩ := nonempty_iso_apex_of_op_cofinal (U.map e)
-    (isCofinal_op_liftClassifierRestriction e he) L L'
-  exact ⟨a ≪≫ k.symm⟩
+  obtain ⟨W, hW⟩ := exists_representableSliceArrowFamily_of_classifier hψ
+  exact nonempty_iso_coherentLocalSystems_printedLimit_of_universalArrows hψ hψ W hW hF L
 
 /-- HTT Remark 7.1.6.15. Coherent shape has a right adjoint whose
 values are the actual local-systems limits of the printed diagrams. -/
