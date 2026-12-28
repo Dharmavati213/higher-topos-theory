@@ -13,7 +13,7 @@ import HigherToposTheory.Chapter7.InfinityToposPoints
 
 Reuse the moving triangle and its non-equivalence proofs from the incident
 boundary example. The same slice pullback gives a Cartesian comparison
-and a multiplicative reflection of the sphere evaluation.
+and compatible actions in the slice and its category of discrete objects.
 -/
 
 open HigherToposTheory.Examples.RelativeHomotopyDeltaComparison
@@ -34,11 +34,12 @@ namespace HigherToposTheory.Examples.RelativeHomotopyActionReconciliation
 
 noncomputable section
 
-
-example :
+theorem exists_nontrivial_reconciledGroupAction_spaces :
     let σ := HigherToposTheory.Examples.RelativeHomotopyDeltaComparison.spacesCompStruct boolToBZ2.{u} collapseBZ2.{u}
     letI : (RelativeHomotopyBoundary.pointSlice spaces.{u}
         (spaces.ofKan boolSpace.{u})).Quasicategory := quasicategory_simplicialOvercategory _
+    letI : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice spaces.{u}
+        (spaces.ofKan boolSpace.{u})) : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
     letI : HasFiniteProducts (RelativeHomotopyBoundary.pointSlice spaces.{u}
         (spaces.ofKan boolSpace.{u})).HomotopyCategory :=
       (isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces.{u}
@@ -47,9 +48,20 @@ example :
         (spaces.ofKan boolSpace.{u})).HomotopyCategory :=
       CartesianMonoidalCategory.ofChosenFiniteProducts
         (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
+    letI : HasFiniteProducts (discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice spaces.{u}
+        (spaces.ofKan boolSpace.{u}))) :=
+      (isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces.{u}
+        (spaces.ofKan boolSpace.{u})).hasFiniteProducts_discreteObjectsCategory
+    letI : CartesianMonoidalCategory (discreteObjectsCategory
+        (RelativeHomotopyBoundary.pointSlice spaces.{u} (spaces.ofKan boolSpace.{u}))) :=
+      CartesianMonoidalCategory.ofChosenFiniteProducts
+        (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
     ¬ IsTruncatedObject 0 (spaces.ofKan classifyingSpaceZMod2.{u}) ∧
     ¬ IsIso (homMk (spacesEdgeOfHom boolToBZ2.{u})) ∧
-    ∃ (τ : SphereTruncation (overcategoryVertex (spacesEdgeOfHom collapseBZ2.{u})) 1)
+    ¬ IsIso (homMk (spacesEdgeOfHom collapseBZ2.{u})) ∧
+    ¬ IsIso (homMk (spacesEdgeOfHom collapseBool.{u})) ∧
+    ∃ (L : RelativeHomotopyTriangleSequence σ)
+      (τ : SphereTruncation (overcategoryVertex (spacesEdgeOfHom collapseBZ2.{u})) 1)
       (P : BoundarySourceProduct (triangleEdgeInSlice σ) τ)
       (υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) 0)
       (F : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm
@@ -59,15 +71,19 @@ example :
       (hF : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm
           (spacesEdgeOfHom boolToBZ2.{u}).edge)).IsAssociatedRight F)
       (B : OriginalTriangleBoundary σ τ P υ (typedSlicePullback (spacesEdgeOfHom boolToBZ2.{u}) F))
+      (R : ReconciledOriginalGroupAction isInfinityTopos_spaces.{u} hF B L)
+      (RDisc : ReconciledOriginalGroupActionInDisc isInfinityTopos_spaces.{u} hF B L)
       (H : _),
       IsCartesianSourceComparison σ τ P F H B ∧
-      (letI := originalSourceEvalGrpObj isInfinityTopos_spaces.{u}
-          (f := spacesEdgeOfHom boolToBZ2.{u}) τ F hF
-       letI := originalSourceGrpObj isInfinityTopos_spaces.{u} hF B
-       IsMonHom (homMk (originalSphereUnit τ (typedSlicePullback (spacesEdgeOfHom boolToBZ2.{u}) F)))) := by
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice spaces.{u}
+        (spaces.ofKan boolSpace.{u}))).ι).map (homMk RDisc.sDisc) = homMk R.s' ∧
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice spaces.{u}
+        (spaces.ofKan boolSpace.{u}))).ι).map (homMk RDisc.tDisc) = homMk R.t' := by
   intro σ
   let : (RelativeHomotopyBoundary.pointSlice spaces.{u}
       (spaces.ofKan boolSpace.{u})).Quasicategory := quasicategory_simplicialOvercategory _
+  let : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice spaces.{u}
+      (spaces.ofKan boolSpace.{u})) : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
   let hEx := isInfinityTopos_simplicialOvercategory isInfinityTopos_spaces.{u}
     (spaces.ofKan boolSpace.{u})
   let : HasFiniteProducts (RelativeHomotopyBoundary.pointSlice spaces.{u}
@@ -76,12 +92,19 @@ example :
       (spaces.ofKan boolSpace.{u})).HomotopyCategory :=
     CartesianMonoidalCategory.ofChosenFiniteProducts
       (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
-  obtain ⟨ht, hf, _, _, _, τ, P, υ, F, ⟨H, hH⟩, _⟩ :=
+  let : HasFiniteProducts (discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice spaces.{u}
+      (spaces.ofKan boolSpace.{u}))) := hEx.hasFiniteProducts_discreteObjectsCategory
+  let : CartesianMonoidalCategory (discreteObjectsCategory
+      (RelativeHomotopyBoundary.pointSlice spaces.{u} (spaces.ofKan boolSpace.{u}))) :=
+    CartesianMonoidalCategory.ofChosenFiniteProducts
+      (getLimitCone (.empty _)) (fun A B ↦ getLimitCone (pair A B))
+  obtain ⟨ht, hf, hg, hh, L, τ, P, υ, F, ⟨H, hH⟩, _⟩ :=
     exists_nontrivial_deltaBoundaryComparison_spaces.{u} 0
   obtain ⟨B, hB⟩ := exists_originalTriangleBoundary_isCartesianSourceComparison
     isInfinityTopos_spaces.{u} σ 0 τ P υ F H hH
-  exact ⟨ht, hf, τ, P, υ, F, ⟨H, hH⟩, B, H, hB,
-    originalSphereUnit_isMonHom isInfinityTopos_spaces.{u} ⟨H, hH⟩ B⟩
+  obtain ⟨R, RD, _, _, _, hs, ht', _⟩ :=
+    B.exists_reconciled_degreeZeroGroupAction_with_incident isInfinityTopos_spaces.{u} hH hB L
+  exact ⟨ht, hf, hg, hh, L, τ, P, υ, F, ⟨H, hH⟩, B, R, RD, H, hB, hs, ht'⟩
 
 end
 
