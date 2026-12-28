@@ -298,6 +298,75 @@ private theorem categoricalEquivalences_coefficientSectionPointFunctor
 
 set_option backward.isDefEq.respectTransparency false in
 set_option maxHeartbeats 1200000 in
+private theorem exists_rawClassifierEvaluation_for_markedGraph
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2}))
+    (K : spaces.{u} _⦋0⦌) :
+    let C := spaces.{u}
+    let I := (Δ[1] : SSet.{u + 1})
+    let d : (Δ[0] : SSet.{u + 1}) ⟶ C := SSet.const K
+    let P := fixedTargetArrowFiber d
+    let i : P ⟶ (ihom I).obj C := pullback.fst _ _
+    let a := arrowEndpoint C 0
+    let U := SSet.uliftFunctor.{u + 2, u + 1}
+    let B := sliceClassifierSpaces.{u}
+    let S := Over.mk (U.map (i ≫ a))
+    let χ := actualSliceRawClassifierDiagram ψ
+    let Z := cartesianClassifierPullback χ
+    let D := actualSliceRawClassifierCoefficient ψ K
+    let b := actualSliceOppositeBase ψ
+    let k : B _⦋0⦌ := ULift.up K
+    let A : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const k
+    let v : (simplicialOvercategory A) _⦋0⦌ := overcategoryVertex (Edge.id k)
+    let f := actualSliceClassifierSliceMap ψ K
+    let Q := (Over.pullback b).obj (Over.mk (simplicialOvercategoryProjection
+      (A ≫ b)))
+    let G := MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj S) (MarkedSSet.flat.obj (U.obj I))
+    ∀ g : G ⟶ Z, ∃ (m : S ⟶ Q) (e : U.obj I ⟶ catInfinity.lift D),
+      SimplicialHomotopicOver (actualSliceStrictSourceComparison K ≫ m) f ∧
+      m.left.app (op ⦋0⦌) ((actualSliceStrictSourceComparison K).left.app (op ⦋0⦌) v) =
+        f.left.app (op ⦋0⦌) v ∧
+      SimplicialHomotopicOver
+        (m ≫ actualSliceClassifierForgetToRawCoefficient ψ K ≫
+          classifierCoefficientComparisonOver χ D ≫ coefficientProjectionPre e Z)
+        (actualSliceMarkedGraphTranspose (U.obj I) S Z g) := by
+  intro C I d P i a U B S χ Z D b k A v f Q G g
+  obtain ⟨m, hm, hmv⟩ := exists_actualSliceClassifierSliceMap_throughStrictSource ψ K
+  let q := actualSliceStrictSourceComparison K
+  let z := q.left.app (op ⦋0⦌) v
+  let z₀ : (Δ[0] : SSet.{u + 2}) ⟶ S.left := SSet.const z
+  let ρ := actualSliceClassifierForgetToRawCoefficient ψ K
+  let ε := classifierCoefficientComparisonOver χ D
+  let M : S ⟶ rawCoefficientObject (catInfinity.lift D) Z := m ≫ ρ ≫ ε
+  let N : S ⟶ rawCoefficientObject (U.obj I) Z :=
+    actualSliceMarkedGraphTranspose (U.obj I) S Z g
+  have hs : rightFibrations S.hom := rightFibrations_ulift (rightFibrations_actualStrictSource d)
+  have hp := (isRightFibration_iff_rightFibrations _).1
+    (isRightFibration_simplicialOvercategoryProjection
+      (SSet.const k : (Δ[0] : SSet.{u + 2}) ⟶ B))
+  let : (simplicialOvercategory
+    (SSet.const k : (Δ[0] : SSet.{u + 2}) ⟶ B)).Quasicategory := quasicategory_simplicialOvercategory _
+  let : InnerFibration S.hom := ⟨rightFibrations_le_innerFibrations _ hs⟩
+  let : S.left.Quasicategory := quasicategory_of_innerFibration S.hom
+  have hqe := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence q hp hs).1
+    (rightFibrationPointwiseEquivalence_actualSliceStrictSourceComparison K)
+  have hz : IsFinal S.left z := (SimplicialMap.isHFinal_iff_isFinal z).1
+    ((SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence hqe v).2
+      ((SimplicialMap.isHFinal_iff_isFinal v).2 (isFinal_overcategoryVertex_id k)))
+  have hZ : MarkedSSet.markedAnodyne.rlp Z.hom := cartesianClassifierPullback_rlp χ
+  have hv : categoricalEquivalences (coefficientVertexFunctor hZ (M.left.app (op ⦋0⦌) z)) := by
+    have hExact : M.left.app (op ⦋0⦌) z = (f ≫ ρ ≫ ε).left.app (op ⦋0⦌) v := by
+      change (ρ ≫ ε).left.app (op ⦋0⦌) (m.left.app (op ⦋0⦌) z) =
+        (ρ ≫ ε).left.app (op ⦋0⦌) (f.left.app (op ⦋0⦌) v)
+      exact congrArg ((ρ ≫ ε).left.app (op ⦋0⦌)) hmv
+    rw [hExact]
+    exact categoricalEquivalences_actualSliceClassifierSliceMap_identity_evaluation ψ K
+  let : (catInfinity.lift D).Quasicategory := (quasicategory_ulift_iff _).2 D.2
+  obtain ⟨e, he⟩ := exists_homotopicOver_coefficientProjectionPre_of_equivalenceAtPoint
+    hZ z₀ hz.rightAnodyneExtensions_point M N (categoricalEquivalences_coefficientSectionPointFunctor hZ z M hv)
+  exact ⟨m, e, hm, hmv, by simpa only [M, N, Category.assoc] using he⟩
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1200000 in
 /-- Over the entire literal fixed slice, the transpose of the actual marked
 graph is the raw represented classifier evaluation precomposed by an arrow
 in the fixed coefficient. The factor of literal classifier postcomposition
@@ -347,43 +416,10 @@ theorem exists_actualSliceMarkedGraph_homotopicOver_rawClassifierEvaluation
             classifierCoefficientComparisonOver χ D ≫ coefficientProjectionPre e Z)
           (actualSliceMarkedGraphTranspose (U.obj I) S Z g) := by
   intro C I E p d P i a U B S χ Z D b k A v f Q G t ht h₀ h₁
-  obtain ⟨m, hm, hmv⟩ := exists_actualSliceClassifierSliceMap_throughStrictSource ψ K
   obtain ⟨c, g, hc, hcCart, hcEq, hg, _⟩ :=
     exists_markedGraphOfCertifiedActualSlice hψ K t ht h₀ h₁
-  let q := actualSliceStrictSourceComparison K
-  let z := q.left.app (op ⦋0⦌) v
-  let z₀ : (Δ[0] : SSet.{u + 2}) ⟶ S.left := SSet.const z
-  let ρ := actualSliceClassifierForgetToRawCoefficient ψ K
-  let ε := classifierCoefficientComparisonOver χ D
-  let M : S ⟶ rawCoefficientObject (catInfinity.lift D) Z := m ≫ ρ ≫ ε
-  let N : S ⟶ rawCoefficientObject (U.obj I) Z :=
-    actualSliceMarkedGraphTranspose (U.obj I) S Z g
-  have hs : rightFibrations S.hom := rightFibrations_ulift (rightFibrations_actualStrictSource d)
-  have hp := (isRightFibration_iff_rightFibrations _).1
-    (isRightFibration_simplicialOvercategoryProjection
-      (SSet.const k : (Δ[0] : SSet.{u + 2}) ⟶ B))
-  let : (simplicialOvercategory
-    (SSet.const k : (Δ[0] : SSet.{u + 2}) ⟶ B)).Quasicategory := quasicategory_simplicialOvercategory _
-  let : InnerFibration S.hom := ⟨rightFibrations_le_innerFibrations _ hs⟩
-  let : S.left.Quasicategory := quasicategory_of_innerFibration S.hom
-  have hqe := (rightFibrationPointwiseEquivalence_iff_isCategoricalEquivalence q hp hs).1
-    (rightFibrationPointwiseEquivalence_actualSliceStrictSourceComparison K)
-  have hz : IsFinal S.left z := (SimplicialMap.isHFinal_iff_isFinal z).1
-    ((SimplicialMap.isHFinal_iff_of_isCategoricalEquivalence hqe v).2
-      ((SimplicialMap.isHFinal_iff_isFinal v).2 (isFinal_overcategoryVertex_id k)))
-  have hZ : MarkedSSet.markedAnodyne.rlp Z.hom := cartesianClassifierPullback_rlp χ
-  have hv : categoricalEquivalences (coefficientVertexFunctor hZ (M.left.app (op ⦋0⦌) z)) := by
-    have hExact : M.left.app (op ⦋0⦌) z = (f ≫ ρ ≫ ε).left.app (op ⦋0⦌) v := by
-      change (ρ ≫ ε).left.app (op ⦋0⦌) (m.left.app (op ⦋0⦌) z) =
-        (ρ ≫ ε).left.app (op ⦋0⦌) (f.left.app (op ⦋0⦌) v)
-      exact congrArg ((ρ ≫ ε).left.app (op ⦋0⦌)) hmv
-    rw [hExact]
-    exact categoricalEquivalences_actualSliceClassifierSliceMap_identity_evaluation ψ K
-  let : (catInfinity.lift D).Quasicategory := (quasicategory_ulift_iff _).2 D.2
-  obtain ⟨e, he⟩ := exists_homotopicOver_coefficientProjectionPre_of_equivalenceAtPoint
-    hZ z₀ hz.rightAnodyneExtensions_point M N (categoricalEquivalences_coefficientSectionPointFunctor hZ z M hv)
-  exact ⟨m, c, g, e, hm, hmv, hc, hcEq, hcCart, hg, by
-    simpa only [M, N, Category.assoc] using he⟩
+  obtain ⟨m, e, hm, hmv, he⟩ := exists_rawClassifierEvaluation_for_markedGraph ψ K g
+  exact ⟨m, c, g, e, hm, hmv, hc, hcEq, hcCart, hg, he⟩
 
 
 end

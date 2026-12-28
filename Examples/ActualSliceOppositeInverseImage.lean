@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceReversedGraph
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceBivariateSectionTransport
 import all HigherToposTheory.Chapter7.ToposShape.LTopSliceCoefficients
 import all Examples.CofilteredSliceConeComparison
@@ -15,7 +15,9 @@ namespace Examples.ActualSliceOppositeInverseImage
 
 /-- Along the genuine point-to-two-point inclusion the actual bivariate
 transport has a homotopy over the moving slice and an exact factorization
-through the inverse-image coefficient fibration. -/
+through the inverse-image coefficient fibration. The full section
+restricting to this coefficient gives the comparisons at both endpoints
+using the very same chart and graph triangle. -/
 theorem actualSliceOppositeInverseImage_transport_finiteInclusion
     {ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2})}
     (hψ : ClassifiesCartesianFibration (targetEval spaces.{0})
@@ -37,11 +39,18 @@ theorem actualSliceOppositeInverseImage_transport_finiteInclusion
       SimplicialHomotopicOver (z ≫ (Over.pullback b).map f)
         (d' ≫ r ≫ actualSliceOppositeRepresentableCoefficientMap ψ) ∧
       z ≫ (Over.pullback b).map g =
-        t ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion spaces.{0}) := by
+        t ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion spaces.{0}) ∧
+      let E := (ihom (Δ[1] : SSet.{1})).obj spaces.{0}
+      ∃ (c : U.obj E ⟶ (cartesianClassifierPullback χ).left.obj)
+        (τ : (Δ[2] : SSet.{1}) ⟶ (ihom E).obj E) (t₀ : Over.mk (𝟙 B) ⟶ (Over.pullback b).obj Q'),
+        t = d' ≫ t₀ ∧
+        HasActualSliceReversedGraphComparison ψ c τ t₀ (spaces.ofKan (discreteKan (Fin 1))) ∧
+        HasActualSliceReversedGraphComparison ψ c τ t₀ (spaces.ofKan (discreteKan (Fin 2))) := by
   intro B U a d S b χ D Q Q' d'
-  obtain ⟨_, r, _, M, f, g, z, t, _, _, hL, hR⟩ :=
-    exists_actualSliceOppositeInverseImageCoefficientSection hψ
-  refine ⟨r, M, f, g, d' ≫ z, d' ≫ t, ?_, ?_⟩
+  obtain ⟨c, _, _, τ, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, _, hTransport, hGraph⟩ :=
+    exists_actualSliceReversedGraph_for_classifier hψ
+  obtain ⟨r, _, M, f, g, z, t, _, _, hL, hR⟩ := hTransport
+  refine ⟨r, M, f, g, d' ≫ z, d' ≫ t, ?_, ?_, c, τ, t, rfl, hGraph t _, hGraph t _⟩
   · simpa only [Category.assoc] using hL.precomp d'
   · rw [Category.assoc, hR, Category.assoc]
 

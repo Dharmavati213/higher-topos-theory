@@ -4,6 +4,9 @@ public import HigherToposTheory.Chapter7.ToposShape.ActualSliceFixedCanonicalSec
 import HigherToposTheory.Chapter3.RightFibrationEquivalenceTests
 import HigherToposTheory.Chapter2.HFinalInvariance
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceFixedCanonicalSections
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceMarkedGraph
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeIdentityEvaluation
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeGraphPoint
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeRepresentedClassifierTransport
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceCompatibleOppositeCoefficientEvaluation
@@ -26,7 +29,7 @@ Finality of that image is tested in the unmarked universal overcategory.
 public section
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed Opposite SSet
-open HigherToposTheory LeanFormalizations.Quasicategories
+open HigherToposTheory HigherToposTheory.EtaleSliceFibration LeanFormalizations.Quasicategories
 open scoped Simplicial
 
 universe u v
@@ -298,6 +301,217 @@ theorem exists_actualSliceReversedGraph_at_identity
     ((HigherToposTheory.ToposShape.uliftOpIso X).inv ≫ G) J h hγ
   rw [Category.assoc]
   exact hRev
+/-- The graph of a fixed triangle in a fixed Cartesian chart, compared at the
+identity with a lift over the specified inverse-image spaces section. -/
+@[expose] def HasActualSliceReversedGraphComparison
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) :
+    let C := spaces.{u}
+    let B := sliceClassifierSpaces.{u}
+    let I := (Δ[1] : SSet.{u + 1})
+    let U := SSet.uliftFunctor.{u + 2, u + 1}
+    let E := (ihom I).obj C
+    let χ := actualSliceRawClassifierDiagram ψ
+    let Z := cartesianClassifierPullback χ
+    let b := actualSliceOppositeBase ψ
+    let π := lTopInverseImageCoeffProj C
+    (U.obj E ⟶ Z.left.obj) → ((Δ[2] : SSet.{u + 1}) ⟶ (ihom E).obj E) →
+    (Over.mk (𝟙 B) ⟶ (Over.pullback b).obj (Over.mk π)) → C _⦋0⦌ → Prop := by
+  intro C B I U E χ Z b π c τ t K
+  let d : (Δ[0] : SSet.{u + 1}) ⟶ C := SSet.const K
+  let P := fixedTargetArrowFiber d
+  let i : P ⟶ E := pullback.fst _ _
+  let S := Over.mk (U.map (i ≫ arrowEndpoint C 0))
+  let x := (overcategoryToFixedTargetArrowFiber d).app (op ⦋0⦌) (overcategoryVertex (Edge.id K))
+  let k : B _⦋0⦌ := ULift.up K
+  let k₀ : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const k
+  let W := pullback Z.hom.hom k₀
+  let Q := (Over.pullback b).obj (Over.mk (simplicialOvercategoryProjection (k₀ ≫ b)))
+  let u := (actualSliceClassifierSliceMap ψ K).left.app (op ⦋0⦌) (overcategoryVertex (Edge.id k))
+  let F := (actualSliceOppositeCoefficientFamily (ψ := ψ) (𝟙 B)
+    (t ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion C))).left.hom
+  let δ := lift (𝟙 B) (SSet.const (ULift.up (opObjEquiv.symm K))) ≫ F
+  let L := Over.mk (pullback.snd lTopOverInitialProj.{u} δ)
+  let ZL := lTopMarkedFibration.{u}
+  let p₁ := MarkedSSet.coefficientProjection (Δ[1] : SSet.{u + 2}) ZL
+  let Y := MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj S) (MarkedSSet.flat.obj (U.obj I))
+  exact ∃ (g : Y ⟶ Z) (a : Q.left ⟶ (lTopArrowFinalOverInitialSub.{u} : SSet.{u + 2})) (w : Q ⟶ L),
+    g.left.hom = (Functor.Monoidal.μIso U P I).hom ≫ U.map ((i ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ τ)) ≫ c ∧
+    RightFibrationPointwiseEquivalence w ∧
+    (RightFibrationPointwiseEquivalence (actualSliceClassifierSliceMap ψ K) ↔
+      IsFinal L.left (w.left.app (op ⦋0⦌) u)) ∧
+    w.left ≫ pullback.fst lTopOverInitialProj.{u} δ =
+      a ≫ lTopArrowFinalEvalZero.{u}.left ≫ (coefficientProjectionPointIso lTopOverInitialMarked.{u}).hom.left ≫
+        (MarkedSSet.markedCore lTopOverInitialMarked.{u}.left).ι ∧
+    let z := (actualSliceMarkedGraphTranspose (U.obj I) S Z g).left.app (op ⦋0⦌) (ULift.up x)
+    let y := (a ≫ lTopArrowFinalToArrowInitial.{u}.left ≫ lTopInitialArrowCoefficientInclusion.{u}.left).app
+      (op ⦋0⦌) u
+    ∃ (hg : (SSet.const ((MarkedSSet.coefficientProjection (U.obj I) Z).app (op ⦋0⦌) z) :
+        (Δ[0] : SSet.{u + 2}) ⟶ B) = k₀)
+      (J : W.op ⟶ pullback ZL.hom.hom (SSet.const (X := (Δ[0] : SSet.{u + 2})) (p₁.app (op ⦋0⦌) y))),
+      let γ := coefficientVertexFunctor (cartesianClassifierPullback_rlp χ) z ≫
+        (pullback.congrHom (rfl : Z.hom.hom = Z.hom.hom) hg).hom
+      categoricalEquivalences J ∧
+      AreHomotopic (coefficientVertexFunctor rlp_lTopMarkedFibration.{u} y)
+        (opEdgeMap ((uliftStdIso.{u + 1, u + 2} ⦋1⦌).inv ≫ γ) ≫ J)
+
+set_option backward.isDefEq.respectTransparency false in
+private theorem areHomotopic_cancel_chart_iso {A B C D : SSet.{v}}
+    (a : A ⟶ B) (f : A ⟶ C) (i : B ≅ D) (J : C ⟶ D)
+    (h : AreHomotopic (a ≫ i.hom) (f ≫ J)) :
+    AreHomotopic a (f ≫ J ≫ i.inv) := by
+  simpa only [Category.assoc, Iso.hom_inv_id, Category.comp_id] using h.comp_right i.inv
+
+set_option maxHeartbeats 2000000 in
+set_option backward.isDefEq.respectTransparency false in
+private theorem reversedGraph_of_supplied_chart
+    (ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})) :
+    let C := spaces.{u}
+    let B := sliceClassifierSpaces.{u}
+    let I := (Δ[1] : SSet.{u + 1})
+    let U := SSet.uliftFunctor.{u + 2, u + 1}
+    let E := (ihom I).obj C
+    let χ := actualSliceRawClassifierDiagram ψ
+    let Z := cartesianClassifierPullback χ
+    let b := actualSliceOppositeBase ψ
+    let p := targetEval C
+    let a := arrowEndpoint C 0
+    ∀ (c : U.obj E ⟶ Z.left.obj), c ≫ Z.hom.hom = U.map p →
+      (∀ v : (Δ[1] : SSet.{u + 2}) ⟶ U.obj E, HigherToposTheory.IsCartesianEdge (U.map p) v →
+        HigherToposTheory.IsCartesianEdge Z.hom.hom (v ≫ c)) → categoricalEquivalences c →
+    ∀ (j : C ⟶ E) (l : I ⟶ (ihom (C ⊗ C)).obj E),
+      j ≫ a = 𝟙 C → j ≫ p = SSet.const (spaces.ofKan onePointSpace.{u}) →
+      stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd C C ≫ j) →
+      l ≫ (ihom (C ⊗ C)).map p = SliceClassification.swapFamily (fst C C ≫ j) →
+      HigherToposTheory.IsCartesianEdge ((ihom (C ⊗ C)).map p) l →
+    ∀ τ : (Δ[2] : SSet.{u + 1}) ⟶ (ihom E).obj E,
+      stdSimplex.δ 0 ≫ τ = l ≫ (pre (lift a p)).app E →
+      (stdSimplex.δ 1 ≫ τ) ≫ (ihom E).map a = SliceClassification.swapFamily (𝟙 E) →
+      stdSimplex.δ 2 ≫ τ ≫ (ihom E).map p = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint a →
+      SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ τ) = a ≫ curry (snd I C) →
+      (∀ f : I ⟶ E, HigherToposTheory.IsCartesianEdge p (f ≫ SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ τ))) →
+      (∀ (K : C _⦋0⦌) (f : I ⟶ E), f ≫ p = SSet.const K →
+        HigherToposTheory.IsCartesianEdge p (f ≫ SSet.ι₁ ≫ uncurry (stdSimplex.δ 2 ≫ τ))) →
+    ∀ (t : Over.mk (𝟙 B) ⟶ (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj C))) (K : C _⦋0⦌),
+      HasActualSliceReversedGraphComparison ψ c τ t K := by
+  intro C B I U E χ Z b p a c hc hcCart hcEq j l hj hjEnd hEnd hl hCL τ ht₀ hInput ht hStart h₀ h₁ t K
+  let A := (Δ[0] : SSet.{u + 1})
+  let P := fixedTargetArrowFiber (SSet.const K : A ⟶ C)
+  let i : P ⟶ E := pullback.fst _ _
+  let S := Over.mk (U.map (i ≫ a))
+  let q := overcategoryToFixedTargetArrowFiber (SSet.const K : A ⟶ C)
+  let x := q.app (op ⦋0⦌) (overcategoryVertex (Edge.id K))
+  let k₀ : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const (ULift.up K)
+  let W := pullback Z.hom.hom k₀
+  let D := actualSliceRawClassifierCoefficient ψ K
+  let χ' := χ ≫ classifierOppositeMap
+  let Z' := cartesianClassifierPullback χ'
+  let W' := pullback Z'.hom.hom k₀
+  let hZ := cartesianClassifierPullback_rlp χ
+  have hMark := ((MarkedSSet.rlp_markedAnodyne_toSharp_iff _ _).1 hZ).2
+  obtain ⟨g, hg⟩ := exists_markedGraphOfActualSlice Z.hom.hom hMark K c hc hcCart
+    (stdSimplex.δ 2 ≫ τ) ht h₀ (h₁ K)
+  obtain ⟨m, e, _, hmv, hMatch⟩ := exists_rawClassifierEvaluation_for_markedGraph ψ K g
+  obtain ⟨d, _, hD, _, _, hHom⟩ :=
+    exists_actualSliceIdentityGraph_comparesCanonicalUnit K j l hj hjEnd hEnd hl hCL τ ht₀ ht hStart hInput
+  have hx : (SSet.const x : A ⟶ P) ≫ i = SSet.const K ≫ curry (snd I C) :=
+    (actualSliceStrictIdentity_mapped_from_join_and_lift K).1
+  obtain ⟨hG, d₀, hProj, hCan⟩ := exists_actualSliceMarkedGraphIdentity_compatibleWithCanonicalUnit
+    hZ K (stdSimplex.δ 2 ≫ τ) c g hc hg hx d hD hHom
+  let M : S ⟶ classifierCoefficientOver χ D := m ≫ actualSliceClassifierForgetToRawCoefficient ψ K
+  let N : S ⟶ Over.mk (MarkedSSet.coefficientProjection (U.obj I) Z) := actualSliceMarkedGraphTranspose (U.obj I) S Z g
+  let x' : S.left _⦋0⦌ := ULift.up x
+  let α : U.obj I ⟶ W := U.map (SSet.yonedaEquiv.symm ((actualSliceCanonicalUnitEdge K).map q).edge) ≫ d₀
+  have hId := actualSliceClassifierFactor_rawIdentity ψ K m hmv
+  have hxK : (i ≫ a).app (op ⦋0⦌) x = K := by
+    change (q ≫ i ≫ a).app (op ⦋0⦌) (overcategoryVertex (Edge.id K)) = K
+    rw [overcategoryToFixedTargetArrowFiber_source]
+    exact simplicialOvercategoryProjection_overcategoryVertex _
+  have hp : (SSet.const x' : (Δ[0] : SSet.{u + 2}) ⟶ S.left) ≫ S.hom = k₀ :=
+    (SSet.const_comp _ _).trans (congrArg SSet.const (congrArg ULift.up hxK))
+  have hM : SimplicialHomotopicOver
+      ((M ≫ classifierCoefficientComparisonOver χ D) ≫ coefficientProjectionPre e Z) N := by
+    simpa only [M, N, Category.assoc] using hMatch
+  let R := M ≫ classifierCoefficientComparisonOver χ D
+  let R' := M ≫ classifierCoefficientOppositeMap χ D ≫
+    classifierCoefficientComparisonOver χ' (oppositeCoefficient D)
+  let hR := coefficientSection_basePoint_eq x' R k₀ hp
+  let hR' := coefficientSection_basePoint_eq x' R' k₀ hp
+  obtain ⟨r, J, _, hF', hr, hJ, _, h⟩ := exists_compatible_oppositeClassifierCoefficientEvaluation
+    χ D x' M N e hId hM k₀ hp hR hR' hG α hCan
+  obtain ⟨_, _, _, _, _, s, _, _, _, _, _, _, hs, hIdentity⟩ :=
+    exists_actualSliceOppositeRepresentedClassifier_transport ψ K
+  let F' : catInfinity.lift (oppositeCoefficient D) ⟶ W' :=
+    coefficientVertexFunctor (cartesianClassifierPullback_rlp χ') (R'.left.app (op ⦋0⦌) x') ≫
+      (pullback.congrHom (rfl : Z'.hom.hom = Z'.hom.hom) hR').hom
+  let : InnerFibration Z'.hom.hom :=
+    ((MarkedSSet.rlp_markedAnodyne_toSharp_iff _ _).1 (cartesianClassifierPullback_rlp χ')).1.innerFibration
+  let : W'.Quasicategory := quasicategory_of_innerFibration (pullback.snd Z'.hom.hom k₀)
+  obtain ⟨J', hJ', hFinal⟩ := exists_actualSliceExactMarkedCanonicalChart ψ K e F' α r J hF' hr hJ h s hIdentity
+  have hd₀ := categoricalEquivalences_actualStrictSliceChart hZ K c hc hcCart hcEq d₀ hProj
+  obtain ⟨_, _, _, a', w, _, _, _, _, _, _, hw, hTest, hPoint, hy, hRev⟩ :=
+    exists_actualSliceReversedGraph_at_identity ψ K s d₀ e hs hd₀ hIdentity J' hJ' hFinal g hG hCan t
+  let iso := pullback.congrHom (rfl : lTopMarkedFibration.{u}.hom.hom = lTopMarkedFibration.{u}.hom.hom) hy
+  exact ⟨g, a', w, hg, hw, hTest, hPoint, hG, J' ≫ iso.inv,
+    categoricalEquivalences.comp_mem _ _ hJ' (categoricalEquivalences.of_isIso _),
+    areHomotopic_cancel_chart_iso _ _ iso J' hRev⟩
+
+set_option maxHeartbeats 1100000 in
+set_option backward.isDefEq.respectTransparency false in
+/-- Choose the Cartesian chart and the raw coefficient before the space.
+The graph triangle uses that same coefficient. Every inverse-image section,
+in particular the one supplied by its opposite transport, then gives the
+reversed-graph comparison for all spaces in the original classifier. -/
+theorem exists_actualSliceReversedGraph_for_classifier
+    {ψ : sliceClassifierSpaces.{u}.op ⟶ (LTop.{u} : SSet.{u + 2})}
+    (hψ : ClassifiesCartesianFibration (targetEval spaces.{u})
+      (oppositeOfClassifier (ψ ≫ LTop.{u}.ι))) :
+    let C := spaces.{u}
+    let B := sliceClassifierSpaces.{u}
+    let I := (Δ[1] : SSet.{u + 1})
+    let U := SSet.uliftFunctor.{u + 2, u + 1}
+    let E := (ihom I).obj C
+    let χ := actualSliceRawClassifierDiagram ψ
+    let Z := cartesianClassifierPullback χ
+    let b := actualSliceOppositeBase ψ
+    let p := targetEval C
+    let a := arrowEndpoint C 0
+    let A := MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj (Over.mk (𝟙 B))) (MarkedSSet.flat.obj B)
+    ∃ (c : U.obj E ⟶ Z.left.obj) (j : C ⟶ E) (l : I ⟶ (ihom (C ⊗ C)).obj E)
+      (τ : (Δ[2] : SSet.{u + 1}) ⟶ (ihom E).obj E) (m : A ⟶ Z),
+      c ≫ Z.hom.hom = U.map p ∧ categoricalEquivalences c ∧
+      (∀ v : (Δ[1] : SSet.{u + 2}) ⟶ U.obj E, HigherToposTheory.IsCartesianEdge (U.map p) v →
+        HigherToposTheory.IsCartesianEdge Z.hom.hom (v ≫ c)) ∧
+      j ≫ a = 𝟙 C ∧ j ≫ p = SSet.const (spaces.ofKan onePointSpace.{u}) ∧
+      stdSimplex.δ 0 ≫ l = functionSpaceDiagramPoint (snd C C ≫ j) ∧
+      l ≫ (ihom (C ⊗ C)).map p = SliceClassification.swapFamily (fst C C ≫ j) ∧
+      HigherToposTheory.IsCartesianEdge ((ihom (C ⊗ C)).map p) l ∧
+      stdSimplex.δ 0 ≫ τ = l ≫ (pre (lift a p)).app E ∧
+      stdSimplex.δ 1 ≫ τ = curry (actualSliceGraphCylinder j (𝟙 E)) ∧
+      (stdSimplex.δ 1 ≫ τ) ≫ (ihom E).map a = SliceClassification.swapFamily (𝟙 E) ∧
+      stdSimplex.δ 2 ≫ τ ≫ (ihom E).map p = stdSimplex.σ 0 ≫ functionSpaceDiagramPoint a ∧
+      SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ τ) = a ≫ curry (snd I C) ∧
+      (∀ f : I ⟶ E, HigherToposTheory.IsCartesianEdge p (f ≫ SSet.ι₀ ≫ uncurry (stdSimplex.δ 2 ≫ τ))) ∧
+      (∀ (K : C _⦋0⦌) (f : I ⟶ E), f ≫ p = SSet.const K →
+        HigherToposTheory.IsCartesianEdge p (f ≫ SSet.ι₁ ≫ uncurry (stdSimplex.δ 2 ≫ τ))) ∧
+      m.left.hom = (Functor.Monoidal.μIso U C C).hom ≫ U.map (SSet.ι₀ ≫ uncurry l) ≫ c ∧
+      HasActualSliceOppositeInverseImageCoefficientTransport ψ (actualSliceRawCoefficientMarkedSection Z m) ∧
+      ∀ t : Over.mk (𝟙 B) ⟶ (Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj C)),
+        ∀ K : C _⦋0⦌, HasActualSliceReversedGraphComparison ψ c τ t K := by
+  intro C B I U E χ Z b p a A
+  obtain ⟨c, hc, hcCart, hEq⟩ := exists_actualSliceOriginalMarkedCoefficientChart hψ
+  obtain ⟨j, l, _, hj, hjEnd, hEnd, hl, hCL, hCart, _⟩ := exists_coherentActualSliceCoefficientSection.{u}
+  obtain ⟨τ, ht₀, ht₁, hInput, ht, hStart, h₀, h₁⟩ :=
+    exists_actualSliceGraphTriangle.{u} j l hj hjEnd hEnd hl hCL hCart
+  let hZ := cartesianClassifierPullback_rlp χ
+  let m := actualSliceRawCoefficientMarkedFamily hZ c hc hcCart j l hj hl hCart
+  have hm := actualSliceRawCoefficientMarkedFamily_left_hom hZ c hc hcCart j l hj hl hCart
+  refine ⟨c, j, l, τ, m, hc, hEq.categoricalEquivalences, hcCart, hj, hjEnd, hEnd, hl, hCL,
+    ht₀, ht₁, hInput, ht, hStart, h₀, h₁, hm, exists_actualSliceOppositeInverseImageCoefficient_transport ψ _ ?_,
+    reversedGraph_of_supplied_chart ψ c hc hcCart hEq.categoricalEquivalences j l hj hjEnd hEnd hl hCL
+      τ ht₀ hInput ht hStart h₀ h₁⟩
+  dsimp only
+  rintro ⟨K⟩
+  exact inverseImage_actualSliceRawCoefficientMarkedSection hZ c hc hcCart hEq j l hj hjEnd hEnd hl hCL m hm K
 
 end
 end HigherToposTheory.ToposShape
