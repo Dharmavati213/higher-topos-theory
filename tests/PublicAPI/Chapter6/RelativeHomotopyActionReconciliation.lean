@@ -21,4 +21,7 @@ example : List Lean.Name := [
   ``HigherToposTheory.RelativeHomotopyActionReconciliation.canonicalTrianglePullGrpObjInDisc,
   ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSourceGrpObj,
   ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSourceGrpObjInDisc,
-  ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSphereUnit_isMonHom]
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.originalSphereUnit_isMonHom,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.exists_canonicalTriangleGroupAction,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.ReconciledOriginalGroupAction,
+  ``HigherToposTheory.RelativeHomotopyActionReconciliation.ReconciledOriginalGroupActionInDisc]
