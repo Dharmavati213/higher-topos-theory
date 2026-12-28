@@ -118,4 +118,13 @@ theorem coherentFamily_coneEquivalence_walkingArrow :
   obtain ⟨t⟩ := exists_postcomposition (coherentArrowFamilyCylinder (𝟙 I) k rfl hk)
   exact ⟨k, hk, t, coherentArrowFamilyCylinder_pointwiseConeEquivalence (𝟙 I) k rfl hk hf t⟩
 
+/-- The pointwise comparison for the walking arrow induces an equivalence of total cones. -/
+theorem coherentFamily_categoricalEquivalence_walkingArrow :
+    ∃ (k : I ⟶ arrowsFrom (𝟙 I)) (h : k ≫ arrowsFromTarget (𝟙 I) = 𝟙 I)
+      (t : Postcomposition (coherentArrowFamilyCylinder (𝟙 I) k rfl h)),
+      categoricalEquivalences (t.coneComparison (𝟙 I)).left := by
+  let : I.Quasicategory := quasicategory_stdSimplex 1
+  obtain ⟨k, h, t, hf⟩ := coherentFamily_coneEquivalence_walkingArrow
+  exact ⟨k, h, t, t.categoricalEquivalences_coneComparison (𝟙 I) hf⟩
+
 end Examples.DiagramLinks

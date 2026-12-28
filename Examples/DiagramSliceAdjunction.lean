@@ -391,5 +391,17 @@ theorem exists_coneComparison_movingDiagrams :
   obtain ⟨t⟩ := exists_postcomposition supplied
   exact ⟨first_edge_nonconstant, second_edge_nonconstant, ⟨t.coneComparison (𝟙 W)⟩⟩
 
+/-- On the moving diagrams, postcomposition changes the cone and preserves its apex. -/
+theorem coneComparison_projections_movingDiagrams :
+    ∃ t : Postcomposition supplied,
+      (t.coneComparison (𝟙 W)).left ≫
+          pullback.fst (simplicialOvercategoryProjection secondDiagram) (𝟙 W) =
+        simplicialOvercategoryPostcomp firstDiagram (𝟙 W) ≫ t.functor ∧
+      (t.coneComparison (𝟙 W)).left ≫
+          pullback.snd (simplicialOvercategoryProjection secondDiagram) (𝟙 W) =
+        simplicialOvercategoryProjection firstDiagram := by
+  obtain ⟨t⟩ := exists_postcomposition supplied
+  exact ⟨t, t.coneComparison_left_fst (𝟙 W), Over.w (t.coneComparison (𝟙 W))⟩
+
 end
 end DiagramSliceAdjunctionExamples
