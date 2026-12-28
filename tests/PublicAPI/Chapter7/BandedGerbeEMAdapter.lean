@@ -17,6 +17,7 @@ example : List Lean.Name := [
   ``BandedGerbeEMAdapter.castSphereHomotopyGroupData,
   ``BandedGerbeEMAdapter.family_eval_totalMap,
   ``BandedGerbeEMAdapter.canonicalSphereHomotopyGroupTotalMap_eq_of_homMk_eq,
+  ``BandedGerbeEMAdapter.exists_pureProp72212GrpInput_areHomotopic,
   ``BandedGerbeEMAdapter.nonempty_pureProp72212GrpInput,
   ``BandedGerbeEMAdapter.nonempty_pureProp72212CommGrpInput,
   ``BandedGerbeEMAdapter.exists_pureProp72212CommGrpInput_areHomotopic,

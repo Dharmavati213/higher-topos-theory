@@ -8,7 +8,7 @@ public import HigherToposTheory.Chapter7.BandedGerbeMappingEquivalence
 import all HigherToposTheory.Chapter7.BandedGerbeEMAdapter
 import HigherToposTheory.Chapter6.InfinityConnectiveFiniteLimits
 
-/-! # The product source of the higher-degree fixed-band gerbe comparison -/
+/-! # The product source of the positive-degree fixed-band gerbe comparison -/
 
 public section
 
@@ -131,13 +131,15 @@ variable {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X
 
 set_option backward.isDefEq.respectTransparency false in
 private theorem exists_pointedFibreIso_of_classificationIso
-    {m : ℕ} (em : PureProp72212CommGrpInput hX m)
-    (p : (eilenbergMacLaneObjects X (m + 2) : SSet.{u + 1}) _⦋0⦌)
+    {m : ℕ} {𝒢 : Type (u + 1)} [Category.{u + 1} 𝒢]
+    (T : 𝒢 ⥤ Grp (discreteObjectsCategory X)) [T.Full] [T.Faithful]
+    (em : PureProp72212Input hX m 𝒢 (T ⋙ Grp.forget _) T rfl)
+    (p : (eilenbergMacLaneObjects X (m + 1) : SSet.{u + 1}) _⦋0⦌)
     (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
     (G : CommGrp (discreteObjectsCategory X)) (eG : G.X ≅ HomotopyCategory.mk A)
-    (e : (nerveHomotopyEquiv _).functor.obj
-      ((SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p)) ≅ G)
-    (piK : SphereHomotopyGroupData hX (m + 1) ((arrowEndpoint X 1).app (op ⦋0⦌) p.val))
+    (e : T.obj ((nerveHomotopyEquiv _).functor.obj
+      ((SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p))) ≅ G.toGrp)
+    (piK : SphereHomotopyGroupData hX m ((arrowEndpoint X 1).app (op ⦋0⦌) p.val))
     (P : SlicePullback (SSet.const ((arrowEndpoint X 0).app (op ⦋0⦌) p.val))
       (SSet.const ((arrowEndpoint X 1).app (op ⦋0⦌) p.val))
       (SSet.yonedaEquiv.symm (arrowVertexEdge p.val).edge)) :
@@ -149,7 +151,7 @@ private theorem exists_pointedFibreIso_of_classificationIso
       letI : PreservesFiniteProducts (slicePullbackFibreFunctor P) :=
         preservesFiniteProducts_slicePullbackFibreFunctor hX
           (pointedObjects_source_isFinal
-            ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects (m + 2) _ p.property⟩) P
+            ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects (m + 1) _ p.property⟩) P
       letI : (slicePullbackFibreFunctor P).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
       letI := (slicePullbackFibreFunctor P).monObjObj (HomotopyCategory.mk piK.t)
       IsMonHom iso.hom := by
@@ -162,28 +164,65 @@ private theorem exists_pointedFibreIso_of_classificationIso
   let : PreservesFiniteProducts (slicePullbackFibreFunctor P) :=
     preservesFiniteProducts_slicePullbackFibreFunctor hX
       (pointedObjects_source_isFinal
-        ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects (m + 2) _ p.property⟩) P
+        ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects (m + 1) _ p.property⟩) P
   let : (slicePullbackFibreFunctor P).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
   let := (slicePullbackFibreFunctor P).monObjObj (HomotopyCategory.mk piK.t)
-  let B := (nerveHomotopyEquiv _).functor.obj
-    ((SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p))
+  let B := T.obj ((nerveHomotopyEquiv _).functor.obj
+    ((SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p)))
   let := (discreteObjectsInclusion X).monObjObj B.X
   let := (discreteObjectsInclusion X).monObjObj G.X
   let e₁ : (discreteObjectsInclusion X).obj B.X ≅
       (slicePullbackFibreFunctor P).obj (HomotopyCategory.mk piK.t) := em.fiberIso p piK P
   let e₂ : (discreteObjectsInclusion X).obj B.X ≅ (discreteObjectsInclusion X).obj G.X :=
-    (discreteObjectsInclusion X).mapIso ((CommGrp.forget _).mapIso e)
+    (discreteObjectsInclusion X).mapIso ((Grp.forget _).mapIso e)
   let e₃ : (discreteObjectsInclusion X).obj G.X ≅ HomotopyCategory.mk A.val :=
     (discreteObjectsInclusion X).mapIso eG
   have h₁ : IsMonHom e₁.hom := by
     simpa only [eqToHom_refl, Category.id_comp] using em.fiberIso_isMonHom p piK P
   have h₂ : IsMonHom e₂.hom := by
-    change IsMonHom ((discreteObjectsInclusion X).map e.hom.hom.hom.hom)
+    change IsMonHom ((discreteObjectsInclusion X).map e.hom.hom.hom)
     infer_instance
   have h₃ : IsMonHom e₃.hom := isMonHom_grpObjOfDiscreteIso hX A G.toGrp eG
   refine ⟨e₁.symm ≪≫ e₂ ≪≫ e₃, ?_⟩
   change IsMonHom (e₁.inv ≫ e₂.hom ≫ e₃.hom)
   infer_instance
+
+set_option backward.isDefEq.respectTransparency false in
+/-- At the point of the chosen `K(G,1)`, any sphere and basepoint pullback presentation
+recovers the original coefficient as a group object. -/
+theorem exists_pointedFibreIso_abelianEMObject_one
+    (A : (truncatedObjects 0 X : SSet.{u + 1}) _⦋0⦌)
+    (G : CommGrp (discreteObjectsCategory X)) (eG : G.X ≅ HomotopyCategory.mk A) :
+    let p := abelianEMObject hX 1 G
+    ∀ (piK : SphereHomotopyGroupData hX 0 (abelianEMTarget hX 1 G))
+      (P : SlicePullback (SSet.const ((arrowEndpoint X 0).app (op ⦋0⦌) p.val))
+        (SSet.const (abelianEMTarget hX 1 G))
+        (SSet.yonedaEquiv.symm (arrowVertexEdge p.val).edge)),
+    ∃ iso : (slicePullbackFibreFunctor P).obj (HomotopyCategory.mk piK.t) ≅
+        HomotopyCategory.mk A.val,
+      letI := piK.cartSlice
+      letI := piK.grpObj
+      letI := grpObjOfDiscreteIso hX A G.toGrp eG
+      letI : PreservesFiniteProducts (slicePullbackFibreFunctor P) :=
+        preservesFiniteProducts_slicePullbackFibreFunctor hX
+          (pointedObjects_source_isFinal
+            ⟨p.val, eilenbergMacLaneObjects_le_pointedObjects 1 _ p.property⟩) P
+      letI : (slicePullbackFibreFunctor P).Monoidal := Functor.Monoidal.ofChosenFiniteProducts _
+      letI := (slicePullbackFibreFunctor P).monObjObj (HomotopyCategory.mk piK.t)
+      IsMonHom iso.hom := by
+  intro p piK P
+  obtain ⟨em, hem⟩ := exists_pureProp72212GrpInput_areHomotopic hX
+  obtain ⟨e⟩ := (areHomotopic_homotopyGroupOne_comp_inverse hX hem).2.nonempty_iso_app
+    (nerveVertex G.toGrp)
+  have he : (SSet.mapHomotopyCategory em.F).obj (HomotopyCategory.mk p) =
+      HomotopyCategory.mk ((eilenbergMacLaneOneInverse hX ≫ em.F).app (op ⦋0⦌)
+        (nerveVertex G.toGrp)) := by
+    rw [SSet.mapHomotopyCategory_obj_mk]
+    rfl
+  have hG : (nerveHomotopyEquiv _).functor.obj (HomotopyCategory.mk (nerveVertex G.toGrp)) = G.toGrp :=
+    (nerveHomotopyEquiv_obj_mk _).trans (Equiv.apply_symm_apply _ _)
+  exact exists_pointedFibreIso_of_classificationIso hX (𝟭 _) em p A G eG
+    ((nerveHomotopyEquiv _).functor.mapIso (eqToIso he ≪≫ e) ≪≫ eqToIso hG) piK P
 
 set_option backward.isDefEq.respectTransparency false in
 /-- At the point of the chosen `K(G,m+2)`, any sphere and basepoint pullback presentation
@@ -219,8 +258,9 @@ theorem exists_pointedFibreIso_abelianEMObject
     rfl
   have hG : (nerveHomotopyEquiv _).functor.obj (HomotopyCategory.mk (nerveVertex G)) = G := by
     exact (nerveHomotopyEquiv_obj_mk _).trans (Equiv.apply_symm_apply _ _)
-  exact exists_pointedFibreIso_of_classificationIso hX em p A G eG
-    ((nerveHomotopyEquiv _).functor.mapIso (eqToIso he ≪≫ e) ≪≫ eqToIso hG) piK P
+  exact exists_pointedFibreIso_of_classificationIso hX (CommGrp.forget₂Grp _) em p A G eG
+    ((CommGrp.forget₂Grp _).mapIso
+      ((nerveHomotopyEquiv _).functor.mapIso (eqToIso he ≪≫ e) ≪≫ eqToIso hG)) piK P
 
 end Coefficients
 

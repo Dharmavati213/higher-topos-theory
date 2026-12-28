@@ -7,7 +7,7 @@ import all HigherToposTheory.Chapter6.DiscretePresheaves
 import Mathlib.Data.ZMod.Defs
 import all HigherToposTheory.Chapter7.BandedGerbeLemma72225
 
-/-! The degree-two trivial gerbe with canonical Eilenberg–Mac Lane factor over `B(ℤ/2)`. -/
+/-! Trivial gerbes in degrees one and two with canonical Eilenberg–Mac Lane factor over `B(ℤ/2)`. -/
 
 open CategoryTheory Limits MonoidalCategory Opposite SSet
 open HigherToposTheory HigherToposTheory.AbelianSheafCohomology
@@ -111,6 +111,48 @@ theorem exists_trivialTwoGerbeProductBanding_over_B2 :
     exists_trivialGerbeProductBanding hX 0 xB2 A twoCoefficients eA π adjπ hqS hlimS hS₁ hS₂ A_S hAS
       hqK hlimK hK₁ hK₂
   exact ⟨π, A_S, _, f, hS, α, hα₀, hf, D⟩
+
+/-- The literal degree-one product over `B(ℤ/2)` has the pointed sphere fibre of the
+transported discrete ℤ/2, including the group law. -/
+theorem exists_trivialOneGerbeProductBanding_over_B2 :
+    let hX := isInfinityTopos_spaces.{0}
+    letI : (sliceAt spaces.{0} xB2).Quasicategory := quasicategory_simplicialOvercategory _
+    letI := sliceHomotopyCart hX xB2
+    letI := discSliceCart hX xB2
+    letI := discSliceBraided hX xB2
+    ∃ (π : GeometricMorphism.{0, 1} (sliceAt spaces.{0} xB2) spaces.{0})
+      (A_S : (truncatedObjects 0 (sliceAt spaces.{0} xB2) : SSet.{1}) _⦋0⦌)
+      (eG : (commGrpInverseImage π twoCoefficients).X ≅ HomotopyCategory.mk A_S)
+      (f : (unbandedGerbes spaces.{0} 1 : SSet.{1}) _⦋0⦌)
+      (hS : (unbandedGerbesTarget spaces.{0} 1).app (op ⦋0⦌) f = xB2)
+      (α : ArrowShape.{1} ⟶ sliceAt spaces.{0} xB2)
+      (hα₀ : UndercategoryMappingFiber.sourcePoint ≫ α = SSet.const (overcategoryVertex (Edge.id xB2))),
+      (hS ▸ unbandedGerbeSliceVertex f : (sliceAt spaces.{0} xB2) _⦋0⦌) =
+        SSet.yonedaEquiv (UndercategoryMappingFiber.targetPoint ≫ α) ∧
+      (unbandedGerbesIncl spaces.{0} 1).app (op ⦋0⦌) f =
+        SSet.yonedaEquiv (targetPoint ≫ sectionArrow α) ∧
+      Nonempty (PointedSphereFibre π.sourceTopos 0 (edgeOfArrowShape α)
+        (by rw [hα₀, SSet.yonedaEquiv_const]; exact isFinal_overcategoryVertex_id xB2)
+        (grpObjOfDiscreteIso π.sourceTopos A_S (commGrpInverseImage π twoCoefficients).toGrp eG)) := by
+  intro hX
+  let : (sliceAt spaces.{0} xB2).Quasicategory := quasicategory_simplicialOvercategory _
+  let := sliceHomotopyCart hX xB2
+  let := discSliceCart hX xB2
+  let := discSliceBraided hX xB2
+  let : HasFiniteProducts spaces.{0}.HomotopyCategory :=
+    ToposCohomologyGroups.hasFiniteProducts_homotopyCategory hX
+  let A := HomotopyCategory.objEquiv twoCoefficients.X
+  let eA : twoCoefficients.X ≅ HomotopyCategory.mk A := Iso.refl _
+  obtain ⟨π, adjπ, -⟩ := hX.exists_geometricMorphism_slice xB2
+  obtain ⟨qS, hqS, hlimS, _, _, hS₁, hS₂⟩ := exists_binaryProductCone hX xB2 A.val
+  let A_S := constantSliceTruncatedVertex π adjπ A hqS hlimS hS₁ hS₂
+  have hAS := constantSliceTruncatedVertex_val π adjπ A hqS hlimS hS₁ hS₂
+  obtain ⟨qK, hqK, hlimK, _, _, hK₁, hK₂⟩ :=
+    exists_binaryProductCone hX xB2 (abelianEMTarget hX 1 twoCoefficients)
+  obtain ⟨f, hS, α, hα₀, -, hf, ha, D, -⟩ :=
+    exists_trivialGerbeProductBanding_succ hX 0 xB2 A twoCoefficients eA π adjπ hqS hlimS hS₁ hS₂ A_S hAS
+      hqK hlimK hK₁ hK₂
+  exact ⟨π, A_S, _, f, hS, α, hα₀, hf, ha, D⟩
 
 section MarkedComparison
 
