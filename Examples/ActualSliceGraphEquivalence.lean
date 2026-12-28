@@ -1,12 +1,12 @@
 module
 
-import HigherToposTheory.Chapter7.ToposShape.ActualSliceGraphEquivalence
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceGraphSectionPairs
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import all Examples.CofilteredSliceConeComparison
 
 open CategoryTheory CartesianMonoidalCategory Limits MonoidalCategory MonoidalClosed SSet
 open HigherToposTheory HigherToposTheory.EtaleSliceFibration HigherToposTheory.ToposShape
-open LeanFormalizations.Quasicategories
+open HigherToposTheory.SliceClassification LeanFormalizations.Quasicategories
 open scoped Simplicial
 
 namespace Examples.ActualSliceGraphEquivalence
@@ -14,8 +14,8 @@ namespace Examples.ActualSliceGraphEquivalence
 set_option maxHeartbeats 800000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The full mapping fiber containing the point-to-two-point inclusion
-compares by the actual graph to the literal section space at the same
-coefficient. -/
+maps to section pairs by the actual graph, retaining the same inverse
+image at every map in the fiber. -/
 theorem exists_graphEquivalence_finiteInclusion :
     let C := spaces.{0}
     let I := (Δ[1] : SSet.{1})
@@ -29,10 +29,18 @@ theorem exists_graphEquivalence_finiteInclusion :
     let i : P ⟶ (ihom I).obj C := pullback.fst _ _
     let m : T ⟶ (ihom I).obj C := pullback.fst _ _
     ∃ (v : A ⟶ T) (t : (Δ[2] : SSet.{1}) ⟶ (ihom ((ihom I).obj C)).obj ((ihom I).obj C))
-      (x y : P _⦋0⦌) (g : T ⟶ cylinderMappingFiber x y),
+      (φ : C ⟶ P) (hφ : IsInverseImageFunctor φ) (x : P _⦋0⦌)
+      (g : T ⟶ cylinderMappingFiber x (φ.app _ L)) (d : T ⟶ sectionPairs L P),
       cylinderFamilyPrism v = snd A I ≫ e ∧
       cylinderFamilyPrism g ≫ i = (m ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ t) ∧
-      HasSimplicialHomotopyInverse g := by
+      HasSimplicialHomotopyInverse g ∧
+      d ≫ pullback.fst _ _ ≫ (pointedObjects P).ι = g ≫ pullback.fst _ _ ∧
+      d ≫ pullback.snd _ _ = SSet.const (inverseImageVertex hφ) ∧
+      categoricalEquivalences d ∧
+      ∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
+        AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
+          (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
+        categoricalEquivalences f := by
   intro C I K L A e T P i m
   let a : A ⟶ (ihom I).obj C := curry (fst I A ≫ e)
   have ha₀ : a ≫ arrowEndpoint C 0 = SSet.const K := by
@@ -57,8 +65,9 @@ theorem exists_graphEquivalence_finiteInclusion :
     exists_coherentActualSliceCoefficientSection.{0}
   obtain ⟨t, h₀, _, hInput, hVert, hStart, _, _⟩ :=
     exists_actualSliceGraphTriangle.{0} j l hj hJ hEnd hCoeff hCart hc
-  obtain ⟨x, g, _, hg, hInv⟩ := exists_actualSliceFixedPair_mappingFiber_equivalence K L
-    j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
-  exact ⟨v, t, x, _, g, hv, hg, hInv⟩
+  obtain ⟨hφ, x, g, d, _, hg, hd₀, hd₁, hInv, hd, hTest⟩ :=
+    exists_actualSliceFixedPair_sectionPair_equivalence K L
+      j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
+  exact ⟨v, t, _, hφ, x, g, d, hv, hg, hInv, hd₀, hd₁, hd, hTest⟩
 
 end Examples.ActualSliceGraphEquivalence
