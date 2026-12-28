@@ -2026,6 +2026,7 @@ public import HigherToposTheory.Chapter1.EnrichedModelChunks
 public import HigherToposTheory.Chapter1.EnrichedPresheafEmbedding
 public import HigherToposTheory.Chapter1.EnrichedPresheafEmbeddingComplete
 public import HigherToposTheory.Chapter1.EnrichedSmallObjectObstruction
+public import HigherToposTheory.Chapter1.EnrichedSmallObjectRepair
 public import HigherToposTheory.Chapter1.EnrichedTensorConicalLimits
 public import HigherToposTheory.Chapter1.EuclideanSpherePower
 public import HigherToposTheory.Chapter1.FibrantSimplicialCategories
