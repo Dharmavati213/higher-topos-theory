@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter7.CalibratedValuationCellLike
 import HigherToposTheory.Chapter1.FunctorSimplicialSetEdges
 import HigherToposTheory.Chapter5.LeftKanExtensionComparison
 import HigherToposTheory.Chapter5.FactorizationHelpers
-import HigherToposTheory.Chapter7.IrreducibleSheafShapeComparison
+import HigherToposTheory.Chapter7.SpectralValuativeCellLike
 import HigherToposTheory.Chapter7.SheafBasisEquivalences
 import all HigherToposTheory.Chapter7.EffectiveEpimorphismLocalSections
 import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
@@ -143,12 +143,7 @@ theorem isFullyFaithful_sheafPullback_openChartMap {n : ℕ} (hDim : HasCovering
   have : CompactSpace S := isCompact_iff_compactSpace.mp hU
   have : QuasiSeparatedSpace S := U.isOpenEmbedding.quasiSeparatedSpace
   have : PrespectralSpace S := U.isOpenEmbedding.prespectralSpace
-  have : CompactSpace (ULift.{u + 1} S) := Homeomorph.ulift.symm.compactSpace
-  have : QuasiSeparatedSpace (ULift.{u + 1} S) := Homeomorph.ulift.isOpenEmbedding.quasiSeparatedSpace
-  have : PrespectralSpace (ULift.{u + 1} S) := Homeomorph.ulift.isOpenEmbedding.prespectralSpace
-  have : CompactSpace (ULift.{u + 1} (p '' (U : Set X))) := Homeomorph.ulift.symm.compactSpace
-  have hp := isProperGeometricMorphism_coherent_to_locallyCompactHausdorff
-    (uliftContinuousMap.{u, u + 1} q.hom)
+  have hp := SpectralValuativeCellLike.isProperGeometricMorphism_of_coherent_to_locallyCompact_t2 q.hom
   apply ((CellLikeProperMorphisms.isToposCellLike_iff_hasFiberwiseTrivialShape
     (p := q.hom) (hDim.of_isClosed hImage.isClosed) hp).2 ?_).2
   intro y
@@ -162,9 +157,7 @@ theorem isFullyFaithful_sheafPullback_openChartMap {n : ℕ} (hDim : HasCovering
       (openChartGeneric_specializes p U η hg t)
   have : IrreducibleSpace (q.hom ⁻¹' {y} : Set U) :=
     SpectralValuativeQuotient.irred_of_generic z hz
-  have : IrreducibleSpace (ULift.{u + 1} (q.hom ⁻¹' {y} : Set U)) :=
-    Homeomorph.ulift.irreducibleSpace_iff.2 inferInstance
-  exact IrreducibleSpaceShape.hasTrivialSheafShape_of_irreducible
+  exact SpectralValuativeCellLike.hasTrivialSheafShape_ulift_of_irreducible _
 
 set_option backward.isDefEq.respectTransparency false in
 /-- The canonical readback of a pulled-back sheaf at the trace of a compact open. -/
