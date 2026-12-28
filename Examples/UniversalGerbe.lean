@@ -1,11 +1,14 @@
 module
 
+import HigherToposTheory.Chapter2.CartesianMorphisms
+import HigherToposTheory.Chapter7.RelativeBandFunctor.BandedGerbeClass
 import HigherToposTheory.Chapter7.RelativeBandFunctor.CircleGerbeDescent
 import HigherToposTheory.Chapter7.AbelianSheafCohomology
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import HigherToposTheory.Chapter2.TrivialKanSimplexLifts
 import HigherToposTheory.Chapter6.VanishingHomotopyTruncatedMaps
 import HigherToposTheory.Chapter7.ConnectedPointedObjects
+import LeanFormalizations.Quasicategories.HomotopyCategoryEdges
 
 open CategoryTheory Limits Opposite SSet
 open HigherToposTheory HigherToposTheory.AbelianSheafCohomology
@@ -109,5 +112,50 @@ theorem exists_universalCircleGerbe_surjective :
   unfold circleBandedGerbes at h
   rw [mem_fullSubcategory_obj_zero] at h
   exact h
+
+/-- HTT Remark 7.2.2.28 for the nontrivial band of the universal two-gerbe.
+Lifting a representative of zero in H³ gives a banded two-gerbe over the point
+whose total space admits a global section. -/
+theorem exists_twoGerbe_section_and_zeroClass :
+    let hX := isInfinityTopos_spaces.{0}
+    let t := spaces.ofKan onePointSpace
+    ∃ A : CommGrp (discreteObjectsCategory spaces.{0}),
+      Nontrivial (abelianCohomologySet hX t 0 A) ∧
+      letI := abelianCohomologyAddCommGroup hX t 3 A
+      let χ := relativeBandFunctor hX 0
+      let φ := fixedBandForget hX isFinal_onePointSpace A
+      let p := bandedGerbesTarget 2 χ φ
+      let i := bandedGerbesIncl 2 χ φ
+      let E := bandedGerbes hX isFinal_onePointSpace A 0
+      ∃ v : E _⦋0⦌, IsFinal E v ∧
+        i.app (op ⦋0⦌) v = (abelianEMObject hX 3 A).val ∧
+        ∃ (hv : p.app (op ⦋0⦌) v = abelianEMTarget hX 3 A)
+          (z : E _⦋0⦌) (hz : p.app (op ⦋0⦌) z = t) (f : Edge z v),
+          Nonempty (Edge t ((arrowEndpoint spaces 0).app (op ⦋0⦌) (i.app (op ⦋0⦌) z))) ∧
+          Additive.ofMul ((abelianCohomologySetEquivHom hX t 3 A).symm
+            (HomotopyCategory.homMk ((f.map p).ofEq hz hv))) = 0 := by
+  intro hX t
+  obtain ⟨A, hA, -⟩ := exists_universalTwoGerbe_surjective
+  obtain ⟨v, hv, hi, hfinal, -⟩ :=
+    representable_bandedGerbesTarget hX isFinal_onePointSpace 0 A
+  let := abelianCohomologyAddCommGroup hX t 3 A
+  let H := abelianCohomologySetEquivHom hX t 3 A
+  obtain ⟨a, ha⟩ := exists_edge_of_homotopyCategory_hom
+    (H (Additive.toMul (0 : Additive (abelianCohomologySet hX t 3 A))))
+  have hp := isRightFibration_bandedGerbes hX isFinal_onePointSpace A 0
+  have hc := ((isRightFibration_iff_isCartesianFibration_and_isCartesianEdge _).1 hp).1
+  obtain ⟨z, f, hz, hf, -⟩ := hc.exists_cartesian_edge (z := v)
+    (Edge.mk a.edge a.src_eq (a.tgt_eq.trans hv.symm))
+  refine ⟨A, hA, v, hfinal, hi, hv, z, hz, f, ?_⟩
+  have criterion := hasSection_iff_bandedGerbeClass_eq_zero hX isFinal_onePointSpace 0 A
+    v hv hi z hz f
+  suffices h : Additive.ofMul (H.symm (HomotopyCategory.homMk
+      ((f.map _).ofEq hz hv))) = 0 by
+    obtain ⟨s⟩ := criterion.mpr h
+    obtain ⟨e, -⟩ := exists_edge_of_homotopyCategory_hom s
+    exact ⟨⟨e⟩, h⟩
+  have projected : (f.map _).ofEq hz hv = a := Edge.ext hf
+  have image := (congrArg HomotopyCategory.homMk projected).trans ha
+  exact congrArg Additive.ofMul ((congrArg H.symm image).trans (H.symm_apply_apply _))
 
 end HigherToposTheory.Examples.UniversalGerbe
