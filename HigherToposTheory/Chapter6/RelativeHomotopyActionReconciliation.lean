@@ -30,6 +30,8 @@ import all HigherToposTheory.Chapter4.FixedTargetSliceComparison
 
 import Mathlib.CategoryTheory.EffectiveEpi.Comp
 public import HigherToposTheory.Chapter6.RelativeHomotopyActionSources
+import all HigherToposTheory.Chapter6.RelativeHomotopyActionProduct
+import all HigherToposTheory.Chapter6.RelativeHomotopyBoundaryIncidence
 import all HigherToposTheory.Chapter6.RelativeHomotopyActionSources
 import all HigherToposTheory.Chapter6.RelativeHomotopyActionPullGroup
 
@@ -687,6 +689,283 @@ private theorem transport_degreeZeroGroupAction
     rfl, rfl, rfl, rfl⟩
 
 end TransportedGroupActionIdentification
+
+/-! ### Reflection of a fixed source comparison -/
+
+private theorem faithfulMon {C D : Type*} [Category C] [Category D]
+    [CartesianMonoidalCategory C] [CartesianMonoidalCategory D]
+    (F : C ⥤ D) [F.Faithful] {A B : C} [GrpObj A] [GrpObj B]
+    [GrpObj (F.obj A)] [GrpObj (F.obj B)]
+    (ha : ∀ {Z} (u v : Z ⟶ A), F.map (u * v) = F.map u * F.map v)
+    (hb : ∀ {Z} (u v : Z ⟶ B), F.map (u * v) = F.map u * F.map v)
+    (m : A ⟶ B) (hm : IsMonHom (F.map m)) : IsMonHom m := by
+  have mul {Z : C} (u v : Z ⟶ A) : (u * v) ≫ m = (u ≫ m) * (v ≫ m) := by
+    apply F.map_injective
+    rw [hb, F.map_comp, ha, F.map_comp, F.map_comp, Hom.mul_def, Hom.mul_def,
+      Category.assoc, hm.mul_hom, lift_map_assoc]
+  apply isMonHom_of_mul_hom m
+  simpa only [Hom.mul_def, ← lift_map_assoc, lift_fst_snd, Category.id_comp] using
+    mul (fst A A) (snd A A)
+
+private theorem discreteMon {D : SSet.{u + 1}} [D.Quasicategory]
+    [CartesianMonoidalCategory D.HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory D)]
+    {a b : (truncatedObjects 0 D : SSet.{u + 1}) _⦋0⦌}
+    (G : GrpObj (HomotopyCategory.mk a.val)) (H : GrpObj (HomotopyCategory.mk b.val))
+    (m : (HomotopyCategory.mk a : discreteObjectsCategory D) ⟶ HomotopyCategory.mk b)
+    (hm : @IsMonHom D.HomotopyCategory _ _ _ _ G.toMonObj H.toMonObj (discreteHomVal m)) :
+    letI := G
+    letI := H
+    letI := (existsUnique_grpObj_discreteObjectsCategory a).exists.choose
+    letI := (existsUnique_grpObj_discreteObjectsCategory b).exists.choose
+    IsMonHom m := by
+  let := G
+  let := H
+  let := (existsUnique_grpObj_discreteObjectsCategory a).exists.choose
+  let := (existsUnique_grpObj_discreteObjectsCategory b).exists.choose
+  let I := mapHomotopyCategory (truncatedObjects 0 D).ι
+  obtain ⟨ff⟩ : Nonempty I.FullyFaithful :=
+    (isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty 0 _)).ordinary
+  let : I.Faithful := ff.faithful
+  let : GrpObj (I.obj (HomotopyCategory.mk a)) := G
+  let : GrpObj (I.obj (HomotopyCategory.mk b)) := H
+  exact faithfulMon I (existsUnique_grpObj_discreteObjectsCategory a).exists.choose_spec
+    (existsUnique_grpObj_discreteObjectsCategory b).exists.choose_spec m hm
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1400000 in
+private theorem reflectProductComparison
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+    {σ : Edge.CompStruct f g h}
+    {τ : SphereTruncation (overcategoryVertex g) 1}
+    {P : BoundarySourceProduct (triangleEdgeInSlice σ) τ}
+    {υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) 0}
+    {F : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)}
+    {Hc : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).Cylinder
+      (F ≫ (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).sourceInclusion)
+      (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).targetInclusion}
+    (hHc : ∀ c, IsCartesianEdge (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).projection
+      (IntervalCorrespondence.intervalEdge c ≫ Hc.hom))
+    (B : OriginalTriangleBoundary σ τ P υ (typedSlicePullback f F))
+    (L : RelativeHomotopyTriangleSequence σ)
+    [CartesianMonoidalCategory (RelativeHomotopyBoundary.pointSlice X x).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x))]
+    (sIso : HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+        (overcategoryVertex P.evaluation)) ≅ HomotopyCategory.mk (triangleRawPullVertex σ L.seq 1))
+    (raw :
+    let a₀ : (boundarySlice (triangleEdgeInSlice σ)) _⦋0⦌ :=
+      overcategoryVertex (Edge.id (overcategoryVertex (triangleEdgeInSlice σ)))
+    ∃ (eId : HomotopyCategory.mk (overcategoryVertex (Edge.id x)) ≅
+        HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌) a₀))
+      (tIso : HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌)
+        (overcategoryVertex υ.evaluation)) ≅ HomotopyCategory.mk (triangleRawRelVertex σ L.seq 0)),
+      homMk (triangleBoundaryEdge σ 0 τ P υ) ≫ tIso.hom =
+        sIso.hom ≫ triangleRawδ σ L.seq 0 ∧
+      eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫ tIso.hom =
+        eqToHom (congrArg HomotopyCategory.mk (triangleSliceEquiv_id h).symm) ≫
+          (mapHomotopyCategory (triangleSliceEquiv h)).map
+            ((L.seq.cones.fibJoin 0).basePointHom (fibJoinBase 0) (fibJoinBase_proj 0)))
+    (mon : ∀ (s' : Edge ((typedSlicePullback f F).app (op ⦋0⦌)
+          ((sphereSliceProjection g).app (op ⦋0⦌) τ.object)) (L.pullObj 1).obj)
+        [IsIso (homMk s')],
+        homMk B.sourceUnit ≫ homMk s' = sIso.hom ≫ homMk (trianglePullTruncEdge σ L.seq 1) ≫
+          eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.pullObj_eq 1).symm) →
+        letI := originalSourceGrpObj hX (hF := ⟨Hc, hHc⟩) B
+        letI := canonicalTrianglePullGrpObj hX L
+        IsMonHom (homMk s')) :
+    letI : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+      fullSubcategory_quasicategory _
+    let a₀ : (boundarySlice (triangleEdgeInSlice σ)) _⦋0⦌ :=
+      overcategoryVertex (Edge.id (overcategoryVertex (triangleEdgeInSlice σ)))
+    letI := originalSourceGrpObj hX (hF := ⟨Hc, hHc⟩) B
+    letI := canonicalTrianglePullGrpObj hX L
+    letI := originalSourceGrpObjInDisc hX (hF := ⟨Hc, hHc⟩) B
+    letI := canonicalTrianglePullGrpObjInDisc hX L
+    ∃ (s : Edge ((triangleBoundaryProjection σ).app (op ⦋0⦌) (overcategoryVertex P.evaluation))
+          (triangleRawPullVertex σ L.seq 1))
+      (t : Edge ((triangleBoundaryProjection σ).app (op ⦋0⦌) (overcategoryVertex υ.evaluation))
+          (triangleRawRelVertex σ L.seq 0))
+      (s' : Edge ((typedSlicePullback f F).app (op ⦋0⦌)
+          ((sphereSliceProjection g).app (op ⦋0⦌) τ.object)) (L.pullObj 1).obj)
+      (t' : Edge ((triangleBoundaryProjection σ).app (op ⦋0⦌) υ.object) (L.relObj 0).obj)
+      (eId : HomotopyCategory.mk (overcategoryVertex (Edge.id x)) ≅
+          HomotopyCategory.mk ((triangleBoundaryProjection σ).app (op ⦋0⦌) a₀))
+      (sDisc : Edge (RelativeHomotopyBoundary.discreteVertex B.sourceTruncated)
+          (discreteObj (L.isTruncatedObject_pull 1)))
+      (tDisc : Edge (RelativeHomotopyBoundary.discreteVertex (OriginalTriangleBoundary.targetTruncated σ υ))
+          (discreteObj (L.isTruncatedObject_rel 0))),
+      IsIso (homMk s) ∧ IsIso (homMk t) ∧
+      IsIso (homMk s') ∧ IsIso (homMk t') ∧
+      homMk B.sourceUnit ≫ homMk s' =
+        homMk s ≫ homMk (trianglePullTruncEdge σ L.seq 1) ≫
+          eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.pullObj_eq 1).symm) ∧
+      homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
+        homMk t ≫ homMk (triangleRelTruncEdge σ L.seq 0) ≫
+          eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.relObj_eq 0).symm) ∧
+      homMk B.boundary ≫ homMk t' = homMk s' ≫ homMk (L.δMap 0).edge ∧
+      eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫
+          homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
+        homMk (L.relObj 0).point ∧
+      Nonempty sDisc.InvStruct ∧ Nonempty tDisc.InvStruct ∧
+      homMk B.discEdge ≫ homMk tDisc =
+        homMk sDisc ≫ homMk (discreteEdgeOf (L.δMap 0).edge
+          (L.isTruncatedObject_pull 1) (L.isTruncatedObject_rel 0)) ∧
+      IsMonHom (homMk s') ∧
+      IsMonHom (homMk sDisc) ∧
+      toUnit (HomotopyCategory.mk (overcategoryVertex (Edge.id x))) ≫
+          η[HomotopyCategory.mk ((typedSlicePullback f F).app (op ⦋0⦌)
+            ((sphereSliceProjection g).app (op ⦋0⦌) τ.object))] ≫ homMk s' =
+        homMk (L.pullObj 1).point ∧
+      toUnit (HomotopyCategory.mk (discreteObj
+          (isTruncatedObject_zero_of_isFinal (isFinal_overcategoryVertex_id x))) :
+            discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x)) ≫
+          η[(HomotopyCategory.mk (RelativeHomotopyBoundary.discreteVertex B.sourceTruncated) :
+            discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x))] ≫ homMk sDisc =
+        homMk (discreteEdgeOf (L.pullObj 1).point
+          (isTruncatedObject_zero_of_isFinal (isFinal_overcategoryVertex_id x))
+          (L.isTruncatedObject_pull 1)) ∧
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+          (homMk sDisc) = homMk s' ∧
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+          (homMk tDisc) = homMk t' := by
+  let : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  intro a₀
+  have hF : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight F :=
+    ⟨Hc, hHc⟩
+  let MΦ := mapHomotopyCategory (triangleSliceEquiv h)
+  obtain ⟨eId, tIso, hRaw, hPtRaw⟩ := raw
+  obtain ⟨s, hs⟩ := exists_edge_of_homotopyCategory_hom sIso.hom
+  obtain ⟨t, ht⟩ := exists_edge_of_homotopyCategory_hom tIso.hom
+  obtain ⟨r, hr⟩ := exists_edge_of_homotopyCategory_hom (triangleRawδ σ L.seq 0)
+  have hsIso : IsIso (homMk s) := hs.symm ▸ inferInstanceAs (IsIso sIso.hom)
+  have htIso : IsIso (homMk t) := ht.symm ▸ inferInstanceAs (IsIso tIso.hom)
+  let ηPull : Edge (triangleRawPullVertex σ L.seq 1) (L.pullObj 1).obj :=
+    (trianglePullTruncEdge σ L.seq 1).ofEq rfl
+      (congrArg PointedVertex.obj (L.pullObj_eq 1).symm)
+  let θ : Edge (triangleRawRelVertex σ L.seq 0) (L.relObj 0).obj :=
+    (triangleRelTruncEdge σ L.seq 0).ofEq rfl
+      (congrArg PointedVertex.obj (L.relObj_eq 0).symm)
+  have hηPull : IsLocalizationMorphism (truncatedObjectProperty 0 (RelativeHomotopyBoundary.pointSlice X x))
+      (SSet.yonedaEquiv.symm ηPull.edge) :=
+    isLocalizationMorphism_trianglePullTruncEdge σ L.seq 1
+  have hθ : IsLocalizationMorphism (truncatedObjectProperty 0 (RelativeHomotopyBoundary.pointSlice X x))
+      (SSet.yonedaEquiv.symm θ.edge) :=
+    isLocalizationMorphism_triangleRelTruncEdge σ L.seq 0
+  have hηPullEq : homMk ηPull = homMk (trianglePullTruncEdge σ L.seq 1) ≫
+      eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.pullObj_eq 1).symm) :=
+    RelativeHomotopyBoundary.eqToHom_comp_homMk_ofEq _ _
+  have hθEq : homMk θ = homMk (triangleRelTruncEdge σ L.seq 0) ≫
+      eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.relObj_eq 0).symm) :=
+    RelativeHomotopyBoundary.eqToHom_comp_homMk_ofEq _ _
+  have hδSq : homMk ηPull ≫ homMk (L.δMap 0).edge = homMk r ≫ homMk θ := by
+    have hSq := L.δMap_truncation_square 0
+    rw [hηPullEq, hθEq, hr]
+    have h1 := congrArg (· ≫ eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj)
+      (L.relObj_eq 0).symm)) hSq
+    simpa only [Category.assoc, eqToHom_trans, eqToHom_refl, Category.comp_id] using h1
+  have hrSq : homMk (triangleBoundaryEdge σ 0 τ P υ) ≫ homMk t = homMk s ≫ homMk r := by
+    rw [hs, ht, hr]; exact hRaw
+  obtain ⟨s', t', hs'Iso, ht'Iso, hs'Sq, ht'Sq, hBdry⟩ :=
+    B.exists_reflectedComparison ηPull θ r (L.δMap 0).edge hηPull hθ hδSq s t hsIso htIso hrSq
+  -- Step 3: Lift `(s', t')` to `Disc(X_{/x})` (identical to `exists_compare_δMap_disc`)!
+  let sDisc : Edge (RelativeHomotopyBoundary.discreteVertex B.sourceTruncated)
+      (discreteObj (L.isTruncatedObject_pull 1)) :=
+    discreteEdge s' B.sourceTruncated (L.isTruncatedObject_pull 1)
+  let tDisc : Edge (RelativeHomotopyBoundary.discreteVertex (OriginalTriangleBoundary.targetTruncated σ υ))
+      (discreteObj (L.isTruncatedObject_rel 0)) :=
+    discreteEdge t' (OriginalTriangleBoundary.targetTruncated σ υ) (L.isTruncatedObject_rel 0)
+  let I := mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι
+  obtain ⟨ff⟩ : Nonempty I.FullyFaithful :=
+    (isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty 0 _)).ordinary
+  have hSMap : I.map (homMk sDisc) = homMk s' := by
+    rw [mapHomotopyCategory_map_homMk]
+    exact congrArg homMk (Edge.ext (discreteEdge_map s' _ _))
+  have hTMap : I.map (homMk tDisc) = homMk t' := by
+    rw [mapHomotopyCategory_map_homMk]
+    exact congrArg homMk (Edge.ext (discreteEdge_map t' _ _))
+  have hsDiscIso : IsIso (homMk sDisc) := discreteEdge_isIso_of_ambient s' B.sourceTruncated (L.isTruncatedObject_pull 1) hs'Iso
+  have htDiscIso : IsIso (homMk tDisc) := discreteEdge_isIso_of_ambient t' (OriginalTriangleBoundary.targetTruncated σ υ) (L.isTruncatedObject_rel 0) ht'Iso
+  have hDiscBdry : homMk B.discEdge ≫ homMk tDisc =
+      homMk sDisc ≫ homMk (discreteEdgeOf (L.δMap 0).edge
+        (L.isTruncatedObject_pull 1) (L.isTruncatedObject_rel 0)) := by
+    apply ff.map_injective
+    rw [I.map_comp, I.map_comp, hSMap, hTMap,
+      mapHomotopyCategory_ι_homMk_discreteEdgeOf (L.δMap 0).edge _ _]
+    have hB : I.map (homMk B.discEdge) = homMk B.boundary := by
+      rw [mapHomotopyCategory_map_homMk]
+      exact congrArg homMk (Edge.ext B.discEdge_map)
+    rw [hB]; exact hBdry
+  have hs'Mon : letI := originalSourceGrpObj hX hF B
+      letI := canonicalTrianglePullGrpObj hX L
+      IsMonHom (homMk s') := by
+    apply mon s'
+    simpa only [hηPullEq, hs] using hs'Sq
+  have hsDiscMon : letI := originalSourceGrpObjInDisc hX hF B
+      letI := canonicalTrianglePullGrpObjInDisc hX L
+      IsMonHom (homMk sDisc) := by
+    refine discreteMon (originalSourceGrpObj hX hF B) (canonicalTrianglePullGrpObj hX L)
+      (homMk sDisc) ?_
+    exact (congrArg (fun m ↦ @IsMonHom _ _ _ _ _
+      (originalSourceGrpObj hX hF B).toMonObj (canonicalTrianglePullGrpObj hX L).toMonObj m)
+      hSMap).mpr hs'Mon
+  obtain ⟨A, AD, hA, hAD⟩ := exists_canonicalTriangleGroupAction hX L
+  have hUnitEq : letI := originalSourceGrpObj hX hF B
+      toUnit (HomotopyCategory.mk (overcategoryVertex (Edge.id x))) ≫
+          η[HomotopyCategory.mk ((typedSlicePullback f F).app (op ⦋0⦌)
+            ((sphereSliceProjection g).app (op ⦋0⦌) τ.object))] ≫ homMk s' =
+        homMk (L.pullObj 1).point := by
+    let : GrpObj (HomotopyCategory.mk ((typedSlicePullback f F).app (op ⦋0⦌)
+        ((sphereSliceProjection g).app (op ⦋0⦌) τ.object))) := originalSourceGrpObj hX hF B
+    let : GrpObj (HomotopyCategory.mk (L.pullObj 1).obj) := canonicalTrianglePullGrpObj hX L
+    rw [hs'Mon.one_hom, ← hA]
+    exact A.unit_eq.symm
+  have hUnitEqDisc : letI := originalSourceGrpObjInDisc hX hF B
+      toUnit (HomotopyCategory.mk (discreteObj
+          (isTruncatedObject_zero_of_isFinal (isFinal_overcategoryVertex_id x))) :
+            discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x)) ≫
+          η[(HomotopyCategory.mk (RelativeHomotopyBoundary.discreteVertex B.sourceTruncated) :
+            discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x))] ≫ homMk sDisc =
+        homMk (discreteEdgeOf (L.pullObj 1).point
+          (isTruncatedObject_zero_of_isFinal (isFinal_overcategoryVertex_id x))
+          (L.isTruncatedObject_pull 1)) := by
+    let : GrpObj (HomotopyCategory.mk (RelativeHomotopyBoundary.discreteVertex B.sourceTruncated) :
+        discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x)) :=
+      originalSourceGrpObjInDisc hX hF B
+    let : GrpObj (HomotopyCategory.mk (discreteObj (L.isTruncatedObject_pull 1)) :
+        discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x)) :=
+      canonicalTrianglePullGrpObjInDisc hX L
+    rw [hsDiscMon.one_hom, ← hAD]
+    exact AD.unit_eq.symm
+  have hTargetPt : eId.hom ≫ homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀) ≫
+        homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
+      homMk (L.relObj 0).point := by
+    rw [ht'Sq, ← Category.assoc (homMk (triangleBoundaryTargetPoint (σ := σ) (υ := υ) a₀)),
+      ← Category.assoc eId.hom, ht, hPtRaw, hθEq]
+    have hCommZ : (L.seq.cones.fibJoin 0).basePointHom (fibJoinBase 0) (fibJoinBase_proj 0) ≫
+          homMk (L.seq.relTrunc 0).truncEdge = homMk (L.seq.relObj 0).point := by
+      rw [← EdgeLimitCone.homMk_basePointEdge]
+      exact (L.seq.relTrunc 0).comm
+    have hMap := congrArg MΦ.map hCommZ
+    rw [MΦ.map_comp] at hMap
+    rw [Category.assoc (eqToHom (congrArg HomotopyCategory.mk (triangleSliceEquiv_id h).symm))]
+    have hTruncMap : homMk (triangleRelTruncEdge σ L.seq 0) =
+        MΦ.map (homMk (L.seq.relTrunc 0).truncEdge) :=
+      (mapHomotopyCategory_map_homMk (triangleSliceEquiv h) (L.seq.relTrunc 0).truncEdge).symm
+    rw [hTruncMap, ← Category.assoc (MΦ.map ((L.seq.cones.fibJoin 0).basePointHom _ _)), hMap]
+    rw [mapHomotopyCategory_map_homMk]
+    exact (RelativeHomotopyDeltaComparison.homMk_eq_of_edge_eq'
+      (triangleSliceEquiv_id h).symm (L.relObj_obj_eq 0)
+      (L.relObj 0).point ((L.seq.relObj 0).point.map (triangleSliceEquiv h))
+      (L.relObj_point_edge_eq 0)).symm
+  exact ⟨s, t, s', t', eId, sDisc, tDisc, hsIso, htIso, hs'Iso, ht'Iso,
+    by simpa only [hηPullEq, Category.assoc] using hs'Sq,
+    by simpa only [hθEq, Category.assoc] using ht'Sq,
+    hBdry, hTargetPt,
+    (isIso_homMk_iff_nonempty_invStruct sDisc).1 hsDiscIso,
+    (isIso_homMk_iff_nonempty_invStruct tDisc).1 htDiscIso,
+    hDiscBdry, hs'Mon, hsDiscMon, hUnitEq, hUnitEqDisc, hSMap, hTMap⟩
 
 end RelativeHomotopyActionReconciliation
 
