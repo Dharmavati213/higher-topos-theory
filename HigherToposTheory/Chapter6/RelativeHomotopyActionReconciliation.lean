@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.RelativeHomotopyDeltaComparison
+public import HigherToposTheory.Chapter6.RelativeHomotopyBoundaryIncidence
 public import HigherToposTheory.Chapter6.RelativeHomotopyDegreeZeroActionMult
 public import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
 public import Mathlib.CategoryTheory.Monoidal.Cartesian.CommGrp_
@@ -1525,6 +1526,175 @@ theorem _root_.HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBounda
     (overcategoryVertex (Edge.id (overcategoryVertex (triangleEdgeInSlice σ)))) _ hn
   exact reflectProductComparison hX hHc B L (productSourceIso P L) hr
     (comparisonMon hX hHc B hCart L)
+
+set_option backward.isDefEq.respectTransparency false in
+set_option maxHeartbeats 1000000 in
+/-- The two actions, their orbit maps and both incident maps use the same
+comparison edges. The incident maps reflect the restrictions of the two
+hemispheres along the given truncation units. -/
+theorem _root_.HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconciled_degreeZeroGroupAction_with_incident
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+    {σ : Edge.CompStruct f g h}
+    {τ : SphereTruncation (overcategoryVertex g) 1}
+    {P : BoundarySourceProduct (triangleEdgeInSlice σ) τ}
+    {υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) 0}
+    {F : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)}
+    {Hc : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).Cylinder
+      (F ≫ (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).sourceInclusion)
+      (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).targetInclusion}
+    (hHc : ∀ c, IsCartesianEdge (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).projection
+      (IntervalCorrespondence.intervalEdge c ≫ Hc.hom))
+    (B : OriginalTriangleBoundary σ τ P υ (typedSlicePullback f F))
+    (hCart : IsCartesianSourceComparison σ τ P F Hc B)
+    (L : RelativeHomotopyTriangleSequence σ)
+    [CartesianMonoidalCategory (RelativeHomotopyBoundary.pointSlice X x).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x))] :
+    letI : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+      fullSubcategory_quasicategory _
+    ∃ (R : ReconciledOriginalGroupAction hX ⟨Hc, hHc⟩ B L)
+      (RDisc : ReconciledOriginalGroupActionInDisc hX ⟨Hc, hHc⟩ B L)
+      (C : RelativeHomotopyDeltaComparison.TriangleHemisphereCharts σ L.seq 0 P υ)
+      (outgoing : Edge ((triangleBoundaryProjection σ).app _ υ.object) (L.compObj 0).obj)
+      (incoming : Edge (L.compObj 1).obj ((typedSlicePullback f F).app _ ((sphereSliceProjection g).app _ τ.object))),
+      let hS := B.sourceTruncated
+      let hT := OriginalTriangleBoundary.targetTruncated σ υ
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+        (homMk RDisc.sDisc) = homMk R.s' ∧
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+        (homMk RDisc.tDisc) = homMk R.t' ∧
+      homMk (discreteEdge outgoing hT (L.isTruncatedObject_comp 0)) =
+        homMk RDisc.tDisc ≫ homMk (discreteEdge (L.iMap 0).edge
+          (L.isTruncatedObject_rel 0) (L.isTruncatedObject_comp 0)) ∧
+      homMk (discreteEdge incoming (L.isTruncatedObject_comp 1) hS) ≫ homMk RDisc.sDisc =
+        homMk (discreteEdge (L.jMap 1).edge (L.isTruncatedObject_comp 1) (L.isTruncatedObject_pull 1)) ∧
+      homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk outgoing =
+        C.outgoing ≫ homMk (triangleCompTruncEdge σ L.seq 0) ≫
+          eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.compObj_eq 0).symm) ∧
+      (homMk (triangleCompTruncEdge σ L.seq 1) ≫
+          eqToHom (congrArg (fun V ↦ HomotopyCategory.mk V.obj) (L.compObj_eq 1).symm)) ≫
+        homMk incoming = C.incoming ≫ homMk B.sourceUnit := by
+  let : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+    fullSubcategory_quasicategory _
+  have hF : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight F :=
+    ⟨Hc, hHc⟩
+  obtain ⟨s, t, s', t', eId, sDisc, tDisc, hsIso, htIso, hs'Iso, ht'Iso, hsU, htU, hBdry, hTargetPt,
+      hsDiscInv, htDiscInv, hDiscBdry, hs'Mon, hsDiscMon, _, _, hsDiscEq, htDiscEq⟩ :=
+    B.exists_reconcile_sourceGroup_and_δMap hX hHc hCart L
+  obtain ⟨R, RDisc, hs, ht, hsD, htD⟩ :=
+    transport_degreeZeroGroupAction hX hF B L s' t' eId sDisc tDisc hs'Iso ht'Iso
+      hBdry hTargetPt hsDiscInv htDiscInv hDiscBdry hs'Mon hsDiscMon
+  have hsU' : homMk B.sourceUnit ≫ homMk s' = homMk s ≫ homMk (pullUnit L 1) := by
+    simpa only [eqToHom_comp_homMk_ofEq] using hsU
+  have htU' : homMk (υ.unit.map (triangleBoundaryProjection σ)) ≫ homMk t' =
+      homMk t ≫ homMk (relativeUnit L 0) := by
+    simpa only [eqToHom_comp_homMk_ofEq] using htU
+  obtain ⟨C, I, J, hI, hJ, hi, hj⟩ := reflectIncidentCharts B L s t s' t' hsU' htU'
+  let U := mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι
+  obtain ⟨ff⟩ : Nonempty U.FullyFaithful :=
+    (isFullyFaithful_fullSubcategory_ι (truncatedObjectProperty 0 _)).ordinary
+  refine ⟨R, RDisc, C, I, J, ?_, ?_, ?_, ?_, ?_, ?_⟩
+  · rw [hsD, hs]; exact hsDiscEq
+  · rw [htD, ht]; exact htDiscEq
+  · have he : homMk tDisc = homMk (discreteEdge t'
+        (OriginalTriangleBoundary.targetTruncated σ υ) (L.isTruncatedObject_rel 0)) := by
+      apply ff.map_injective
+      rw [htDiscEq, mapHomotopyCategory_map_homMk]
+      exact congrArg homMk (Edge.ext (discreteEdge_map t' _ _)).symm
+    rw [htD, he]; exact hi
+  · have he : homMk sDisc = homMk (discreteEdge s' B.sourceTruncated (L.isTruncatedObject_pull 1)) := by
+      apply ff.map_injective
+      rw [hsDiscEq, mapHomotopyCategory_map_homMk]
+      exact congrArg homMk (Edge.ext (discreteEdge_map s' _ _)).symm
+    rw [hsD, he]; exact hj
+  · simpa only [compositeUnit, eqToHom_comp_homMk_ofEq] using hI
+  · simpa only [compositeUnit, eqToHom_comp_homMk_ofEq] using hJ
+
+set_option maxHeartbeats 900000 in
+/-- **Transported degree-0 group action on fixed original triangle boundary data
+(HTT Remark 6.5.1.5, printed pp. 660–661):**
+given any `OriginalTriangleBoundary σ τ P υ (typedSlicePullback f F)` with the fixed Cartesian
+source comparison (`IsCartesianSourceComparison`) and any `L : RelativeHomotopyTriangleSequence σ`,
+produces the reconciled transported group actions `ReconciledOriginalGroupAction` (in
+`ho(pointSlice X x)`) and `ReconciledOriginalGroupActionInDisc` (in `Disc(X_{/x})`) on the exact
+same fixed comparison `(s', t')` / `(sDisc, tDisc)`. -/
+theorem _root_.HigherToposTheory.RelativeHomotopyBoundary.OriginalTriangleBoundary.exists_reconciled_degreeZeroGroupAction
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+    {σ : Edge.CompStruct f g h}
+    {τ : SphereTruncation (overcategoryVertex g) 1}
+    {P : BoundarySourceProduct (triangleEdgeInSlice σ) τ}
+    {υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) 0}
+    {F : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+      simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0)}
+    {Hc : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).Cylinder
+      (F ≫ (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).sourceInclusion)
+      (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).targetInclusion}
+    (hHc : ∀ c, IsCartesianEdge (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).projection
+      (IntervalCorrespondence.intervalEdge c ≫ Hc.hom))
+    (B : OriginalTriangleBoundary σ τ P υ (typedSlicePullback f F))
+    (hCart : IsCartesianSourceComparison σ τ P F Hc B)
+    (L : RelativeHomotopyTriangleSequence σ)
+    [CartesianMonoidalCategory (RelativeHomotopyBoundary.pointSlice X x).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x))] :
+    ∃ (R : ReconciledOriginalGroupAction hX ⟨Hc, hHc⟩ B L)
+      (RDisc : ReconciledOriginalGroupActionInDisc hX ⟨Hc, hHc⟩ B L),
+      letI : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+        fullSubcategory_quasicategory _
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+        (homMk RDisc.sDisc) = homMk R.s' ∧
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+        (homMk RDisc.tDisc) = homMk R.t' := by
+  obtain ⟨R, RD, _, _, _, hs, ht, _⟩ :=
+    B.exists_reconciled_degreeZeroGroupAction_with_incident hX hHc hCart L
+  exact ⟨R, RD, hs, ht⟩
+
+set_option maxHeartbeats 600000 in
+/-- **Unconditional ∞-topos existence of the reconciled original-space degree-0 group action
+(HTT Remark 6.5.1.5, printed pp. 660–661):**
+for any ∞-topos `X`, any composable triangle `σ : Edge.CompStruct f g h`, and any
+`L : RelativeHomotopyTriangleSequence σ`, there exist sphere truncations `τ`, `υ`, evaluated
+source product `P`, associated slice pullback `(F, hF)` along `f`, an original triangle boundary
+`B : OriginalTriangleBoundary σ τ P υ (typedSlicePullback f F)` with the fixed Cartesian source
+comparison, and reconciled transported group actions `R` (in `ho(pointSlice X x)`) and `RDisc`
+(in `Disc(X_{/x})`) on the same fixed pullback comparison. -/
+theorem _root_.HigherToposTheory.IsInfinityTopos.exists_originalTriangleBoundary_reconciledGroupAction
+    {X : SSet.{u + 1}} [X.Quasicategory] (hX : IsInfinityTopos.{u, u + 1} X)
+    {x y z : X _⦋0⦌} {f : Edge x y} {g : Edge y z} {h : Edge x z}
+    {σ : Edge.CompStruct f g h} (L : RelativeHomotopyTriangleSequence σ)
+    [CartesianMonoidalCategory (RelativeHomotopyBoundary.pointSlice X x).HomotopyCategory]
+    [CartesianMonoidalCategory (discreteObjectsCategory (RelativeHomotopyBoundary.pointSlice X x))] :
+    ∃ (τ : SphereTruncation (overcategoryVertex g) 1)
+      (P : BoundarySourceProduct (triangleEdgeInSlice σ) τ)
+      (υ : SphereTruncation (overcategoryVertex (triangleEdgeInSlice σ)) 0)
+      (F : simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 1) ⟶
+        simplicialOvercategory (edgeEndpointPoint (SSet.yonedaEquiv.symm f.edge) 0))
+      (hF : (slicePullbackCorrespondence (SSet.yonedaEquiv.symm f.edge)).IsAssociatedRight F)
+      (B : OriginalTriangleBoundary σ τ P υ (typedSlicePullback f F))
+      (R : ReconciledOriginalGroupAction hX hF B L)
+      (RDisc : ReconciledOriginalGroupActionInDisc hX hF B L),
+      letI : (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x) : SSet.{u + 1}).Quasicategory :=
+        fullSubcategory_quasicategory _
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+        (homMk RDisc.sDisc) = homMk R.s' ∧
+      (mapHomotopyCategory (truncatedObjects 0 (RelativeHomotopyBoundary.pointSlice X x)).ι).map
+        (homMk RDisc.tDisc) = homMk R.t' := by
+  have hPres : IsIndPresentableQuasicategory.{u, u + 1} X :=
+    (isPresentableQuasicategory_iff_isIndPresentableQuasicategory.{u, u + 1} X).1
+      hX.isPresentableQuasicategory_anyUniverse
+  have hXz := isPresentable_pointSlice hPres z
+  have hXzg := isPresentable_pointSlice hXz (overcategoryVertex g)
+  obtain ⟨τ⟩ := exists_sphereTruncation hXz (overcategoryVertex g) 1
+  obtain ⟨P⟩ := exists_evaluatedProduct hXzg (overcategoryVertex τ.evaluation)
+    (overcategoryVertex (triangleEdgeInSlice σ))
+  obtain ⟨υ⟩ := exists_sphereTruncation hXzg (overcategoryVertex (triangleEdgeInSlice σ)) 0
+  obtain ⟨F, hF⟩ := exists_slicePullbackFunctor hX.connectivityAmbient.isCartesianFibration
+    (SSet.yonedaEquiv.symm f.edge)
+  obtain ⟨Hc, hHc⟩ := hF
+  obtain ⟨B, hCart⟩ := exists_originalTriangleBoundary_isCartesianSourceComparison hX σ 0 τ P υ F Hc hHc
+  obtain ⟨R, RDisc, hsEq, htEq⟩ := B.exists_reconciled_degreeZeroGroupAction hX hHc hCart L
+  exact ⟨τ, P, υ, F, ⟨Hc, hHc⟩, B, R, RDisc, hsEq, htEq⟩
 
 end RelativeHomotopyActionReconciliation
 
