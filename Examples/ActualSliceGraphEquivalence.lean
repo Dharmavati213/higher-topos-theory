@@ -1,6 +1,9 @@
 module
 
-import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedGraph
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedClassifier
+import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
+import all HigherToposTheory.Chapter7.ToposShape.LTopCoefficientFibrations
+import all HigherToposTheory.Chapter3.CartesianClassifierCoefficientComparison
 import HigherToposTheory.Chapter3.UniversalRightFibrationRepresentability
 import all Examples.CofilteredSliceConeComparison
 
@@ -11,11 +14,12 @@ open scoped Simplicial
 
 namespace Examples.ActualSliceGraphEquivalence
 
-set_option maxHeartbeats 800000 in
+set_option maxHeartbeats 1400000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The full mapping fiber containing the point-to-two-point inclusion
 maps to section pairs by the actual graph, retaining the same inverse
-image at every map in the fiber. -/
+image at every map in the fiber. The attached family for the target
+uses the same graph and the full classifier evaluation. -/
 theorem exists_graphEquivalence_finiteInclusion :
     let C := spaces.{0}
     let I := (Δ[1] : SSet.{1})
@@ -56,7 +60,27 @@ theorem exists_graphEquivalence_finiteInclusion :
       (∃ (N : D ⟶ spaceSliceTopos L) (G : D ⟶ Q) (H : Q ⊗ D ⟶ (ihom I).obj C),
         pushout.inl k w ≫ N = (spaceSliceMorphism L).inverseImage ∧
         AreHomotopic (N ≫ q) G ∧
-        (b ▷ I) ≫ (Q ◁ pushout.inr k w) ≫ H = (m ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ t)) ∧
+        (b ▷ I) ≫ (Q ◁ pushout.inr k w) ≫ H = (m ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ t) ∧
+        ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
+          ClassifiesCartesianFibration (targetEval C) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
+          let U := SSet.uliftFunctor.{2, 1}
+          let B := sliceClassifierSpaces.{0}
+          let χ := actualSliceRawClassifierDiagram ψ
+          let Z := cartesianClassifierPullback χ
+          let X := actualSliceRawClassifierCoefficient ψ L
+          let S := Over.mk (U.map (pullback.fst (targetEval C) (SSet.const L : A ⟶ C) ≫ arrowEndpoint C 0))
+          let β := actualSliceOppositeBase ψ
+          let z : (Δ[0] : SSet.{2}) ⟶ B := SSet.const (ULift.up L)
+          let R := (Over.pullback β).obj (Over.mk (simplicialOvercategoryProjection (z ≫ β)))
+          let W := MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj S) (MarkedSSet.flat.obj (U.obj D))
+          ∃ (c : U.obj ((ihom I).obj C) ⟶ Z.left.obj) (r : S ⟶ R)
+            (u : U.obj (spaceSliceTopos L) ⟶ catInfinity.lift X) (s : W ⟶ Z),
+            categoricalEquivalences u ∧
+            s.left.hom = (Functor.Monoidal.μIso U Q D).hom ≫ U.map H ≫ c ∧
+            SimplicialHomotopicOver (actualSliceStrictSourceComparison L ≫ r) (actualSliceClassifierSliceMap ψ L) ∧
+            SimplicialHomotopicOver (r ≫ actualSliceClassifierForgetToRawCoefficient ψ L ≫
+              classifierCoefficientComparisonOver χ X ≫ coefficientProjectionPre (U.map N ≫ u) Z)
+              (actualSliceMarkedGraphTranspose (U.obj D) S Z s)) ∧
       ∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
         AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
           (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
@@ -90,13 +114,18 @@ theorem exists_graphEquivalence_finiteInclusion :
       j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
   obtain ⟨hψ, hz, hq, δ, hδ, hPair⟩ :=
     exists_actualSliceIdentitySectionPair L j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
-  obtain ⟨N, G, hN, _, _, _, hNG, H, _, _, hH, _, _⟩ :=
+  obtain ⟨N, G, hN, _, _, _, hNG, H, hBase, _, hH, hEdges, hAt⟩ :=
     exists_actualSliceAttachedGraph L j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
       hc hSrc (hTgt L)
   refine ⟨v, t, _, hφ, x, g, d, hv, hg, hInv, hd₀, hd₁, hd, ⟨_, hψ, _, hz, hq, δ, hδ, hPair⟩,
-    ⟨N, G, H, hN, hNG, ?_⟩, hTest⟩
-  rw [hH, ← Category.assoc, ← comp_whiskerRight]
-  unfold b
-  rw [pullback.lift_fst]
+    ⟨N, G, H, hN, hNG, ?_, ?_⟩, hTest⟩
+  · rw [hH, ← Category.assoc, ← comp_whiskerRight]
+    unfold b
+    rw [pullback.lift_fst]
+  · obtain ⟨ψ, hψ⟩ := exists_spacesSliceLTopClassifier.{0}
+    obtain ⟨c, hc, hCart, he⟩ := exists_actualSliceOriginalMarkedCoefficientChart hψ
+    obtain ⟨r, u, s, hu, hs, hr, _, h⟩ := exists_actualSliceAttachedClassifier ψ L D c hc hCart
+      he.categoricalEquivalences N G H hNG hBase hEdges hAt
+    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h⟩
 
 end Examples.ActualSliceGraphEquivalence

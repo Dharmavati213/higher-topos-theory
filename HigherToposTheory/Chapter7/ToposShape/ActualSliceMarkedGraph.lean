@@ -97,6 +97,69 @@ private theorem isCartesianEdge_graph_marked
 
 set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
+private theorem exists_markedFamilyOfActualSlice
+    {C : SSet.{v}} {Y : MarkedSSet.{v + 1}}
+    (q : Y.obj ⟶ SSet.uliftFunctor.{v + 1, v}.obj C) (hY : ∀ e : (Δ[1] : SSet.{v + 1}) ⟶ Y.obj,
+      e ∈ Y.marked ↔ IsCartesianEdge q e) (K : C _⦋0⦌) :
+    let I := (Δ[1] : SSet.{v})
+    let E := (ihom I).obj C
+    let p := arrowEndpoint C 1
+    let P := fixedTargetArrowFiber (SSet.const K : (Δ[0] : SSet.{v}) ⟶ C)
+    let i : P ⟶ E := pullback.fst _ _
+    let a := arrowEndpoint C 0
+    let U := SSet.uliftFunctor.{v + 1, v}
+    let B := U.obj C
+    ∀ (F : U.obj E ⟶ Y.obj) (_hF : F ≫ q = U.map p)
+      (_hFC : ∀ e : (Δ[1] : SSet.{v + 1}) ⟶ U.obj E,
+        IsCartesianEdge (U.map p) e → IsCartesianEdge q (e ≫ F))
+      (D : SSet.{v}) (k : P ⊗ D ⟶ E) (_hk : k ≫ p = fst P D ≫ i ≫ a)
+      (_hC : ∀ (f : I ⟶ P) (z : D _⦋0⦌), IsCartesianEdge p (lift f (SSet.const z) ≫ k)),
+    let G := MarkedSSet.diagramParameter
+      ((MarkedSSet.sharpOver B).obj (Over.mk (U.map (i ≫ a)))) (MarkedSSet.flat.obj (U.obj D))
+    ∃ g : G ⟶ Over.mk ((Y.sharpHomEquiv B).symm q),
+      g.left.hom = (Functor.Monoidal.μIso U P D).hom ≫ U.map k ≫ F := by
+  intro I E p P i a U B F hF hFC D k hk hC G
+  let μ := Functor.Monoidal.μIso U P D
+  let δ := (uliftStdIso.{v, v + 1} ⦋1⦌).inv
+  let m : G.left.obj ⟶ Y.obj := μ.hom ≫ U.map k ≫ F
+  have hMark (e : (Δ[1] : SSet.{v + 1}) ⟶ G.left.obj) (he : e ∈ G.left.marked) :
+      (e ≫ m) ∈ Y.marked := by
+    change e ∈ (MarkedSSet.sharp.obj (U.obj P) ⊗ MarkedSSet.flat.obj (U.obj D)).marked at he
+    obtain ⟨x, hx⟩ := (MarkedSSet.mem_flat_marked_iff _ _).1
+      ((MarkedSSet.mem_tensorObj_marked_iff _ _ _).1 he).2
+    obtain ⟨f, hf⟩ := fullyFaithfulSSetULift.map_surjective
+      ((uliftStdIso.{v, v + 1} ⦋1⦌).hom ≫ e ≫ fst (U.obj P) (U.obj D))
+    have hδ : δ ≫ U.map f = e ≫ fst (U.obj P) (U.obj D) := by
+      rw [hf, Iso.inv_hom_id_assoc]
+    let x₀ : D _⦋0⦌ := x.down
+    have he' : e = lift (δ ≫ U.map f) (SSet.const (ULift.up x₀)) := by
+      apply CartesianMonoidalCategory.hom_ext
+      · change e ≫ fst (U.obj P) (U.obj D) = lift _ _ ≫ fst (U.obj P) (U.obj D)
+        rw [lift_fst, hδ]
+      · change e ≫ snd (U.obj P) (U.obj D) = lift _ _ ≫ snd (U.obj P) (U.obj D)
+        rw [lift_snd]
+        exact hx.symm
+    have hμ : e ≫ μ.hom = δ ≫ U.map (lift f (SSet.const x₀)) := by
+      rw [he', ← SSet.comp_const (f := δ), ← CartesianMonoidalCategory.comp_lift,
+        Category.assoc, uliftLiftConst]
+    apply (hY _).2
+    change IsCartesianEdge q (e ≫ μ.hom ≫ U.map k ≫ F)
+    rw [← Category.assoc e μ.hom, hμ, Category.assoc, ← Category.assoc (U.map (lift f (SSet.const x₀))),
+      ← Functor.map_comp, ← Category.assoc δ]
+    exact hFC _ (isCartesianEdge_uliftFunctor_map (hC f x₀))
+  let g : G.left ⟶ Y := ⟨m, fun {_} he ↦ hMark _ he⟩
+  have hg : g ≫ (Y.sharpHomEquiv B).symm q = G.hom := by
+    apply MarkedSSet.hom_ext
+    change (μ.hom ≫ U.map k ≫ F) ≫ q = fst (U.obj P) (U.obj D) ≫ U.map (i ≫ a)
+    rw [Category.assoc, Category.assoc, hF, ← Functor.map_comp, hk, Functor.map_comp,
+      ← Category.assoc μ.hom (U.map (fst P D))]
+    rw [show μ.hom ≫ U.map (fst P D) = fst (U.obj P) (U.obj D) from Functor.Monoidal.μ_fst U P D]
+  refine ⟨Over.homMk g hg, ?_⟩
+  change m = _
+  rfl
+
+set_option maxHeartbeats 1200000 in
+set_option backward.isDefEq.respectTransparency false in
 private theorem exists_markedGraphOfActualSlice
     {C : SSet.{v}} {Y : MarkedSSet.{v + 1}}
     (q : Y.obj ⟶ SSet.uliftFunctor.{v + 1, v}.obj C) (hY : ∀ e : (Δ[1] : SSet.{v + 1}) ⟶ Y.obj,
@@ -123,46 +186,10 @@ private theorem exists_markedGraphOfActualSlice
       g.left.hom = μ.hom ≫ U.map ((i ▷ I) ≫ uncurry t) ≫ F := by
   intro I E p P i a U B μ F hF hFC t ht h₀ h₁ G
   let k : P ⊗ I ⟶ E := (i ▷ I) ≫ uncurry t
-  let δ := (uliftStdIso.{v, v + 1} ⦋1⦌).inv
-  let m : G.left.obj ⟶ Y.obj := μ.hom ≫ U.map k ≫ F
-  have hMark (e : (Δ[1] : SSet.{v + 1}) ⟶ G.left.obj) (he : e ∈ G.left.marked) :
-      (e ≫ m) ∈ Y.marked := by
-    change e ∈ (MarkedSSet.sharp.obj (U.obj P) ⊗ MarkedSSet.flat.obj (U.obj I)).marked at he
-    obtain ⟨x, hx⟩ := (MarkedSSet.mem_flat_marked_iff _ _).1
-      ((MarkedSSet.mem_tensorObj_marked_iff _ _ _).1 he).2
-    obtain ⟨f, hf⟩ := fullyFaithfulSSetULift.map_surjective
-      ((uliftStdIso.{v, v + 1} ⦋1⦌).hom ≫ e ≫ fst (U.obj P) (U.obj I))
-    have hδ : δ ≫ U.map f = e ≫ fst (U.obj P) (U.obj I) := by
-      rw [hf, Iso.inv_hom_id_assoc]
-    let x₀ : I _⦋0⦌ := x.down
-    have he' : e = lift (δ ≫ U.map f) (SSet.const (ULift.up x₀)) := by
-      apply CartesianMonoidalCategory.hom_ext
-      · change e ≫ fst (U.obj P) (U.obj I) = lift _ _ ≫ fst (U.obj P) (U.obj I)
-        rw [lift_fst, hδ]
-      · change e ≫ snd (U.obj P) (U.obj I) = lift _ _ ≫ snd (U.obj P) (U.obj I)
-        rw [lift_snd]
-        exact hx.symm
-    have hμ : e ≫ μ.hom = δ ≫ U.map (lift f (SSet.const x₀)) := by
-      rw [he', ← SSet.comp_const (f := δ), ← CartesianMonoidalCategory.comp_lift,
-        Category.assoc, uliftLiftConst]
-    apply (hY _).2
-    change IsCartesianEdge q (e ≫ μ.hom ≫ U.map k ≫ F)
-    rw [← Category.assoc e μ.hom, hμ, Category.assoc, ← Category.assoc (U.map (lift f (SSet.const x₀))),
-      ← Functor.map_comp, ← Category.assoc δ]
-    exact hFC _ (isCartesianEdge_uliftFunctor_map (isCartesianEdge_graph_marked t h₀ h₁ f x₀))
-  let g : G.left ⟶ Y := ⟨m, fun {_} he ↦ hMark _ he⟩
   have hk : k ≫ p = fst P I ≫ i ≫ a := by
     change (i ▷ I) ≫ uncurry t ≫ p = _
     rw [uncurry_vertical t a ht, whiskerRight_fst_assoc]
-  have hg : g ≫ (Y.sharpHomEquiv B).symm q = G.hom := by
-    apply MarkedSSet.hom_ext
-    change (μ.hom ≫ U.map k ≫ F) ≫ q = fst (U.obj P) (U.obj I) ≫ U.map (i ≫ a)
-    rw [Category.assoc, Category.assoc, hF, ← Functor.map_comp, hk, Functor.map_comp,
-      ← Category.assoc μ.hom (U.map (fst P I))]
-    rw [show μ.hom ≫ U.map (fst P I) = fst (U.obj P) (U.obj I) from Functor.Monoidal.μ_fst U P I]
-  refine ⟨Over.homMk g hg, ?_⟩
-  change m = _
-  rfl
+  exact exists_markedFamilyOfActualSlice q hY K F hF hFC I k hk (isCartesianEdge_graph_marked t h₀ h₁)
 
 set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in

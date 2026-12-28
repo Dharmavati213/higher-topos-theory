@@ -385,6 +385,73 @@ private theorem uliftLiftConstFirst {P I : SSet.{v}} (x : P _⦋0⦌) :
 
 set_option maxHeartbeats 1100000 in
 set_option backward.isDefEq.respectTransparency false in
+private theorem exists_actualSliceMarkedFamilyIdentity
+    {Z : MarkedSSetOver sliceClassifierSpaces.{u}}
+    (hZ : MarkedSSet.markedAnodyne.rlp Z.hom) (K : spaces.{u} _⦋0⦌) :
+    let C := spaces.{u}
+    let I := (Δ[1] : SSet.{u + 1})
+    let E := (ihom I).obj C
+    let p := targetEval C
+    let A := (Δ[0] : SSet.{u + 1})
+    let P := fixedTargetArrowFiber (SSet.const K : A ⟶ C)
+    let i : P ⟶ E := pullback.fst _ _
+    let a := arrowEndpoint C 0
+    let U := SSet.uliftFunctor.{u + 2, u + 1}
+    let B := sliceClassifierSpaces.{u}
+    let q := overcategoryToFixedTargetArrowFiber (SSet.const K : A ⟶ C)
+    let x := q.app (op ⦋0⦌) (overcategoryVertex (Edge.id K))
+    let S := Over.mk (U.map (i ≫ a))
+    ∀ (D : SSet.{u + 1}) (H : P ⊗ D ⟶ E) (R : D ⟶ P),
+    let G := MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj S) (MarkedSSet.flat.obj (U.obj D))
+    ∀ (c : U.obj E ⟶ Z.left.obj) (g : G ⟶ Z),
+      c ≫ Z.hom.hom = U.map p →
+      g.left.hom = (Functor.Monoidal.μIso U P D).hom ≫ U.map H ≫ c →
+      lift (SSet.const x) (𝟙 D) ≫ H = R ≫ i →
+      let n := actualSliceMarkedGraphTranspose (U.obj D) S Z g
+      let w := n.left.app (op ⦋0⦌) (ULift.up x)
+      let s : (Δ[0] : SSet.{u + 2}) ⟶ B :=
+        SSet.const ((MarkedSSet.coefficientProjection (U.obj D) Z).app (op ⦋0⦌) w)
+      ∃ (b : s = SSet.const (ULift.up K)) (e : U.obj P ⟶ pullback Z.hom.hom (SSet.const (ULift.up K))),
+        e ≫ pullback.fst _ _ = U.map i ≫ c ∧
+        coefficientVertexFunctor hZ w ≫ (pullback.congrHom rfl b).hom = U.map R ≫ e := by
+  intro C I E p A P i a U B q x S D H R G c g hc hg hD n w s
+  let b : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const (ULift.up K)
+  let k := Z.hom.hom
+  have hP : i ≫ p = SSet.const K := by
+    change pullback.fst p (SSet.const K) ≫ p = _
+    rw [pullback.condition, SSet.comp_const]
+  have hx : (i ≫ a).app (op ⦋0⦌) x = K := by
+    change (q ≫ i ≫ a).app (op ⦋0⦌) (overcategoryVertex (Edge.id K)) = K
+    rw [overcategoryToFixedTargetArrowFiber_source]
+    exact simplicialOvercategoryProjection_overcategoryVertex _
+  have hB : s = b := by
+    apply congrArg SSet.const
+    have hN := congrArg (fun f : U.obj P ⟶ B ↦ f.app (op ⦋0⦌) (ULift.up x)) (Over.w n)
+    change ((MarkedSSet.coefficientProjection (U.obj D) Z).app (op ⦋0⦌) w) =
+      (U.map (i ≫ a)).app (op ⦋0⦌) (ULift.up x) at hN
+    exact hN.trans (congrArg ULift.up hx)
+  have hOver : (U.map i ≫ c) ≫ k = stdSimplex.isTerminalObj₀.from _ ≫ b := by
+    rw [Category.assoc, hc, ← Functor.map_comp, hP, SSet.comp_const]
+    rfl
+  let e : U.obj P ⟶ pullback k b := pullback.lift (U.map i ≫ c) (stdSimplex.isTerminalObj₀.from _) hOver
+  have he : e ≫ pullback.fst k b = U.map i ≫ c := pullback.lift_fst _ _ _
+  let e₀ := pullback.congrHom (rfl : k = k) hB
+  have hEval : ((MarkedSSet.coefficientOverHomEquiv (U.obj D) S Z).symm n).left.hom = g.left.hom :=
+    congrArg (fun z ↦ z.left.hom) ((MarkedSSet.coefficientOverHomEquiv (U.obj D) S Z).symm_apply_apply g)
+  have hF : (coefficientVertexFunctor hZ w ≫ e₀.hom) ≫ pullback.fst k b =
+      U.map R ≫ (U.map i ≫ c) := by
+    rw [Category.assoc, pullback.congrHom_hom, pullback.lift_fst]
+    have hFst := coefficientVertexFunctor_fst_eq_family_slice hZ (U.map (i ≫ a)) n (ULift.up x)
+    change coefficientVertexFunctor hZ w ≫ pullback.fst k s = _
+    rw [hFst, hEval, hg, ← Category.assoc, uliftLiftConstFirst, ← Category.assoc,
+      ← Functor.map_comp, hD, Functor.map_comp, Category.assoc]
+  refine ⟨hB, e, he, ?_⟩
+  apply pullback.hom_ext
+  · rw [hF, Category.assoc, he]
+  · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+
+set_option maxHeartbeats 1100000 in
+set_option backward.isDefEq.respectTransparency false in
 /-- In the same certified chart, evaluation of the actual marked graph at
 the literal identity compares to the canonical slice unit in the strict
 coefficient fiber. The fiber is identified over its literal space point. -/
@@ -423,52 +490,24 @@ theorem exists_actualSliceMarkedGraphIdentity_compatibleWithCanonicalUnit
           AreHomotopic (coefficientVertexFunctor hZ w ≫ (pullback.congrHom rfl b).hom)
             (U.map (SSet.yonedaEquiv.symm ((actualSliceCanonicalUnitEdge K).map q).edge) ≫ e) := by
   intro C I E p A P i a U B q x S G t c g hc hg hd y d hD hHom n w s
-  let b : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const (ULift.up K)
-  let k := Z.hom.hom
-  have hP : i ≫ p = SSet.const K := by
-    change pullback.fst p (SSet.const K) ≫ p = _
-    rw [pullback.condition, SSet.comp_const]
-  have hx : (i ≫ a).app (op ⦋0⦌) x = K := by
-    change (q ≫ i ≫ a).app (op ⦋0⦌) (overcategoryVertex (Edge.id K)) = K
-    rw [overcategoryToFixedTargetArrowFiber_source]
-    exact simplicialOvercategoryProjection_overcategoryVertex _
-  have hB : s = b := by
-    apply congrArg SSet.const
-    have hN := congrArg (fun f : U.obj P ⟶ B ↦ f.app (op ⦋0⦌) (ULift.up x)) (Over.w n)
-    change ((MarkedSSet.coefficientProjection (U.obj I) Z).app (op ⦋0⦌) w) =
-      (U.map (i ≫ a)).app (op ⦋0⦌) (ULift.up x) at hN
-    exact hN.trans (congrArg ULift.up hx)
-  have hOver : (U.map i ≫ c) ≫ k = stdSimplex.isTerminalObj₀.from _ ≫ b := by
-    rw [Category.assoc, hc, ← Functor.map_comp, hP, SSet.comp_const]
-    rfl
-  let e : U.obj P ⟶ pullback k b := pullback.lift (U.map i ≫ c) (stdSimplex.isTerminalObj₀.from _) hOver
-  have he : e ≫ pullback.fst k b = U.map i ≫ c := pullback.lift_fst _ _ _
-  let e₀ := pullback.congrHom (rfl : k = k) hB
-  have hEval : ((MarkedSSet.coefficientOverHomEquiv (U.obj I) S Z).symm n).left.hom = g.left.hom :=
-    congrArg (fun z ↦ z.left.hom) ((MarkedSSet.coefficientOverHomEquiv (U.obj I) S Z).symm_apply_apply g)
-  have hF : (coefficientVertexFunctor hZ w ≫ e₀.hom) ≫ pullback.fst k b =
-      U.map (SSet.yonedaEquiv.symm d.edge) ≫ (U.map i ≫ c) := by
-    rw [Category.assoc, pullback.congrHom_hom, pullback.lift_fst]
-    have hFst := coefficientVertexFunctor_fst_eq_family_slice hZ (U.map (i ≫ a)) n (ULift.up x)
-    change coefficientVertexFunctor hZ w ≫ pullback.fst k s = _
+  have hId : lift (SSet.const x) (𝟙 I) ≫ (i ▷ I) ≫ uncurry t = SSet.yonedaEquiv.symm d.edge ≫ i := by
     have hdI : (SSet.const x : I ⟶ P) ≫ i = SSet.const K ≫ curry (snd I C) := by
       have h := congrArg (stdSimplex.isTerminalObj₀.from I ≫ ·) hd
       change stdSimplex.isTerminalObj₀.from I ≫ ((SSet.const x : A ⟶ P) ≫ i) =
         stdSimplex.isTerminalObj₀.from I ≫ ((SSet.const K : A ⟶ C) ≫ curry (snd I C)) at h
       rw [← Category.assoc, ← Category.assoc, SSet.comp_const, SSet.comp_const] at h
       exact h
-    rw [hFst, hEval, hg, ← Category.assoc, uliftLiftConstFirst, ← Category.assoc,
-      ← Functor.map_comp, ← Category.assoc, lift_whiskerRight, hdI, ← hD, Functor.map_comp, Category.assoc]
-  have hEq : coefficientVertexFunctor hZ w ≫ e₀.hom = U.map (SSet.yonedaEquiv.symm d.edge) ≫ e := by
-    apply pullback.hom_ext
-    · rw [hF, Category.assoc, he]
-    · exact stdSimplex.isTerminalObj₀.hom_ext _ _
+    rw [← Category.assoc, lift_whiskerRight, hdI, hD]
+  obtain ⟨hB, e, he, hEq⟩ := exists_actualSliceMarkedFamilyIdentity hZ K I
+    ((i ▷ I) ≫ uncurry t) (SSet.yonedaEquiv.symm d.edge) c g hc hg hId
+  let k := Z.hom.hom
+  let b : (Δ[0] : SSet.{u + 2}) ⟶ B := SSet.const (ULift.up K)
   let : P.Quasicategory := (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces K).quasicategory
   have hCart := ((MarkedSSet.rlp_markedAnodyne_toSharp_iff _ _).1 hZ).1
   let : InnerFibration k := hCart.innerFibration
   let : (pullback k b).Quasicategory := quasicategory_of_innerFibration (pullback.snd _ _)
   refine ⟨hB, e, he, ?_⟩
-  rw [show pullback.congrHom (rfl : k = k) hB = e₀ from rfl, hEq]
+  rw [hEq]
   exact ((areHomotopic_uliftFunctor_map hHom).comp_right e).symm
 
 end
