@@ -10,6 +10,8 @@ import all HigherToposTheory.Chapter4.StrongRetractionColimit
 - The hypothesis can be met: in every ∞-category the constant cone at an object `v` over a family
   with one member is a coproduct diagram. So precomposition with its leg is an isomorphism
   `Map(v, z) ⟶ ∏ Map(v, z)` in the homotopy category of spaces, for every `z`.
+- The converse direction accepts the hypothesis written with the composition law
+  `cylinderPostcomposition`, because `cylinderPrecomposition` is exposed.
 - The criterion detects cones which are not coproduct diagrams: in `Δ¹` a cone over the empty
   family with cone point `1` is not a coproduct diagram, since `Map(1, 0)` is empty and the empty
   product is a point. In other words `1` is not an initial object of `Δ¹`.
@@ -41,6 +43,17 @@ example {A : Type u} [Unique A] {C : SSet.{u}} [C.Quasicategory] (v z : C _⦋0�
       (colimitConeLeg (SSet.const v : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u}) ⟶ C)
         (discreteVertex α)) z)) :=
   (isCoproductDiagram_iff_isIso_cylinderPrecomposition _).1 (isCoproductDiagram_const v) z
+
+/-- The converse direction applies to a hypothesis stated with the composition law: the
+definition of `cylinderPrecomposition` unfolds for a module which imports it. -/
+example {A : Type u} {C : SSet.{u}} [C.Quasicategory]
+    (q : simplicialJoin (nerve (Discrete A)) (Δ[0] : SSet.{u}) ⟶ C)
+    (h : ∀ z : C _⦋0⦌, IsIso (toKanHomotopyCategory.map (Pi.lift fun α : A ↦
+      CartesianMonoidalCategory.lift
+        (edgeFamily _ (colimitConeLeg q (discreteVertex α))) (𝟙 _) ≫
+          cylinderPostcomposition _ _ z))) :
+    IsCoproductDiagram q :=
+  (isCoproductDiagram_iff_isIso_cylinderPrecomposition q).2 h
 
 /-- There is no edge from `1` to `0` in `Δ¹`. -/
 private theorem isEmpty_edge_one_zero :

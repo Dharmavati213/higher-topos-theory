@@ -128,7 +128,8 @@ theorem colimitConeNaturalTransformation_comp_evalAtVertex
 
 /-- Precomposition with an edge `e : x ⟶ a`, as a map of mapping spaces
 `Map(a, z) ⟶ Map(x, z)`. -/
-def cylinderPrecomposition [C.Quasicategory] {x a : C _⦋0⦌} (e : C.Edge x a) (z : C _⦋0⦌) :
+@[expose] def cylinderPrecomposition [C.Quasicategory] {x a : C _⦋0⦌} (e : C.Edge x a)
+    (z : C _⦋0⦌) :
     cylinderMappingFiber a z ⟶ cylinderMappingFiber x z :=
   lift (edgeFamily _ e) (𝟙 _) ≫ cylinderPostcomposition x a z
 
