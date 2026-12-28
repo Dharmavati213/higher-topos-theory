@@ -82,12 +82,16 @@ theorem exists_graphEquivalence_finiteInclusion :
             SimplicialHomotopicOver (r ≫ actualSliceClassifierForgetToRawCoefficient ψ L ≫
               classifierCoefficientComparisonOver χ X ≫ coefficientProjectionPre (U.map N ≫ u) Z)
               (actualSliceMarkedGraphTranspose (U.obj D) S Z s) ∧
-            ∃ (δ : U.obj T ≅ pullback S.hom (SSet.const (ULift.up K : B _⦋0⦌) : (Δ[0] : SSet.{2}) ⟶ B))
+            let k₀ : (Δ[0] : SSet.{2}) ⟶ B := SSet.const (ULift.up K)
+            ∃ (δ : U.obj T ≅ pullback S.hom k₀)
               (f : T ⟶ (ihom (spaceSliceTopos L)).obj P),
               δ.hom ≫ pullback.fst _ _ = U.map b ∧
               AreHomotopic (f ≫ (pre N).app P) (curry ((β_ D T).hom ≫ V)) ∧
               ∃ f' : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
-                f' ≫ (inverseImageFunctors (spaceSliceTopos L) P).ι = f ∧ categoricalEquivalences f') ∧
+                f' ≫ (inverseImageFunctors (spaceSliceTopos L) P).ι = f ∧ categoricalEquivalences f' ∧
+                ∃ G₀ : pullback R.hom k₀ ⟶ U.obj (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
+                  δ.hom ≫ ((Over.pullback k₀).map r).left ≫ G₀ = U.map f' ∧
+                  categoricalEquivalences (((Over.pullback k₀).map r).left ≫ G₀)) ∧
       ∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
         AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
           (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
@@ -133,9 +137,9 @@ theorem exists_graphEquivalence_finiteInclusion :
     obtain ⟨c, hc, hCart, he⟩ := exists_actualSliceOriginalMarkedCoefficientChart hψ
     obtain ⟨r, u, s, hu, hs, hr, _, h⟩ := exists_actualSliceAttachedClassifier ψ L D c hc hCart
       he.categoricalEquivalences N G H hNG hBase hEdges hAt
-    obtain ⟨δ, _, _, f, hδ, _, _, _, _, hf, hFinal⟩ :=
+    obtain ⟨δ, _, _, f, hδ, _, _, _, _, hf, f', hf', hEq', G₀, _, hG₀, hCE⟩ :=
       exists_actualSliceClassifierFiberComparison ψ K L D c hc hCart he.categoricalEquivalences
         b V H N r u s hu hb ha hV hs (by simpa only [Category.assoc] using h) hTestV
-    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, hFinal⟩
+    exact ⟨ψ, hψ, c, r, u, s, hu, hs, hr, h, δ, f, hδ, hf, f', hf', hEq', G₀, hG₀, hCE⟩
 
 end Examples.ActualSliceGraphEquivalence
