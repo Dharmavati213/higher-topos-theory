@@ -78,6 +78,6 @@ private theorem limitConeApexIso_comp_rightConeComparisonFromSlice
   rw [limitConeApexIso_eq_rightConeSliceIso hq₁ hl₁ hq₂ hl₂ hd he hr₁ hr₂ hv₁ hv₂]
   dsimp only [rightConeComparisonFromSlice, Iso.trans_hom, eqToIso.hom]
   simp only [Category.assoc, eqToHom_trans_assoc, eqToHom_refl, Category.id_comp]
-  rw [rightConeSliceIso_trans]
+  erw [rightConeSliceIso_trans]
 
 end HigherToposTheory.RelativeBandFunctor

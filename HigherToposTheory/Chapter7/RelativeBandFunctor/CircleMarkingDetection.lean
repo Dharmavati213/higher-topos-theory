@@ -5,7 +5,7 @@ public import HigherToposTheory.Chapter6.MapsToDiscreteObjects
 import HigherToposTheory.Chapter6.TruncationConnectivityDescent
 import all HigherToposTheory.Chapter7.BandedGerbeFixedBandBridge
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.SphereCotensorIsomorphisms
+import HigherToposTheory.Chapter7.RelativeBandFunctor.SphereCotensorIsomorphisms
 
 /-! # Detecting circle markings on an effective cover
 
@@ -55,7 +55,7 @@ theorem isEffectiveEpimorphism_relativeCircleApexMap :
   obtain ⟨P⟩ := nonempty_slicePullback hX.connectivityAmbient.isCartesianFibration
     (s.map (unbandedGerbesTarget X 1))
   obtain ⟨Q, hQ, hl, h₀, h₁⟩ := exists_sphereCotensorArrowCone hS 1 (gerbeEdgeSliceEdge s P)
-  have hi := isIso_sphereCotensorApexEdge hS (isIso_gerbeEdgeSliceEdge hX s P) hQ h₀ h₁
+  have hi := isIso_sphereCotensorApexEdge (isIso_gerbeEdgeSliceEdge hX s P) hQ h₀ h₁
   have hp := P.isEffectiveEpimorphism_edge hX.connectivityAmbient.hasUniversalColimitsOfShape
     hX.connectivityAmbient.exists_isInfinityColimit hs
     (limitConeApex (exists_relativeCircleLimitCone_in_slice hX g).choose)

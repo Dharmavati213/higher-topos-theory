@@ -1,6 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ArrowsOverEdge
+public import HigherToposTheory.Chapter7.ArrowsOverEdge
 
 /-! # Crossing edges in the correspondence over a base edge -/
 
@@ -13,7 +13,7 @@ namespace HigherToposTheory.RelativeBandFunctor
 
 /-- An edge from the source slice to the target slice projects to the identity
 of the parameter interval. -/
-private theorem crossingEdge_toInterval {X : SSet.{u}} {S Y : X _⦋0⦌} (e : Edge S Y)
+public theorem crossingEdge_toInterval {X : SSet.{u}} {S Y : X _⦋0⦌} (e : Edge S Y)
     {a : (simplicialOvercategory (SSet.const S : (Δ[0] : SSet.{u}) ⟶ X)) _⦋0⦌}
     {b : (simplicialOvercategory (SSet.const Y : (Δ[0] : SSet.{u}) ⟶ X)) _⦋0⦌}
     (w : Edge ((ArrowsOver.ofSource e).app (op ⦋0⦌) a) ((ArrowsOver.ofTarget e).app (op ⦋0⦌) b)) :
@@ -37,7 +37,7 @@ private theorem crossingEdge_toInterval {X : SSet.{u}} {S Y : X _⦋0⦌} (e : E
 
 /-- The underlying square determines the crossing edge in the actual
 correspondence. -/
-private theorem crossingEdge_ext {X : SSet.{u}} {S Y : X _⦋0⦌} (e : Edge S Y)
+public theorem crossingEdge_ext {X : SSet.{u}} {S Y : X _⦋0⦌} (e : Edge S Y)
     {a : (simplicialOvercategory (SSet.const S : (Δ[0] : SSet.{u}) ⟶ X)) _⦋0⦌}
     {b : (simplicialOvercategory (SSet.const Y : (Δ[0] : SSet.{u}) ⟶ X)) _⦋0⦌}
     {w w' : Edge ((ArrowsOver.ofSource e).app (op ⦋0⦌) a) ((ArrowsOver.ofTarget e).app (op ⦋0⦌) b)}

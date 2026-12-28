@@ -1,7 +1,6 @@
 module
 
-import HigherToposTheory.Chapter7.ConnectiveSliceTruncatedDescent
-import HigherToposTheory.Chapter7.SphereHomotopyGroupObjects
+public import HigherToposTheory.Chapter7.RelativeBandFunctor
 import all HigherToposTheory.Chapter7.RelativeBandFunctor
 
 /-! # Discrete morphism descent along a connective gerbe
@@ -103,7 +102,7 @@ private theorem bijective_map_discrete_sliceRightAdjoint_of_fullyFaithful
 /-- Morphisms between the pullbacks of two discrete objects descend across a
 one-connective object. In particular, this applies to fixed coefficients of a
 degree-one gerbe. -/
-private theorem bijective_map_discrete_sliceRightAdjoint_of_oneConnective
+public theorem bijective_map_discrete_sliceRightAdjoint_of_oneConnective
     {XS : SSet.{u + 1}} [XS.Quasicategory] (hXS : IsInfinityTopos.{u, u + 1} XS)
     {y : XS _⦋0⦌}
     (hy : IsNConnectiveObject ((1 : WithTop ℕ) : WithBot (WithTop ℕ)) y)
@@ -119,7 +118,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- The adjoint transpose of a relative discrete localization is a discrete
 localization whenever its target is the pullback of a discrete coefficient.
 This uses full faithfulness across a one-connective object. -/
-private theorem isLocalizationMorphism_adjointTranspose_of_oneConnective
+public theorem isLocalizationMorphism_adjointTranspose_of_oneConnective
     {C : SSet.{u + 1}} [C.Quasicategory] (hC : IsInfinityTopos.{u, u + 1} C)
     {y : C _⦋0⦌}
     (hy : IsNConnectiveObject ((1 : WithTop ℕ) : WithBot (WithTop ℕ)) y)

@@ -1,9 +1,9 @@
 module
 
 import all HigherToposTheory.Chapter6.HomotopyGroupMapLaws
-import all HigherToposTheory.Chapter7.BandedGerbeCompatibility
+public import HigherToposTheory.Chapter7.BandedGerbeCompatibility
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
-import all LeanFormalizations.Quasicategories.CylinderMappingComponents
+public import LeanFormalizations.Quasicategories.CylinderMappingComponents
 
 /-! # Equivalences on the apex of a sphere cotensor -/
 
@@ -28,10 +28,10 @@ private theorem leanForm_arrowVertexOfEdge_eq {C : SSet.{u}} {x y : C _⦋0⦌} 
   rw [HigherToposTheory.arrowVertexOfEdge, Equiv.symm_apply_apply, uncurry_curry,
     uncurry_yonedaEquiv_symm_arrowVertexOfEdge]
 
-/-- If `e : Edge x y` is an isomorphism in an `∞`-topos `Y`, then `sphereCotensorApexEdge Q` is
-an isomorphism in `hY`. -/
-private theorem isIso_sphereCotensorApexEdge {Y : SSet.{u + 1}} [Y.Quasicategory]
-    (_hY : IsInfinityTopos.{u, u + 1} Y) {n : ℕ} {x y : Y _⦋0⦌} {e : Edge x y}
+/-- In a quasicategory, if the base of `Q` is constant at an equivalence and both endpoint
+cones are limits, then the apex edge of `Q` is an equivalence. -/
+public theorem isIso_sphereCotensorApexEdge {Y : SSet.{u + 1}} [Y.Quasicategory]
+    {n : ℕ} {x y : Y _⦋0⦌} {e : Edge x y}
     (he : IsIso (homMk e))
     {Q : simplicialJoin (Δ[0] : SSet.{u + 1}) (∂Δ[n + 1] : SSet.{u + 1}) ⟶
       (ihom (Δ[1] : SSet.{u + 1})).obj Y}

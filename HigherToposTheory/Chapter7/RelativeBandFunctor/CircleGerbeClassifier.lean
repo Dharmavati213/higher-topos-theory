@@ -13,7 +13,7 @@ import all HigherToposTheory.Chapter7.BandedGerbeFixedBandBridge
 import all HigherToposTheory.Chapter7.BandedGerbeSliceDescent
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.SphereCotensorMaps
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.SphereCotensorIsomorphisms
+import HigherToposTheory.Chapter7.RelativeBandFunctor.SphereCotensorIsomorphisms
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeBandingProducts
 import all HigherToposTheory.Chapter6.HomotopyGroupMapLaws
 import all HigherToposTheory.Chapter6.SliceConnectivity
@@ -71,7 +71,7 @@ private theorem circleTruncationAlongIso {X : SSet.{u + 1}} [X.Quasicategory]
   let : (sliceAt X y).Quasicategory := quasicategory_simplicialOvercategory _
   let : (sliceAt X z).Quasicategory := quasicategory_simplicialOvercategory _
   let w := sphereCotensorOverEdge hQ (boundaryLastVertex 1)
-  have hap := isIso_sphereCotensorApexEdge hX he hQ h₀ h₁
+  have hap := isIso_sphereCotensorApexEdge he hQ h₀ h₁
   have hw : IsIso (homMk (w.map (ArrowsOver.source e))) :=
     isIso_homMk_of_edge_eq _ _ (isSquareWithSides_sphereCotensorSquare hQ
       (boundaryLastVertex 1)).overEdge_map_source.symm hap
