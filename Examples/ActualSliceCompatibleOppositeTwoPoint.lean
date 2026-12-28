@@ -68,6 +68,11 @@ theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
               (pullback.congrHom (rfl : Z'.hom.hom = Z'.hom.hom) hF').hom
           categoricalEquivalences F' ∧ categoricalEquivalences r ∧ categoricalEquivalences J ∧
             AreHomotopic (SSet.opFunctor.map e ≫ r ≫ F') (SSet.opFunctor.map α ≫ J) ∧
+            let z := N.left.app (op ⦋0⦌) x'
+            ∃ hg : (SSet.const ((MarkedSSet.coefficientProjection (U.obj I) Z).app (op ⦋0⦌) z) :
+                (Δ[0] : SSet.{2}) ⟶ B) = k₀,
+            AreHomotopic (coefficientVertexFunctor (cartesianClassifierPullback_rlp χ) z ≫
+              (pullback.congrHom rfl hg).hom) α ∧
             ∃ (l : I ⟶ (ihom (C ⊗ C)).obj E) (τ : (Δ[2] : SSet.{1}) ⟶ (ihom E).obj E)
               (A : MarkedSSet.diagramParameter ((MarkedSSet.sharpOver B).obj (Over.mk (𝟙 B)))
                 (MarkedSSet.flat.obj B) ⟶ Z),
@@ -116,7 +121,7 @@ theorem exists_actualSliceCompatibleOppositeEvaluation_twoPoint :
     χ D x' M N e hId hM k₀ hp hR hR' hG α hCan
   let A₀ := actualSliceRawCoefficientMarkedFamily hZ c hc hcCart j l hj hl hCart
   have hA := actualSliceRawCoefficientMarkedFamily_left_hom hZ c hc hcCart j l hj hl hCart
-  refine ⟨m, c, g, e, d₀, r, J, hM, hProj, hc, hcEq, hcCart, hR', hF', hr, hJ, h,
+  refine ⟨m, c, g, e, d₀, r, J, hM, hProj, hc, hcEq, hcCart, hR', hF', hr, hJ, h, hG, hCan,
     l, t, A₀, ht₀, hg, hA, exists_actualSliceOppositeInverseImageCoefficient_transport ψ _ ?_⟩
   dsimp only
   rintro ⟨L⟩
