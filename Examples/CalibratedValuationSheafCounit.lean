@@ -1,0 +1,376 @@
+module
+
+import HigherToposTheory.Chapter5.AdjunctionEquivalences
+import HigherToposTheory.Chapter7.CalibratedValuationSheafCounit
+import HigherToposTheory.Chapter7.CalibratedValuationCellLike
+import HigherToposTheory.Chapter7.IrreducibleSheafShapeComparison
+import HigherToposTheory.Chapter7.CoherentSpaceProperMaps
+import HigherToposTheory.Chapter7.GaussPolynomialCompletion
+import HigherToposTheory.Chapter7.PointFiberSheafCounit
+import HigherToposTheory.Chapter7.CellLikeFiberVsToposComparison
+import HigherToposTheory.Chapter7.ClosedPointSheafBaseChange
+import HigherToposTheory.Chapter7.RationalChartSheafRestriction
+import Mathlib.CategoryTheory.Limits.Types.Filtered
+import Mathlib.Topology.Sheaves.SheafOfFunctions
+import Mathlib.RingTheory.Spectrum.Prime.Noetherian
+import all HigherToposTheory.Chapter7.CalibratedValuativeQuotient
+import all HigherToposTheory.Chapter7.GaussInfinityValuationErratum
+
+/-!
+# A moving counit on the bounded Gauss fiber
+
+On the bounded Gauss fiber of the 2-adic Tate disk, the rank-one Gauss point belongs
+to the rational open `|T| ≥ 1`, while the bounded origin refinement is excluded.
+Both carry the same calibrated seminorm. The space-valued counit for the calibrated
+point map is therefore invertible on the whole-fiber subterminal and fails to be
+invertible on the subterminal of this rational open. The same behavior is detected by
+the actual counit after passing to the point square over the Gauss seminorm.
+-/
+
+open CategoryTheory Set Topology TopologicalSpace SSet NNReal
+open HigherToposTheory HigherToposTheory.BoundedSpectrum
+open HigherToposTheory.CalibratedValuativeQuotient HigherToposTheory.ClosedComplementSubtopos
+open HigherToposTheory.GaussInfinityValuationErratum HigherToposTheory.GaussPolynomialCompletion
+open HigherToposTheory.NormalizedRealCoarsening HigherToposTheory.RationalValuationTopology
+open scoped Simplicial
+
+namespace HigherToposTheory.CalibratedValuationSheafCounit.Examples
+
+noncomputable section
+
+local instance : Fact (Nat.Prime 2) := ⟨Nat.prime_two⟩
+
+private abbrev Fiber := BoundedGaussFiber 2
+
+private abbrev valuation (x : Fiber) := fiberValuation 2 x.val
+
+private def calibration :
+    CalibrationData valuation (scalar 2) nnNormHom (normControl 2) where
+  π := pUnit 2
+  small := p_nnNorm_lt_one 2
+  u _ := lexUnit
+  parameter_value x := fiberValuation_pUnit 2 x.val
+  balls_open x := fiberValuation_balls_open 2 x.val
+  parameter_nilpotent := scalar_p_nilpotent 2
+  Aplus := powerBoundedSubring 2
+  base_integral a ha := by
+    rw [mem_powerBoundedSubring, norm_C]
+    exact_mod_cast ha
+  integral_bound x := x.property
+  metric_control := dist_eq_norm
+  control_one := (mem_powerBoundedSubring 2 1).mp (powerBoundedSubring 2).one_mem
+  inverse_bound := by
+    change ‖scalar 2 ((pUnit 2)⁻¹ : ℚ_[2])‖ ≤ ‖((pUnit 2)⁻¹ : ℚ_[2])‖
+    rw [norm_C]
+  parameter_bound := by
+    change ‖scalar 2 (pUnit 2 : ℚ_[2])‖ ≤ (‖((pUnit 2)⁻¹ : ℚ_[2])‖ : ℝ)⁻¹
+    rw [norm_C, norm_inv, inv_inv]
+
+private theorem rationalTopology_fiber : (inferInstance : TopologicalSpace Fiber) =
+    rationalTopology valuation := by
+  change (TopologicalSpace.generateFrom (gens (fiberValuation 2))).induced
+      (Subtype.val : Fiber → RawGaussFiber 2) = _
+  rw [induced_generateFrom_eq]
+  apply congrArg TopologicalSpace.generateFrom
+  ext U
+  constructor
+  · rintro ⟨_, ⟨d, bs, had, rfl⟩, rfl⟩
+    exact ⟨d, bs, had, rfl⟩
+  · rintro ⟨d, bs, had, rfl⟩
+    exact ⟨_, ⟨d, bs, had, rfl⟩, rfl⟩
+
+private instance : CompactSpace Fiber := (boundedFiberHomeo 2).symm.compactSpace
+
+private abbrev originPoint : RawGaussFiber 2 :=
+  closedPoint 2 (Polynomial.irreducible_X (R := ZMod 2))
+
+private def origin : Fiber :=
+  ⟨originPoint, (fiberValuation_powerBounded_iff 2 originPoint).mpr (by
+    intro h
+    have hh := congrArg RawGaussFiber.toOption h
+    change some _ = none at hh
+    cases hh)⟩
+
+private def chart : Opens (ULift.{1} Fiber) :=
+  ⟨(fun x : ULift.{1} Fiber ↦ x.down.val) ⁻¹'
+      domain (fiberValuation 2) (coord 2) [1, coord 2],
+    (isOpen_domain (fiberValuation 2) (infChartAdmits 2)).preimage
+      (continuous_subtype_val.comp continuous_uliftDown)⟩
+
+private theorem eta_mem_chart : ULift.up (etaBounded 2) ∈ chart := by
+  change etaPoint 2 ∈ domain (fiberValuation 2) (coord 2) [1, coord 2]
+  rw [infChartDomain_eq_compl_origin]
+  intro he
+  have hh : (⊥ : Ideal (Polynomial (ZMod 2))) = Ideal.span {Polynomial.X} :=
+    congrArg (fun x : RawGaussFiber 2 ↦ (x.toOption.map PrimeSpectrum.asIdeal).getD ⊥) he
+  exact Polynomial.X_ne_zero (Ideal.span_singleton_eq_bot.mp hh.symm)
+
+private theorem origin_notMem_chart : ULift.up origin ∉ chart := by
+  change originPoint ∉ domain (fiberValuation 2) (coord 2) [1, coord 2]
+  rw [infChartDomain_eq_compl_origin]
+  simp
+
+private theorem point_eta_eq_origin : calibration.point (etaBounded 2) = calibration.point origin := by
+  apply Subtype.ext
+  funext f
+  exact congrArg (fun t : ℝ≥0 ↦ (t : ℝ))
+    ((fiberValuation_calibratedSeminorm 2 (etaPoint 2) f).trans
+      (fiberValuation_calibratedSeminorm 2 originPoint f).symm)
+
+private abbrev gaussMap := calibration.pointMap rationalTopology_fiber
+
+private abbrev p := uliftContinuousMap.{0, 1} gaussMap
+
+private def adjunction :
+    mapHomotopyCategory (sheafPullback p) ⊣ mapHomotopyCategory (sheafDirectImage p spaces.{0}) :=
+  (sheafPullback_isLeftAdjoint p).nonempty_adjunction.some
+
+private theorem gaussCounitMoving :
+    IsIso (adjunction.counit.app (HomotopyCategory.mk
+      (openSubterminal (⊤ : Opens (ULift.{1} Fiber))))) ∧
+    ¬ IsIso (adjunction.counit.app (HomotopyCategory.mk (openSubterminal chart))) := by
+  have h := calibration.isIso_pointMap_counit_openSubterminal_iff rationalTopology_fiber adjunction
+  exact ⟨(h ⊤).2 (by simp), fun hc ↦ origin_notMem_chart ((h chart).1 hc
+    point_eta_eq_origin eta_mem_chart)⟩
+
+open _root_.HigherToposTheory.ClassicalProperBaseChangeBridge (pointInclusion fiberInclusion fiberToPoint)
+open _root_.HigherToposTheory.CellLikeFiberVsToposComparison
+  (isToposCellLikeMap_of_homeomorph isToposCellLikeMap_iff)
+
+private abbrev gaussPoint := calibration.point (etaBounded 2)
+
+private abbrev i := uliftContinuousMap.{0, 1} (fiberInclusion gaussMap gaussPoint)
+private abbrev j := uliftContinuousMap.{0, 1} (pointInclusion gaussPoint)
+private abbrev r := uliftContinuousMap.{0, 1} (fiberToPoint gaussMap gaussPoint)
+
+private def adjI :
+    mapHomotopyCategory (sheafPullback i) ⊣ mapHomotopyCategory (sheafDirectImage i spaces.{0}) :=
+  (sheafPullback_isLeftAdjoint i).nonempty_adjunction.some
+
+private def adjJ :
+    mapHomotopyCategory (sheafPullback j) ⊣ mapHomotopyCategory (sheafDirectImage j spaces.{0}) :=
+  (sheafPullback_isLeftAdjoint j).nonempty_adjunction.some
+
+private def adjR :
+    mapHomotopyCategory (sheafPullback r) ⊣ mapHomotopyCategory (sheafDirectImage r spaces.{0}) :=
+  (sheafPullback_isLeftAdjoint r).nonempty_adjunction.some
+
+private def fiberCounitWithMate (U : Opens (ULift.{1} Fiber)) :=
+  let F := HomotopyCategory.mk (openSubterminal.{0} U)
+  (mapHomotopyCategory (sheafPullback r)).map
+      ((pushPullTransform adjJ adjI (pointFiberDirectImageIso gaussMap gaussPoint).hom).app F) ≫
+    adjR.counit.app ((mapHomotopyCategory (sheafPullback i)).obj F)
+
+private theorem gaussMap_eq_gaussPoint (x : Fiber) : gaussMap x = gaussPoint := by
+  apply Subtype.ext
+  funext f
+  exact congrArg (fun t : ℝ≥0 ↦ (t : ℝ))
+    ((fiberValuation_calibratedSeminorm 2 x.val f).trans
+      (fiberValuation_calibratedSeminorm 2 (etaPoint 2) f).symm)
+
+private def wholeGaussFiberHomeo : (gaussMap ⁻¹' {gaussPoint} : Set Fiber) ≃ₜ Fiber :=
+  (IsEmbedding.subtypeVal :
+      IsEmbedding (fiberInclusion gaussMap gaussPoint)).toHomeomorphOfSurjective
+    (fun x ↦ ⟨⟨x, gaussMap_eq_gaussPoint x⟩, rfl⟩)
+
+private theorem gaussFiberCounitMoving :
+    IsIso (fiberCounitWithMate ⊤) ∧ ¬ IsIso (fiberCounitWithMate chart) := by
+  let e := wholeGaussFiberHomeo
+  have he : (e : C(_, _)) = fiberInclusion gaussMap gaussPoint :=
+    ContinuousMap.ext fun _ ↦ rfl
+  have hFF : SimplicialMap.IsFullyFaithful (sheafPullback i) := by
+    change SimplicialMap.IsFullyFaithful
+      (sheafPullback (uliftContinuousMap.{0, 1} (fiberInclusion gaussMap gaussPoint)))
+    rw [← he]
+    exact ((isToposCellLikeMap_iff _).1 (isToposCellLikeMap_of_homeomorph e)).2
+  let : (mapHomotopyCategory (sheafPullback i)).ReflectsIsomorphisms :=
+    hFF.ordinary.some.reflectsIsomorphisms
+  have h (U : Opens (ULift.{1} Fiber)) : IsIso (fiberCounitWithMate U) ↔
+      IsIso (adjunction.counit.app (HomotopyCategory.mk (openSubterminal U))) := by
+    unfold fiberCounitWithMate
+    dsimp only
+    rw [pointFiber_counit gaussMap gaussPoint adjunction adjI adjJ adjR]
+    rw [isIso_comp_left_iff]
+    exact ⟨fun _ ↦ isIso_of_reflects_iso _ (mapHomotopyCategory (sheafPullback i)),
+      fun _ ↦ inferInstance⟩
+  exact ⟨(h ⊤).2 gaussCounitMoving.1, fun hc ↦ gaussCounitMoving.2 ((h chart).1 hc)⟩
+
+/-- The calibrated map on the bounded Gauss family is geometrically proper, and the
+rational-open subterminal still has a noninvertible counit after restriction to the Gauss fiber. -/
+private theorem gaussMapProper_noninvertibleFiberCounit :
+    ProperGeometricMorphisms.IsProperGeometricMorphism (sheafGeometricMorphism p) ∧
+      ¬ IsIso (adjR.counit.app ((mapHomotopyCategory (sheafPullback i)).obj
+        (HomotopyCategory.mk (openSubterminal chart)))) := by
+  let : SpectralSpace Fiber := (boundedFiberHomeo 2).isOpenEmbedding.spectralSpace
+  have hp := calibration.isProperGeometricMorphism_pointMap rationalTopology_fiber
+  have h := isLeftAdjointable_pointFiberDirectImageIso gaussMap gaussPoint hp
+  have : IsIso (pushPullTransform adjJ adjI (pointFiberDirectImageIso gaussMap gaussPoint).hom) :=
+    (isLeftAdjointable_iff_isIso_pushPullTransform adjJ adjI _).1 h
+  exact ⟨hp, fun _ ↦ gaussFiberCounitMoving.2 (by unfold fiberCounitWithMate; infer_instance)⟩
+
+private theorem gaussGeneric_specializes (x : Fiber) : etaBounded 2 ⤳ x := by
+  have h := IsInducing.induced (Subtype.val : Fiber → RawGaussFiber 2)
+  exact h.specializes_iff.mp (etaPoint_specializes 2 x.val)
+
+private theorem gaussFiberTrivialShape :
+    HasTrivialSheafShape (ULift.{1} (gaussMap ⁻¹' {gaussPoint} : Set Fiber)) := by
+  let : IrreducibleSpace Fiber :=
+    SpectralValuativeQuotient.irred_of_generic (etaBounded 2) gaussGeneric_specializes
+  let : IrreducibleSpace (gaussMap ⁻¹' {gaussPoint} : Set Fiber) :=
+    wholeGaussFiberHomeo.irreducibleSpace_iff.2 inferInstance
+  let : IrreducibleSpace (ULift.{1} (gaussMap ⁻¹' {gaussPoint} : Set Fiber)) :=
+    Homeomorph.ulift.irreducibleSpace_iff.2 inferInstance
+  exact IrreducibleSpaceShape.hasTrivialSheafShape_of_irreducible
+
+/-- The projection of the actual Gauss fiber to the point has fully faithful inverse
+image. Its counit still distinguishes the rational-open subterminal from the whole
+fiber, as the former excludes the origin refinement. -/
+private theorem gaussFiber_fullyFaithfulAndMovingCounit :
+    SimplicialMap.IsFullyFaithful (sheafPullback r) ∧
+      ¬ IsIso (adjR.counit.app ((mapHomotopyCategory (sheafPullback i)).obj
+        (HomotopyCategory.mk (openSubterminal chart)))) :=
+  ⟨(hasTrivialSheafShape_iff_isFullyFaithful_sheafPullback r).1 gaussFiberTrivialShape,
+    gaussMapProper_noninvertibleFiberCounit.2⟩
+
+open CategoryTheory.Limits Opposite
+open HigherToposTheory.SpectralQuotientSheafDescent
+open HigherToposTheory.SpectralValuativeQuotient (nativeMap)
+
+private def rawChart : Opens Fiber :=
+  ⟨ULift.up ⁻¹' (chart : Set (ULift.{1} Fiber)), chart.isOpen.preimage continuous_uliftUp⟩
+
+private abbrev setChartSheaf : (TopCat.of Fiber).Sheaf (Type) :=
+  ⟨TopCat.presheafToTypes (TopCat.of Fiber) fun x ↦ PLift (x ∈ rawChart),
+    TopCat.Presheaf.toTypes_isSheaf _ _⟩
+
+/-- The rational open has a section of its own subterminal, but no wide
+neighborhood of it has one, since each wide neighborhood contains the origin. -/
+private theorem gaussChart_wideReadback_moving :
+    Nonempty (setChartSheaf.presheaf.obj (op rawChart)) ∧
+      ¬ Nonempty (IsColimit
+        (wideNeighborhoodReadback (nativeMap gaussMap) setChartSheaf.presheaf rawChart)) := by
+  let s : setChartSheaf.presheaf.obj (op rawChart) := fun x ↦ ⟨x.property⟩
+  refine ⟨⟨s⟩, ?_⟩
+  rintro ⟨h⟩
+  obtain ⟨V, t, -⟩ := Types.jointly_surjective_of_isColimit h s
+  have horigin : origin ∈ V.unop.val := V.unop.property ⟨etaBounded 2, eta_mem_chart,
+    point_eta_eq_origin⟩
+  have hbad : origin ∈ rawChart := (t ⟨origin, horigin⟩).down
+  exact origin_notMem_chart hbad
+
+/-- Even the actual rational enlargements of the Gauss chart contain the origin,
+so their readback also misses the section of the chart subterminal. -/
+private theorem gaussChart_rationalReadback_moving :
+    Nonempty (setChartSheaf.presheaf.obj (op rawChart)) ∧
+      ¬ Nonempty (IsColimit (calibration.rationalWideningReadback rationalTopology_fiber
+          (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf.presheaf)) := by
+  let s : setChartSheaf.presheaf.obj (op rawChart) := fun x ↦ ⟨x.property⟩
+  refine ⟨⟨s⟩, ?_⟩
+  rintro ⟨h⟩
+  obtain ⟨V, t, -⟩ := Types.jointly_surjective_of_isColimit h s
+  let W := (calibration.rationalWideningInclusion rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)).obj V
+  have horigin : origin ∈ W.unop.val := W.unop.property ⟨etaBounded 2, eta_mem_chart,
+    point_eta_eq_origin⟩
+  have hbad : origin ∈ rawChart := (t ⟨origin, horigin⟩).down
+  exact origin_notMem_chart hbad
+
+private abbrev GaussTarget := ↥({gaussPoint} : Set (Points (scalar 2)
+  (fun c ↦ (nnNormHom c : ℝ)) (normControl 2)))
+
+private def gaussCorestriction : C(Fiber, GaussTarget) :=
+  ⟨fun x ↦ ⟨gaussMap x, gaussMap_eq_gaussPoint x⟩, gaussMap.continuous.subtype_mk _⟩
+
+private abbrev q := nativeMap gaussCorestriction
+
+private abbrev gaussTargetSheaf : (TopCat.of GaussTarget).Sheaf (Type) :=
+  ⟨TopCat.presheafToTypes (TopCat.of GaussTarget) (fun _ ↦ Bool),
+    TopCat.Presheaf.toTypes_isSheaf _ _⟩
+
+/-- Over the actual Gauss point, wide readback succeeds for the pullback of a
+two-valued sheaf, while rational readback fails for the subterminal of the same chart. -/
+private theorem gaussChart_readback_contrasts :
+    Nonempty (IsColimit (wideNeighborhoodReadback q
+      ((TopCat.Sheaf.pullback (Type) q).obj gaussTargetSheaf).presheaf rawChart)) ∧
+      ¬ Nonempty (IsColimit (calibration.rationalWideningReadback rationalTopology_fiber
+        (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf.presheaf)) := by
+  let : NoetherianSpace Fiber := boundedFiberHomeo 2 |>.isInducing.noetherianSpace
+  let : PrespectralSpace Fiber := (boundedFiberHomeo 2).isOpenEmbedding.prespectralSpace
+  let η : GaussTarget → Fiber := fun _ ↦ etaBounded 2
+  have hη (y : GaussTarget) : q (η y) = y := Subsingleton.elim _ _
+  have hgen (x : Fiber) : η (q x) ⤳ x := gaussGeneric_specializes x
+  refine ⟨wideNeighborhoodReadback_of_overconvergent q η hgen hη _
+    gaussCorestriction.continuous.isClosedMap (overconvergent_pullback q η hgen hη gaussTargetSheaf)
+    rawChart (NoetherianSpace.isCompact _), gaussChart_rationalReadback_moving.2⟩
+
+set_option backward.isDefEq.respectTransparency false in
+@[instance_reducible] private def gaussChart_sectionsUnique
+    (V : Opens ↑((Opens.toTopCat (TopCat.of Fiber)).obj rawChart)) :
+    Unique ((openChartRestriction rawChart setChartSheaf).presheaf.obj (op V)) := by
+  let e := Opens.isOpenEmbedding (X := TopCat.of Fiber) rawChart
+  change Unique ((x : ↑(e.functor.obj V)) → PLift (x.val ∈ rawChart))
+  refine ⟨⟨fun x ↦ ?_⟩, fun s ↦ funext fun x ↦ Subsingleton.elim _ _⟩
+  have hx : x.val ∈ rawChart := by
+    obtain ⟨z, -, hz⟩ := x.property
+    rw [← hz]
+    exact z.property
+  exact ⟨hx⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The subterminal has wide readback on the smaller chart, although its
+ambient readback at that very chart fails. The two systems of neighborhoods
+differ because the bounded origin refinement is removed by this restriction. -/
+private theorem gaussChart_localReadback_moving :
+    (∀ V : Opens rawChart, Nonempty (IsColimit (wideNeighborhoodReadback
+      (openChartMap (nativeMap gaussMap) rawChart)
+      (openChartRestriction rawChart setChartSheaf).presheaf V))) ∧
+      ¬ Nonempty (IsColimit
+        (wideNeighborhoodReadback (nativeMap gaussMap) setChartSheaf.presheaf rawChart)) := by
+  let p' := openChartMap (nativeMap gaussMap) rawChart
+  refine ⟨fun V ↦ ?_, gaussChart_wideReadback_moving.2⟩
+  let top : WideNeighborhoods p' V := ⟨⊤, fun _ _ ↦ Opens.mem_top _⟩
+  refine ⟨Types.FilteredColimit.isColimitOf' _ _ (fun s ↦ ?_) (fun W a b _ ↦ ?_)⟩
+  · refine ⟨op top, (gaussChart_sectionsUnique ⊤).default, ?_⟩
+    exact ((gaussChart_sectionsUnique V).uniq s).trans ((gaussChart_sectionsUnique V).uniq _).symm
+  · have e : a = b := ((gaussChart_sectionsUnique W.unop.val).uniq a).trans ((gaussChart_sectionsUnique W.unop.val).uniq b).symm
+    exact ⟨W, 𝟙 W, congrArg _ e⟩
+
+set_option backward.isDefEq.respectTransparency false in
+/-- The traces of the actual enlarged rationals have local readback on
+`|T| ≥ 1`. The ambient restriction cocone from the same enlargements fails. -/
+private theorem gaussChart_traceRationalReadback_moving :
+    Nonempty (IsColimit (calibration.rationalWideningTraceReadback rationalTopology_fiber
+      rawChart (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf)) ∧
+      ¬ Nonempty (IsColimit (calibration.rationalWideningReadback rationalTopology_fiber
+        (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf.presheaf)) := by
+  let K : Opens (TopCat.of Fiber) := CalibrationData.rationalOpen rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)
+  let R := calibration.RationalWidenings rationalTopology_fiber
+    (coord 2) [1, coord 2] (infChartAdmits 2)
+  let c := calibration.rationalWideningTraceReadback rationalTopology_fiber
+    rawChart (coord 2) [1, coord 2] (infChartAdmits 2) setChartSheaf
+  have htop (W : R) : W.val = ⊤ := by
+    obtain ⟨n, -, hn⟩ := W.property
+    have hwide := calibration.isWideNeighborhood_rationalWidening rationalTopology_fiber
+      (infChartAdmits 2) n
+    rw [hn] at hwide
+    apply top_le_iff.mp
+    intro x _
+    apply hwide
+    refine ⟨etaBounded 2, eta_mem_chart, ?_⟩
+    exact (gaussMap_eq_gaussPoint _).trans (gaussMap_eq_gaussPoint _).symm
+  let r : R := ⟨_, 1, Nat.one_pos, rfl⟩
+  let V := (Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj K
+  refine ⟨⟨Types.FilteredColimit.isColimitOf _ c (fun s ↦ ?_) (fun W Z a b _ ↦ ?_)⟩,
+    gaussChart_rationalReadback_moving.2⟩
+  · refine ⟨op r, (gaussChart_sectionsUnique
+      ((Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj r.val)).default, ?_⟩
+    exact ((gaussChart_sectionsUnique V).uniq s).trans ((gaussChart_sectionsUnique V).uniq _).symm
+  · have hle : Z.unop.val ≤ W.unop.val := (htop W.unop).symm ▸ le_top
+    let f : W ⟶ Z := (homOfLE hle).op
+    refine ⟨Z, f, 𝟙 Z, ?_⟩
+    let VZ := (Opens.map (Opens.inclusion' (X := TopCat.of Fiber) rawChart)).obj Z.unop.val
+    exact ((gaussChart_sectionsUnique VZ).uniq _).trans ((gaussChart_sectionsUnique VZ).uniq _).symm
+
+end
+end HigherToposTheory.CalibratedValuationSheafCounit.Examples
