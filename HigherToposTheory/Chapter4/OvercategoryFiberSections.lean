@@ -3,10 +3,10 @@ module
 public import HigherToposTheory.Chapter4.NaturalJoinMappingComparison
 public import HigherToposTheory.Chapter4.FatOvercategory
 import HigherToposTheory.Chapter2.RightMappingSpaces
-import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
+public import HigherToposTheory.Chapter2.OvercategoryFiberPushouts
 import HigherToposTheory.Chapter2.RelativeOvercategories
 public import HigherToposTheory.Chapter2.LeftFibrationTransportSquare
-import HigherToposTheory.Chapter4.DiagramSectionTransport
+public import HigherToposTheory.Chapter4.DiagramSectionTransport
 
 /-!
 # Representable sections and cones with fixed apex
@@ -125,6 +125,19 @@ def overcategoryFiberJoinIso (p : K ⟶ C) (x : C _⦋0⦌) :
   inv_hom_id := by
     rw [← apexJoinHomEquiv_naturality, Category.comp_id, Equiv.apply_symm_apply]
 
+/-- On a probe, the comparison drops the extra point factor on the left of the join
+and leaves the diagram unchanged. -/
+theorem joinLeftMappingHomEquiv_overcategoryFiberJoinIso (p : K ⟶ C) (x : C _⦋0⦌)
+    (T : SSet.{v}) (f : T ⟶ simplicialOvercategoryFiber p (SSet.const x)) :
+    (joinLeftMappingHomEquiv (SSet.const x : Δ[0] ⟶ C) p T
+      (f ≫ (overcategoryFiberJoinIso p x).hom)).val =
+      simplicialJoinBifunctor.map (fst T Δ[0] ×ₘ 𝟙 K) ≫
+        (simplicialOvercategoryFiberHomEquiv p (SSet.const x) T f).val := by
+  change (joinLeftMappingHomEquiv (pointMap x) p T
+    (f ≫ apexJoinHomEquiv p x _ (𝟙 _))).val = _
+  rw [← apexJoinHomEquiv_naturality, Category.comp_id]
+  exact apexJoinHomEquiv_generic p x T f
+
 /-- The strict cone fiber map along a simultaneous restriction and change of ambient category. -/
 abbrev overcategoryApexFiberChange (p : K ⟶ C) (x : C _⦋0⦌)
     (i : L ⟶ K) (F : C ⟶ D) {q : L ⟶ D} (h : i ≫ p ≫ F = q) :
@@ -170,6 +183,14 @@ def overcategoryFiberSectionsIso [C.Quasicategory] (p : K ⟶ C) (x : C _⦋0⦌
     kanOvercategoryApexFiber p x ≅ kanJoinRightMapping (SSet.const x : Δ[0] ⟶ C) p :=
   kanClassIso (overcategoryFiberJoinIso p x) ≪≫ joinMappingHomotopyIso (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C) p
 
+/-- The section comparison first identifies cones with the left-parameter mapping space,
+then changes to the right-parameter model in the Kan homotopy category. -/
+theorem overcategoryFiberSectionsIso_eq [C.Quasicategory] (p : K ⟶ C) (x : C _⦋0⦌) :
+    overcategoryFiberSectionsIso p x =
+      kanClassIso (overcategoryFiberJoinIso p x) ≪≫
+        joinMappingHomotopyIso (SSet.const x : Δ[0] ⟶ C) p :=
+  by unfold overcategoryFiberSectionsIso; rfl
+
 /-- The comparison of strict cone fibers with representable sections intertwines the actual
 restriction and postcomposition map, including when the ambient category changes. -/
 theorem overcategoryFiberSectionsIso_change [C.Quasicategory] [D.Quasicategory]
@@ -182,7 +203,7 @@ theorem overcategoryFiberSectionsIso_change [C.Quasicategory] [D.Quasicategory]
         (joinRightMappingChange (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C) p (𝟙 _) i F ((Category.id_comp _).trans (SSet.const_comp x F)) h) := by
   have h' := congrArg (classOf (X := kanOvercategoryApexFiber p x)
     (Y := kanJoinLeftMapping (SSet.const (F.app _ x) : (Δ[0] : SSet.{v}) ⟶ D) q)) (overcategoryFiberJoinIso_change p x i F h)
-  simp only [overcategoryFiberSectionsIso, Iso.trans_hom, kanClassIso_hom, ← Category.assoc]
+  simp only [overcategoryFiberSectionsIso_eq, Iso.trans_hom, kanClassIso_hom, ← Category.assoc]
   rw [← classOf_comp (Y := kanOvercategoryApexFiber q (F.app _ x)), h',
     classOf_comp (Y := kanJoinLeftMapping (SSet.const x : (Δ[0] : SSet.{v}) ⟶ C) p), Category.assoc,
     joinMappingHomotopyIso_naturality, ← Category.assoc]
