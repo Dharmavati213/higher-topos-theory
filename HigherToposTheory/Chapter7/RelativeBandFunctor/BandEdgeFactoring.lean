@@ -1,7 +1,9 @@
 module
 
+public import HigherToposTheory.Chapter7.RelativeBandFunctor
+public import HigherToposTheory.Chapter7.ArrowsOverEdge
 import all HigherToposTheory.Chapter7.RelativeBandFunctor
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.CrossingEdges
+import HigherToposTheory.Chapter7.RelativeBandFunctor.CrossingEdges
 
 /-! # Factoring a coherent band square in its pullback slice -/
 
@@ -17,7 +19,7 @@ set_option maxHeartbeats 650000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A coherent lift of the underlying band square computes the same slice
 factor after identifying its target edge with the given base edge. -/
-private theorem heq_sliceMapOfEdge_of_crossingEdge {X : SSet.{u + 1}} [X.Quasicategory]
+public theorem heq_sliceMapOfEdge_of_crossingEdge {X : SSet.{u + 1}} [X.Quasicategory]
     {hX : IsInfinityTopos.{u, u + 1} X} {a b : RelativeBand hX}
     (s : Edge a.arrowVertex b.arrowVertex) (e : Edge a.base b.base)
     (he : ((s.map (discreteArrowCartTarget X)).ofEq a.discreteArrowCartTarget_arrowVertex

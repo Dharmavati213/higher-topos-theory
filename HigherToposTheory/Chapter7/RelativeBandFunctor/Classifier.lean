@@ -41,7 +41,7 @@ import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.FixedArrowCones
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CrossingEdges
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.BandCrossingLift
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.SphereCotensorIsomorphisms
+import HigherToposTheory.Chapter7.RelativeBandFunctor.SphereCotensorIsomorphisms
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.SliceComparison
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.SliceMap
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.SliceMap
@@ -108,7 +108,7 @@ private theorem isIso_bandOverEdge_factorOverEdge {X : SSet.{u + 1}} [X.Quasicat
   obtain ⟨Q_ι, hQ_ι, hQ_ι_lim, hQ_ι_lim₀, hQ_ι_lim₁⟩ :=
     exists_sphereCotensorArrowCone hXS (m + 2) (gerbeEdgeSliceEdge s P)
   have hIsoApex : IsIso (homMk (sphereCotensorApexEdge Q_ι)) :=
-    isIso_sphereCotensorApexEdge hXS (isIso_gerbeEdgeSliceEdge hX s P) hQ_ι hQ_ι_lim₀ hQ_ι_lim₁
+    isIso_sphereCotensorApexEdge (isIso_gerbeEdgeSliceEdge hX s P) hQ_ι hQ_ι_lim₀ hQ_ι_lim₁
   have : IsIso (P.factorOverEdge (cotensorOverEdge hX m s)) := by
     rw [cotensorOverEdge_factorOverEdge hX m s P hQ_ι hQ_ι_lim hQ_ι_lim₀ hQ_ι_lim₁]
     infer_instance

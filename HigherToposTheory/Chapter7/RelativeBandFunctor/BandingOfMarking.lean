@@ -7,6 +7,7 @@ import all HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.DescentBaseChange
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.Markings
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMarkings
+public import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMarkings
 
 /-! # Recovering the gerbe banding from a marking of its descended band -/
 
@@ -74,7 +75,7 @@ set_option maxHeartbeats 1200000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A marking of the descended band gives a banding on the chosen sphere
 presentation in the actual gerbe slice. -/
-private def GerbeBandDescentData.bandingOfMarking :
+public def GerbeBandDescentData.bandingOfMarking :
     letI := sliceHomotopyCart hX D.band.base
     letI := G
     GerbeBanding (isInfinityTopos_simplicialOvercategory hX D.band.base) (m + 1)
@@ -102,10 +103,17 @@ private def GerbeBandDescentData.bandingOfMarking :
   exact @isMonHom_comp' _ _ _ _ _ _ mπ mRA mP _ _ hδ
     (@isMonHom_comp' _ _ _ _ _ _ mRA mRB mP _ _ hRβ he)
 
+/-- The recovered banding uses the sphere presentation of the descent data. -/
+public theorem GerbeBandDescentData.bandingOfMarking_piData :
+    letI := sliceHomotopyCart hX D.band.base
+    letI := G
+    (D.bandingOfMarking hq hl h₁ h₂ G β hβ).piData = D.piData := by
+  rfl
+
 set_option maxHeartbeats 900000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- Descending the recovered banding returns the original marking. -/
-private theorem GerbeBandDescentData.markingOfBanding_bandingOfMarking :
+public theorem GerbeBandDescentData.markingOfBanding_bandingOfMarking :
     letI := sliceHomotopyCart hX D.band.base
     letI := G
     D.markingOfBanding hq hl h₁ h₂ (D.bandingOfMarking hq hl h₁ h₂ G β hβ) = β := by

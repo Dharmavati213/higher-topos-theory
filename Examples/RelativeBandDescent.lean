@@ -4,15 +4,13 @@ import HigherToposTheory.Chapter2.CartesianMorphisms
 import HigherToposTheory.Chapter6.ClassifyingObjects
 import HigherToposTheory.Chapter6.SlicePullbackSquares
 import HigherToposTheory.Chapter7.ArrowsOverEdge
-import HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
+import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSquareLift
 import HigherToposTheory.Chapter7.InfinityToposPoints
 import all Examples.ConnectiveMorphisms
 import all Examples.SpacesEffectiveEpimorphisms
 import all HigherToposTheory.Chapter7.GerbeCohomologyClassification
 import all Examples.EilenbergMacLaneObjects
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSquareLift
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.BandMarkConstruction
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.FinalBandCoefficient
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.MarkedAmbientComponents

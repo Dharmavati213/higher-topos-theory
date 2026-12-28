@@ -1,8 +1,11 @@
 module
 
+public import HigherToposTheory.Chapter7.RelativeBandFunctor.Descent
+public import HigherToposTheory.Chapter7.ArrowsOverEdge
 import all HigherToposTheory.Chapter7.RelativeBandFunctor
+public import HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.CotensorCoherence
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.CrossingEdges
+import HigherToposTheory.Chapter7.RelativeBandFunctor.CrossingEdges
 
 /-! # Coherent representatives of pullback squares of gerbes -/
 
@@ -22,7 +25,7 @@ set_option maxHeartbeats 650000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A pullback square between the underlying arrows of two gerbes is an actual
 edge of the unbanded-gerbe simplicial set. -/
-private def unbandedGerbeEdgeOfCartesianSquare {X : SSet.{u + 1}} [X.Quasicategory]
+public def unbandedGerbeEdgeOfCartesianSquare {X : SSet.{u + 1}} [X.Quasicategory]
     (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ} {f g : (unbandedGerbes X n : SSet.{u + 1}) _⦋0⦌}
     (eArr : Edge ((unbandedGerbesIncl X n).app (op ⦋0⦌) f) ((unbandedGerbesIncl X n).app (op ⦋0⦌) g))
     (heCart : IsLimitDiagram (arrowCoherentSquare (SSet.yonedaEquiv.symm eArr.edge))) :
@@ -79,8 +82,8 @@ private def unbandedGerbeEdgeOfCartesianSquare {X : SSet.{u + 1}} [X.Quasicatego
     (Subtype.ext (Subtype.ext eArr.src_eq))
     (Subtype.ext (Subtype.ext eArr.tgt_eq)), rfl⟩
 
-
-private theorem overcategoryArrow_unbandedGerbeSliceVertex {X : SSet.{u + 1}} [X.Quasicategory]
+/-- The slice vertex of a gerbe projects to its underlying arrow. -/
+public theorem overcategoryArrow_unbandedGerbeSliceVertex {X : SSet.{u + 1}} [X.Quasicategory]
     {n : ℕ} (f : (unbandedGerbes X n : SSet.{u + 1}) _⦋0⦌) :
     (overcategoryArrow (SSet.const ((unbandedGerbesTarget X n).app (op ⦋0⦌) f))).app (op ⦋0⦌)
       (unbandedGerbeSliceVertex f) = (unbandedGerbesIncl X n).app (op ⦋0⦌) f := by
@@ -105,7 +108,7 @@ set_option maxHeartbeats 1100000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- A slice isomorphism determines an actual gerbe edge with the prescribed
 base edge and with that isomorphism as its slice factor. -/
-private theorem exists_gerbeEdge_of_sliceIso {X : SSet.{u + 1}} [X.Quasicategory]
+public theorem exists_gerbeEdge_of_sliceIso {X : SSet.{u + 1}} [X.Quasicategory]
     (hX : IsInfinityTopos.{u, u + 1} X) {n : ℕ}
     {f g : (unbandedGerbes X n : SSet.{u + 1}) _⦋0⦌}
     (e : Edge ((unbandedGerbesTarget X n).app (op ⦋0⦌) f)
@@ -182,7 +185,7 @@ set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- The ambient homotopy class of a coherent gerbe square is its slice factor
 followed by the specified cartesian lift of the base edge. -/
-private theorem homMk_unbandedGerbeSquare_eq_sliceFactor_comp_cartesian
+public theorem homMk_unbandedGerbeSquare_eq_sliceFactor_comp_cartesian
     {X : SSet.{u + 1}} [X.Quasicategory] {n : ℕ}
     {f g : (unbandedGerbes X n : SSet.{u + 1}) _⦋0⦌} (s : Edge f g) :
     let e := s.map (unbandedGerbesTarget X n)

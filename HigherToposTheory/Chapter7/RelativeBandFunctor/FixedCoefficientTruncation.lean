@@ -1,6 +1,7 @@
 module
 
-import all HigherToposTheory.Chapter7.RelativeBandFunctor.DiscretePullbackHoms
+public import HigherToposTheory.Chapter7.RelativeBandFunctor.DiscretePullbackHoms
+public import HigherToposTheory.Chapter7.BandedGerbeCompatibility
 import all HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMarkings
 
 /-! # Total discrete truncation for a prescribed gerbe band
@@ -36,14 +37,14 @@ variable {C : SSet.{u + 1}} [C.Quasicategory] [CartesianMonoidalCategory C.Homot
     simplicialJoinBifunctor.map (𝟙 (Δ[0] : SSet.{u + 1}) ×ₘ coprod.inr) ≫ q)
   (bnd : GerbeBanding hC m y A hq hl h₁ h₂)
 
-private abbrev bandingTotalSphereApex :
+public abbrev bandingTotalSphereApex :
     C _⦋0⦌ :=
   (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ C)).app (op ⦋0⦌)
     (cotensorEvaluation bnd.piData.q bnd.piData.hq (boundaryLastVertex (m + 1)))
 
 /-- The sphere truncation followed by the banding and the coefficient
 projection, as an edge in the base slice. -/
-private def bandingProjectedTruncation :
+public def bandingProjectedTruncation :
     Edge (bandingTotalSphereApex (bnd := bnd)) A.val :=
   (exists_edge_of_homotopyCategory_hom
     ((SSet.mapHomotopyCategory (simplicialOvercategoryProjection
@@ -51,7 +52,7 @@ private def bandingProjectedTruncation :
       eqToHom (congrArg HomotopyCategory.mk (simplicialOvercategoryProjection_overcategoryVertex p₁)) ≫
       homMk p₂)).choose
 
-private theorem homMk_bandingProjectedTruncation :
+public theorem homMk_bandingProjectedTruncation :
     homMk (bandingProjectedTruncation (bnd := bnd)) =
       (SSet.mapHomotopyCategory (simplicialOvercategoryProjection
         (SSet.const y : (Δ[0] : SSet.{u + 1}) ⟶ C))).map (homMk bnd.piData.τ ≫ bnd.iso.hom) ≫
@@ -63,7 +64,7 @@ set_option maxHeartbeats 850000 in
 set_option backward.isDefEq.respectTransparency false in
 /-- For a one-connective gerbe with a given banding, the total sphere
 truncation to the fixed coefficient is a localization in the base slice. -/
-private theorem isLocalizationMorphism_bandingProjectedTruncation
+public theorem isLocalizationMorphism_bandingProjectedTruncation
     (hy : IsNConnectiveObject ((1 : WithTop ℕ) : WithBot (WithTop ℕ)) y)
     (r : C ⟶ sliceAt C y)
     (hrAdj : IsQuasicategoryLeftAdjoint (simplicialOvercategoryProjection
