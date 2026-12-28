@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedClassifier
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceAttachedComparison
 import all HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeInverseImage
 import all HigherToposTheory.Chapter7.ToposShape.LTopCoefficientFibrations
 import all HigherToposTheory.Chapter3.CartesianClassifierCoefficientComparison
@@ -36,10 +37,6 @@ theorem exists_graphEquivalence_finiteInclusion :
     let k := SSet.yonedaEquiv.symm L
     let w : A ⟶ I := stdSimplex.δ 0
     let D := pushout k w
-    let b : T ⟶ Q := pullback.lift (pullback.fst _ _) (pullback.snd _ _) (by
-      rw [← show arrowEndpoints C ≫ snd C C = arrowEndpoint C 1 from lift_snd _ _,
-        ← Category.assoc, pullback.condition, Category.assoc, SSet.const_comp]
-      rfl)
     let m : T ⟶ (ihom I).obj C := pullback.fst _ _
     ∃ (v : A ⟶ T) (t : (Δ[2] : SSet.{1}) ⟶ (ihom ((ihom I).obj C)).obj ((ihom I).obj C))
       (φ : C ⟶ P) (hφ : IsInverseImageFunctor φ) (x : P _⦋0⦌)
@@ -57,9 +54,14 @@ theorem exists_graphEquivalence_finiteInclusion :
         IsMapOfSectionPairs (isInfinityTopos_targetEvalFiber isInfinityTopos_spaces L)
           (.of_geometricMorphism (spaceSliceMorphism L)) (actualSliceCanonicalUnitEdge L)
           (isFinal_overcategoryVertex_id L) hψ δ hz hq) ∧
-      (∃ (N : D ⟶ spaceSliceTopos L) (G : D ⟶ Q) (H : Q ⊗ D ⟶ (ihom I).obj C),
+      (∃ (N : D ⟶ spaceSliceTopos L) (G : D ⟶ Q) (H : Q ⊗ D ⟶ (ihom I).obj C)
+        (b : T ⟶ Q) (V : T ⊗ D ⟶ P),
         pushout.inl k w ≫ N = (spaceSliceMorphism L).inverseImage ∧
         AreHomotopic (N ≫ q) G ∧
+        b ≫ pullback.fst _ _ = m ∧ V ≫ i = (b ▷ D) ≫ H ∧
+        (∀ f : T ⟶ (inverseImageFunctors (spaceSliceTopos L) P : SSet.{1}),
+          AreHomotopic (f ≫ (inverseImageFunctors (spaceSliceTopos L) P).ι ≫ (pre N).app P)
+            (curry ((β_ D T).hom ≫ V)) → categoricalEquivalences f) ∧
         (b ▷ I) ≫ (Q ◁ pushout.inr k w) ≫ H = (m ▷ I) ≫ uncurry (stdSimplex.δ 2 ≫ t) ∧
         ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
           ClassifiesCartesianFibration (targetEval C) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
@@ -85,7 +87,7 @@ theorem exists_graphEquivalence_finiteInclusion :
         AreHomotopic (f ≫ sectionComparison (.of_geometricMorphism (spaceSliceMorphism L))
           (actualSliceCanonicalUnitEdge L) (isFinal_overcategoryVertex_id L) P) d →
         categoricalEquivalences f := by
-  intro C I K L A e T P i Q q k w D b m
+  intro C I K L A e T P i Q q k w D m
   let a : A ⟶ (ihom I).obj C := curry (fst I A ≫ e)
   have ha₀ : a ≫ arrowEndpoint C 0 = SSet.const K := by
     rw [show a = curry (fst I A ≫ e) from rfl, curry_arrowEndpoint, leftCylinderEndpoint, lift_fst_assoc]
@@ -114,14 +116,14 @@ theorem exists_graphEquivalence_finiteInclusion :
       j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
   obtain ⟨hψ, hz, hq, δ, hδ, hPair⟩ :=
     exists_actualSliceIdentitySectionPair L j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
-  obtain ⟨N, G, hN, _, _, _, hNG, H, hBase, _, hH, hEdges, hAt⟩ :=
+  obtain ⟨N, G, hN, hNr, _, _, hNG, H, hBase, hL, hH, hEdges, hAt⟩ :=
     exists_actualSliceAttachedGraph L j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput
       hc hSrc (hTgt L)
+  obtain ⟨b, V, hb, _, hV, hTestV⟩ := exists_actualSliceAttachedMappingFiber K L
+    j l hj hJ hEnd hCoeff hCart t h₀ hVert hStart hInput N H hN hNr hBase hL hH
   refine ⟨v, t, _, hφ, x, g, d, hv, hg, hInv, hd₀, hd₁, hd, ⟨_, hψ, _, hz, hq, δ, hδ, hPair⟩,
-    ⟨N, G, H, hN, hNG, ?_, ?_⟩, hTest⟩
-  · rw [hH, ← Category.assoc, ← comp_whiskerRight]
-    unfold b
-    rw [pullback.lift_fst]
+    ⟨N, G, H, b, V, hN, hNG, hb, hV, hTestV, ?_, ?_⟩, hTest⟩
+  · rw [hH, ← Category.assoc, ← comp_whiskerRight, hb]
   · obtain ⟨ψ, hψ⟩ := exists_spacesSliceLTopClassifier.{0}
     obtain ⟨c, hc, hCart, he⟩ := exists_actualSliceOriginalMarkedCoefficientChart hψ
     obtain ⟨r, u, s, hu, hs, hr, _, h⟩ := exists_actualSliceAttachedClassifier ψ L D c hc hCart
