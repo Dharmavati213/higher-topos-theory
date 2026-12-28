@@ -1,5 +1,6 @@
 module
 
+import HigherToposTheory.Chapter7.ToposShape.ActualSliceClassifierFinality
 import HigherToposTheory.Chapter7.ToposShape.ActualSliceOppositeRepresentedClassifierTransport
 import all Examples.ActualSliceRawRepresentedGraph
 import all Examples.CofilteredSliceConeComparison
@@ -16,7 +17,7 @@ set_option backward.isDefEq.respectTransparency false in
 /-- On the literal point-to-two-point inclusion, the represented classifier
 transports to the restricted marked coefficient with its exact opposite
 arrow coordinate and one comparison over the moving base. The same transport
-has categorical-equivalence evaluation at the two-point identity. -/
+takes the two-point identity to a final object with categorical-equivalence evaluation. -/
 theorem exists_actualSliceOppositeRepresentedClassifierTransport_finiteInclusion :
     ∃ ψ : sliceClassifierSpaces.{0}.op ⟶ (LTop.{0} : SSet.{2}),
       ClassifiesCartesianFibration (targetEval spaces.{0}) (oppositeOfClassifier (ψ ≫ LTop.{0}.ι)) ∧
@@ -53,6 +54,8 @@ theorem exists_actualSliceOppositeRepresentedClassifierTransport_finiteInclusion
         let v := ((s ≫ (Over.pullback b).map (lTopInverseImageCoefficientInclusion X)).left ≫
           pullback.fst Q'.hom b).app (op ⦋0⦌) u
         RightFibrationPointwiseEquivalence s ∧
+        IsFinal ((Over.pullback b).obj (Over.mk (lTopInverseImageCoeffProj X))).left
+          (s.left.app (op ⦋0⦌) u) ∧
         categoricalEquivalences (coefficientVertexFunctor rlp_lTopMarkedFibration.{0} v) ∧
         f.left ≫ pullback.fst Q.hom b ≫ pullback.fst π q = (i ≫ m).left ≫ pullback.fst p' χ' ≫ t ∧
         SimplicialHomotopicOver (z ≫ (Over.pullback b).map g₀) f ∧
@@ -66,7 +69,8 @@ theorem exists_actualSliceOppositeRepresentedClassifierTransport_finiteInclusion
   let i : T ⟶ P := d' ≫ m'
   obtain ⟨f, M, g₀, g₁, z, s, hF, _, _, _, hL, hR, hs, hIdentity⟩ :=
     exists_actualSliceOppositeRepresentedClassifier_transport ψ K
-  refine ⟨i, i ≫ f, M, g₀, g₁, i ≫ z, s, hs, hIdentity, ?_, ?_, ?_⟩
+  refine ⟨i, i ≫ f, M, g₀, g₁, i ≫ z, s, hs,
+    isFinal_actualSliceClassifierSliceMap_markedImage hψ K s hs, hIdentity, ?_, ?_, ?_⟩
   · change (i.left ≫ f.left) ≫ pullback.fst Q.hom b ≫ pullback.fst π q =
       (i.left ≫ m.left) ≫ pullback.fst p' χ' ≫ t
     simpa only [Category.assoc] using congrArg (i.left ≫ ·) hF
