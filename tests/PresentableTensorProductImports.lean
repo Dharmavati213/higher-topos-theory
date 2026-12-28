@@ -35,7 +35,24 @@ example (hC : IsPresentableQuasicategory.{u, u + 1} C)
       (hUniv₁ hE₁.2) (hUniv₁ hE₂) (hUniv₂ hE₁.2) (hUniv₂ hE₂)
   exact ⟨E₁, hEq₁, μ₁, e, hE₁, hePres, heEquiv, hHom⟩
 
--- Curried universal equivalence composed with evaluation at a vertex recovers `μ ≫ G`.
+-- `tensorCurriedPrecomp` unfolds for a consumer that only has a normal `import`.
+example {E : SSet.{u + 1}} {μ : C ⊗ C' ⟶ E}
+    (hμ : PreservesSmallColimitsSeparately.{u, u + 1} μ)
+    (hD : PresheafAmbient.AdmitsSmallColimits.{u} D) :
+    tensorCurriedPrecomp.{u, u + 1} hμ hD =
+      tensorPrecomp.{u, u + 1} hμ D ≫ (funLCurryingIso.{u, u + 1} hD).inv :=
+  rfl
+
+-- The uncurried universal property can be recovered from the curried one.
+example {E : SSet.{u + 1}} {μ : C ⊗ C' ⟶ E}
+    (hμ : PreservesSmallColimitsSeparately.{u, u + 1} μ)
+    (hD : PresheafAmbient.AdmitsSmallColimits.{u} D)
+    (h : categoricalEquivalences (tensorCurriedPrecomp.{u, u + 1} hμ hD)) :
+    categoricalEquivalences (tensorPrecomp.{u, u + 1} hμ D) := by
+  rw [← tensorCurriedPrecomp_comp_funLCurryingIso_hom hμ hD]
+  exact categoricalEquivalences.comp_mem _ _ h (categoricalEquivalences_funLCurryingIso_hom hD)
+
+-- The curried universal equivalence sends a vertex `G` to `curry (μ ≫ G)`.
 example (hC : IsPresentableQuasicategory.{u, u + 1} C)
     (hC' : IsPresentableQuasicategory.{u, u + 1} C')
     (hD : PresheafAmbient.AdmitsSmallColimits.{u} D) :
@@ -44,11 +61,13 @@ example (hC : IsPresentableQuasicategory.{u, u + 1} C)
       IsPresentableQuasicategory.{u, u + 1} E ∧
         categoricalEquivalences (tensorCurriedPrecomp.{u, u + 1} hμ hD) ∧
         ∀ (G : E ⟶ D) (hG : PresheafAmbient.PreservesSmallColimits.{u} G),
-          ((tensorPrecomp.{u, u + 1} hμ D).app (op ⦋0⦌)
-            ⟨functionSpaceVertexEquiv E D G, (functionSpaceVertexEquiv_mem_funL G).2 hG⟩).val =
-          functionSpaceVertexEquiv (C ⊗ C') D (μ ≫ G) := by
+          (((ihom C').map (funL.{u, u + 1} C D).ι).app (op ⦋0⦌))
+              (((tensorCurriedPrecomp.{u, u + 1} hμ hD).app (op ⦋0⦌)
+                ⟨functionSpaceVertexEquiv E D G,
+                  (functionSpaceVertexEquiv_mem_funL G).2 hG⟩).val) =
+            functionSpaceVertexEquiv C' ((ihom C).obj D) (curry (μ ≫ G)) := by
   obtain ⟨E, hEq, μ, hμ, hE, hUniv⟩ := exists_universal_tensorProduct_curried hC hC'
-  exact ⟨E, hEq, μ, hμ, hE, hUniv hD, fun G hG ↦ tensorPrecomp_vertex hμ G hG⟩
+  exact ⟨E, hEq, μ, hμ, hE, hUniv hD, fun G hG ↦ tensorCurriedPrecomp_vertex hμ hD G hG⟩
 
 -- Combining `exists_smallSetPresheafLocalization` with `funLInverting` gives a small-set
 -- presheaf localization whose inverting functor category `Fun^L_S(P(A), D)` admits small colimits.

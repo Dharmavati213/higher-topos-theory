@@ -141,11 +141,42 @@ theorem tensorPrecomp_vertex {C C' E : SSet.{v}} {μ : C ⊗ C' ⟶ E}
   exact h.trans (functionSpaceVertexEquiv_pre μ G)
 
 /-- The curried form of `tensorPrecomp`, landing in `Fun^L(C', Fun^L(C, D))`. -/
+@[expose]
 def tensorCurriedPrecomp {C C' E : SSet.{v}} {μ : C ⊗ C' ⟶ E}
     (hμ : PreservesSmallColimitsSeparately.{u, v} μ) {D : SSet.{v}} [D.Quasicategory]
     (hD : PresheafAmbient.AdmitsSmallColimits.{u, v} D) :
     (funL.{u, v} E D : SSet.{v}) ⟶ (funL.{u, v} C' (funL.{u, v} C D : SSet.{v}) : SSet.{v}) :=
   tensorPrecomp.{u, v} hμ D ≫ (funLCurryingIso.{u, v} hD).inv
+
+/-- Uncurrying `tensorCurriedPrecomp hμ hD` recovers `tensorPrecomp hμ D`. -/
+@[reassoc (attr := simp)]
+theorem tensorCurriedPrecomp_comp_funLCurryingIso_hom {C C' E : SSet.{v}} {μ : C ⊗ C' ⟶ E}
+    (hμ : PreservesSmallColimitsSeparately.{u, v} μ) {D : SSet.{v}} [D.Quasicategory]
+    (hD : PresheafAmbient.AdmitsSmallColimits.{u, v} D) :
+    tensorCurriedPrecomp.{u, v} hμ hD ≫ (funLCurryingIso.{u, v} hD).hom =
+      tensorPrecomp.{u, v} hμ D := by
+  rw [tensorCurriedPrecomp, Category.assoc, Iso.inv_hom_id, Category.comp_id]
+
+/-- On vertices, `tensorCurriedPrecomp hμ hD` sends a small-colimit-preserving functor
+`G : E ⟶ D` to a vertex of `Fun^L(C', Fun^L(C, D))` whose image in `Fun(C', Fun(C, D))` is
+`curry (μ ≫ G)`. -/
+theorem tensorCurriedPrecomp_vertex {C C' E : SSet.{v}} {μ : C ⊗ C' ⟶ E}
+    (hμ : PreservesSmallColimitsSeparately.{u, v} μ) {D : SSet.{v}} [D.Quasicategory]
+    (hD : PresheafAmbient.AdmitsSmallColimits.{u, v} D)
+    (G : E ⟶ D) (hG : PresheafAmbient.PreservesSmallColimits.{u, v} G) :
+    (((ihom C').map (funL.{u, v} C D).ι).app (op ⦋0⦌))
+        (((tensorCurriedPrecomp.{u, v} hμ hD).app (op ⦋0⦌)
+          ⟨functionSpaceVertexEquiv E D G, (functionSpaceVertexEquiv_mem_funL G).2 hG⟩).val) =
+      functionSpaceVertexEquiv C' ((ihom C).obj D) (curry (μ ≫ G)) := by
+  have hμG := PresheafTensorProduct.preservesSmallColimitsSeparately_comp hμ hG
+  have h : (tensorPrecomp.{u, v} hμ D).app (op ⦋0⦌)
+      ⟨functionSpaceVertexEquiv E D G, (functionSpaceVertexEquiv_mem_funL G).2 hG⟩ =
+      ⟨functionSpaceVertexEquiv (C ⊗ C') D (μ ≫ G),
+        (functionSpaceVertexEquiv_mem_funLL (μ ≫ G)).2 hμG⟩ :=
+    Subtype.ext (tensorPrecomp_vertex hμ G hG)
+  exact (congrArg (fun x ↦ ((ihom C').map (funL.{u, v} C D).ι).app (op ⦋0⦌)
+    ((funLCurryingIso.{u, v} hD).inv.app (op ⦋0⦌) x).val) h).trans
+    (funLCurryingIso_inv_vertex hD (μ ≫ G) hμG)
 
 private theorem isEquivalenceEdge_comp_functor {C D : SSet.{v}} [C.Quasicategory] [D.Quasicategory]
     {m : (Δ[1] : SSet.{v}) ⟶ C} (F : C ⟶ D) (hm : IsEquivalenceEdge m) :
@@ -617,53 +648,19 @@ theorem exists_smallSetPresheafLocalization {C : SSet.{u + 1}} [C.Quasicategory]
     isPresentableQuasicategory_presheaves_zero A
   have hKappaCont : IsKappaContinuousOfSize.{u, u + 1} (L ≫ G) κ :=
     ⟨inferInstance, inferInstance, hκ, fun _ d ↦ hPA_pres.2 d, fun _ c hc ↦ hCont ‹_› c hc⟩
-  obtain ⟨S, hS_sub, hS_small, hS_loc⟩ :=
-    (hAdj.exists_isKappaContinuousOfSize_comp_iff hG hPA_pres.1).1 ⟨κ, hKappaCont⟩
-  let : Small.{u} S := hS_small
   have hLocEndo : IsLocalizationEndofunctor (L ≫ G) :=
     ⟨C, inferInstance, L, G, hAdj, hG, .refl _⟩
+  obtain ⟨S, hS_sub, hS_small, hEssLocal⟩ :=
+    (hLocEndo.exists_isKappaContinuousOfSize_iff hPA_pres.1).1 ⟨κ, hKappaCont⟩
+  let : Small.{u} S := hS_small
   obtain ⟨_, _, _, _, _, _, _, hS_equiv⟩ :=
     LocalEquivalences.exists_smallSetLocalization.{u, 0} (S := S) hPA_pres
   have hInvEq : invertedArrows (L ≫ G) = invertedArrows L :=
     invertedArrows_comp_of_isFullyFaithful_local L hG
-  have hEssLocal : ∀ z : PA _⦋0⦌, IsLocal S z → IsLocal (invertedArrows (L ≫ G)) z := by
-    intro z hz
-    rw [hLocEndo.isLocal_invertedArrows_iff]
-    obtain ⟨c, ⟨e⟩⟩ := (hS_loc z).1 hz
-    induction c using SSet.HomotopyCategory.rec with
-    | mk c0 =>
-      let : C.op.Quasicategory := quasicategory_op
-      let : PA.op.Quasicategory := quasicategory_op
-      obtain ⟨ηop, hηop⟩ := (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).1 hAdj.op
-      have hCounit : AreHomotopic (G ≫ L) (𝟙 C) := by
-        have hEq := ηop.isEquivalenceCylinder_whisker_opCounit hηop hG (𝟙 C)
-        have hEq' : EquivalenceCylinderBoundaryReduction.IsEquivalenceCylinder ηop.opCounit.h := by
-          simpa only [MonoidalCategory.id_whiskerRight, Category.id_comp] using hEq
-        have hIso := functionSpaceIsoClass_eq_of_cylinder ηop.opCounit.h fun t ↦
-          (isIso_homMk_iff_nonempty_invStruct _).1
-            ((EquivalenceCylinderBoundaryReduction.isEquivalenceCylinder_iff _).1 hEq' t)
-        rw [ηop.opCounit.h₀, ηop.opCounit.h₁] at hIso
-        exact (areHomotopic_iff_functionSpaceIsoClass_eq _ _).2 hIso
-      have hHomG : AreHomotopic (G ≫ (L ≫ G)) G := by
-        simpa only [Category.assoc, Category.id_comp] using hCounit.comp_right G
-      obtain ⟨isoFun⟩ := nonempty_iso_functionSpaceVertexEquiv hHomG
-      have isoPt0 := (mapHomotopyCategory (evalAtVertex c0 PA)).mapIso isoFun
-      have hEvalL : (mapHomotopyCategory (evalAtVertex c0 PA)).obj
-          (SSet.HomotopyCategory.mk (functionSpaceVertexEquiv C PA (G ≫ L ≫ G))) =
-          SSet.HomotopyCategory.mk ((L ≫ G).app (op ⦋0⦌) (G.app (op ⦋0⦌) c0)) :=
-        congrArg SSet.HomotopyCategory.mk (evalAtVertex_functionSpaceVertexEquiv_local (G ≫ L ≫ G) c0)
-      have hEvalR : (mapHomotopyCategory (evalAtVertex c0 PA)).obj
-          (SSet.HomotopyCategory.mk (functionSpaceVertexEquiv C PA G)) =
-          SSet.HomotopyCategory.mk (G.app (op ⦋0⦌) c0) :=
-        congrArg SSet.HomotopyCategory.mk (evalAtVertex_functionSpaceVertexEquiv_local G c0)
-      have isoPt : SSet.HomotopyCategory.mk ((L ≫ G).app (op ⦋0⦌) (G.app (op ⦋0⦌) c0)) ≅
-          SSet.HomotopyCategory.mk (G.app (op ⦋0⦌) c0) :=
-        eqToIso hEvalL.symm ≪≫ isoPt0 ≪≫ eqToIso hEvalR
-      exact ⟨SSet.HomotopyCategory.mk (G.app (op ⦋0⦌) c0), ⟨isoPt ≪≫ e⟩⟩
   refine ⟨A, hA, L, G, S, hS_small, hAdj, hG, fun f ↦ ?_⟩
   rw [← (hS_equiv f).1]
   have hInv : IsLocalEquivalence S f ↔ f ∈ invertedArrows (L ≫ G) :=
-    hLocEndo.isLocalEquivalence_iff_mem_invertedArrows (hInvEq.symm ▸ hS_sub) hEssLocal f
+    hLocEndo.isLocalEquivalence_iff_mem_invertedArrows hS_sub hEssLocal f
   rw [hInv, hInvEq]
   exact mem_invertedArrows_iff_isEquivalenceEdge L f
 
@@ -1120,7 +1117,7 @@ theorem forall_isEquivalenceEdge_sliceRight_iff_yoneda (A : SSet.{u}) {PB : SSet
 
 /-- The `u`-small set of generating arrows in `P(A × B)` obtained by evaluating `S_A` against
 representables of `B` and `S_B` against representables of `A` via `T : P(A) × P(B) ⟶ P(A × B)`. -/
-def tensorGenerators {A B : SSet.{u}}
+private def tensorGenerators {A B : SSet.{u}}
     (S_A : Set ((Δ[1] : SSet.{u + 1}) ⟶ PresheafAmbient.presheaves.{u, 0} A))
     (S_B : Set ((Δ[1] : SSet.{u + 1}) ⟶ PresheafAmbient.presheaves.{u, 0} B))
     (T : PresheafAmbient.presheaves.{u, 0} A ⊗ PresheafAmbient.presheaves.{u, 0} B ⟶
