@@ -4123,6 +4123,7 @@ public import HigherToposTheory.Chapter7.SingularEvaluationFibers
 public import HigherToposTheory.Chapter7.SlicePullbackFunctors
 public import HigherToposTheory.Chapter7.SpaceColimitComponents
 public import HigherToposTheory.Chapter7.SpaceHomotopyDimensionComplete
+public import HigherToposTheory.Chapter7.SpaceHomotopyDimensionOne
 public import HigherToposTheory.Chapter7.SpaceRationalChartReadback
 public import HigherToposTheory.Chapter7.SpaceSheafSubterminalOpens
 public import HigherToposTheory.Chapter7.SpacesArrowsOverEdge
