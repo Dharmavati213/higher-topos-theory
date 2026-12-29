@@ -18,6 +18,17 @@ here records the project's reading. Author confirmation requires separate
 evidence. The [Findings editorial guide](https://github.com/higher-category-formalization/.github/blob/main/profile/finding/README.md#reading-the-checks)
 explains the evidence attached to source reports.
 
+## Historical comparisons
+
+The [provisional list](proof-deviations-provisional.md) keeps comparisons
+awaiting review separate from the register. It includes the ledger evidence
+for each candidate.
+
+| Item | Difference | Evidence |
+| --- | --- | --- |
+| [Proposition 2.2.5.8, pp. 94–95](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=112) | To pass from categorical equivalence to weak categorical equivalence, Lean factors through an isofibration instead of invoking 1.2.7.3. | [Proof](../HigherToposTheory/Chapter4/CategoricalEquivalenceConverse.lean#L169-L216) · [Review](https://github.com/higher-category-formalization/higher-topos-theory/pull/328#pullrequestreview-6396058870) |
+| [Lemma 7.3.3.5, p. 765](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=783) | The boundary inclusion can fail to be full. An explicit inverse proves the restriction equivalence without that premise. | [Source report #3732](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3732) · [Witness](../HigherToposTheory/Chapter7/ProductBoundaryErratum.lean#L1938-L1953) · [Inverse](../HigherToposTheory/Chapter7/ProductLeftExactInverse.lean#L843-L864) |
+
 ## Appendix A
 
 ### Proposition A.3.1.10

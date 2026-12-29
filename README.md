@@ -26,7 +26,8 @@ The [HTT findings guide](https://github.com/higher-category-formalization/.githu
 tracks reports about the source text. The [proof deviations guide](docs/proof-deviations.md)
 explains how the Lean development handles corrections, alternative proofs and
 steps left to the reader. Browse the [register](docs/proof-deviations.csv) by
-item number. The [source ledger](docs/ledger.csv) records proof status.
+item number or see the [provisional comparisons](docs/proof-deviations-provisional.md)
+awaiting review. The [source ledger](docs/ledger.csv) records proof status.
 
 ## Review and integration
 
