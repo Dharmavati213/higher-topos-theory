@@ -2094,6 +2094,9 @@ public import HigherToposTheory.Chapter1.WalkingCellPresentationBook
 public import HigherToposTheory.Chapter1.WeakExponentialInvariance
 public import HigherToposTheory.Chapter1.WeakExponentialMappingPullback
 public import HigherToposTheory.Chapter1.WeakExponentials
+public import HigherToposTheory.Chapter2.CartesianLiftFinality
+public import HigherToposTheory.Chapter2.CartesianLiftSliceComparison
+public import HigherToposTheory.Chapter2.CartesianLiftUniqueness
 public import HigherToposTheory.Chapter2.CofiberedGroupoidSections
 public import HigherToposTheory.Chapter2.CoherentNerveMappingVertices
 public import HigherToposTheory.Chapter2.DiagramSliceAdjunction
@@ -2367,6 +2370,7 @@ public import HigherToposTheory.Chapter4.OriginalThinYonedaCone
 public import HigherToposTheory.Chapter4.OriginalThinYonedaCylinder
 public import HigherToposTheory.Chapter4.OriginalThinYonedaCylinderComparison
 public import HigherToposTheory.Chapter4.OvercategoryFiberSections
+public import HigherToposTheory.Chapter4.PointedCompactOpenComparison
 public import HigherToposTheory.Chapter4.ProjectiveReplacementColimitRecognition
 public import HigherToposTheory.Chapter4.RelativeColimitMappingFibers
 public import HigherToposTheory.Chapter4.RelativeColimitTwoVertexCounterexample
@@ -2385,6 +2389,7 @@ public import HigherToposTheory.Chapter4.SmallDiagramNerveReduction
 public import HigherToposTheory.Chapter4.SmallLeftKanExtension
 public import HigherToposTheory.Chapter4.SpacesCompositionPrisms
 public import HigherToposTheory.Chapter4.StrictCanonicalSections
+public import HigherToposTheory.Chapter4.StrictConstantSections
 public import HigherToposTheory.Chapter4.StrictDiagramConeNerves
 public import HigherToposTheory.Chapter4.StrictDiagramMappingPath
 public import HigherToposTheory.Chapter4.StrictEnrichedChunkEvaluation
@@ -2618,6 +2623,7 @@ public import HigherToposTheory.Chapter5.CompactlyGeneratedTruncation
 public import HigherToposTheory.Chapter5.ConnectedWallConverseAssembly
 public import HigherToposTheory.Chapter5.ConnectedWallFiniteStageInduction
 public import HigherToposTheory.Chapter5.ConnectiveDerivedProjectiveStalks
+public import HigherToposTheory.Chapter5.ConnectiveDerivedRepresentableLocalization
 public import HigherToposTheory.Chapter5.ConstantDiagramUndercategories
 public import HigherToposTheory.Chapter5.ConvergentPostnikovTowerLimits
 public import HigherToposTheory.Chapter5.CorepresentingProduct
@@ -3150,6 +3156,7 @@ public import HigherToposTheory.Chapter6.GiraudTheoremCharacterizations
 public import HigherToposTheory.Chapter6.GiraudTopos
 public import HigherToposTheory.Chapter6.GroupoidObjectsStronglyReflective
 public import HigherToposTheory.Chapter6.GroupoidResolutionReflectivity
+public import HigherToposTheory.Chapter6.HilbertCubeDerivedProperBaseChange
 public import HigherToposTheory.Chapter6.HomotopyCategoryEvaluation
 public import HigherToposTheory.Chapter6.HomotopyGroupMapLaws
 public import HigherToposTheory.Chapter6.HomotopyGroupMaps
@@ -3158,6 +3165,7 @@ public import HigherToposTheory.Chapter6.HypercompletePresheafLocalizations
 public import HigherToposTheory.Chapter6.HypercompleteProperBaseChangeCounterexample
 public import HigherToposTheory.Chapter6.HypercompleteProperBaseChangePrintedSheaf
 public import HigherToposTheory.Chapter6.HypercompleteProperBaseChangeStageSheaves
+public import HigherToposTheory.Chapter6.HypercompletePullbackStalkCounterexample
 public import HigherToposTheory.Chapter6.HypercompleteStalkObstruction
 public import HigherToposTheory.Chapter6.HypercoverDescent
 public import HigherToposTheory.Chapter6.HypercoverRealization
@@ -3186,6 +3194,7 @@ public import HigherToposTheory.Chapter6.LTopSlicePushouts
 public import HigherToposTheory.Chapter6.LTopSlicesPreserveColimits
 public import HigherToposTheory.Chapter6.LTopSubcategory
 public import HigherToposTheory.Chapter6.LTopUndercategoryMappingSpaces
+public import HigherToposTheory.Chapter6.LTopUniversalColimitLegs
 public import HigherToposTheory.Chapter6.LTopUniversalSheafMorphisms
 public import HigherToposTheory.Chapter6.LargeSheafTopoi
 public import HigherToposTheory.Chapter6.LargeSheafification
@@ -3712,7 +3721,9 @@ public import HigherToposTheory.Chapter7.CellLikeWarningBridge
 public import HigherToposTheory.Chapter7.ClassicalDimensionComparison
 public import HigherToposTheory.Chapter7.ClassicalProperBaseChangeBridge
 public import HigherToposTheory.Chapter7.ClassicalProperBaseChangeUnconditional
+public import HigherToposTheory.Chapter7.ClassicalProperBaseChangeWrappers
 public import HigherToposTheory.Chapter7.ClassicalSheafCohomologyComplete
+public import HigherToposTheory.Chapter7.ClosedCoverEquivalenceDetection
 public import HigherToposTheory.Chapter7.ClosedExhaustionSheafDescent
 public import HigherToposTheory.Chapter7.ClosedExhaustionSheafDescent.TowerCounit
 public import HigherToposTheory.Chapter7.ClosedImmersionBaseChange
@@ -3790,6 +3801,7 @@ public import HigherToposTheory.Chapter7.FrameSubterminalTopos
 public import HigherToposTheory.Chapter7.FunctorToposLimitProduct
 public import HigherToposTheory.Chapter7.GaussInfinityValuationErratum
 public import HigherToposTheory.Chapter7.GaussPolynomialCompletion
+public import HigherToposTheory.Chapter7.GeometricCompactGlobalSections
 public import HigherToposTheory.Chapter7.GeometricMorphismClasses
 public import HigherToposTheory.Chapter7.GerbeCohomologyClassification
 public import HigherToposTheory.Chapter7.GerbeObstruction.BandedRelativeGerbes
@@ -3907,6 +3919,7 @@ public import HigherToposTheory.Chapter7.OrderFormulaBinders
 public import HigherToposTheory.Chapter7.OrderPatternTypes
 public import HigherToposTheory.Chapter7.OrderedFormulaLoci
 public import HigherToposTheory.Chapter7.OrderedFrontierRanks
+public import HigherToposTheory.Chapter7.OrdinalToposNotProSpace
 public import HigherToposTheory.Chapter7.OrdinaryGroupObjects
 public import HigherToposTheory.Chapter7.OrdinaryGroupObjectsEquivalence
 public import HigherToposTheory.Chapter7.OrdinaryNerveFilteredColimits
@@ -4058,6 +4071,7 @@ public import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMappingDescent
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMarkingDetection
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMarkingGroup
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeMarkings
+public import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSectionEvaluation
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.GerbeSquareLift
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.LocalGerbeSplitting
 public import HigherToposTheory.Chapter7.RelativeBandFunctor.MarkedAmbientComponents
@@ -4238,6 +4252,7 @@ public import HigherToposTheory.Chapter7.WielandAttachmentTopology
 public import HigherToposTheory.Chapter7.WielandCircleDeckKernel
 public import HigherToposTheory.Chapter7.WielandCircleDiagram
 public import HigherToposTheory.Chapter7.WielandCircleRealization
+public import HigherToposTheory.Chapter7.WielandConstantSpaceSheaf
 public import HigherToposTheory.Chapter7.WielandContinuousActions
 public import HigherToposTheory.Chapter7.WielandCoveringSieveCofinality
 public import HigherToposTheory.Chapter7.WielandCoveringSieveLimits
@@ -4275,6 +4290,7 @@ public import HigherToposTheory.Chapter7.WielandPeriodAction
 public import HigherToposTheory.Chapter7.WielandPeriodBasepoints
 public import HigherToposTheory.Chapter7.WielandPeriodColimits
 public import HigherToposTheory.Chapter7.WielandPeriodFamilies
+public import HigherToposTheory.Chapter7.WielandPointedMapping
 public import HigherToposTheory.Chapter7.WielandPowerAttachment
 public import HigherToposTheory.Chapter7.WielandPowerAttachmentOrder
 public import HigherToposTheory.Chapter7.WielandRestrictedSieveIndices
