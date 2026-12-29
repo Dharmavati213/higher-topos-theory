@@ -37,8 +37,7 @@ This module connects the full `RTop^ét` colimit chain:
 2. **Groupoid-resolution bridge (`EtaleGroupoidResolution` → `EtaleCoequalizerGroupoidReduction`):**
    - `nonempty_etaleGroupoidResolution_of_inputs` discharges the `hRes` hypothesis of
      `etaleCoequalizerLeg_of_etaleGroupoidRealizations` directly from
-     `EtaleGroupoidResolution.exists_etaleGroupoidResolution` (PR `#2685`, modulo
-     `EtaleSheafInputs`);
+     `EtaleGroupoidResolution.exists_etaleGroupoidResolution` (modulo `EtaleSheafInputs`);
    - `etaleCoequalizerLeg_of_inputs` and `range_coequalizerCone_le_rTopEt_of_inputs` conclude that
      every coequalizer cone in `RTop` of a parallel pair in `RTop^ét` factors completely through
      `RTop^ét`, modulo `(EtaleSheafInputs, EtaleGroupoidRealizationEtale)`.
@@ -46,7 +45,8 @@ This module connects the full `RTop^ét` colimit chain:
    - `EtaleColimitEdgeDetection` isolates assertion `(*)` of HTT Theorem 6.3.5.13;
    - `exists_isCoequalizerDiagram_rTopEt`, `admitsCoequalizers_rTopEt`, and
      `preservesCoequalizers_rTopEt_ι` create and preserve coequalizers in `RTop^ét`.
-4. **Full HTT Theorem 6.3.5.13 & Remark 6.3.5.2(c) assembly:**
+4. **Full HTT Theorem 6.3.5.13 & Remark 6.3.5.2(c) assembly (explicitly conditional on
+   `(EtaleSheafInputs, EtaleGroupoidRealizationEtale, EtaleColimitEdgeDetection)`):**
    - `admitsSmallColimits_rTopEt`, `preservesSmallColimits_rTopEt_ι`,
      `colimitLeg_mem_rTopEt_of_smallDiagram`, and `etaleSmallColimits_and_remark_6_3_5_2_c`.
 
@@ -576,8 +576,8 @@ object in `RTop` has an étale zeroth leg. -/
     SSet.yonedaEquiv (augmentedSimplicialObjectAugmentation.{u + 2} ≫ V') ∈
       rTopEt.{u}.obj (op ⦋1⦌)
 
-/-- **Bridge from `EtaleGroupoidResolution` (PR `#2685`) to `EtaleCoequalizerGroupoidReduction`
-(PR `#2658`).** Given `inp : EtaleSheafInputs.{u}`, every geometric realization `V` in `RTop` of
+/-- **Bridge from `EtaleGroupoidResolution` to `EtaleCoequalizerGroupoidReduction`.**
+Given `inp : EtaleSheafInputs.{u}`, every geometric realization `V` in `RTop` of
 a simplicial object `X` of `RTop^ét` admits an `EtaleGroupoidResolution X V`, directly discharging
 the `hRes` hypothesis of `etaleCoequalizerLeg_of_etaleGroupoidRealizations`. -/
 theorem nonempty_etaleGroupoidResolution_of_inputs
@@ -1170,7 +1170,7 @@ theorem colimitLeg_mem_rTopEt_of_smallDiagram
   exact edge_mem_rTopEt_of_twoSimplex σ (hd2.symm ▸ hqLegMem) (hd0.symm ▸ hApexMem)
 
 /-- **Bundled capstone assembly for HTT Theorem 6.3.5.13 and Remark 6.3.5.2 (c):**
-given `EtaleSheafInputs.{u}` (Wave 3/5 sheaf inputs for Lemma 6.3.5.15),
+given `EtaleSheafInputs.{u}` (sheaf inputs for HTT Lemma 6.3.5.15),
 `EtaleGroupoidRealizationEtale.{u}` (Step `(b″)` groupoid realization leg étaleness), and
 `EtaleColimitEdgeDetection.{u} coequalizerShape.{u + 2}` (assertion `(*)` for coequalizers):
 1. `RTop^ét` admits all `u`-small colimits (`PresheafAmbient.AdmitsSmallColimits`);

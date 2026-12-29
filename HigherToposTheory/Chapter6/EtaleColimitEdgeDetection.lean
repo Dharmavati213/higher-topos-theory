@@ -877,11 +877,11 @@ theorem colimitLeg_mem_rTopEt_of_etaleSliceFullFaithfulness
 
 /-- **Bundled reduced capstone assembly for HTT Theorem 6.3.5.13 and Remark 6.3.5.2 (c):**
 discharges `EtaleColimitEdgeDetection coequalizerShape` via
-`etaleColimitEdgeDetection_of_etaleSliceFullFaithfulness`, leaving ONLY the three upstream
-swarm hypotheses:
-1. `EtaleSheafInputs.{u}` (Wave 3/5 sheaf inputs for Lemma 6.3.5.15);
-2. `EtaleGroupoidRealizationEtale.{u}` (Step `(b″)` groupoid realization leg étaleness, `#5470`);
-3. `EtaleSliceFullFaithfulnessHypothesis.{u}` (HTT Remark 6.3.5.10 full faithfulness, `#4991`). -/
+`etaleColimitEdgeDetection_of_etaleSliceFullFaithfulness`, leaving explicit only the three
+upstream hypotheses:
+1. `EtaleSheafInputs.{u}` (sheaf inputs for HTT Lemma 6.3.5.15);
+2. `EtaleGroupoidRealizationEtale.{u}` (Step `(b″)` groupoid realization leg étaleness, Hub `#5470`);
+3. `EtaleSliceFullFaithfulnessHypothesis.{u}` (HTT Remark 6.3.5.10 full faithfulness, Hub `#4991`). -/
 theorem etaleSmallColimits_and_remark_6_3_5_2_c_of_etaleSliceFullFaithfulness
     (inp : EtaleSheafInputs.{u})
     (hGpd : EtaleGroupoidRealizationEtale.{u})
