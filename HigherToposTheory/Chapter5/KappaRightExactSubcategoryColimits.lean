@@ -86,14 +86,15 @@ admits small `κ`-filtered colimits and the inclusion `Cat_∞^{Rex(κ)} ⊆ Cat
      diagram in `catRexKappa.{u, u} κ` whose base admits a colimit in `catInfinity.{u}` is
      preserved by the inclusion (`isColimitDiagram_comp_ι_catRexKappa_of_exists`).
 
-## Remaining prerequisite for existence in `Cat_∞`
+## Existence in `Cat_∞`
 
-Existence of small `κ`-filtered colimits in `catInfinity.{u}` (a special case of HTT
-Corollary 4.2.4.8) is not yet formalized on `main`. It enters as the single explicit hypothesis
+This file takes the existence of small `κ`-filtered colimits in `catInfinity.{u}` (a special case
+of HTT Corollary 4.2.4.8) as the hypothesis
 `CatInfinityHasSmallKappaFilteredColimits.{u} κ`, from which
 `exists_isColimitDiagram_catRexKappa`, `preservesSmallKappaFilteredColimits_catRexKappa_ι`, and
 `catRexKappa_hasSmallKappaFilteredColimits_and_preserves` deduce both halves of HTT
-Proposition 5.5.7.11.
+Proposition 5.5.7.11. The module `CatInfinityRexKappaFilteredColimits` discharges the hypothesis
+and states the proposition unconditionally (`catRexKappa_smallKappaFilteredColimits`).
 -/
 
 public section

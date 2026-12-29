@@ -16,6 +16,7 @@ import HigherToposTheory.Chapter6.ConnectiveTruncatedFactorizationSystem
 import HigherToposTheory.Chapter6.LeftExactLocalizations.ActualPullbackPrism
 import HigherToposTheory.Chapter6.ToposAdjointFunctors
 import HigherToposTheory.Chapter6.ToposFibrations
+import HigherToposTheory.Chapter6.RTopPullbacks.UnconditionalRTopPullbacks
 import HigherToposTheory.Chapter7.ClosedSubspaceClosedComplement
 import HigherToposTheory.Chapter7.InverseImageSheaves
 import HigherToposTheory.Chapter7.EnoughPointsSheaves
@@ -39,8 +40,9 @@ printed definition calls `p^*` the right adjoint, a misprint. Enough points mean
 images of the points detect equivalences (HTT Remark 6.5.4.7).
 
 The proposition uses that the pullback along every point exists. The source proves this for all
-geometric morphisms in HTT Proposition 6.3.4.6, which is not available here. So the existence is a
-hypothesis of the general statement. It is needed for one implication only.
+geometric morphisms in HTT Proposition 6.3.4.6. We first prove the proposition for a family of
+points along which the pullbacks exist, and then discharge this hypothesis with the existence of
+pullbacks in `RTop`.
 
 ## Main results
 
@@ -53,9 +55,13 @@ hypothesis of the general statement. It is needed for one implication only.
 - `isToposCellLike_of_forall_hasTrivialShape`: the converse, for a family of points which detects
   equivalences and along which the pullbacks exist.
 - `isToposCellLike_iff_forall_hasTrivialShape`: the proposition, if the pullbacks exist.
+- `exists_isToposFiberProduct`: the fiber product of any two geometric morphisms exists
+  (HTT Proposition 6.3.4.6).
+- `isToposCellLike_iff_of_hasEnoughPoints`: **HTT Proposition 7.3.6.4**, with no further hypothesis.
 - `exists_isToposFiberProduct_comp_closedSubtopos`: the pullback along a closed immersion exists.
 - `isToposCellLike_iff_of_t1Space`: the proposition for `Y = Shv(T)`, where the points of the
-  topological space `T` are closed. The existence of pullbacks is not a hypothesis.
+  topological space `T` are closed. Here the pullbacks are closed subtopoi, by an independent
+  argument.
 
 ## Proof
 
@@ -317,8 +323,9 @@ v       v
 𝒮  ---> Y
 ```
 in `RTop` the ∞-topos `X'` has trivial shape. The hypothesis `hex` says that the pullback of `p`
-along every point of `Y` exists. The source has it from HTT Proposition 6.3.4.6 for all geometric
-morphisms. It is only used for the implication from the fibres to `p`. -/
+along every point of `Y` exists. It is only used for the implication from the fibres to `p`. It
+always holds, by `exists_isToposFiberProduct` (HTT Proposition 6.3.4.6); the statement without it
+is `isToposCellLike_iff_of_hasEnoughPoints`. -/
 theorem isToposCellLike_iff_forall_hasTrivialShape {p : GeometricMorphism.{u, u + 1} X Y}
     (hp : IsProperGeometricMorphism p) (hY : HasEnoughPoints Y)
     (hex : ∀ q : InfinityToposPoint Y, ∃ (X' : SSet.{u + 1})
@@ -542,6 +549,41 @@ theorem isToposCellLike_iff_of_t1Space
     exact ⟨X', q', s, hs, h _ X' q' s hs⟩
 
 end Space
+
+/-! ### Fiber products in `RTop` exist -/
+
+/-- **Fiber products of ∞-topoi exist.** For geometric morphisms `p : X ⟶ Y` and `q : Y' ⟶ Y` there
+are an ∞-topos `X'` and geometric morphisms `q' : X' ⟶ X` and `p' : X' ⟶ Y'` which exhibit `X'` as
+the fiber product of `p` and `q` in `RTop`. This is HTT Proposition 6.3.4.6, read through the
+description of the edges and vertices of `RTop` by geometric morphisms and ∞-topoi. -/
+theorem exists_isToposFiberProduct {X Y Y' : SSet.{u + 1}} (p : GeometricMorphism.{u, u + 1} X Y)
+    (q : GeometricMorphism.{u, u + 1} Y' Y) :
+    ∃ (X' : SSet.{u + 1}) (q' : GeometricMorphism.{u, u + 1} X' X)
+      (p' : GeometricMorphism.{u, u + 1} X' Y'), IsToposFiberProduct q' p' p q := by
+  obtain ⟨w, wx, wy, σ, hσ, hs⟩ := exists_isPullbackSquare_rTop p q
+  obtain ⟨W, hW, rfl⟩ := exists_eq_toposVertex w
+  obtain ⟨q', rfl⟩ := exists_eq_side wx
+  obtain ⟨p', rfl⟩ := exists_eq_side wy
+  exact ⟨W, q', p', σ, hσ, (isSquareWithSides_iff q' p' p q).1 hs⟩
+
+/-- **HTT Proposition 7.3.6.4.** Let `p : X ⟶ Y` be a proper geometric morphism of ∞-topoi and
+suppose that `Y` has enough points. Then `p` is cell-like if and only if for every pullback square
+```
+X' ---> X
+|       |
+v       v
+𝒮  ---> Y
+```
+in `RTop` the ∞-topos `X'` has trivial shape. The pullbacks along the points exist by
+`exists_isToposFiberProduct`, so there is no further hypothesis. -/
+theorem isToposCellLike_iff_of_hasEnoughPoints {X Y : SSet.{u + 1}}
+    {p : GeometricMorphism.{u, u + 1} X Y} (hp : IsProperGeometricMorphism p)
+    (hY : HasEnoughPoints Y) :
+    IsToposCellLike IsProperGeometricMorphism p ↔
+      ∀ (q : InfinityToposPoint Y) (X' : SSet.{u + 1}) (q' : GeometricMorphism.{u, u + 1} X' X)
+        (s : GeometricMorphism.{u, u + 1} X' spaces.{u}),
+        IsToposFiberProduct q' s p q → HasTrivialShape s :=
+  isToposCellLike_iff_forall_hasTrivialShape hp hY fun q ↦ exists_isToposFiberProduct p q
 
 end
 

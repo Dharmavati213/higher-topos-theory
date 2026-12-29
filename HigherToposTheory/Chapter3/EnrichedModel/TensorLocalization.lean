@@ -22,7 +22,8 @@ along `w`, placed in the slice at `d`. The statement of the lemma is `TensorLoca
 like the source, it assumes that `i` is a cofibration followed by a weak equivalence onto the
 walking isomorphism (HTT Section A.3.5, printed pp. 891–892).
 Its proof in the source uses Lemma A.3.4.6, Corollary A.3.4.11 and Propositions A.3.4.13 and
-A.3.5.5; it is not proved here.
+A.3.5.5; it is proved for every excellent base in `Chapter3/EnrichedModel/TensorLocalizationProof`
+(`weakEquivalence_tensorLocalizationMap`, `tensorLocalizationLemma`).
 -/
 
 @[expose] public section

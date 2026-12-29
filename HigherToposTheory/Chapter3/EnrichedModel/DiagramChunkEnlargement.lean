@@ -40,7 +40,8 @@ open EnrichedChunk
 open scoped EnrichedChunk
 
 /-- A model structure is determined by its fibrations and weak equivalences. -/
-private theorem modelCategory_eq_of_classes {B : Type*} [Category* B] {M₁ M₂ : ModelCategory B}
+theorem modelCategory_eq_of_fibrations_weakEquivalences {B : Type*} [Category* B]
+    {M₁ M₂ : ModelCategory B}
     (hf : (letI := M₁; fibrations B) = (letI := M₂; fibrations B))
     (hw : (letI := M₁; weakEquivalences B) = (letI := M₂; weakEquivalences B)) : M₁ = M₂ := by
   have hc : (letI := M₁; cofibrations B) = (letI := M₂; cofibrations B) := by
@@ -82,7 +83,8 @@ theorem isChunk_top_of_isProjectiveModel (hS : IsExcellentModelCategory S) {A : 
   obtain ⟨I, J, hIs, hJs, -, -, hI, hJ⟩ := hA.exists_generators
   obtain ⟨P, -, -, -, -, -, hD, ⟨-, hw, hfib, hcg, htg, hPe⟩, -⟩ :=
     exists_compatibleEnrichedDiagramModelStructures (C := C) T R hS.allCofibrant hT I J hI hJ
-  have hM : P = MC := modelCategory_eq_of_classes (hfib.trans hPf.symm) (hw.trans hPw.symm)
+  have hM : P = MC := modelCategory_eq_of_fibrations_weakEquivalences (hfib.trans hPf.symm)
+    (hw.trans hPw.symm)
   subst hM
   exact isChunk_top hS ⟨hD, ⟨_, inferInstance, hcg⟩, ⟨_, inferInstance, htg⟩⟩ hPe
 

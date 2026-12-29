@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter3.CartesianMappingSimplexOpposite
 public import HigherToposTheory.Chapter3.MarkedCartesianFibrations
+import HigherToposTheory.Chapter1.DegenerateEdgeMaps
 import HigherToposTheory.Chapter3.CartesianCocartesianKanBase
 import LeanFormalizations.Quasicategories.CoherentIntervalSimplices
 import LeanFormalizations.Quasicategories.EdgeSectionEvaluation
@@ -61,11 +62,6 @@ theorem isCartesianFibration_cartesianMappingSimplexProjection_zero
   let : (cartesianMappingSimplex D).Quasicategory := quasicategory_of_innerFibration e.hom
   rw [cartesianMappingSimplexProjection_zero]
   exact MarkedSSet.isCartesianFibration_toPoint _
-
-/-- The degenerate edge at a vertex is classified by its first degeneracy. -/
-private theorem yonedaEquiv_symm_σ_zero {X : SSet.{u}} (y : X _⦋0⦌) :
-    SSet.yonedaEquiv.symm (X.σ 0 y) = (SSet.const y : (Δ[1] : SSet.{u}) ⟶ X) := by
-  rw [← stdSimplex.σ_comp_yonedaEquiv_symm, SSet.yonedaEquiv_symm_zero, SSet.comp_const]
 
 /-- For `n = 0` every edge marked in `M♮(φ)` (Notation 3.2.2.3) is marked in
 `M(φ)♮` (Definition 3.1.1.8): it is degenerate, hence Cartesian. -/

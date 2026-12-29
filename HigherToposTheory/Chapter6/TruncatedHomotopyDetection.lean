@@ -340,12 +340,9 @@ theorem exists_truncatedMorphism_spaces_trivialHomotopyGroups_not_equiv :
     obtain ⟨c, hc⟩ := hsurj (SSet.π₀.mk (X := Y) (ULift.up false))
     induction c with
     | mk v =>
-      have hv : SSet.π₀.mk (X := Y) v.val ∈ S := by
-        have h0 := v.property 0
-        have hc0 : SimplexCategory.const ⦋0⦌ ⦋0⦌ 0 = 𝟙 ⦋0⦌ := by
-          ext r; fin_cases r; rfl
-        rw [hc0, op_id, CategoryTheory.Functor.map_id] at h0
-        exact h0
+      have hv : SSet.π₀.mk (X := Y) v.val ∈ S :=
+        (LeanFormalizations.Quasicategories.mem_componentSubcomplex_obj_zero (· ∈ S) v.val).1
+          v.property
       have hval : SSet.π₀.mk (X := Y) (ULift.up false) = SSet.π₀.mk (X := Y) (ULift.up true) := by
         change SSet.π₀.mk (X := Y) v.val = SSet.π₀.mk (X := Y) (ULift.up false) at hc
         exact hc.symm.trans hv

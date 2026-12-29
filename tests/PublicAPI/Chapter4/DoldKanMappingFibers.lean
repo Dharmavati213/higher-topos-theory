@@ -24,4 +24,17 @@ example : List Lean.Name := [
   ``rlp_boundary_doldKanMap_pathFirst,
   ``doldKanMap_pathDiagonal_pathFirst,
   ``fibration_doldKanMap_pathFirst,
-  ``simplicialGeometricWeakEquivalences_doldKanMap_pathDiagonal]
+  ``simplicialGeometricWeakEquivalences_doldKanMap_pathDiagonal,
+  ``exists_boundary_extension_of_exact,
+  ``addCommGrp_isPullback_iff,
+  ``isPullback_of_f,
+  ``isPullback_truncLE',
+  ``prodComplexLift,
+  ``prodComplexMap,
+  ``fiberToPath,
+  ``isPullback_fiberComplex,
+  ``isPullback_fiberComplex_zero,
+  ``isPullback_doldKanMap,
+  ``isPullback_doldKanMap_fiberComplex,
+  ``isPullback_doldKanMap_fiberComplex_zero,
+  ``fibration_doldKanMap_fiberFst]

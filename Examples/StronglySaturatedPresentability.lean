@@ -1,6 +1,7 @@
 module
 
 import HigherToposTheory.Chapter5.StronglySaturatedEquivalences
+import HigherToposTheory.Chapter5.StronglySaturatedLiteralPresentability
 import HigherToposTheory.Chapter5.StronglySaturatedPresentability
 
 /-!
@@ -123,6 +124,24 @@ example :
     hSat.isAccessible_isPresentable_isSmallGenerated_tfae isPresentable_fourSetQuasicategory
   exact ⟨hSat, hGen,
     ⟨subset_stronglySaturatedClosure {edgeZeroUniv} (Set.mem_singleton edgeZeroUniv),
+      not_isEquivalenceEdge_edgeZeroUniv⟩,
+    (hTfae.out 3 1).1 hGen,
+    (hTfae.out 3 2).1 hGen⟩
+
+/-- HTT Lemma 5.5.4.14 with Definitions 5.4.2.1 and 5.5.0.1: for the strongly saturated closure of
+the non-invertible inclusion `{0} ⊆ Set.univ`, the arrow subcomplex is equivalent to `Ind_κ` of a
+small ∞-category for some small regular cardinal `κ`, and is presentable. -/
+example :
+    (edgeZeroUniv ∈ posSaturatedClass ∧ ¬ IsEquivalenceEdge edgeZeroUniv) ∧
+      IsIndAccessible.{0} (saturatedArrowSubcategory posSaturatedClass : SSet.{1}) ∧
+      IsPresentableQuasicategory.{0, 1} (saturatedArrowSubcategory posSaturatedClass : SSet.{1}) := by
+  have hSat : IsStronglySaturated.{1, 0} posSaturatedClass :=
+    isStronglySaturated_stronglySaturatedClosure _
+  have hGen : IsSmallGeneratedStronglySaturated.{1, 0} posSaturatedClass :=
+    isSmallGeneratedStronglySaturated_stronglySaturatedClosure {edgeZeroUniv}
+  have hTfae := hSat.isIndAccessible_isPresentable_isSmallGenerated_tfae
+    isPresentable_fourSetQuasicategory
+  exact ⟨⟨subset_stronglySaturatedClosure {edgeZeroUniv} (Set.mem_singleton edgeZeroUniv),
       not_isEquivalenceEdge_edgeZeroUniv⟩,
     (hTfae.out 3 1).1 hGen,
     (hTfae.out 3 2).1 hGen⟩

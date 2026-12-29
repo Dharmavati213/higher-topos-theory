@@ -56,7 +56,7 @@ preserve `k`-truncated objects, so the adjunction restricts to `τ≤k L ⊣ τ�
 
 No reflector onto the local objects, presentability or sheafification is used. The full printed
 Lemma 6.4.5.6 is not proved here: it also needs the restriction of geometric morphisms of HTT
-Proposition 6.4.5.5 and the comparison of the printed square.
+Lemma 6.4.5.5 and the comparison of the printed square.
 
 ## Hypotheses
 

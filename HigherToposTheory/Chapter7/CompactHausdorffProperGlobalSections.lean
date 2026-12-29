@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter7.CellLikeShapeEquivalence
+public import HigherToposTheory.Chapter7.CoherentProperGlobalSections
 public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 public import HigherToposTheory.Chapter7.SheafToposProducts
 
@@ -64,8 +65,16 @@ square of `R`, and choose any geometric morphism `π' : 𝒴' ⟶ 𝒮` (existin
    and `isLeftAdjointableToposSquare_left_of_outer_right_equiv` transfer left adjointability from
    `leftSquareInclusion ≫ R_can` to `leftSquareInclusion ≫ R`.
 
+Only the left adjointability of the canonical left square uses that `X` is compact Hausdorff, so
+steps 1–3 are stated for any small `X` whose global sections squares are left adjointable
+(`isProperGeometricMorphism_sheafGlobalSections_of_isLeftAdjointableSquare`). HTT Corollary 7.3.5.3
+for coherent spaces uses the same statement.
+
 ## Main Results
 
+* `isProperGeometricMorphism_sheafGlobalSections_of_isLeftAdjointableSquare`: `Γ : Shv(X) ⟶ 𝒮` is
+  proper whenever the squares of global sections along all geometric morphisms are left
+  adjointable.
 * `isProperGeometricMorphism_sheafGlobalSections`: HTT Corollary 7.3.4.11 for
   `SheafToposProducts.sheafGlobalSectionsGeometricMorphism X isInfinityTopos_spaces.{u}`.
 * `isProperGeometricMorphism_of_sheavesOfSpace_to_spaces`: HTT Corollary 7.3.4.11 for any geometric
@@ -537,12 +546,16 @@ private theorem canonicalSheafRectangle_rightEdge
   refine CategoryTheory.Functor.ext ?_ (fun _ _ _ ↦ Subsingleton.elim _ _)
   intro k; fin_cases k <;> rfl
 
-/-- The left square of `canonicalSheafRectangle` is left adjointable when `X` is compact Hausdorff. -/
+/-- The left square of `canonicalSheafRectangle` is left adjointable when the strictly commuting
+square of global sections along `f_*` is left adjointable (for instance, when `X` is compact
+Hausdorff). -/
 private theorem isLeftAdjointableToposSquare_canonicalSheafRectangle_left
-    (X : Type (u + 1)) [TopologicalSpace X] [T2Space X] [CompactSpace X] [Small.{u} X]
+    (X : Type (u + 1)) [TopologicalSpace X] [Small.{u} X]
     {𝒴'' 𝒴' : SSet.{u + 1}}
     (f : GeometricMorphism.{u, u + 1} 𝒴'' 𝒴')
-    (π' : GeometricMorphism.{u, u + 1} 𝒴' spaces.{u}) :
+    (π' : GeometricMorphism.{u, u + 1} 𝒴' spaces.{u})
+    (hMain : IsLeftAdjointableSquare (strictSquareIso
+      (sheavesPostcompose_globalSections (X := X) f.adjunction))) :
     IsLeftAdjointableToposSquare (leftSquareInclusion ≫ canonicalSheafRectangle X f π') := by
   let σ := leftSquareInclusion ≫ canonicalSheafRectangle X f π'
   have hOrd : ∃ g : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶
@@ -615,8 +628,6 @@ private theorem isLeftAdjointableToposSquare_canonicalSheafRectangle_left
   obtain ⟨h10', h11', hRightEq⟩ := hSide (squareRightEdge σ)
     (sheafGlobalSectionsGeometricMorphism X f.targetTopos) hRight
     (squareRightEdge_src σ) (squareRightEdge_tgt σ)
-  have hMain := isLeftAdjointableSquare_sheafGlobalSections_compactHausdorff_geometricMorphism
-    (X := X) f
   have hTransport : ∀ {A' B' A B A₀' B₀' A₀ B₀ : SSet.{u + 1}}
       (eA' : A' = A₀') (eB' : B' = B₀') (eA : A = A₀) (eB : B = B₀)
       {q' : A' ⟶ B'} {p' : A' ⟶ A} {p : B' ⟶ B} {q : A ⟶ B}
@@ -2051,10 +2062,15 @@ private theorem transfer_leftAdjointable_of_comparisonPrisms
   exact isLeftAdjointableToposSquare_left_of_outer_right_equiv C.P₁
     (C.outerEq.symm ▸ hO0) C.right1_topEq C.right1_botEq
 
-/-- Every Cartesian rectangle `R` in `rTop.{u}` with rightmost vertical edge `Γ : Shv(X) ⟶ 𝒮`
-(for a small compact Hausdorff space `X`) has a left adjointable left square. -/
-private theorem isLeftAdjointableToposSquare_of_cartesianRectangle_compactHausdorff
-    (X : Type (u + 1)) [TopologicalSpace X] [T2Space X] [CompactSpace X] [Small.{u} X]
+/-- Let `X` be a small space such that, for every geometric morphism `f_* : 𝒴'' ⟶ 𝒴'`, the
+strictly commuting square of global sections `Shv(X; 𝒴'') ⟶ Shv(X; 𝒴')` over `f_*` is left
+adjointable. Then every Cartesian rectangle `R` in `rTop.{u}` with rightmost vertical edge
+`Γ : Shv(X) ⟶ 𝒮` has a left adjointable left square. -/
+private theorem isLeftAdjointableToposSquare_of_cartesianRectangle
+    (X : Type (u + 1)) [TopologicalSpace X] [Small.{u} X]
+    (hSq : ∀ {𝒴'' 𝒴' : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} 𝒴'' 𝒴'),
+      IsLeftAdjointableSquare (strictSquareIso
+        (sheavesPostcompose_globalSections (X := X) f.adjunction)))
     (R : (Δ[2] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u})
     (hR : IsCartesianRectangle R)
     (hRight : rectangleRightEdge R =
@@ -2067,7 +2083,7 @@ private theorem isLeftAdjointableToposSquare_of_cartesianRectangle_compactHausdo
   have hR_can_cart : IsCartesianRectangle R_can :=
     isCartesianRectangle_canonicalSheafRectangle X f π'
   have hR_can_leftAdj : IsLeftAdjointableToposSquare (leftSquareInclusion ≫ R_can) :=
-    isLeftAdjointableToposSquare_canonicalSheafRectangle_left X f π'
+    isLeftAdjointableToposSquare_canonicalSheafRectangle_left X f π' (hSq f)
   have hR_can_bot : squareBottomEdge (leftSquareInclusion ≫ R_can) = geometricMorphismEdge f :=
     canonicalSheafRectangle_left_bottom X f π'
   have hR_can_right : rectangleRightEdge R_can =
@@ -2151,6 +2167,24 @@ end ComparisonFillings
 
 /-! ### Section 4: HTT Corollary 7.3.4.11 -/
 
+/-- **Properness from the global sections squares.** Let `X` be a small topological space such
+that, for every geometric morphism `f_* : 𝒴'' ⟶ 𝒴'` of ∞-topoi, the strictly commuting square
+```
+  Shv(X; 𝒴'') --f_*--> Shv(X; 𝒴')
+      |Γ                   |Γ
+      𝒴''  -----f_*----->  𝒴'
+```
+is left adjointable. Then `Γ : Shv(X) ⟶ 𝒮` is proper in the sense of HTT Definition 7.3.1.4. This is
+the common part of the proofs of HTT Corollaries 7.3.4.11 and 7.3.5.3. -/
+theorem isProperGeometricMorphism_sheafGlobalSections_of_isLeftAdjointableSquare
+    (X : Type (u + 1)) [TopologicalSpace X] [Small.{u} X]
+    (hSq : ∀ {𝒴'' 𝒴' : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} 𝒴'' 𝒴'),
+      IsLeftAdjointableSquare (strictSquareIso
+        (sheavesPostcompose_globalSections (X := X) f.adjunction))) :
+    IsProperGeometricMorphism
+      (SheafToposProducts.sheafGlobalSectionsGeometricMorphism X isInfinityTopos_spaces.{u}) :=
+  fun R hR hRight ↦ isLeftAdjointableToposSquare_of_cartesianRectangle X hSq R hR hRight
+
 /-- **HTT Corollary 7.3.4.11.** Let `X` be a small compact Hausdorff topological space. Then the
 global sections geometric morphism `Γ : Shv(X) ⟶ 𝒮`
 (`SheafToposProducts.sheafGlobalSectionsGeometricMorphism X isInfinityTopos_spaces.{u}`) is
@@ -2159,7 +2193,8 @@ theorem isProperGeometricMorphism_sheafGlobalSections
     (X : Type (u + 1)) [TopologicalSpace X] [T2Space X] [CompactSpace X] [Small.{u} X] :
     IsProperGeometricMorphism
       (SheafToposProducts.sheafGlobalSectionsGeometricMorphism X isInfinityTopos_spaces.{u}) :=
-  fun R hR hRight ↦ isLeftAdjointableToposSquare_of_cartesianRectangle_compactHausdorff X R hR hRight
+  isProperGeometricMorphism_sheafGlobalSections_of_isLeftAdjointableSquare X fun f ↦
+    isLeftAdjointableSquare_sheafGlobalSections_compactHausdorff_geometricMorphism (X := X) f
 
 /-- **HTT Corollary 7.3.4.11 (arbitrary geometric morphism `Shv(X) ⟶ 𝒮`).** For any small compact
 Hausdorff topological space `X`, every geometric morphism `p : Shv(X) ⟶ 𝒮` (which is unique up to

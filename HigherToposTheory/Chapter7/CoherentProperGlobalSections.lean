@@ -7,6 +7,7 @@ public import HigherToposTheory.Chapter7.InverseImageSheaves
 public import HigherToposTheory.Chapter7.LeftAdjointableReflections
 
 import all HigherToposTheory.Chapter7.LeftAdjointableReflections
+import HigherToposTheory.Chapter6.FilteredToposCartesianSections.ToposExactness
 import HigherToposTheory.Chapter6.ToposFibrations
 import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 import all HigherToposTheory.Chapter5.FilteredSpaceColimits
@@ -45,14 +46,16 @@ adjointable squares can be pasted.
 
 ## Comparison with the printed statement
 
-Definition 7.3.1.4 of proper geometric morphisms quantifies over Cartesian rectangles in `RTop`. The
-Book has `RTop` and Definition 7.3.1.4 (`ProperGeometricMorphisms.rTop`,
-`ProperGeometricMorphisms.IsProperGeometricMorphism`), but not the fibre products in `RTop`
-(Proposition 6.3.4.6), their identification with `Shv(X; 𝒴)` (Theorem 7.3.3.9), or the existence of
-small limits in an ∞-topos (Corollary 5.5.2.4). So properness is not derived here. The geometric
-morphism form `GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections` therefore assumes the
-limits used in Theorem 7.3.5.2 in `𝒴'` and `𝒴''`. For sheaves of spaces these limits are constructed
-in `isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor`.
+Definition 7.3.1.4 of proper geometric morphisms quantifies over Cartesian rectangles in `RTop`.
+Properness itself is derived from the square statement in
+`HigherToposTheory.Chapter7.CoherentSpaceProperGlobalSections`
+(`CoherentSpaceProperGlobalSections.isProperGeometricMorphism_sheafGlobalSections`), through the
+reduction of the proof of Corollary 7.3.4.11 and Theorem 7.3.3.9. The general geometric morphism
+form `GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections` assumes the limits used in
+Theorem 7.3.5.2 in `𝒴'` and `𝒴''`. For ∞-topoi in the universe `u + 1` and a space with a small set
+of compact open subsets these limits exist, since an ∞-topos has small limits (Corollary 5.5.2.4),
+and `GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections_of_small` has no further
+hypotheses.
 
 ## Main results
 
@@ -66,6 +69,8 @@ in `isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor`.
   morphism of ∞-topoi.
 - `isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor`: the instance for the
   geometric morphism `Γ : Shv(Y) ⟶ 𝒮`, with values in sheaves of spaces.
+- `GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections_of_small`: the square for every
+  geometric morphism of ∞-topoi in the universe `u + 1`, without limit hypotheses.
 -/
 
 public section
@@ -550,6 +555,27 @@ theorem isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor (Y : Ty
     (exists_compactOpenLimit_of_small hS)
     (exists_compactOpenLimit_of_small fun p ↦
       (exists_limitDiagram_sheavesOfSpace p fun _ ↦ hS _).imp fun _ h ↦ ⟨h.1, h.2.1⟩)
+
+/-- **HTT Corollary 7.3.5.3, the base change square, for ∞-topoi in the universe `u + 1`.** Let
+`X` be a coherent topological space with a small set of compact open subsets and let
+`φ : 𝒴'' ⟶ 𝒴'` be a geometric morphism of ∞-topoi in the universe `u + 1`. Then the square
+```
+  Shv(X; 𝒴'') --φ_*--> Shv(X; 𝒴')
+      |Γ                   |Γ
+      𝒴''  -----φ_*----->  𝒴'
+```
+is left adjointable. The limits used in HTT Theorem 7.3.5.2 exist because an ∞-topos has small
+limits (`FilteredToposCartesianSections.IsInfinityTopos.exists_limitDiagram_small`,
+HTT Corollary 5.5.2.4). -/
+theorem GeometricMorphism.isLeftAdjointableSquare_sheafGlobalSections_of_small
+    {Y'' Y' : SSet.{u + 1}} (φ : GeometricMorphism.{u, u + 1} Y'' Y') :
+    IsLeftAdjointableSquare (strictSquareIso
+      (sheavesPostcompose_globalSections (X := X) φ.adjunction)) :=
+  φ.isLeftAdjointableSquare_sheafGlobalSections
+    (exists_compactOpenLimit_of_small fun d ↦
+      FilteredToposCartesianSections.IsInfinityTopos.exists_limitDiagram_small φ.sourceTopos d)
+    (exists_compactOpenLimit_of_small fun d ↦
+      FilteredToposCartesianSections.IsInfinityTopos.exists_limitDiagram_small φ.targetTopos d)
 
 end Spaces
 

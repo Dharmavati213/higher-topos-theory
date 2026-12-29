@@ -42,9 +42,11 @@ used in the hypercover description of the shape in
 ## Boundary
 
 The construction of a split representable hypercover mapping to a given strict local acyclic
-fibration over `yX` (DHI §5, the cell-by-cell resolution in steps 2–3 of Hub #4070) is **not**
-proved here. It is the explicit hypothesis `HasSplitResolutions J X` of
-`exists_split_refinement`. Everything else in the refinement lemma is proved, at full
+fibration over `yX` (DHI §5, the cell-by-cell resolution in steps 2–3 of Hub #4070) is not
+proved in this module. It is the explicit hypothesis `HasSplitResolutions J X` of
+`exists_split_refinement`, discharged for every small site in
+`HigherToposTheory/Chapter7/SplitHypercoverResolution.lean`
+(`SplitHypercoverResolution.hasSplitResolutions`). Everything else in the refinement lemma is proved, at full
 generality: arbitrary small site, arbitrary `U`, `F`, `G`, finite monomorphism `K ⟶ L`.
 
 This follows the sketch on Hub #4070.
@@ -253,11 +255,11 @@ theorem isPullback_matching_app (V : Cᵒᵖ) :
   (IsPullback.of_hasPullback (Functor.whiskerRight f (ihom K))
     (Functor.whiskerLeft G (pre i))).map ((evaluation _ _).obj V)
 
-/-- **The pullback-cotensor map is strict local acyclic.** If `f` is a strict local acyclic
-fibration and `i : K ⟶ L` is a monomorphism with `L` finite, then `B ⟶ U` is a strict local
-acyclic fibration. A boundary problem for it is a lifting problem of `f` against the finite
-pushout-product `∂Δ[n] ⊗ L ∪ Δ[n] ⊗ K ⟶ Δ[n] ⊗ L`. -/
-theorem strictLocalAcyclic_refinementProj [Mono i] [L.Finite] (hf : StrictLocalAcyclic J f) :
+/-- The refinement projection is strict local acyclic if `f` lifts locally against the
+pushout-products of the boundaries with the given inclusion. -/
+theorem strictLocalAcyclic_refinementProj_of_localLift [Mono i]
+    (hf : ∀ n : ℕ, LocallyLift J
+      (Subcomplex.unionProd (∂Δ[n] : (Δ[n] : SSet.{u}).Subcomplex) (Subcomplex.range i)).ι f) :
     StrictLocalAcyclic J (refinementProj top bot w) := by
   intro n
   rw [locallyLift_iff_exists]
@@ -297,7 +299,7 @@ theorem strictLocalAcyclic_refinementProj [Mono i] [L.Finite] (hf : StrictLocalA
       rw [← runcurry_comp_ihom, Category.assoc, refinementCotensor_map, ← Category.assoc, hab,
         runcurry_comp_left, runcurry_flat_app', ← comp_whiskerRight_assoc]
   obtain ⟨S, hS, hl⟩ := (locallyLift_iff_exists J Q.ι f).1
-    (localLift_finite_mono J Q.ι hf) T top' bot' hsq
+    (hf n) T top' bot' hsq
   refine ⟨S, hS, fun V g hg => ?_⟩
   obtain ⟨l, h₁, h₂⟩ := hl g hg
   have hlK : (Δ[n] ◁ i) ≫ l = ((b ≫ U.map g.op) ▷ K) ≫ tensorApp top (op V) := by
@@ -342,6 +344,12 @@ theorem strictLocalAcyclic_refinementProj [Mono i] [L.Finite] (hf : StrictLocalA
     change _ = runcurry ((a ≫ (refinementCotensor top bot w).app (op T)) ≫
       (ihom L).map (F.map g.op))
     rw [runcurry_comp_ihom]
+
+/-- The pullback-cotensor projection for a finite monomorphism against a strict local
+acyclic fibration is strict local acyclic. -/
+theorem strictLocalAcyclic_refinementProj [Mono i] [L.Finite] (hf : StrictLocalAcyclic J f) :
+    StrictLocalAcyclic J (refinementProj top bot w) :=
+  strictLocalAcyclic_refinementProj_of_localLift J top bot w (fun _ ↦ localLift_finite_mono J _ hf)
 
 /-- Composite with a strict local acyclic `p : U ⟶ yX`: `B ⟶ yX` is strict local acyclic. -/
 theorem strictLocalAcyclic_refinementProj_comp [Mono i] [L.Finite] {Y : Cᵒᵖ ⥤ SSet.{u}}
@@ -390,8 +398,8 @@ def IsSplitHypercover {X : C} {W : Cᵒᵖ ⥤ SSet.{u}} (p : W ⟶ representabl
 
 /-- **Split resolutions over `X`** (DHI §5): every strict local acyclic fibration `E ⟶ yX`
 receives a map over `yX` from a split hypercover. This is the cell-by-cell construction of
-steps 2–3 of Hub #4070; it is not proved here and enters `exists_split_refinement` as a
-hypothesis. -/
+steps 2–3 of Hub #4070; it enters `exists_split_refinement` as a hypothesis and is proved for
+every small site by `SplitHypercoverResolution.hasSplitResolutions`. -/
 def HasSplitResolutions (X : C) : Prop :=
   ∀ (E : Cᵒᵖ ⥤ SSet.{u}) (q : E ⟶ representableSSet X), StrictLocalAcyclic J q →
     ∃ (W : Cᵒᵖ ⥤ SSet.{u}) (p : W ⟶ representableSSet X) (r : W ⟶ E),

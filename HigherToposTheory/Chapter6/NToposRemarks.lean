@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.NCategories
 public import HigherToposTheory.Chapter6.GrothendieckSiteSheaves
+public import HigherToposTheory.Chapter6.LocalicSheafEquivalence
 public import HigherToposTheory.Chapter6.MonomorphismClassLocalization
 public import HigherToposTheory.Chapter6.NTopoi
 
@@ -74,8 +75,8 @@ Formalization of [HTT Remark 6.4.1.7](https://www.math.ias.edu/~lurie/papers/HTT
 - `truncatedSiteSheaves`: for a small ∞-category `C`, a Grothendieck topology `J` on `C`, and
   `0 ≤ n < ∞`, the full subcategory `Shv_{≤n-1}(C, J) := τ_{≤n-1}(Shv(C, J))` of
   `(n - 1)`-truncated sheaves on `(C, J)`.
-- `exists_topologicalLocalization_sheavesOnSite`, `isInfinityTopos_sheavesOnSite`,
-  `isNTopos_truncatedSiteSheaves`: for every small ∞-category `C` and Grothendieck topology `J`,
+- `exists_topologicalLocalization_sheavesOnSite`, `isNTopos_truncatedSiteSheaves` (with
+  `isInfinityTopos_sheavesOnSite` from `LocalicSheafEquivalence`): for every small ∞-category `C` and Grothendieck topology `J`,
   `Shv(C, J)` is an accessible, left exact, topological localization of `𝒫(C)` (hence an ∞-topos),
   and `Shv_{≤n-1}(C, J)` is an `n`-topos (and hence equivalent to an `n`-category).
 - `IsNTopos.exists_nCategory_leftExactLocalization`: every `n`-topos `X` arises as a left exact
@@ -256,13 +257,6 @@ theorem exists_topologicalLocalization_sheavesOnSite (J : InfinityGrothendieckTo
     IsTopologicalLocalization.{u + 1, u} L
   rw [← localObjectsFor_locallySurjectiveMonomorphisms_eq J]
   exact ⟨L, hacc, htop⟩
-
-/-- For every small ∞-category `C` and Grothendieck topology `J` on `C`, the ∞-category
-`SiteSheaves.sheavesOnSite J` of sheaves on `(C, J)` is an ∞-topos. -/
-theorem isInfinityTopos_sheavesOnSite (J : InfinityGrothendieckTopology C) :
-    IsInfinityTopos.{u, u + 1} (SiteSheaves.sheavesOnSite J : SSet.{u + 1}) := by
-  obtain ⟨L, hacc, -⟩ := exists_topologicalLocalization_sheavesOnSite J
-  exact hacc.isInfinityTopos (isInfinityTopos_of_iso_presheaves (Iso.refl (presheaves C)))
 
 /-- For every small ∞-category `C`, Grothendieck topology `J` on `C`, and `0 ≤ n < ∞`, the
 ∞-category `Shv_{≤n-1}(C, J)` (`truncatedSiteSheaves n J`) is an `n`-topos. -/

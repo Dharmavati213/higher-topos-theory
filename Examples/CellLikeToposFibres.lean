@@ -2,6 +2,7 @@ module
 
 import HigherToposTheory.Chapter6.RightFibrationLocalizations
 import HigherToposTheory.Chapter7.CellLikeToposFibres
+import HigherToposTheory.Chapter7.CompactHausdorffProperGlobalSections
 import HigherToposTheory.Chapter7.EnoughPointsSheaves
 import HigherToposTheory.Chapter7.HypercompleteSheaves
 import HigherToposTheory.Chapter7.LocalCoveringDimension
@@ -20,9 +21,12 @@ HTT Proposition 7.3.6.4 for two bases.
   `X` has trivial shape.
 2. The sheaves on the two-point space `{0, 1}` are the pullback of `Shv({0, 1}) ⟶ 𝒮` along the
   identity, and they do not have trivial shape. So this geometric morphism is not cell-like. It is
-  not proved here that it is proper.
+  proper, because `{0, 1}` is compact Hausdorff (HTT Corollary 7.3.4.11), so HTT Proposition 7.3.6.4
+  applies to it as printed: some fibre over a point of `𝒮` does not have trivial shape.
 3. The base `Shv(ℚ)`, for a proper geometric morphism from any ∞-topos. The space `ℚ` is not locally
   compact.
+4. HTT Proposition 7.3.6.4 as printed for the base `Shv(ℚ)` and for `Shv(K) ⟶ 𝒮` with `K` compact
+  Hausdorff, and the fiber product `Shv({0, 1}) ×_𝒮 Shv(ℚ)` in `RTop`.
 -/
 
 open CategoryTheory HigherToposTheory HigherToposTheory.CellLikeFiberVsToposComparison SSet
@@ -100,5 +104,56 @@ theorem isToposCellLike_rat_iff {X : SSet.{1}}
         IsToposFiberProduct q' s p q → HasTrivialShape s :=
   have : T1Space (ULift.{1} ℚ) := Homeomorph.ulift.symm.t1Space
   isToposCellLike_iff_of_t1Space hp hasEnoughPoints_rat
+
+/-- The geometric morphism `Shv({0, 1}) ⟶ 𝒮` is proper: `{0, 1}` is compact Hausdorff. -/
+theorem isProperGeometricMorphism_bool : IsProperGeometricMorphism
+    (sheafGlobalSectionsGeometricMorphism (ULift.{1} Bool)) :=
+  CompactHausdorffProperGlobalSections.isProperGeometricMorphism_cellLikeSheafGlobalSections _
+
+/-- **HTT Proposition 7.3.6.4 for `Shv(K) ⟶ 𝒮`, `K` compact Hausdorff.** The global sections
+geometric morphism of a compact Hausdorff space is cell-like if and only if all of its pullbacks along
+the points of `𝒮` have trivial shape. -/
+theorem isToposCellLike_compactSpace_iff (K : Type 1) [TopologicalSpace K] [T2Space K]
+    [CompactSpace K] [Small.{0} K] :
+    IsToposCellLike IsProperGeometricMorphism (sheafGlobalSectionsGeometricMorphism K) ↔
+      ∀ (q : InfinityToposPoint spaces.{0}) (X' : SSet.{1})
+        (q' : GeometricMorphism.{0, 1} X' (sheavesOfSpace K spaces.{0} : SSet.{1}))
+        (s : GeometricMorphism.{0, 1} X' spaces.{0}),
+        IsToposFiberProduct q' s (sheafGlobalSectionsGeometricMorphism K) q → HasTrivialShape s :=
+  isToposCellLike_iff_of_hasEnoughPoints
+    (CompactHausdorffProperGlobalSections.isProperGeometricMorphism_cellLikeSheafGlobalSections K)
+    hasEnoughPoints_spaces
+
+/-- HTT Proposition 7.3.6.4 for the proper, not cell-like `Shv({0, 1}) ⟶ 𝒮`: some pullback along a
+point of `𝒮` in `RTop` does not have trivial shape. -/
+theorem exists_not_hasTrivialShape_bool :
+    ∃ (q : InfinityToposPoint spaces.{0}) (X' : SSet.{1})
+      (q' : GeometricMorphism.{0, 1} X' (sheavesOfSpace (ULift.{1} Bool) spaces.{0} : SSet.{1}))
+      (s : GeometricMorphism.{0, 1} X' spaces.{0}),
+      IsToposFiberProduct q' s (sheafGlobalSectionsGeometricMorphism (ULift.{1} Bool)) q ∧
+        ¬ HasTrivialShape s := by
+  by_contra h
+  exact not_isToposCellLike_bool ((isToposCellLike_compactSpace_iff (ULift.{1} Bool)).2
+    fun q X' q' s hs ↦ Classical.not_not.1 fun hs' ↦ h ⟨q, X', q', s, hs, hs'⟩)
+
+/-- The geometric morphisms `Shv({0, 1}) ⟶ 𝒮` and `Shv(ℚ) ⟶ 𝒮` have a fiber product in `RTop`. -/
+theorem exists_isToposFiberProduct_bool_rat :
+    ∃ (X' : SSet.{1})
+      (q' : GeometricMorphism.{0, 1} X' (sheavesOfSpace (ULift.{1} Bool) spaces.{0} : SSet.{1}))
+      (p' : GeometricMorphism.{0, 1} X' (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1})),
+      IsToposFiberProduct q' p' (sheafGlobalSectionsGeometricMorphism (ULift.{1} Bool))
+        (sheafGlobalSectionsGeometricMorphism (ULift.{1} ℚ)) :=
+  exists_isToposFiberProduct _ _
+
+/-- HTT Proposition 7.3.6.4 as printed for the base `Shv(ℚ)`, from the general statement. -/
+theorem isToposCellLike_rat_iff' {X : SSet.{1}}
+    {p : GeometricMorphism.{0, 1} X (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1})}
+    (hp : IsProperGeometricMorphism p) :
+    IsToposCellLike IsProperGeometricMorphism p ↔
+      ∀ (q : InfinityToposPoint (sheavesOfSpace (ULift.{1} ℚ) spaces.{0} : SSet.{1}))
+        (X' : SSet.{1}) (q' : GeometricMorphism.{0, 1} X' X)
+        (s : GeometricMorphism.{0, 1} X' spaces.{0}),
+        IsToposFiberProduct q' s p q → HasTrivialShape s :=
+  isToposCellLike_iff_of_hasEnoughPoints hp hasEnoughPoints_rat
 
 end Examples.CellLikeToposFibres

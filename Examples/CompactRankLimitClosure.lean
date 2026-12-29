@@ -1,4 +1,5 @@
 import HigherToposTheory.Chapter5.CompactRankLimitClosure
+import HigherToposTheory.Chapter5.CompactRankLimitClosureLiteral
 import HigherToposTheory.Chapter5.CardinalPowerBounds
 import HigherToposTheory.Chapter6.ZeroToposClassification
 import HigherToposTheory.Chapter4.SmallSubcomplexIndex
@@ -16,6 +17,9 @@ We take `κ = ℵ₀` and the uncountable regular cardinal `τ = ℵ₁`, which 
   Its full subcategory of `ℵ₀`-compact objects is a subcomplex of a finite simplicial set, so it is
   `ℵ₁`-small. The nonconstant meet cone `∅ = {0} ∩ {1}` over `∂Δ[1]` is a `κ`-small limit cone with
   `ℵ₁`-compact base vertices, and the proposition shows that its apex is `ℵ₁`-compact.
+* **Proposition 5.4.7.4, literal form.** The same cone, with `X` shown `ℵ₀`-accessible in the sense
+  of Definition 5.4.2.1 and its `ℵ₀`-compact objects shown essentially `ℵ₁`-small in the sense of
+  Definition 5.4.1.3.
 -/
 
 open CategoryTheory Limits MorphismProperty Opposite SSet
@@ -217,6 +221,31 @@ theorem vEmpty_isKappaCompactObject : IsKappaCompactObject.{1, 0, 0} τ vEmpty :
   have hRes := IsKappaCompactObject.of_isLimitDiagram_of_isKappaAccessibleQuasicategory
     isKappaAccessible_X Cardinal.isRegular_aleph_one Cardinal.aleph0_lt_aleph_one hBound
     compactSubcategory_small hK c₂ c₂_isLimitDiagram
+    (fun k ↦ isKappaCompactObject_X Cardinal.isRegular_aleph_one _)
+  have hApexV : c₂.app (op ⦋0⦌) (simplicialLeftConeVertex K₂) = vEmpty :=
+    (congrArg SSet.yonedaEquiv c₂_inl).trans (SSet.yonedaEquiv_const vEmpty)
+  exact hApexV ▸ hRes
+
+/-- `X` is `ℵ₀`-accessible in the sense of HTT Definition 5.4.2.1. -/
+theorem isIndKappaAccessible_X : IsIndKappaAccessible.{0} X κ :=
+  isIndKappaAccessible_iff.2 isKappaAccessible_X
+
+/-- The full subcategory of `ℵ₀`-compact objects of `X` is essentially `ℵ₁`-small in the sense of
+HTT Definition 5.4.1.3. -/
+theorem kappaCompactObjects_isEssentiallyKappaSmall :
+    EssentiallySmallInfinityCategories.IsEssentiallyKappaSmall
+      (kappaCompactObjects.{1, 0, 0} X κ : SSet.{1}) τ := by
+  obtain ⟨M, hMq, e, hMτ, he⟩ := compactSubcategory_small
+  exact ⟨M, e, hMq, hMτ, .of_categoricalEquivalences _ he⟩
+
+/-- HTT Proposition 5.4.7.4 in the literal form, on the nonconstant meet cone: its apex `∅` is
+`ℵ₁`-compact. -/
+theorem vEmpty_isKappaCompactObject_literal : IsKappaCompactObject.{1, 0, 0} τ vEmpty := by
+  have : K₂.Finite := inferInstanceAs (∂Δ[1] : SSet.{1}).Finite
+  have hK : IsKappaSmall K₂ κ := (isKappaSmall_aleph0_iff K₂).2 inferInstance
+  have hRes := IsKappaCompactObject.of_isLimitDiagram_of_isIndKappaAccessible
+    isIndKappaAccessible_X Cardinal.isRegular_aleph_one Cardinal.aleph0_lt_aleph_one hBound
+    kappaCompactObjects_isEssentiallyKappaSmall hK c₂ c₂_isLimitDiagram
     (fun k ↦ isKappaCompactObject_X Cardinal.isRegular_aleph_one _)
   have hApexV : c₂.app (op ⦋0⦌) (simplicialLeftConeVertex K₂) = vEmpty :=
     (congrArg SSet.yonedaEquiv c₂_inl).trans (SSet.yonedaEquiv_const vEmpty)

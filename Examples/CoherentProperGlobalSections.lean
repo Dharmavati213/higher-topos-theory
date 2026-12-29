@@ -29,7 +29,8 @@ by the square form of
   Noetherian: the open subsets `{x | x < n}` form a strictly increasing sequence.
 
 On the other side `Y` ranges over all small spaces, for example the real line, which is neither
-compact nor coherent.
+compact nor coherent. For finite `X` we also base change along the geometric morphism
+`p_* : Shv(Y) ⟶ Shv(Z)` of an arbitrary continuous map of small spaces.
 -/
 
 open CategoryTheory TopologicalSpace
@@ -46,6 +47,16 @@ theorem isLeftAdjointableSquare_finite (X : Type) [TopologicalSpace X] [Finite X
     IsLeftAdjointableSquare (strictSquareIso (sheavesPostcompose_globalSections
       (X := ULift.{1} X) (constantSheafFunctor_isLeftAdjoint Y))) :=
   isLeftAdjointableSquare_sheafGlobalSections_constantSheafFunctor Y
+
+/-- **Finite spaces, along an arbitrary continuous map.** For every finite space `X` and every
+continuous map `p : Y ⟶ Z` of small spaces, the square of `Γ` along the geometric morphism
+`p_* : Shv(Y) ⟶ Shv(Z)` is left adjointable. No limit hypothesis on the ∞-topoi is needed. -/
+theorem isLeftAdjointableSquare_finite_sheafGeometricMorphism (X : Type) [TopologicalSpace X]
+    [Finite X] {Y Z : Type 1} [TopologicalSpace Y] [TopologicalSpace Z] [Small.{0} Y]
+    [Small.{0} Z] (p : C(Y, Z)) :
+    IsLeftAdjointableSquare (strictSquareIso (sheavesPostcompose_globalSections
+      (X := ULift.{1} X) (sheafGeometricMorphism p).adjunction)) :=
+  (sheafGeometricMorphism p).isLeftAdjointableSquare_sheafGlobalSections_of_small
 
 /-- **The Sierpiński space** `Prop`, which is coherent but not Hausdorff. -/
 example (Y : Type 1) [TopologicalSpace Y] [Small.{0} Y] :

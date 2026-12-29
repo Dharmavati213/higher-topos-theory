@@ -39,10 +39,11 @@ adjunction (`eHomEquiv_homEquiv`), and it is natural in ordinary maps of `P` and
 This is the construction of the weighted realization in the converse direction of
 [HTT Remark A.3.7.7](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=930) (April 2017,
 printed p. 912). The "if" direction of that remark is
-`SimplicialModelCat.IsJoinedTo.exists_categoricalEquivalence`. Not proved here: the enriched
-functor structures on `L_g` and `R_g` and the resulting `SplitUniverseQuillen.EnrichedAdjunction`,
-the projective Quillen property of `L_g ⊣ R_g`, the naturality of the representable comparison on
-enriched Hom objects, and the comparison of presentations needed for the converse.
+`SimplicialModelCat.IsJoinedTo.exists_categoricalEquivalence`. The enriched functor structures on
+`L_g` and `R_g`, the enriched adjunction, the naturality of the representable comparison on
+enriched Hom objects and the projective Quillen property of `L_g ⊣ R_g` are in
+`Chapter5/EnrichedPresheafRealizationQuillen.lean`. The comparison of presentations needed for the
+converse is not proved.
 
 Relation to `Chapter1/EnrichedDiagramFree.lean`: `act` is the contravariant action of
 `contravariantHomActionEquiv`, the presheaf counterpart of the tensor-form
@@ -204,7 +205,8 @@ end Yoneda
 section Graded
 
 omit [BraidedCategory V] [EnrichedCategory V C] in
-private theorem uncurry_tensorHom_eComp {X Y W K L : V} (f : K ⟶ (ihom X).obj Y)
+/-- Uncurrying the internal composite of two transposes composes the uncurried maps. -/
+theorem uncurry_tensorHom_eComp {X Y W K L : V} (f : K ⟶ (ihom X).obj Y)
     (f' : L ⟶ (ihom Y).obj W) :
     MonoidalClosed.uncurry ((f ⊗ₘ f') ≫ eComp V X Y W) =
       (α_ X K L).inv ≫ MonoidalClosed.uncurry f ▷ L ≫ MonoidalClosed.uncurry f' := by

@@ -268,7 +268,7 @@ theorem preservesSmallColimits_uliftDomain_iff {X : SSet.{max u v}} {C : SSet.{m
 
 /-! ### Section 3: HTT Lemma 6.1.3.7 Clause (1) and the full 3-way equivalence -/
 
-private theorem exists_isInfinityColimit_of_admitsSmallColimits {X K : SSet.{max u v}}
+private theorem exists_isInfinityColimit_of_admitsSmallColimits_arrowClassLocality {X K : SSet.{max u v}}
     [X.Quasicategory] [FunctorToTypes.Small.{u} K]
     (hColim : PresheafAmbient.AdmitsSmallColimits.{u} X) (d : K ⟶ X) :
     ∃ c, IsInfinityColimit d c := by
@@ -306,11 +306,11 @@ theorem preservesSmallColimits_arrowClassCatClassifier_iff_isLocal
   · exact ((isColimitDiagram_categoricalClassifier_iff_markedRestriction.{max u v, max u v}
         q hpS f hfMark).trans
       (categoricalEquivalences_markedRestriction_iff_descends q hq hS hPull
-        (exists_isInfinityColimit_of_admitsSmallColimits hColim) (hUniv K))).1 (h K q hq)
+        (exists_isInfinityColimit_of_admitsSmallColimits_arrowClassLocality hColim) (hUniv K))).1 (h K q hq)
   · exact ((isColimitDiagram_categoricalClassifier_iff_markedRestriction.{max u v, max u v}
         q hpS f hfMark).trans
       (categoricalEquivalences_markedRestriction_iff_descends q hq hS hPull
-        (exists_isInfinityColimit_of_admitsSmallColimits hColim) (hUniv K))).2
+        (exists_isInfinityColimit_of_admitsSmallColimits_arrowClassLocality hColim) (hUniv K))).2
       (hDesc.1 h.2 K q hq)
 
 set_option backward.isDefEq.respectTransparency false in
@@ -390,9 +390,9 @@ theorem preservesSmallColimits_arrowClassRightClassifier_iff_isLocal
   rw [preservesSmallColimits_uliftDomain_iff.{u, v} f']
   refine ⟨fun h ↦ ⟨hS, hDesc.2 fun K _ q hq ↦ ?_⟩, fun h K _ q hq ↦ ?_⟩
   · exact (isColimitDiagram_rightClassifier_iff_descends.{max u v, max u v} q hq hS hPull
-      (exists_isInfinityColimit_of_admitsSmallColimits hColim) (hUniv K) f' hf').1 (h K q hq)
+      (exists_isInfinityColimit_of_admitsSmallColimits_arrowClassLocality hColim) (hUniv K) f' hf').1 (h K q hq)
   · exact (isColimitDiagram_rightClassifier_iff_descends.{max u v, max u v} q hq hS hPull
-      (exists_isInfinityColimit_of_admitsSmallColimits hColim) (hUniv K) f' hf').2
+      (exists_isInfinityColimit_of_admitsSmallColimits_arrowClassLocality hColim) (hUniv K) f' hf').2
       (hDesc.1 h.2 K q hq)
 
 /-- **HTT Lemma 6.1.3.7 (full three-way equivalence, supplied classifiers).**

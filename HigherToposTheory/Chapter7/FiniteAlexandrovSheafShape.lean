@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter1.InfinityCategoryOfSpaces
+public import HigherToposTheory.Chapter5.AdjunctionUnit
 public import HigherToposTheory.Chapter5.SmallSetLocalityTransfer
 public import HigherToposTheory.Chapter5.SpacesCotensorPoints
 public import HigherToposTheory.Chapter7.AlexandrovCrownMonodromy
@@ -54,7 +55,9 @@ As elsewhere in the Book, `Shv(X)` with values in `spaces.{u}` is formed for the
   `Shv(Q; 𝒮) ⟶ Fun(N(Q), 𝒮)` along `q ↦ ↑q` is a categorical equivalence. An arrow `q ⟶ q'`
   goes to the inclusion `↑q' ⊆ ↑q` (`principalFunctor`).
 * `constDiagramFunctor_isLeftAdjoint_evalAtVertex_top`: for a poset `P` with a largest element,
-  the constant diagram functor `C ⟶ Fun(N(Pᵒᵖ), C)` is left adjoint to evaluation at `⊤`.
+  the constant diagram functor `C ⟶ Fun(N(Pᵒᵖ), C)` is left adjoint to evaluation at `⊤`, with
+  the unit `topUnit` whose components are identities (`topUnit_component_yoneda`,
+  `topUnit_isUnit`).
 * `nonempty_equiv_π₀_constantSheaf_globalSections`: for a small space in which every point has a
   finite open neighbourhood, the path components of `Γ(X; Δ K)`, for the Book's
   `constantSheafFunctor`, are the homotopy classes of maps from the shape of the smallest
@@ -82,19 +85,11 @@ The adjunction `const ⊣ ev_⊤` has identity unit and the counit given by the 
 
 ## Scope
 
-The equivalences of path components are stated as `Nonempty`: a bijection exists, but it is not
-identified with the map induced by the unit `K ⟶ Γ(Δ K)` and the restriction legs at the principal
-opens. Three inputs for that identification are missing from the Book.
-* `constantSheafFunctor` is a `choose` from the proposition `IsQuasicategoryLeftAdjoint`, so a unit
-  is only an existential. The bijection is obtained through
-  `IsQuasicategoryLeftAdjoint.areHomotopic_of_commonRightAdjoint`, which gives only `AreHomotopic`
-  of the two left adjoints, with no statement relating their units.
-* The legs `Γ(Δ K) ⟶ (Δ K)(↑q)` land in the sections over `↑q`, not in `K`. Comparing them with
-  `K` needs the composites `K ⟶ Γ(Δ K) ⟶ (Δ K)(↑q)` to be equivalences, which is the stalk
-  computation of the chosen `Δ`. That is the same unit-compatibility question.
-* `conePointClass`, which turns cone legs into a homotopy class of maps, is defined only for cones
-  over a strictly constant diagram. There is no transport of limit cones along a pointwise
-  equivalence of diagrams.
+The equivalences of path components are stated here as `Nonempty`. They are identified with the
+map induced by the unit `K ⟶ Γ(Δ K)` and the restriction legs at the smallest neighbourhoods in
+`Chapter7/FiniteAlexandrovConstantSheafUnit.lean` (`constantSheafComponentsEquiv`,
+`alexandrovComponentsEquiv`, `crownComponentsEquiv`), which uses the explicit unit `topUnit` of
+`const ⊣ ev_⊤` and its counit cylinder given here.
 
 The comparison map `φ` itself, whose existence for arbitrary `X` is the
 first clause of HTT Remark 7.1.0.2, is not constructed here: the second clause follows because no
@@ -203,35 +198,65 @@ private abbrev topCounit (C : SSet.{u}) :
     (ihom (nerve Pᵒᵖ)).obj C ⊗ Δ[1] ⟶ (ihom (nerve Pᵒᵖ)).obj C :=
   IrreducibleSpaceShape.preCylinder topCylinder C
 
+private theorem topCounit_start (C : SSet.{u}) :
+    SSet.ι₀ ≫ topCounit (P := P) C =
+      evalAtVertex (posetOpVertex (⊤ : P)) C ≫ constDiagramFunctor (nerve Pᵒᵖ) C := by
+  have hpre := constDiagramFunctor_pre (C := C) (stdSimplex.isTerminalObj₀.from (nerve Pᵒᵖ))
+  rw [topCounit, IrreducibleSpaceShape.preCylinder_endpoint _ _ SSet.ι₀ _ rfl,
+    topCylinder_start, pre_map, NatTrans.comp_app, pre_topPoint, Category.assoc, hpre]
+
+private theorem topCounit_end (C : SSet.{u}) : SSet.ι₁ ≫ topCounit (P := P) C = 𝟙 _ := by
+  rw [topCounit, IrreducibleSpaceShape.preCylinder_endpoint _ _ SSet.ι₁ _ rfl,
+    topCylinder_end, pre_id, NatTrans.id_app]
+
+private theorem topCounit_const (C : SSet.{u}) :
+    (constDiagramFunctor (nerve Pᵒᵖ) C ▷ (Δ[1] : SSet.{u})) ≫ topCounit (P := P) C =
+      fst C Δ[1] ≫ constDiagramFunctor (nerve Pᵒᵖ) C := by
+  have hpre := constDiagramFunctor_pre (C := C) (stdSimplex.isTerminalObj₀.from (nerve Pᵒᵖ))
+  rw [topCounit, ← hpre, comp_whiskerRight, Category.assoc,
+    IrreducibleSpaceShape.pre_preCylinder,
+    show topCylinder (P := P) ≫ stdSimplex.isTerminalObj₀.from (nerve Pᵒᵖ) =
+      fst _ _ ≫ stdSimplex.isTerminalObj₀.from (nerve Pᵒᵖ) from
+      stdSimplex.isTerminalObj₀.hom_ext _ _,
+    IrreducibleSpaceShape.preCylinder_fst, whiskerRight_fst_assoc]
+
+/-- The identity unit `C ⟶ ev_⊤ ∘ const = 𝟙` of the adjunction of
+`constDiagramFunctor_isLeftAdjoint_evalAtVertex_top`. -/
+def topUnit (C : SSet.{u}) :
+    AdjunctionUnitTransformation (constDiagramFunctor (nerve Pᵒᵖ) C)
+      (evalAtVertex (posetOpVertex (⊤ : P)) C) :=
+  IrreducibleSpaceShape.strictIdentityUnit
+    (constDiagramFunctor_evalAtVertex (nerve Pᵒᵖ) C (posetOpVertex (⊤ : P)))
+
+/-- The components of `topUnit` are degenerate edges. -/
+theorem topUnit_component_yoneda (C : SSet.{u}) (x : C _⦋0⦌) :
+    SSet.yonedaEquiv.symm ((topUnit (P := P) C).component x).edge = SSet.const x := by
+  rw [AdjunctionUnitTransformation.component_yoneda]
+  exact CartesianMonoidalCategory.lift_fst _ _
+
+/-- `topUnit` is a unit transformation. -/
+theorem topUnit_isUnit (C : SSet.{u}) [C.Quasicategory] : (topUnit (P := P) C).IsUnit := by
+  let : ((ihom (nerve Pᵒᵖ)).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
+  have hsq := constDiagramFunctor_evalAtVertex (nerve Pᵒᵖ) C (posetOpVertex (⊤ : P))
+  refine IrreducibleSpaceShape.splitAdjunctionUnit_isUnit hsq (topCounit C)
+    (topCounit_start C) (topCounit_end C) (topCounit_const C) ?_
+  have hq : evalAtVertex (posetOpVertex (⊤ : P)) C =
+      (pre (topPoint (P := P))).app C ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 0) C := by
+    rw [pre_app_comp_evalAtVertex]
+    rfl
+  rw [hq, topCounit, ← Category.assoc, IrreducibleSpaceShape.preCylinder_pre, topCylinder_top,
+    IrreducibleSpaceShape.preCylinder_fst, Category.assoc]
+
 /-- **Evaluation at the largest element `⊤` is right adjoint to the constant diagram.** For a
 partially ordered set `P` with a largest element, evaluation at `⊤` of presheaves on `P` with values
 in a quasicategory `C` is right adjoint to the constant diagram functor `C ⟶ Fun(N(Pᵒᵖ), C)`, with
-identity unit. -/
+identity unit (`topUnit`). -/
 theorem constDiagramFunctor_isLeftAdjoint_evalAtVertex_top (C : SSet.{u}) [C.Quasicategory] :
     IsQuasicategoryLeftAdjoint (constDiagramFunctor (nerve Pᵒᵖ) C)
       (evalAtVertex (posetOpVertex (⊤ : P)) C) := by
   let : ((ihom (nerve Pᵒᵖ)).obj C).Quasicategory := functorSimplicialSet_quasicategory _ _
-  have hsq := constDiagramFunctor_evalAtVertex (nerve Pᵒᵖ) C (posetOpVertex (⊤ : P))
-  have hpre := constDiagramFunctor_pre (C := C) (stdSimplex.isTerminalObj₀.from (nerve Pᵒᵖ))
-  refine (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2
-    ⟨IrreducibleSpaceShape.strictIdentityUnit hsq,
-      IrreducibleSpaceShape.splitAdjunctionUnit_isUnit hsq (topCounit C) ?_ ?_ ?_ ?_⟩
-  · rw [topCounit, IrreducibleSpaceShape.preCylinder_endpoint _ _ SSet.ι₀ _ rfl,
-      topCylinder_start, pre_map, NatTrans.comp_app, pre_topPoint, Category.assoc, hpre]
-  · rw [topCounit, IrreducibleSpaceShape.preCylinder_endpoint _ _ SSet.ι₁ _ rfl,
-      topCylinder_end, pre_id, NatTrans.id_app]
-  · rw [topCounit, ← hpre, comp_whiskerRight, Category.assoc,
-      IrreducibleSpaceShape.pre_preCylinder,
-      show topCylinder (P := P) ≫ stdSimplex.isTerminalObj₀.from (nerve Pᵒᵖ) =
-        fst _ _ ≫ stdSimplex.isTerminalObj₀.from (nerve Pᵒᵖ) from
-        stdSimplex.isTerminalObj₀.hom_ext _ _,
-      IrreducibleSpaceShape.preCylinder_fst, whiskerRight_fst_assoc]
-  · have hq : evalAtVertex (posetOpVertex (⊤ : P)) C =
-        (pre (topPoint (P := P))).app C ≫ evalAtVertex (stdSimplex.obj₀Equiv.symm 0) C := by
-      rw [pre_app_comp_evalAtVertex]
-      rfl
-    rw [hq, topCounit, ← Category.assoc, IrreducibleSpaceShape.preCylinder_pre, topCylinder_top,
-      IrreducibleSpaceShape.preCylinder_fst, Category.assoc]
+  exact (isQuasicategoryLeftAdjoint_iff_exists_unitTransformation _ _).2
+    ⟨topUnit C, topUnit_isUnit C⟩
 
 /-! ### Sheaves on a locally finite space -/
 

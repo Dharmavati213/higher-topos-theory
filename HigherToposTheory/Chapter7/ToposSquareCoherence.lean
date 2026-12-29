@@ -2,6 +2,7 @@ module
 
 public import HigherToposTheory.Chapter2.OrdinaryCoherentBase
 public import HigherToposTheory.Chapter7.LeftAdjointableReflections
+public import HigherToposTheory.Chapter7.ProperGeometricMorphismStability
 public import HigherToposTheory.Chapter7.ProperGeometricMorphisms
 
 import all HigherToposTheory.Chapter3.CatInfinityTriangles
@@ -39,6 +40,18 @@ isomorphisms `ProperGeometricMorphisms.toposSquareIso` extracted from squares in
      - `isLeftAdjointableToposSquare_left_of_outer_right_equiv`: if the outer square of `P` is
        left adjointable and the right square has horizontal equivalences, then the left square is
        left adjointable.
+4. **Vertical prism coherence for `P : Δ[1] ⊗ Δ[2] ⟶ rTop.{u}`**:
+   - Precomposing with the braiding `Δ[2] ⊗ Δ[1] ≅ Δ[1] ⊗ Δ[2]` turns a vertical prism into a
+     horizontal one. The three squares of `P` are then the transposes of the three squares of the
+     horizontal prism, and the pasting equation of the horizontal prism, inverted, is the vertical
+     pasting equation for the comparison isomorphisms of `P`.
+   - `isCoherentToposPrism`: every prism `P` is coherent (`IsCoherentToposPrism P`), with the
+     shared corners matched by identity functors and the vertical edges matched by the comparison
+     isomorphisms of the two vertical 2-simplices of `P`.
+   - `toposPrismCoherence`: the hypothesis `ToposPrismCoherence` of
+     `ProperGeometricMorphisms.isProperGeometricMorphism_comp` holds.
+   - `isProperGeometricMorphism_comp_of_hasCompositionGrids`: HTT Proposition 7.3.1.6(4) with the
+     grid input `HasCompositionGrids p q` as its only remaining hypothesis.
 -/
 
 public section
@@ -2005,6 +2018,427 @@ theorem isLeftAdjointableToposSquare_left_of_outer_right_equiv
   exact D.leftIff.2 (isLeftAdjointable_of_paste_vertical_of_isEquivalence_right adj₁ adj₁' D.ηL D.ηR hPaste)
 
 end HorizontalPrism
+
+/-! ### Section 5: Vertical Prism Coherence and HTT Proposition 7.3.1.6(4) -/
+
+section VerticalPrism
+
+/-- The body of `IsCoherentToposPrism`, for three arbitrary squares of ordinary categories. -/
+private def PasteCoherent
+    {O₀₀ O₁₀ O₀₁ O₁₁ T₀₀ T₁₀ T₀₁ T₁₁ B₀₀ B₁₀ B₀₁ B₁₁ : Type*}
+    [Category* O₀₀] [Category* O₁₀] [Category* O₀₁] [Category* O₁₁]
+    [Category* T₀₀] [Category* T₁₀] [Category* T₀₁] [Category* T₁₁]
+    [Category* B₀₀] [Category* B₁₀] [Category* B₀₁] [Category* B₁₁]
+    {tO : O₀₀ ⥤ O₁₀} {rO : O₁₀ ⥤ O₁₁} {lO : O₀₀ ⥤ O₀₁} {bO : O₀₁ ⥤ O₁₁}
+    {tT : T₀₀ ⥤ T₁₀} {rT : T₁₀ ⥤ T₁₁} {lT : T₀₀ ⥤ T₀₁} {bT : T₀₁ ⥤ T₁₁}
+    {tB : B₀₀ ⥤ B₁₀} {rB : B₁₀ ⥤ B₁₁} {lB : B₀₀ ⥤ B₀₁} {bB : B₀₁ ⥤ B₁₁}
+    (ηO : tO ⋙ rO ≅ lO ⋙ bO) (ηT : tT ⋙ rT ≅ lT ⋙ bT) (ηB : tB ⋙ rB ≅ lB ⋙ bB) : Prop :=
+  ∃ (e₀₀ : O₀₀ ⥤ T₀₀) (e₁₀ : O₁₀ ⥤ T₁₀) (e₀₁ : T₀₁ ⥤ B₀₀) (e₁₁ : T₁₁ ⥤ B₁₀)
+    (f₀₁ : B₀₁ ⥤ O₀₁) (f₁₁ : B₁₁ ⥤ O₁₁)
+    (_ : e₀₀.IsEquivalence) (_ : e₁₀.IsEquivalence) (_ : e₀₁.IsEquivalence)
+    (_ : e₁₁.IsEquivalence) (_ : f₀₁.IsEquivalence) (_ : f₁₁.IsEquivalence)
+    (τ₀ : tO ⋙ e₁₀ ≅ e₀₀ ⋙ tT) (τ₁ : bT ⋙ e₁₁ ≅ e₀₁ ⋙ tB) (τ₂ : bB ⋙ f₁₁ ≅ f₀₁ ⋙ bO)
+    (α : rO ≅ e₁₀ ⋙ (rT ⋙ (e₁₁ ⋙ (rB ⋙ f₁₁))))
+    (β : lO ≅ e₀₀ ⋙ (lT ⋙ (e₀₁ ⋙ (lB ⋙ f₀₁)))),
+    ηO = Functor.isoWhiskerLeft tO α ≪≫
+      pasteHorizontalIso τ₀ (pasteHorizontalIso ηT (pasteHorizontalIso τ₁
+        (pasteHorizontalIso ηB τ₂))) ≪≫
+      Functor.isoWhiskerRight β.symm bO
+
+/-- `IsCoherentToposPrism P` is `PasteCoherent` for the comparison isomorphisms of the three
+squares of `P`. -/
+private theorem isCoherentToposPrism_iff_pasteCoherent
+    (P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u}) :
+    IsCoherentToposPrism P ↔ PasteCoherent (toposSquareIso (prismOuterSquare P))
+      (toposSquareIso (prismTopSquare P)) (toposSquareIso (prismBottomSquare P)) :=
+  Iff.rfl
+
+
+
+/-- Generalized form of the vertical prism coherence: three squares whose corners, functors and
+triangles agree with the transposed faces of a horizontal prism `Q : Δ[2] ⊗ Δ[1] ⟶ rTop.{u}` are
+`PasteCoherent`. The equation is the inverse of the pasting equation of `Q`. -/
+private theorem pasteCoherent_of_hPrism (Q : (Δ[2] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u})
+    {O₀₀ O₁₀ O₀₁ O₁₁ T₀₀ T₁₀ T₀₁ T₁₁ B₀₀ B₁₀ B₀₁ B₁₁ : SmallQuasicategory.{u + 1}}
+    (eO₀₀ : O₀₀ = hPrismObj Q 0 0) (eO₁₀ : O₁₀ = hPrismObj Q 0 1)
+    (eO₀₁ : O₀₁ = hPrismObj Q 2 0) (eO₁₁ : O₁₁ = hPrismObj Q 2 1)
+    (eT₀₀ : T₀₀ = hPrismObj Q 0 0) (eT₁₀ : T₁₀ = hPrismObj Q 0 1)
+    (eT₀₁ : T₀₁ = hPrismObj Q 1 0) (eT₁₁ : T₁₁ = hPrismObj Q 1 1)
+    (eB₀₀ : B₀₀ = hPrismObj Q 1 0) (eB₁₀ : B₁₀ = hPrismObj Q 1 1)
+    (eB₀₁ : B₀₁ = hPrismObj Q 2 0) (eB₁₁ : B₁₁ = hPrismObj Q 2 1)
+    {tO : O₀₀.1 ⟶ O₁₀.1} {rO : O₁₀.1 ⟶ O₁₁.1} {lO : O₀₀.1 ⟶ O₀₁.1} {bO : O₀₁.1 ⟶ O₁₁.1}
+    {dO : O₀₀.1 ⟶ O₁₁.1}
+    {tT : T₀₀.1 ⟶ T₁₀.1} {rT : T₁₀.1 ⟶ T₁₁.1} {lT : T₀₀.1 ⟶ T₀₁.1} {bT : T₀₁.1 ⟶ T₁₁.1}
+    {dT : T₀₀.1 ⟶ T₁₁.1}
+    {tB : B₀₀.1 ⟶ B₁₀.1} {rB : B₁₀.1 ⟶ B₁₁.1} {lB : B₀₀.1 ⟶ B₀₁.1} {bB : B₀₁.1 ⟶ B₁₁.1}
+    {dB : B₀₀.1 ⟶ B₁₁.1}
+    (htO : tO = eqToHom (congrArg Subtype.val eO₀₀) ≫ hPrismFunc Q 0 0 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eO₁₀).symm)
+    (hrO : rO = eqToHom (congrArg Subtype.val eO₁₀) ≫ hPrismFunc Q 0 2 (by decide) 1 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eO₁₁).symm)
+    (hlO : lO = eqToHom (congrArg Subtype.val eO₀₀) ≫ hPrismFunc Q 0 2 (by decide) 0 0 (by decide) ≫
+      eqToHom (congrArg Subtype.val eO₀₁).symm)
+    (hbO : bO = eqToHom (congrArg Subtype.val eO₀₁) ≫ hPrismFunc Q 2 2 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eO₁₁).symm)
+    (hdO : dO = eqToHom (congrArg Subtype.val eO₀₀) ≫ hPrismFunc Q 0 2 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eO₁₁).symm)
+    (htT : tT = eqToHom (congrArg Subtype.val eT₀₀) ≫ hPrismFunc Q 0 0 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eT₁₀).symm)
+    (hrT : rT = eqToHom (congrArg Subtype.val eT₁₀) ≫ hPrismFunc Q 0 1 (by decide) 1 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eT₁₁).symm)
+    (hlT : lT = eqToHom (congrArg Subtype.val eT₀₀) ≫ hPrismFunc Q 0 1 (by decide) 0 0 (by decide) ≫
+      eqToHom (congrArg Subtype.val eT₀₁).symm)
+    (hbT : bT = eqToHom (congrArg Subtype.val eT₀₁) ≫ hPrismFunc Q 1 1 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eT₁₁).symm)
+    (hdT : dT = eqToHom (congrArg Subtype.val eT₀₀) ≫ hPrismFunc Q 0 1 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eT₁₁).symm)
+    (htB : tB = eqToHom (congrArg Subtype.val eB₀₀) ≫ hPrismFunc Q 1 1 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eB₁₀).symm)
+    (hrB : rB = eqToHom (congrArg Subtype.val eB₁₀) ≫ hPrismFunc Q 1 2 (by decide) 1 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eB₁₁).symm)
+    (hlB : lB = eqToHom (congrArg Subtype.val eB₀₀) ≫ hPrismFunc Q 1 2 (by decide) 0 0 (by decide) ≫
+      eqToHom (congrArg Subtype.val eB₀₁).symm)
+    (hbB : bB = eqToHom (congrArg Subtype.val eB₀₁) ≫ hPrismFunc Q 2 2 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eB₁₁).symm)
+    (hdB : dB = eqToHom (congrArg Subtype.val eB₀₀) ≫ hPrismFunc Q 1 2 (by decide) 0 1 (by decide) ≫
+      eqToHom (congrArg Subtype.val eB₁₁).symm)
+    {sUO sLO sUT sLT sUB sLB : (Δ[2] : SSet.{u + 2}) ⟶ largeCatInfinity.{u}}
+    (hsUO : sUO = stdSimplex.δ (2 : Fin 4) ≫ hPrismSimplex 2 ≫ Q ≫ rTop.ι)
+    (hsLO : sLO = stdSimplex.δ (1 : Fin 4) ≫ hPrismSimplex 0 ≫ Q ≫ rTop.ι)
+    (hsUT : sUT = stdSimplex.δ (3 : Fin 4) ≫ hPrismSimplex 2 ≫ Q ≫ rTop.ι)
+    (hsLT : sLT = stdSimplex.δ (3 : Fin 4) ≫ hPrismSimplex 1 ≫ Q ≫ rTop.ι)
+    (hsUB : sUB = stdSimplex.δ (0 : Fin 4) ≫ hPrismSimplex 1 ≫ Q ≫ rTop.ι)
+    (hsLB : sLB = stdSimplex.δ (0 : Fin 4) ≫ hPrismSimplex 0 ≫ Q ≫ rTop.ι)
+    (hUO2 : stdSimplex.δ (2 : Fin 3) ≫ sUO =
+      ((catInfinity.edgeEquiv.{u + 1} O₀₀ O₁₀).symm tO).val)
+    (hUO0 : stdSimplex.δ (0 : Fin 3) ≫ sUO =
+      ((catInfinity.edgeEquiv.{u + 1} O₁₀ O₁₁).symm rO).val)
+    (hUO1 : stdSimplex.δ (1 : Fin 3) ≫ sUO =
+      ((catInfinity.edgeEquiv.{u + 1} O₀₀ O₁₁).symm dO).val)
+    (hLO2 : stdSimplex.δ (2 : Fin 3) ≫ sLO =
+      ((catInfinity.edgeEquiv.{u + 1} O₀₀ O₀₁).symm lO).val)
+    (hLO0 : stdSimplex.δ (0 : Fin 3) ≫ sLO =
+      ((catInfinity.edgeEquiv.{u + 1} O₀₁ O₁₁).symm bO).val)
+    (hLO1 : stdSimplex.δ (1 : Fin 3) ≫ sLO =
+      ((catInfinity.edgeEquiv.{u + 1} O₀₀ O₁₁).symm dO).val)
+    (hUT2 : stdSimplex.δ (2 : Fin 3) ≫ sUT =
+      ((catInfinity.edgeEquiv.{u + 1} T₀₀ T₁₀).symm tT).val)
+    (hUT0 : stdSimplex.δ (0 : Fin 3) ≫ sUT =
+      ((catInfinity.edgeEquiv.{u + 1} T₁₀ T₁₁).symm rT).val)
+    (hUT1 : stdSimplex.δ (1 : Fin 3) ≫ sUT =
+      ((catInfinity.edgeEquiv.{u + 1} T₀₀ T₁₁).symm dT).val)
+    (hLT2 : stdSimplex.δ (2 : Fin 3) ≫ sLT =
+      ((catInfinity.edgeEquiv.{u + 1} T₀₀ T₀₁).symm lT).val)
+    (hLT0 : stdSimplex.δ (0 : Fin 3) ≫ sLT =
+      ((catInfinity.edgeEquiv.{u + 1} T₀₁ T₁₁).symm bT).val)
+    (hLT1 : stdSimplex.δ (1 : Fin 3) ≫ sLT =
+      ((catInfinity.edgeEquiv.{u + 1} T₀₀ T₁₁).symm dT).val)
+    (hUB2 : stdSimplex.δ (2 : Fin 3) ≫ sUB =
+      ((catInfinity.edgeEquiv.{u + 1} B₀₀ B₁₀).symm tB).val)
+    (hUB0 : stdSimplex.δ (0 : Fin 3) ≫ sUB =
+      ((catInfinity.edgeEquiv.{u + 1} B₁₀ B₁₁).symm rB).val)
+    (hUB1 : stdSimplex.δ (1 : Fin 3) ≫ sUB =
+      ((catInfinity.edgeEquiv.{u + 1} B₀₀ B₁₁).symm dB).val)
+    (hLB2 : stdSimplex.δ (2 : Fin 3) ≫ sLB =
+      ((catInfinity.edgeEquiv.{u + 1} B₀₀ B₀₁).symm lB).val)
+    (hLB0 : stdSimplex.δ (0 : Fin 3) ≫ sLB =
+      ((catInfinity.edgeEquiv.{u + 1} B₀₁ B₁₁).symm bB).val)
+    (hLB1 : stdSimplex.δ (1 : Fin 3) ≫ sLB =
+      ((catInfinity.edgeEquiv.{u + 1} B₀₀ B₁₁).symm dB).val) :
+    PasteCoherent
+      ((natIsoOfTwoSimplex sUO hUO2 hUO0 hUO1).symm ≪≫ natIsoOfTwoSimplex sLO hLO2 hLO0 hLO1)
+      ((natIsoOfTwoSimplex sUT hUT2 hUT0 hUT1).symm ≪≫ natIsoOfTwoSimplex sLT hLT2 hLT0 hLT1)
+      ((natIsoOfTwoSimplex sUB hUB2 hUB0 hUB1).symm ≪≫ natIsoOfTwoSimplex sLB hLB2 hLB0 hLB1) := by
+  subst eO₀₀ eO₁₀ eO₀₁ eO₁₁ eT₀₀ eT₁₀ eT₀₁ eT₁₁ eB₀₀ eB₁₀ eB₀₁ eB₁₁
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at htO hrO hlO hbO hdO
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at htT hrT hlT hbT hdT
+  simp only [eqToHom_refl, Category.id_comp, Category.comp_id] at htB hrB hlB hbB hdB
+  subst htO hrO hlO hbO hdO htT hrT hlT hbT hdT htB hrB hlB hbB hdB
+  subst hsUO hsLO hsUT hsLT hsUB hsLB
+  let D := horizontalPrismCoherenceData Q
+  have hηO : D.ηO = (natIsoOfTwoSimplex _ hLO2 hLO0 hLO1).symm ≪≫
+      natIsoOfTwoSimplex _ hUO2 hUO0 hUO1 := rfl
+  have hηL : D.ηL = (natIsoOfTwoSimplex _ hLT2 hLT0 hLT1).symm ≪≫
+      natIsoOfTwoSimplex _ hUT2 hUT0 hUT1 := rfl
+  have hηR : D.ηR = (natIsoOfTwoSimplex _ hLB2 hLB0 hLB1).symm ≪≫
+      natIsoOfTwoSimplex _ hUB2 hUB0 hUB1 := rfl
+  have hO : (natIsoOfTwoSimplex _ hUO2 hUO0 hUO1).symm ≪≫ natIsoOfTwoSimplex _ hLO2 hLO0 hLO1 =
+      D.ηO.symm := by
+    rw [hηO]; ext x; simp
+  have hT : (natIsoOfTwoSimplex _ hUT2 hUT0 hUT1).symm ≪≫ natIsoOfTwoSimplex _ hLT2 hLT0 hLT1 =
+      D.ηL.symm := by
+    rw [hηL]; ext x; simp
+  have hB : (natIsoOfTwoSimplex _ hUB2 hUB0 hUB1).symm ≪≫ natIsoOfTwoSimplex _ hLB2 hLB0 hLB1 =
+      D.ηR.symm := by
+    rw [hηR]; ext x; simp
+  clear_value D
+  refine ⟨𝟭 _, 𝟭 _, 𝟭 _, 𝟭 _, 𝟭 _, 𝟭 _, inferInstance, inferInstance, inferInstance,
+    inferInstance, inferInstance, inferInstance,
+    Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm,
+    Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm,
+    Functor.rightUnitor _ ≪≫ (Functor.leftUnitor _).symm,
+    D.τBot ≪≫ Functor.isoWhiskerLeft _
+      ((Functor.rightUnitor _).symm ≪≫ (Functor.leftUnitor _).symm) ≪≫
+      (Functor.leftUnitor _).symm,
+    D.τTop ≪≫ Functor.isoWhiskerLeft _
+      ((Functor.rightUnitor _).symm ≪≫ (Functor.leftUnitor _).symm) ≪≫
+      (Functor.leftUnitor _).symm, ?_⟩
+  rw [hO, hT, hB, D.pasteEq]
+  ext x
+  simp [pasteHorizontalIso]
+
+end VerticalPrism
+
+/-- Faces of `Δ[1] ⊗ Δ[1]` and of its triangles, transported into `Δ[2] ⊗ Δ[1]`. -/
+local macro "vprism_tac" : tactic =>
+  `(tactic| (apply CartesianMonoidalCategory.hom_ext <;>
+    (simp only [Category.assoc, whiskerLeft_fst, whiskerLeft_snd, braiding_hom_fst,
+        braiding_hom_snd, hPrismEdge, hPrismSimplex, squareUpperTriangle, squareLowerTriangle,
+        lift_fst, lift_snd];
+      apply SSet.yonedaEquiv.injective; apply stdSimplex.ext; intro t; fin_cases t <;> rfl)))
+
+section VerticalPrismFaces
+
+variable (P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u})
+
+/-- A corner of a face square of a vertical prism `P` is a vertex of the transposed horizontal
+prism. -/
+private theorem vPrism_corner {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}} {k : Fin 3}
+    (hσ : σ = ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) (c r : Fin 2) (i : Fin 3)
+    (h : (SimplexCategory.δ k).toOrderHom r = i) :
+    catInfinity.vertexEquiv.{u + 1} (squareCornerVertex σ c r) =
+      hPrismObj ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) i c := by
+  subst h hσ
+  apply congrArg catInfinity.vertexEquiv.{u + 1}
+  change (P ≫ rTop.ι).app (op ⦋0⦌) (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k).app (op ⦋0⦌) _) =
+    (P ≫ rTop.ι).app (op ⦋0⦌) ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom.app (op ⦋0⦌) _)
+  apply congrArg ((P ≫ rTop.ι).app (op ⦋0⦌))
+  fin_cases k <;> fin_cases c <;> fin_cases r <;>
+    (apply Prod.ext <;> apply stdSimplex.ext <;> intro t <;> fin_cases t <;> rfl)
+
+/-- An edge of a face square of a vertical prism `P`, as an edge of the transposed horizontal
+prism. -/
+private theorem vPrism_edge (k : Fin 3) (s : (Δ[1] : SSet.{u + 2}) ⟶ Δ[1] ⊗ Δ[1])
+    {i₁ i₂ : Fin 3} (h₁₂ : i₁ ≤ i₂) {j₁ j₂ : Fin 2} (hj : j₁ ≤ j₂)
+    (hs : s ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) =
+      hPrismEdge i₁ i₂ h₁₂ j₁ j₂ hj ≫ (β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom) :
+    (s ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) ≫ rTop.ι =
+      hPrismEdge i₁ i₂ h₁₂ j₁ j₂ hj ≫ ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) ≫ rTop.ι := by
+  rw [← Category.assoc s, hs]
+  simp only [Category.assoc]
+
+/-- A triangle of a face square of a vertical prism `P`, as a face of a 3-simplex of the
+transposed horizontal prism. -/
+private theorem vPrism_triangle (k : Fin 3) (t : (Δ[2] : SSet.{u + 2}) ⟶ Δ[1] ⊗ Δ[1])
+    (l : Fin 4) (m : Fin 3)
+    (hs : t ≫ ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) =
+      stdSimplex.δ l ≫ hPrismSimplex m ≫ (β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom) :
+    t ≫ (((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) ≫ rTop.ι =
+      stdSimplex.δ l ≫ hPrismSimplex m ≫ ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) ≫ rTop.ι := by
+  rw [← Category.assoc t, ← Category.assoc t, hs]
+  simp only [Category.assoc]
+
+/-- The comparison isomorphism of a square in `rTop.{u}` is built from the natural isomorphisms
+of its two triangles. -/
+private theorem toposSquareIso_eq_natIso (σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}) :
+    ∃ (h₁ : stdSimplex.δ (2 : Fin 3) ≫ squareUpperTriangle ≫ σ ≫ rTop.ι =
+        ((catInfinity.edgeEquiv.{u + 1} (catInfinity.vertexEquiv (squareCornerVertex σ 0 0))
+          (catInfinity.vertexEquiv (squareCornerVertex σ 1 0))).symm (squareTop σ)).val)
+      (h₂ : stdSimplex.δ (0 : Fin 3) ≫ squareUpperTriangle ≫ σ ≫ rTop.ι =
+        ((catInfinity.edgeEquiv.{u + 1} (catInfinity.vertexEquiv (squareCornerVertex σ 1 0))
+          (catInfinity.vertexEquiv (squareCornerVertex σ 1 1))).symm (squareRight σ)).val)
+      (h₃ : stdSimplex.δ (1 : Fin 3) ≫ squareUpperTriangle ≫ σ ≫ rTop.ι =
+        ((catInfinity.edgeEquiv.{u + 1} (catInfinity.vertexEquiv (squareCornerVertex σ 0 0))
+          (catInfinity.vertexEquiv (squareCornerVertex σ 1 1))).symm (squareDiagonal σ)).val)
+      (h₄ : stdSimplex.δ (2 : Fin 3) ≫ squareLowerTriangle ≫ σ ≫ rTop.ι =
+        ((catInfinity.edgeEquiv.{u + 1} (catInfinity.vertexEquiv (squareCornerVertex σ 0 0))
+          (catInfinity.vertexEquiv (squareCornerVertex σ 0 1))).symm (squareLeft σ)).val)
+      (h₅ : stdSimplex.δ (0 : Fin 3) ≫ squareLowerTriangle ≫ σ ≫ rTop.ι =
+        ((catInfinity.edgeEquiv.{u + 1} (catInfinity.vertexEquiv (squareCornerVertex σ 0 1))
+          (catInfinity.vertexEquiv (squareCornerVertex σ 1 1))).symm (squareBottom σ)).val)
+      (h₆ : stdSimplex.δ (1 : Fin 3) ≫ squareLowerTriangle ≫ σ ≫ rTop.ι =
+        ((catInfinity.edgeEquiv.{u + 1} (catInfinity.vertexEquiv (squareCornerVertex σ 0 0))
+          (catInfinity.vertexEquiv (squareCornerVertex σ 1 1))).symm (squareDiagonal σ)).val),
+      toposSquareIso σ = (natIsoOfTwoSimplex _ h₁ h₂ h₃).symm ≪≫ natIsoOfTwoSimplex _ h₄ h₅ h₆ :=
+  ⟨_, _, _, _, _, _, rfl⟩
+
+/-- The top functor of a face square of a vertical prism, as a functor of the transposed
+horizontal prism. -/
+private theorem vPrism_squareTop {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}} {k : Fin 3}
+    (hσ : σ = ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) (a : Fin 3)
+    (ha : (SimplexCategory.δ k).toOrderHom 0 = a) :
+    squareTop σ =
+      eqToHom (congrArg Subtype.val (vPrism_corner P hσ 0 0 a ha)) ≫
+        hPrismFunc ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) a a le_rfl 0 1 (by decide) ≫
+        eqToHom (congrArg Subtype.val (vPrism_corner P hσ 1 0 a ha)).symm := by
+  subst hσ
+  exact edgeFunctor_transport_eq
+    (vPrism_edge P k SSet.ι₀ le_rfl (by decide) (by subst ha; fin_cases k <;> vprism_tac))
+    (vPrism_corner P rfl 0 0 a ha) (vPrism_corner P rfl 1 0 a ha)
+    (squareTopEdge_src _) (squareTopEdge_tgt _) (hPrismEdge_src _ _ _ _ _ _ _)
+    (hPrismEdge_tgt _ _ _ _ _ _ _)
+
+/-- The bottom functor of a face square of a vertical prism, as a functor of the transposed
+horizontal prism. -/
+private theorem vPrism_squareBottom {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}} {k : Fin 3}
+    (hσ : σ = ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) (b : Fin 3)
+    (hb : (SimplexCategory.δ k).toOrderHom 1 = b) :
+    squareBottom σ =
+      eqToHom (congrArg Subtype.val (vPrism_corner P hσ 0 1 b hb)) ≫
+        hPrismFunc ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) b b le_rfl 0 1 (by decide) ≫
+        eqToHom (congrArg Subtype.val (vPrism_corner P hσ 1 1 b hb)).symm := by
+  subst hσ
+  exact edgeFunctor_transport_eq
+    (vPrism_edge P k SSet.ι₁ le_rfl (by decide) (by subst hb; fin_cases k <;> vprism_tac))
+    (vPrism_corner P rfl 0 1 b hb) (vPrism_corner P rfl 1 1 b hb)
+    (squareBottomEdge_src _) (squareBottomEdge_tgt _) (hPrismEdge_src _ _ _ _ _ _ _)
+    (hPrismEdge_tgt _ _ _ _ _ _ _)
+
+/-- The right functor of a face square of a vertical prism, as a functor of the transposed
+horizontal prism. -/
+private theorem vPrism_squareRight {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}} {k : Fin 3}
+    (hσ : σ = ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) (a b : Fin 3)
+    (ha : (SimplexCategory.δ k).toOrderHom 0 = a)
+    (hb : (SimplexCategory.δ k).toOrderHom 1 = b) (hab : a ≤ b) :
+    squareRight σ =
+      eqToHom (congrArg Subtype.val (vPrism_corner P hσ 1 0 a ha)) ≫
+        hPrismFunc ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) a b hab 1 1 (by decide) ≫
+        eqToHom (congrArg Subtype.val (vPrism_corner P hσ 1 1 b hb)).symm := by
+  subst hσ
+  exact edgeFunctor_transport_eq
+    (vPrism_edge P k (leftCylinderEndpoint 1 Δ[1]) hab (by decide)
+      (by subst ha hb; fin_cases k <;> vprism_tac))
+    (vPrism_corner P rfl 1 0 a ha) (vPrism_corner P rfl 1 1 b hb)
+    (squareRightEdge_src _) (squareRightEdge_tgt _) (hPrismEdge_src _ _ _ _ _ _ _)
+    (hPrismEdge_tgt _ _ _ _ _ _ _)
+
+/-- The left functor of a face square of a vertical prism, as a functor of the transposed
+horizontal prism. -/
+private theorem vPrism_squareLeft {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}} {k : Fin 3}
+    (hσ : σ = ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) (a b : Fin 3)
+    (ha : (SimplexCategory.δ k).toOrderHom 0 = a)
+    (hb : (SimplexCategory.δ k).toOrderHom 1 = b) (hab : a ≤ b) :
+    squareLeft σ =
+      eqToHom (congrArg Subtype.val (vPrism_corner P hσ 0 0 a ha)) ≫
+        hPrismFunc ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) a b hab 0 0 (by decide) ≫
+        eqToHom (congrArg Subtype.val (vPrism_corner P hσ 0 1 b hb)).symm := by
+  subst hσ
+  exact edgeFunctor_transport_eq
+    (vPrism_edge P k (leftCylinderEndpoint 0 Δ[1]) hab (by decide)
+      (by subst ha hb; fin_cases k <;> vprism_tac))
+    (vPrism_corner P rfl 0 0 a ha) (vPrism_corner P rfl 0 1 b hb)
+    (squareLeftEdge_src _) (squareLeftEdge_tgt _) (hPrismEdge_src _ _ _ _ _ _ _)
+    (hPrismEdge_tgt _ _ _ _ _ _ _)
+
+/-- The diagonal functor of a face square of a vertical prism, as a functor of the transposed
+horizontal prism. -/
+private theorem vPrism_squareDiagonal {σ : (Δ[1] : SSet.{u + 2}) ⊗ Δ[1] ⟶ rTop.{u}} {k : Fin 3}
+    (hσ : σ = ((Δ[1] : SSet.{u + 2}) ◁ stdSimplex.δ k) ≫ P) (a b : Fin 3)
+    (ha : (SimplexCategory.δ k).toOrderHom 0 = a)
+    (hb : (SimplexCategory.δ k).toOrderHom 1 = b) (hab : a ≤ b) :
+    squareDiagonal σ =
+      eqToHom (congrArg Subtype.val (vPrism_corner P hσ 0 0 a ha)) ≫
+        hPrismFunc ((β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P) a b hab 0 1 (by decide) ≫
+        eqToHom (congrArg Subtype.val (vPrism_corner P hσ 1 1 b hb)).symm := by
+  subst hσ
+  exact edgeFunctor_transport_eq
+    (vPrism_edge P k squareDiag hab (by decide) (by subst ha hb; fin_cases k <;> vprism_tac))
+    (vPrism_corner P rfl 0 0 a ha) (vPrism_corner P rfl 1 1 b hb)
+    (squareDiagEdge_src _) (squareDiagEdge_tgt _) (hPrismEdge_src _ _ _ _ _ _ _)
+    (hPrismEdge_tgt _ _ _ _ _ _ _)
+
+end VerticalPrismFaces
+
+/-- **The 3-simplex coherence of the square comparisons of HTT Definition 7.3.1.4.** Every prism
+`P : Δ[1] ⊗ Δ[2] ⟶ rTop.{u}` is coherent: the comparison isomorphism `toposSquareIso` of its outer
+square is the vertical pasting of the comparison isomorphisms of its upper and lower squares,
+conjugated by the natural isomorphisms extracted from the two vertical 2-simplices of `P`.
+The shared corners are matched by identity functors. -/
+theorem isCoherentToposPrism (P : (Δ[1] : SSet.{u + 2}) ⊗ Δ[2] ⟶ rTop.{u}) :
+    IsCoherentToposPrism P := by
+  rw [isCoherentToposPrism_iff_pasteCoherent]
+  obtain ⟨hUO2, hUO0, hUO1, hLO2, hLO0, hLO1, hO⟩ :=
+    toposSquareIso_eq_natIso (prismOuterSquare P)
+  obtain ⟨hUT2, hUT0, hUT1, hLT2, hLT0, hLT1, hT⟩ := toposSquareIso_eq_natIso (prismTopSquare P)
+  obtain ⟨hUB2, hUB0, hUB1, hLB2, hLB0, hLB1, hB⟩ :=
+    toposSquareIso_eq_natIso (prismBottomSquare P)
+  rw [hO, hT, hB]
+  have eO₀₀ := vPrism_corner P (σ := prismOuterSquare P) (k := 1) rfl 0 0 0 (by decide)
+  have eO₁₀ := vPrism_corner P (σ := prismOuterSquare P) (k := 1) rfl 1 0 0 (by decide)
+  have eO₀₁ := vPrism_corner P (σ := prismOuterSquare P) (k := 1) rfl 0 1 2 (by decide)
+  have eO₁₁ := vPrism_corner P (σ := prismOuterSquare P) (k := 1) rfl 1 1 2 (by decide)
+  have eT₀₀ := vPrism_corner P (σ := prismTopSquare P) (k := 2) rfl 0 0 0 (by decide)
+  have eT₁₀ := vPrism_corner P (σ := prismTopSquare P) (k := 2) rfl 1 0 0 (by decide)
+  have eT₀₁ := vPrism_corner P (σ := prismTopSquare P) (k := 2) rfl 0 1 1 (by decide)
+  have eT₁₁ := vPrism_corner P (σ := prismTopSquare P) (k := 2) rfl 1 1 1 (by decide)
+  have eB₀₀ := vPrism_corner P (σ := prismBottomSquare P) (k := 0) rfl 0 0 1 (by decide)
+  have eB₁₀ := vPrism_corner P (σ := prismBottomSquare P) (k := 0) rfl 1 0 1 (by decide)
+  have eB₀₁ := vPrism_corner P (σ := prismBottomSquare P) (k := 0) rfl 0 1 2 (by decide)
+  have eB₁₁ := vPrism_corner P (σ := prismBottomSquare P) (k := 0) rfl 1 1 2 (by decide)
+  let Q := (β_ (Δ[2] : SSet.{u + 2}) Δ[1]).hom ≫ P
+  have htO := vPrism_squareTop P (σ := prismOuterSquare P) (k := 1) rfl 0 (by decide)
+  have hrO := vPrism_squareRight P (σ := prismOuterSquare P) (k := 1) rfl 0 2
+    (by decide) (by decide) (by decide)
+  have hlO := vPrism_squareLeft P (σ := prismOuterSquare P) (k := 1) rfl 0 2
+    (by decide) (by decide) (by decide)
+  have hbO := vPrism_squareBottom P (σ := prismOuterSquare P) (k := 1) rfl 2 (by decide)
+  have hdO := vPrism_squareDiagonal P (σ := prismOuterSquare P) (k := 1) rfl 0 2
+    (by decide) (by decide) (by decide)
+  have htT := vPrism_squareTop P (σ := prismTopSquare P) (k := 2) rfl 0 (by decide)
+  have hrT := vPrism_squareRight P (σ := prismTopSquare P) (k := 2) rfl 0 1
+    (by decide) (by decide) (by decide)
+  have hlT := vPrism_squareLeft P (σ := prismTopSquare P) (k := 2) rfl 0 1
+    (by decide) (by decide) (by decide)
+  have hbT := vPrism_squareBottom P (σ := prismTopSquare P) (k := 2) rfl 1 (by decide)
+  have hdT := vPrism_squareDiagonal P (σ := prismTopSquare P) (k := 2) rfl 0 1
+    (by decide) (by decide) (by decide)
+  have htB := vPrism_squareTop P (σ := prismBottomSquare P) (k := 0) rfl 1 (by decide)
+  have hrB := vPrism_squareRight P (σ := prismBottomSquare P) (k := 0) rfl 1 2
+    (by decide) (by decide) (by decide)
+  have hlB := vPrism_squareLeft P (σ := prismBottomSquare P) (k := 0) rfl 1 2
+    (by decide) (by decide) (by decide)
+  have hbB := vPrism_squareBottom P (σ := prismBottomSquare P) (k := 0) rfl 2 (by decide)
+  have hdB := vPrism_squareDiagonal P (σ := prismBottomSquare P) (k := 0) rfl 1 2
+    (by decide) (by decide) (by decide)
+  have hsUO : squareUpperTriangle ≫ prismOuterSquare P ≫ rTop.ι =
+      stdSimplex.δ (2 : Fin 4) ≫ hPrismSimplex 2 ≫ Q ≫ rTop.ι :=
+    vPrism_triangle P 1 squareUpperTriangle 2 2 (by vprism_tac)
+  have hsLO : squareLowerTriangle ≫ prismOuterSquare P ≫ rTop.ι =
+      stdSimplex.δ (1 : Fin 4) ≫ hPrismSimplex 0 ≫ Q ≫ rTop.ι :=
+    vPrism_triangle P 1 squareLowerTriangle 1 0 (by vprism_tac)
+  have hsUT : squareUpperTriangle ≫ prismTopSquare P ≫ rTop.ι =
+      stdSimplex.δ (3 : Fin 4) ≫ hPrismSimplex 2 ≫ Q ≫ rTop.ι :=
+    vPrism_triangle P 2 squareUpperTriangle 3 2 (by vprism_tac)
+  have hsLT : squareLowerTriangle ≫ prismTopSquare P ≫ rTop.ι =
+      stdSimplex.δ (3 : Fin 4) ≫ hPrismSimplex 1 ≫ Q ≫ rTop.ι :=
+    vPrism_triangle P 2 squareLowerTriangle 3 1 (by vprism_tac)
+  have hsUB : squareUpperTriangle ≫ prismBottomSquare P ≫ rTop.ι =
+      stdSimplex.δ (0 : Fin 4) ≫ hPrismSimplex 1 ≫ Q ≫ rTop.ι :=
+    vPrism_triangle P 0 squareUpperTriangle 0 1 (by vprism_tac)
+  have hsLB : squareLowerTriangle ≫ prismBottomSquare P ≫ rTop.ι =
+      stdSimplex.δ (0 : Fin 4) ≫ hPrismSimplex 0 ≫ Q ≫ rTop.ι :=
+    vPrism_triangle P 0 squareLowerTriangle 0 0 (by vprism_tac)
+  exact pasteCoherent_of_hPrism Q
+    eO₀₀ eO₁₀ eO₀₁ eO₁₁ eT₀₀ eT₁₀ eT₀₁ eT₁₁ eB₀₀ eB₁₀ eB₀₁ eB₁₁
+    htO hrO hlO hbO hdO
+    htT hrT hlT hbT hdT
+    htB hrB hlB hbB hdB
+    hsUO hsLO hsUT hsLT hsUB hsLB
+    hUO2 hUO0 hUO1 hLO2 hLO0 hLO1 hUT2 hUT0 hUT1 hLT2 hLT0 hLT1 hUB2 hUB0 hUB1 hLB2 hLB0 hLB1
+
+/-- **The prism coherence input of HTT Proposition 7.3.1.6(4)** holds: every prism
+`P : Δ[1] ⊗ Δ[2] ⟶ rTop.{u}` is coherent. -/
+theorem toposPrismCoherence : ToposPrismCoherence.{u} :=
+  isCoherentToposPrism
+
+/-- **HTT Proposition 7.3.1.6(4)**, assuming only the grid input `HasCompositionGrids p q`: if
+`p_* : X ⟶ Y` and `q_* : Y ⟶ Z` are proper geometric morphisms, then so is `q_* ∘ p_*`. -/
+theorem isProperGeometricMorphism_comp_of_hasCompositionGrids {X Y Z : SSet.{u + 1}}
+    {p : GeometricMorphism.{u, u + 1} X Y} {q : GeometricMorphism.{u, u + 1} Y Z}
+    (hp : IsProperGeometricMorphism p) (hq : IsProperGeometricMorphism q)
+    (hGrid : HasCompositionGrids p q) :
+    IsProperGeometricMorphism (p.comp q) :=
+  isProperGeometricMorphism_comp hp hq hGrid toposPrismCoherence
 
 end
 
