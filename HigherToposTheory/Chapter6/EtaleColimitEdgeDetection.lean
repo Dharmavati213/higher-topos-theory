@@ -26,14 +26,14 @@ import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality
 # Assertion `(*)` of HTT Theorem 6.3.5.13 (`EtaleColimitEdgeDetection`)
 
 This module discharges **Assertion `(*)`** from the proof of
-[HTT Theorem 6.3.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=642)
-(Lurie, *Higher Topos Theory*, April 9, 2017, printed pp. 624–625, PDF pp. 642–643):
+[HTT Theorem 6.3.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=641)
+(Lurie, *Higher Topos Theory*, April 9, 2017, printed pp. 623–624, PDF pp. 641–642):
 
 > **Assertion `(*)`:** Given a `u`-small diagram `p : K ⟶ RTop^ét`, a colimit cone `q₀` of
 > `p ≫ rTopEt.ι` in `RTop`, and a geometric morphism `e : colim(p) ⟶ Y` in `RTop` such that for
 > every vertex `k` of `K` the composite `p(k) ⟶ colim(p) ⟶ Y` is étale, the morphism `e` is étale.
 
-## Proof structure (following HTT pp. 624–625)
+## Proof structure (following HTT pp. 623–624)
 
 1. **Unconditional small-limit preservation (HTT Proposition 6.3.5.14):**
    Using `EtaleSliceFunctor.classifiesCartesianFibration_sliceClassifier`,
@@ -479,7 +479,7 @@ theorem categoricalEquivalences_etaleSliceFunctor_of_isFullyFaithful
   exact (SimplicialMap.isCategoricalEquivalence_iff_categoricalEquivalences _).1
     ((SimplicialMap.isGeometricEquivalence_iff _).2 ⟨hFF, hEssSurj⟩)
 
-/-- **Assertion `(*)` of HTT Theorem 6.3.5.13 (printed pp. 624–625) for EVERY `u`-small shape `K`:**
+/-- **Assertion `(*)` of HTT Theorem 6.3.5.13 (printed pp. 623–624) for EVERY `u`-small shape `K`:**
 under `EtaleSliceFullFaithfulnessHypothesis` (HTT Remark 6.3.5.10, Hub `#4991`), any geometric
 morphism `e : colim(p) ⟶ Y` in `RTop` out of a `u`-small colimit of étale morphisms whose
 composite with every colimit leg `p(k) ⟶ colim(p) ⟶ Y` is étale is itself étale. -/

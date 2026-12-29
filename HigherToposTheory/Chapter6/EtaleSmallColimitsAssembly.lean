@@ -41,7 +41,7 @@ This module connects the full `RTop^ét` colimit chain:
    - `etaleCoequalizerLeg_of_inputs` and `range_coequalizerCone_le_rTopEt_of_inputs` conclude that
      every coequalizer cone in `RTop` of a parallel pair in `RTop^ét` factors completely through
      `RTop^ét`, modulo `(EtaleSheafInputs, EtaleGroupoidRealizationEtale)`.
-3. **Assertion `(*)` (étale colimit detection, HTT p. 624) & coequalizer creation/preservation:**
+3. **Assertion `(*)` (étale colimit detection, HTT pp. 623–624) & coequalizer creation/preservation:**
    - `EtaleColimitEdgeDetection` isolates assertion `(*)` of HTT Theorem 6.3.5.13;
    - `exists_isCoequalizerDiagram_rTopEt`, `admitsCoequalizers_rTopEt`, and
      `preservesCoequalizers_rTopEt_ι` create and preserve coequalizers in `RTop^ét`.
@@ -983,7 +983,7 @@ theorem range_coequalizerCone_le_rTopEt_of_inputs
 
 /-! ### Section 3: Assertion `(*)` (étale colimit detection) and coequalizer creation/preservation -/
 
-/-- **Assertion `(*)` of HTT Theorem 6.3.5.13 (printed p. 624) for a shape `K`:**
+/-- **Assertion `(*)` of HTT Theorem 6.3.5.13 (printed pp. 623–624) for a shape `K`:**
 for any diagram `p : K ⟶ RTop^ét` and colimit cone `q₀` of `p ≫ rTopEt.ι` in `RTop`, any edge
 `e : colim p ⟶ y` in `RTop` lies in `RTop^ét` whenever its composite with every colimit leg
 `p(k) ⟶ colim p ⟶ y` lies in `RTop^ét`. -/
