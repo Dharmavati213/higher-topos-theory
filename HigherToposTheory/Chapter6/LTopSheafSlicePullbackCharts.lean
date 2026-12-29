@@ -86,11 +86,15 @@ import all HigherToposTheory.Chapter6.UniversalColimits
 This module implements the complete bridge from full faithfulness of the lifted étale slice functor
 `EtaleSliceFunctor.etaleSliceFunctor hX : U(X)ᵒᵖ ⟶ (LTop^ét)_{X/}` (HTT Remark 6.3.5.10 / `#4991`)
 to the slice pullback colimit chart condition `HasSlicePullbackColimitCharts.{u}` on every
-colimit-cone generator `g ∈ lTopSheafGenerators.{u}`, and hence to HTT Lemma 6.3.5.21 and
-Proposition 6.3.5.24.
+colimit-cone generator `g ∈ lTopSheafGenerators.{u}`, and hence to HTT Lemma 6.3.5.21. This supplies the restriction
+hypothesis used in Remark 6.3.5.24. The application to a universal colimit leg is separate.
+
+This argument uses accessible localization and jointly conservative restriction functors.
+The printed proof on pp. 628–629 instead uses sections and Proposition 5.4.7.11.
+The comparison of sections discussed on Hub #3665 is not used here.
 
 Architecture attributed to `@Yonoha` in
-`https://github.com/higher-category-formalization/higher-topos-theory/issues/3665#issuecomment-8164999272`:
+`https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3665#issuecomment-8164999272`:
 1. **Piece A (Small-model change of site):** Factor the étale slice functor into a small model
    `rTopSmallModel.{u}` as a fully faithful map followed by an overcategory right fibration, and
    prove that `printedYonedaChangeOfSite` is a Cartesian transformation.
@@ -9763,7 +9767,7 @@ private theorem relCorr_decompose_square_section
   exact ⟨u11_u1, u10_u0, u01_v0, u00_u0, α_v1, α_u1, α_u0, α_v0, α_dg,
     hα_v1, hα_u1, hα_u0, hα_v0, hα_dg⟩
 
-/-- **Lemma B-2 (HTT Proposition 6.3.5.10 + Corollary 6.3.5.15)**.
+/-- **Lemma B-2 (slice base change, HTT Remark 6.3.5.8)**.
 For any geometric morphism `f : W ⟶ Z` and any edge `e₀ : Δ[1] ⟶ Z` whose target
 `edgeVertex e₀ 1` is final in `Z`, the square
 `(opEdgeMap (U e₀) ⊗ₘ 𝟙 Δ[1]) ≫ (etaleSliceComparison f).h : Δ[1] ⊗ Δ[1] ⟶ LTop.{u}`
