@@ -28,8 +28,10 @@ Partial progress toward
 (April 9, 2017, printed pp. 623–626): the unconditional `(b′) → (b″)` reduction of
 coequalizers of parallel pairs in `RTop^ét` to geometric realizations of simplicial
 objects in `RTop^ét`, together with the reduction from `(b″)` to étale groupoid
-realizations given a groupoid-resolution witness (HTT Lemma 6.3.5.15) and the
-étale terminal-shift Cartesian structure for groupoid objects in `RTop^ét`.
+realizations given the augmented `RTop` comparison data consumed from a groupoid
+resolution (`EtaleGroupoidResolution`, distinct from the full `RTop^ét`-valued
+simplicial transformation of printed HTT Lemma 6.3.5.15) and the étale terminal-shift
+Cartesian structure for groupoid objects in `RTop^ét`.
 
 ## Scope and remaining open steps
 
@@ -52,15 +54,20 @@ This module does **not** prove the full HTT Theorem 6.3.5.13 (row `6.3.5.13` rem
 4. `EtaleGroupoidResolution`, `etaleRealizationLeg_iff_of_etaleGroupoidResolution`,
    and `etaleCoequalizerLeg_of_etaleGroupoidRealizations`: reduction of `(b″)` (and
    hence `(b′)`) to geometric realizations of étale groupoid objects in `RTop` given
-   the resolution data of HTT Lemma 6.3.5.15.
+   the minimal augmented `RTop` comparison data consumed by the reduction (with the
+   realization witness `hV : IsGeometricRealization (X ≫ rTopEt.ι) V` supplied
+   separately by the caller rather than inside `EtaleGroupoidResolution`).
 5. `terminalShift_rTopEt_realizes` and `isCartesianTransformation_terminalShift_rTopEt`:
    the terminal shift of a simplicial object of `RTop^ét` lies in `RTop^ét`, realizes
    to `X₀`, and for a groupoid object gives a Cartesian transformation in `RTop` with
    étale component edges `bₙ : X_{n+1} → Xₙ`.
 
-Still open for full Theorem 6.3.5.13: constructing the étale groupoid resolution
-(HTT Lemma 6.3.5.15), proving the groupoid case of `(b″)`, and establishing global
-`(*)` / full step `(b)` and arbitrary small colimits in `RTop^ét`.
+Still open for full Theorem 6.3.5.13: constructing the printed `RTop^ét`-valued étale
+groupoid resolution of HTT Lemma 6.3.5.15 and its induced augmented `RTop` comparison
+(tracked separately under Hub `#5401`,
+https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5401),
+proving the groupoid case of `(b″)`, and establishing global `(*)` / full step `(b)`
+and arbitrary small colimits in `RTop^ét`.
 
 ## Attribution
 
@@ -1351,12 +1358,29 @@ theorem etaleCoequalizerLeg_of_etaleRealizationLeg
 
 /-! ### 6. Reduction to étale groupoid realizations and terminal-shift structure -/
 
-/-- A groupoid-resolution witness for a simplicial object `X` of `RTop^ét` and its geometric
-realization `V` in `RTop`, recording the exact conclusion of HTT Lemma 6.3.5.15:
-a simplicial object `X'` of `RTop^ét` which is a groupoid object in `RTop` (`isGroupoid`),
-its geometric realization `V'` in `RTop` (`isRealization`), and a morphism `V ⟶ V'` of
-augmented simplicial objects in `RTop` inducing equivalences on degree `0` (`isIso_degreeZero`)
-and on geometric realizations (`isIso_augmentation`). -/
+/-- The minimal augmented `RTop` comparison data consumed from a groupoid resolution to
+transfer étaleness between the zeroth legs of `V` and `realization`.
+
+Specifically, given parameters `X` (a simplicial object in `RTop^ét`) and `V` (an augmented
+simplicial object in `RTop`), this structure stores a simplicial object `target` of `RTop^ét`
+which is a groupoid object in `RTop` (`isGroupoid`), a geometric realization `realization` of
+`target` in `RTop` (`isRealization`), and a morphism `comparison : V ⟶ realization` of
+augmented simplicial objects in `RTop` whose degree-`0` component (`isIso_degreeZero`) and
+augmentation component (`isIso_augmentation`) are equivalences in `RTop`.
+
+**Difference from printed HTT Lemma 6.3.5.15 (April 9, 2017, printed p. 625):**
+* In print, Lemma 6.3.5.15 produces a transformation `X• ⟶ X'•` of simplicial objects in
+  `RTop^ét`, whereas `comparison` here lives in augmented simplicial objects of `RTop`
+  (`augmentedSimplicialObjectCategory rTop`).
+* The fields of `EtaleGroupoidResolution X V` do **not** tie `V` to `X`. The caller supplies
+  that geometric-realization relation separately via `hV : IsGeometricRealization (X ≫ rTopEt.ι) V`
+  (for example, in the hypothesis `hRes` of `etaleCoequalizerLeg_of_etaleGroupoidRealizations`);
+  having `comparison` with equivalences at degree `0` and the augmentation vertex already
+  suffices to transfer étaleness between the zeroth legs of `V` and `realization`.
+* Constructing the printed `RTop^ét`-valued transformation `X• ⟶ X'•` of HTT Lemma 6.3.5.15
+  and the induced augmented comparison `V ⟶ realization` in `RTop` from `hV` and
+  `isRealization` is left to a future construction tracked separately under Hub `#5401`
+  (https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5401). -/
 structure EtaleGroupoidResolution
     (X : SimplicialObjectIn (rTopEt.{u} : SSet.{u + 2}))
     (V : AugmentedSimplicialObjectIn (rTop.{u} : SSet.{u + 2})) where
@@ -1364,24 +1388,28 @@ structure EtaleGroupoidResolution
   target : SimplicialObjectIn (rTopEt.{u} : SSet.{u + 2})
   /-- The geometric realization of `target` in `RTop`. -/
   realization : AugmentedSimplicialObjectIn (rTop.{u} : SSet.{u + 2})
-  /-- Clause (2) of HTT Lemma 6.3.5.15: `target` is a groupoid object in `RTop`. -/
+  /-- Groupoid condition on `target` in `RTop` (corresponding to clause (2) of printed
+  HTT Lemma 6.3.5.15). -/
   isGroupoid : IsGroupoidObject (target ≫ rTopEt.{u}.ι)
   /-- `realization` exhibits the geometric realization of `target` in `RTop`. -/
   isRealization : IsGeometricRealization (target ≫ rTopEt.{u}.ι) realization
-  /-- The comparison morphism `V ⟶ realization` of augmented simplicial objects in `RTop`. -/
+  /-- The comparison morphism `V ⟶ realization` in augmented simplicial objects of `RTop`. -/
   comparison : (Δ[1] : SSet.{u + 2}) ⟶ augmentedSimplicialObjectCategory (rTop.{u} : SSet.{u + 2})
   /-- Source endpoint of `comparison` is `V`. -/
   src_eq : stdSimplex.δ (1 : Fin 2) ≫ comparison = SSet.const (functionSpaceVertexEquiv _ _ V)
   /-- Target endpoint of `comparison` is `realization`. -/
   tgt_eq : stdSimplex.δ (0 : Fin 2) ≫ comparison =
     SSet.const (functionSpaceVertexEquiv _ _ realization)
-  /-- Clause (1) of HTT Lemma 6.3.5.15: the induced map `X₀ ⟶ X'₀` is an equivalence in `RTop`. -/
+  /-- Equivalence on degree `0` induced by `comparison` in `RTop` (corresponding to clause (1)
+  of printed HTT Lemma 6.3.5.15 once `V` is linked to `X` by a separate witness `hV`). -/
   isIso_degreeZero :
     IsIso (homMk (Edge.mk' (SSet.yonedaEquiv
       (comparison ≫ PointwiseIsomorphisms.evaluation
         augmentedSimplicialObjectIndex.{u + 2} (rTop.{u} : SSet.{u + 2})
         (augmentedOrdinaryVertex.{u} 0)))))
-  /-- Clause (3) of HTT Lemma 6.3.5.15: the induced map `|X•| ⟶ |X'•|` is an equivalence in `RTop`. -/
+  /-- Equivalence at the augmentation vertex induced by `comparison` in `RTop` (corresponding
+  to clause (3) of printed HTT Lemma 6.3.5.15 once `V` is linked to `X` by a separate
+  witness `hV`). -/
   isIso_augmentation :
     IsIso (homMk (Edge.mk' (SSet.yonedaEquiv
       (comparison ≫ PointwiseIsomorphisms.evaluation
@@ -1478,13 +1506,25 @@ theorem etaleRealizationLeg_iff_of_etaleGroupoidResolution
 coequalizers to étale groupoid realizations.**
 
 Assuming:
-1. `hRes` (HTT Lemma 6.3.5.15): every geometric realization in `RTop` of a simplicial object
-   of `RTop^ét` admits an `EtaleGroupoidResolution`, and
+1. `hRes`: for every simplicial object `X` of `RTop^ét` and augmented simplicial object `V`
+   of `RTop` together with a geometric-realization witness
+   `hV : IsGeometricRealization (X ≫ rTopEt.ι) V` (supplied internally here by
+   `exists_etaleSimplicialResolution_of_coequalizer`), there exists an
+   `EtaleGroupoidResolution X V` providing the augmented `RTop` comparison data consumed
+   by `etaleRealizationLeg_iff_of_etaleGroupoidResolution`, and
 2. `hGpd` (groupoid case of `(b″)`): every geometric realization in `RTop` of a simplicial
    object of `RTop^ét` which is a groupoid object in `RTop` has an étale zeroth leg,
 
 every coequalizer diagram `U : index ⟶ RTop` of an étale parallel pair `Y ⇉ X₀` has an étale
-coequalizer leg `X₀ → X` (assertion `(b′)`). -/
+coequalizer leg `X₀ → X` (assertion `(b′)`).
+
+Note that `hRes` is strictly the `RTop`-augmented comparison interface consumed by this
+reduction, distinct from printed HTT Lemma 6.3.5.15 (April 9, 2017, printed p. 625): a
+future construction (tracked separately under Hub `#5401`,
+https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/5401)
+must construct the printed `RTop^ét`-valued transformation of simplicial objects `X• ⟶ X'•`
+and derive from `hV` and `isRealization` the induced augmented comparison `V ⟶ V'` in
+`RTop` needed to discharge `hRes`. -/
 theorem etaleCoequalizerLeg_of_etaleGroupoidRealizations
     (hRes : ∀ (X : SimplicialObjectIn (rTopEt.{u} : SSet.{u + 2}))
       (V : AugmentedSimplicialObjectIn (rTop.{u} : SSet.{u + 2})),
