@@ -129,25 +129,32 @@ equivalence or Corollary `7.3.4.11` / `7.3.4.12` theorems in any proof term), an
      formal deduction of HTT Corollary 7.3.4.11 from Corollary 7.3.4.12 under
      `TerminalBaseProperConverse`.
 5. **Sharp negative controls (Section 5)**:
-   - `not_isProperGeometricMorphism_sheafGlobalSections_of_not_isSmallKappaContinuous`: any space
-     whose global sections fail to preserve small filtered colimits (such as discrete `ℕ`)
-     unconditionally fails properness of `Γ : Shv(X) ⟶ 𝒮`.
-   - `sierpinskiOpenInclusion_preservesFilteredColimits_not_isProper`: packages the Sierpiński
-     open-inclusion counterexample (`FilteredDiagonalBaseChangeComplete.sierpinskiOpenInclusion`)
-     showing that over a non-terminal base `𝒴`, ordinary filtered-colimit preservation does NOT
-     imply properness (confirming why Remark 7.3.1.5 requires filtered `𝒴`-stacks over arbitrary
-     bases while Remark 7.3.4.13 applies over `𝒮`).
+   - `not_isProperGeometricMorphism_sheafGlobalSections_of_not_isSmallKappaContinuous`: proves the
+     implication that for any small space `X`, failure of `Γ : Shv(X) ⟶ 𝒮` to preserve small
+     filtered colimits refutes properness of `Γ : Shv(X) ⟶ 𝒮` (on discrete `ℕ`, noncompactness
+     is proved in `Examples/CompactSectionsToProperPushforward.lean`, while failure of
+     filtered-colimit preservation is discharged separately by the compactness-necessity theorem
+     in `#2659`).
+   - `sierpinskiOpenInclusion_preservesFilteredColimits_not_isProper`: unconditionally packages
+     the Sierpiński open-inclusion counterexample
+     (`FilteredDiagonalBaseChangeComplete.sierpinskiOpenInclusion`) showing that over a
+     non-terminal base `𝒴`, ordinary filtered-colimit preservation does NOT imply properness
+     (confirming why Remark 7.3.1.5 requires filtered `𝒴`-stacks over arbitrary bases while
+     Remark 7.3.4.13 applies over `𝒮`).
 
 ## Scope Note
 
 Together with `Chapter7/GeometricCompactGlobalSections` (Hub `#5353` / PR `#2659`, which proves
-the first sentence of Remark 7.3.4.13 geometrically without `K`-sheaves), this module completes
-the unconditional point and enough-points global-sections base-change deduction from Corollary
-7.3.4.12 and isolates the exact remaining input for an unconditional `K`-sheaf-free proof of
-Corollary 7.3.4.11 for non-hypercomplete target topoi without enough points:
-`TerminalBaseProperConverse` (Martini–Wolf, arXiv:2311.08051v3, Theorem A / Proposition 3.3.1,
-tracked under HTT Remark 7.3.1.5 / Hub `#3903`). Row `7.3.4.13` in `docs/ledger.csv` therefore
-remains `planned`.
+the first sentence of Remark 7.3.4.13 geometrically without `K`-sheaves), this module establishes
+unconditional global-sections base change from Corollary 7.3.4.12 for every point of every
+∞-topos and for every geometric morphism `f : 𝒴'' ⟶ 𝒴'` whose **domain** `𝒴''` has enough
+points (`HasEnoughPoints 𝒴''` in
+`isLeftAdjointableSquare_sheafGlobalSections_of_hasEnoughPoints_of_filteredColimits`). By contrast,
+the explicit hypothesis `TerminalBaseProperConverse` ranges over **all** geometric morphisms
+`p : 𝒳 ⟶ 𝒮` into spaces (Martini–Wolf, arXiv:2311.08051v3, Theorem A / Proposition 3.3.1,
+tracked under HTT Remark 7.3.1.5 / Hub `#3903`), and the pointwise and enough-points-domain
+results proved in this module do **not** establish `TerminalBaseProperConverse`. Row `7.3.4.13`
+in `docs/ledger.csv` therefore remains `planned`.
 
 ## Attribution
 

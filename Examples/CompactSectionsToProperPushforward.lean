@@ -41,9 +41,11 @@ narrow imports only (no `import HigherToposTheory`, no `import all`, and no dire
      on `ULift.{u + 1} Bool`.
 2. **Non-compact space negative control (`ULift.{u + 1} ℕ`, discrete)**:
    - Proves `¬ CompactSpace (ULift.{u + 1} ℕ)` and instantiates
-     `not_isProperGeometricMorphism_sheafGlobalSections_of_not_isSmallKappaContinuous`, showing
-     that failure of Corollary `7.3.4.12` unconditionally refutes properness of
-     `Γ : Shv(ULift ℕ) ⟶ 𝒮`.
+     `not_isProperGeometricMorphism_sheafGlobalSections_of_not_isSmallKappaContinuous`, giving the
+     implication from failure of Corollary `7.3.4.12` (filtered-colimit preservation) to
+     nonproperness of `Γ : Shv(ULift ℕ) ⟶ 𝒮` (this head does not itself supply the failure of
+     filtered-colimit preservation for discrete `ℕ`, which is discharged separately by the
+     compactness-necessity theorem in `#2659`).
 3. **Unconditional non-terminal-base negative control (`sierpinskiOpenInclusion.{u}`)**:
    - Instantiates `sierpinskiOpenInclusion_preservesFilteredColimits_not_isProper.{u}`, confirming
      that over the non-terminal base `Fun(Δ[1], 𝒮)`, preserving all `u`-small filtered colimits
