@@ -34,6 +34,13 @@ noncomputable section
 variable {X Y : SSet.{u}} {H : Type v} [Category.{w} H] (L : SSet.{u} ⥤ H)
   [L.IsLocalization simplicialGeometricWeakEquivalences]
 
+/-- Every object of the coherent realization C[X] of a simplicial set is the object of a vertex
+of `X`. -/
+theorem coherentRealization_vertex_surjective (X : SSet.{u}) :
+    Function.Surjective (vertex coherentRealization coherentRealizationObjectsIso (X := X)) :=
+  fun a ↦ ⟨coherentRealizationObjectsIso.hom.app X a,
+    ConcreteCategory.congr_hom (coherentRealizationObjectsIso.hom_inv_id_app X) a⟩
+
 namespace SimplicialMap
 
 /-- The H-valued hom condition of Definition 1.2.10.1 for a map of simplicial sets. -/
@@ -49,12 +56,6 @@ theorem isEssentiallySurjective_iff (f : X ⟶ Y) :
       SimplicialFunctor.IsEssentiallySurjective (coherentRealization.map f) :=
   (coherentRealization_isEssentiallySurjective_iff f).symm
 
-private theorem vertex_surjective (X : SSet.{u}) :
-    Function.Surjective (vertex coherentRealization coherentRealizationObjectsIso (X := X)) := by
-  intro a
-  exact ⟨coherentRealizationObjectsIso.hom.app X a,
-    ConcreteCategory.congr_hom (coherentRealizationObjectsIso.hom_inv_id_app X) a⟩
-
 /-- It suffices to test the actual hom maps between the given vertex labels.
 Both endpoint transports are isomorphisms before localization. -/
 theorem isFullyFaithful_iff (f : X ⟶ Y) :
@@ -66,8 +67,8 @@ theorem isFullyFaithful_iff (f : X ⟶ Y) :
   constructor
   · exact fun h x y ↦ h _ _
   · intro h a b
-    obtain ⟨x, rfl⟩ := vertex_surjective X a
-    obtain ⟨y, rfl⟩ := vertex_surjective X b
+    obtain ⟨x, rfl⟩ := coherentRealization_vertex_surjective X a
+    obtain ⟨y, rfl⟩ := coherentRealization_vertex_surjective X b
     exact h x y
 
 end SimplicialMap

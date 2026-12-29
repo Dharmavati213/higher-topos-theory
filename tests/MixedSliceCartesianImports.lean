@@ -1,0 +1,14 @@
+module
+
+import HigherToposTheory.Chapter5.MixedSliceCartesian
+
+open HigherToposTheory.MixedSliceCartesian
+
+#check sourceSlice
+#check isPullback_sourceSlice
+#check sourceSliceIsoMixedSlice
+#check sourceSliceIsoMixedSlice_hom_fst
+#check sourceSliceIsoMixedSlice_hom_snd_fst
+#check edgeTarget
+#check edgeVertex
+#check isCartesianEdge_iff_isFinal_edgeVertex

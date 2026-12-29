@@ -13,7 +13,9 @@ import Mathlib.AlgebraicTopology.SimplicialSet.Presentable
 HTT Example 2.0.0.2 tests trivial Kan fibrations with standard boundaries.
 The left orthogonal of these maps is the class of simplicial
 monomorphisms. Remark 2.0.0.6 gives the resulting factorization and the
-four factorizations associated to the different horn families.
+four factorizations associated to the different horn families. The same
+closure argument for the horn inclusions shows that anodyne extensions
+are monomorphisms (`anodyneExtensions_le_monomorphisms`).
 
 We use Mathlib's small-object argument and its finite-presentability
 theorem for finite simplicial sets. The passage from finite domains to
@@ -48,8 +50,10 @@ theorem trivialKanFibrations_iff {X Y : SSet.{u}} (p : X ⟶ Y) :
 
 attribute [local instance] Cardinal.fact_isRegular_aleph0 Cardinal.orderBotAleph0OrdToType
 
-private theorem smallObjectForFiniteDomains (W : MorphismProperty SSet.{u}) [IsSmall.{u} W]
-    (finiteDomain : ∀ {A B : SSet.{u}} (f : A ⟶ B), W f → A.Finite) :
+/-- A small family of simplicial maps with finite domains admits the small-object
+argument at `ℵ₀`, following Joël Riou's Mathlib argument for the ordinary horns. -/
+theorem hasSmallObjectArgument_of_finite_domains (W : MorphismProperty SSet.{u})
+    [IsSmall.{u} W] (finiteDomain : ∀ {A B : SSet.{u}} (f : A ⟶ B), W f → A.Finite) :
     HasSmallObjectArgument.{u} W := by
   have presentableDomains : IsCardinalForSmallObjectArgument W Cardinal.aleph0.{u} :=
     { preservesColimit {A B X Y} f hf _ _ := by
@@ -60,7 +64,7 @@ private theorem smallObjectForFiniteDomains (W : MorphismProperty SSet.{u}) [IsS
 private theorem smallObjectForBoundaries :
     HasSmallObjectArgument.{u} SSet.modelCategoryQuillen.I.{u} := by
   have : IsSmall.{u} SSet.modelCategoryQuillen.I.{u} := isSmall_ofHoms _
-  apply smallObjectForFiniteDomains
+  apply hasSmallObjectArgument_of_finite_domains
   rintro _ _ _ ⟨n⟩
   infer_instance
 
@@ -77,6 +81,14 @@ theorem trivialKanFibrations_llp_eq_monomorphisms :
   · change monomorphisms _ ≤ SSet.modelCategoryQuillen.I.rlp.llp
     rw [← SSet.rlp_monomorphisms]
     exact le_llp_rlp _
+
+/-- Anodyne extensions are monomorphisms: they are retracts of transfinite composites of cobase
+changes of coproducts of horn inclusions. -/
+theorem anodyneExtensions_le_monomorphisms :
+    SSet.anodyneExtensions.{u} ≤ monomorphisms SSet.{u} := by
+  rw [SSet.anodyneExtensions_eq_retracts_transfiniteCompositions, retracts_le_iff,
+    transfiniteCompositions_le_iff, pushouts_le_iff, coproducts_le_iff]
+  exact SSet.modelCategoryQuillen.J_le_monomorphisms
 
 /-- Cofibration followed by trivial Kan fibration, functorially in the map. -/
 instance hasFunctorialFactorization_mono_trivialKanFibration :
@@ -104,7 +116,7 @@ private theorem selectedHorns_rlp_iff (P : ∀ n : ℕ, Fin (n + 2) → Prop)
 private theorem smallObjectForSelectedHorns (P : ∀ n : ℕ, Fin (n + 2) → Prop) :
     HasSmallObjectArgument.{u} (selectedHorns.{u} P) := by
   have : IsSmall.{u} (selectedHorns.{u} P) := isSmall_ofHoms _
-  apply smallObjectForFiniteDomains
+  apply hasSmallObjectArgument_of_finite_domains
   rintro _ _ _ ⟨⟨n, i, hi⟩⟩
   infer_instance
 

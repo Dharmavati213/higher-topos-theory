@@ -48,6 +48,21 @@ theorem realizedVertex_naturality (f : X ⟶ Y) (x : X _⦋0⦌) :
   have h := ConcreteCategory.congr_hom (NatTrans.congr_app (sSetTopAdj.unit.naturality f) _) x
   exact congrArg TopCat.toSSetObj₀Equiv h.symm
 
+/-- Realization sends a constant simplicial map to the constant map at the realized vertex. -/
+theorem toTop_const_apply (v : Y _⦋0⦌) (p : |X|) :
+    toTop.map (SSet.const v) p = realizedVertex v := by
+  let z := stdSimplex.obj₀Equiv.{u}.symm (0 : Fin 1)
+  let k : (Δ[0] : SSet.{u}) ⟶ Y := SSet.yonedaEquiv.symm v
+  have hk : k = SSet.const v := SSet.yonedaEquiv_symm_zero v
+  have h : (SSet.const z : X ⟶ Δ[0]) ≫ k = SSet.const v := by
+    rw [hk, SSet.comp_const]
+  rw [← h, Functor.map_comp]
+  change toTop.map k (toTop.map (SSet.const z) p) = _
+  rw [Subsingleton.elim (toTop.map (SSet.const z) p) (realizedVertex z), realizedVertex_naturality, hk]
+  congr 1
+  change Y.map (⦋0⦌.const ⦋0⦌ 0).op v = v
+  simp [SimplexCategory.const_eq_id]
+
 private theorem sameComponent (n : ℕ) (a b : (Δ[n] : SSet.{u}) _⦋0⦌) :
     π₀.mk a = π₀.mk b := by
   suffices h : ∀ i : Fin (n + 1), π₀.mk (stdSimplex.obj₀Equiv.{u}.symm 0) =
@@ -62,7 +77,8 @@ private theorem sameComponent (n : ℕ) (a b : (Δ[n] : SSet.{u}) _⦋0⦌) :
 
 variable (X)
 
-private def componentLabel : X ⟶ (Functor.const SimplexCategoryᵒᵖ).obj (π₀ X) where
+/-- The canonical map of a simplicial set to the constant simplicial set of its components. -/
+def componentLabel : X ⟶ (Functor.const SimplexCategoryᵒᵖ).obj (π₀ X) where
   app n := ↾fun σ ↦ π₀.mk (X.map (⦋0⦌.const n.unop 0).op σ)
   naturality := by
     rintro ⟨⟨n⟩⟩ ⟨⟨m⟩⟩ ⟨φ⟩
@@ -73,11 +89,14 @@ private def componentLabel : X ⟶ (Functor.const SimplexCategoryᵒᵖ).obj (π
       ← yonedaEquiv_symm_app_objEquiv_symm, ← mapπ₀_mk, ← mapπ₀_mk]
     exact congrArg _ (sameComponent n _ _)
 
-private def realizedLabel : |X| ⟶ TopCat.discrete.obj (π₀ X) :=
+/-- The continuous map to the discrete set of components, adjoint to the component label. -/
+@[expose]
+def realizedLabel : |X| ⟶ TopCat.discrete.obj (π₀ X) :=
   (sSetTopAdj.homEquiv X _).symm
     (componentLabel X ≫ (TopCat.toSSetIsoConst (TopCat.discrete.obj (π₀ X))).inv)
 
-private theorem realizedLabel_vertex (x : X _⦋0⦌) :
+/-- At a realized vertex, the component label recovers the component of that vertex. -/
+theorem realizedLabel_vertex (x : X _⦋0⦌) :
     realizedLabel X (realizedVertex x) = π₀.mk x := by
   have h := ConcreteCategory.congr_hom
     (NatTrans.congr_app (sSetTopAdj.homEquiv_unit _ _ (realizedLabel X)) (op ⦋0⦌)) x

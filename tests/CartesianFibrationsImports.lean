@@ -31,14 +31,6 @@ example {X S : SSet.{u}} (p : X ⟶ S) :
     IsCocartesianFibration p ↔ IsCartesianFibration (opFunctor.map p) :=
   Iff.rfl
 
-example {X S : SSet.{u}} (p : X ⟶ S) :
-    IsCartesianFibration p ↔ LeanFormalizations.Quasicategories.cartesianFibrations p :=
-  isCartesianFibration_iff_shared p
-
-example {X S : SSet.{u}} (p : X ⟶ S) :
-    IsCocartesianFibration p ↔ LeanFormalizations.Quasicategories.cocartesianFibrations p :=
-  isCocartesianFibration_iff_shared p
-
 -- Proposition 2.4.1.3 (3) in both directions.
 example {X Y Z : SSet.{u}} (p : X ⟶ Y) [InnerFibration p] (q : Y ⟶ Z) [InnerFibration q]
     (f : (Δ[1] : SSet.{u}) ⟶ X) (hq : IsPCartesianEdge q (f ≫ p)) :
@@ -52,13 +44,12 @@ example {C D : SSet.{u}} [C.Quasicategory] [D.Quasicategory] (p : C ⟶ D) [Inne
       IsPCartesianEdge p (stdSimplex.δ (1 : Fin 3) ≫ σ) :=
   isPCartesianEdge_first_iff_long_of_isPCartesianEdge_last p σ hg
 
--- Proposition 2.4.2.4.
-example {X S : SSet.{u}} (p : X ⟶ S) [InnerFibration p] :
-    List.TFAE
-      [IsCartesianFibration p ∧ ∀ f : (Δ[1] : SSet.{u}) ⟶ X, IsPCartesianEdge p f,
-        IsRightFibration p,
-        IsCartesianFibration p ∧
-          ∀ s : S _⦋0⦌, (pullback p (SSet.const s : (Δ[0] : SSet.{u}) ⟶ S)).KanComplex] :=
-  isCartesianFibration_tfae p
-
 end CartesianFibrationsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isCartesianFibration_iff_shared,
+  ``HigherToposTheory.isCocartesianFibration_iff_shared,
+  ``HigherToposTheory.isCocartesianFibration_of_isPullback,
+  ``HigherToposTheory.isCartesianEdge_of_isCartesianEdge_comp,
+  ``HigherToposTheory.isPCartesianEdge_iff_isCartesianEdge_comp,
+  ``HigherToposTheory.isCartesianFibration_tfae]

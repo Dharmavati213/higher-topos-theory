@@ -41,7 +41,9 @@ in the Book, through `toKanHomotopyCategory`.
   needs no Kan hypotheses.
 * [HTT Remark 2.1.3.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=86)
   (printed p. 68), second sentence: when `hS` is a groupoid, in particular when
-  `S` is a Kan complex, every left fibration over `S` is a Kan fibration.
+  `S` is a Kan complex, every left fibration over `S` is a Kan fibration. The
+  first sentence, which deduces Lemma 2.1.3.4 from Proposition 2.1.3.1, is in
+  `HigherToposTheory.Chapter2.LeftFibrationContractibleFibers`.
 -/
 
 public section

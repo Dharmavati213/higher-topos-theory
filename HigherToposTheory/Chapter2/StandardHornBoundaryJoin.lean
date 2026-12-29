@@ -23,6 +23,11 @@ This computes the standard comparison in the right-anodyne branch of
 HTT Lemma 2.1.2.3 (April 9, 2017, printed p. 62, PDF p. 80). The ordinal
 sum keeps the omitted vertex of the horn in the first block.
 
+The same face computation identifies the joined boundaries `∂Δ[m + 1] ⋆ Δ[n]` and
+`Δ[m + 1] ⋆ ∂Δ[n]` with the boundary of `Δ[m + n + 2]` (`standardBoundaryJoin_range_sup` and
+`standardBoundaryJoinArrowIso`), as in the proof of HTT Lemma 4.2.3.3 (printed p. 249,
+PDF p. 267).
+
 Keima Akasaka's companion proofs of
 [ordinal cofaces](https://github.com/higher-category-formalization/lean-formalizations/blob/4b62365a2b2130cb92820c178226c23c0a58192f/LeanFormalizations/Quasicategories/OrdinalJoinCofaces.lean),
 [nonempty unions in joins](https://github.com/higher-category-formalization/lean-formalizations/blob/4b62365a2b2130cb92820c178226c23c0a58192f/LeanFormalizations/Quasicategories/SimplicialJoinSubcomplexUnions.lean)
@@ -347,6 +352,16 @@ private theorem joinRightFaceRange {m n : ℕ} (j : Fin (n + 1)) :
   | zero => exact joinRightFaceRange_zero m j
   | succ n => exact joinRightFaceRange_succ j
 
+/-- Every vertex of the joined simplex lies in the left or in the right block. -/
+private theorem joinVertex_cases {m n : ℕ} (k : Fin (m + n + 3)) :
+    (∃ j : Fin (m + 2), standardHornBoundaryJoinIndex (n := n) j = k) ∨
+      ∃ j : Fin (n + 1), rightOmittedVertex (m := m) j = k := by
+  by_cases h : k.val < m + 2
+  · exact Or.inl ⟨⟨k.val, h⟩, Fin.ext rfl⟩
+  · refine Or.inr ⟨⟨k.val - (m + 2), by have hk := k.isLt; omega⟩, Fin.ext ?_⟩
+    simp only [rightOmittedVertex]
+    omega
+
 private theorem faces_sup {m n : ℕ} (i : Fin (m + 2)) :
     (⨆ j : ({i}ᶜ : Set (Fin (m + 2))), SSet.stdSimplex.face.{u}
         {standardHornBoundaryJoinIndex (n := n) j.val}ᶜ) ⊔
@@ -368,24 +383,27 @@ private theorem faces_sup {m n : ℕ} (i : Fin (m + 2)) :
     rintro ⟨j, hj⟩
     change j ≠ standardHornBoundaryJoinIndex (n := n) i at hj
     change SSet.stdSimplex.face {j}ᶜ ≤ _
-    by_cases h : j.val < m + 2
-    · let k : Fin (m + 2) := ⟨j.val, h⟩
-      have hk : standardHornBoundaryJoinIndex (n := n) k = j := Fin.ext rfl
-      have hki : k ≠ i := by
-        intro he
-        exact hj (by rw [← hk, he])
-      rw [← hk]
+    rcases joinVertex_cases (m := m) (n := n) j with ⟨k, rfl⟩ | ⟨k, rfl⟩
+    · have hki : k ≠ i := fun he ↦ hj (by rw [he])
       exact le_sup_of_le_left (le_iSup
         (fun l : ({i}ᶜ : Set (Fin (m + 2))) ↦
           SSet.stdSimplex.face {standardHornBoundaryJoinIndex (n := n) l.val}ᶜ) ⟨k, hki⟩)
-    · let k : Fin (n + 1) := ⟨j.val - (m + 2), by have hjlt := j.isLt; omega⟩
-      have hk : rightOmittedVertex (m := m) k = j := by
-        apply Fin.ext
-        simp only [rightOmittedVertex, k]
-        omega
-      rw [← hk]
-      exact le_sup_of_le_right (le_iSup
+    · exact le_sup_of_le_right (le_iSup
         (fun l : Fin (n + 1) ↦ SSet.stdSimplex.face {rightOmittedVertex (m := m) l}ᶜ) k)
+
+/-- The faces omitting a vertex of either block cover the boundary of the joined simplex. -/
+private theorem boundaryFaces_sup (m n : ℕ) :
+    (⨆ j : Fin (m + 2), SSet.stdSimplex.face.{u} {standardHornBoundaryJoinIndex (n := n) j}ᶜ) ⊔
+      (⨆ j : Fin (n + 1), SSet.stdSimplex.face {rightOmittedVertex (m := m) j}ᶜ) =
+      SSet.boundary (m + n + 2) := by
+  rw [SSet.boundary_eq_iSup]
+  refine le_antisymm (sup_le (iSup_le fun j ↦ le_iSup (fun k ↦ SSet.stdSimplex.face {k}ᶜ) _)
+    (iSup_le fun j ↦ le_iSup (fun k ↦ SSet.stdSimplex.face {k}ᶜ) _)) (iSup_le fun k ↦ ?_)
+  rcases joinVertex_cases (m := m) (n := n) k with ⟨j, rfl⟩ | ⟨j, rfl⟩
+  · exact le_sup_of_le_left (le_iSup
+      (fun l : Fin (m + 2) ↦ SSet.stdSimplex.face {standardHornBoundaryJoinIndex (n := n) l}ᶜ) j)
+  · exact le_sup_of_le_right (le_iSup
+      (fun l : Fin (n + 1) ↦ SSet.stdSimplex.face {rightOmittedVertex (m := m) l}ᶜ) j)
 
 /-- The joined horn and boundary images form the horn omitting the same left vertex. -/
 theorem standardHornBoundaryJoin_range_sup {m n : ℕ} (i : Fin (m + 2)) :
@@ -405,6 +423,21 @@ theorem standardHornBoundaryJoin_range_sup {m n : ℕ} (i : Fin (m + 2)) :
   simp only [← SSet.Subcomplex.range_comp, joinLeftFaceRange, joinRightFaceRange]
   exact faces_sup i
 
+/-- The joined boundary images form the boundary of the joined simplex. -/
+theorem standardBoundaryJoin_range_sup (m n : ℕ) :
+    SSet.Subcomplex.range
+        (simplicialJoinBifunctor.map ((SSet.boundary (m + 1)).ι ×ₘ 𝟙 (Δ[n] : SSet.{u})) ≫
+          (standardHornBoundaryJoinIso m n).hom) ⊔
+      SSet.Subcomplex.range
+        (simplicialJoinBifunctor.map (𝟙 (Δ[m + 1] : SSet.{u}) ×ₘ (SSet.boundary n).ι) ≫
+          (standardHornBoundaryJoinIso m n).hom) =
+      SSet.boundary (m + n + 2) := by
+  rw [SSet.Subcomplex.range_comp, SSet.boundary_eq_iSup (m + 1), simplicialJoin_range_iSup_left,
+    SSet.Subcomplex.image_iSup, SSet.Subcomplex.range_comp, SSet.boundary_eq_iSup n,
+    simplicialJoin_range_iSup_right, SSet.Subcomplex.image_iSup]
+  simp only [← SSet.Subcomplex.range_comp, joinLeftFaceRange, joinRightFaceRange]
+  exact boundaryFaces_sup m n
+
 /-- The free edge in the join with a standard simplex is the first edge. -/
 theorem standardHornBoundaryJoinIso_firstEdge (n : ℕ) :
     simplicialJoinInl (Δ[1] : SSet.{u}) Δ[n] ≫ (standardHornBoundaryJoinIso 0 n).hom =
@@ -419,21 +452,37 @@ theorem standardHornBoundaryJoinIso_firstEdge (n : ℕ) :
   rw [joinLeftCofaceOrdinalIso_val, inl_val]
   fin_cases i <;> rfl
 
-/-- The standard joined pushout comparison is isomorphic as an arrow to the actual horn inclusion. -/
-noncomputable def standardHornBoundaryJoinArrowIso {m n : ℕ} (i : Fin (m + 2))
-    {Q : SSet.{u}} {s : simplicialJoin (Λ[m + 1, i] : SSet) Δ[n] ⟶ Q}
-    {t : simplicialJoin (Δ[m + 1] : SSet) ∂Δ[n] ⟶ Q}
-    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 (Λ[m + 1, i] : SSet) ×ₘ (SSet.boundary n).ι))
-      (simplicialJoinBifunctor.map ((SSet.horn (m + 1) i).ι ×ₘ 𝟙 (∂Δ[n] : SSet))) s t)
-    {v : Q ⟶ simplicialJoin (Δ[m + 1] : SSet.{u}) Δ[n]}
-    (hs : s ≫ v = simplicialJoinBifunctor.map ((SSet.horn (m + 1) i).ι ×ₘ 𝟙 Δ[n]))
-    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 Δ[m + 1] ×ₘ (SSet.boundary n).ι)) :
-    { e : Arrow.mk v ≅ Arrow.mk (SSet.horn (m + n + 2) (standardHornBoundaryJoinIndex (n := n) i)).ι //
-      e.hom.right = (standardHornBoundaryJoinIso m n).hom } := by
-  let k := (SSet.horn.{u} (m + 1) i).ι
-  let j := (SSet.boundary.{u} n).ι
-  let a := simplicialJoinBifunctor.map (k ×ₘ 𝟙 (Δ[n] : SSet.{u}))
-  let b := simplicialJoinBifunctor.map (𝟙 (Δ[m + 1] : SSet.{u}) ×ₘ j)
+/-- The join comparison sends vertex `0` of the left factor to vertex `0`. -/
+theorem standardHornBoundaryJoinIso_inl_zero (m n : ℕ) :
+    (standardHornBoundaryJoinIso m n).hom.app (op ⦋0⦌)
+      ((simplicialJoinInl (Δ[m + 1] : SSet.{u}) Δ[n]).app (op ⦋0⦌)
+        (SSet.stdSimplex.obj₀Equiv.symm 0)) = SSet.stdSimplex.obj₀Equiv.symm 0 := by
+  change (simplicialJoinInl _ _ ≫ (standardHornBoundaryJoinIso m n).hom).app _ _ = _
+  simp only [standardHornBoundaryJoinIso, Iso.trans_hom, CategoryTheory.Functor.mapIso_hom,
+    ← Category.assoc, simplicialJoinStdIso_inl, ← CategoryTheory.Functor.map_comp]
+  apply SSet.stdSimplex.ext
+  intro i
+  apply Fin.ext
+  change ((joinLeftCofaceOrdinalIso m n).hom.toOrderHom ((inl' ⦋m + 1⦌ ⦋n⦌).toOrderHom 0)).val = 0
+  rw [joinLeftCofaceOrdinalIso_val, inl_val]
+  rfl
+
+/-- A pushout comparison for two joined monomorphisms is isomorphic as an arrow to the
+inclusion of the union of their joined images, transported along an isomorphism of the
+ambient join. -/
+private noncomputable def joinArrowIsoOfRangeSup {A B X Y Z : SSet.{u}} (k : A ⟶ X) (j : B ⟶ Y)
+    [Mono k] [Mono j] (S : simplicialJoin X Y ≅ Z) {T : Z.Subcomplex}
+    (hT : SSet.Subcomplex.range (simplicialJoinBifunctor.map (k ×ₘ 𝟙 Y) ≫ S.hom) ⊔
+      SSet.Subcomplex.range (simplicialJoinBifunctor.map (𝟙 X ×ₘ j) ≫ S.hom) = T)
+    {Q : SSet.{u}} {s : simplicialJoin A Y ⟶ Q} {t : simplicialJoin X B ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 A ×ₘ j))
+      (simplicialJoinBifunctor.map (k ×ₘ 𝟙 B)) s t)
+    {v : Q ⟶ simplicialJoin X Y}
+    (hs : s ≫ v = simplicialJoinBifunctor.map (k ×ₘ 𝟙 Y))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 X ×ₘ j)) :
+    { e : Arrow.mk v ≅ Arrow.mk T.ι // e.hom.right = S.hom } := by
+  let a := simplicialJoinBifunctor.map (k ×ₘ 𝟙 Y)
+  let b := simplicialJoinBifunctor.map (𝟙 X ×ₘ j)
   let W := SSet.Subcomplex.range a ⊔ SSet.Subcomplex.range b
   have pW : IsPushout _ _ (W.lift a le_sup_left) (W.lift b le_sup_right) :=
     simplicialJoin_isPushout k j rfl
@@ -444,23 +493,49 @@ noncomputable def standardHornBoundaryJoinArrowIso {m n : ℕ} (i : Fin (m + 2))
       exact hs.symm
     · rw [← Category.assoc, IsPushout.inr_isoIsPushout_hom _ _ po pW, SSet.Subcomplex.lift_ι]
       exact ht.symm
-  let S := standardHornBoundaryJoinIso.{u} m n
-  have hG : GaloisConnection (fun T ↦ SSet.Subcomplex.image T S.hom)
-      (fun T ↦ SSet.Subcomplex.preimage T S.hom) :=
-    fun T U ↦ SSet.Subcomplex.image_le_iff T S.hom U
-  have hr : SSet.Subcomplex.range (v ≫ S.hom) =
-      SSet.horn (m + n + 2) (standardHornBoundaryJoinIndex (n := n) i) := by
+  have hG : GaloisConnection (fun U ↦ SSet.Subcomplex.image U S.hom)
+      (fun U ↦ SSet.Subcomplex.preimage U S.hom) :=
+    fun U V ↦ SSet.Subcomplex.image_le_iff U S.hom V
+  have hr : SSet.Subcomplex.range (v ≫ S.hom) = T := by
     rw [← h, Category.assoc, range_isoHom_comp, ← SSet.Subcomplex.image_eq_range]
     change (SSet.Subcomplex.range a ⊔ SSet.Subcomplex.range b).image S.hom = _
     rw [hG.l_sup, ← SSet.Subcomplex.range_comp, ← SSet.Subcomplex.range_comp]
-    exact standardHornBoundaryJoin_range_sup i
+    exact hT
   let : Mono v := mono_of_isPushout_join k j po hs ht
   let eRange := asIso (SSet.Subcomplex.toRange (v ≫ S.hom)) ≪≫ SSet.Subcomplex.eqToIso hr
   refine ⟨Arrow.isoMk eRange S ?_, rfl⟩
-  change eRange.hom ≫ (SSet.horn (m + n + 2) (standardHornBoundaryJoinIndex (n := n) i)).ι =
-    v ≫ S.hom
+  change eRange.hom ≫ T.ι = v ≫ S.hom
   rw [Iso.trans_hom, asIso_hom, SSet.Subcomplex.eqToIso_hom, Category.assoc,
     SSet.Subcomplex.homOfLE_ι, SSet.Subcomplex.toRange_ι]
+
+/-- The standard joined pushout comparison is isomorphic as an arrow to the actual horn inclusion. -/
+noncomputable def standardHornBoundaryJoinArrowIso {m n : ℕ} (i : Fin (m + 2))
+    {Q : SSet.{u}} {s : simplicialJoin (Λ[m + 1, i] : SSet) Δ[n] ⟶ Q}
+    {t : simplicialJoin (Δ[m + 1] : SSet) ∂Δ[n] ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 (Λ[m + 1, i] : SSet) ×ₘ (SSet.boundary n).ι))
+      (simplicialJoinBifunctor.map ((SSet.horn (m + 1) i).ι ×ₘ 𝟙 (∂Δ[n] : SSet))) s t)
+    {v : Q ⟶ simplicialJoin (Δ[m + 1] : SSet.{u}) Δ[n]}
+    (hs : s ≫ v = simplicialJoinBifunctor.map ((SSet.horn (m + 1) i).ι ×ₘ 𝟙 Δ[n]))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 Δ[m + 1] ×ₘ (SSet.boundary n).ι)) :
+    { e : Arrow.mk v ≅ Arrow.mk (SSet.horn (m + n + 2) (standardHornBoundaryJoinIndex (n := n) i)).ι //
+      e.hom.right = (standardHornBoundaryJoinIso m n).hom } :=
+  joinArrowIsoOfRangeSup (SSet.horn (m + 1) i).ι (SSet.boundary n).ι
+    (standardHornBoundaryJoinIso m n) (standardHornBoundaryJoin_range_sup i) po hs ht
+
+/-- The joined boundaries' pushout comparison is isomorphic as an arrow to the boundary
+inclusion of the joined simplex. -/
+noncomputable def standardBoundaryJoinArrowIso {m n : ℕ}
+    {Q : SSet.{u}} {s : simplicialJoin (∂Δ[m + 1] : SSet) Δ[n] ⟶ Q}
+    {t : simplicialJoin (Δ[m + 1] : SSet) ∂Δ[n] ⟶ Q}
+    (po : IsPushout (simplicialJoinBifunctor.map (𝟙 (∂Δ[m + 1] : SSet) ×ₘ (SSet.boundary n).ι))
+      (simplicialJoinBifunctor.map ((SSet.boundary (m + 1)).ι ×ₘ 𝟙 (∂Δ[n] : SSet))) s t)
+    {v : Q ⟶ simplicialJoin (Δ[m + 1] : SSet.{u}) Δ[n]}
+    (hs : s ≫ v = simplicialJoinBifunctor.map ((SSet.boundary (m + 1)).ι ×ₘ 𝟙 Δ[n]))
+    (ht : t ≫ v = simplicialJoinBifunctor.map (𝟙 Δ[m + 1] ×ₘ (SSet.boundary n).ι)) :
+    { e : Arrow.mk v ≅ Arrow.mk (SSet.boundary (m + n + 2)).ι //
+      e.hom.right = (standardHornBoundaryJoinIso m n).hom } :=
+  joinArrowIsoOfRangeSup (SSet.boundary (m + 1)).ι (SSet.boundary n).ι
+    (standardHornBoundaryJoinIso m n) (standardBoundaryJoin_range_sup m n) po hs ht
 
 /-- In the standard right-horn case the comparison from the actual joined
 pushout is inner anodyne, including when the boundary has dimension zero. -/

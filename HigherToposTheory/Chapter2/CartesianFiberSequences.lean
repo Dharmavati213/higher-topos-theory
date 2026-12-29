@@ -402,6 +402,22 @@ theorem simplicialOvercategoryFiberHomEquiv_restrict {A : SSet.{u}} {p : K ⟶ C
   rw [Category.assoc, simplicialOvercategoryFiberRestrict_fst, ← Category.assoc,
     simplicialOvercategoryHomEquiv_restrict]
 
+/-- Two successive restrictions on strict cone fibers restrict along the composite diagram map. -/
+theorem simplicialOvercategoryFiberRestrict_comp
+    {A B D C : SSet.{u}} {pD : D ⟶ C} {pB : B ⟶ C} {pA : A ⟶ C}
+    (i : A ⟶ B) (j : B ⟶ D) (hj : j ≫ pD = pB) (hi : i ≫ pB = pA)
+    (x : (Δ[0] : SSet.{u}) ⟶ C) :
+    simplicialOvercategoryFiberRestrict j hj x ≫ simplicialOvercategoryFiberRestrict i hi x =
+      simplicialOvercategoryFiberRestrict (i ≫ j) (by rw [Category.assoc, hj, hi]) x := by
+  apply (simplicialOvercategoryFiberHomEquiv pA x _).injective
+  apply Subtype.ext
+  rw [simplicialOvercategoryFiberHomEquiv_restrict,
+    ← Category.id_comp (simplicialOvercategoryFiberRestrict j hj x),
+    simplicialOvercategoryFiberHomEquiv_restrict,
+    ← Category.id_comp (simplicialOvercategoryFiberRestrict (i ≫ j) _ x),
+    simplicialOvercategoryFiberHomEquiv_restrict, ← Category.assoc,
+    ← CategoryTheory.Functor.map_comp, prod_comp, Category.id_comp]
+
 /-- Strict overcategory fibers for equal diagrams and equal vertices. -/
 def simplicialOvercategoryFiberCongr {r r' : K ⟶ C} {z z' : (Δ[0] : SSet.{u}) ⟶ C}
     (hr : r = r') (hz : z = z') :
@@ -419,13 +435,6 @@ theorem simplicialOvercategoryFiberHomEquiv_congr_hom {r r' : K ⟶ C}
   subst hr hz
   simp [simplicialOvercategoryFiberCongr]
 
-/-- The join extension of a probe of a Book right mapping space is that of the strict
-fiber it is defined as. -/
-theorem rightMappingSpaceHomEquiv_val {x y : C _⦋0⦌} (f : T ⟶ rightMappingSpace x y) :
-    (rightMappingSpaceHomEquiv T x y f).val =
-      (simplicialOvercategoryFiberHomEquiv (SSet.const y) (SSet.const x) T f).val := by
-  simp only [rightMappingSpaceHomEquiv, Equiv.trans_apply]
-  rfl
 
 end Probes
 

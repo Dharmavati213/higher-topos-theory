@@ -32,7 +32,9 @@ The proof of [HTT Proposition 2.2.4.1, printed p. 88](https://www.math.ias.edu/~
 factors the comparison `f = f″ ∘ f′` through the straightening of `S_{/y} → S` at `x`.
 The second factor `f″` is a geometric weak equivalence, so `f` is one exactly when
 the first factor `f′` is. That first factor is Proposition 2.2.3.15 for the right
-fibration `S_{/y} → S` and remains open.
+fibration `S_{/y} → S`. The Book proves Proposition 2.2.4.1 by another route
+(`HigherToposTheory.Chapter4.NecklaceNormalForm`), and
+`HigherToposTheory.Chapter4.RightMappingComparisonConsequences` deduces `f′` from it.
 
 [HTT Corollary 1.2.12.5, p. 45](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=63)
 compares finality with strong finality. For a quasicategory and a vertex `y` at which
@@ -47,7 +49,8 @@ that strongly final vertices are final, assuming the map of Proposition 2.2.4.1 
 geometric weak equivalence for every quasicategory. A strongly final vertex has a right
 anodyne inclusion. Its image in the inner anodyne quasicategory replacement is then right
 anodyne, so strongly final there, and inner anodyne maps induce anodyne maps of coherent
-Homs. Without the hypothesis on Proposition 2.2.4.1 the corollary remains open.
+Homs. `HigherToposTheory.Chapter4.RightMappingComparisonConsequences` discharges the
+hypothesis on Proposition 2.2.4.1 and states both assertions without it.
 -/
 
 public section
@@ -182,7 +185,7 @@ theorem SimplicialMap.isHFinal_iff_isFinal_of_rightMappingComparison (y : S _⦋
   rw [simplicialGeometricWeakEquivalences_realizedHom_toPoint_iff (h x),
     simplicialGeometricWeakEquivalences_toPoint_iff_trivialKanFibrations]
 
-/-- The same comparison with the hypothesis placed on the open first factor `f′` of
+/-- The same comparison with the hypothesis placed on the first factor `f′` of
 Proposition 2.2.4.1, that is, Proposition 2.2.3.15 for `S_{/y} → S` at each vertex. -/
 theorem SimplicialMap.isHFinal_iff_isFinal_of_fiberToStraightening (y : S _⦋0⦌)
     (h : ∀ x : S _⦋0⦌, simplicialGeometricWeakEquivalences
@@ -250,7 +253,7 @@ theorem SimplicialMap.isHFinal_of_isFinal_of_rightMappingComparison {C : SSet.{u
   rw [e, Functor.map_comp]
   infer_instance
 
-/-- The previous result with the hypothesis placed on the open first factor `f′` of
+/-- The previous result with the hypothesis placed on the first factor `f′` of
 Proposition 2.2.4.1 for every quasicategory. -/
 theorem SimplicialMap.isHFinal_of_isFinal_of_fiberToStraightening {C : SSet.{u}}
     {y : C _⦋0⦌} (hy : IsFinal C y)

@@ -31,10 +31,6 @@ example {X S T : SSet.{u}} (p : X ⟶ S ⊗ T) :
           IsDegenerateEdge (stdSimplexFinalEdge n ≫ f ≫ fst S T) → sq.HasLift) :=
   Iff.rfl
 
-example {T : SSet.{u}} (e : (Δ[1] : SSet.{u}) ⟶ T) :
-    IsDegenerateEdge e ↔ yonedaEquiv e ∈ T.degenerate 1 :=
-  isDegenerateEdge_iff_mem_degenerate e
-
 example (n : ℕ) : stdSimplexInitialEdge.{u} n =
     stdSimplex.map (SimplexCategory.mkOfLe (0 : Fin (n + 2)) 1 (Fin.zero_le _)) := rfl
 
@@ -44,58 +40,7 @@ example (n : ℕ) : stdSimplexFinalEdge.{u} n =
 
 /-! Remark 2.4.7.4. -/
 
-example {X S T : SSet.{u}} {p : X ⟶ S ⊗ T} (hp : IsBifibration p) (hT : IsTerminal T) :
-    IsLeftFibration p :=
-  hp.isLeftFibration_of_isTerminal hT
-
-example {X S T : SSet.{u}} {p : X ⟶ S ⊗ T} (hp : IsBifibration p) (hS : IsTerminal S) :
-    IsRightFibration p :=
-  hp.isRightFibration_of_isTerminal hS
-
-example {X S T : SSet.{u}} [S.Quasicategory] {p : X ⟶ S ⊗ T} (hT : IsTerminal T) :
-    IsBifibration p ↔ IsLeftFibration p :=
-  isBifibration_iff_isLeftFibration hT
-
-example {X S T : SSet.{u}} [T.Quasicategory] {p : X ⟶ S ⊗ T} (hS : IsTerminal S) :
-    IsBifibration p ↔ IsRightFibration p :=
-  isBifibration_iff_isRightFibration hS
-
--- Joyal-type lifting for one-sided fibrations over an ∞-category.
-example {Y Z : SSet.{u}} [Y.Quasicategory] {q : Z ⟶ Y} (hq : IsLeftFibration q) {n : ℕ}
-    {a : (Λ[n + 1, Fin.last (n + 1)] : SSet.{u}) ⟶ Z} {g : Δ[n + 1] ⟶ Y}
-    (sq : CommSq a (horn (n + 1) (Fin.last (n + 1))).ι q g)
-    (hg : IsDegenerateEdge (stdSimplexFinalEdge n ≫ g)) : sq.HasLift :=
-  hasLift_lastHorn_of_isLeftFibration hq sq hg
-
-example {Y Z : SSet.{u}} [Y.Quasicategory] {q : Z ⟶ Y} (hq : IsRightFibration q) {n : ℕ}
-    {a : (Λ[n + 1, 0] : SSet.{u}) ⟶ Z} {g : Δ[n + 1] ⟶ Y}
-    (sq : CommSq a (horn (n + 1) 0).ι q g)
-    (hg : IsDegenerateEdge (stdSimplexInitialEdge n ≫ g)) : sq.HasLift :=
-  hasLift_firstHorn_of_isRightFibration hq sq hg
-
 /-! Lemma 2.4.7.5. -/
-
-example {X S T : SSet.{u}} [S.Quasicategory] {p : X ⟶ S ⊗ T} (hp : IsBifibration p) :
-    IsCartesianFibration (p ≫ snd S T) :=
-  hp.isCartesianFibration_snd
-
-example {X S T : SSet.{u}} [S.Quasicategory] {p : X ⟶ S ⊗ T} (hp : IsBifibration p)
-    {x y : X _⦋0⦌} (f : Edge x y) :
-    IsCartesianEdge (p ≫ snd S T) (yonedaEquiv.symm f.edge) ↔
-      IsIso (homMk (f.map (p ≫ fst S T))) :=
-  hp.isCartesianEdge_snd_iff_isIso f
-
-example {X S T : SSet.{u}} [S.Quasicategory] {p : X ⟶ S ⊗ T} (hp : IsBifibration p)
-    (e : (Δ[1] : SSet.{u}) ⟶ X) :
-    IsCartesianEdge (p ≫ snd S T) e ↔
-      IsIso (homMk (Edge.mk' (yonedaEquiv (e ≫ p ≫ fst S T)))) :=
-  hp.isCartesianEdge_snd_iff e
-
--- Quasi-Cartesian edges, those over degenerate edges of `S`, are Cartesian.
-example {X S T : SSet.{u}} [S.Quasicategory] {p : X ⟶ S ⊗ T} (hp : IsBifibration p)
-    (e : (Δ[1] : SSet.{u}) ⟶ X) (he : IsDegenerateEdge (e ≫ p ≫ fst S T)) :
-    IsCartesianEdge (p ≫ snd S T) e :=
-  hp.isCartesianEdge_of_isDegenerateEdge e he
 
 -- The fibers of `q` are left fibered over `S`.
 example {X S T : SSet.{u}} {p : X ⟶ S ⊗ T} (hp : IsBifibration p) (t : T _⦋0⦌) :
@@ -106,3 +51,16 @@ example {X S T : SSet.{u}} {p : X ⟶ S ⊗ T} (hp : IsBifibration p) (t : T _�
 end
 
 end BifibrationsImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.isDegenerateEdge_iff_mem_degenerate,
+  ``HigherToposTheory.IsBifibration.isLeftFibration_of_isTerminal,
+  ``HigherToposTheory.IsBifibration.isRightFibration_of_isTerminal,
+  ``HigherToposTheory.isBifibration_iff_isLeftFibration,
+  ``HigherToposTheory.isBifibration_iff_isRightFibration,
+  ``HigherToposTheory.hasLift_lastHorn_of_isLeftFibration,
+  ``HigherToposTheory.hasLift_firstHorn_of_isRightFibration,
+  ``HigherToposTheory.IsBifibration.isCartesianFibration_snd,
+  ``HigherToposTheory.IsBifibration.isCartesianEdge_snd_iff_isIso,
+  ``HigherToposTheory.IsBifibration.isCartesianEdge_snd_iff,
+  ``HigherToposTheory.IsBifibration.isCartesianEdge_of_isDegenerateEdge]

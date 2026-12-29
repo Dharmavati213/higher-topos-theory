@@ -14,6 +14,13 @@ the existing topological nerve in a common object and Hom universe. This
 identifies the topological counit in [HTT §2.2, p. 72](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=90)
 and gives the pairwise criterion for
 [Theorem 1.1.5.13](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=43).
+
+It also passes full faithfulness and essential surjectivity (Definition 1.2.10.1) from a map of
+simplicial sets f to the functor |C[f]| of topological categories, one of the passages of
+[HTT Remark 1.2.10.2](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=61). These two
+statements belong next to `SimplicialMap.isCategoricalEquivalence_iff_topological`, but they are
+stated with `topologicalCoherentRealization`, which is defined here, and this module imports
+`HigherToposTheory.Chapter1.GeometricEnrichedComparison`.
 -/
 
 public section
@@ -109,6 +116,26 @@ def cgEnrichmentAdjunction : cgRealizationEnrichmentFunctor.{u} ⊣ cgSingularEn
 /-- Realize the coherent simplicial Hom objects in CG. -/
 abbrev topologicalCoherentRealization : SSet.{u} ⥤ TopologicalCategory.{u, u} :=
   coherentRealization ⋙ cgRealizationEnrichmentFunctor
+
+namespace SimplicialMap
+
+/-- A map of simplicial sets is fully faithful exactly when its realized coherent realization
+|C[f]| is fully faithful as a functor of topological categories (HTT Remark 1.2.10.2). -/
+theorem isFullyFaithful_iff_topological {X Y : SSet.{u}} (f : X ⟶ Y) :
+    IsFullyFaithful f ↔
+      TopologicalCategory.IsFullyFaithful (topologicalCoherentRealization.map f) :=
+  (SimplicialFunctor.cgRealizationEnrichedFunctor_iff (coherentRealization.map f)).1
+
+/-- A map of simplicial sets is essentially surjective exactly when its realized coherent
+realization |C[f]| is essentially surjective as a functor of topological categories
+(HTT Remark 1.2.10.2). -/
+theorem isEssentiallySurjective_iff_topological {X Y : SSet.{u}} (f : X ⟶ Y) :
+    IsEssentiallySurjective f ↔
+      TopologicalCategory.IsEssentiallySurjective (topologicalCoherentRealization.map f) :=
+  (isEssentiallySurjective_iff f).trans
+    (SimplicialFunctor.cgRealizationEnrichedFunctor_iff (coherentRealization.map f)).2
+
+end SimplicialMap
 
 /-- The Book's topological nerve is right adjoint to realized coherent realization.
 Its object and morphism actions are those of the simplicial nerve after singular enrichment. -/

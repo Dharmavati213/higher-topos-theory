@@ -25,7 +25,10 @@ simplicial forms uses the identification of the geometric weak equivalences with
 the maps inverted by Kan replacement. It is proved in
 `HigherToposTheory.Chapter2.HFinalContractibility`, together with the comparison
 with strong finality in Corollary 1.2.12.5 conditional on Proposition 2.2.4.1.
-The two vertices of Δ[1] show that the notion is not symmetric.
+`HigherToposTheory.Chapter4.RightMappingComparisonConsequences` states that
+corollary without the hypothesis (`SimplicialMap.isHFinal_of_isFinal` and
+`SimplicialMap.isHFinal_iff_isFinal`). The two vertices of Δ[1] show that the
+notion is not symmetric.
 -/
 
 public section

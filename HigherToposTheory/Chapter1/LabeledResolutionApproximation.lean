@@ -4,6 +4,7 @@ public import HigherToposTheory.Chapter1.RelativeGridLabels
 public import HigherToposTheory.Chapter1.LabeledResolutionInterpolation
 public import HigherToposTheory.Chapter1.LabeledResolutionBasedSection
 import all HigherToposTheory.Chapter1.LabeledResolutionPositiveFaces
+import all HigherToposTheory.Chapter1.LabeledResolutionPositiveSupport
 import Mathlib.Topology.Connected.TotallyDisconnected
 
 /-!
@@ -122,6 +123,57 @@ private def approximationMap (L : RelativeGridLabels n g) : cubicalGrid.{u} n d 
   app _ := ↾fun x => approximationSimplex L x
   naturality _ _ f := ConcreteCategory.hom_ext _ _ (approximationSimplex_map L f.unop)
 
+private theorem simplexOnRecord_eq_of_realizationPoint {m : ℕ}
+    (l : Labeling ⦋m⦌) (q : positiveLabelIntersection K l.labels)
+    (z : (functor.obj K) _⦋m⦌) (w : StdSimplex ℝ (Fin (m + 1)))
+    (hl : l = z.1) (hq : q.val = realizationPoint z w) :
+    (functor.obj K).map l.projection.op
+      (simplexOnLabels (labelNonempty l) (positiveFaceRecord K (labelNonempty l) q)) = z := by
+  subst l
+  have hp : realizationPoint z w ∈ positiveLabelIntersection K z.1.labels := hq ▸ q.prop
+  have he : q = ⟨realizationPoint z w, hp⟩ := Subtype.ext hq
+  have hid : labelSubsetMap (labelNonempty z.1) (labels_subset_of_realizationPoint hp) = 𝟙 _ := by
+    apply SimplexCategory.Hom.ext
+    apply OrderHom.ext
+    funext i
+    apply (orderedLabels z.1.labels (labelNonempty z.1)).injective
+    apply Subtype.ext
+    exact orderedLabels_subsetMap (labelNonempty z.1) (labels_subset_of_realizationPoint hp) i
+  rw [he, positiveFaceRecord_realizationPoint, hid, op_id, K.map_id]
+  exact simplexOnLabels_projection z (labelNonempty z.1)
+
+private theorem chartPos_boundary_val (v : K _⦋0⦌)
+    (p : GenLoop (Fin d) |functor.obj K| (realizedVertex (vertex v)))
+    (L : RelativeGridLabels n p.val) {m : ℕ} (x : (gridBoundary n d : SSet.{u}) _⦋m⦌)
+    (w : StdSimplex ℝ (Fin (m + 1))) :
+    (chartPos L ((gridBoundary n d).ι.app (op ⦋m⦌) x) w).val = realizedVertex (vertex v) := by
+  apply GenLoop.boundary p
+  rw [← Set.mem_preimage, ← range_realization_gridBoundary]
+  exact ⟨realizationPoint x w, realizationPoint_naturality (gridBoundary n d).ι x w⟩
+
+private theorem approximationMap_boundary (v : K _⦋0⦌)
+    (p : GenLoop (Fin d) |functor.obj K| (realizedVertex (vertex v)))
+    (L : RelativeGridLabels n p.val) :
+    (gridBoundary n d).ι ≫ approximationMap L = SSet.const (vertex v) := by
+  apply NatTrans.ext
+  funext j
+  obtain ⟨⟨m⟩⟩ := j
+  apply ConcreteCategory.hom_ext
+  intro x
+  let y := (gridBoundary n d).ι.app (op ⦋m⦌) x
+  let w : StdSimplex ℝ (Fin (m + 1)) := .single 0
+  let z : (functor.obj K) _⦋m⦌ :=
+    (functor.obj K).map (⦋m⦌.const ⦋0⦌ 0).op (vertex v)
+  change approximationSimplex L y = z
+  have hl : L.label y = z.1 := L.boundary y x.prop
+  have hz : realizationPoint z w = realizedVertex (vertex v) := by
+    dsimp only [z]
+    rw [realizationPoint_map, realizedVertex_realizationPoint]
+    congr 1
+    exact Subsingleton.elim _ _
+  exact simplexOnRecord_eq_of_realizationPoint (L.label y) (chartPos L y w) z w hl
+    ((chartPos_boundary_val v p L x w).trans hz.symm)
+
 private def chartWeights (L : RelativeGridLabels n g) {m : SimplexCategory}
     (x : (cubicalGrid.{u} n d).obj (op m)) (w : StdSimplex ℝ (Fin (m.len + 1))) :
     LabelWeightsOn (L.label x).labels :=
@@ -229,14 +281,10 @@ private theorem realizedApproximationHomotopy_boundary (v : K _⦋0⦌)
   have hy : y ∈ (gridBoundary n d).obj (op ⦋m⦌) := x.prop
   have hlabels : (L.label y).labels = {0} := by rw [L.boundary y hy, Labeling.labels_constant]
   have hS : (L.label y).labels ⊆ ({0} : Finset ℕ) := hlabels.le
-  have hbd : cubicalHomeomorph n d (realizationPoint y w) ∈ Cube.boundary (Fin d) := by
-    change realizationPoint y w ∈ (cubicalHomeomorph n d) ⁻¹' Cube.boundary (Fin d)
-    rw [← range_realization_gridBoundary]
-    exact ⟨realizationPoint x w, realizationPoint_naturality (gridBoundary n d).ι x w⟩
   let zb : positiveLabelIntersection K ({0} : Finset ℕ) :=
     ⟨realizedVertex (vertex v), mem_positiveLabelIntersection_vertex v⟩
   have hpos : chartPos L y w = ⟨zb.val, positiveLabelIntersection_antitone K hS zb.prop⟩ :=
-    Subtype.ext (GenLoop.boundary p _ hbd)
+    Subtype.ext (chartPos_boundary_val v p L x w)
   rw [realizationPoint_naturality, realizedApproximationHomotopy_realizationPoint]
   change positiveInterpolation K _ (chartPos L y w, (chartWeights L y w, t)) = _
   rw [hpos, positiveInterpolation_subset (labelNonempty _) hS zb]
@@ -246,7 +294,9 @@ private theorem exists_labeledRepresentative (v : K _⦋0⦌)
     (p : GenLoop (Fin d) |functor.obj K| (realizedVertex (vertex v))) :
     ∃ (n : ℕ) (a : cubicalGrid.{u} n d ⟶ functor.obj K)
       (r : GenLoop (Fin d) |functor.obj K| (realizedVertex (vertex v))),
-      (∀ z : |cubicalGrid.{u} n d|, toTop.map a z = r (cubicalHomeomorph n d z)) ∧ GenLoop.Homotopic p r := by
+      (gridBoundary n d).ι ≫ a = SSet.const (vertex v) ∧
+        (∀ z : |cubicalGrid.{u} n d|, toTop.map a z = r (cubicalHomeomorph n d z)) ∧
+        GenLoop.Homotopic p r := by
   obtain ⟨n, ⟨L⟩⟩ := exists_relativeGridLabels v d p
   let e := cubicalHomeomorph.{u} n d
   let a := approximationMap L
@@ -259,7 +309,7 @@ private theorem exists_labeledRepresentative (v : K _⦋0⦌)
     ⟨(toTop.map a).hom.comp ⟨e.symm, e.symm.continuous⟩, fun z hz =>
       (realizedApproximationHomotopy_one L (e.symm z)).symm.trans
         (realizedApproximationHomotopy_boundary v p L (e.symm z) (hbd z hz) 1)⟩
-  refine ⟨n, a, r, ?_, ⟨{ toHomotopy := ?_, prop' := ?_ }⟩⟩
+  refine ⟨n, a, r, approximationMap_boundary v p L, ?_, ⟨{ toHomotopy := ?_, prop' := ?_ }⟩⟩
   · intro z
     change toTop.map a z = toTop.map a (e.symm (e z))
     rw [Homeomorph.symm_apply_apply]
@@ -274,25 +324,38 @@ private theorem exists_labeledRepresentative (v : K _⦋0⦌)
     change realizedApproximationHomotopy L (e.symm z, t) = p z
     rw [realizedApproximationHomotopy_boundary v p L _ (hbd z hz), GenLoop.boundary p z hz]
 
+/-- A based cube in a simplicial realization has a finite grid representative
+whose restriction to the whole boundary is the constant simplicial map. -/
+theorem exists_simplicialRepresentative_const_boundary (v : K _⦋0⦌) (d : ℕ)
+    (q : GenLoop (Fin d) |K| (realizedVertex v)) :
+    ∃ (n : ℕ) (a : cubicalGrid.{u} n d ⟶ K) (r : GenLoop (Fin d) |K| (realizedVertex v)),
+      (gridBoundary n d).ι ≫ a = SSet.const v ∧
+        (∀ z : |cubicalGrid.{u} n d|, toTop.map a z = r (cubicalHomeomorph n d z)) ∧
+        GenLoop.Homotopic q r := by
+  obtain ⟨p, hp⟩ := exists_basedCubeLift v q
+  obtain ⟨n, a, r, hboundary, ha, hr⟩ := exists_labeledRepresentative v p
+  let f := toTop.map (counit.app K)
+  let r' : GenLoop (Fin d) |K| (realizedVertex v) :=
+    ⟨f.hom.comp r.val, fun z hz => by
+      change f (r z) = _
+      rw [GenLoop.boundary r z hz, realizedVertex_naturality, counit_vertex]⟩
+  refine ⟨n, a ≫ counit.app K, r', ?_, ?_, ?_⟩
+  · rw [← Category.assoc, hboundary, SSet.const_comp, counit_vertex]
+  · intro z
+    rw [toTop.map_comp_apply]
+    exact congrArg f (ha z)
+  · exact hp.symm.trans (hr.comp_continuousMap f.hom)
+
 /-- Every based cube in an ordinary simplicial realization is homotopic
 relative to its whole boundary to the realization of an actual simplicial
 map from a finite cubical grid. -/
 theorem exists_simplicialRepresentative (v : K _⦋0⦌) (d : ℕ)
     (q : GenLoop (Fin d) |K| (realizedVertex v)) :
     ∃ (n : ℕ) (a : cubicalGrid.{u} n d ⟶ K) (r : GenLoop (Fin d) |K| (realizedVertex v)),
-      (∀ z : |cubicalGrid.{u} n d|, toTop.map a z = r (cubicalHomeomorph n d z)) ∧ GenLoop.Homotopic q r := by
-  obtain ⟨p, hp⟩ := exists_basedCubeLift v q
-  obtain ⟨n, a, r, ha, hr⟩ := exists_labeledRepresentative v p
-  let f := toTop.map (counit.app K)
-  let r' : GenLoop (Fin d) |K| (realizedVertex v) :=
-    ⟨f.hom.comp r.val, fun z hz => by
-      change f (r z) = _
-      rw [GenLoop.boundary r z hz, realizedVertex_naturality, counit_vertex]⟩
-  refine ⟨n, a ≫ counit.app K, r', ?_, ?_⟩
-  · intro z
-    rw [toTop.map_comp_apply]
-    exact congrArg f (ha z)
-  · exact hp.symm.trans (hr.comp_continuousMap f.hom)
+      (∀ z : |cubicalGrid.{u} n d|, toTop.map a z = r (cubicalHomeomorph n d z)) ∧
+        GenLoop.Homotopic q r := by
+  obtain ⟨n, a, r, _, ha, hr⟩ := exists_simplicialRepresentative_const_boundary v d q
+  exact ⟨n, a, r, ha, hr⟩
 
 end
 

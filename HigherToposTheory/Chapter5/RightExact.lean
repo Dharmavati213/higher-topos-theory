@@ -6,6 +6,7 @@ public import HigherToposTheory.Chapter5.Filtered
 public import LeanFormalizations.Quasicategories.FilteredRightFibrationInitialFiber
 public import LeanFormalizations.Quasicategories.KappaFilteredProducts
 public import LeanFormalizations.Quasicategories.KappaLeftExact
+public import LeanFormalizations.Quasicategories.KappaRightExactPointTest
 public import LeanFormalizations.Quasicategories.RightExactInitialVertices
 
 /-!
@@ -13,7 +14,11 @@ public import LeanFormalizations.Quasicategories.RightExactInitialVertices
 
 HTT Definition 5.3.2.1 and Remark 5.3.2.2 (April 9, 2017, printed p. 389,
 [PDF p. 407](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=407)),
-with partial results towards Propositions 5.3.2.4 and 5.3.2.5 and Lemma 5.3.2.7.
+with Proposition 5.3.2.5, partial results towards Proposition 5.3.2.4, and
+Lemma 5.3.2.7 for strongly initial vertices (`IsKappaRightExact.isInitial_image`).
+The printed form of Lemma 5.3.2.7, for initial objects in the sense of the
+dual of Definition 1.2.12.1, is `IsKappaRightExact.isHInitial_image` in the
+leaf module `HigherToposTheory.Chapter5.RightExactHInitial`.
 The Book predicates use the Book right and left fibrations and the Book
 `κ`-filteredness of HTT Definition 5.3.1.7. They are equivalent to the
 [shared predicates](https://github.com/higher-category-formalization/lean-formalizations/blob/df2ec519b7c4e00f5102a66cdfff5681f5431e63/LeanFormalizations/Quasicategories/KappaRightExact.lean)
@@ -27,10 +32,10 @@ as in `HigherToposTheory.Chapter5.Filtered`. For a functor in `SSet.{u}` the
 test right fibrations `B' ⟶ B` range over total spaces in the same universe
 `SSet.{u}`, and the pullbacks `A ×_B B'` are the chosen pullbacks there. The
 universe `u` is the universe U of small sets of HTT §1.2.15, or a larger
-universe containing `A` and `B`. By the
-converse implication of Proposition 5.3.2.5 the test is expected to be
-insensitive to enlarging the universe, since that converse only uses the
-point overcategories `B_{/B}`, which lie in `SSet.{u}`; it is not formalized.
+universe containing `A` and `B`. Proposition 5.3.2.5 reduces the test in
+this universe to the point overcategories `B_{/B}`. The comparison of those
+overcategory pullbacks in `HigherToposTheory.Chapter5.RightExactUniverse`
+establishes invariance under enlargement of the test universe.
 -/
 
 @[expose] public section
@@ -122,6 +127,18 @@ theorem isKappaRightExact_of_isIso {A B : SSet.{u}} [A.Quasicategory] [B.Quasica
   (isKappaRightExact_iff_shared F κ).2
     (LeanFormalizations.Quasicategories.isKappaRightExact_of_isIso hκ F)
 
+/-- A simplicial isomorphism of ∞-categories is `κ`-left exact. -/
+theorem isKappaLeftExact_of_isIso {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory]
+    {κ : Cardinal.{v}} (hκ : κ.IsRegular) (G : A ⟶ B) [IsIso G] : IsKappaLeftExact G κ :=
+  have : A.op.Quasicategory := quasicategory_op
+  have : B.op.Quasicategory := quasicategory_op
+  (isKappaLeftExact_iff_op G κ).2 (isKappaRightExact_of_isIso hκ (SSet.opFunctor.map G))
+
+/-- A simplicial isomorphism of ∞-categories is left exact. -/
+theorem isLeftExact_of_isIso {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] (G : A ⟶ B)
+    [IsIso G] : IsLeftExact G :=
+  isKappaLeftExact_of_isIso Cardinal.isRegular_aleph0 G
+
 /-- The overcategory `B_{/B}` of an object of an ∞-category is `κ`-filtered for
 every regular cardinal `κ`, since the identity is strongly final (proof of HTT
 Proposition 5.3.2.5). -/
@@ -142,9 +159,28 @@ theorem IsKappaRightExact.isKappaFiltered_pullback_simplicialOvercategoryProject
   exact h _ (isRightFibration_simplicialOvercategoryProjection _)
     (isKappaFiltered_simplicialOvercategory_point hκ y)
 
+/-- The implication (2) ⇒ (1) of HTT Proposition 5.3.2.5: `F` is `κ`-right
+exact if its pullback along each Book point-overcategory projection is `κ`-filtered. -/
+theorem isKappaRightExact_of_isKappaFiltered_pullback_simplicialOvercategoryProjection
+    {A B : SSet.{u}} [A.Quasicategory] [B.Quasicategory] {κ : Cardinal.{v}}
+    (hκ : κ.IsRegular) (F : A ⟶ B)
+    (h : ∀ y : B _⦋0⦌, IsKappaFiltered
+      (pullback F (simplicialOvercategoryProjection (SSet.const y : (Δ[0] : SSet.{u}) ⟶ B))) κ) :
+    IsKappaRightExact F κ := by
+  apply (isKappaRightExact_iff_shared F κ).2
+  apply LeanFormalizations.Quasicategories.isKappaRightExact_of_pointOvercategoryPullback hκ F
+  intro y
+  let p : (Δ[0] : SSet.{u}) ⟶ B := SSet.const y
+  let e := pullbackSymmetry F (simplicialOvercategoryProjection p) ≪≫
+    simplicialOvercategoryPullbackIsoShared p F ≪≫
+    pullbackSymmetry (LeanFormalizations.Quasicategories.leftJoinExtensionsProjection p) F
+  exact (isKappaFiltered_iff_shared _ κ).1 ((isKappaFiltered_iff_of_iso e κ).1 (h y))
+
 /-- A `κ`-right exact functor carries strongly initial vertices to strongly
 initial vertices. HTT Lemma 5.3.2.7 is stated for right exact functors and
-initial objects in the sense of the dual of Definition 1.2.12.1. -/
+initial objects in the sense of the dual of Definition 1.2.12.1. That form is
+`IsKappaRightExact.isHInitial_image` in `HigherToposTheory.Chapter5.RightExactHInitial`,
+which deduces it from this one. -/
 theorem IsKappaRightExact.isInitial_image {A B : SSet.{u}} {κ : Cardinal.{v}} {F : A ⟶ B}
     (hF : IsKappaRightExact F κ) {x : A _⦋0⦌}
     (hx : LeanFormalizations.Quasicategories.IsInitial A x) :

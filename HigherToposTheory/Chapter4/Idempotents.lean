@@ -75,7 +75,7 @@ Theorem 4.1.3.1 to the identity of `Idem`, which is cofinal.
 open CategoryTheory Limits MorphismProperty Opposite
 open LeanFormalizations.Quasicategories (Idem WalkingIdempotent WalkingIdempotentEnd)
 
-universe u
+universe u v
 
 namespace HigherToposTheory
 
@@ -227,7 +227,7 @@ open scoped Simplicial CategoryTheory.Prod
 
 section
 
-variable {C : Type} [Category.{u} C]
+variable {C : Type v} [Category.{u} C]
 
 /-- The vertex of the nerve `N(C)` at an object `c`. -/
 def nerveVertex (c : C) : (nerve C) _⦋0⦌ := nerveEquiv.symm c
@@ -946,12 +946,13 @@ theorem isIso_of_bijective_comp {A B : SSet.{u}} (f : A ⟶ B)
 
 /-! ### Undercategories of nerves
 
-The category `C` has objects in `Type` and morphisms in `Type u`, like `R` and the
-walking idempotent, so that its nerve is a simplicial set in universe `u`. -/
+The category `C` has objects in `Type v` and morphisms in `Type u`, so that its nerve
+is a simplicial set in universe `max v u`. This covers `R` and the walking idempotent,
+with objects in `Type`, as well as categories that are small relative to `u`. -/
 
 section NerveUndercategory
 
-variable {C : Type} [Category.{u} C]
+variable {C : Type v} [Category.{u} C]
 
 /-- The join `Δ⁰ ⋆ Δⁿ` is `Δⁿ⁺¹`, with the point at vertex `0`. -/
 noncomputable def joinPointStdIso (n : ℕ) :
@@ -970,18 +971,18 @@ theorem joinPointStdIso_inr (n : ℕ) :
 
 /-- Maps from the join `Δ⁰ ⋆ Δⁿ` to a nerve are chains of `n + 1` composable arrows. -/
 noncomputable def joinPointChainEquiv (n : ℕ) :
-    (simplicialJoin (Δ[0] : SSet.{u}) Δ[n] ⟶ nerve C) ≃ ComposableArrows C (n + 1) :=
+    (simplicialJoin (Δ[0] : SSet.{max v u}) Δ[n] ⟶ nerve C) ≃ ComposableArrows C (n + 1) :=
   ((joinPointStdIso n).homCongr (Iso.refl _)).trans SSet.yonedaEquiv
 
 theorem joinPointChainEquiv_apply (n : ℕ)
-    (f : simplicialJoin (Δ[0] : SSet.{u}) Δ[n] ⟶ nerve C) :
+    (f : simplicialJoin (Δ[0] : SSet.{max v u}) Δ[n] ⟶ nerve C) :
     joinPointChainEquiv n f = SSet.yonedaEquiv ((joinPointStdIso n).inv ≫ f) := by
   change SSet.yonedaEquiv ((joinPointStdIso n).inv ≫ f ≫ 𝟙 _) = _
   rw [Category.comp_id]
 
 /-- The point of the join goes to the first object of the chain. -/
 theorem joinPointChainEquiv_point (c : C) (n : ℕ)
-    (f : simplicialJoin (Δ[0] : SSet.{u}) Δ[n] ⟶ nerve C) :
+    (f : simplicialJoin (Δ[0] : SSet.{max v u}) Δ[n] ⟶ nerve C) :
     simplicialJoinInl Δ[0] Δ[n] ≫ f = SSet.const (nerveVertex c) ↔
       (joinPointChainEquiv n f).obj 0 = c := by
   have h : simplicialJoinInl Δ[0] Δ[n] ≫ f =
@@ -997,7 +998,7 @@ theorem joinPointChainEquiv_point (c : C) (n : ℕ)
 
 /-- The base `Δⁿ` of the join goes to the chain without its first object. -/
 theorem joinPointChainEquiv_base (n : ℕ)
-    (f : simplicialJoin (Δ[0] : SSet.{u}) Δ[n] ⟶ nerve C) :
+    (f : simplicialJoin (Δ[0] : SSet.{max v u}) Δ[n] ⟶ nerve C) :
     SSet.yonedaEquiv (simplicialJoinInr Δ[0] Δ[n] ≫ f) = (joinPointChainEquiv n f).δ₀ := by
   have h : simplicialJoinInr Δ[0] Δ[n] ≫ f =
       SSet.stdSimplex.δ 0 ≫ (joinPointStdIso n).inv ≫ f := by
@@ -1006,8 +1007,8 @@ theorem joinPointChainEquiv_base (n : ℕ)
   rfl
 
 /-- Postcomposition with the nerve of a functor composes the chains with it. -/
-theorem joinPointChainEquiv_comp {D : Type} [Category.{u} D] (n : ℕ)
-    (f : simplicialJoin (Δ[0] : SSet.{u}) Δ[n] ⟶ nerve C) (G : C ⥤ D) :
+theorem joinPointChainEquiv_comp {D : Type v} [Category.{u} D] (n : ℕ)
+    (f : simplicialJoin (Δ[0] : SSet.{max v u}) Δ[n] ⟶ nerve C) (G : C ⥤ D) :
     joinPointChainEquiv n (f ≫ nerveMap G) = joinPointChainEquiv n f ⋙ G := by
   rw [joinPointChainEquiv_apply, joinPointChainEquiv_apply, ← Category.assoc,
     SSet.yonedaEquiv_comp]
@@ -1031,15 +1032,15 @@ theorem nerveUndercategoryHomEquiv_projection (c : C) (n : ℕ)
   rw [simplicialUndercategoryProjection_homEquiv]
   exact joinPointChainEquiv_base n _
 
-theorem const_nerveVertex_comp {D : Type} [Category.{u} D] (G : C ⥤ D) (c : C) :
-    𝟙 (Δ[0] : SSet.{u}) ≫ SSet.const (nerveVertex c) ≫ nerveMap G =
+theorem const_nerveVertex_comp {D : Type v} [Category.{u} D] (G : C ⥤ D) (c : C) :
+    𝟙 (Δ[0] : SSet.{max v u}) ≫ SSet.const (nerveVertex c) ≫ nerveMap G =
       SSet.const (nerveVertex (G.obj c)) := by
   rw [Category.id_comp, SSet.const_comp]
   congr 1
   exact nerveMap_app_mk₀ G c
 
 /-- Changing the ambient nerve along a functor composes the chains with it. -/
-theorem nerveUndercategoryHomEquiv_change {D : Type} [Category.{u} D] (G : C ⥤ D) (c : C)
+theorem nerveUndercategoryHomEquiv_change {D : Type v} [Category.{u} D] (G : C ⥤ D) (c : C)
     (n : ℕ)
     (x : Δ[n] ⟶ simplicialUndercategory (SSet.const (nerveVertex c) : Δ[0] ⟶ nerve C)) :
     (nerveUndercategoryHomEquiv (G.obj c) n
@@ -1049,8 +1050,9 @@ theorem nerveUndercategoryHomEquiv_change {D : Type} [Category.{u} D] (G : C ⥤
   change joinPointChainEquiv n _ = joinPointChainEquiv n _ ⋙ G
   rw [simplicialUndercategoryHomEquiv_change, ← joinPointChainEquiv_comp]
   congr 1
-  rw [show (𝟙 (Δ[0] : SSet.{u}) ×ₘ 𝟙 (Δ[n] : SSet.{u})) = 𝟙 ((Δ[0] : SSet.{u}), (Δ[n] : SSet.{u}))
-    from rfl, CategoryTheory.Functor.map_id, Category.id_comp]
+  rw [show (𝟙 (Δ[0] : SSet.{max v u}) ×ₘ 𝟙 (Δ[n] : SSet.{max v u})) =
+      𝟙 ((Δ[0] : SSet.{max v u}), (Δ[n] : SSet.{max v u})) from rfl,
+    CategoryTheory.Functor.map_id, Category.id_comp]
 
 /-- At an initial object the undercategory projection of the nerve is an isomorphism:
 every chain extends uniquely by the arrow out of the initial object. -/

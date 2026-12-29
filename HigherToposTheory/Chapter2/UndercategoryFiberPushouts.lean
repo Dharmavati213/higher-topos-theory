@@ -37,6 +37,14 @@ def simplicialUndercategoryIsoShared {K C : SSet.{u}} (p : K ⟶ C) :
     simplicialUndercategory p ≅ LeanFormalizations.Quasicategories.joinExtensions p :=
   Iso.refl _
 
+/-- On each simplex the comparison keeps the underlying join extension. -/
+theorem simplicialUndercategoryIsoShared_hom_app_right
+    {K C : SSet.{u}} (p : K ⟶ C) (d : SimplexCategoryᵒᵖ)
+    (f : (simplicialUndercategory p).obj d) :
+    ((simplicialUndercategoryIsoShared p).hom.app d f).right = f.right := by
+  unfold simplicialUndercategoryIsoShared
+  rfl
+
 /-- The comparison commutes with the target projection to the ambient simplicial set. -/
 theorem simplicialUndercategoryIsoShared_projection
     {K C : SSet.{u}} (p : K ⟶ C) :
@@ -215,6 +223,21 @@ def sharedUndercategoryFiberPostcompTo {K C D : SSet.{u}} (p : K ⟶ C) (q : C �
   subst r
   subst y
   exact sharedUndercategoryFiberPostcomp p q x
+
+/-- The undercategory coordinate of the strict-fiber map postcomposes the join extension. -/
+theorem sharedUndercategoryFiberPostcompTo_joinMap {K C D : SSet.{u}}
+    (p : K ⟶ C) (q : C ⟶ D) (x : (Δ[0] : SSet.{u}) ⟶ C)
+    {r : K ⟶ D} {y : (Δ[0] : SSet.{u}) ⟶ D} (hr : p ≫ q = r) (hy : x ≫ q = y)
+    {n : ℕ} (g : (Δ[n] : SSet.{u}) ⟶ pullback (joinExtensionsProjection p) x) :
+    (SSet.yonedaEquiv
+      ((g ≫ sharedUndercategoryFiberPostcompTo p q x hr hy) ≫
+        pullback.fst (joinExtensionsProjection r) y)).right =
+      (SSet.yonedaEquiv (g ≫ pullback.fst (joinExtensionsProjection p) x)).right ≫ q := by
+  subst r
+  subst y
+  rw [Category.assoc, sharedUndercategoryFiberPostcompTo, sharedUndercategoryFiberPostcomp, pullback.lift_fst,
+    ← Category.assoc, SSet.yonedaEquiv_comp]
+  rfl
 
 /-- The strict-fiber comparison commutes with postcomposition after identifying the target. -/
 theorem simplicialUndercategoryFiberIsoShared_postcompTo {K C D : SSet.{u}}

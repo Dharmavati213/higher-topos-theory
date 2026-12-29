@@ -14,8 +14,10 @@ The dual square for undercategories is already available.
 
 We transfer the [shared invariance theorems](https://github.com/higher-category-formalization/lean-formalizations/blob/a74fbc34a255140d6dacd508375800179ddf182b/LeanFormalizations/Quasicategories/JoinExtensionsCategoricalEquivalence.lean)
 to the Book maps. Here `SSet.categoricalEquivalences` tests restriction
-on isomorphism classes of functors into quasicategories. Its comparison
-with the H-enriched realization definition in HTT 1.1.5.14 remains open.
+on isomorphism classes of functors into quasicategories.
+`HigherToposTheory.Chapter2.SliceCategoricalEquivalences` applies the
+comparison in HTT 2.2.5.8 to obtain both invariance statements in the
+H-enriched sense of HTT 1.1.5.14.
 -/
 
 public section

@@ -1,0 +1,62 @@
+module
+
+import HigherToposTheory.Chapter4.RetractInnerAnodyne
+
+/-!
+Narrow-import regression checks for `HigherToposTheory.Chapter4.RetractInnerAnodyne`
+(HTT Definition 4.4.5.4, Remark 4.4.5.5, Proposition 4.4.5.6, Corollary 4.4.5.7, and Lemma 4.4.5.8).
+-/
+
+example : List Lean.Name :=
+  [ ``HigherToposTheory.Idempotent,
+    ``HigherToposTheory.WeakRetractionDiagram,
+    ``HigherToposTheory.StrongRetractionDiagram,
+    ``HigherToposTheory.idempotentCategory,
+    ``HigherToposTheory.weakRetractionCategory,
+    ``HigherToposTheory.strongRetractionCategory,
+    ``HigherToposTheory.idempotentCategory_quasicategory,
+    ``HigherToposTheory.weakRetractionCategory_quasicategory,
+    ``HigherToposTheory.strongRetractionCategory_quasicategory,
+    ``HigherToposTheory.strongRetractionToWeakRetraction,
+    ``HigherToposTheory.strongRetractionToIdempotent,
+    ``HigherToposTheory.WeakRetractionSimplex,
+    ``HigherToposTheory.WeakRetractionSimplex.vertexY_eq,
+    ``HigherToposTheory.WeakRetractionSimplex.ext,
+    ``HigherToposTheory.weakRetractionDiagramEquiv,
+    ``HigherToposTheory.weakRetractionDiagramEquiv_simplex,
+    ``HigherToposTheory.nerveVertex_X_mem_ret,
+    ``HigherToposTheory.WeakRetractionDiagram.objY,
+    ``HigherToposTheory.WeakRetractionDiagram.objX,
+    ``HigherToposTheory.WeakRetractionDiagram.retractInHomotopyCategory,
+    ``HigherToposTheory.exists_weakRetractionDiagram_of_retract,
+    ``HigherToposTheory.IdempotentSequence,
+    ``HigherToposTheory.IdempotentSequence.ext,
+    ``HigherToposTheory.IdempotentSequence.map_mono,
+    ``HigherToposTheory.idempotentEquivSequence,
+    ``HigherToposTheory.idempotentEquivSequence_simplex,
+    ``HigherToposTheory.Idempotent.obj,
+    ``HigherToposTheory.Idempotent.homInHomotopyCategory,
+    ``HigherToposTheory.Idempotent.homInHomotopyCategory_idempotent,
+    ``HigherToposTheory.simplexAvoidingFace,
+    ``HigherToposTheory.mem_simplexAvoidingFace_iff,
+    ``HigherToposTheory.face_le_simplexAvoidingFace_iff,
+    ``HigherToposTheory.innerAnodyneExtensions_simplexAvoidingFace,
+    ``HigherToposTheory.isIdempotentArrow,
+    ``HigherToposTheory.HasIdemChainLe,
+    ``HigherToposTheory.HasIdemChain,
+    ``HigherToposTheory.retFiltration,
+    ``HigherToposTheory.retFiltration_mono,
+    ``HigherToposTheory.altObj,
+    ``HigherToposTheory.altChain,
+    ``HigherToposTheory.altSimplex,
+    ``HigherToposTheory.altSimplex_app_obj,
+    ``HigherToposTheory.oddVertices,
+    ``HigherToposTheory.altSimplexToStage,
+    ``HigherToposTheory.retFiltration_one_eq_ret,
+    ``HigherToposTheory.altSimplexBoundaryToPrev,
+    ``HigherToposTheory.isPushout_retFiltration_step,
+    ``HigherToposTheory.innerAnodyneExtensions_retFiltration_step,
+    ``HigherToposTheory.iSup_retFiltration_eq_top,
+    ``HigherToposTheory.innerAnodyneExtensions_ret,
+    ``HigherToposTheory.rlp_monomorphisms_strongRetractionToWeakRetraction,
+    ``HigherToposTheory.exists_strongRetractionDiagram_extending ]

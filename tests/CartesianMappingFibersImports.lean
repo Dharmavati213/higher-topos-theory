@@ -18,33 +18,12 @@ noncomputable section
 
 /-! Statements. -/
 
--- Lemma 2.1.3.4: contractible strict vertex fibers of a left fibration.
-example {S T : SSet.{u}} (p : S ⟶ T) (hp : IsLeftFibration p)
-    (h : ∀ t : (Δ[0] : SSet.{u}) ⟶ T,
-      HasSimplicialHomotopyInverse (terminal.from (pullback p t))) :
-    trivialKanFibrations p :=
-  trivialKanFibrations_of_isLeftFibration_of_contractibleFibers p hp h
-
--- The right-fibration dual.
-example {S T : SSet.{u}} (p : S ⟶ T) (hp : IsRightFibration p)
-    (h : ∀ t : (Δ[0] : SSet.{u}) ⟶ T,
-      HasSimplicialHomotopyInverse (terminal.from (pullback p t))) :
-    trivialKanFibrations p :=
-  trivialKanFibrations_of_isRightFibration_of_contractibleFibers p hp h
-
 -- For a left fibration the lemma is an equivalence.
 example {S T : SSet.{u}} (p : S ⟶ T) (hp : IsLeftFibration p) :
     trivialKanFibrations p ↔ ∀ t : (Δ[0] : SSet.{u}) ⟶ T,
       HasSimplicialHomotopyInverse (terminal.from (pullback p t)) :=
   ⟨fun h ↦ hasSimplicialHomotopyInverse_terminal_from_pullback_of_trivialKanFibrations h,
     trivialKanFibrations_of_isLeftFibration_of_contractibleFibers p hp⟩
-
--- Proposition 2.4.4.3 for an inner fibration into a quasicategory.
-example {C D : SSet.{u}} [D.Quasicategory] (p : C ⟶ D) [InnerFibration p]
-    (f : (Δ[1] : SSet.{u}) ⟶ C) :
-    IsPCartesianEdge p f ↔ ∀ x : (Δ[0] : SSet.{u}) ⟶ C,
-      HasSimplicialHomotopyInverse (cartesianEdgeFiberComparison p f x) :=
-  isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison p f
 
 /-! Orientation of the fibers. -/
 
@@ -86,3 +65,8 @@ example {C D : SSet.{u}} (p : C ⟶ D) (f : (Δ[1] : SSet.{u}) ⟶ C) :
 end
 
 end CartesianMappingFibersImportTests
+
+example : List Lean.Name := [
+  ``HigherToposTheory.trivialKanFibrations_of_isLeftFibration_of_contractibleFibers,
+  ``HigherToposTheory.trivialKanFibrations_of_isRightFibration_of_contractibleFibers,
+  ``HigherToposTheory.isPCartesianEdge_iff_hasSimplicialHomotopyInverse_cartesianEdgeFiberComparison]

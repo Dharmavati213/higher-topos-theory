@@ -23,9 +23,9 @@ pointwise Cartesian product `K × -` of HTT. The two products then compose by
 assertion (2).
 
 HTT deduces Corollary 4.1.2.2 from the contravariant model structure of §2.1.4
-through Proposition 4.1.2.1, which is not formalized. Here it follows instead
-from assertions (2) and (4) of Proposition 4.1.1.3. The hypothesis that `j` is
-a cofibration is the hypothesis that it is a monomorphism.
+through Proposition 4.1.2.1. The proof below uses assertions (2) and (4) of
+Proposition 4.1.1.3. The hypothesis that `j` is a cofibration is the hypothesis
+that it is a monomorphism.
 
 All simplicial sets lie in one universe `u`, as in `HigherToposTheory.IsCofinal`.
 -/

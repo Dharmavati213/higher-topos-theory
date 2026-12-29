@@ -1,11 +1,11 @@
 name = "HigherToposTheory"
-defaultTargets = ["HigherToposTheory"]
+defaultTargets = ["HigherToposTheory", "HigherToposTheoryExamples", "HigherToposTheoryTests"]
 fixedToolchain = true
 
 [[require]]
 name = "lean-formalizations"
 git = "https://github.com/higher-category-formalization/lean-formalizations.git"
-rev = "8ee304188d38b22d3972836a7a7f75c9c4a04c41"
+rev = "47b7eaff35cff1cfbdd199064181d5cf44f5fbb3"
 
 # Lake resolves locked transitive dependencies from later requirements first.
 [[require]]
@@ -15,3 +15,11 @@ rev = "fc4f59e577feb1a4956671bc04ac18aaaf8cd842"
 
 [[lean_lib]]
 name = "HigherToposTheory"
+
+[[lean_lib]]
+name = "HigherToposTheoryExamples"
+globs = ["Examples.+"]
+
+[[lean_lib]]
+name = "HigherToposTheoryTests"
+globs = ["tests.+"]

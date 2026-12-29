@@ -4,6 +4,7 @@ public import Mathlib.AlgebraicTopology.SimplicialSet.Horn
 public import Mathlib.AlgebraicTopology.SimplicialSet.Nerve
 public import Mathlib.CategoryTheory.LiftingProperties.Basic
 
+import HigherToposTheory.Chapter2.NerveSimplices
 import Mathlib.AlgebraicTopology.SimplicialSet.HornColimits
 
 /-!
@@ -28,74 +29,7 @@ section Nerve
 
 variable {C D : Type u} [Category.{v} C] [Category.{v} D]
 
-private def edgeEquiv : Arrow C ≃ ((Δ[1] : SSet.{max u v}) ⟶ nerve C) :=
-  ComposableArrows.arrowEquiv.symm.trans
-    (SSet.yonedaEquiv (X := nerve C) (n := ⦋1⦌)).symm
-
-private abbrev edge {x y : C} (f : x ⟶ y) : (Δ[1] : SSet.{max u v}) ⟶ nerve C :=
-  edgeEquiv (Arrow.mk f)
-
-private def point (x : C) : (Δ[0] : SSet.{max u v}) ⟶ nerve C :=
-  (SSet.yonedaEquiv (X := nerve C) (n := ⦋0⦌)).symm (ComposableArrows.mk₀ x)
-
-private def triangleEquiv :
-    ComposableArrows C 2 ≃ ((Δ[2] : SSet.{max u v}) ⟶ nerve C) :=
-  (SSet.yonedaEquiv (X := nerve C) (n := ⦋2⦌)).symm
-
-private abbrev triangle {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
-    (Δ[2] : SSet.{max u v}) ⟶ nerve C :=
-  triangleEquiv (ComposableArrows.mk₂ f g)
-
-private theorem point_injective : Function.Injective (point (C := C)) :=
-  fun _ _ h => nerveEquiv.symm.injective
-    ((SSet.yonedaEquiv (X := nerve C) (n := ⦋0⦌)).symm.injective h)
-
-private theorem edge_source {x y : C} (f : x ⟶ y) :
-    SSet.stdSimplex.δ (1 : Fin 2) ≫ edge f = point x :=
-  (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 0)
-    (ComposableArrows.mk₁ f) 1).trans
-    (congrArg (SSet.yonedaEquiv (X := nerve C) (n := ⦋0⦌)).symm
-      (ComposableArrows.ext₀ rfl))
-
-private theorem edge_map (F : C ⥤ D) {x y : C} (f : x ⟶ y) :
-    edge f ≫ nerveMap F = edge (F.map f) :=
-  (SSet.yonedaEquiv_symm_comp (ComposableArrows.mk₁ f) (nerveMap F)).trans
-    (congrArg (SSet.yonedaEquiv (X := nerve D) (n := ⦋1⦌)).symm
-      (nerveMap_app_mk₁ F f))
-
-private theorem triangle_face01 {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
-    SSet.stdSimplex.δ (2 : Fin 3) ≫ triangle f g = edge f :=
-  (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 1)
-    (ComposableArrows.mk₂ f g) 2).trans
-    (congrArg (SSet.yonedaEquiv (X := nerve C) (n := ⦋1⦌)).symm
-      (nerve.δ₂_mk₂_eq f g))
-
-private theorem triangle_face02 {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
-    SSet.stdSimplex.δ (1 : Fin 3) ≫ triangle f g = edge (f ≫ g) :=
-  (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 1)
-    (ComposableArrows.mk₂ f g) 1).trans
-    (congrArg (SSet.yonedaEquiv (X := nerve C) (n := ⦋1⦌)).symm
-      (nerve.δ₁_mk₂_eq f g))
-
-private theorem triangle_face12 {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
-    SSet.stdSimplex.δ (0 : Fin 3) ≫ triangle f g = edge g :=
-  (SSet.stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 1)
-    (ComposableArrows.mk₂ f g) 0).trans
-    (congrArg (SSet.yonedaEquiv (X := nerve C) (n := ⦋1⦌)).symm
-      (nerve.δ₀_mk₂_eq f g))
-
-private theorem triangle_map (F : C ⥤ D) {x y z : C} (f : x ⟶ y) (g : y ⟶ z) :
-    triangle f g ≫ nerveMap F = triangle (F.map f) (F.map g) := by
-  refine (SSet.yonedaEquiv_symm_comp (ComposableArrows.mk₂ f g) (nerveMap F)).trans
-    (triangleEquiv.congr_arg ?_)
-  change ComposableArrows.mk₂ f g ⋙ F = ComposableArrows.mk₂ (F.map f) (F.map g)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_ <;> simp
-
-private theorem triangle_exists (t : (Δ[2] : SSet.{max u v}) ⟶ nerve C) :
-    ∃ (x y z : C) (f : x ⟶ y) (g : y ⟶ z), triangle f g = t := by
-  obtain ⟨x, y, z, f, g, he⟩ := (triangleEquiv.symm t).mk₂_surjective
-  exact ⟨x, y, z, f, g, (triangleEquiv.congr_arg he).symm.trans
-    (triangleEquiv.apply_symm_apply t)⟩
+open NerveSimplices
 
 open SSet.horn₂₀
 
@@ -123,26 +57,18 @@ private theorem hornOfEdges_second {x y z : C} (f : x ⟶ y) (g : x ⟶ z) :
 
 private theorem horn_exists (top : (Λ[2, 0] : SSet.{max u v}) ⟶ nerve C) :
     ∃ (x y z : C) (f : x ⟶ y) (g : x ⟶ z), hornOfEdges f g = top := by
-  obtain ⟨f, hf⟩ := edgeEquiv.surjective (ι₀₁ ≫ top)
-  obtain ⟨g, hg⟩ := edgeEquiv.surjective (ι₀₂ ≫ top)
-  cases f with
-  | mk x y f =>
-    cases g with
-    | mk x' z g =>
-      change x ⟶ y at f
-      change x' ⟶ z at g
-      change edge f = ι₀₁ ≫ top at hf
-      change edge g = ι₀₂ ≫ top at hg
-      have hsource : x = x' := point_injective (by
-        calc
-          point x = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₁ ≫ top) := by
-            rw [← hf, edge_source]
-          _ = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₂ ≫ top) := by
-            rw [← Category.assoc, ← Category.assoc, isPushout.w]
-          _ = point x' := by rw [← hg, edge_source])
-      subst x'
-      exact ⟨x, y, z, f, g, isPushout.hom_ext
-        ((hornOfEdges_first f g).trans hf) ((hornOfEdges_second f g).trans hg)⟩
+  obtain ⟨x, y, f, hf⟩ := edge_exists (ι₀₁ ≫ top)
+  obtain ⟨x', z, g, hg⟩ := edge_exists (ι₀₂ ≫ top)
+  have hsource : x = x' := point_injective (by
+    calc
+      point x = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₁ ≫ top) := by
+        rw [← hf, edge_source]
+      _ = SSet.stdSimplex.δ (1 : Fin 2) ≫ (ι₀₂ ≫ top) := by
+        rw [← Category.assoc, ← Category.assoc, isPushout.w]
+      _ = point x' := by rw [← hg, edge_source])
+  subst x'
+  exact ⟨x, y, z, f, g, isPushout.hom_ext
+    ((hornOfEdges_first f g).trans hf) ((hornOfEdges_second f g).trans hg)⟩
 
 /-- The degree-two left horn test for an ordinary nerve map is the existence
 of an edge with prescribed composite and image (HTT Proposition 2.1.1.3). -/
@@ -159,12 +85,10 @@ theorem nerveMap_lifting_leftTwoHorn_iff (F : C ⥤ D) :
         (by simp only [← Category.assoc, hornOfEdges_second, horn_face02, edge_map,
           triangle_face02, hh])⟩
     obtain ⟨a, b, c, p, q, ht⟩ := triangle_exists sq.lift
-    have h01 : Arrow.mk p = Arrow.mk f := edgeEquiv.injective (by
-      change edge p = edge f
+    have h01 : Arrow.mk p = Arrow.mk f := arrow_eq_of_edge_eq (by
       rw [← triangle_face01 p q, ht, ← horn_face01, Category.assoc, sq.fac_left,
         hornOfEdges_first])
-    have h02 : Arrow.mk (p ≫ q) = Arrow.mk g := edgeEquiv.injective (by
-      change edge (p ≫ q) = edge g
+    have h02 : Arrow.mk (p ≫ q) = Arrow.mk g := arrow_eq_of_edge_eq (by
       rw [← triangle_face02 p q, ht, ← horn_face02, Category.assoc, sq.fac_left,
         hornOfEdges_second])
     have ha : a = x := congrArg Arrow.left h01
@@ -175,8 +99,7 @@ theorem nerveMap_lifting_leftTwoHorn_iff (F : C ⥤ D) :
     subst c
     have hp : p = f := (Arrow.mk_inj _ _).mp h01
     subst p
-    have h12 : Arrow.mk (F.map q) = Arrow.mk h := edgeEquiv.injective (by
-      change edge (F.map q) = edge h
+    have h12 : Arrow.mk (F.map q) = Arrow.mk h := arrow_eq_of_edge_eq (by
       rw [← triangle_face12 (F.map f) (F.map q), ← triangle_map F, ht, sq.fac_right,
         triangle_face12])
     exact ⟨q, (Arrow.mk_inj _ _).mp h02, (Arrow.mk_inj _ _).mp h12⟩
@@ -185,11 +108,11 @@ theorem nerveMap_lifting_leftTwoHorn_iff (F : C ⥤ D) :
     intro top bottom sq
     obtain ⟨x, y, z, f, g, rfl⟩ := horn_exists top
     obtain ⟨a, b, c, p, q, rfl⟩ := triangle_exists bottom
-    have h01 : Arrow.mk (F.map f) = Arrow.mk p := edgeEquiv.injective (by
+    have h01 : Arrow.mk (F.map f) = Arrow.mk p := arrow_eq_of_edge_eq (by
       have h := congrArg (ι₀₁ ≫ ·) sq.w
       simpa only [← Category.assoc, hornOfEdges_first, horn_face01, edge_map,
         triangle_face01] using h)
-    have h02 : Arrow.mk (F.map g) = Arrow.mk (p ≫ q) := edgeEquiv.injective (by
+    have h02 : Arrow.mk (F.map g) = Arrow.mk (p ≫ q) := arrow_eq_of_edge_eq (by
       have h := congrArg (ι₀₂ ≫ ·) sq.w
       simpa only [← Category.assoc, hornOfEdges_second, horn_face02, edge_map,
         triangle_face02] using h)
@@ -233,91 +156,6 @@ theorem nerveMap_lifting_leftTwoHorn_iff_surjective (F : C ⥤ D) :
 section Tetrahedra
 
 open SSet
-
-private def tetrahedronEquiv :
-    ComposableArrows C 3 ≃ ((Δ[3] : SSet.{max u v}) ⟶ nerve C) :=
-  (SSet.yonedaEquiv (X := nerve C) (n := ⦋3⦌)).symm
-
-private abbrev tetrahedron {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
-    (Δ[3] : SSet.{max u v}) ⟶ nerve C :=
-  tetrahedronEquiv (ComposableArrows.mk₃ f g h)
-
-private theorem tetrahedron_face023 {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
-    stdSimplex.δ (1 : Fin 4) ≫ tetrahedron f g h = triangle (f ≫ g) h := by
-  refine (stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 2)
-    (ComposableArrows.mk₃ f g h) 1).trans (triangleEquiv.congr_arg ?_)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_
-  · change (f ≫ g) = 𝟙 _ ≫ (f ≫ g) ≫ 𝟙 _
-    simp
-  · change (h) = 𝟙 _ ≫ (h) ≫ 𝟙 _
-    simp
-
-private theorem tetrahedron_face013 {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
-    stdSimplex.δ (2 : Fin 4) ≫ tetrahedron f g h = triangle f (g ≫ h) := by
-  refine (stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 2)
-    (ComposableArrows.mk₃ f g h) 2).trans (triangleEquiv.congr_arg ?_)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_
-  · change (f) = 𝟙 _ ≫ (f) ≫ 𝟙 _
-    simp
-  · change (g ≫ h) = 𝟙 _ ≫ (g ≫ h) ≫ 𝟙 _
-    simp
-
-private theorem tetrahedron_face012 {w x y z : C} (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
-    stdSimplex.δ (3 : Fin 4) ≫ tetrahedron f g h = triangle f g := by
-  refine (stdSimplex.δ_comp_yonedaEquiv_symm (X := nerve C) (n := 2)
-    (ComposableArrows.mk₃ f g h) 3).trans (triangleEquiv.congr_arg ?_)
-  refine ComposableArrows.ext₂ rfl rfl rfl ?_ ?_
-  · change (f) = 𝟙 _ ≫ (f) ≫ 𝟙 _
-    simp
-  · change (g) = 𝟙 _ ≫ (g) ≫ 𝟙 _
-    simp
-
-private theorem tetrahedron_exists (t : (Δ[3] : SSet.{max u v}) ⟶ nerve C) :
-    ∃ (w x y z : C) (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z), tetrahedron f g h = t := by
-  obtain ⟨w, x, y, z, f, g, h, ht⟩ := (tetrahedronEquiv.symm t).mk₃_surjective
-  exact ⟨w, x, y, z, f, g, h, (tetrahedronEquiv.congr_arg ht).symm.trans
-    (tetrahedronEquiv.apply_symm_apply t)⟩
-
-private theorem tetrahedron_map (F : C ⥤ D) {w x y z : C}
-    (f : w ⟶ x) (g : x ⟶ y) (h : y ⟶ z) :
-    tetrahedron f g h ≫ nerveMap F = tetrahedron (F.map f) (F.map g) (F.map h) := by
-  refine (SSet.yonedaEquiv_symm_comp (ComposableArrows.mk₃ f g h) (nerveMap F)).trans
-    (tetrahedronEquiv.congr_arg ?_)
-  change ComposableArrows.mk₃ f g h ⋙ F = ComposableArrows.mk₃ (F.map f) (F.map g) (F.map h)
-  refine ComposableArrows.ext₃ rfl rfl rfl rfl ?_ ?_ ?_ <;> simp
-
-private theorem tetrahedron_ext {s t : (Δ[3] : SSet.{max u v}) ⟶ nerve C}
-    (h023 : stdSimplex.δ (1 : Fin 4) ≫ s = stdSimplex.δ (1 : Fin 4) ≫ t)
-    (h012 : stdSimplex.δ (3 : Fin 4) ≫ s = stdSimplex.δ (3 : Fin 4) ≫ t) :
-    s = t := by
-  obtain ⟨w, x, y, z, f, g, h, rfl⟩ := tetrahedron_exists s
-  obtain ⟨w', x', y', z', f', g', h', rfl⟩ := tetrahedron_exists t
-  rw [tetrahedron_face023, tetrahedron_face023] at h023
-  rw [tetrahedron_face012, tetrahedron_face012] at h012
-  have h01 : Arrow.mk f = Arrow.mk f' := edgeEquiv.injective (by
-    have he := congrArg (stdSimplex.δ (2 : Fin 3) ≫ ·) h012
-    simpa only [triangle_face01] using he)
-  have h12 : Arrow.mk g = Arrow.mk g' := edgeEquiv.injective (by
-    have he := congrArg (stdSimplex.δ (0 : Fin 3) ≫ ·) h012
-    simpa only [triangle_face12] using he)
-  have h23 : Arrow.mk h = Arrow.mk h' := edgeEquiv.injective (by
-    have he := congrArg (stdSimplex.δ (0 : Fin 3) ≫ ·) h023
-    simpa only [triangle_face12] using he)
-  have hw : w = w' := congrArg Arrow.left h01
-  have hx : x = x' := congrArg Arrow.right h01
-  have hy : y = y' := congrArg Arrow.right h12
-  have hz : z = z' := congrArg Arrow.right h23
-  subst w'
-  subst x'
-  subst y'
-  subst z'
-  have hf : f = f' := (Arrow.mk_inj _ _).mp h01
-  have hg : g = g' := (Arrow.mk_inj _ _).mp h12
-  have hh : h = h' := (Arrow.mk_inj _ _).mp h23
-  subst f'
-  subst g'
-  subst h'
-  rfl
 
 private abbrev leftThreeFace (j : Fin 4) (hj : j ≠ 0 := by decide) :
     (Δ[2] : SSet.{u}) ⟶ Λ[3, 0] :=
@@ -370,17 +208,17 @@ private theorem leftThreeHorn_faces (top : (Λ[3, 0] : SSet.{max u v}) ⟶ nerve
   obtain ⟨w', y', z, p, h, h023⟩ := triangle_exists (leftThreeFace 1 ≫ top)
   obtain ⟨w'', x', z', q, k, h013⟩ := triangle_exists (leftThreeFace 2 ≫ top)
   have compatible := horn.IsCompatible.of_hom (i := (0 : Fin 4)) top
-  have e02 : Arrow.mk p = Arrow.mk (f ≫ g) := edgeEquiv.injective (by
+  have e02 : Arrow.mk p = Arrow.mk (f ≫ g) := arrow_eq_of_edge_eq (by
     have e := compatible.δ_pred_comp 1 3 (by decide) (by decide) (by decide)
     change stdSimplex.δ (2 : Fin 3) ≫ (leftThreeFace 1 ≫ top) =
       stdSimplex.δ (1 : Fin 3) ≫ (leftThreeFace 3 ≫ top) at e
     simpa only [← h023, ← h012, triangle_face01, triangle_face02] using e)
-  have e01 : Arrow.mk q = Arrow.mk f := edgeEquiv.injective (by
+  have e01 : Arrow.mk q = Arrow.mk f := arrow_eq_of_edge_eq (by
     have e := compatible.δ_pred_comp 2 3 (by decide) (by decide) (by decide)
     change stdSimplex.δ (2 : Fin 3) ≫ (leftThreeFace 2 ≫ top) =
       stdSimplex.δ (2 : Fin 3) ≫ (leftThreeFace 3 ≫ top) at e
     simpa only [← h013, ← h012, triangle_face01] using e)
-  have e03 : Arrow.mk (p ≫ h) = Arrow.mk (q ≫ k) := edgeEquiv.injective (by
+  have e03 : Arrow.mk (p ≫ h) = Arrow.mk (q ≫ k) := arrow_eq_of_edge_eq (by
     have e := compatible.δ_pred_comp 1 2 (by decide) (by decide) (by decide)
     change stdSimplex.δ (1 : Fin 3) ≫ (leftThreeFace 1 ≫ top) =
       stdSimplex.δ (1 : Fin 3) ≫ (leftThreeFace 2 ≫ top) at e
@@ -401,14 +239,6 @@ private theorem leftThreeHorn_faces (top : (Λ[3, 0] : SSet.{max u v}) ⟶ nerve
   subst q
   exact ⟨w, x, y, z, f, g, h, k, (Arrow.mk_inj _ _).mp e03, h023.symm,
     h013.symm, h012.symm⟩
-
-private theorem triangle_right_injective {w x z : C} (f : w ⟶ x) :
-    Function.Injective (triangle f : (x ⟶ z) → _) := by
-  intro g h equal
-  apply (Arrow.mk_inj _ _).mp
-  apply edgeEquiv.injective
-  have e := congrArg (stdSimplex.δ (0 : Fin 3) ≫ ·) equal
-  simpa only [triangle_face12] using e
 
 private theorem square_at_leftThreeFace {F : C ⥤ D} {top : (Λ[3, 0] : SSet.{max u v}) ⟶ nerve C}
     {bottom : (Δ[3] : SSet.{max u v}) ⟶ nerve D}
@@ -449,7 +279,7 @@ theorem nerveMap_lifting_leftThreeHorn_iff_injective (F : C ⥤ D) :
     have restrict (j : Fin 4) (hj : j ≠ 0) :
         stdSimplex.δ j ≫ sq.lift = leftThreeFaces f (𝟙 y) k k' j hj := by
       rw [← leftThreeFace_ι j hj, Category.assoc, sq.fac_left, leftThreeHorn_face]
-    have filled : sq.lift = tetrahedron f (𝟙 y) k := tetrahedron_ext
+    have filled : sq.lift = tetrahedron f (𝟙 y) k := tetrahedron_ext_face023_face012
       ((restrict 1 (by decide)).trans (tetrahedron_face023 f (𝟙 y) k).symm)
       ((restrict 3 (by decide)).trans (tetrahedron_face012 f (𝟙 y) k).symm)
     have e : triangle f (𝟙 y ≫ k) = triangle f k' :=
@@ -462,7 +292,7 @@ theorem nerveMap_lifting_leftThreeHorn_iff_injective (F : C ⥤ D) :
     intro top bottom sq
     obtain ⟨w, x, y, z, f, g, h, k, hh, h023, h013, h012⟩ := leftThreeHorn_faces top
     have hbottom : tetrahedron f g h ≫ nerveMap F = bottom := by
-      apply tetrahedron_ext
+      apply tetrahedron_ext_face023_face012
       · rw [tetrahedron_map, tetrahedron_face023, ← F.map_comp, ← triangle_map, ← h023]
         exact square_at_leftThreeFace sq 1 (by decide)
       · rw [tetrahedron_map, tetrahedron_face012, ← triangle_map, ← h012]

@@ -1,6 +1,7 @@
 module
 public import HigherToposTheory.Chapter1.SimplicialJoin
-public import HigherToposTheory.Chapter2.OvercategoryRelativeBasic
+public import HigherToposTheory.Chapter2.RelativeOvercategories
+public import Mathlib.CategoryTheory.Limits.Shapes.Pullback.IsPullback.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.Monoidal
 public import Mathlib.CategoryTheory.LiftingProperties.Basic
 public import LeanFormalizations.Quasicategories.SimplicialJoinStdNaturality

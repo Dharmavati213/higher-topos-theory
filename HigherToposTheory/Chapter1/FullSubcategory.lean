@@ -1,5 +1,6 @@
 module
 
+public import HigherToposTheory.Chapter1.SimplicialJoinMonomorphisms
 public import Mathlib.AlgebraicTopology.Quasicategory.Basic
 public import Mathlib.AlgebraicTopology.SimplicialSet.NerveAdjunction
 public import Mathlib.CategoryTheory.ObjectProperty.FullSubcategory
@@ -64,6 +65,29 @@ theorem mem_fullSubcategory_obj_zero {C : SSet.{u}} (P : ObjectProperty C.Homoto
       SimplexCategory.Hom.ext_zero_left _ _ (Subsingleton.elim (α := Fin 1) _ _)
     simpa [hv] using hx
 
+/-- A map lands in a full subcomplex if its vertex map lands in that subcomplex. -/
+theorem range_le_fullSubcategory_of_vertices {K C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) (f : K ⟶ C)
+    (h : ∀ x : K _⦋0⦌, P (SSet.HomotopyCategory.mk (f.app (op ⦋0⦌) x))) :
+    SSet.Subcomplex.range f ≤ fullSubcategory C P := by
+  rintro d _ ⟨x, rfl⟩ v
+  rw [← NatTrans.naturality_apply]
+  exact h (K.map v.op x)
+
+/-- A map out of a join lands in a Book full subcategory when its restrictions
+to both factors do. -/
+theorem simplicialJoin_range_le_fullSubcategory {K Y C : SSet.{u}}
+    (P : ObjectProperty C.HomotopyCategory) (g : simplicialJoin K Y ⟶ C)
+    (hK : SSet.Subcomplex.range (simplicialJoinInl K Y ≫ g) ≤ fullSubcategory C P)
+    (hY : SSet.Subcomplex.range (simplicialJoinInr K Y ≫ g) ≤ fullSubcategory C P) :
+    SSet.Subcomplex.range g ≤ fullSubcategory C P := by
+  apply range_le_fullSubcategory_of_vertices P g
+  intro v
+  apply (mem_fullSubcategory_obj_zero P _).1
+  rcases simplicialJoin_vertex_mem_range K Y v with ⟨k, rfl⟩ | ⟨y, rfl⟩
+  · exact hK _ ⟨k, rfl⟩
+  · exact hY _ ⟨y, rfl⟩
+
 /-- The nerve of the inclusion of the ordinary full subcategory of the
 homotopy category. -/
 @[expose]
@@ -79,7 +103,7 @@ noncomputable def fullSubcategoryPullback (C : SSet.{u})
 
 /-- At degree zero the actual adjunction unit sends each vertex to its object in the
 homotopy category. Naturality reduces the calculation to the representing point. -/
-private theorem nerveAdjunction_unit_vertex {C : SSet.{u}} (x : C _⦋0⦌) :
+theorem nerveAdjunction_unit_vertex {C : SSet.{u}} (x : C _⦋0⦌) :
     nerveEquiv ((nerveAdjunction.unit.app C).app (op ⦋0⦌) x) =
       SSet.HomotopyCategory.mk x := by
   let p : (Δ[0] : SSet.{u}) ⟶ C := SSet.yonedaEquiv.symm x
