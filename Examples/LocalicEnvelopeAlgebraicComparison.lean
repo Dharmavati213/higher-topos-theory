@@ -14,11 +14,14 @@ import Mathlib.CategoryTheory.Limits.Lattice
 Concrete positive and negative witnesses exercising
 `HigherToposTheory.Chapter6.LocalicEnvelopeAlgebraicComparison`:
 
-1. **Unconditional `2`-localic envelope wiring on `spaces.{0}` (`𝒮`)**: constructs the `2`-localic
-   envelope `Y` of `τ≤1 𝒮` and the canonical geometric morphism `f : 𝒮 → Y` unconditionally via
+1. **Unconditional `2`-localic envelope wiring on `spaces.{0}` (`𝒮`) and arbitrary finite `n`**:
+   constructs the `2`-localic envelope `Y` of `τ≤1 𝒮` and the canonical geometric morphism
+   `f : 𝒮 → Y` unconditionally via
    `exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_satisfiesCorollary6367` and
-   `satisfiesCorollary6367_spaces`, proving `IsLocalic 2 Y`, equivalence on `τ≤1`, and
-   `f.IsAlgebraic`.
+   `satisfiesCorollary6367_spaces`, and exercises
+   `exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_unconditional` for every finite
+   `n : ℕ` and any `n`-localic ∞-topos `X : SSet.{1}` (discharging `TruncatedEssentialSurjectivity`
+   via mounted HTT Proposition 6.3.6.6).
 2. **Unconditional `n ≤ 2` and `1`-localic envelope wiring on a 4-object `0`-localic sheaf topos**:
    for any Grothendieck topology `J` on `nerve (Set (Fin 2))` (the opens of the two-point discrete
    space), `siteSheaves J` is unconditionally `0`-localic, hence `1`-localic (`IsLocalic.of_le`),
@@ -44,16 +47,18 @@ Concrete positive and negative witnesses exercising
      `IsIso` in `DiscreteGroupoidProperty.FullSubcategory`, and the naturally isomorphic point
      equivalences `indiscretePointFalse`, `indiscretePointTrue` have strict pullbacks `1` vs `∅`.
    - Homotopy-quotient equivalences with `Type u` (`discreteGroupoidNatIsoQuotientEquivType`,
-     `discreteB2Z2NatIsoQuotientEquivType`, `discreteQuotientEquivalence_b2Z2_grpd_comm`),
-     single-probe mapping-groupoid detection (`bZ2GerbeMappingGroupoidEquiv`,
-     `isDiscreteB2Z2_iff_isDiscrete_bZ2GerbeMappingGroupoid`), lifted adjunction mapping-groupoid
-     equivalences (`killTrivial2MappingGroupoidEquiv`, `trivialFixed2MappingGroupoidEquiv`,
-     `trivial2ActionMappingGroupoidEquiv`), equivariant-equivalence survival of the gerbe
-     obstruction (`not_equivariantEquiv_trivial2Action_bZ2Gerbe`), and central-involution
-     whiskering / conditional homotopy-(co)cone closure (`whiskerRight_centralInvolutionEnd_eq_id`,
-     `whiskerLeft_centralInvolutionEnd_eq_id`, `isTrivial2Action_of_coneLegs_detect_modifications`,
-     `isTrivial2Action_of_coconeLegs_detect_modifications`).
-   - ∞-topos étale contrast via `isAlgebraic_of_isEtale_contrast`.
+     `discreteB2Z2NatIsoQuotientEquivType`), single-probe mapping-groupoid detection
+     (`bZ2GerbeMappingGroupoidEquiv`, `isDiscreteB2Z2_iff_isDiscrete_bZ2GerbeMappingGroupoid`),
+     lifted adjunction mapping-groupoid equivalences (`killTrivial2MappingGroupoidEquiv`,
+     `trivialFixed2MappingGroupoidEquiv`, `trivial2ActionMappingGroupoidEquiv`), and
+     equivariant-equivalence survival of the gerbe obstruction
+     (`not_equivariantEquiv_trivial2Action_bZ2Gerbe`).
+   - Central-involution whiskering and conditional homotopy-cone closure
+     (`whiskerRight_centralInvolutionEnd_eq_id`, `isTrivial2Action_of_coneLegs_detect_modifications`),
+     including a non-trivial pair of projection legs on `Z2Star × Z2Star` that jointly detect
+     modifications on `𝟙 X` while neither projection detects modifications individually.
+   - Mounted ∞-topos étale algebraicity via `GeometricMorphism.IsEtale.isAlgebraic` (HTT
+     Proposition 6.3.6.4(1)).
 -/
 
 open CategoryTheory Limits Opposite SSet
@@ -83,6 +88,22 @@ example :
       f.IsAlgebraic :=
   exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_satisfiesCorollary6367
     isInfinityTopos_spaces.{0} satisfiesCorollary6367_spaces.{0}
+
+/-- Every `n`-localic ∞-topos `X : SSet.{1}` (for arbitrary finite `n : ℕ`, including `n ≥ 3`)
+unconditionally admits a `2`-localic envelope `Y` for `τ≤1 X` and an algebraic canonical geometric
+morphism `f : X → Y` inducing equivalences on `τ≤1`. -/
+example {X : SSet.{1}} {n : ℕ} (hX : IsLocalic.{0, 1} n X) :
+    letI : X.Quasicategory := hX.isInfinityTopos.quasicategory
+    letI : (truncatedObjects 1 X : SSet.{1}).Quasicategory := fullSubcategory_quasicategory _
+    ∃ (Y : SSet.{1}) (_ : IsLocalic.{0, 1} 2 Y)
+      (e : (truncatedObjects 1 Y : SSet.{1}) ⟶ (truncatedObjects 1 X : SSet.{1}))
+      (_ : categoricalEquivalences e)
+      (f : GeometricMorphism.{0, 1} X Y),
+      AreHomotopic (truncatedPushforward f 1 ≫ e) (𝟙 _) ∧
+      categoricalEquivalences (truncatedPushforward f 1) ∧
+      categoricalEquivalences (truncatedInverseImage f 1) ∧
+      f.IsAlgebraic :=
+  exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_unconditional hX
 
 /-! ### 2. Unconditional `n ≤ 2` and `1`-localic envelope wiring on `Shv(Set (Fin 2), J)` -/
 
@@ -201,26 +222,28 @@ theorem boolTimesBZ2Gerbe_not_mem_image :
   exact z2Gen_ne_one (congrArg Prod.snd (h (Discrete.mk false, Z2Star.star)))
 
 /-- Combined strict ordinary `1`-categorical `k = 2` groupoid-model summary witness in universe
-`0`: fully faithful inverse image inducing an equivalence on strict ordinary discrete objects,
-reaching `discreteBoolB2Z2` while omitting both `bZ2Gerbe` and the 2-component gerbe
-`boolTimesBZ2Gerbe`. -/
+`0`: fully faithful `trivial2ActionFunctor` whose restriction to strict ordinary thin groupoids is
+an equivalence, reaching `discreteBoolB2Z2` while omitting both `bZ2Gerbe` and the 2-component
+gerbe `boolTimesBZ2Gerbe`. -/
 example :
     trivial2ActionFunctor.{0}.Full ∧
     trivial2ActionFunctor.{0}.Faithful ∧
-    Nonempty (DiscreteB2Z2Property.{0}.FullSubcategory ≌
-      DiscreteGroupoidProperty.{0}.FullSubcategory) ∧
+    (∃ e : DiscreteGroupoidProperty.{0}.FullSubcategory ≌
+        DiscreteB2Z2Property.{0}.FullSubcategory,
+      e.functor ⋙ DiscreteB2Z2Property.{0}.ι =
+        DiscreteGroupoidProperty.{0}.ι ⋙ trivial2ActionFunctor.{0}) ∧
     b2Z2ImageObjects.{0} discreteBoolB2Z2 ∧
     ¬ b2Z2ImageObjects.{0} bZ2Gerbe.{0} ∧
     ¬ b2Z2ImageObjects.{0} boolTimesBZ2Gerbe ∧
     ¬ trivial2ActionFunctor.{0}.EssSurj ∧
     ¬ fixed2PointsFunctor.{0}.IsEquivalence :=
-  ⟨full_trivial2ActionFunctor,
-   faithful_trivial2ActionFunctor,
-   ⟨discreteEquivalence_b2Z2_grpd⟩,
+  ⟨k_eq_two_groupoid_failure_b2Z2ToGrpd.1,
+   k_eq_two_groupoid_failure_b2Z2ToGrpd.2.1,
+   k_eq_two_groupoid_failure_b2Z2ToGrpd.2.2.1,
    discreteBoolB2Z2_mem_image.2.2,
    not_mem_b2Z2ImageObjects_bZ2Gerbe,
    boolTimesBZ2Gerbe_not_mem_image.2,
-   not_essSurj_trivial2ActionFunctor,
+   k_eq_two_groupoid_failure_b2Z2ToGrpd.2.2.2.2,
    not_isEquivalence_fixed2PointsFunctor⟩
 
 /-- Strict ordinary separating test witness at symbolic universe `u`: `discreteToIndiscreteBool` is
@@ -284,12 +307,73 @@ example (F : boolTimesBZ2Gerbe ⟶ discreteBoolB2Z2) :
      rw [b2Z2ImageObjects_eq_trivial2ActionProperty]
      exact isTrivial2Action_of_equivariantEquiv e discreteBoolB2Z2_mem_image.2.1)⟩⟩
 
-/-- ∞-topos étale contrast: every étale geometric morphism `π : X → Y` (in particular
-`𝒮_{/U} → 𝒮`) is algebraic in ∞-topoi, contrasting with the non-algebraic strict ordinary
-groupoid model `B²(ℤ/2ℤ) → Grpd`. -/
+/-- Non-trivial jointly-detecting cone-leg family for
+`isTrivial2Action_of_coneLegs_detect_modifications`: on the non-discrete groupoid
+`X = trivial2ActionFunctor (Z2Star × Z2Star)`, the two coordinate projections
+`π false, π true : X ⟶ trivial2ActionFunctor Z2Star` jointly detect modifications on `𝟙 X`
+(so `isTrivial2Action_of_coneLegs_detect_modifications` recovers `IsTrivial2Action X`), whereas
+neither projection detects modifications individually. -/
+example :
+    let X : B2Z2Grpd.{0} := trivial2ActionFunctor.{0}.obj (Grpd.of (Z2Star.{0} × Z2Star.{0}))
+    let Y : B2Z2Grpd.{0} := trivial2ActionFunctor.{0}.obj (Grpd.of Z2Star.{0})
+    let π : Bool → (X ⟶ Y) := fun b ↦
+      match b with
+      | false => trivial2ActionFunctor.{0}.map (CategoryTheory.Prod.fst Z2Star.{0} Z2Star.{0})
+      | true => trivial2ActionFunctor.{0}.map (CategoryTheory.Prod.snd Z2Star.{0} Z2Star.{0})
+    (∃ α : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩,
+      B2Z2Grpd.whiskerRight α (π false) = 𝟙 (⟨π false⟩ : B2Z2Grpd.HomCat X Y) ∧
+      α ≠ 𝟙 (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X)) ∧
+    (∃ α : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩,
+      B2Z2Grpd.whiskerRight α (π true) = 𝟙 (⟨π true⟩ : B2Z2Grpd.HomCat X Y) ∧
+      α ≠ 𝟙 (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X)) ∧
+    IsTrivial2Action X := by
+  let X : B2Z2Grpd.{0} := trivial2ActionFunctor.{0}.obj (Grpd.of (Z2Star.{0} × Z2Star.{0}))
+  let Y : B2Z2Grpd.{0} := trivial2ActionFunctor.{0}.obj (Grpd.of Z2Star.{0})
+  let π : Bool → (X ⟶ Y) := fun b ↦
+    match b with
+    | false => trivial2ActionFunctor.{0}.map (CategoryTheory.Prod.fst Z2Star.{0} Z2Star.{0})
+    | true => trivial2ActionFunctor.{0}.map (CategoryTheory.Prod.snd Z2Star.{0} Z2Star.{0})
+  refine ⟨?_, ?_, ?_⟩
+  · refine ⟨{ app := fun _ ↦ ((1 : Z2.{0}), z2Gen.{0})
+              naturality := fun {x y} f ↦ by
+                rcases x with ⟨⟨⟩, ⟨⟩⟩; rcases y with ⟨⟨⟩, ⟨⟩⟩
+                let g₁ : Z2.{0} := f.1
+                let g₂ : Z2.{0} := f.2
+                apply Prod.ext
+                · exact (one_mul g₁).trans (mul_one g₁).symm
+                · exact mul_comm z2Gen.{0} g₂ }, ?_, ?_⟩
+    · ext x; rfl
+    · intro h
+      have h0 := congrArg (fun τ : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩ ↦
+        (τ.app (Z2Star.star, Z2Star.star)).2) h
+      exact z2Gen_ne_one h0
+  · refine ⟨{ app := fun _ ↦ (z2Gen.{0}, (1 : Z2.{0}))
+              naturality := fun {x y} f ↦ by
+                rcases x with ⟨⟨⟩, ⟨⟩⟩; rcases y with ⟨⟨⟩, ⟨⟩⟩
+                let g₁ : Z2.{0} := f.1
+                let g₂ : Z2.{0} := f.2
+                apply Prod.ext
+                · exact mul_comm z2Gen.{0} g₁
+                · exact (one_mul g₂).trans (mul_one g₂).symm }, ?_, ?_⟩
+    · ext x; rfl
+    · intro h
+      have h0 := congrArg (fun τ : (⟨𝟙 X⟩ : B2Z2Grpd.HomCat X X) ⟶ ⟨𝟙 X⟩ ↦
+        (τ.app (Z2Star.star, Z2Star.star)).1) h
+      exact z2Gen_ne_one h0
+  · exact isTrivial2Action_of_coneLegs_detect_modifications (fun _ : Bool ↦ Y) π
+      (fun _ ↦ isTrivial2Action_trivial2ActionFunctor _) fun α hα ↦ by
+        ext x
+        apply Prod.ext
+        · exact congrArg (fun τ : (⟨π false⟩ : B2Z2Grpd.HomCat X Y) ⟶ ⟨π false⟩ ↦ τ.app x)
+            (hα false)
+        · exact congrArg (fun τ : (⟨π true⟩ : B2Z2Grpd.HomCat X Y) ⟶ ⟨π true⟩ ↦ τ.app x)
+            (hα true)
+
+/-- Mounted ∞-topos étale algebraicity (HTT Proposition 6.3.6.4(1)): every étale geometric
+morphism `π : X → Y` of ∞-topoi is algebraic. -/
 example {X Y : SSet.{1}} (π : GeometricMorphism.{0, 1} X Y) (hπ : π.IsEtale) :
     π.IsAlgebraic :=
-  isAlgebraic_of_isEtale_contrast π hπ
+  hπ.isAlgebraic
 
 end
 

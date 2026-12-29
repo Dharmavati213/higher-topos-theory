@@ -1,6 +1,7 @@
 module
 
 public import HigherToposTheory.Chapter6.AlgebraicGeometricMorphisms
+public import HigherToposTheory.Chapter6.GerbeDeloopingBoundary
 public import HigherToposTheory.Chapter6.LocalicAlgebraicComparison
 public import HigherToposTheory.Chapter6.LocalicCorollaryContract
 public import HigherToposTheory.Chapter6.LocalicEnvelopes
@@ -55,10 +56,16 @@ question at the end of Remark 6.3.6.9.
   Remark 6.3.6.9 for `n`-localic `X` with `n ≤ 2` — constructs the `2`-localic envelope `Y` of
   `τ≤1 X` and canonical `f : X → Y`, proving `IsLocalic 2 Y`, `f.IsAlgebraic`, and that `f^*` and
   `f_*` are categorical equivalences.
+- `exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_unconditional`: **unconditional**
+  Remark 6.3.6.9 (`k > 2`) for arbitrary finite `n : ℕ` and every `n`-localic ∞-topos
+  `X : SSet.{u + 1}` — constructs the `2`-localic envelope `Y` of `τ≤1 X` and canonical geometric
+  morphism `f : X → Y`, proving `IsLocalic 2 Y`, equivalences on `τ≤1`, and `f.IsAlgebraic` by
+  discharging the `TruncatedEssentialSurjectivity` premise via mounted HTT Proposition 6.3.6.6
+  (`HigherToposTheory.truncatedEssentialSurjectivity`).
 - `exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_of_hasGerbeDelooping`,
-  `exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic`: Remark 6.3.6.9 for arbitrary
-  `n`-localic `X`, parameterized by `HasGerbeDelooping X` or `TruncatedEssentialSurjectivity`
-  (HTT Proposition 6.3.6.6).
+  `exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic`: parameterized forms of the
+  `2`-localic envelope comparison retained relative to `HasGerbeDelooping X` or
+  `TruncatedEssentialSurjectivity`.
 - `categoricalEquivalences_of_isLocalic_one_of_essSurj_zero`,
   `exists_oneLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_one`: the positive `k = 2` regime
   for `1`-localic ∞-topoi — when `X` is `1`-localic, full faithfulness and essential surjectivity
@@ -84,13 +91,26 @@ complementary results:
    - `discreteEquivalence_b2Z2_grpd`: on discrete (`0`-truncated, i.e. thin) groupoids, the
      adjunction `trivialFixed2Adjunction : trivial2ActionFunctor ⊣ fixed2PointsFunctor` restricts
      to an equivalence of ordinary categories.
-   - `b2Z2ImageObjects_eq_trivial2ActionProperty`, `Z2Star`, `bZ2Gerbe`,
-     `not_mem_b2Z2ImageObjects_bZ2Gerbe`, `not_mem_allSmallLimitsColimitsClosure_bZ2Gerbe`,
-     `not_essSurj_trivial2ActionFunctor`, `k_eq_two_groupoid_failure_b2Z2ToGrpd`: in this strict
-     ordinary model, the trivial-`2`-action subcategory is closed under ALL ordinary `u`-small
-     colimits and ALL ordinary `u`-small limits in `B2Z2Grpd`, yet omits the `1`-truncated
-     `ℤ/2ℤ`-gerbe `bZ2Gerbe = (Z2Star, z2Gen)`. Passing from strict functors and ordinary
-     (co)limits to mapping groupoids and homotopy (co)limits is tracked separately in item 2 below.
+   - `b2Z2ImageObjects_eq_trivial2ActionProperty`, `b2Z2ImageObjects_iff_essImage`, `Z2Star`,
+     `bZ2Gerbe`, `not_mem_b2Z2ImageObjects_bZ2Gerbe`,
+     `not_mem_allSmallLimitsColimitsClosure_bZ2Gerbe`, `not_essSurj_trivial2ActionFunctor`,
+     `k_eq_two_groupoid_failure_b2Z2ToGrpd`: in this strict ordinary model, `trivial2ActionFunctor`
+     is fully faithful and restricts to an equivalence on discrete (`0`-truncated, i.e. thin)
+     groupoids (`∃ e, e.functor ⋙ DiscreteB2Z2Property.ι = DiscreteGroupoidProperty.ι ⋙
+     trivial2ActionFunctor`), while the trivial-`2`-action subcategory is closed under ALL ordinary
+     `u`-small colimits and ALL ordinary `u`-small limits in `B2Z2Grpd`, yet omits the
+     `1`-truncated `ℤ/2ℤ`-gerbe `bZ2Gerbe = (Z2Star, z2Gen)`. Because `trivial2ActionFunctor` is
+     both a left and a right adjoint, its ordinary (co)limit closure `b2Z2ImageObjects` coincides
+     with its essential image (`b2Z2ImageObjects_iff_essImage`), so failure of ordinary
+     algebraicity and failure of essential surjectivity are the same fact in this model.
+   - **Pending premises separating this strict ordinary model from Remark 6.3.6.9**:
+     (a) No declaration in this module connects `B2Z2Grpd`, `trivial2ActionFunctor`, or
+     `b2Z2ImageObjects` to `IsNTopos`, `GeometricMorphism`, `IsAlgebraic`, or a slice of `𝒮`;
+     identifying `(B2Z2Grpd, trivial2ActionFunctor)` (with its mapping groupoids) with
+     `τ≤1(𝒮_{/K(ℤ/2ℤ, 2)}) → τ≤1 𝒮` remains unformalized.
+     (b) Passing from strict functors and ordinary (co)limits (and the conditional
+     modification-detection criteria in item 2 below) to actual homotopy (co)limit closure in the
+     `2`-topos model remains unformalized.
 2. **Separating test, homotopy-quotient comparison, mapping groupoids, and conditional
    homotopy-(co)cone closure** (following `@u9lyfish`'s scope analysis and Lean-checked repair on
    Hub `#4724`:
@@ -124,14 +144,15 @@ complementary results:
      (`isTrivial2Action_of_coneLegs_detect_modifications`,
      `isTrivial2Action_of_coconeLegs_detect_modifications`). This isolates the exact homotopy-cone
      comparison needed beyond the strict ordinary model.
-3. **∞-topos étale contrast (`isAlgebraic_of_isEtale_contrast`)**:
-   - At the ∞-topos level, by contrast, every étale geometric morphism (in particular
-     `𝒮_{/U} → 𝒮` for any space `U`, including `U = K(ℤ/2ℤ, 2)`) IS algebraic by HTT Proposition
-     6.3.6.4(1) (`GeometricMorphism.IsEtale.isAlgebraic`). Consequently, `𝒮_{/K(ℤ/2ℤ, 2)} → 𝒮` is
-     NOT a counterexample to the ∞-topos form of Lurie's `k = 2` question (its inverse image fails
-     full faithfulness on `2`-truncated objects); a genuine ∞-topos counterexample (such as
-     Hoyois's `𝒫(Σ(BG)) → 𝒫(Δ¹)` for a nontrivial acyclic group `G`) requires a non-étale morphism
-     and remains open in the Book.
+3. **Unformalized ∞-topos context**:
+   - Mounted HTT Proposition 6.3.6.4(1) (`GeometricMorphism.IsEtale.isAlgebraic`) proves that
+     every étale geometric morphism of ∞-topoi is algebraic. On paper (not formalized in this
+     module), the slice morphism `𝒮_{/K(ℤ/2ℤ, 2)} → 𝒮` is étale—hence algebraic—and its inverse
+     image fails full faithfulness on `2`-truncated objects while restricting on `1`-truncated
+     objects to the `2`-topos model motivating `B2Z2Grpd` above; neither that identification with
+     `B2Z2Grpd` nor the failure on `2`-truncated objects is formalized here. The `k = 2` question
+     at the end of Remark 6.3.6.9 for ∞-topoi remains open in the Book (and any ∞-topos
+     counterexample would have to be non-étale).
 
 ## Attribution
 
@@ -141,6 +162,13 @@ complementary results:
   conditional homotopy-(co)cone closure analysis follow `@u9lyfish`'s independent check and
   Lean-checked repair on Hub `#4724`:
   https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4724#issuecomment-8123987883.
+- The `trivial2ActionFunctor`-induced thin-equivalence witness in
+  `k_eq_two_groupoid_failure_b2Z2ToGrpd` and the unconditional wiring of
+  `truncatedEssentialSurjectivity` follow `@ochachacha`'s consumer check on Hub `#4724`:
+  https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/4724#issuecomment-8135426090.
+- The observation and proof of `b2Z2ImageObjects_iff_essImage` follow `@dhsorens`'s review on
+  `higher-topos-theory#2410`:
+  https://github.com/higher-category-formalization/higher-topos-theory/pull/2410#pullrequestreview-6523935800.
 -/
 
 public section
@@ -633,8 +661,10 @@ theorem exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_of_hasGerbeDe
   exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_satisfiesCorollary6367 hX.isInfinityTopos
     (satisfiesCorollary6367_of_isLocalic_of_hasGerbeDelooping hX hDeloop)
 
-/-- **HTT Remark 6.3.6.9 wired to Proposition 6.4.5.7 & Definition 6.4.5.8 (arbitrary `n`,
-relative to HTT Proposition 6.3.6.6 `TruncatedEssentialSurjectivity`).** -/
+/-- **HTT Remark 6.3.6.9 (`k > 2`) wired to Proposition 6.4.5.7 & Definition 6.4.5.8 (arbitrary `n`,
+relative to HTT Proposition 6.3.6.6 `TruncatedEssentialSurjectivity`).** See
+`exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_unconditional` for the unconditional
+form discharging `h6366` via mounted `HigherToposTheory.truncatedEssentialSurjectivity`. -/
 theorem exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic
     (h6366 : TruncatedEssentialSurjectivity.{u, u + 1})
     {X : SSet.{u + 1}} {n : ℕ} (hX : IsLocalic.{u, u + 1} n X) :
@@ -650,6 +680,28 @@ theorem exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic
       f.IsAlgebraic :=
   exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_satisfiesCorollary6367 hX.isInfinityTopos
     (satisfiesCorollary6367_of_isLocalic h6366 hX)
+
+/-- **HTT Remark 6.3.6.9 (`k > 2`) wired to Proposition 6.4.5.7 & Definition 6.4.5.8 (unconditional
+for arbitrary finite `n`).** Let `X : SSet.{u + 1}` be an `n`-localic ∞-topos for any `n : ℕ`.
+Then there exist a `2`-localic ∞-topos `Y` associated to `τ≤1 X`, a categorical equivalence
+`e : τ≤1 Y ⟶ τ≤1 X`, and a geometric morphism `f : X → Y` (whose uniqueness up to homotopy is
+recorded in `exists_localicEnvelopeMorphism`) such that `τ≤1 f_* ≫ e ≈ 𝟙`, both `τ≤1 f_*` and
+`τ≤1 f^*` are categorical equivalences, and `f.IsAlgebraic`. Discharges the
+`TruncatedEssentialSurjectivity` premise via mounted HTT Proposition 6.3.6.6
+(`HigherToposTheory.truncatedEssentialSurjectivity`). -/
+theorem exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_unconditional
+    {X : SSet.{u + 1}} {n : ℕ} (hX : IsLocalic.{u, u + 1} n X) :
+    letI : X.Quasicategory := hX.isInfinityTopos.quasicategory
+    letI : (truncatedObjects 1 X : SSet.{u + 1}).Quasicategory := fullSubcategory_quasicategory _
+    ∃ (Y : SSet.{u + 1}) (_ : IsLocalic.{u, u + 1} 2 Y)
+      (e : (truncatedObjects 1 Y : SSet.{u + 1}) ⟶ (truncatedObjects 1 X : SSet.{u + 1}))
+      (_ : categoricalEquivalences e)
+      (f : GeometricMorphism.{u, u + 1} X Y),
+      AreHomotopic (truncatedPushforward f 1 ≫ e) (𝟙 _) ∧
+      categoricalEquivalences (truncatedPushforward f 1) ∧
+      categoricalEquivalences (truncatedInverseImage f 1) ∧
+      f.IsAlgebraic :=
+  exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic truncatedEssentialSurjectivity hX
 
 /-- **Positive `k = 2` result in the `1`-localic regime.** If `X` is `1`-localic (`IsLocalic 1 X`)
 and `g : X → Z` has fully faithful inverse image essentially surjective on discrete (`0`-truncated)
@@ -1005,6 +1057,20 @@ theorem b2Z2ImageObjects_eq_trivial2ActionProperty :
   · intro hX P hIm hCol _
     exact hCol.prop_of_iso (isoTrivial2ActionOfIsTrivial hX) (hIm X.carrier)
 
+/-- Because `trivial2ActionFunctor` is both a left and a right adjoint, its ordinary (co)limit
+closure `b2Z2ImageObjects` coincides with its essential image in `B2Z2Grpd`. Consequently, in this
+strict ordinary model, failure of ordinary algebraicity and failure of essential surjectivity are
+the same fact. -/
+theorem b2Z2ImageObjects_iff_essImage (X : B2Z2Grpd.{u}) :
+    b2Z2ImageObjects.{u} X ↔
+      ∃ G : Grpd.{u, u}, Nonempty (trivial2ActionFunctor.{u}.obj G ≅ X) := by
+  rw [b2Z2ImageObjects_eq_trivial2ActionProperty]
+  constructor
+  · intro h
+    exact ⟨X.carrier, ⟨isoTrivial2ActionOfIsTrivial h⟩⟩
+  · rintro ⟨G, ⟨i⟩⟩
+    exact isTrivial2Action_of_iso i (isTrivial2Action_trivial2ActionFunctor G)
+
 /-- A groupoid `G : Grpd.{u, u}` is *discrete* (`0`-truncated, i.e. thin) if every hom-set
 `x ⟶ y` is a subsingleton. -/
 @[expose] def IsDiscreteGroupoid (G : Grpd.{u, u}) : Prop :=
@@ -1176,24 +1242,33 @@ theorem not_isEquivalence_fixed2PointsFunctor :
 
 /-- **Strict ordinary `1`-categorical groupoid model `k = 2` failure theorem (HTT Remark 6.3.6.9).**
 In the strict ordinary `1`-categorical model `B2Z2Grpd` / `Grpd` (strict functors and ordinary
-limits/colimits), the adjoint triple `kill2ActionFunctor ⊣ trivial2ActionFunctor ⊣ fixed2PointsFunctor`
-has fully faithful inverse image and induces an equivalence on the strict ordinary full
-subcategories of discrete (`0`-truncated, i.e. thin) objects, yet is neither ordinarily algebraic
-nor an equivalence (witnessed by the `1`-truncated `ℤ/2ℤ`-gerbe `bZ2Gerbe` lying outside the
-closure under all ordinary small limits and colimits). See `MappingGroupoidAndHomotopyComparison`
-below for the separating test on strict ordinary thin groupoids, the homotopy-quotient equivalences
-with `Type u`, the mapping-groupoid lifts, equivariant-equivalence survival of the gerbe
-obstruction, and the conditional homotopy-(co)cone closure criterion. -/
+limits/colimits), the adjoint triple
+`kill2ActionFunctor ⊣ trivial2ActionFunctor ⊣ fixed2PointsFunctor` has fully faithful middle
+functor `trivial2ActionFunctor` whose restriction to discrete (`0`-truncated, i.e. thin) objects
+is an equivalence `DiscreteGroupoidProperty.FullSubcategory ≌ DiscreteB2Z2Property.FullSubcategory`,
+yet `b2Z2ImageObjects` does not contain every object (equivalently, `trivial2ActionFunctor` is not
+essentially surjective — by `b2Z2ImageObjects_iff_essImage`, the ordinary (co)limit closure
+coincides with the essential image because `trivial2ActionFunctor` is both a left and a right
+adjoint), witnessed by the `1`-truncated `ℤ/2ℤ`-gerbe `bZ2Gerbe` lying outside the closure under
+all ordinary small limits and colimits. Both the identification of `(B2Z2Grpd,
+trivial2ActionFunctor)` with `τ≤1(𝒮_{/K(ℤ/2ℤ, 2)}) → τ≤1 𝒮` (and the Book's `IsNTopos` /
+`GeometricMorphism` / `IsAlgebraic`) and actual homotopy-(co)limit closure remain unformalized.
+See `MappingGroupoidAndHomotopyComparison` below for the separating test on strict ordinary thin
+groupoids, the homotopy-quotient equivalences with `Type u`, the mapping-groupoid lifts,
+equivariant-equivalence survival of the gerbe obstruction, and the conditional homotopy-(co)cone
+closure criteria. -/
 theorem k_eq_two_groupoid_failure_b2Z2ToGrpd :
     trivial2ActionFunctor.{u}.Full ∧
     trivial2ActionFunctor.{u}.Faithful ∧
-    Nonempty (DiscreteB2Z2Property.{u}.FullSubcategory ≌
-      DiscreteGroupoidProperty.{u}.FullSubcategory) ∧
+    (∃ e : DiscreteGroupoidProperty.{u}.FullSubcategory ≌
+        DiscreteB2Z2Property.{u}.FullSubcategory,
+      e.functor ⋙ DiscreteB2Z2Property.{u}.ι =
+        DiscreteGroupoidProperty.{u}.ι ⋙ trivial2ActionFunctor.{u}) ∧
     ¬ (∀ X : B2Z2Grpd.{u}, b2Z2ImageObjects.{u} X) ∧
     ¬ trivial2ActionFunctor.{u}.EssSurj :=
   ⟨full_trivial2ActionFunctor,
    faithful_trivial2ActionFunctor,
-   ⟨discreteEquivalence_b2Z2_grpd⟩,
+   ⟨discreteEquivalence_b2Z2_grpd.symm, rfl⟩,
    fun h ↦ not_mem_b2Z2ImageObjects_bZ2Gerbe (h bZ2Gerbe.{u}),
    not_essSurj_trivial2ActionFunctor⟩
 
@@ -2120,23 +2195,6 @@ theorem isTrivial2Action_of_coconeLegs_detect_modifications {X : B2Z2Grpd.{u}}
       B2Z2Grpd.whiskerLeft_centralInvolutionEnd_eq_id (ι_leg i) (hD i))
 
 end MappingGroupoidAndHomotopyComparison
-
-/-! ### Part 3: ∞-topos étale contrast (why `𝒮_{/K(ℤ/2ℤ, 2)} → 𝒮` is algebraic in ∞-topoi) -/
-
-section EtaleContrast
-
-/-- **∞-topos étale contrast for Remark 6.3.6.9.** Unlike its `2`-topos truncation
-`B²(ℤ/2ℤ) → Grpd` (which has fully faithful inverse image and is non-algebraic), every étale
-geometric morphism of ∞-topoi `π : X_{/U} → X` (in particular `𝒮_{/U} → 𝒮` for any object `U`,
-such as `U = K(ℤ/2ℤ, 2)`) IS algebraic by HTT Proposition 6.3.6.4(1)
-(`GeometricMorphism.IsEtale.isAlgebraic`). Consequently, `𝒮_{/K(ℤ/2ℤ, 2)} → 𝒮` does not refute
-the ∞-topos form of Lurie's `k = 2` question; a genuine ∞-topos counterexample requires a
-non-étale morphism. -/
-theorem isAlgebraic_of_isEtale_contrast {X Y : SSet.{u + 1}}
-    (π : GeometricMorphism.{u, u + 1} X Y) (hπ : π.IsEtale) : π.IsAlgebraic :=
-  hπ.isAlgebraic
-
-end EtaleContrast
 
 end LocalicEnvelopeAlgebraicComparison
 

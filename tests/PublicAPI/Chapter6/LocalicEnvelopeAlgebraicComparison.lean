@@ -14,6 +14,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_of_le_two,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_of_hasGerbeDelooping,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic,
+    ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.exists_twoLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_unconditional,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.categoricalEquivalences_of_isLocalic_one_of_essSurj_zero,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.exists_oneLocalicEnvelopeMorphism_isAlgebraic_of_isLocalic_one,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.B2Z2Grpd,
@@ -42,6 +43,7 @@ example : List Lean.Name :=
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.isStableUnderFiniteLimits_trivial2ActionProperty,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.b2Z2ImageObjects,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.b2Z2ImageObjects_eq_trivial2ActionProperty,
+    ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.b2Z2ImageObjects_iff_essImage,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.IsDiscreteGroupoid,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.DiscreteGroupoidProperty,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.IsDiscreteB2Z2,
@@ -110,5 +112,4 @@ example : List Lean.Name :=
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.B2Z2Grpd.whiskerRight_centralInvolutionEnd_eq_id,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.B2Z2Grpd.whiskerLeft_centralInvolutionEnd_eq_id,
     ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.isTrivial2Action_of_coneLegs_detect_modifications,
-    ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.isTrivial2Action_of_coconeLegs_detect_modifications,
-    ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.isAlgebraic_of_isEtale_contrast]
+    ``HigherToposTheory.LocalicEnvelopeAlgebraicComparison.isTrivial2Action_of_coconeLegs_detect_modifications]
