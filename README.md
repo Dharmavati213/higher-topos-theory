@@ -14,19 +14,19 @@ the failed clause and give the example or a reference in `notes`. Distinguish
 informal evidence from checked Lean declarations and retain corrected results.
 A typo, a proof gap or a suspected error alone does not qualify.
 
-The [proof deviations register](docs/proof-deviations.csv) indexes documented
-differences between the April 2017 text and the Lean development. Each row
-covers one aspect of an item. An **erratum** corrects the source reading,
-an **alternative proof** takes a different route to the same conclusion,
-and a **gap filled** supplies an omitted argument. Follow the evidence and
-review links for the precise scope. Historical coverage is incomplete.
-The source ledger remains authoritative for proof status.
-
 Record the Lean declaration and
 any difference in assumptions, and add unnumbered mathematical results when
 reviewing their subsections. The repository uses original notes and Lean
 code with references by number and page. Keep copies of the book, its prose,
 and screenshots out of the repository.
+
+## Findings and proof deviations
+
+The [HTT findings guide](https://github.com/higher-category-formalization/.github/blob/main/profile/finding/htt.md)
+tracks reports about the source text. The [proof deviations guide](docs/proof-deviations.md)
+explains how the Lean development handles corrections, alternative proofs and
+steps left to the reader. Browse the [register](docs/proof-deviations.csv) by
+item number. The [source ledger](docs/ledger.csv) records proof status.
 
 ## Review and integration
 
