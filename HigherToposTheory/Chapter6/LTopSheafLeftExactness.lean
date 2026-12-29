@@ -30,17 +30,20 @@ import LeanFormalizations.Quasicategories.PointwiseIsomorphisms
 # Left exactness and colimit-preserving restrictions of `Shv̂(LTopᵒᵖ)`
 
 This module implements the left-exactness and colimit-preservation half (**Unit B**) of the
-accessible-localization and jointly-conservative-restrictions proof of
+alternative accessible-localization and jointly-conservative-restrictions route toward
 [HTT Lemma 6.3.5.21](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=647) (April 9, 2017,
-printed p. 629), following the alternative route proposed by `@Yonoha` on Hub `#3665`:
+printed p. 629) proposed by `@Yonoha` on Hub `#3665`:
 <https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3665#issuecomment-8164999272>
-(Hub `#5347`, `Refs #3665`).
+(Hub `#5347`, `Refs #3665`). This alternative route replaces the printed argument through sections
+and Proposition 5.4.7.11 without resolving the printed-route issue.
 
 ## Mathematical architecture
 
 Let `u` be the original universe and `u + 1` the enlarged universe. Write
 `lTopPresheaves.{u} := Fun(LTop.{u}, spaces.{u + 1})` and
 `lTopSheaves.{u} = Shv̂(LTopᵒᵖ) ⊆ lTopPresheaves.{u}` (`LTopUniversalSheafMorphisms.lTopSheaves`).
+
+### Unconditional results
 
 1. **Raw restriction and local sheafification (unconditional).**
    For every ∞-topos `X` in universe `u`, the raw restriction
@@ -57,49 +60,55 @@ Let `u` be the original universe and `u + 1` the enlarged universe. Write
    `X` in `LTop.{u}` (`exists_etaleSliceFunctor_iso_of_mem_LTop`), an edge `e` in `lTopSheaves.{u}`
    is an equivalence if and only if `e ≫ lTopSheafRestriction hX` is an equivalence in
    `largeSheaves.{u} X` for every ∞-topos `X` (`isEquivalenceEdge_lTopSheaves_iff_restrictions`).
-3. **Representable-chart descent and generator inversion by `λ_X`.**
-   - Unconditionally (`isEquivalenceEdge_lTopLocalSheafifier_of_representablePullbacks`), an edge
-     `u : A ⟶ B` in `printedPresheaves X` is inverted by `ℓ_X` as soon as every pullback of `u`
-     along a representable chart `y_X(V) ⟶ B` is inverted by `ℓ_X` (via Yoneda density
-     `isColimitDiagram_printedYonedaDensityCone` and descent of equivalences along universal
-     colimits in the large ∞-topos `largeSheaves.{u} X`,
-     `isEquivalenceEdge_apex_of_isCartesianTransformation`).
-   - Parametrized by the `#4991` slice-pullback equivalence `HasSlicePullbackColimitCharts g`
-     (`r_X y_C(χ_Y U_i) ×_B y_X(V) ≃ y_X(W_i)` coherently over `y_X(V)` for a `u`-small colimit
-     cone `(W_i → V)` in `X`), universality of presheaf colimits
-     (`printedPresheaves_hasSmallUniversalColimits`), preservation of `u`-small colimits by
-     `smallToLargeSheaves X` (`preservesSmallColimits_smallToLargeSheaves`), and
-     `CechTruncation.isEquivalenceEdge_apexEdge_of_isColimitDiagram` prove that every generator
-     `g` satisfying `HasSlicePullbackColimitCharts g` is inverted by `λ_X`
-     (`isEquivalenceEdge_lTopLocalComposite_of_slicePullbackColimitCharts`).
-4. **Factorization, colimit preservation of `lTopSheafRestriction`, left exactness of `L`, and
-   `IsInfinityTopos (lTopSheaves)`.**
-   Parametrized by the accessible reflector interface `LTopSheafAccessibleReflectorData.{u}`
-   and `HasSlicePullbackColimitCharts`:
-   - Strong saturation (`LocalEquivalences.IsStronglySaturated.preimage` and
-     `LocalEquivalences.isLeast_isStronglySaturated_equivalences`) implies `λ_X` inverts every
-     `L`-equivalence (`invertsLocalizationEdges_lTopLocalComposite`), so the localization universal
-     property (`IsLocalizationFunctor.mem_essImage_precomposition_iff`) yields
+3. **Representable-chart descent for `ℓ_X` (unconditional).**
+   Unconditionally (`isEquivalenceEdge_lTopLocalSheafifier_of_representablePullbacks`), an edge
+   `u : A ⟶ B` in `printedPresheaves X` is inverted by `ℓ_X` as soon as every pullback of `u`
+   along a representable chart `y_X(V) ⟶ B` is inverted by `ℓ_X` (via Yoneda density
+   `isColimitDiagram_printedYonedaDensityCone` and descent of equivalences along universal
+   colimits in the large ∞-topos `largeSheaves.{u} X`,
+   `isEquivalenceEdge_apex_of_isCartesianTransformation`).
+
+### Conditional results (under explicit generator-inversion, factorization, or charts hypotheses)
+
+4. **Generator inversion by `λ_X` (conditional on `HasSlicePullbackColimitCharts`).**
+   Given the coherent slice-pullback colimit-chart condition `HasSlicePullbackColimitCharts g`
+   (requiring a coherent Yoneda image `w ≫ y_X` of a `u`-small colimit cone `(W_i → V)` in `X`
+   for every indicated Cartesian pullback along a representable chart `y_X(V) ⟶ target(r_X g)`),
+   universality of presheaf colimits (`printedPresheaves_hasSmallUniversalColimits`), preservation
+   of `u`-small colimits by `smallToLargeSheaves X` (`preservesSmallColimits_smallToLargeSheaves`),
+   and `CechTruncation.isEquivalenceEdge_apexEdge_of_isColimitDiagram` prove that `g` is inverted
+   by `λ_X` (`isEquivalenceEdge_lTopLocalComposite_of_slicePullbackColimitCharts`).
+   Note that while `#4991` (HTT Remark 6.3.5.10) concerns full faithfulness of the **lifted**
+   étale slice functor `Xᵒᵖ ⟶ (LTop^ét)_{X/}` over the base `X` — distinct from full faithfulness
+   of the bare functor `etaleSliceFunctor hX : U(X)ᵒᵖ ⟶ LTop`, which is not available —
+   `HasSlicePullbackColimitCharts` remains an open input for this alternative assembly.
+5. **Factorization, colimit preservation of `lTopSheafRestriction`, left exactness of `L`, and
+   `IsInfinityTopos (lTopSheaves)` (conditional on generator inversion / local factorizations /
+   `HasSlicePullbackColimitCharts`).**
+   - Under localization-edge inversion (`hInv`, derived from generator inversion via
+     `invertsLocalizationEdges_lTopLocalComposite`), the localization universal property yields
      `AreHomotopic (L ≫ lTopSheafRestriction hX) (lTopLocalComposite hX)`
      (`areHomotopic_reflector_comp_lTopSheafRestriction`).
-   - From this factorization, `lTopSheafRestriction hX` preserves `(u + 1)`-small colimits
+   - Under a factorization `hFac : AreHomotopic (L ≫ lTopSheafRestriction hX) (lTopLocalComposite hX)`,
+     `lTopSheafRestriction hX` preserves `(u + 1)`-small colimits
      (`preservesSmallColimits_lTopSheafRestriction_of_factorization`).
-   - By joint conservativity, `invertedArrows L = ⋂_X invertedArrows λ_X`
+   - Under factorizations `hFac` for all ∞-topoi `X`, joint conservativity yields
+     `invertedArrows L = ⋂_X invertedArrows λ_X`
      (`invertedArrows_reflector_eq_iInter_localComposites`), which is pullback-stable because each
-     `λ_X` is left exact (`isPullbackStableArrowClass_invertedArrows_reflector`).
-   - By HTT Proposition 6.2.1.1 (`isLeftExact_iff_isPullbackStable_invertedArrows`), `L` is left
-     exact (`isLeftExact_reflector_of_localFactorizations`), and `isInfinityTopos_of_presheafEquivalence`
-     concludes `IsInfinityTopos.{u + 1, u + 2} (lTopSheaves.{u} : SSet.{u + 2})`
+     `λ_X` is left exact (`isPullbackStableArrowClass_invertedArrows_reflector`); HTT Proposition
+     6.2.1.1 then yields `IsLeftExact L` (`isLeftExact_reflector_of_localFactorizations`), and
+     `isInfinityTopos_of_presheafEquivalence` yields
+     `IsInfinityTopos.{u + 1, u + 2} (lTopSheaves.{u} : SSet.{u + 2})`
      (`LTopSheafAccessibleReflectorData.lemma_6_3_5_21`).
-5. **Direct instantiation with Unit A (`LTopSheafAccessibleReflector`).**
+6. **Direct instantiation with Unit A (`LTopSheafAccessibleReflector`).**
    `lTopSheafAccessibleReflectorData.{u}` wires `LTopSheafAccessibleReflector`'s
    `rTopSmallModel.{u}`, `lTopSheafGenerators.{u}`, and `lTopSheafReflector.{u}` directly into
    Section 4, yielding `areHomotopic_lTopSheafReflector_comp_lTopSheafRestriction`,
    `preservesSmallColimits_lTopSheafRestriction_of_slicePullbackCharts`,
    `isLeftExact_lTopSheafReflector_of_slicePullbackCharts`,
    `isInfinityTopos_lTopSheaves_of_slicePullbackCharts`, and
-   `lemma_6_3_5_21_of_slicePullbackCharts`, leaving only `#4991`'s `HasSlicePullbackColimitCharts`
-   premise open for full HTT Lemma 6.3.5.21.
+   `lemma_6_3_5_21_of_slicePullbackCharts`, conditional on the remaining charts input
+   `∀ g ∈ lTopSheafGenerators.{u}, HasSlicePullbackColimitCharts.{u} g`.
 
 ## Attribution
 
@@ -1046,7 +1055,7 @@ private theorem isEquivalenceEdge_source_iff_of_two_pullbacks {C : SSet.{u + 2}}
     exact ⟨by rw [hvEq, hvEq]; exact iso⟩
   exact isEquivalenceEdge_iff_of_areHomotopic hHomot
 
-/-- **Slice-pullback colimit chart interface (`#4991` / HTT Remarks 6.3.5.8 & 6.3.5.10).**
+/-- **Slice-pullback colimit chart interface (remaining input for the alternative assembly).**
 A generator arrow `g : A₀ ⟶ B₀` in `Fun(LTop.{u}, spaces.{u + 1})` satisfies
 `HasSlicePullbackColimitCharts g` if it is presented as the apex edge of an outer cone
 `Γ : (K ⋆ Δ⁰) ⋆ Δ⁰ ⟶ lTopPresheaves.{u}` on a `u`-small shape `K` whose inner cone is a colimit
@@ -1054,7 +1063,11 @@ diagram, such that for every ∞-topos `X`, every representable chart
 `c : y_X(V) ⟶ target(r_X g)`, and every Cartesian pullback `α` of `Γ ≫ r_X` along `c`, the
 pulled-back outer cone is coherently equivalent (homotopic in `Fun(K ⋆ Δ⁰, printedPresheaves X)`)
 to `w ≫ y_X` for a `u`-small colimit cone `w : K ⋆ Δ⁰ ⟶ U(X)`
-(expressing `r_X y_C(χ_Y U_i) ×_B y_X(V) ≃ y_X(W_i)` over `y_X(V)`). -/
+(expressing `r_X y_C(χ_Y U_i) ×_B y_X(V) ≃ y_X(W_i)` coherently over `y_X(V)`).
+Discharging this condition on `lTopSheafGenerators.{u}` requires a coherent Yoneda image of a
+colimit cone for every indicated Cartesian pullback (related to `#4991` / HTT Remark 6.3.5.10 for
+the lifted étale slice functor `Xᵒᵖ ⟶ (LTop^ét)_{X/}` over the base `X`, distinct from the bare
+functor `etaleSliceFunctor hX : U(X)ᵒᵖ ⟶ LTop`, which is not fully faithful). -/
 @[expose] def HasSlicePullbackColimitCharts (g : (Δ[1] : SSet.{u + 2}) ⟶ lTopPresheaves.{u}) :
     Prop :=
   ∃ (K : SSet.{u + 2}) (_ : FunctorToTypes.Small.{u} K)
@@ -1399,9 +1412,9 @@ theorem invertsLocalizationEdges_lTopLocalComposite {X : SSet.{u + 1}}
     rw [SSet.Edge.mk'_edge, SSet.yonedaEquiv_comp, Equiv.apply_symm_apply]; rfl
   exact isIso_homMk_of_edge_eq _ (e.map (lTopLocalComposite.{u} hX)) hmapLam hfLam
 
-/-- **Factorization `λ_X ≃ L ≫ R_X`:** if `L ⊣ lTopSheaves.ι` is a localization whose inverted
-arrows are inverted by `λ_X`, then `L ≫ lTopSheafRestriction hX` is homotopic to
-`lTopLocalComposite hX`. -/
+/-- **Factorization `λ_X ≃ L ≫ R_X` (conditional on localization-edge inversion `hInv`):**
+if `L ⊣ lTopSheaves.ι` is a localization whose inverted arrows are inverted by `λ_X`, then
+`L ≫ lTopSheafRestriction hX` is homotopic to `lTopLocalComposite hX`. -/
 theorem areHomotopic_reflector_comp_lTopSheafRestriction {X : SSet.{u + 1}}
     (hX : IsInfinityTopos.{u, u + 1} X)
     {L : lTopPresheaves.{u} ⟶ (lTopSheaves.{u} : SSet.{u + 2})}
@@ -1477,7 +1490,8 @@ private theorem mem_invertedArrows_iff_isEquivalenceEdge_local {A B : SSet.{u + 
     h ∈ invertedArrows F ↔ IsEquivalenceEdge (h ≫ F) :=
   (isIso_homMk_iff_nonempty_invStruct _).symm
 
-/-- **Exact intersection formula `{h | L h equiv} = ⋂_X {h | λ_X h equiv}`.** -/
+/-- **Exact intersection formula `{h | L h equiv} = ⋂_X {h | λ_X h equiv}` (conditional on the
+local factorizations `hFac`).** -/
 theorem invertedArrows_reflector_eq_iInter_localComposites
     {L : lTopPresheaves.{u} ⟶ (lTopSheaves.{u} : SSet.{u + 2})}
     (hFac : ∀ (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X),
@@ -1497,8 +1511,10 @@ theorem invertedArrows_reflector_eq_iInter_localComposites
     rw [Category.assoc]
     exact (isEquivalenceEdge_iff_of_areHomotopic ((hFac X hX).comp_left h)).2 h1
 
-/-- **Pullback stability of `invertedArrows L`.** Because each `λ_X` is left exact, each
-`invertedArrows λ_X` is pullback-stable, and hence so is their intersection `invertedArrows L`. -/
+/-- **Pullback stability of `invertedArrows L` (conditional on the local factorizations `hFac`).**
+Given factorizations `L ≫ lTopSheafRestriction hX ≃ λ_X` for all ∞-topoi `X`, because each `λ_X`
+is left exact, each `invertedArrows λ_X` is pullback-stable, and hence so is their intersection
+`invertedArrows L`. -/
 theorem isPullbackStableArrowClass_invertedArrows_reflector
     {L : lTopPresheaves.{u} ⟶ (lTopSheaves.{u} : SSet.{u + 2})}
     (hFac : ∀ (X : SSet.{u + 1}) (hX : IsInfinityTopos.{u, u + 1} X),
@@ -1529,7 +1545,8 @@ theorem isLeftExact_reflector_of_localFactorizations
       admitsFiniteColimits_op_lTopPresheaves.{u}) hLoc).2
     (isPullbackStableArrowClass_invertedArrows_reflector hFac)
 
-/-- Every `λ_X` factors through `D.reflector` via `lTopSheafRestriction hX`. -/
+/-- Every `λ_X` factors through `D.reflector` via `lTopSheafRestriction hX` (conditional on
+`HasSlicePullbackColimitCharts` on `D.generators`). -/
 theorem LTopSheafAccessibleReflectorData.areHomotopic_reflector_comp_lTopSheafRestriction
     (D : LTopSheafAccessibleReflectorData.{u})
     (hCharts : ∀ g ∈ D.generators, HasSlicePullbackColimitCharts.{u} g)
@@ -1539,7 +1556,8 @@ theorem LTopSheafAccessibleReflectorData.areHomotopic_reflector_comp_lTopSheafRe
     (invertsLocalizationEdges_lTopLocalComposite hX D.inverted_le_stronglySaturated fun g hg ↦
       isEquivalenceEdge_lTopLocalComposite_of_slicePullbackColimitCharts hX (hCharts g hg))
 
-/-- **HTT Lemma 6.3.5.21 (colimit preservation of restrictions, modulo Unit A and `#4991`).**
+/-- **HTT Lemma 6.3.5.21 (colimit preservation of restrictions, conditional on `D` and
+`HasSlicePullbackColimitCharts`).**
 For every ∞-topos `X` in universe `u`, `lTopSheafRestriction hX` preserves all `(u + 1)`-small
 colimits. -/
 theorem LTopSheafAccessibleReflectorData.preservesSmallColimits_lTopSheafRestriction
@@ -1550,7 +1568,8 @@ theorem LTopSheafAccessibleReflectorData.preservesSmallColimits_lTopSheafRestric
   preservesSmallColimits_lTopSheafRestriction_of_factorization hX D.adjunction
     (D.areHomotopic_reflector_comp_lTopSheafRestriction hCharts hX)
 
-/-- **HTT Lemma 6.3.5.21 (left exactness of the reflector, modulo Unit A and `#4991`).** -/
+/-- **HTT Lemma 6.3.5.21 (left exactness of the reflector, conditional on `D` and
+`HasSlicePullbackColimitCharts`).** -/
 theorem LTopSheafAccessibleReflectorData.isLeftExact_reflector
     (D : LTopSheafAccessibleReflectorData.{u})
     (hCharts : ∀ g ∈ D.generators, HasSlicePullbackColimitCharts.{u} g) :
@@ -1558,7 +1577,8 @@ theorem LTopSheafAccessibleReflectorData.isLeftExact_reflector
   isLeftExact_reflector_of_localFactorizations D.adjunction fun _ hX ↦
     D.areHomotopic_reflector_comp_lTopSheafRestriction hCharts hX
 
-/-- **HTT Lemma 6.3.5.21 (`Shv̂(LTopᵒᵖ)` is a large ∞-topos, modulo Unit A and `#4991`).** -/
+/-- **HTT Lemma 6.3.5.21 (`Shv̂(LTopᵒᵖ)` is a large ∞-topos, conditional on `D` and
+`HasSlicePullbackColimitCharts`).** -/
 theorem LTopSheafAccessibleReflectorData.isInfinityTopos_lTopSheaves
     (D : LTopSheafAccessibleReflectorData.{u})
     (hCharts : ∀ g ∈ D.generators, HasSlicePullbackColimitCharts.{u} g) :
@@ -1621,7 +1641,8 @@ theorem lTopSheafAccessibleReflectorData_reflector :
     lTopSheafAccessibleReflectorData.{u}.reflector = lTopSheafReflector.{u} :=
   rfl
 
-/-- **Factorization of `λ_X` through `lTopSheafReflector` (modulo `#4991` slice-pullback charts).** -/
+/-- **Factorization of `λ_X` through `lTopSheafReflector` (conditional on
+`HasSlicePullbackColimitCharts` on `lTopSheafGenerators.{u}`).** -/
 theorem areHomotopic_lTopSheafReflector_comp_lTopSheafRestriction
     (hCharts : ∀ g ∈ lTopSheafGenerators.{u}, HasSlicePullbackColimitCharts.{u} g)
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) :
@@ -1629,33 +1650,33 @@ theorem areHomotopic_lTopSheafReflector_comp_lTopSheafRestriction
       (lTopLocalComposite.{u} hX) :=
   lTopSheafAccessibleReflectorData.{u}.areHomotopic_reflector_comp_lTopSheafRestriction hCharts hX
 
-/-- **HTT Lemma 6.3.5.21 (colimit preservation of restrictions, modulo `#4991` slice-pullback
-charts).** For every ∞-topos `X` in universe `u`, `lTopSheafRestriction hX` preserves all
-`(u + 1)`-small colimits. -/
+/-- **HTT Lemma 6.3.5.21 (colimit preservation of restrictions, conditional on
+`HasSlicePullbackColimitCharts`).** For every ∞-topos `X` in universe `u`,
+`lTopSheafRestriction hX` preserves all `(u + 1)`-small colimits. -/
 theorem preservesSmallColimits_lTopSheafRestriction_of_slicePullbackCharts
     (hCharts : ∀ g ∈ lTopSheafGenerators.{u}, HasSlicePullbackColimitCharts.{u} g)
     {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X) :
     PresheafAmbient.PreservesSmallColimits.{u + 1} (lTopSheafRestriction.{u} hX) :=
   lTopSheafAccessibleReflectorData.{u}.preservesSmallColimits_lTopSheafRestriction hCharts hX
 
-/-- **HTT Lemma 6.3.5.21 (left exactness of `lTopSheafReflector`, modulo `#4991` slice-pullback
-charts).** -/
+/-- **HTT Lemma 6.3.5.21 (left exactness of `lTopSheafReflector`, conditional on
+`HasSlicePullbackColimitCharts`).** -/
 theorem isLeftExact_lTopSheafReflector_of_slicePullbackCharts
     (hCharts : ∀ g ∈ lTopSheafGenerators.{u}, HasSlicePullbackColimitCharts.{u} g) :
     IsLeftExact lTopSheafReflector.{u} :=
   lTopSheafAccessibleReflectorData.{u}.isLeftExact_reflector hCharts
 
-/-- **HTT Lemma 6.3.5.21 (`lTopSheaves` is a large ∞-topos, modulo `#4991` slice-pullback
-charts).** -/
+/-- **HTT Lemma 6.3.5.21 (`lTopSheaves` is a large ∞-topos, conditional on
+`HasSlicePullbackColimitCharts`).** -/
 theorem isInfinityTopos_lTopSheaves_of_slicePullbackCharts
     (hCharts : ∀ g ∈ lTopSheafGenerators.{u}, HasSlicePullbackColimitCharts.{u} g) :
     IsInfinityTopos.{u + 1, u + 2} (lTopSheaves.{u} : SSet.{u + 2}) :=
   lTopSheafAccessibleReflectorData.{u}.isInfinityTopos_lTopSheaves hCharts
 
-/-- **HTT Lemma 6.3.5.21 (complete A+B assembly, modulo `#4991` slice-pullback charts).**
-Once the `#4991` coherent slice-pullback equivalence `HasSlicePullbackColimitCharts` is discharged
-for every generator in `lTopSheafGenerators.{u}`, `lTopSheaves.{u}` is an ∞-topos in universe
-`u + 1`, `lTopSheafReflector.{u}` is left exact, and every restriction
+/-- **HTT Lemma 6.3.5.21 (conditional A+B assembly under `HasSlicePullbackColimitCharts`).**
+Given the coherent slice-pullback colimit-chart condition `HasSlicePullbackColimitCharts` for
+every generator in `lTopSheafGenerators.{u}`, `lTopSheaves.{u}` is an ∞-topos in universe `u + 1`,
+`lTopSheafReflector.{u}` is left exact, and every restriction
 `lTopSheafRestriction hX : lTopSheaves.{u} ⟶ largeSheaves.{u} X` preserves all `(u + 1)`-small
 colimits and is left exact. -/
 theorem lemma_6_3_5_21_of_slicePullbackCharts

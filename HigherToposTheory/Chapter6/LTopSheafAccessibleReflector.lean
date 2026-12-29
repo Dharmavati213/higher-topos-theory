@@ -76,8 +76,10 @@ This module constructs the accessible reflector `L : P_U(RTop) ⟶ Shv̂(LTopᵒ
      `(u + 1)`-presentable ∞-category.
 
 Left exactness of `lTopSheafReflector` (and hence the large ∞-topos property of `lTopSheaves` and
-`(u + 1)`-small colimit preservation of `lTopSheafRestriction`) is proved downstream and is not
-claimed here.
+`(u + 1)`-small colimit preservation of `lTopSheafRestriction`) is not claimed here; downstream in
+`HigherToposTheory.Chapter6.LTopSheafLeftExactness`, these conclusions are proved conditionally
+under the slice-pullback colimit charts assumption
+`∀ g ∈ lTopSheafGenerators.{u}, HasSlicePullbackColimitCharts.{u} g`.
 
 ## Attribution
 
