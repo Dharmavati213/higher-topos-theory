@@ -59,13 +59,29 @@ routes for [HTT Remark 6.5.4.6](https://www.math.ias.edu/~lurie/papers/HTT.pdf#p
 
 This module is **partial** relative to printed HTT Remark 6.5.4.6:
 - The positive Nisnevich `[51]` clause is external (`docs/scope-decisions.csv`, Hub `#5290`).
-- Miller's Theorem A (Sullivan conjecture) homotopy-fixed-point sheaf descent is kept as explicit
-  `Prop` hypotheses (`CyclicOrbitMillerDescent`, `EtaleChartMillerDescent`).
+- Section 1 proves an abstract compact-object obstruction on any small site `(C, J)` in which the
+  empty sieve covers no object (`∀ c : C, (⊥ : Sieve c) ∉ J c`). Note that the full small étale
+  site of a scheme contains the empty chart covered by the empty sieve, contrary to this site
+  hypothesis; applying the criterion to an étale topos requires presenting it via a basis of
+  nonempty charts (such as connected finite étale covers) and proving the site/topos comparison,
+  which remains open.
+- Section 2 builds the cyclic profinite orbit site `(Orbit, cyclicOrbitTopology)` (intended to
+  present the connected basis of `Spec(𝔽_q)_et`, without formalizing the algebraic-geometry
+  comparison to `Spec(𝔽_q)_et`), constructs the finite-join presheaf tower unconditionally with
+  final sheafified apex before hypercompletion, and takes sheafhood of the finite-join stages
+  (`CyclicOrbitMillerDescent`, motivated by Miller's Theorem A) as an explicit hypothesis.
+- Section 3 formalizes the combinatorial partial-labeling join poset and concrete complex-point
+  (`ℂ`) Kummer `ℓ`-th root calculations together with an equivariant evaluation hypothesis; it
+  does **not** construct the étale site of `𝔸¹_ℂ`, the étale comparison, or the filtered sheaf
+  diagram needed by Section 1. The bundled `EtaleChartMillerDescent J` hypothesis simply assumes
+  the entire `ChartDetectorObstruction J W` (filtered diagram with final colimit, detector
+  sheaves, stage-to-detector edges, and empty sections) for every object `W : C`, and
+  `not_isCompactlyGeneratedQuasicategory_of_etaleChartMillerDescent` applies Section 1 directly.
 
 ## Structure and Main Results
 
 1. **Abstract chart-and-detector compact-object obstruction (unconditional)**:
-   For any small site `(C, J)` in which the empty sieve covers no object, if every chart `c : C`
+   For any small site `(C, J)` in which the empty sieve covers no object, if every object `c : C`
    admits a `ChartDetectorObstruction J c` (a small filtered colimit cone in `siteSheaves J` with
    final apex whose every stage admits an edge to a detector sheaf `B` with `B(c) = ∅`), then:
    - `isInitial_of_isCompactObject_of_chartObstruction`: every compact object of `siteSheaves J`
@@ -78,7 +94,7 @@ This module is **partial** relative to printed HTT Remark 6.5.4.6:
    - `not_chartDetectorObstruction_punit`: positive contrast on the trivial one-object site
      `Discrete PUnit`, where no `ChartDetectorObstruction` can exist.
 
-2. **Finite-field `Spec(𝔽_q)` / `G = ℤ̂` transitive cyclic orbit site (`Orbit`)**:
+2. **Transitive cyclic profinite orbit site `Orbit` (intended connected model for `Spec(𝔽_q)` / `G = ℤ̂`)**:
    - Full small category `Orbit` (`U_a = ℤ̂ / a ℤ̂` for `a > 0`), equivariant-map equivalence
      `arrowEquiv`, free/transitive deck torsor `deck_torsor_arrows`, principal-sieve pullback via
      `lcmObj` (`pullback_principal`, `common_refinement`, `any_nonempty_sieve_contains_refinement`),
@@ -91,30 +107,36 @@ This module is **partial** relative to printed HTT Remark 6.5.4.6:
      is final in `cyclicOrbitSheaves` BEFORE hypercompletion (`isFinal_cyclicSheafification_apex`),
      while `cyclicStagePresheaf (twoPowOrbit (m.val.factorization 2 + 1)) n` has empty sections at
      `m` (`isEmpty_kanValue_cyclicStagePresheaf`).
-   - Under the explicit `Prop` hypothesis `CyclicOrbitMillerDescent` (that each finite-join stage
-     `cyclicStagePresheaf (twoPowOrbit (e + 1)) n` satisfies sheaf descent on `Orbit`), deduces
+   - Under the explicit stage-sheafhood hypothesis `CyclicOrbitMillerDescent` (that each
+     finite-join stage `cyclicStagePresheaf (twoPowOrbit (e + 1)) n` is a sheaf for
+     `cyclicOrbitInfinityTopology`), deduces
      `isInitial_of_isCompactObject_cyclicOrbitSheaves`,
      `isCompactObject_iff_isInitial_cyclicOrbitSheaves`,
      `not_isCompactObject_of_isFinal_cyclicOrbitSheaves`, and
-     `not_isCompactlyGeneratedQuasicategory_cyclicOrbitSheaves`.
+     `not_isCompactlyGeneratedQuasicategory_cyclicOrbitSheaves`. (The finite-étale comparison
+     between `cyclicOrbitSheaves` and the étale `∞`-topos of `Spec(𝔽_q)`, as well as
+     discharging `CyclicOrbitMillerDescent` via Miller's Theorem A, remain open.)
 
-3. **Positive-dimensional variety / `𝔸¹_ℂ` Kummer `ℓ`-th root cover and partial-labeling join
-   obstruction**:
+3. **Partial-labeling join poset, complex-point `𝔸¹_ℂ` Kummer `ℓ`-th root calculations, and
+   bundled abstract chart criterion**:
    - Partial-labeling poset `PartialLabeling T n` (`Fin (n + 1) → Option T`, nonempty) and nerve
      `partialLabelingNerve T n`: explicit 2-step nullhomotopy of the stage inclusion
      `partialLabelingIncl T n` whenever `Nonempty T` (`partialLabelingIncl_le_adjoinLast`,
      `onlyLast_le_adjoinLast`), emptiness when `IsEmpty T`, and free `G`-action ⇒ empty
      `G`-fixed points in every simplicial degree (`isEmpty_partialLabelingNerve_fixedPoints`).
-   - Concrete `𝔸¹_ℂ` Kummer `ℓ`-th root cover over `D(x)` and `D(x + 1)` (`affineLineOpenZero`,
-     `affineLineOpenNegOne`, `affineLine_kummer_jointly_cover`, `KummerCoverZero`,
-     `KummerCoverNegOne`, `KummerTotalCover`, `kummerTotalProj_surjective`), free and transitive
-     `ZMod ℓ`-torsor deck action on fibers (`kummerDeckZero_free`, `kummerDeckZero_transitive`,
-     `kummerDeckNegOne_free`, `kummerDeckNegOne_transitive`), natural equivariant evaluation maps
-     to `KummerDetector`, and empty detector at any `C_ℓ`-fixed geometric point in every simplicial
-     degree (`isEmpty_kummerDetector_of_fixedPoint`).
+   - Concrete complex-point (`ℂ`) Kummer `ℓ`-th root cover over `D(x)` and `D(x + 1)`
+     (`affineLineOpenZero`, `affineLineOpenNegOne`, `affineLine_kummer_jointly_cover`,
+     `KummerCoverZero`, `KummerCoverNegOne`, `KummerTotalCover`, `kummerTotalProj_surjective`),
+     free and transitive `ZMod ℓ`-torsor deck action on fibers (`kummerDeckZero_free`,
+     `kummerDeckZero_transitive`, `kummerDeckNegOne_free`, `kummerDeckNegOne_transitive`),
+     natural equivariant evaluation maps `kummerEvalMap` to `KummerDetector` (under an explicit
+     equivariant evaluation hypothesis), and empty detector at any `C_ℓ`-fixed point in every
+     simplicial degree (`isEmpty_kummerDetector_of_fixedPoint`). These complex-point calculations
+     are standalone prerequisites and do not construct the étale site comparison or sheaf diagram.
    - `EtaleChartMillerDescent` and `not_isCompactlyGeneratedQuasicategory_of_etaleChartMillerDescent`:
-     abstract chart-varying étale non-compact-generation criterion connecting Section 3 to
-     Section 1.
+     bundled packaging of the Section 1 abstract criterion, assuming `ChartDetectorObstruction J W`
+     in full for every object `W : C` on a nonempty small site `(C, J)` without empty covering
+     sieves.
 
 ## Attribution
 
@@ -929,7 +951,9 @@ instance cyclicOrbitTopology_subcanonical : cyclicOrbitTopology.Subcanonical := 
 @[expose] def cyclicOrbitInfinityTopology : InfinityGrothendieckTopology (nerve Orbit) :=
   infinityTopology cyclicOrbitTopology
 
-/-- The uncompleted `∞`-topos `Shv(N(Orbit))` modeling the étale `∞`-topos of `Spec(𝔽_q)`. -/
+/-- The uncompleted `∞`-topos `Shv(N(Orbit))` on the cyclic profinite orbit site `Orbit`
+(intended to present the connected finite-étale basis of `Spec(𝔽_q)`; the comparison with
+`Spec(𝔽_q)_et` is not formalized here). -/
 abbrev cyclicOrbitSheaves : SSet.{1} :=
   siteSheaves cyclicOrbitTopology
 
@@ -1928,10 +1952,11 @@ theorem isFinal_cyclicSheafification_apex (d : Orbit) :
       eqToIso (congrArg HomotopyCategory.mk hTgtEq)
   exact isFinal_of_nonempty_iso (isFinal_cyclicSheafification_of_isFinal hyFinal) ⟨hIsoChain.symm⟩
 
-/-- **Explicit Miller Theorem A / homotopy-fixed-point descent hypothesis for `Spec(𝔽_q)`**
-(`@Yonoha` `#4081#issuecomment-8024597338` §2): for every `2`-power quotient `d = 2^(e + 1)` and
-every finite-join stage `n : ℕ`, the Kan-replaced finite-join presheaf
-`cyclicStagePresheaf (twoPowOrbit (e + 1)) n` is a sheaf for `cyclicOrbitInfinityTopology`. -/
+/-- **Explicit stage-sheafhood hypothesis on `Orbit`** (motivated by Miller's Theorem A
+homotopy-fixed-point descent in `@Yonoha` `#4081#issuecomment-8024597338` §2): takes as a
+hypothesis that for every `2`-power quotient `d = 2^(e + 1)` and every finite-join stage `n : ℕ`,
+the Kan-replaced finite-join presheaf `cyclicStagePresheaf (twoPowOrbit (e + 1)) n` is a sheaf
+for `cyclicOrbitInfinityTopology`. -/
 @[expose] def CyclicOrbitMillerDescent : Prop :=
   ∀ (e n : ℕ),
     GrothendieckSiteSheaves.IsSheaf cyclicOrbitInfinityTopology
@@ -2001,9 +2026,10 @@ theorem not_isCompactObject_of_isFinal_cyclicOrbitSheaves (hMiller : CyclicOrbit
   not_isCompactObject_of_isFinal_of_chartObstruction cyclicOrbitTopology
     bot_not_mem_cyclicOrbitTopology (chartDetectorObstruction_cyclicOrbit hMiller) ht
 
-/-- **HTT Remark 6.5.4.6 (partial — `Spec(𝔽_q)` failure of compact generation)**:
-under `CyclicOrbitMillerDescent`, the uncompleted étale `∞`-topos `cyclicOrbitSheaves` of
-`Spec(𝔽_q)` is not compactly generated. -/
+/-- **HTT Remark 6.5.4.6 (partial — cyclic orbit site failure of compact generation)**:
+under the stage-sheafhood hypothesis `CyclicOrbitMillerDescent`, the uncompleted `∞`-topos
+`cyclicOrbitSheaves` on `(Orbit, cyclicOrbitTopology)` is not compactly generated. (The
+comparison between `cyclicOrbitSheaves` and the étale `∞`-topos of `Spec(𝔽_q)` remains open.) -/
 theorem not_isCompactlyGeneratedQuasicategory_cyclicOrbitSheaves
     (hMiller : CyclicOrbitMillerDescent) :
     ¬ IsCompactlyGeneratedQuasicategory.{0, 1} cyclicOrbitSheaves :=
@@ -2419,19 +2445,27 @@ theorem isEmpty_kummerDetector_of_fixedPoint {ℓ : ℕ} [Fact (1 < ℓ)]
       rw [hFix a] at h
       exact h.symm⟩
 
-/-- **Explicit Miller Theorem A chart-varying étale descent hypothesis**
-(`@u9lyfish` `#4081#issuecomment-8128089877`): on a small site `(C, J)` (such as the small étale
-site of a positive-dimensional integral variety over a field), every chart `W : C` admits a small
-filtered colimit cone of partial-labeling sheaves `A_•` with final apex (before hypercompletion)
-mapping at each stage into a Miller-descent sheaf detector `B_k` with empty sections at `W`. -/
+/-- **Bundled universal chart-obstruction hypothesis on a small site `(C, J)`**:
+assumes the entire `ChartDetectorObstruction J W` for every object `W : C` — namely, a small
+filtered colimit cone in `siteSheaves J` with final apex, a detector sheaf `B` for each stage,
+an edge from each stage to `B`, and empty sections of `B` at `W`.
+
+Despite the historical name referencing `@u9lyfish` `#4081#issuecomment-8128089877`, this
+predicate bundles all inputs of the Section 1 abstract criterion rather than only Miller's
+Theorem A descent; neither the Section 3 complex-point Kummer calculations nor this module
+construct an instance of `EtaleChartMillerDescent` on an étale site. Moreover, the full small
+étale site of a scheme contains the empty chart with an empty covering sieve (contrary to the
+hypothesis `∀ W, ⊥ ∉ J W` below), so applying this criterion to an étale topos requires
+restricting to a basis of nonempty charts and proving the corresponding sheaf-topos comparison. -/
 @[expose] def EtaleChartMillerDescent {C : Type} [SmallCategory.{0} C]
     (J : GrothendieckTopology C) : Prop :=
   ∀ W : C, ChartDetectorObstruction J W
 
-/-- **HTT Remark 6.5.4.6 (partial — chart-varying étale variety compact-generation failure)**:
-on any nonempty small site `(C, J)` without empty covering sieves satisfying
-`EtaleChartMillerDescent J`, every compact object of `siteSheaves J` is initial, no final object
-is compact, and `siteSheaves J` is not compactly generated. -/
+/-- **HTT Remark 6.5.4.6 (partial — bundled abstract chart-obstruction criterion)**:
+applies the Section 1 theorems directly to any nonempty small site `(C, J)` in which no object is
+covered by the empty sieve and every object satisfies `ChartDetectorObstruction J W`
+(`EtaleChartMillerDescent J`), concluding that every compact object of `siteSheaves J` is
+initial, no final object is compact, and `siteSheaves J` is not compactly generated. -/
 theorem not_isCompactlyGeneratedQuasicategory_of_etaleChartMillerDescent
     {C : Type} [SmallCategory.{0} C] [Nonempty C]
     (J : GrothendieckTopology C)

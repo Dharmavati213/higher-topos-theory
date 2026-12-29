@@ -17,19 +17,24 @@ Discriminating moving examples and positive/negative controls exercising the exp
    `m = u6`, `d = twoPowOrbit (u6.val.factorization 2 + 1) = u4`, verifying `¬ 4 ∣ 6`, empty
    sections of `cyclicStagePresheaf u4 n` at `u6`, and contrasting `u72 ⟶ u6` (deck `C_12`,
    `4 ∣ 72`, `4 ∤ 6`) against `u12 ⟶ u4` (`4 ∣ 4`, `4 ∣ 12`) and `u18 ⟶ u6` (`4 ∤ 18`, `4 ∤ 6`).
-3. **`Spec(𝔽_q)` `cyclicOrbitSheaves` obstruction**:
+3. **Cyclic orbit site `cyclicOrbitSheaves` obstruction**:
    unconditional colimit cone `isColimitDiagram_cyclicTowerCocone` and finality before
    hypercompletion `isFinal_cyclicSheafification_apex`, plus non-compact-generation under the
-   explicit `Prop` hypothesis `CyclicOrbitMillerDescent`.
-4. **`𝔸¹_ℂ` Kummer `ℓ = 3` cover & partial-labeling detector (`@u9lyfish` `#4081#issuecomment-8128089877`)**:
-   joint cover `D(x) ∪ D(x + 1) = ℂ`, missing points `0` and `-1`, surjectivity of
-   `kummerTotalProj 3`, explicit fiber `(8, 2) ∈ KummerCoverZero 3` with free/transitive
-   `ZMod 3`-deck action, 2-step nullhomotopy of `partialLabelingIncl`, empty `KummerDetector` at a
-   `C_3`-fixed point in every degree vs inhabited `KummerDetector` on a free `C_3`-set (positive
-   control showing the fixed-point hypothesis cannot be dropped).
-5. **Positive site contrast (`Discrete PUnit`)**:
+   explicit stage-sheafhood hypothesis `CyclicOrbitMillerDescent` (intended connected model for
+   `Spec(𝔽_q)`; the étale-site comparison remains open).
+4. **Complex-point `𝔸¹_ℂ` Kummer `ℓ = 3` cover & partial-labeling detector (`@u9lyfish` `#4081#issuecomment-8128089877`)**:
+   standalone complex-point (`ℂ`) calculations — joint cover `D(x) ∪ D(x + 1) = ℂ`, missing points
+   `0` and `-1`, surjectivity of `kummerTotalProj 3`, explicit fiber `(8, 2) ∈ KummerCoverZero 3`
+   with free/transitive `ZMod 3`-deck action, 2-step nullhomotopy of `partialLabelingIncl`, empty
+   `KummerDetector` at a `C_3`-fixed point in every degree vs inhabited `KummerDetector` on a free
+   `C_3`-set under an equivariant evaluation map (positive control showing the fixed-point
+   hypothesis cannot be dropped).
+5. **Positive site contrast (`Discrete PUnit`) & bundled abstract criterion**:
    `not_chartDetectorObstruction_punit` showing that no `ChartDetectorObstruction` exists on the
-   trivial one-object site.
+   trivial one-object site, plus instantiation of the bundled Section 1 criterion
+   `not_isCompactlyGeneratedQuasicategory_of_etaleChartMillerDescent` on an abstract nonempty site
+   without empty covering sieves (note: the full small étale site contains the empty chart covered
+   by the empty sieve, so applying this criterion requires a nonempty-chart basis presentation).
 
 ## Attribution
 
