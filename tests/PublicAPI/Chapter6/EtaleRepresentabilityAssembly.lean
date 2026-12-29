@@ -22,5 +22,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.EtaleRepresentabilityAssembly.markedMateTransportData_of_etaleMarkedCoherentPrismData,
     ``HigherToposTheory.EtaleRepresentabilityAssembly.isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData,
     ``HigherToposTheory.EtaleRepresentabilityAssembly.isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData,
+    ``HigherToposTheory.EtaleRepresentabilityAssembly.exists_etaleRepresentability_of_chosenLift,
     ``HigherToposTheory.EtaleRepresentabilityAssembly.exists_etaleRepresentability_of_universal_and_markedPrism,
     ``HigherToposTheory.EtaleRepresentabilityAssembly.etaleRepresentability_classifier_and_transport_summary]
