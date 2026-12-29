@@ -8,7 +8,8 @@ import HigherToposTheory.Chapter4.DiagramModelStructureComparison
 
 This file exercises both the preserved positive theorems in
 `HigherToposTheory/Chapter4/DiagramModelStructureComparison.lean` and the formal refutation of
-the printed `C`-chunk claim in `HigherToposTheory/Chapter4/ChunkInjectiveRefutation.lean` on the
+the fixed-definition (mixed) `C`-chunk reading of HTT Remark 4.2.4.5 (adopted on Hub #3965,
+`#issuecomment-8131863681`) in `HigherToposTheory/Chapter4/ChunkInjectiveRefutation.lean` on the
 same combinatorial simplicial model category `FolkCat` and non-discrete index `C_BF = BF`
 (`F = FreeGroup ℕ`):
 
@@ -21,19 +22,23 @@ same combinatorial simplicial model category `FolkCat` and non-discrete index `C
    weak-equivalence-saturated full subcategory `equivBC2` of small categories equivalent to `BC₂`
    supplies both projective cofibrant replacements and injective fibrant replacements, so
    `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective` applies and the
-   projective and injective comparison maps agree.
-3. **Printed `C`-chunk refutation (`countableBC2`, Hub #3965)**: restricting to the literal
-   `C_BF`-chunk `countableBC2` of countable groupoids equivalent to `BC₂` (`isDiagramChunk_countableBC2`),
-   the projective comparison map `chunkEvaluationMap` **is** a categorical equivalence
+   projective and injective comparison maps agree (compare the uniform both-chunk boundary
+   theorem `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both`).
+3. **Fixed-definition (mixed) `C`-chunk refutation (`countableBC2`, Hub #3965)**: restricting to
+   the projective `C_BF`-chunk `countableBC2` of countable groupoids equivalent to `BC₂`
+   (`isDiagramChunk_countableBC2`, HTT Definition A.3.4.9), the projective comparison map
+   `chunkEvaluationMap` **is** a categorical equivalence
    (`categoricalEquivalences_projectiveChunkEvaluationMap`) with nonempty domain
-   (`projectiveChunkNerve_nonempty`), whereas the injective bifibrant chunk nerve is empty
-   (`injectiveChunkNerve_isEmpty`, via `no_injectiveFibrant_in_countableBC2`), so the injective
-   comparison map is **not** a categorical equivalence
-   (`not_categoricalEquivalences_injectiveChunkEvaluationMap`) and no categorical equivalence
-   exists between the two bifibrant chunk nerves
+   (`projectiveChunkNerve_nonempty`), whereas `countableBC2^{BF}` is not a chunk for the
+   injective model structure (`not_isChunk_injective_countableBC2`), the injective bifibrant
+   chunk nerve is empty (`injectiveChunkNerve_isEmpty`, via
+   `no_injectiveFibrant_in_countableBC2`), the injective comparison map is **not** a categorical
+   equivalence (`not_categoricalEquivalences_injectiveChunkEvaluationMap`), and no categorical
+   equivalence exists between the two bifibrant chunk nerves
    (`not_exists_categoricalEquivalence_projective_injective_chunk`), refuting both universal forms
-   of printed HTT Remark 4.2.4.5 (`not_printedRemark4245ComparisonStatement`,
-   `not_printedRemark4245NerveEquivalenceStatement`).
+   of the fixed-definition (mixed) reading of HTT Remark 4.2.4.5
+   (`not_printedRemark4245ComparisonStatement`, `not_printedRemark4245NerveEquivalenceStatement`).
+   The separate injective-only reading is neither proved nor refuted here.
 -/
 
 open CategoryTheory EnrichedCategory HigherToposTheory HomotopicalAlgebra SSet
@@ -106,12 +111,12 @@ example {P I : ModelCategory (EnrichedFunctorCategory SSet.{0} C_BF FolkCat)}
         (sat _ ((hI.weakEquivalences_eq ▸ ht :) c)).1 (hF c))
       s_BF⟩
 
-/-- Negative control / refutation witness (Hub #3965): for the literal `C_BF`-chunk
-`countableBC2` of countable groupoids equivalent to `BC₂`, the projective comparison map
-`chunkEvaluationMap` is a categorical equivalence on a nonempty domain, whereas the injective
-bifibrant chunk nerve is empty, the injective comparison map is not a categorical equivalence,
-and no categorical equivalence exists between the two bifibrant chunk nerves in either
-direction. -/
+/-- Negative control / mixed-reading refutation witness (Hub #3965): for the projective
+`C_BF`-chunk `countableBC2` of countable groupoids equivalent to `BC₂` (HTT Definition A.3.4.9),
+the projective comparison map `chunkEvaluationMap` is a categorical equivalence on a nonempty
+domain, whereas `countableBC2^{BF}` is not an injective chunk, the injective bifibrant chunk
+nerve is empty, the injective comparison map is not a categorical equivalence, and no categorical
+equivalence exists between the two bifibrant chunk nerves in either direction. -/
 example :
     (¬ PrintedRemark4245ComparisonStatement) ∧
     (¬ PrintedRemark4245NerveEquivalenceStatement) ∧
@@ -120,6 +125,8 @@ example :
       (hI : IsInjectiveDiagramModel C_BF FolkCat I),
       (letI := kanQuillenModelCategory.{0}; letI := P
         EnrichedModel.IsDiagramChunk SSet.{0} C_BF countableBC2) ∧
+      ¬ (letI := I
+        EnrichedChunk.IsChunk SSet.{0} (EnrichedModel.diagramsIn SSet.{0} C_BF countableBC2)) ∧
       bergnerWeakEquivalences u_BF ∧
       Nonempty ((SimplicialNerve (ForgetEnrichment SSet.{0}
         (FullSubcategory fun F : EnrichedFunctorCategory SSet.{0} C_BF FolkCat ↦
@@ -137,10 +144,31 @@ example :
     exists_counterexample_printedRemark4245
   exact ⟨not_printedRemark4245ComparisonStatement,
     not_printedRemark4245NerveEquivalenceStatement,
-    P, I, hP, hI, hChunk, hu,
+    P, I, hP, hI, hChunk,
+    not_isChunk_injective_countableBC2 hP hI,
+    hu,
     projectiveChunkNerve_nonempty hP,
     injectiveChunkNerve_isEmpty hI,
     hProj, hNotInj⟩
+
+/-- Uniform / both-chunk boundary witness: whenever `W^{BF}` is a chunk of `FolkCat^{BF}` for
+both the projective and the injective model structures, the comparison maps for `P` and `I`
+agree (`categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both`). -/
+example {P I : ModelCategory (EnrichedFunctorCategory SSet.{0} C_BF FolkCat)}
+    (hP : IsProjectiveDiagramModel C_BF FolkCat P)
+    (hI : IsInjectiveDiagramModel C_BF FolkCat I)
+    (W : ObjectProperty FolkCat)
+    (hWP : letI := P; EnrichedChunk.IsChunk SSet.{0} (EnrichedModel.diagramsIn SSet.{0} C_BF W))
+    (hWI : letI := I; EnrichedChunk.IsChunk SSet.{0} (EnrichedModel.diagramsIn SSet.{0} C_BF W)) :
+    SSet.categoricalEquivalences
+        (chunkEvaluationMap (hP.bifibrantFor_obj folk_isSimplicialModelCategory
+          folk_isCombinatorialModelCategory) W s_BF) ↔
+      SSet.categoricalEquivalences
+        (chunkEvaluationMap (hI.bifibrantFor_obj folk_isSimplicialModelCategory
+          folk_isCombinatorialModelCategory) W s_BF) :=
+  categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both
+    FolkCat folk_isSimplicialModelCategory folk_isCombinatorialModelCategory
+    C_BF P I hP hI W hWP hWI S_BF s_BF
 
 end
 

@@ -2,7 +2,7 @@ module
 
 import HigherToposTheory
 
--- ChunkInjectiveRefutation (HTT Remark 4.2.4.5 refutation for printed C-chunks, Hub #3965)
+-- ChunkInjectiveRefutation (HTT Remark 4.2.4.5 mixed-reading refutation & boundary checks, Hub #3965)
 example : List Lean.Name :=
   [``HigherToposTheory.ChunkInjectiveRefutation.FolkCat,
     ``HigherToposTheory.ChunkInjectiveRefutation.folkModelCategory,
@@ -27,4 +27,6 @@ example : List Lean.Name :=
     ``HigherToposTheory.ChunkInjectiveRefutation.PrintedRemark4245NerveEquivalenceStatement,
     ``HigherToposTheory.ChunkInjectiveRefutation.exists_counterexample_printedRemark4245,
     ``HigherToposTheory.ChunkInjectiveRefutation.not_printedRemark4245ComparisonStatement,
-    ``HigherToposTheory.ChunkInjectiveRefutation.not_printedRemark4245NerveEquivalenceStatement]
+    ``HigherToposTheory.ChunkInjectiveRefutation.not_printedRemark4245NerveEquivalenceStatement,
+    ``HigherToposTheory.ChunkInjectiveRefutation.not_isChunk_injective_countableBC2,
+    ``HigherToposTheory.ChunkInjectiveRefutation.categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both]

@@ -15,6 +15,7 @@ import HigherToposTheory.Chapter1.KanComplexes
 import HigherToposTheory.Chapter1.QuillenEquivalenceCriterion
 import HigherToposTheory.Chapter2.JoyalBergnerComparison
 import HigherToposTheory.Chapter2.JoyalBergnerSmallGeneration
+import HigherToposTheory.Chapter3.EnrichedModel.DiagramChunkInclusion
 import HigherToposTheory.Chapter4.CategoricalEquivalenceConverse
 import HigherToposTheory.Chapter4.FullSubcategoryFactorization
 import HigherToposTheory.Chapter4.FullVertexImageFunctor
@@ -35,31 +36,56 @@ import Mathlib.CategoryTheory.Presentable.Adjunction
 import Mathlib.CategoryTheory.Presentable.Presheaf
 
 /-!
-# Formal refutation of HTT Remark 4.2.4.5 for printed `C`-chunks (Hub #3965)
+# Formal refutation of the fixed-definition (mixed) `C`-chunk reading of HTT Remark 4.2.4.5 (Hub #3965)
 
 [HTT Remark 4.2.4.5](https://www.math.ias.edu/~lurie/papers/HTT.pdf#page=276)
 (April 9, 2017, printed p. 258, PDF p. 276) asserts that in the statement of
 Proposition 4.2.4.4, it makes no difference whether `A^C` is endowed with the projective
 or the injective model structure.
 
-In `HigherToposTheory/Chapter4/DiagramModelStructureComparison.lean` and
-`HigherToposTheory/Chapter4/ModelStructureChange.lean`, the comparison is proved for the
-ambient model category `W = A` and for any full subcategory `W ⊆ A` whose diagram
-subcategory `W^C` contains both projective cofibrant replacements and injective fibrant
-replacements. However, HTT Definition A.3.4.9 (`EnrichedModel.IsDiagramChunk`) requires
-`W^C` to be a chunk only for the **projective** model structure on `A^C`, and does not
-ensure the existence of injective fibrant replacements inside `W^C`.
+Because the model structure on `A^C` enters Proposition 4.2.4.4 both through the
+bifibrant subcategory `(W^C)°` and through the hypothesis that `W` is a `C`-chunk
+(HTT Definition A.3.4.9, printed p. 888, which explicitly specifies the **projective**
+model structure on `A^C`), three readings must be distinguished (see the maintainer
+source-interpretation decision on Hub #3965,
+[`#issuecomment-8131863681`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3965#issuecomment-8131863681),
+following
+[`#issuecomment-8131671365`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3965#issuecomment-8131671365)):
 
-This module formalizes a complete counterexample to the literal printed `C`-chunk claim
-of HTT Remark 4.2.4.5, proving that:
+- **Fixed-definition (mixed) reading (adopted as the primary literal reading on Hub #3965;
+  refuted in Lean here)**: `W` remains a `C`-chunk in the projective sense of Definition A.3.4.9
+  (`EnrichedModel.IsDiagramChunk` for the projective model structure `P` on `A^C`), while only
+  `(W^C)°` is switched from `P` to the injective model structure `I`. Adopting this as the
+  primary reading does not claim certainty about the author's unique intended reading.
+- **Uniform / both-chunk (and replacement-preserving) reading (proved on `main`)**: when `W^C`
+  is a chunk of `A^C` for **both** the projective structure `P` and the injective structure `I`
+  — and more generally for `W = A` or any full subcategory `W ⊆ A` whose diagram subcategory
+  `W^C` contains both projective cofibrant replacements and injective fibrant replacements —
+  the remark **holds** (`HigherToposTheory/Chapter4/DiagramModelStructureComparison.lean`,
+  `HigherToposTheory/Chapter4/ModelStructureChange.lean`, and the explicit both-chunk boundary
+  theorem `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both`
+  below). Our counterexample `countableBC2^{BF}` is **not** a chunk of `FolkCat^{BF}` for the
+  injective model structure (`not_isChunk_injective_countableBC2`).
+- **Injective-only reading (neither proved nor refuted in Lean here)**: changing the diagram
+  model structure to the injective structure throughout, with an injective-only chunk hypothesis
+  on `W^C`. Separate paper-level counterexamples for this alternative reading are recorded on
+  Hub #3965
+  ([`#issuecomment-8131310147`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3965#issuecomment-8131310147),
+  [`#issuecomment-8131671365`](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3965#issuecomment-8131671365))
+  and are not formalized in Lean.
+
+This module formalizes a complete counterexample to the adopted fixed-definition (mixed)
+`C`-chunk reading of HTT Remark 4.2.4.5, proving that:
 1. `FolkCat` (small categories with the folk model structure and Rezk's simplicial
    enrichment `Map(X, Y) = nerve (Core (X ⥤ Y))`) is a combinatorial simplicial model
    category (`folk_isSimplicialModelCategory`, `folk_isCombinatorialModelCategory`).
 2. For the countable-rank free group `F = FreeGroup ℕ`, `C_BF = BF` (enriched discretely via
    `UnitCopower.Index`), `S_BF = N(C_BF)`, and the Bergner counit equivalence
    `u_BF : ℭ[S_BF] ⟶ C_BF` (`bergnerWeakEquivalences_u_BF`), the full subcategory
-   `countableBC2` of countable groupoids equivalent to `BC₂` is a literal `C_BF`-chunk
-   (`isDiagramChunk_countableBC2` in the sense of HTT Definition A.3.4.9).
+   `countableBC2` of countable groupoids equivalent to `BC₂` is a `C_BF`-chunk in the
+   projective sense of HTT Definition A.3.4.9 (`isDiagramChunk_countableBC2`), while
+   `countableBC2^{BF}` is not a chunk for the injective model structure
+   (`not_isChunk_injective_countableBC2`).
 3. The projective comparison map `chunkEvaluationMap` for `(countableBC2, P)` **is** a
    categorical equivalence (`categoricalEquivalences_projectiveChunkEvaluationMap`).
 4. No object of `countableBC2^{BF}` is injectively fibrant (`no_injectiveFibrant_in_countableBC2`),
@@ -70,15 +96,21 @@ of HTT Remark 4.2.4.5, proving that:
    (`not_categoricalEquivalences_injectiveChunkEvaluationMap`) and no categorical equivalence
    exists between the projective and injective bifibrant chunk nerves
    (`not_exists_categoricalEquivalence_projective_injective_chunk`), refuting both universal
-   forms of printed HTT Remark 4.2.4.5 (`PrintedRemark4245ComparisonStatement`,
-   `PrintedRemark4245NerveEquivalenceStatement`, `exists_counterexample_printedRemark4245`,
-   `not_printedRemark4245ComparisonStatement`, `not_printedRemark4245NerveEquivalenceStatement`).
+   forms of the fixed-definition (mixed) reading of HTT Remark 4.2.4.5
+   (`PrintedRemark4245ComparisonStatement`, `PrintedRemark4245NerveEquivalenceStatement`,
+   `exists_counterexample_printedRemark4245`, `not_printedRemark4245ComparisonStatement`,
+   `not_printedRemark4245NerveEquivalenceStatement`), while
+   `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both` records
+   the valid uniform / both-chunk boundary.
 
 ## Attribution and provenance
 
-- The folk model structure and `Core`-nerve simplicial enrichment on `Cat` follow
-  [Charles Rezk, *A model category for categories*, §3 & §6](https://ncatlab.org/nlab/files/Rezk_ModelCategoryForCategories.pdf)
-  (cf. `Examples/StrictChunkFolkModel.lean` from Hub #3400).
+- The universe-`0` folk model category setup (`FolkCat`, `equivCat`, `IsIsofibration`, the three
+  model classes, retract and two-out-of-three instances, `WalkingIso` — later isolated from
+  `Bool` — both factorizations, `folkModelCategory`, and the `Core`-nerve simplicial enrichment
+  skeleton) is adapted from `Examples/StrictChunkFolkModel.lean` (Hub #3400, commit
+  `ccf0baf9c7779c84555eb85e550097805339f087`, authored by Ocha / `@ochachacha`), following
+  [Charles Rezk, *A model category for categories*, §3 & §6](https://ncatlab.org/nlab/files/Rezk_ModelCategoryForCategories.pdf).
 - The counterexample to HTT Remark 4.2.4.5 was first proposed by Émillie de Chanterive
   (`@windshower`, in an independent review)
   in [Hub #3965 comment 7999254879](https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3965#issuecomment-7999254879).
@@ -95,6 +127,10 @@ of HTT Remark 4.2.4.5, proving that:
   as noted in `#issuecomment-8025858328`, and essential surjectivity replaces any ambient
   projectively bifibrant lift `F` (whose value at the unique object of `BF` is equivalent to
   `BC₂`) by a countable free `F`-orbit resolution `orbitDiag F x₀ ⟶ F` in `countableBC2^{BF}`.
+- The two boundary declarations (`not_isChunk_injective_countableBC2` and
+  `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both`) follow
+  the boundary probes contributed by `@dhsorens` in
+  [Book #2294 review 6523907288](https://github.com/higher-category-formalization/higher-topos-theory/pull/2294#pullrequestreview-6523907288).
 -/
 
 public section
@@ -3051,7 +3087,7 @@ section IndexAndChunkDefs
 /-- The free group on countably many generators `ℕ`. -/
 abbrev FreeNat : Type 0 := FreeGroup ℕ
 
-instance countable_freeNat : Countable FreeNat :=
+private instance countable_freeNat : Countable FreeNat :=
   Function.Surjective.countable (f := FreeGroup.mk) (fun x ↦ Quot.exists_rep x)
 
 /-- The unit-copower simplicial enrichment of the delooping `BF = SingleObj FreeNat`. -/
@@ -3243,7 +3279,7 @@ end BC2Properties
 
 end IndexAndChunkDefs
 
-/-! ### Section 4: `countableBC2` is a literal `C_BF`-chunk (HTT Definition A.3.4.9) -/
+/-! ### Section 4: `countableBC2` is a projective `C_BF`-chunk (HTT Definition A.3.4.9) -/
 
 section DiagramChunk
 
@@ -6452,9 +6488,9 @@ theorem isChunk_diagramsIn_countableBC2
   { fan n := ⟨diagramFanFactorization P hP_fib hP_weq n⟩
     cofan n := ⟨diagramCofanFactorization P hP_fib hP_weq n⟩ }
 
-/-- **Step 1 of the refutation (Hub #3965)**: `countableBC2` is a literal `C_BF`-chunk of
-`FolkCat` in the sense of HTT Definition A.3.4.9 (`EnrichedModel.IsDiagramChunk`), for the
-projective model structure on `FolkCat^{C_BF}`. -/
+/-- **Step 1 of the refutation (Hub #3965)**: `countableBC2` is a `C_BF`-chunk of `FolkCat` in
+the projective sense of HTT Definition A.3.4.9 (`EnrichedModel.IsDiagramChunk` for the projective
+model structure on `FolkCat^{C_BF}`). -/
 theorem isDiagramChunk_countableBC2
     (P : ModelCategory (EnrichedFunctorCategory SSet.{0} C_BF FolkCat))
     (hP_fib : (letI := P; fibrations (EnrichedFunctorCategory SSet.{0} C_BF FolkCat)) =
@@ -7910,19 +7946,29 @@ theorem not_exists_categoricalEquivalence_projective_injective_chunk
 
 end ProjectiveEquivalenceAndRefutation
 
-/-! ### Section 7: Universal refutation of printed HTT Remark 4.2.4.5 -/
+/-! ### Section 7: Universal refutation (mixed reading) and boundary checks for HTT Remark 4.2.4.5 -/
 
 section UniversalRefutation
 
 open SplitUniverseQuillen SplitUniverseQuillen.ObjectPresentation
 open HigherToposTheory.JoyalBergner
 
-/-- **Printed HTT Remark 4.2.4.5 (comparison equivalence form)** for literal `C`-chunks
-(HTT Definition A.3.4.9, `EnrichedModel.IsDiagramChunk`): for every combinatorial simplicial
-model category `A`, every small simplicial category `C`, projective and injective diagram model
-structures `P, I` on `A^C`, every literal `C`-chunk `W` of `A` (for `P`), and every Bergner
-weak equivalence `u : ℭ[S] ⟶ C`, the comparison map `chunkEvaluationMap` is a categorical
-equivalence for `P` if and only if it is one for `I`. -/
+/-- **HTT Remark 4.2.4.5 (fixed-definition / mixed reading, comparison equivalence form)**:
+keeping `W` a `C`-chunk in the projective sense of HTT Definition A.3.4.9
+(`EnrichedModel.IsDiagramChunk` for the projective model structure `P` on `A^C`) and switching
+only the bifibrant diagram subcategory `(W^C)°` from `P` to the injective model structure `I`,
+for every combinatorial simplicial model category `A`, small simplicial category `C`, projective
+and injective diagram model structures `P, I` on `A^C`, and Bergner weak equivalence
+`u : ℭ[S] ⟶ C`, the comparison map `chunkEvaluationMap` is a categorical equivalence for `P`
+if and only if it is one for `I`.
+
+This is the primary reading adopted on Hub #3965 (`#issuecomment-8131863681`) and refuted by
+`not_printedRemark4245ComparisonStatement`. By contrast, under the uniform / both-chunk reading
+(where `W^C` is a chunk for both `P` and `I`), the equivalence holds
+(`categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both`), and our
+counterexample `countableBC2^{BF}` is not a chunk for `I` (`not_isChunk_injective_countableBC2`).
+The injective-only reading (changing the chunk hypothesis to `I` alone) is neither proved nor
+refuted by this declaration. -/
 def PrintedRemark4245ComparisonStatement : Prop :=
   ∀ (A : Type 1) [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
     (hA : IsSimplicialModelCategory.{0} A) (hc : IsCombinatorialModelCategory.{0} A)
@@ -7940,12 +7986,19 @@ def PrintedRemark4245ComparisonStatement : Prop :=
           (chunkEvaluationMap (hI.bifibrantFor_obj hA hc) W
             (coherentRealizationAdjunction.homEquiv S C u)))
 
-/-- **Printed HTT Remark 4.2.4.5 (nerve equivalence form)** for literal `C`-chunks
-(HTT Definition A.3.4.9, `EnrichedModel.IsDiagramChunk`): for every combinatorial simplicial
-model category `A`, small simplicial category `C`, projective and injective diagram model
-structures `P, I` on `A^C`, and literal `C`-chunk `W` of `A` (for `P`), there exists a
-categorical equivalence between the nerves of the projectively and injectively bifibrant
-diagrams in `W^C`. -/
+/-- **HTT Remark 4.2.4.5 (fixed-definition / mixed reading, nerve equivalence form)**:
+keeping `W` a `C`-chunk in the projective sense of HTT Definition A.3.4.9
+(`EnrichedModel.IsDiagramChunk` for the projective model structure `P` on `A^C`) and switching
+only `(W^C)°` from `P` to the injective model structure `I`, there exists a categorical
+equivalence between the nerves of the projectively and injectively bifibrant diagrams in `W^C`.
+
+This is the primary reading adopted on Hub #3965 (`#issuecomment-8131863681`) and refuted by
+`not_printedRemark4245NerveEquivalenceStatement`. When `W^C` is a chunk for both `P` and `I`
+(more generally, contains projective cofibrant replacements and injective fibrant replacements),
+such a nerve equivalence does exist (`exists_nerve_equivalence_projective_injective_chunk`), and
+our counterexample `countableBC2^{BF}` is not a chunk for `I`
+(`not_isChunk_injective_countableBC2`). The injective-only reading is neither proved nor refuted
+by this declaration. -/
 def PrintedRemark4245NerveEquivalenceStatement : Prop :=
   ∀ (A : Type 1) [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A],
     IsSimplicialModelCategory.{0} A → IsCombinatorialModelCategory.{0} A →
@@ -7962,7 +8015,7 @@ def PrintedRemark4245NerveEquivalenceStatement : Prop :=
               BifibrantFor I F ∧ ∀ c, W (F.toEnrichedFunctor.obj c))),
           SSet.categoricalEquivalences f
 
-/-- Explicit witness bundling all components of the Hub #3965 counterexample on
+/-- Explicit witness bundling all components of the Hub #3965 mixed-reading counterexample on
 `(FolkCat, C_BF, countableBC2, S_BF, u_BF)`. -/
 theorem exists_counterexample_printedRemark4245 :
     ∃ (P I : ModelCategory (EnrichedFunctorCategory SSet.{0} C_BF FolkCat))
@@ -7995,8 +8048,11 @@ theorem exists_counterexample_printedRemark4245 :
     not_categoricalEquivalences_injectiveChunkEvaluationMap hP hI,
     (not_exists_categoricalEquivalence_projective_injective_chunk hP hI).1⟩
 
-/-- **Formal refutation of printed HTT Remark 4.2.4.5 (comparison equivalence form)**:
-the printed assertion fails for literal `C`-chunks (HTT Definition A.3.4.9). -/
+/-- **Formal refutation of HTT Remark 4.2.4.5 (fixed-definition / mixed reading, comparison
+equivalence form)**: keeping `W` a `C`-chunk in the projective sense of HTT Definition A.3.4.9
+and switching `(W^C)°` to the injective structure fails (Hub #3965 `#issuecomment-8131863681`).
+Compare `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both`
+for the valid both-chunk reading. -/
 theorem not_printedRemark4245ComparisonStatement :
     ¬ PrintedRemark4245ComparisonStatement := by
   intro hAll
@@ -8005,9 +8061,11 @@ theorem not_printedRemark4245ComparisonStatement :
   exact hNotInj ((hAll FolkCat folk_isSimplicialModelCategory folk_isCombinatorialModelCategory
     C_BF P I hP hI countableBC2 hChunk S_BF u_BF hu).1 hProj)
 
-/-- **Formal refutation of printed HTT Remark 4.2.4.5 (nerve equivalence form)**:
-the projective and injective bifibrant chunk nerves need not be categorically equivalent
-for a literal `C`-chunk (HTT Definition A.3.4.9). -/
+/-- **Formal refutation of HTT Remark 4.2.4.5 (fixed-definition / mixed reading, nerve
+equivalence form)**: keeping `W` a `C`-chunk in the projective sense of HTT Definition A.3.4.9
+and switching `(W^C)°` to the injective structure need not yield categorically equivalent bifibrant
+chunk nerves (Hub #3965 `#issuecomment-8131863681`). Compare
+`exists_nerve_equivalence_projective_injective_chunk` for the valid both-replacement reading. -/
 theorem not_printedRemark4245NerveEquivalenceStatement :
     ¬ PrintedRemark4245NerveEquivalenceStatement := by
   intro hAll
@@ -8015,6 +8073,51 @@ theorem not_printedRemark4245NerveEquivalenceStatement :
     exists_counterexample_printedRemark4245
   exact hNotEq (hAll FolkCat folk_isSimplicialModelCategory folk_isCombinatorialModelCategory
     C_BF P I hP hI countableBC2 hChunk)
+
+/-- **Boundary check (mixed vs. uniform reading)**: `countableBC2^{BF}` is **not** a chunk of
+`FolkCat^{BF}` for the injective model structure `I`, because an injective chunk admits injective
+fibrant replacements (`EnrichedChunk.IsChunk.exists_fibrantReplacement`), whereas
+`countableBC2^{BF}` is nonempty (`projectiveChunkNerve_nonempty`) and contains no injectively
+fibrant object (`no_injectiveFibrant_in_countableBC2`). -/
+theorem not_isChunk_injective_countableBC2
+    {P I : ModelCategory (EnrichedFunctorCategory SSet.{0} C_BF FolkCat)}
+    (hP : IsProjectiveDiagramModel C_BF FolkCat P)
+    (hI : IsInjectiveDiagramModel C_BF FolkCat I)
+    (h : letI := I
+      EnrichedChunk.IsChunk SSet.{0} (EnrichedModel.diagramsIn SSet.{0} C_BF countableBC2)) :
+    False := by
+  obtain ⟨v⟩ := projectiveChunkNerve_nonempty hP
+  let F := simplicialNerveVertexEquiv _ v
+  obtain ⟨Y, _, hY, hFib, -⟩ :=
+    @EnrichedChunk.IsChunk.exists_fibrantReplacement _ _ _ _ _ _ _ I _ h F.val F.property.2
+  exact no_injectiveFibrant_in_countableBC2 hI.1 hI.2 Y hY hFib
+
+/-- **Uniform / both-chunk reading of HTT Remark 4.2.4.5 (positive boundary)**: if `W^C` is a
+chunk of `A^C` for **both** the projective model structure `P` and the injective model structure
+`I`, then `W^C` admits both projective cofibrant replacements and injective fibrant replacements,
+so the comparison map `chunkEvaluationMap` is a categorical equivalence for `P` if and only if
+it is one for `I` (by `categoricalEquivalences_chunkEvaluationMap_projective_iff_injective`). -/
+theorem categoricalEquivalences_chunkEvaluationMap_projective_iff_injective_of_isChunk_both
+    (A : Type 1) [Category.{0} A] [EnrichedOrdinaryCategory SSet.{0} A] [ModelCategory A]
+    (hA : IsSimplicialModelCategory.{0} A) (hc : IsCombinatorialModelCategory.{0} A)
+    (C : SmallSimplicialCategory.{0})
+    (P I : ModelCategory (EnrichedFunctorCategory SSet.{0} C A))
+    (hP : IsProjectiveDiagramModel C A P) (hI : IsInjectiveDiagramModel C A I)
+    (W : ObjectProperty A)
+    (hWP : letI := P; EnrichedChunk.IsChunk SSet.{0} (EnrichedModel.diagramsIn SSet.{0} C W))
+    (hWI : letI := I; EnrichedChunk.IsChunk SSet.{0} (EnrichedModel.diagramsIn SSet.{0} C W))
+    (S : SSet.{0}) (s : S ⟶ SimplicialNerve (ForgetEnrichment SSet.{0} C)) :
+    SSet.categoricalEquivalences (chunkEvaluationMap (hP.bifibrantFor_obj hA hc) W s) ↔
+      SSet.categoricalEquivalences (chunkEvaluationMap (hI.bifibrantFor_obj hA hc) W s) := by
+  refine categoricalEquivalences_chunkEvaluationMap_projective_iff_injective hA hc hP hI ?_ ?_ s
+  · intro x hx
+    obtain ⟨Y, p, hY, hcof, hp⟩ :=
+      @EnrichedChunk.IsChunk.exists_cofibrantReplacement _ _ _ _ _ _ _ P _ hWP x hx
+    exact ⟨Y, hY, hcof, p, hp⟩
+  · intro x hx
+    obtain ⟨Y, j, hY, hfib, hj⟩ :=
+      @EnrichedChunk.IsChunk.exists_fibrantReplacement _ _ _ _ _ _ _ I _ hWI x hx
+    exact ⟨Y, hY, hfib, j, hj⟩
 
 end UniversalRefutation
 
