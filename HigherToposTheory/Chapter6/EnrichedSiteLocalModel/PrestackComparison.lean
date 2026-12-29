@@ -74,11 +74,12 @@ This module proves:
      `isEquivalenceEdge_yonedaToPrestackEdge`), and natural in degree-zero morphisms of `T`
      (`yonedaToStrictPrestackHom_naturality`, `yonedaToPrestackHom_naturality`).
 
-**Open scope (not proved here):**
+**Companion modules completing HTT Remark 6.5.2.15:**
 - Identifying `enrichedLocalWeakEquivalences` with arrows inverted by hypercomplete sheafification
-  of `Θ`, identifying local bifibrant objects with `W`-local objects in the nerve, and transferring
-  to non-locally-Kan simplicial categories `T` remain for subsequent units toward HTT Remark
-  `6.5.2.15`.
+  of `Θ` is proved in `LocalClassIdentification`, identifying local bifibrant objects with
+  `W`-local objects in the nerve is proved in `LocalFibrantLocality`, transfer to arbitrary
+  (non-locally-Kan) simplicial categories `T` is proved in `ArbitraryBaseTransfer`, and the
+  unconditional Remark `6.5.2.15` equivalence is assembled in `HypercompletionEquivalence`.
 -/
 
 public section

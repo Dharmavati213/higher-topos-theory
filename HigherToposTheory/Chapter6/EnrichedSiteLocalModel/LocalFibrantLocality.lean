@@ -67,9 +67,12 @@ this module proves:
    literal full-subcategory inclusion) with the full subcategory of the projective bifibrant nerve
    `N(A'°)` spanned by the `W`-local vertices.
 
-**Open scope (handled in companion units toward HTT Remark 6.5.2.15):**
-- Unrestricted enriched prestack comparison `Θ : N(A'°) ≃ P(N(T))`, identification of `W` with
-  arrows inverted by `L a Θ`, and Bergner transfer for arbitrary `T` are outside this module.
+**Companion modules completing HTT Remark 6.5.2.15:**
+- The unrestricted enriched prestack comparison `Θ : N(A'°) ≃ P(N(T))` is proved in
+  `PrestackComparison`, identification of `W` with arrows inverted by `L a Θ` is proved in
+  `LocalClassIdentification`, Bergner transfer for arbitrary `T` is proved in
+  `ArbitraryBaseTransfer`, and the unconditional Remark `6.5.2.15` equivalence is assembled in
+  `HypercompletionEquivalence`.
 -/
 
 @[expose] public section

@@ -89,10 +89,11 @@ this module proves:
    (`hT`), `isLocal_of_isLocal_over_sheavesOnSite_enriched` (`hS` parametrized by `W`-inversion),
    and `exists_categoricalEquivalence_hypercompletion_enriched_of_hinv`.
 
-**Open scope (handled in companion units toward HTT Remark 6.5.2.15):**
-- Supplying the `W`-inversion property from local SM7 (`LocalFibrantLocality`), assembling the
-  unconditional locally Kan equivalence, and transferring to arbitrary (non-locally-Kan) `T`
-  remain for companion units. Row `6.5.2.15` in `docs/ledger.csv` remains `planned`.
+**Companion modules completing HTT Remark 6.5.2.15:**
+- Local enriched SM7 and `W`-local bifibrant nerve identification are proved in
+  `LocalFibrantLocality`, arbitrary-base Bergner transfer is proved in `ArbitraryBaseTransfer`, and
+  unconditional `W`-saturation (`h_inv`) and the complete arbitrary-base hypercompletion
+  equivalence are assembled in `HypercompletionEquivalence`.
 -/
 
 public section

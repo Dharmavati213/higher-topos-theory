@@ -81,11 +81,12 @@ Grothendieck topology `τ` on `ComponentCategory.{u} T`, this module proves:
    `exists_bergnerFibrantReplacement_localDiagramBifibrantNerve_equivalence`,
    `exists_categoricalEquivalence_hypercompletion_arbitraryBase`).
 
-**Open scope (handled in companion units toward HTT Remark 6.5.2.15):**
-- The locally Kan prestack comparison `Θ : N(A'°) ≃ P(N(T_fib))` and identification of `W` with
-  arrows inverted by `L a Θ` are outside this module; once supplied on `T_fib`,
-  `exists_categoricalEquivalence_hypercompletion_arbitraryBase` transfers the hypercompletion
-  equivalence to arbitrary `T`.
+**Companion modules completing HTT Remark 6.5.2.15:**
+- The locally Kan prestack comparison `Θ : N(A'°) ≃ P(N(T_fib))` (`PrestackComparison`) and
+  identification of `W` with arrows inverted by `L a Θ` (`LocalClassIdentification`) are combined
+  with `exists_categoricalEquivalence_hypercompletion_arbitraryBase` in
+  `HypercompletionEquivalence` to yield the unconditional Remark `6.5.2.15` equivalence for
+  arbitrary `T`.
 -/
 
 public section
