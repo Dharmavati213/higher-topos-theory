@@ -3865,6 +3865,8 @@ public import HigherToposTheory.Chapter7.ModuleSheafCohomologyComparison
 public import HigherToposTheory.Chapter7.ModuleSheafForgetScalars
 public import HigherToposTheory.Chapter7.MonomorphismPullbackSquares
 public import HigherToposTheory.Chapter7.MonotoneCollageCollapseUnit
+public import HigherToposTheory.Chapter7.NegativeSphereExtension
+public import HigherToposTheory.Chapter7.NegativeSphereHomotopyDimension
 public import HigherToposTheory.Chapter7.NerveGroupObjects
 public import HigherToposTheory.Chapter7.NervePointedObjects
 public import HigherToposTheory.Chapter7.NisnevichBinaryDescent
