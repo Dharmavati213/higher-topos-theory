@@ -45,13 +45,16 @@ transfer toward [HTT Lemma 6.3.5.25](https://www.math.ias.edu/~lurie/papers/HTT.
      (HTT Remark 6.3.5.8) to an actual edge in `lTopEtaleArrows.{u}` whose uncurried square is a
      pushout square in `LTop.{u}`.
 
-3. **Coherent slice classifier `T = (p, π, χ) : A ≃ Fun^{ét}(Δ¹, LTop)` over `LTop`**:
+3. **Coherent slice classifier interface `T = (p, π, χ) : A ≃ Fun^{ét}(Δ¹, LTop)` over `LTop`**:
    - `CoherentSliceClassifier`: packages the total coCartesian fibration `p : A ⟶ LTop`, initial
-     section `s ⊣ p`, slice classifier `χ : A ⟶ LTop`, and over-`LTop` comparison `T : A ⟶ E`.
-   - `CoherentSliceClassifier.categoricalEquivalences_comparison`: proves `T` is a categorical
-     equivalence over `LTop` from fiberwise equivalence (combining `#4991`'s full faithfulness of
-     `EtaleSliceFunctor.etaleSliceFunctor` with mounted `isEssentiallySurjective_etaleSliceFunctor`,
-     recorded in `categoricalEquivalences_etaleSliceFunctor_of_isFullyFaithful`).
+     section `s ⊣ p`, slice classifier `χ : A ⟶ LTop`, over-`LTop` comparison `T : A ⟶ E`,
+     together with the assumed coCartesian edge preservation (`preserves_cocartesian`) and
+     fiberwise comparison equivalences (`fiber_comparison_equiv`).
+   - `CoherentSliceClassifier.categoricalEquivalences_comparison`: deduces from those structure
+     hypotheses and `IsCocartesianFibration lTopEtaleArrowsSource` that `T` is a categorical
+     equivalence over `LTop`; `categoricalEquivalences_etaleSliceFunctor_of_isFullyFaithful`
+     separately upgrades `#4991`'s full faithfulness of `EtaleSliceFunctor.etaleSliceFunctor` to
+     an equivalence using mounted `isEssentiallySurjective_etaleSliceFunctor`.
    - `coherentSliceClassifier_of_etaleArrows`: canonical self-inhabitant on `lTopEtaleArrows.{u}`
      (when `lTopEtaleArrowsSource` is coCartesian).
 

@@ -15,10 +15,13 @@ This module assembles the two halves of the proof architecture toward
   morphism `f : Y ⟶ X` (`L W ≃ f^* U`), common-cospan and coherent pullback comparisons, objectwise
   fiber identification with `Map_Y(V, f^* U)`, and the generator test
   `E_{f^* U}(θ_F ∘ Lv)(r) = E_U(D_{f, F})(E_U(v) q)`.
-- **Unit B (`EtaleRepresentabilityClassifier`)**: the coherent étale slice classifier
-  `T = (p, π, χ) : A ≃ Fun^{ét}(Δ¹, LTop)` over `LTop` (modulo `#4991`'s full faithfulness of
-  `EtaleSliceFunctor.etaleSliceFunctor`), marked Yoneda lifts `MarkedArrowOver α gρ`, `L ⊣ R` mate
-  cancellation (`isIso_fiberComparison_of_mateSquare`), fiberwise equivalence detection
+- **Unit B (`EtaleRepresentabilityClassifier`)**: the coherent étale slice classifier interface
+  `CoherentSliceClassifier` (taking the fiberwise comparison equivalences `fiber_comparison_equiv`
+  and coCartesian edge preservation `preserves_cocartesian` as hypotheses) and its equivalence
+  `T : A ≃ Fun^{ét}(Δ¹, LTop)` over `LTop` (modulo `#4991`'s full faithfulness of
+  `EtaleSliceFunctor.etaleSliceFunctor` and `IsCocartesianFibration lTopEtaleArrowsSource`),
+  marked Yoneda lifts `MarkedArrowOver α gρ`, `L ⊣ R` mate cancellation
+  (`isIso_fiberComparison_of_mateSquare`), fiberwise equivalence detection
   (`isIso_markedYoneda_at_topos`), global equivalence `isEquivalenceEdge_markedYoneda_of_mateTransport`,
   and automatic sheafhood `isLTopSheaf_of_markedYoneda_equivalence`.
 
@@ -36,22 +39,45 @@ This module assembles the two halves of the proof architecture toward
    objectwise fiber identification `evalLargeSheaf Y V (L W) ≅ Map_Y(V, f^* U)` for every `V : Y`,
    the transported generator `r ∈ E_{f^* U}(L W)` satisfying the tautological generator test and
    direct-image slice comparison identity, and invertible common-cospan fiber comparisons `γW`.
-3. **Direct discharge of Unit B's `MarkedMateTransportData`**:
+3. **Direct discharge of Unit B's `MarkedMateTransportData` (chosen-lift conditional endpoints)**:
    - `markedMateTransportData_of_etaleMarkedPrismData` and
      `markedMateTransportData_of_etaleMarkedCoherentPrismData` discharge all `δX`, `γS`, and `γW`
      invertibility obligations of `MarkedMateTransportData` directly from Unit A (via
      `exists_representingObject_of_fiberPullbackSquare`,
      `areHomotopic_smallToLargeSheaves_largeGeometricMorphism`, `exists_transportedPullbackSquare`,
      and `isIso_of_coherentPullbackComparison`).
-   - `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData`,
-     `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData`,
-     `exists_etaleRepresentability_of_universal_and_markedPrism`, and
-     `etaleRepresentability_classifier_and_transport_summary` deliver the assembled conclusion:
-     the representing object `U : X`, marked lift `m : MarkedArrowOver (lTopEdgeUnderlying α) gρ`,
-     global equivalence `IsEquivalenceEdge β`, pointwise equivalence at every ∞-topos `Y ∈ LTop`,
-     automatic sheafhood `IsLTopSheaf H ∧ AreHomotopic H F`, transported objectwise fiber
-     equivalences `Map_Y(V, f^* U)` along every geometric morphism `f : Y ⟶ X`, and the
-     `CoherentSliceClassifier` equivalence from `#4991`'s full faithfulness interface.
+   - **Primary conditional endpoints**:
+     `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData`,
+     `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData`, and the post-`U`
+     chosen-lift existential corollary `exists_etaleRepresentability_of_chosenLift`. Given the
+     chosen representing datum `d : EtaleFiberData α hX tX η` (producing `U = d.repObj` and its
+     tautological generator) together with the specific generator-induced marked lift
+     `m : MarkedArrowOver (lTopEdgeUnderlying α) gρ` and its terminal-stage pasting prism `P`,
+     these deliver global equivalence `IsEquivalenceEdge β`, pointwise equivalence at every
+     ∞-topos `v ∈ LTop`, automatic sheafhood `IsLTopSheaf H ∧ AreHomotopic H F`, and transported
+     objectwise fiber identifications `Map_Y(V, f^* U)` along every geometric morphism `f : Y ⟶ X`.
+   - **Stronger universal helper (explicitly qualified)**:
+     `exists_etaleRepresentability_of_universal_and_markedPrism` is retained as a convenience
+     helper fixing `(H, gρ)` before choosing `U` and requiring a prism for *every* `d` and *every*
+     marked lift `m`; this is strictly stronger than HTT pp. 630–631 because a noninvertible
+     endomorphism over `G` (e.g., a constant endomorphism of a two-point `U` in spaces) yields
+     another marked lift that is not an equivalence.
+   - **Combined conditional summary**:
+     `etaleRepresentability_classifier_and_transport_summary` packages the separate conditional
+     conclusions of `#4991`'s slice equivalence, `CoherentSliceClassifier.categoricalEquivalences_comparison`
+     (which assumes `fiber_comparison_equiv`, `preserves_cocartesian`, and
+     `IsCocartesianFibration lTopEtaleArrowsSource`), and the chosen-lift equivalence, pointwise
+     equivalence, automatic sheafhood, and objectwise `Map_Y(V, f^* U)` fiber transport.
+
+## Remaining open obligations for full HTT Lemma 6.3.5.25
+
+- `#4991` full faithfulness of `EtaleSliceFunctor.etaleSliceFunctor` and construction of the
+  global coCartesian fibration / `CoherentSliceClassifier` on `lTopEtaleArrowsSource` (discharging
+  `fiber_comparison_equiv` and `preserves_cocartesian`).
+- Mounting global representable sheaves `e_X, e_{X/U}` on `LTop` and constructing, for each
+  chosen representing object `U` from `EtaleFiberData`, the specific tautological generator lift
+  `m : e_{X/U} ⟶ F` over `G` together with its terminal-stage pasting prism
+  `EtaleMarkedPrismData` (or `EtaleMarkedCoherentPrismData`).
 
 ## Attribution
 
@@ -605,13 +631,13 @@ theorem markedMateTransportData_of_etaleMarkedCoherentPrismData
 
 /-! ### Section 4: Assembled theorems (partial HTT Lemma 6.3.5.25) -/
 
-/-- **Assembled étale representability theorem (partial HTT Lemma 6.3.5.25, direct prism form).**
-Combines Unit A's local fiber representation (`EtaleFiberData`), universal pullback-pasting
-transport (`EtaleFiberData.transport`), and objectwise `Map_Y(V, f^* U)` identification
-(`EtaleTransportData.objectwiseFiberIso`) with Unit B's mate cancellation, pointwise equivalence
-detection (`isIso_markedYoneda_at_topos`), global equivalence
-(`isEquivalenceEdge_markedYoneda_of_mateTransport`), and automatic sheafhood
-(`isLTopSheaf_of_markedYoneda_equivalence`). -/
+/-- **Primary conditional endpoint (partial HTT Lemma 6.3.5.25, chosen-lift direct prism form).**
+For a chosen local fiber representation `d : EtaleFiberData α hX tX η` (providing `U = d.repObj`
+and its universal generator), a chosen marked lift `m : MarkedArrowOver (lTopEdgeUnderlying α) gρ`
+(in HTT pp. 630–631, the particular map `e_{X/U} ⟶ F` determined by the tautological point in
+`F₀(U)`), and its terminal-stage pasting prism `P`, combines Unit A's pullback-pasting transport
+and objectwise `Map_Y(V, f^* U)` identification with Unit B's mate cancellation, pointwise
+equivalence detection, global equivalence, and automatic sheafhood. -/
 theorem isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData
     {α : (Δ[1] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2})}
     (hUniv : IsUniversalLTopSheafMorphism.{u} α)
@@ -656,9 +682,10 @@ theorem isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData
   obtain ⟨tr⟩ := d.transport hUniv f htX
   exact ⟨tr, tr.objectwiseFiberIso V⟩
 
-/-- **Assembled étale representability theorem (partial HTT Lemma 6.3.5.25, coherent-cospan form).**
-Same combined conclusion as `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData`, with
-`γ_W` invertibility discharged via Unit A's `isIso_of_coherentPullbackComparison`. -/
+/-- **Primary conditional endpoint (partial HTT Lemma 6.3.5.25, chosen-lift coherent-cospan form).**
+Same combined conclusion as `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData` for a
+chosen `(d, m, P)`, with `γ_W` invertibility discharged via Unit A's
+`isIso_of_coherentPullbackComparison`. -/
 theorem isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData
     {α : (Δ[1] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2})}
     (hUniv : IsUniversalLTopSheafMorphism.{u} α)
@@ -703,14 +730,70 @@ theorem isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData
   obtain ⟨tr⟩ := d.transport hUniv f htX
   exact ⟨tr, tr.objectwiseFiberIso V⟩
 
-/-- **End-to-end existential assembly (partial HTT Lemma 6.3.5.25).**
-Starting purely from a universal morphism `α : Δ[1] ⟶ lTopSheaves.{u}` with essentially `u`-small
-homotopy fibers (`HasEssentiallySmallFibersOnLTop.{u} α`), an ∞-topos `X` with section
-`η : tX ⟶ G_X`, a Yoneda lift `β : H ⟶ F` over `gρ : H ⟶ G` (`homMk β ≫ homMk α = homMk gρ`),
-and the terminal-stage prism datum `P`, produces the representing object `U : X`, the marked lift
-`m : MarkedArrowOver (lTopEdgeUnderlying α) gρ`, global equivalence `IsEquivalenceEdge m.hom`,
-automatic sheafhood `IsLTopSheaf H ∧ AreHomotopic H F`, and transported objectwise fiber
-identifications `Map_Y(V, f^* U)` along every geometric morphism `f : Y ⟶ X`. -/
+/-- **Post-`U` chosen-lift existential endpoint (partial HTT Lemma 6.3.5.25).**
+Matches the quantifier order of HTT printed pp. 630–631: first produces a local fiber
+representation `d : EtaleFiberData α hX tX η` (with representing object `U = d.repObj` and
+universal generator `q`) from `HasEssentiallySmallFibersOnLTop.{u} α`, then consumes the
+representing presheaf `H` (`e_{X/U}`), base map `gρ` (`e_{X/U} ⟶ e_X ⟶ G`), the **specific**
+generator-induced marked lift `m : MarkedArrowOver (lTopEdgeUnderlying α) gρ`, and its
+terminal-stage pasting prism `P` bound to that chosen `(d, m)` (rather than quantifying over all
+arbitrary marked lifts over `G`). Constructing `(H, gρ, m, P)` globally from `d` remains open
+and is tracked in `docs/ledger.csv` row `6.3.5.25`. -/
+theorem exists_etaleRepresentability_of_chosenLift
+    {α : (Δ[1] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2})}
+    (hUniv : IsUniversalLTopSheafMorphism.{u} α)
+    (hSmall : HasEssentiallySmallFibersOnLTop.{u} α)
+    {X : SSet.{u + 1}} (hX : IsInfinityTopos.{u, u + 1} X)
+    {tX : (largeSheaves.{u} X : SSet.{u + 2}) _⦋0⦌}
+    (htX : IsFinal (largeSheaves.{u} X : SSet.{u + 2}) tX)
+    (η : (largeSheaves.{u} X : SSet.{u + 2}).Edge tX
+      ((lTopSheafRestriction.{u} hX).app (op ⦋0⦌) (edgeTgt α)))
+    (hChosen : ∀ d : EtaleFiberData.{u} α hX tX η,
+      ∃ (H : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}) _⦋0⦌)
+        (gρ : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}).Edge H (edgeTgt α).val)
+        (m : MarkedArrowOver (lTopEdgeUnderlying.{u} α) gρ),
+        Nonempty (EtaleMarkedPrismData.{u} α hX d gρ m)) :
+    ∃ (d : EtaleFiberData.{u} α hX tX η)
+      (H : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}) _⦋0⦌)
+      (gρ : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}).Edge H (edgeTgt α).val)
+      (m : MarkedArrowOver (lTopEdgeUnderlying.{u} α) gρ),
+      IsEquivalenceEdge (SSet.yonedaEquiv.symm m.hom.edge) ∧
+      (∀ v : (LTop.{u} : SSet.{u + 2}) _⦋0⦌,
+        IsIso (homMk (m.hom.map (evalAtVertex v spaces.{u + 1})))) ∧
+      IsLTopSheaf.{u}
+        ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm H) ∧
+      AreHomotopic
+        ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm H)
+        ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm
+          (edgeSrc α).val) ∧
+      (∀ {Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) (V : Y _⦋0⦌),
+        let : Y.Quasicategory := f.sourceTopos.quasicategory
+        let : (rightMappingSpace V (f.inverseImage.app (op ⦋0⦌) d.repObj)).KanComplex :=
+          rightMappingSpace_kanComplex V (f.inverseImage.app (op ⦋0⦌) d.repObj)
+        let L := (largeGeometricMorphism.{u} f).inverseImage
+        let evV := evalLargeSheaf.{u} Y V
+        ∃ tr : EtaleTransportData.{u} α f d,
+          IsPullbackSquare (tr.squareY ≫ evV) ∧
+          IsFinal spaces.{u + 1} (evV.app (op ⦋0⦌) (L.app (op ⦋0⦌) tX)) ∧
+          Nonempty (SSet.HomotopyCategory.mk (evV.app (op ⦋0⦌) (L.app (op ⦋0⦌) d.fiber)) ≅
+            SSet.HomotopyCategory.mk
+              (spaces.ofKan
+                (KanCat.of (rightMappingSpace V (f.inverseImage.app (op ⦋0⦌) d.repObj)))))) := by
+  obtain ⟨d⟩ := exists_etaleFiberData.{u} hSmall hX htX η
+  obtain ⟨H, gρ, m, ⟨P⟩⟩ := hChosen d
+  exact ⟨d, H, gρ, m, isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData hUniv hX htX d P⟩
+
+/-- **Stronger universal helper (explicitly qualified; NOT the HTT pp. 630–631 quantifier order).**
+This convenience wrapper fixes `H` and `gρ` before choosing `U`, assumes an arbitrary lift `hLift`,
+and requires a prism `hPrism` for **every** fiber datum `d` and **every** marked lift `m`. That
+universal hypothesis is strictly stronger than HTT Lemma 6.3.5.25: a `MarkedArrowOver` supplies
+only a commutative triangle over `G`, and even when `H = F = e_{X/U}`, a noninvertible
+endomorphism over `X` (e.g., a constant endomorphism of a two-point object `U` in spaces) yields
+another marked lift that is not an equivalence and therefore cannot carry a prism. For the
+source-faithful conditional interface matching HTT pp. 630–631, use the chosen-lift endpoints
+`isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData`,
+`isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData`, or
+`exists_etaleRepresentability_of_chosenLift`. -/
 theorem exists_etaleRepresentability_of_universal_and_markedPrism
     {α : (Δ[1] : SSet.{u + 2}) ⟶ (lTopSheaves.{u} : SSet.{u + 2})}
     (hUniv : IsUniversalLTopSheafMorphism.{u} α)
@@ -758,14 +841,21 @@ theorem exists_etaleRepresentability_of_universal_and_markedPrism
     isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData hUniv hX htX d P
   exact ⟨d, m, hEq, hSheaf, hHom, hTrans⟩
 
-/-- **Combined classifier + transport summary (partial HTT Lemma 6.3.5.25).**
-Jointly records:
+/-- **Combined conditional classifier + chosen-lift transport summary (partial HTT Lemma 6.3.5.25).**
+Bundles three separate conditional conclusions under their explicit hypotheses:
 1. the `#4991` étale slice functor equivalence `Xᵒᵖ ≃ (LTop^{ét})_{X/}`
-   (`categoricalEquivalences_etaleSliceFunctor_of_isFullyFaithful`),
+   (`categoricalEquivalences_etaleSliceFunctor_of_isFullyFaithful`), assuming
+   `hFF : SimplicialMap.IsFullyFaithful (EtaleSliceFunctor.etaleSliceFunctor hX)`,
 2. the coherent slice classifier equivalence `C.comparison : A ≃ Fun^{ét}(Δ¹, LTop)` over `LTop`
-   (`CoherentSliceClassifier.categoricalEquivalences_comparison`), and
-3. the Unit A + Unit B equivalence `β : H ≃ F`, automatic sheafhood `IsLTopSheaf H`, and
-   objectwise `Map_Y(V, f^* U)` fiber transport along every geometric morphism `f : Y ⟶ X`. -/
+   (`CoherentSliceClassifier.categoricalEquivalences_comparison`), assuming
+   `hE : IsCocartesianFibration lTopEtaleArrowsSource.{u}` together with the fiberwise comparisons
+   (`C.fiber_comparison_equiv`) and coCartesian edge preservation (`C.preserves_cocartesian`)
+   packaged in `C : CoherentSliceClassifier.{u}`, and
+3. the Unit A + Unit B chosen-lift conclusions from
+   `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData` (assuming `hUniv`, `htX`, `d`, `P`):
+   global equivalence `IsEquivalenceEdge β`, pointwise equivalence at every `v ∈ LTop`, automatic
+   sheafhood `IsLTopSheaf H ∧ AreHomotopic H F`, and objectwise `Map_Y(V, f^* U)` fiber transport
+   along every geometric morphism `f : Y ⟶ X`. -/
 theorem etaleRepresentability_classifier_and_transport_summary
     (C : CoherentSliceClassifier.{u})
     (hE : IsCocartesianFibration lTopEtaleArrowsSource.{u})
@@ -785,16 +875,31 @@ theorem etaleRepresentability_classifier_and_transport_summary
     SSet.categoricalEquivalences (EtaleSliceFunctor.etaleSliceFunctor hX) ∧
       SSet.categoricalEquivalences C.comparison ∧
       IsEquivalenceEdge (SSet.yonedaEquiv.symm m.hom.edge) ∧
+      (∀ v : (LTop.{u} : SSet.{u + 2}) _⦋0⦌,
+        IsIso (homMk (m.hom.map (evalAtVertex v spaces.{u + 1})))) ∧
       IsLTopSheaf.{u}
         ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm H) ∧
       AreHomotopic
         ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm H)
         ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm
-          (edgeSrc α).val) := by
-  obtain ⟨hEq, -, hSheaf, hHom, -⟩ :=
+          (edgeSrc α).val) ∧
+      (∀ {Y : SSet.{u + 1}} (f : GeometricMorphism.{u, u + 1} Y X) (V : Y _⦋0⦌),
+        let : Y.Quasicategory := f.sourceTopos.quasicategory
+        let : (rightMappingSpace V (f.inverseImage.app (op ⦋0⦌) d.repObj)).KanComplex :=
+          rightMappingSpace_kanComplex V (f.inverseImage.app (op ⦋0⦌) d.repObj)
+        let L := (largeGeometricMorphism.{u} f).inverseImage
+        let evV := evalLargeSheaf.{u} Y V
+        ∃ tr : EtaleTransportData.{u} α f d,
+          IsPullbackSquare (tr.squareY ≫ evV) ∧
+          IsFinal spaces.{u + 1} (evV.app (op ⦋0⦌) (L.app (op ⦋0⦌) tX)) ∧
+          Nonempty (SSet.HomotopyCategory.mk (evV.app (op ⦋0⦌) (L.app (op ⦋0⦌) d.fiber)) ≅
+            SSet.HomotopyCategory.mk
+              (spaces.ofKan
+                (KanCat.of (rightMappingSpace V (f.inverseImage.app (op ⦋0⦌) d.repObj)))))) := by
+  obtain ⟨hEq, hPt, hSheaf, hHom, hTrans⟩ :=
     isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData hUniv hX htX d P
   exact ⟨categoricalEquivalences_etaleSliceFunctor_of_isFullyFaithful hX hFF,
-    C.categoricalEquivalences_comparison hE, hEq, hSheaf, hHom⟩
+    C.categoricalEquivalences_comparison hE, hEq, hPt, hSheaf, hHom, hTrans⟩
 
 end
 

@@ -17,8 +17,9 @@ This example file uses narrow imports only (never `import HigherToposTheory`) an
 unified Unit A + Unit B assembly (`HigherToposTheory.Chapter6.EtaleRepresentabilityAssembly`,
 toward HTT Lemma `6.3.5.25`) at a symbolic universe `u`:
 
-1. **Full unconditional end-to-end execution of `exists_etaleRepresentability_of_universal_and_markedPrism`
-   and `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData`**:
+1. **Chosen-lift positive moving witness (`exists_etaleRepresentability_of_chosenLift`,
+   `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedPrismData`, and
+   `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData`)**:
    On `α = constFinalLTopEdge.{u}` (`1 ⟶ 1` in `lTopSheaves.{u}`), we unconditionally construct
    both `EtaleMarkedPrismData` and `EtaleMarkedCoherentPrismData` (using `mem_LTop_vertex_iff`,
    `IsInfinityTopos.nonempty_geometricMorphism_to_spaces`, `baseChangeRepEdge`, and an explicit
@@ -27,16 +28,21 @@ toward HTT Lemma `6.3.5.25`) at a symbolic universe `u`:
      automatic sheafhood `IsLTopSheaf`, and `AreHomotopic`,
    - moving objectwise fiber transport along `sliceToSpacesGeometricMorphism : spacesOverBool ⟶ spaces`,
    - and `exists_etaleFiberData_of_point` starting from a single point at a final object of `spaces`.
+   (Because `constFinalLTopEdge` has contractible fiber `1`, this witness cannot by itself
+   distinguish the tautological generator lift from arbitrary lifts; see the two-point constant
+   endomorphism remark in `EtaleRepresentabilityAssembly` and the `Deg ⟶ 1` negative control.)
 2. **Non-invertible universal sheaf morphism `degenerateToTerminalEdge : Deg ⟶ 1`**:
    Exercises `exists_etaleFiberData`, `EtaleFiberData.transport` along the moving geometric
    morphism `emptySliceToSpaces : spaces_{/∅} ⟶ spaces`, `EtaleTransportData.objectwiseFiberIso`,
    `EtaleTransportData.directImageEval_edge`, `EtaleTransportData.exists_commonCospanComparison`,
    and `EtaleTransportData.tautological_generatorTest` while witnessing
    `¬ IsEquivalenceEdge degenerateToTerminalEdge`.
-3. **Combined `#4991` classifier + transport summary & sharp negative control**:
+3. **Combined conditional `#4991` classifier + chosen-lift transport summary & sharp negative control**:
    - `example_etaleRepresentability_classifier_and_transport_summary`: wires
      `coherentSliceClassifier_of_etaleArrows` + `#4991`'s `IsFullyFaithful (etaleSliceFunctor)`
-     into `etaleRepresentability_classifier_and_transport_summary`.
+     into `etaleRepresentability_classifier_and_transport_summary`, returning the slice
+     equivalence, classifier comparison equivalence, global equivalence, pointwise equivalence,
+     automatic sheafhood, and moving objectwise `Map_Y(V, f^* U)` fiber transport.
    - `isEmpty_markedArrowOver_degenerateToTerminal_of_terminalTarget` (**negative control**):
      proves `IsEmpty (MarkedArrowOver (lTopEdgeUnderlying degenerateToTerminalEdge) (Edge.id 1))`,
      showing concretely that for the non-invertible universal morphism `Deg ⟶ 1` (representing
@@ -527,11 +533,15 @@ theorem nonempty_etaleMarkedCoherentPrismData_constFinal
     by rw [SSet.HomotopyCategory.homMk_id, Category.comp_id]; exact hMate,
     hRpb, hOpb, hLsides, hRsides, hy⟩
 
-/-- **Full end-to-end assembled positive moving witness (partial HTT Lemma 6.3.5.25).**
-Unconditionally executes `exists_etaleRepresentability_of_universal_and_markedPrism`,
+/-- **Chosen-lift assembled positive moving witness (partial HTT Lemma 6.3.5.25).**
+Unconditionally executes the post-`U` chosen-lift endpoint
+`exists_etaleRepresentability_of_chosenLift`, the chosen-lift coherent-cospan endpoint
 `isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData`,
 `exists_etaleFiberData_of_point`, and moving fiber transport along
-`sliceToSpacesGeometricMorphism : spacesOverBool ⟶ spaces`. -/
+`sliceToSpacesGeometricMorphism : spacesOverBool ⟶ spaces`.
+(Note: because `constFinalLTopEdge` has contractible fiber, every marked lift over `1` is
+already an equivalence; for non-trivial fibers such as a two-point object `U` in spaces, only
+the tautological generator lift is expected to carry a prism.) -/
 theorem example_assembled_etaleRepresentability_constFinal :
     let α := constFinalLTopEdge.{u}
     let f := sliceToSpacesGeometricMorphism.{u}
@@ -541,14 +551,14 @@ theorem example_assembled_etaleRepresentability_constFinal :
       (η : (largeSheaves.{u} spaces.{u} : SSet.{u + 2}).Edge tX
         ((lTopSheafRestriction.{u} isInfinityTopos_spaces.{u}).app (op ⦋0⦌) (edgeTgt α)))
       (d : EtaleFiberData.{u} α isInfinityTopos_spaces.{u} tX η)
-      (m : MarkedArrowOver (lTopEdgeUnderlying.{u} α) (lTopEdgeUnderlying.{u} α)),
+      (H : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}) _⦋0⦌)
+      (gρ : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}).Edge H (edgeTgt α).val)
+      (m : MarkedArrowOver (lTopEdgeUnderlying.{u} α) gρ),
       IsEquivalenceEdge (SSet.yonedaEquiv.symm m.hom.edge) ∧
       IsLTopSheaf.{u}
-        ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm
-          (edgeSrc α).val) ∧
+        ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm H) ∧
       AreHomotopic
-        ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm
-          (edgeSrc α).val)
+        ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm H)
         ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm
           (edgeSrc α).val) ∧
       (∀ V : spacesOverBool.{u} _⦋0⦌,
@@ -588,19 +598,23 @@ theorem example_assembled_etaleRepresentability_constFinal :
       ((lTopSheafRestriction.{u} isInfinityTopos_spaces.{u}).app (op ⦋0⦌) (edgeTgt α)))).obj _⦋0⦌ :=
     cast (by rw [hEvEq, spaces.vertexEquiv_ofKan]; rfl) PUnit.unit
   obtain ⟨η, hFin, -⟩ := exists_etaleFiberData_of_point.{u} hSmall isInfinityTopos_spaces.{u} htPt xPt
+  have : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}).Quasicategory :=
+    functorSimplicialSet_quasicategory _ _
   have hLift : ∃ β : ((ihom (LTop.{u} : SSet.{u + 2})).obj spaces.{u + 1}).Edge
       (edgeSrc α).val (edgeSrc α).val,
       homMk β ≫ homMk (lTopEdgeUnderlying.{u} α) = homMk (lTopEdgeUnderlying.{u} α) :=
     ⟨SSet.Edge.id (edgeSrc α).val, by rw [SSet.HomotopyCategory.homMk_id, Category.id_comp]⟩
-  obtain ⟨d, m, hEq, hSheaf, hHom, hTrans⟩ :=
-    exists_etaleRepresentability_of_universal_and_markedPrism hUniv hSmall
-      isInfinityTopos_spaces.{u} hFin η (lTopEdgeUnderlying.{u} α) hLift
-      (fun d' m' ↦ nonempty_etaleMarkedPrismData_constFinal hFin d' m')
-  -- Also exercise the coherent-cospan prism theorem on the same `(d, m)`:
-  obtain ⟨Pcoh⟩ := nonempty_etaleMarkedCoherentPrismData_constFinal hFin d m
+  obtain ⟨m₀⟩ := exists_markedYoneda_lift (lTopEdgeUnderlying.{u} α) (lTopEdgeUnderlying.{u} α) hLift
+  obtain ⟨d, H, gρ, m, hEq, -, hSheaf, hHom, hTrans⟩ :=
+    exists_etaleRepresentability_of_chosenLift hUniv hSmall
+      isInfinityTopos_spaces.{u} hFin η
+      (fun d' ↦ ⟨(edgeSrc α).val, lTopEdgeUnderlying.{u} α, m₀,
+        nonempty_etaleMarkedPrismData_constFinal hFin d' m₀⟩)
+  -- Also exercise the coherent-cospan prism theorem on the same `(d, m₀)`:
+  obtain ⟨Pcoh⟩ := nonempty_etaleMarkedCoherentPrismData_constFinal hFin d m₀
   have _ := isEquivalenceEdge_and_isLTopSheaf_of_etaleMarkedCoherentPrismData
     hUniv isInfinityTopos_spaces.{u} hFin d Pcoh
-  refine ⟨smallToLargeSheavesObj.{u} spaces.{u} tPt, η, d, m, hEq, hSheaf, hHom, fun V ↦ ?_⟩
+  refine ⟨smallToLargeSheavesObj.{u} spaces.{u} tPt, η, d, H, gρ, m, hEq, hSheaf, hHom, fun V ↦ ?_⟩
   obtain ⟨tr, hPb, -, hIso⟩ := hTrans f V
   exact ⟨tr, hPb, hIso⟩
 
@@ -662,12 +676,17 @@ theorem example_assembled_degenerate_nonInvertible_transport :
 
 /-- Wires `coherentSliceClassifier_of_etaleArrows` + `#4991`'s `IsFullyFaithful (etaleSliceFunctor)`
 together with our unconditional `EtaleMarkedPrismData` into
-`etaleRepresentability_classifier_and_transport_summary`. -/
+`etaleRepresentability_classifier_and_transport_summary`, extracting the slice equivalence,
+classifier equivalence, global equivalence, automatic sheafhood, and moving objectwise
+`Map_Y(V, f^* U)` fiber transport along `sliceToSpacesGeometricMorphism`. -/
 theorem example_etaleRepresentability_classifier_and_transport_summary
     (hE : IsCocartesianFibration lTopEtaleArrowsSource.{u})
     (hFF : SimplicialMap.IsFullyFaithful
       (EtaleSliceFunctor.etaleSliceFunctor isInfinityTopos_spaces.{u})) :
     let α := constFinalLTopEdge.{u}
+    let f := sliceToSpacesGeometricMorphism.{u}
+    let : spaces.{u}.Quasicategory := isInfinityTopos_spaces.{u}.quasicategory
+    let : spacesOverBool.{u}.Quasicategory := isInfinityTopos_spacesOverBool.{u}.quasicategory
     ∃ (tX : (largeSheaves.{u} spaces.{u} : SSet.{u + 2}) _⦋0⦌)
       (η : (largeSheaves.{u} spaces.{u} : SSet.{u + 2}).Edge tX
         ((lTopSheafRestriction.{u} isInfinityTopos_spaces.{u}).app (op ⦋0⦌) (edgeTgt α)))
@@ -680,8 +699,20 @@ theorem example_etaleRepresentability_classifier_and_transport_summary
       IsEquivalenceEdge (SSet.yonedaEquiv.symm m.hom.edge) ∧
       IsLTopSheaf.{u}
         ((SSet.functionSpaceVertexEquiv (LTop.{u} : SSet.{u + 2}) spaces.{u + 1}).symm
-          (edgeSrc α).val) := by
+          (edgeSrc α).val) ∧
+      (∀ V : spacesOverBool.{u} _⦋0⦌,
+        let : (rightMappingSpace V (f.inverseImage.app (op ⦋0⦌) d.repObj)).KanComplex :=
+          rightMappingSpace_kanComplex V (f.inverseImage.app (op ⦋0⦌) d.repObj)
+        let L := (largeGeometricMorphism.{u} f).inverseImage
+        ∃ tr : EtaleTransportData.{u} α f d,
+          IsPullbackSquare (tr.squareY ≫ evalLargeSheaf.{u} spacesOverBool.{u} V) ∧
+          Nonempty (SSet.HomotopyCategory.mk
+              ((evalLargeSheaf.{u} spacesOverBool.{u} V).app (op ⦋0⦌) (L.app (op ⦋0⦌) d.fiber)) ≅
+            SSet.HomotopyCategory.mk
+              (spaces.ofKan
+                (KanCat.of (rightMappingSpace V (f.inverseImage.app (op ⦋0⦌) d.repObj)))))) := by
   let α := constFinalLTopEdge.{u}
+  let f := sliceToSpacesGeometricMorphism.{u}
   have htFin : IsFinal (largeSheaves.{u} spaces.{u} : SSet.{u + 2})
       (terminalLargeSheaf.{u} spaces.{u}) :=
     isFinal_terminalLargeSheaf.{u} spaces.{u}
@@ -699,12 +730,15 @@ theorem example_etaleRepresentability_classifier_and_transport_summary
   obtain ⟨m⟩ := exists_markedYoneda_lift (lTopEdgeUnderlying.{u} α) (lTopEdgeUnderlying.{u} α)
     ⟨SSet.Edge.id _, by rw [SSet.HomotopyCategory.homMk_id, Category.id_comp]⟩
   obtain ⟨P⟩ := nonempty_etaleMarkedPrismData_constFinal htFin d m
-  obtain ⟨hSlice, hCmp, hEq, hSheaf, -⟩ :=
+  obtain ⟨hSlice, hCmp, hEq, -, hSheaf, -, hTrans⟩ :=
     etaleRepresentability_classifier_and_transport_summary
       (coherentSliceClassifier_of_etaleArrows.{u} hE) hE
       (isUniversalLTopSheafMorphism_const constFinalLTopSheaf.{u})
       isInfinityTopos_spaces.{u} hFF htFin d P
-  exact ⟨terminalLargeSheaf.{u} spaces.{u}, η, d, m, d.isIso_δX, hSlice, hCmp, hEq, hSheaf⟩
+  refine ⟨terminalLargeSheaf.{u} spaces.{u}, η, d, m, d.isIso_δX, hSlice, hCmp, hEq, hSheaf,
+    fun V ↦ ?_⟩
+  obtain ⟨tr, hPb, -, hIso⟩ := hTrans f V
+  exact ⟨tr, hPb, hIso⟩
 
 /-- **Sharp negative control**: for the non-invertible universal sheaf morphism
 `degenerateToTerminalEdge : Deg ⟶ 1` (whose fiber over `spaces.{u}` is represented by the empty
