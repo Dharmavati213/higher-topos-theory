@@ -1153,4 +1153,3 @@ example :
 end
 
 end TautSpectralValuativeFullFaithfulnessExamples
-
