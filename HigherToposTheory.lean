@@ -2422,6 +2422,7 @@ public import HigherToposTheory.Chapter4.StrictificationRelativeSmallObject
 public import HigherToposTheory.Chapter4.StrictificationThinGroupoids
 public import HigherToposTheory.Chapter4.StrictificationTransfiniteLifts
 public import HigherToposTheory.Chapter4.StructuredArrowPullback
+public import HigherToposTheory.Chapter4.SubcomplexNatFiltration
 public import HigherToposTheory.Chapter4.UndercategoryVertexChange
 public import HigherToposTheory.Chapter4.WeakExponentialLimit
 public import HigherToposTheory.Chapter4.WeakExponentialLimit.BifibrantCartesianProduct
