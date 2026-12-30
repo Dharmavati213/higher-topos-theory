@@ -13,16 +13,19 @@ import HigherToposTheory.Chapter5.SingularUnitFundamentalGroupoid
 import Mathlib.Basic.Finite.Sigma
 
 /-!
-# Finite generation of realized fundamental groups
+# Realized fundamental groupoid equivalence and finite generation of realized fundamental groups
 
 Finitely many simplicial edges generate the group at a vertex. The comparison through the
-singular-realization unit transfers finite generation to the geometric realization.
+singular-realization unit yields the canonical fundamental groupoid equivalence
+`realizationFundamentalGroupoidFunctor` (sending each simplicial edge `e` to `⟦realizedEdgePath e⟧`),
+its induced vertex-group isomorphism `realizedFundamentalGroupMulEquiv`, and transfers finite
+generation to the geometric realization.
 -/
 
 public section
 
 open CategoryTheory SSet Simplicial
-open scoped Simplicial
+open scoped Simplicial unitInterval
 
 universe u
 
@@ -88,6 +91,58 @@ private theorem fg_simplicialEnd (K : SSet.{u}) [Finite (K _⦋1⦌)] (b : K _�
   simpa only [based, rootRoute, IsIso.inv_id, Category.id_comp, Category.comp_id] using
     membership (x := root) (y := root) a.asHom ⟨𝟙 root⟩ ⟨𝟙 root⟩
 
+/-- The continuous path in `|K|` realized by a simplicial edge `e : K.Edge a b`. -/
+noncomputable def realizedEdgePath {K : SSet.{u}} {a b : K _⦋0⦌}
+    (e : SSet.Edge a b) : Path (realizedVertex a) (realizedVertex b) :=
+  FundamentalGroupoidTower.pathOfSingularEdge (toTop.obj K) (e.map (sSetTopAdj.unit.app K))
+
+/-- Pointwise formula for `realizedEdgePath` via `TopCat.toSSetObjEquiv` and `sSetTopAdj.unit`. -/
+theorem realizedEdgePath_apply {K : SSet.{u}} {a b : K _⦋0⦌} (e : SSet.Edge a b) (t : I) :
+    realizedEdgePath e t =
+      TopCat.toSSetObjEquiv (toTop.obj K) (Opposite.op ⦋1⦌)
+        ((sSetTopAdj.unit.app K).app (Opposite.op ⦋1⦌) e.edge)
+        (Convexity.StdSimplex.homeomorphI.symm t) := by
+  rfl
+
+/-- A composition 2-simplex induces the corresponding composition identity in
+`FundamentalGroupoid |K|`. -/
+theorem realizedEdgePath_comp {K : SSet.{u}} {x₀ x₁ x₂ : K _⦋0⦌}
+    {e₀₁ : K.Edge x₀ x₁} {e₁₂ : K.Edge x₁ x₂} {e₀₂ : K.Edge x₀ x₂}
+    (c : SSet.Edge.CompStruct e₀₁ e₁₂ e₀₂) :
+    ((_root_.FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk (realizedEdgePath e₀₁)) :
+        _root_.FundamentalGroupoid.mk (realizedVertex x₀) ⟶
+          _root_.FundamentalGroupoid.mk (realizedVertex x₁)) ≫
+      (_root_.FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk (realizedEdgePath e₁₂)) :
+        _root_.FundamentalGroupoid.mk (realizedVertex x₁) ⟶
+          _root_.FundamentalGroupoid.mk (realizedVertex x₂))) =
+      _root_.FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk (realizedEdgePath e₀₂)) := by
+  rw [_root_.FundamentalGroupoid.comp_eq]
+  exact Quotient.sound
+    (FundamentalGroupoidTower.pathOfSingularEdge_comp (toTop.obj K)
+      (c.map (sSetTopAdj.unit.app K)))
+
+/-- Canonical equivalence functor `K.FundamentalGroupoid ⥤ FundamentalGroupoid |K|` for any
+simplicial set `K`, sending `mk v` strictly to `FundamentalGroupoid.mk (realizedVertex v)` and
+`homMk e` to `⟦realizedEdgePath e⟧`. -/
+@[expose] noncomputable def realizationFundamentalGroupoidFunctor (K : SSet.{u}) :
+    K.FundamentalGroupoid ⥤ _root_.FundamentalGroupoid (SSet.toTop.obj K) :=
+  SSet.FundamentalGroupoid.desc
+    (fun v ↦ _root_.FundamentalGroupoid.mk (realizedVertex v))
+    (fun e ↦ _root_.FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk (realizedEdgePath e)))
+    (fun c ↦ realizedEdgePath_comp c)
+
+@[simp]
+theorem realizationFundamentalGroupoidFunctor_obj_mk (K : SSet.{u}) (v : K _⦋0⦌) :
+    (realizationFundamentalGroupoidFunctor K).obj (SSet.FundamentalGroupoid.mk v) =
+      _root_.FundamentalGroupoid.mk (realizedVertex v) := rfl
+
+@[simp]
+theorem realizationFundamentalGroupoidFunctor_map_homMk (K : SSet.{u}) {v w : K _⦋0⦌}
+    (e : K.Edge v w) :
+    (realizationFundamentalGroupoidFunctor K).map (SSet.FundamentalGroupoid.homMk e) =
+      _root_.FundamentalGroupoid.fromPath (Path.Homotopic.Quotient.mk (realizedEdgePath e)) :=
+  SSet.FundamentalGroupoid.desc_map_homMk _ _ _ e
+
 variable (K : SSet.{u}) in
 
 /-- The actual unit followed by the existing comparisons. -/
@@ -98,6 +153,44 @@ private noncomputable def comparison :
   SSet.mapFundamentalGroupoid (sSetTopAdj.unit.app K) ⋙
     fromFundamentalGroupoid (TopCat.toSSet.obj (SSet.toTop.obj K)) ⋙
     FundamentalGroupoidTower.singularHomotopyCategoryToFundamentalGroupoid (SSet.toTop.obj K)
+
+private theorem comparison_map_homMk {K : SSet.{u}} {a b : K _⦋0⦌} (e : SSet.Edge a b) :
+    (comparison K).map (SSet.FundamentalGroupoid.homMk e) =
+      (Path.Homotopic.Quotient.mk (realizedEdgePath e) :
+        _root_.FundamentalGroupoid.mk (realizedVertex a) ⟶
+          _root_.FundamentalGroupoid.mk (realizedVertex b)) := by
+  let : (TopCat.toSSet.obj (toTop.obj K)).KanComplex :=
+    FundamentalGroupoidTower.singularInfinityGroupoid_kanComplex (toTop.obj K)
+  dsimp only [comparison, Functor.comp_map]
+  rw [SSet.mapFundamentalGroupoid_map_homMk, fromFundamentalGroupoid_map_homMk]
+  exact SSet.Truncated.HomotopyCategory.lift_map_homMk ..
+
+private theorem realizationFundamentalGroupoidFunctor_eq_comparison (K : SSet.{u}) :
+    realizationFundamentalGroupoidFunctor K = comparison K :=
+  SSet.FundamentalGroupoid.functor_ext (fun _ ↦ rfl) (fun e ↦ by
+    rw [realizationFundamentalGroupoidFunctor_map_homMk, comparison_map_homMk]
+    change _ = 𝟙 _ ≫ _ ≫ 𝟙 _
+    rw [Category.id_comp, Category.comp_id])
+
+/-- For every simplicial set `K`, `realizationFundamentalGroupoidFunctor K` is an equivalence
+of groupoids. -/
+instance isEquivalence_realizationFundamentalGroupoidFunctor (K : SSet.{u}) :
+    (realizationFundamentalGroupoidFunctor K).IsEquivalence := by
+  rw [realizationFundamentalGroupoidFunctor_eq_comparison]
+  let := isEquivalence_mapFundamentalGroupoid_singularRealizationUnit K
+  let : (TopCat.toSSet.obj (SSet.toTop.obj K)).KanComplex :=
+    FundamentalGroupoidTower.singularInfinityGroupoid_kanComplex (SSet.toTop.obj K)
+  have : (fromFundamentalGroupoid (TopCat.toSSet.obj (SSet.toTop.obj K))).IsEquivalence :=
+    (Cat.equivOfIso
+      (homotopyCategoryIsoFundamentalGroupoid
+        (TopCat.toSSet.obj (SSet.toTop.obj K))).symm).isEquivalence_functor
+  have : (FundamentalGroupoidTower.singularHomotopyCategoryToFundamentalGroupoid
+      (SSet.toTop.obj K)).IsEquivalence :=
+    (Cat.equivOfIso
+      (FundamentalGroupoidTower.singularHomotopyCategoryIsoFundamentalGroupoid
+        (SSet.toTop.obj K))).isEquivalence_functor
+  unfold comparison
+  infer_instance
 
 variable (K : SSet.{u}) in
 /-- Transfer of the based vertex group along the actual unit. -/
@@ -116,20 +209,18 @@ noncomputable def realizedFundamentalGroupMulEquiv (b : K _⦋0⦌) :
             (SSet.toTop.obj K))).fullyFaithfulFunctor))
   exact hF.mulEquivEnd (SSet.FundamentalGroupoid.mk b)
 
-private noncomputable def realizedEdgePath {K : SSet.{u}} {a b : K _⦋0⦌}
-    (e : SSet.Edge a b) : Path (realizedVertex a) (realizedVertex b) :=
-  FundamentalGroupoidTower.pathOfSingularEdge (toTop.obj K) (e.map (sSetTopAdj.unit.app K))
-
-private theorem comparison_map_homMk {K : SSet.{u}} {a b : K _⦋0⦌} (e : SSet.Edge a b) :
-    (comparison K).map (SSet.FundamentalGroupoid.homMk e) =
-      (Path.Homotopic.Quotient.mk (realizedEdgePath e) :
-        _root_.FundamentalGroupoid.mk (realizedVertex a) ⟶
-          _root_.FundamentalGroupoid.mk (realizedVertex b)) := by
-  let : (TopCat.toSSet.obj (toTop.obj K)).KanComplex :=
-    FundamentalGroupoidTower.singularInfinityGroupoid_kanComplex (toTop.obj K)
-  dsimp only [comparison, Functor.comp_map]
-  rw [SSet.mapFundamentalGroupoid_map_homMk, fromFundamentalGroupoid_map_homMk]
-  exact SSet.Truncated.HomotopyCategory.lift_map_homMk ..
+/-- `realizedFundamentalGroupMulEquiv K b` agrees with the endomorphism map of
+`realizationFundamentalGroupoidFunctor K`. -/
+theorem realizedFundamentalGroupMulEquiv_apply (K : SSet.{u}) (b : K _⦋0⦌)
+    (p : End (SSet.FundamentalGroupoid.mk b)) :
+    realizedFundamentalGroupMulEquiv K b p =
+      (realizationFundamentalGroupoidFunctor K).mapEnd (SSet.FundamentalGroupoid.mk b) p := by
+  apply End.ext
+  have h := (Functor.congr_hom (realizationFundamentalGroupoidFunctor_eq_comparison K) p.asHom).symm
+  change 𝟙 _ ≫ (comparison K).map p.asHom ≫ 𝟙 _ =
+    (realizationFundamentalGroupoidFunctor K).map p.asHom at h
+  rw [Category.id_comp, Category.comp_id] at h
+  exact h
 
 private theorem comparison_naturality {K X : SSet.{u}} (f : K ⟶ X) :
     comparison K ⋙ _root_.FundamentalGroupoid.map (toTop.map f).hom =
@@ -162,6 +253,14 @@ private theorem comparison_naturality {K X : SSet.{u}} (f : K ⟶ X) :
       (Convexity.StdSimplex.homeomorphI.symm t)
   rw [h]
   rfl
+
+/-- Naturality of `realizationFundamentalGroupoidFunctor` with respect to simplicial maps. -/
+theorem realizationFundamentalGroupoidFunctor_naturality {K X : SSet.{u}} (f : K ⟶ X) :
+    realizationFundamentalGroupoidFunctor K ⋙ _root_.FundamentalGroupoid.map (toTop.map f).hom =
+      SSet.mapFundamentalGroupoid f ⋙ realizationFundamentalGroupoidFunctor X := by
+  rw [realizationFundamentalGroupoidFunctor_eq_comparison,
+    realizationFundamentalGroupoidFunctor_eq_comparison]
+  exact comparison_naturality f
 
 /-- The comparison intertwines the two actual based maps after identifying the target
 basepoints by naturality of the realized vertex. -/
