@@ -3225,6 +3225,10 @@ public import HigherToposTheory.Chapter6.LTopPullbackTopoi
 public import HigherToposTheory.Chapter6.LTopPushouts
 public import HigherToposTheory.Chapter6.LTopRTopDuality
 public import HigherToposTheory.Chapter6.LTopRepresentableSheaves
+public import HigherToposTheory.Chapter6.LTopSheafAccessibleReflector
+public import HigherToposTheory.Chapter6.LTopSheafLeftExactness
+public import HigherToposTheory.Chapter6.LTopSheafRestrictionAndLegs
+public import HigherToposTheory.Chapter6.LTopSheafSlicePullbackCharts
 public import HigherToposTheory.Chapter6.LTopSliceFunctor
 public import HigherToposTheory.Chapter6.LTopSliceMappingSpaces
 public import HigherToposTheory.Chapter6.LTopSlicePushouts
