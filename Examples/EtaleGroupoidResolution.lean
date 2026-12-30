@@ -1,15 +1,15 @@
 module
 
-import HigherToposTheory.Chapter6.EtaleGroupoidResolution
+import HigherToposTheory.Chapter6.EtaleGroupoidResolution.Theorem
 import HigherToposTheory.Chapter6.EtaleSliceFunctor
 import HigherToposTheory.Chapter6.SliceTopoi
 
 /-!
-# Examples and moving controls for étale groupoid resolutions (partial toward HTT Lemma 6.3.5.15)
+# Examples and moving controls for étale groupoid resolutions (HTT Lemma 6.3.5.15)
 
 This file exercises the unconditional simplicial, ∞-topos, and Čech-induction infrastructure in
-`HigherToposTheory.Chapter6.EtaleGroupoidResolution` together with the conditional assembly
-`exists_etaleGroupoidResolution` (modulo `EtaleSheafInputs`), and records discriminating controls:
+`HigherToposTheory.Chapter6.EtaleGroupoidResolution` together with the resolution theorem
+`lemma_6_3_5_15`, and records discriminating controls:
 
 1. **Moving control (`@Yonoha`,
    `https://github.com/higher-category-formalization/synthetic-and-analytic-higher-categories/issues/3692#issuecomment-8026965681` §4):**
@@ -26,7 +26,7 @@ This file exercises the unconditional simplicial, ∞-topos, and Čech-induction
    - Section 3 (`exists_generatedGroupoidResolution_of_isInfinityTopos`,
      `isEffectiveEpimorphism_realization_degreeZero`, and
      `isPullbackSquare_faceCospanConeToSquare_iff` on `spaces.{u}`);
-   - Section 4 (`exists_etaleGroupoidResolution` modulo `EtaleSheafInputs.{u}`).
+   - Section 4 (`lemma_6_3_5_15` on a constant diagram).
 -/
 
 open CategoryTheory Limits Opposite SSet
@@ -232,6 +232,24 @@ theorem etale_groupoid_resolution_witness
       IsGroupoidObject X' ∧
       IsIso (homMk (α.map (evalAtVertex (simplexOpVertex 0) (rTopEt.{u} : SSet.{u + 2})))) := by
   obtain ⟨X', α, hGrpRTop, hGrp, hDeg0, _⟩ := exists_etaleGroupoidResolution inp X
+  exact ⟨X', α, hGrpRTop, hGrp, hDeg0⟩
+
+/-! ### 5. Resolving a constant diagram in the étale subcategory -/
+
+/-- Starting at any topos, compare its constant diagram with a resolution.
+The comparison in degree zero is an equivalence in the étale subcategory. -/
+example
+    (v : (rTop.{u} : SSet.{u + 2}) _⦋0⦌) :
+    ∃ (X : SimplicialObjectIn (rTopEt.{u} : SSet.{u + 2})), X ≫ rTopEt.{u}.ι = SSet.const v ∧
+    ∃ (X' : SimplicialObjectIn (rTopEt.{u} : SSet.{u + 2}))
+      (α : Edge (functionSpaceVertexEquiv (simplexCategoryNerve.{u + 2}).op (rTopEt.{u} : SSet.{u + 2}) X)
+                (functionSpaceVertexEquiv (simplexCategoryNerve.{u + 2}).op (rTopEt.{u} : SSet.{u + 2}) X')),
+      IsGroupoidObject (X' ≫ rTopEt.{u}.ι) ∧
+      IsGroupoidObject X' ∧
+      IsIso (homMk (α.map (evalAtVertex (simplexOpVertex 0) (rTopEt.{u} : SSet.{u + 2})))) := by
+  obtain ⟨X, hX, _⟩ := constant_simplicialObject_in_rTopEt v
+  refine ⟨X, hX, ?_⟩
+  obtain ⟨X', α, hGrpRTop, hGrp, hDeg0, _⟩ := lemma_6_3_5_15 X
   exact ⟨X', α, hGrpRTop, hGrp, hDeg0⟩
 
 end
