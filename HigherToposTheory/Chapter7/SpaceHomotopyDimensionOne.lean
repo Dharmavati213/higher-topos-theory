@@ -43,8 +43,10 @@ edge-square filling receiver (`square_of_path_classes` via the compact-Hausdorff
 ## Scope
 
 This module completes `(1) ⇔ (2) ⇔ (3)` of HTT Example 7.2.1.4 for `n = 1` (joining the
-previously proved `n = -1` and `n = 0` cases in `SpaceHomotopyDimensionComplete`). The
-`n ≥ 3` Wall stabilization case remains open, and `n = 2` is excluded by the source statement.
+previously proved `n = -1` and `n = 0` cases in `SpaceHomotopyDimensionComplete`). For
+`n ≥ 3`, `WallSkeletonCW` proves the equivalence with (3) by Wall stabilization.
+The retract criterion (1) ⇔ (2) holds in every dimension, including `n = 2`.
+Only the equivalence with (3) excludes dimension two.
 -/
 
 public section
