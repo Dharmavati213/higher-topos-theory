@@ -1,7 +1,9 @@
 # Reading the Book between integrations
 
 Run this from the Book root to see chapter totals, time-sensitive wording and
-a linked excerpt for every planned item listing declarations.
+a linked excerpt for every planned item listing declarations. The report
+also lists blocked items and their missing prerequisites. The chapter totals
+separate exclusions, deferrals and external inputs from proofs and reuse.
 
 ```sh
 python3 -m tools.ledger_handoffs
