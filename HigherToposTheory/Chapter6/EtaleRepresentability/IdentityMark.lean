@@ -303,7 +303,7 @@ open SSet.HomotopyCategory (homMk)
 open scoped Simplicial
 universe u
 namespace HigherToposTheory.EtaleRepresentabilityAssembly.JointCone
-open EtaleSliceFunctor MarkedClient
+open HigherToposTheory.EtaleSliceFunctor
 noncomputable section
 set_option backward.isDefEq.respectTransparency false
 local notation "mk₀" => SSet.HomotopyCategory.mk
