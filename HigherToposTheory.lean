@@ -2015,6 +2015,7 @@ public import HigherToposTheory.Chapter1.CardinalFilteredLiftingClasses
 public import HigherToposTheory.Chapter1.CatColimitUniverseLift
 public import HigherToposTheory.Chapter1.ClosedPartial
 public import HigherToposTheory.Chapter1.CofibrantFunctorRepresentation
+public import HigherToposTheory.Chapter1.CoherentNerveCounitNecklaces
 public import HigherToposTheory.Chapter1.CoherentNerveCounitNonKan
 public import HigherToposTheory.Chapter1.CoherentRealizationUniverseLift
 public import HigherToposTheory.Chapter1.DegenerateEdgeMaps
@@ -3169,6 +3170,7 @@ public import HigherToposTheory.Chapter6.EtaleSliceFullFaithfulness.PartBStep4f
 public import HigherToposTheory.Chapter6.EtaleSliceFullFaithfulness.PartBStep4g
 public import HigherToposTheory.Chapter6.EtaleSliceFullFaithfulness.Theorem
 public import HigherToposTheory.Chapter6.EtaleSliceFunctor
+public import HigherToposTheory.Chapter6.EtaleSmallLimits
 public import HigherToposTheory.Chapter6.EtaleToposSubcategory
 public import HigherToposTheory.Chapter6.FactorizationFamilies
 public import HigherToposTheory.Chapter6.FiberwiseEquivalences
@@ -3302,6 +3304,7 @@ public import HigherToposTheory.Chapter6.LocalMorphismClasses.Core
 public import HigherToposTheory.Chapter6.LocalMorphismClasses.ShapeHelpers
 public import HigherToposTheory.Chapter6.LocalicAlgebraicComparison
 public import HigherToposTheory.Chapter6.LocalicCorollaryContract
+public import HigherToposTheory.Chapter6.LocalicEnvelopeAlgebraicComparison
 public import HigherToposTheory.Chapter6.LocalicEnvelopes
 public import HigherToposTheory.Chapter6.LocalicEquivalenceCriterion
 public import HigherToposTheory.Chapter6.LocalicLeftRestriction
