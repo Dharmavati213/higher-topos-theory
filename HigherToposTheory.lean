@@ -4323,6 +4323,9 @@ public import HigherToposTheory.Chapter7.VerdierMarkedTarget
 public import HigherToposTheory.Chapter7.VerdierRelativeLifting
 public import HigherToposTheory.Chapter7.VerdierSphereClasses
 public import HigherToposTheory.Chapter7.VerdierSphereCoordinates
+public import HigherToposTheory.Chapter7.WallSkeletonAttachment
+public import HigherToposTheory.Chapter7.WallSkeletonCW
+public import HigherToposTheory.Chapter7.WallSkeletonDomination
 public import HigherToposTheory.Chapter7.WeakOrderPatterns
 public import HigherToposTheory.Chapter7.WideNeighborhoodSheafReadback
 public import HigherToposTheory.Chapter7.WielandAttachmentCollar
