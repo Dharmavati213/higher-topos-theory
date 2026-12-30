@@ -136,16 +136,20 @@ theorem simplicialCellPair_singularComparison (j : J) :
 
 /-- The simplicial attachment maps to the singular set of the realized attachment
 by a geometric weak equivalence. -/
-theorem geometricWeakEquivalence_singularComparison_right (hX : Model X) :
+theorem geometricWeakEquivalence_singularComparison_right_of_counit (hX : AttachmentHomotopy.HE (sSetTopAdj.counit.app X).hom) :
     simplicialGeometricWeakEquivalences (singularComparison disks).right := by
   obtain ⟨e, he⟩ := (AttachmentHomotopy.he_iff_nonempty_homotopyEquiv _).1
-    (realizeComparison_he disks hX)
+    (realizeComparison_he_of_counit disks hX)
   change simplicialGeometricWeakEquivalences (sSetTopAdj.homEquiv _ _ (realizeComparison disks))
   have heq : TopCat.ofHom e.toFun = realizeComparison disks := by
     apply ConcreteCategory.hom_ext
     exact DFunLike.congr_fun he
   rw [← heq]
   exact FiniteCWSimplicialModels.simplicialGeometricWeakEquivalences_of_homotopyEquiv e
+
+theorem geometricWeakEquivalence_singularComparison_right (hX : Model X) :
+    simplicialGeometricWeakEquivalences (singularComparison disks).right :=
+  geometricWeakEquivalence_singularComparison_right_of_counit disks (counit_he_of_model hX)
 
 /-- For stages with a finite model, the comparison induces an isomorphism on relative
 simplicial homology with coefficients in any abelian group in the same universe. -/

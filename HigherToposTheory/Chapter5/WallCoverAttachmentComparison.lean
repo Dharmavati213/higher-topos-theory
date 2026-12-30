@@ -165,15 +165,15 @@ private def comparisonMap (β : TopCat.toSSet.obj Y ⟶ BG G) :
     simplicialRelative disks β ⟶ realizedCoverRelative disks β :=
   normalizedCoverRelativeMap (singularComparison disks) (realizedClassifyingMap disks β)
 
-private theorem quasiIso_comparisonMap (β : TopCat.toSSet.obj Y ⟶ BG G)
-    (hX : FiniteCellAssembly.Model X) : QuasiIso (comparisonMap disks β) := by
+private theorem quasiIso_comparisonMap_of_counit (β : TopCat.toSSet.obj Y ⟶ BG G)
+    (hX : AttachmentHomotopy.HE (sSetTopAdj.counit.app X).hom) : QuasiIso (comparisonMap disks β) := by
   have : (realizedPair disks).left.KanComplex := singularSet_kanComplex _
   have : (realizedPair disks).right.KanComplex := singularSet_kanComplex _
   unfold comparisonMap
   refine quasiIso_normalizedCoverRelativeMap _ _ ?_ ?_
   · change simplicialGeometricWeakEquivalences (TopCat.toSSet.map (oldInRangeIso disks).hom)
     exact MorphismProperty.of_isIso _ _
-  · exact geometricWeakEquivalence_singularComparison_right disks hX
+  · exact geometricWeakEquivalence_singularComparison_right_of_counit disks hX
 
 private def simplicialCellCycle (β : TopCat.toSSet.obj Y ⟶ BG G) (j : J) :
     (simplicialRelative disks β).cycles n :=
@@ -216,11 +216,11 @@ theorem realizedCoverCellCycle_iCycles (β : TopCat.toSSet.obj Y ⟶ BG G) (j : 
 
 /-- The homology classes of the chosen characteristic disks form a group-ring basis in
 the cover of the actual realized pushout. -/
-theorem exists_basis_realizedCoverRelativeHomology (β : TopCat.toSSet.obj Y ⟶ BG G)
-    (hX : FiniteCellAssembly.Model X) :
+theorem exists_basis_realizedCoverRelativeHomology_of_counit (β : TopCat.toSSet.obj Y ⟶ BG G)
+    (hX : AttachmentHomotopy.HE (sSetTopAdj.counit.app X).hom) :
     ∃ basis : Module.Basis J (MonoidAlgebra ℤ G) ((realizedCoverRelative disks β).homology n),
       ∀ j, basis j = (realizedCoverRelative disks β).homologyπ n (realizedCoverCellCycle disks β j) := by
-  have := quasiIso_comparisonMap disks β hX
+  have := quasiIso_comparisonMap_of_counit disks β hX
   have : IsIso (homologyMap (comparisonMap disks β) n) :=
     (quasiIsoAt_iff_isIso_homologyMap _ _).1 inferInstance
   let e : (simplicialRelative disks β).homology n ≅ (realizedCoverRelative disks β).homology n :=
@@ -238,15 +238,26 @@ theorem exists_basis_realizedCoverRelativeHomology (β : TopCat.toSSet.obj Y ⟶
   exact congrArg (fun φ : (simplicialRelative disks β).cycles n ⟶ _ ↦
     φ (simplicialCellCycle disks β j)) (homologyπ_naturality (comparisonMap disks β) n)
 
+theorem exists_basis_realizedCoverRelativeHomology (β : TopCat.toSSet.obj Y ⟶ BG G)
+    (hX : FiniteCellAssembly.Model X) :
+    ∃ basis : Module.Basis J (MonoidAlgebra ℤ G) ((realizedCoverRelative disks β).homology n),
+      ∀ j, basis j = (realizedCoverRelative disks β).homologyπ n (realizedCoverCellCycle disks β j) :=
+  exists_basis_realizedCoverRelativeHomology_of_counit disks β (counit_he_of_model hX)
+
 /-- The relative homology of the actual covered pushout vanishes in every other degree. -/
-theorem isZero_realizedCoverRelativeHomology (β : TopCat.toSSet.obj Y ⟶ BG G)
-    (hX : FiniteCellAssembly.Model X) (k : ℕ) (hk : k ≠ n) :
+theorem isZero_realizedCoverRelativeHomology_of_counit (β : TopCat.toSSet.obj Y ⟶ BG G)
+    (hX : AttachmentHomotopy.HE (sSetTopAdj.counit.app X).hom) (k : ℕ) (hk : k ≠ n) :
     IsZero ((realizedCoverRelative disks β).homology k) := by
-  have := quasiIso_comparisonMap disks β hX
+  have := quasiIso_comparisonMap_of_counit disks β hX
   have : IsIso (homologyMap (comparisonMap disks β) k) :=
     (quasiIsoAt_iff_isIso_homologyMap _ _).1 inferInstance
   exact (isZero_liftedAttachmentHomology disks (classifyingMapOfTarget disks β) k hk).of_iso
     (asIso (homologyMap (comparisonMap disks β) k)).symm
+
+theorem isZero_realizedCoverRelativeHomology (β : TopCat.toSSet.obj Y ⟶ BG G)
+    (hX : FiniteCellAssembly.Model X) (k : ℕ) (hk : k ≠ n) :
+    IsZero ((realizedCoverRelative disks β).homology k) :=
+  isZero_realizedCoverRelativeHomology_of_counit disks β (counit_he_of_model hX) k hk
 
 end
 
