@@ -47,8 +47,8 @@ printed p. 718).
 * **Public skeleton-retraction receiver for all `n : ℕ`**:
   - `exists_skeleton_retraction_of_hasHomotopyDimensionLE` and
     `exists_skeleton_retraction_of_isHomotopyRetractOfCWComplex`: extract the canonical homotopy
-    retraction `|X| ⟶ |X.skeleton (n + 1)| ⟶ |X|` for use in the remaining `n = 1` and
-    Wall `n ≥ 3` steps.
+    retraction `|X| ⟶ |X.skeleton (n + 1)| ⟶ |X|` for the dimension-one argument in
+    `SpaceHomotopyDimensionOne` and the `n ≥ 3` argument in `WallSkeletonCW`.
 -/
 
 public section
