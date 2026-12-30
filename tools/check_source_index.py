@@ -20,7 +20,8 @@ HEADING = re.compile(
 
 LEDGER = Path(__file__).resolve().parents[1] / "docs" / "ledger.csv"
 SOURCE_FIELDS = ("ref", "kind", "subsection", "pdf_page", "printed_page")
-STATUSES = {"reused", "proved", "planned", "blocked", "refuted"}
+SCOPE_STATUSES = {"excluded", "deferred", "external"}
+STATUSES = {"reused", "proved", "planned", "blocked", "refuted"} | SCOPE_STATUSES
 
 
 def reference_key(ref):
@@ -68,6 +69,17 @@ def read_ledger(file):
     return ledger
 
 
+def check_dispositions(ledger, decisions):
+    approved = {(d["ref"], d["decision"]) for d in decisions
+                if d["edition"] == "April 2017" and d["aspect"].strip() and d["decision_issue"].strip()}
+    for row in ledger:
+        ref, status = row["ref"], row["status"]
+        if status in SCOPE_STATUSES and (ref, status) not in approved:
+            raise SystemExit(f"{ref}: no matching April 2017 scope decision for {status}.")
+        if status in SCOPE_STATUSES | {"blocked"} and not row["notes"].strip():
+            raise SystemExit(f"{ref}: {status} requires an explanation.")
+
+
 def main():
     if len(sys.argv) != 2:
         raise SystemExit("Usage: python3 tools/check_source_index.py <pdf filename or ->")
@@ -75,6 +87,8 @@ def main():
     rows = source_rows(pdf)
     with LEDGER.open(newline="", encoding="utf-8") as file:
         ledger = read_ledger(file)
+    with LEDGER.with_name("scope-decisions.csv").open(newline="", encoding="utf-8-sig") as file:
+        check_dispositions(ledger, csv.DictReader(file))
     metadata = [tuple(row[field] for field in SOURCE_FIELDS) for row in ledger]
     if metadata != rows:
         raise SystemExit("The extracted source metadata differs from docs/ledger.csv.")

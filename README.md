@@ -7,7 +7,19 @@ identified as the latest edition on the [author's IAS homepage](https://www.math
 
 The [source ledger](docs/ledger.csv) lists 1,730 numbered items in order, with
 the subsection, PDF page, and printed page. PDF pages are one-based. `planned`
-includes partial work. `blocked` records a specific unresolved prerequisite.
+covers outstanding work, including partial results. Use `blocked` when an
+unresolved prerequisite prevents completion. Name it in the notes, even if a
+different clause of the same item has a scope decision.
+
+Use `excluded`, `deferred` or `external` only when the remaining work falls
+within a matching [scope decision](docs/scope-decisions.csv) for this edition.
+These dispositions record an omission, a postponement or an outside premise,
+respectively. Preserve declarations for the parts already checked. A decision
+about one clause leaves the other clauses in scope. Revisit the row if the
+decision changes or the missing input becomes available.
+
+Every item stays in the coverage denominator. A ledger with no `planned` rows
+can still contain open prerequisites and conditional results.
 Only `reused` and `proved` count toward Lean coverage of the full printed item.
 `refuted` records a counterexample to at least one printed assertion. Identify
 the failed clause and give the example or a reference in `notes`. Distinguish

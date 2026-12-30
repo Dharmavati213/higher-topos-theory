@@ -27,7 +27,8 @@ PR = re.compile(r"(?:\bBook\s*#|(?<![\w/-])(?:higher-category-formalization/)?"
 GAP = re.compile(
     r"\b(?:missing|remains?|pending|still|kept planned|only|conditional|open|"
     r"not (?:yet )?(?:proved|formalized|implemented|covered)|unproved|requires?)\b", re.I)
-COLUMNS = ["proved", "reused", "planned with names", "planned without names", "blocked", "refuted"]
+COLUMNS = ["proved", "reused", "planned with names", "planned without names", "blocked", "refuted",
+           "excluded", "deferred", "external"]
 
 
 def snapshot(ref):
@@ -128,6 +129,11 @@ def report(sha, rows, live=False, other=None):
             elif sentence not in new["notes"]:
                 hint = " · wording absent in comparison (" + bucket(new) + ")"
         yield f"- {item(row)} · {state}{hint} — {plain(sentence)}"
+    if counts["blocked"]:
+        yield "\n## Blocked items\n"
+        for r in rows:
+            if r["status"] == "blocked":
+                yield f"- {item(r)} — {plain(sentences(r['notes'])[0])}"
     yield "\n## Planned rows listing declarations\n"
     yield ("Names can point to definitions, variants or supporting results. "
            "The excerpts are search hints from the ledger. Read the linked note for full scope.\n")
