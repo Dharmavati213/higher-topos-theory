@@ -10,6 +10,15 @@ def row(notes, state="planned", decl="A"):
 
 
 class HandoffTests(unittest.TestCase):
+    def test_dispositions_keep_the_full_denominator(self):
+        rows = [dict(row("Missing comparison.", status), ref=f"1.1.1.{i}")
+                for i, status in enumerate(("proved", "blocked", "external", "deferred", "excluded"), 1)]
+        text = "\n".join(h.report("base", rows))
+        self.assertIn("1/5 (20.0%)", text)
+        self.assertIn("## Blocked items", text)
+        self.assertIn("Missing comparison.", text)
+        self.assertTrue(all(h.bucket(r) in h.COLUMNS for r in rows))
+
     def test_invalid_snapshots_do_not_produce_coverage(self):
         header = 'ref,kind,subsection,pdf_page,printed_page,status,lean_declarations,notes\n'
         good = '1.1.1.1,Example,1.1.1,20,2,proved,X,ok\n'

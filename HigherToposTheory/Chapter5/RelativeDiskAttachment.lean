@@ -136,7 +136,7 @@ open HomotopicalAlgebra in
 open scoped TopCat in
 set_option backward.isDefEq.respectTransparency false in
 /-- The actual Book pushout, reindexed along its realized simplex boundary arrow. -/
-def actualDiskAttachment [Finite J] :
+def arbitraryDiskAttachment :
     AttachCells.{u} (TopCat.RelativeCWComplex.basicCell n) (oldIn disks) := by
   let c : AttachCells.{u} (fun _ : Unit => toTop.map (simplexDiskPair.{u} n).hom) (oldIn disks) :=
     { ι := J
@@ -149,9 +149,15 @@ def actualDiskAttachment [Finite J] :
       hm := fun _ => by apply ConcreteCategory.hom_ext; intro x; rfl
       g₁ := TopCat.ofHom (FiniteFamily.sigMap (fun j => (disks j).left.hom))
       g₂ := pushout.inr _ _
-      isPushout := (stage disks).square.flip }
+      isPushout := IsPushout.of_hasPushout _ _ }
   exact c.reindexCellTypes (TopCat.RelativeCWComplex.basicCell n) id
     (fun _ => RealizedSimplex.boundaryArrowIso n)
+
+open HomotopicalAlgebra in
+/-- A finite family is a special case of the same pushout. -/
+def actualDiskAttachment [Finite J] :
+    AttachCells.{u} (TopCat.RelativeCWComplex.basicCell n) (oldIn disks) :=
+  arbitraryDiskAttachment disks
 
 /-- The simplex charts carry the boundary and interior of each disk to the marking pair. -/
 def mark [Finite J] : Mark (stage disks) where

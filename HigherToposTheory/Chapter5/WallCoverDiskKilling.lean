@@ -1746,10 +1746,10 @@ theorem dominatedWallStepAttachmentProvider_of_isCompactObject
 if `H_k(liftedCylinderRelativeChains f α) = 0` for all `k ≠ m + 1` and `lift : J → ...`
 realizes a `ℤ[G]`-basis of `H_{m+1}(liftedCylinderRelativeChains f α)`, then attaching the
 projected cylinder disks kills `H_k(homotopyCofiber ...)` for **every `k : ℕ`**. -/
-theorem isZero_attachmentCoverCone_of_basisLifts
+theorem isZero_attachmentCoverCone_of_basisLifts_of_counit
     {G : Type u} [Group G] {A X : SSet.{u}} (f : A ⟶ X)
     (β : TopCat.toSSet.obj (toTop.obj X) ⟶ BG G)
-    (hModel : FiniteCellAssembly.Model (toTop.obj A))
+    (hModel : AttachmentHomotopy.HE (sSetTopAdj.counit.app (toTop.obj A)).hom)
     (hCoverA : SimplyConnectedSpace (toTop.obj (simplicialCover (f ≫ sSetTopAdj.unit.app X ≫ β))))
     (hCoverX : SimplyConnectedSpace (toTop.obj (simplicialCover (sSetTopAdj.unit.app X ≫ β))))
     {m : ℕ}
@@ -1779,12 +1779,12 @@ theorem isZero_attachmentCoverCone_of_basisLifts
   let T := coverNormalizedTriple i j γ
   have hT : T.ShortExact := coverNormalizedTriple_shortExact i j γ
   have hInnerZero : ∀ l, l ≠ m + 1 → IsZero (T.X₁.homology l) := fun l hl ↦
-    (isZero_realizedCoverRelativeHomology disks β' hModel l hl).of_iso
+    (isZero_realizedCoverRelativeHomology_of_counit disks β' hModel l hl).of_iso
       (innerToRealizedIso f β disks l)
   have hFullZero : ∀ l, l ≠ m + 1 → IsZero (T.X₂.homology l) := fun l hl ↦
     (hOther l hl).of_iso (realizedPairCokernelIso f β disks l)
   -- Show `homologyMap T.f (m + 1)` is an isomorphism by comparing `ℤ[G]`-bases!
-  obtain ⟨bReal, hbReal⟩ := exists_basis_realizedCoverRelativeHomology disks β' hModel
+  obtain ⟨bReal, hbReal⟩ := exists_basis_realizedCoverRelativeHomology_of_counit disks β' hModel
   let bInner : Module.Basis J (MonoidAlgebra ℤ G) (T.X₁.homology (m + 1)) :=
     bReal.map (innerToRealizedIso f β disks (m + 1)).symm.toLinearEquiv
   choose g_unit hg_unit using fun a ↦
@@ -1840,6 +1840,30 @@ theorem isZero_attachmentCoverCone_of_basisLifts
     · refine hT.exactAt_X₃ k ⟨fun _ _ _ ↦ (hFullZero k hk1).eq_of_src _ _⟩ fun l hl ↦ ?_
       change l + 1 = k at hl
       exact ⟨fun _ _ _ ↦ (hInnerZero l (by omega)).eq_of_tgt _ _⟩
+
+theorem isZero_attachmentCoverCone_of_basisLifts
+    {G : Type u} [Group G] {A X : SSet.{u}} (f : A ⟶ X)
+    (β : TopCat.toSSet.obj (toTop.obj X) ⟶ BG G)
+    (hModel : FiniteCellAssembly.Model (toTop.obj A))
+    (hCoverA : SimplyConnectedSpace (toTop.obj (simplicialCover (f ≫ sSetTopAdj.unit.app X ≫ β))))
+    (hCoverX : SimplyConnectedSpace (toTop.obj (simplicialCover (sSetTopAdj.unit.app X ≫ β))))
+    {m : ℕ}
+    (hOther : ∀ k, k ≠ m + 1 →
+      IsZero ((liftedCylinderRelativeChains f (sSetTopAdj.unit.app X ≫ β)).homology k))
+    {J : Type u}
+    (basis : Module.Basis J (MonoidAlgebra ℤ G)
+      ((liftedCylinderRelativeChains f (sSetTopAdj.unit.app X ≫ β)).homology (m + 1)))
+    (lift : J → RealizedRelativeDisk
+      (realizedPairArrow (simplicialCover.liftedMappingCylinderPair f (sSetTopAdj.unit.app X ≫ β)))
+      (m + 1))
+    (hBasis : ∀ j, liftedDiskClassMod f (sSetTopAdj.unit.app X ≫ β) (lift j) = basis j) :
+    let α := sSetTopAdj.unit.app X ≫ β
+    let disks := fun j ↦ projectLiftedCylinderDisk f α (lift j)
+    ∀ k,
+      IsZero ((homotopyCofiber (coverNormalizedChainComplexMap
+        (TopCat.toSSet.map (extend disks))
+        (TopCat.toSSet.map (RealizedMappingCylinder.projection f) ≫ β))).homology k) :=
+  isZero_attachmentCoverCone_of_basisLifts_of_counit f β (counit_he_of_model hModel) hCoverA hCoverX hOther basis lift hBasis
 
 end
 
