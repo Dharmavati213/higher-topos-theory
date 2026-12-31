@@ -154,7 +154,9 @@ the explicit hypothesis `TerminalBaseProperConverse` ranges over **all** geometr
 `p : 𝒳 ⟶ 𝒮` into spaces (Martini–Wolf, arXiv:2311.08051v3, Theorem A / Proposition 3.3.1,
 tracked under HTT Remark 7.3.1.5 / Hub `#3903`), and the pointwise and enough-points-domain
 results proved in this module do **not** establish `TerminalBaseProperConverse`. Row `7.3.4.13`
-in `docs/ledger.csv` therefore remains `planned`.
+in `docs/ledger.csv` therefore remains `deferred` (scope decision: only the alternative deduction
+of 7.3.4.11 from 7.3.4.12 via the deferred converse of Remark 7.3.1.5 is deferred; see
+`docs/scope-decisions.csv`, Hub `#5290`).
 
 ## Attribution
 
