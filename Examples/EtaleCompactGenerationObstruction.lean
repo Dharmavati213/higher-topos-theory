@@ -144,7 +144,7 @@ theorem trivial_action_u12_over_u4 :
 
 end MixedOrderControl
 
-/-! ### 3. `Spec(𝔽_q)` `cyclicOrbitSheaves` obstruction -/
+/-! ### 3. Cyclic orbit site `cyclicOrbitSheaves` obstruction -/
 
 section CyclicOrbitToposExample
 
@@ -169,7 +169,7 @@ example (hMiller : CyclicOrbitMillerDescent) {P : cyclicOrbitSheaves _⦋0⦌} :
 
 end CyclicOrbitToposExample
 
-/-! ### 4. `𝔸¹_ℂ` Kummer `ℓ = 3` cover & partial-labeling detector (`@u9lyfish` `#8128089877`) -/
+/-! ### 4. Complex-point `𝔸¹_ℂ` Kummer `ℓ = 3` cover & partial-labeling detector (`@u9lyfish` `#8128089877`) -/
 
 section KummerAffineLineExamples
 
@@ -232,7 +232,7 @@ example : Nonempty ((KummerDetector 3 (Multiplicative (ZMod 3)) 0).obj (op ⦋0�
 
 end KummerAffineLineExamples
 
-/-! ### 5. Positive site contrast (`Discrete PUnit`) and chart-varying étale criterion -/
+/-! ### 5. Positive site contrast (`Discrete PUnit`) and bundled abstract chart criterion -/
 
 section SiteContrasts
 

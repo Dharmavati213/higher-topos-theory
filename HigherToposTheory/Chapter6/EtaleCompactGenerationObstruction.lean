@@ -536,13 +536,13 @@ theorem not_chartDetectorObstruction_punit :
 
 end AbstractChartObstruction
 
-/-! ### Section 2: Finite-field `Spec(𝔽_q)` / `G = ℤ̂` transitive cyclic orbit site (`@Yonoha`) -/
+/-! ### Section 2: Transitive cyclic profinite orbit site `Orbit` (intended connected model for `Spec(𝔽_q)` / `G = ℤ̂`, `@Yonoha`) -/
 
 section CyclicOrbitSite
 
-/-- An object of the transitive cyclic profinite orbit site `Orbit` for `Spec(𝔽_q)`
-(`G = ℤ̂`, `U_a = ℤ̂ / a ℤ̂` for `a > 0`), adapted from `@Yonoha`
-`#4081#issuecomment-8043090535`. -/
+/-- An object of the transitive cyclic profinite orbit site `Orbit` (intended connected model for
+`Spec(𝔽_q)`, `G = ℤ̂`, `U_a = ℤ̂ / a ℤ̂` for `a > 0`; the étale-site comparison is not formalized
+here), adapted from `@Yonoha` `#4081#issuecomment-8043090535`. -/
 abbrev Orbit : Type := { n : ℕ // 0 < n }
 
 /-- A morphism `U_b ⟶ U_a` in `Orbit`: divisibility `a ∣ b` together with the shift `t : Fin a`
@@ -825,7 +825,7 @@ theorem any_nonempty_sieve_contains_refinement {b a c : Orbit} (f : b ⟶ a) (g 
     Factors f (lcmProjection b c ≫ g) :=
   (pullback_principal f g (lcmProjection b c)).2 ⟨𝟙 _, Category.id_comp _⟩
 
-/-- The terminal orbit `U_1 = ℤ̂ / ℤ̂` (representing `Spec(𝔽_q)`). -/
+/-- The terminal orbit `U_1 = ℤ̂ / ℤ̂` (intended to model `Spec(𝔽_q)`). -/
 abbrev terminalOrbit : Orbit := ⟨1, Nat.one_pos⟩
 
 /-- Every orbit `U_a` admits a unique morphism to `terminalOrbit`. -/
@@ -2001,24 +2001,28 @@ theorem chartDetectorObstruction_cyclicOrbit (hMiller : CyclicOrbitMillerDescent
     rw [hk]; rfl
   exact ⟨hStageEq ▸ edge⟩
 
-/-- **HTT Remark 6.5.4.6 (partial — `Spec(𝔽_q)` finite-field étale compact-object obstruction)**:
-under `CyclicOrbitMillerDescent`, every compact object of `cyclicOrbitSheaves` is initial. -/
+/-- **HTT Remark 6.5.4.6 (partial — cyclic orbit site compact-object obstruction)**:
+under the stage-sheafhood hypothesis `CyclicOrbitMillerDescent`, every compact object of
+`cyclicOrbitSheaves` is initial. (The comparison between `cyclicOrbitSheaves` and the étale
+`∞`-topos of `Spec(𝔽_q)` remains open.) -/
 theorem isInitial_of_isCompactObject_cyclicOrbitSheaves (hMiller : CyclicOrbitMillerDescent)
     {P : cyclicOrbitSheaves _⦋0⦌} (hP : IsCompactObject.{1, 0} P) :
     IsInitial cyclicOrbitSheaves P :=
   isInitial_of_isCompactObject_of_chartObstruction cyclicOrbitTopology
     bot_not_mem_cyclicOrbitTopology (chartDetectorObstruction_cyclicOrbit hMiller) hP
 
-/-- **HTT Remark 6.5.4.6 (partial — `Spec(𝔽_q)` compactness iff initial)**:
-under `CyclicOrbitMillerDescent`, an object of `cyclicOrbitSheaves` is compact iff it is initial. -/
+/-- **HTT Remark 6.5.4.6 (partial — cyclic orbit site compactness iff initial)**:
+under the stage-sheafhood hypothesis `CyclicOrbitMillerDescent`, an object of `cyclicOrbitSheaves`
+is compact iff it is initial. -/
 theorem isCompactObject_iff_isInitial_cyclicOrbitSheaves (hMiller : CyclicOrbitMillerDescent)
     {P : cyclicOrbitSheaves _⦋0⦌} :
     IsCompactObject.{1, 0} P ↔ IsInitial cyclicOrbitSheaves P :=
   isCompactObject_iff_isInitial_of_chartObstruction cyclicOrbitTopology
     bot_not_mem_cyclicOrbitTopology (chartDetectorObstruction_cyclicOrbit hMiller)
 
-/-- **HTT Remark 6.5.4.6 (partial — `Spec(𝔽_q)` non-compactness of final objects)**:
-under `CyclicOrbitMillerDescent`, no final object of `cyclicOrbitSheaves` is compact. -/
+/-- **HTT Remark 6.5.4.6 (partial — cyclic orbit site non-compactness of final objects)**:
+under the stage-sheafhood hypothesis `CyclicOrbitMillerDescent`, no final object of
+`cyclicOrbitSheaves` is compact. -/
 theorem not_isCompactObject_of_isFinal_cyclicOrbitSheaves (hMiller : CyclicOrbitMillerDescent)
     {t : cyclicOrbitSheaves _⦋0⦌} (ht : IsFinal cyclicOrbitSheaves t) :
     ¬ IsCompactObject.{1, 0} t :=
@@ -2039,7 +2043,7 @@ theorem not_isCompactlyGeneratedQuasicategory_cyclicOrbitSheaves
 
 end CyclicOrbitSite
 
-/-! ### Section 3: Partial-labeling join poset and `𝔸¹_ℂ` Kummer `ℓ`-th root cover (`@u9lyfish`) -/
+/-! ### Section 3: Partial-labeling join poset, complex-point `𝔸¹_ℂ` Kummer `ℓ`-th root calculations, and bundled abstract criterion (`@u9lyfish`) -/
 
 section PartialLabelingAndKummer
 
@@ -2197,15 +2201,15 @@ theorem isEmpty_partialLabelingNerve_fixedPoints {G T : Type u} [Group G] [MulAc
     congrArg (fun τ : (partialLabelingNerve T n).obj k ↦ τ.obj 0) (hσ g)
   exact not_fixed_partialLabeling_of_free hFree hg n (σ.obj 0) h0
 
-/-! #### Concrete `𝔸¹_ℂ` Kummer `ℓ`-th root cover (`@u9lyfish` `#4081#issuecomment-8128089877`) -/
+/-! #### Concrete complex-point (`ℂ`) Kummer `ℓ`-th root cover over `𝔸¹_ℂ` (`@u9lyfish` `#4081#issuecomment-8128089877`) -/
 
-/-- The punctured affine open `D(x) ⊆ 𝔸¹_ℂ = ℂ`. -/
+/-- The punctured complex-point open `D(x) ⊆ ℂ`. -/
 @[expose] def affineLineOpenZero : Set ℂ := Set.ofPred (fun x : ℂ ↦ x ≠ 0)
 
-/-- The punctured affine open `D(x + 1) ⊆ 𝔸¹_ℂ = ℂ`. -/
+/-- The punctured complex-point open `D(x + 1) ⊆ ℂ`. -/
 @[expose] def affineLineOpenNegOne : Set ℂ := Set.ofPred (fun x : ℂ ↦ x + 1 ≠ 0)
 
-/-- `D(x)` and `D(x + 1)` jointly cover `𝔸¹_ℂ` (`x = 0` and `x + 1 = 0` cannot both hold). -/
+/-- `D(x)` and `D(x + 1)` jointly cover `ℂ` (`x = 0` and `x + 1 = 0` cannot both hold). -/
 theorem affineLine_kummer_jointly_cover :
     affineLineOpenZero ∪ affineLineOpenNegOne = Set.univ := by
   ext x
@@ -2218,27 +2222,29 @@ theorem affineLine_kummer_jointly_cover :
   · left
     exact hx
 
-/-- `D(x)` misses the origin `0 ∈ 𝔸¹_ℂ`. -/
+/-- `D(x)` misses the origin `0 ∈ ℂ`. -/
 theorem zero_not_mem_affineLineOpenZero : (0 : ℂ) ∉ affineLineOpenZero := by
   simp [affineLineOpenZero, Set.mem_ofPred_eq]
 
-/-- `D(x + 1)` misses `-1 ∈ 𝔸¹_ℂ`. -/
+/-- `D(x + 1)` misses `-1 ∈ ℂ`. -/
 theorem neg_one_not_mem_affineLineOpenNegOne : (-1 : ℂ) ∉ affineLineOpenNegOne := by
   simp [affineLineOpenNegOne, Set.mem_ofPred_eq]
 
-/-- The Kummer `ℓ`-th root étale cover `{(x, y) | x ≠ 0, y^ℓ = x}` over `D(x) ⊆ 𝔸¹_ℂ`. -/
+/-- The complex-point Kummer `ℓ`-th root cover `{(x, y) ∈ ℂ × ℂ | x ≠ 0, y^ℓ = x}` over
+`D(x) ⊆ ℂ`. -/
 @[expose] def KummerCoverZero (ℓ : ℕ) : Type :=
   { p : ℂ × ℂ // p.1 ≠ 0 ∧ p.2 ^ ℓ = p.1 }
 
-/-- The Kummer `ℓ`-th root étale cover `{(x, z) | x + 1 ≠ 0, z^ℓ = x + 1}` over `D(x + 1) ⊆ 𝔸¹_ℂ`. -/
+/-- The complex-point Kummer `ℓ`-th root cover `{(x, z) ∈ ℂ × ℂ | x + 1 ≠ 0, z^ℓ = x + 1}` over
+`D(x + 1) ⊆ ℂ`. -/
 @[expose] def KummerCoverNegOne (ℓ : ℕ) : Type :=
   { p : ℂ × ℂ // p.1 + 1 ≠ 0 ∧ p.2 ^ ℓ = p.1 + 1 }
 
-/-- The combined two-chart Kummer étale cover `KummerCoverZero ℓ ⊕ KummerCoverNegOne ℓ → 𝔸¹_ℂ`. -/
+/-- The combined two-chart complex-point Kummer cover `KummerCoverZero ℓ ⊕ KummerCoverNegOne ℓ → ℂ`. -/
 abbrev KummerTotalCover (ℓ : ℕ) : Type :=
   KummerCoverZero ℓ ⊕ KummerCoverNegOne ℓ
 
-/-- Projection of the combined Kummer étale cover to `𝔸¹_ℂ = ℂ`. -/
+/-- Projection of the combined complex-point Kummer cover to `ℂ`. -/
 @[expose] def kummerTotalProj (ℓ : ℕ) : KummerTotalCover ℓ → ℂ :=
   Sum.elim (fun p ↦ p.1.1) (fun q ↦ q.1.1)
 
