@@ -202,3 +202,16 @@ from standard input.
 set -o pipefail
 curl -fsSL https://www.math.ias.edu/~lurie/papers/HTT.pdf | python3 tools/check_source_index.py -
 ```
+
+## License and citation
+
+For original work owned by the project maintainers, choose either the
+[MIT License](LICENSE-MIT) or the [Apache License, Version 2.0](LICENSE-APACHE).
+The [grant](LICENSE) covers that work in every revision, including earlier
+commits without these files. Other contributors and third parties retain
+their rights. Check source notices and [upstream licenses](LICENSES/) in
+the revision you use.
+
+When adapting proofs, we recommend citing the full commit SHA, the declarations
+used and the original mathematical source. Follow the attribution requirements
+of each applicable license.
