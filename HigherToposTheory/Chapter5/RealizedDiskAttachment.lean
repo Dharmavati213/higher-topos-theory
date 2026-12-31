@@ -183,13 +183,16 @@ theorem realizeComparison_cell (j : J) :
   intro x
   exact glue_r _ _ _ (⟨j, x⟩ : Σ _ : J, toTop.obj (simplexDiskPair n).right)
 
-theorem realizeComparison_he (hX : Model X) : HE (realizeComparison disks).hom := by
+theorem realizeComparison_he_of_counit (hX : AttachmentHomotopy.HE (sSetTopAdj.counit.app X).hom) : HE (realizeComparison disks).hom := by
   rw [realizeComparison, TopCat.hom_comp]
   apply he_comp
   · exact (he_iff_nonempty_homotopyEquiv _).mpr
       ⟨(TopCat.homeoOfIso (realizedPushout disks).isoPushout).toHomotopyEquiv, rfl⟩
   · exact attachmentBase_he _ _ _ _ (counit_attaching disks) hep_diskInclusion
-      (counit_he_of_model hX)
+      hX
+
+theorem realizeComparison_he (hX : Model X) : HE (realizeComparison disks).hom :=
+  realizeComparison_he_of_counit disks (counit_he_of_model hX)
 
 end
 

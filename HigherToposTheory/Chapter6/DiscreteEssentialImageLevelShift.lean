@@ -18,6 +18,7 @@ import HigherToposTheory.Chapter2.LowKanTruncation
 import HigherToposTheory.Chapter2.PathSpaceTruncation
 import HigherToposTheory.Chapter5.TruncatedMorphisms
 import LeanFormalizations.Quasicategories.CylinderMappingComponents
+import LeanFormalizations.Quasicategories.EquivalenceCoreCategoricalEquivalence
 import LeanFormalizations.Quasicategories.KanCategoricalEquivalences
 
 /-!
@@ -295,175 +296,6 @@ theorem isNTopos_one_truncatedObjects_zero {Y : SSet.{u + 1}}
     IsNTopos.{u, u + 1} 1 (truncatedObjects 0 Y : SSet.{u + 1}) := by
   simpa only [Nat.cast_one, sub_self] using hY.isNTopos_truncatedObjects 1
 
-private theorem isIso_homMk_of_invStruct {C : SSet.{u}} [C.Quasicategory]
-    {x y : C _⦋0⦌} {e : C.Edge x y} (I : e.InvStruct) :
-    IsIso (HomotopyCategory.homMk e) :=
-  ⟨⟨HomotopyCategory.homMk I.inv,
-    (HomotopyCategory.homMk_comp_homMk I.homInvId).trans (HomotopyCategory.homMk_id _),
-    (HomotopyCategory.homMk_comp_homMk I.invHomId).trans (HomotopyCategory.homMk_id _)⟩⟩
-
-private theorem isIso_homMk_of_eq {C : SSet.{u}} [C.Quasicategory]
-    {x y x' y' : C _⦋0⦌} {e : C.Edge x y} {e' : C.Edge x' y'}
-    (h : IsIso (HomotopyCategory.homMk e))
-    (hx : x = x') (hy : y = y') (he : e.edge = e'.edge) :
-    IsIso (HomotopyCategory.homMk e') := by
-  subst hx; subst hy
-  have hEq : e = e' := Edge.ext he
-  rwa [← hEq]
-
-/-- Every edge in the product `K ⊗ Δ[1]` maps to an equivalence in `C` whenever `H : C ⊗ Δ[1] ⟶ C`
-starts at `𝟙 C`, ends at a functor `g : C ⟶ C`, and has invertible vertex edges `H(v, -)`,
-and `K` is the equivalence core of `C`. -/
-private theorem range_core_homotopy_le_equivalenceCore {C : SSet.{u}} [C.Quasicategory]
-    {g : C ⟶ C} {H : C ⊗ Δ[1] ⟶ C}
-    (h₀ : SSet.ι₀ ≫ H = 𝟙 C) (h₁ : SSet.ι₁ ≫ H = g)
-    (hInv : ∀ v : C _⦋0⦌, Nonempty (Edge.mk' (cylinderEdge H v)).InvStruct) :
-    Subcomplex.range (((equivalenceCore C).ι ▷ (Δ[1] : SSet.{u})) ≫ H) ≤ equivalenceCore C := by
-  let K := equivalenceCore C
-  let F : (K : SSet.{u}) ⊗ (Δ[1] : SSet.{u}) ⟶ C := (K.ι ▷ (Δ[1] : SSet.{u})) ≫ H
-  refine (isGreatest_equivalences_equivalenceCore C).2 ?_
-  rintro ⟨_, ⟨⟨eK, eI⟩, rfl⟩⟩
-  change IsIso (HomotopyCategory.homMk (Edge.mk' (F.app (op ⦋1⦌) (eK, eI))))
-  have heK : IsIso (HomotopyCategory.homMk (Edge.mk' (K.ι.app (op ⦋1⦌) eK))) :=
-    (edge_mem_equivalenceCore_iff_isIso_homMk _).mp eK.property
-  let c0 : (Δ[1] : SSet.{u}) _⦋1⦌ :=
-    (SSet.const (stdSimplex.obj₀Equiv.symm (0 : Fin 2)) : C ⟶ Δ[1]).app (op ⦋1⦌) (K.ι.app (op ⦋1⦌) eK)
-  let c1 : (Δ[1] : SSet.{u}) _⦋1⦌ :=
-    (SSet.const (stdSimplex.obj₀Equiv.symm (1 : Fin 2)) : C ⟶ Δ[1]).app (op ⦋1⦌) (K.ι.app (op ⦋1⦌) eK)
-  let id1 : (Δ[1] : SSet.{u}) _⦋1⦌ := SSet.yonedaEquiv (𝟙 (Δ[1] : SSet.{u}))
-  have hc0_apply (i : Fin 2) : c0 i = 0 := rfl
-  have hc1_apply (i : Fin 2) : c1 i = 1 := rfl
-  have hid1_apply (i : Fin 2) : id1 i = i := rfl
-  -- Every 1-simplex of `Δ[1]` is `0→0`, `1→1`, or `0→1`.
-  have hcases : eI = c0 ∨ eI = c1 ∨ eI = id1 := by
-    have h01 : eI 0 ≤ eI 1 := (stdSimplex.asOrderHom eI).monotone (by decide : (0 : Fin 2) ≤ 1)
-    match h0 : eI 0, h1 : eI 1 with
-    | 0, 0 =>
-      left; apply stdSimplex.ext; intro i; fin_cases i
-      · exact h0.trans (hc0_apply 0).symm
-      · exact h1.trans (hc0_apply 1).symm
-    | 0, 1 =>
-      right; right; apply stdSimplex.ext; intro i; fin_cases i
-      · exact h0.trans (hid1_apply 0).symm
-      · exact h1.trans (hid1_apply 1).symm
-    | 1, 0 =>
-      exfalso; rw [h0, h1] at h01; exact absurd h01 (by decide)
-    | 1, 1 =>
-      right; left; apply stdSimplex.ext; intro i; fin_cases i
-      · exact h0.trans (hc1_apply 0).symm
-      · exact h1.trans (hc1_apply 1).symm
-  have hF0 : F.app (op ⦋1⦌) (eK, c0) = K.ι.app (op ⦋1⦌) eK := by
-    have h := ConcreteCategory.congr_hom (congr_app h₀ (op ⦋1⦌)) (K.ι.app (op ⦋1⦌) eK)
-    exact h
-  have hF1 : F.app (op ⦋1⦌) (eK, c1) = g.app (op ⦋1⦌) (K.ι.app (op ⦋1⦌) eK) := by
-    have h := ConcreteCategory.congr_hom (congr_app h₁ (op ⦋1⦌)) (K.ι.app (op ⦋1⦌) eK)
-    exact h
-  rcases hcases with rfl | rfl | rfl
-  · -- Case `0 → 0`: the edge is `H(eK, 0) = eK`.
-    rw [hF0]
-    exact heK
-  · -- Case `1 → 1`: the edge is `H(eK, 1) = g(eK)`, which is an iso.
-    rw [hF1]
-    obtain ⟨I⟩ := edge_mem_equivalenceCore_iff.mp eK.property
-    exact isIso_homMk_of_invStruct ((I.map g).ofEq rfl)
-  · -- Case `0 → 1`: diagonal of the 2-simplex `(s₁ eK, (0 ≤ 0 ≤ 1))` factors as `(eK, 0→0)` followed by `(tgt eK, 0→1)`.
-    let b : (K : SSet.{u}) _⦋0⦌ := K.toSSet.δ 0 eK
-    let σK : (K : SSet.{u}) _⦋2⦌ := (K : SSet.{u}).σ 1 eK
-    let σI : (Δ[1] : SSet.{u}) _⦋2⦌ := stdSimplex.objMk
-      { toFun := fun i ↦ if i = 2 then 1 else 0
-        monotone' := fun i j hij ↦ by fin_cases i <;> fin_cases j <;> simp_all }
-    let σPair : ((K : SSet.{u}) ⊗ (Δ[1] : SSet.{u})) _⦋2⦌ := (σK, σI)
-    let σ : C _⦋2⦌ := F.app (op ⦋2⦌) σPair
-    have hδ₂ : C.δ 2 σ = K.ι.app (op ⦋1⦌) eK := by
-      have hnat := F.naturality_apply (SimplexCategory.δ (2 : Fin 3)).op σPair
-      have hK2 : (K : SSet.{u}).δ 2 σK = eK := by
-        have h := ConcreteCategory.congr_hom ((K : SSet.{u}).δ_comp_σ_succ (i := (1 : Fin 2))) eK
-        simpa [σK] using h
-      have hI2 : (Δ[1] : SSet.{u}).δ 2 σI = c0 := by
-        apply stdSimplex.ext; intro i; fin_cases i <;> rfl
-      change C.map (SimplexCategory.δ (2 : Fin 3)).op (F.app (op ⦋2⦌) σPair) = _
-      rw [← hnat]
-      change F.app (op ⦋1⦌) ((K : SSet.{u}).δ 2 σK, (Δ[1] : SSet.{u}).δ 2 σI) = _
-      rw [hK2, hI2, hF0]
-    have hδ₁ : C.δ 1 σ = F.app (op ⦋1⦌) (eK, id1) := by
-      have hnat := F.naturality_apply (SimplexCategory.δ (1 : Fin 3)).op σPair
-      have hK1 : (K : SSet.{u}).δ 1 σK = eK := by
-        have h := ConcreteCategory.congr_hom ((K : SSet.{u}).δ_comp_σ_self (i := (1 : Fin 2))) eK
-        simpa [σK] using h
-      have hI1 : (Δ[1] : SSet.{u}).δ 1 σI = id1 := by
-        apply stdSimplex.ext; intro i; fin_cases i <;> rfl
-      change C.map (SimplexCategory.δ (1 : Fin 3)).op (F.app (op ⦋2⦌) σPair) = _
-      rw [← hnat]
-      change F.app (op ⦋1⦌) ((K : SSet.{u}).δ 1 σK, (Δ[1] : SSet.{u}).δ 1 σI) = _
-      rw [hK1, hI1]
-    have hδ₀ : C.δ 0 σ = cylinderEdge H (K.ι.app (op ⦋0⦌) b) := by
-      have hnat := F.naturality_apply (SimplexCategory.δ (0 : Fin 3)).op σPair
-      have hK0 : (K : SSet.{u}).δ 0 σK = (K : SSet.{u}).σ 0 b := by
-        have hsim : (SimplexCategory.δ (0 : Fin 3) ≫ SimplexCategory.σ (1 : Fin 2)) =
-            SimplexCategory.σ (0 : Fin 1) ≫ SimplexCategory.δ (0 : Fin 2) := by
-          ext i; fin_cases i <;> rfl
-        have h := congrArg (fun φ : ⦋1⦌ ⟶ ⦋1⦌ ↦ (K : SSet.{u}).map φ.op eK) hsim
-        simpa [σK, b, SimplicialObject.δ, SimplicialObject.σ] using h
-      have hI0 : (Δ[1] : SSet.{u}).δ 0 σI = id1 := by
-        apply stdSimplex.ext; intro i; fin_cases i <;> rfl
-      change C.map (SimplexCategory.δ (0 : Fin 3)).op (F.app (op ⦋2⦌) σPair) = _
-      rw [← hnat]
-      change F.app (op ⦋1⦌) ((K : SSet.{u}).δ 0 σK, (Δ[1] : SSet.{u}).δ 0 σI) = _
-      rw [hK0, hI0]
-      change H.app (op ⦋1⦌) (K.ι.app (op ⦋1⦌) ((K : SSet.{u}).σ 0 b), id1) =
-        cylinderEdge H (K.ι.app (op ⦋0⦌) b)
-      have hσ : K.ι.app (op ⦋1⦌) ((K : SSet.{u}).σ 0 b) = C.σ 0 (K.ι.app (op ⦋0⦌) b) :=
-        K.ι.naturality_apply (SimplexCategory.σ (0 : Fin 1)).op b
-      rw [hσ]
-      unfold cylinderEdge
-      rw [SSet.yonedaEquiv_comp]
-      change H.app (op ⦋1⦌) (C.σ 0 (K.ι.app (op ⦋0⦌) b), id1) =
-        H.app (op ⦋1⦌) ((SSet.const (K.ι.app (op ⦋0⦌) b) : (Δ[1] : SSet.{u}) ⟶ C).app (op ⦋1⦌) id1,
-          id1)
-      have hconst : (SSet.const (K.ι.app (op ⦋0⦌) b) : (Δ[1] : SSet.{u}) ⟶ C).app (op ⦋1⦌) id1 =
-          C.map (SimplexCategory.σ (0 : Fin 1)).op (K.ι.app (op ⦋0⦌) b) := by
-        have hm : (stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})).app (op ⦋1⦌) id1 =
-            (Δ[0] : SSet.{u}).map (SimplexCategory.σ (0 : Fin 1)).op
-              (SSet.yonedaEquiv (𝟙 (Δ[0] : SSet.{u}))) := by
-          apply stdSimplex.ext; intro i; exact Fin.ext (by omega)
-        change (SSet.yonedaEquiv.symm (K.ι.app (op ⦋0⦌) b)).app (op ⦋1⦌)
-            ((stdSimplex.isTerminalObj₀.from (Δ[1] : SSet.{u})).app (op ⦋1⦌) id1) = _
-        rw [hm, (SSet.yonedaEquiv.symm (K.ι.app (op ⦋0⦌) b)).naturality_apply]
-        congr 1
-        exact SSet.yonedaEquiv.apply_symm_apply _
-      exact congrArg (fun x ↦ H.app (op ⦋1⦌) (x, id1)) hconst.symm
-    have hd01 : C.δ 1 (C.δ 0 σ) = C.δ 0 (C.δ 2 σ) := by
-      have h := ConcreteCategory.congr_hom
-        (C.δ_comp_δ (n := 0) (i := (0 : Fin 2)) (j := (1 : Fin 2)) (by decide)) σ
-      simpa using h.symm
-    have hd11 : C.δ 1 (C.δ 1 σ) = C.δ 1 (C.δ 2 σ) := by
-      have h := ConcreteCategory.congr_hom
-        (C.δ_comp_δ (n := 0) (i := (1 : Fin 2)) (j := (1 : Fin 2)) (by decide)) σ
-      simpa using h.symm
-    have hd00 : C.δ 0 (C.δ 1 σ) = C.δ 0 (C.δ 0 σ) := by
-      have h := ConcreteCategory.congr_hom
-        (C.δ_comp_δ (n := 0) (i := (0 : Fin 2)) (j := (0 : Fin 2)) (by decide)) σ
-      simpa using h
-    let e01 : C.Edge (C.δ 1 (C.δ 2 σ)) (C.δ 0 (C.δ 2 σ)) := Edge.mk' (C.δ 2 σ)
-    let e12 : C.Edge (C.δ 0 (C.δ 2 σ)) (C.δ 0 (C.δ 0 σ)) := (Edge.mk' (C.δ 0 σ)).ofEq hd01 rfl
-    let e02 : C.Edge (C.δ 1 (C.δ 2 σ)) (C.δ 0 (C.δ 0 σ)) := (Edge.mk' (C.δ 1 σ)).ofEq hd11 hd00
-    have hcomp : Edge.CompStruct e01 e12 e02 :=
-      { simplex := σ, d₂ := rfl, d₀ := rfl, d₁ := rfl }
-    have hEqComp : HomotopyCategory.homMk e01 ≫ HomotopyCategory.homMk e12 =
-        HomotopyCategory.homMk e02 :=
-      HomotopyCategory.homMk_comp_homMk hcomp
-    have : IsIso (HomotopyCategory.homMk e01) :=
-      isIso_homMk_of_eq heK (congrArg (C.δ 1) hδ₂.symm) (congrArg (C.δ 0) hδ₂.symm) hδ₂.symm
-    have : IsIso (HomotopyCategory.homMk e12) := by
-      obtain ⟨I⟩ := hInv (K.ι.app (op ⦋0⦌) b)
-      exact isIso_homMk_of_eq (isIso_homMk_of_invStruct I)
-        ((congrArg (C.δ 1) hδ₀.symm).trans hd01) (congrArg (C.δ 0) hδ₀.symm) hδ₀.symm
-    have hIso02 : IsIso (HomotopyCategory.homMk e02) := hEqComp ▸ inferInstance
-    exact isIso_homMk_of_eq hIso02
-      (hd11.symm.trans (congrArg (C.δ 1) hδ₁))
-      (hd00.symm.trans (congrArg (C.δ 0) hδ₁))
-      hδ₁
-
 /-- **Underlying homotopy type of `τ≤n X` is `(n + 1)`-truncated.** For any quasicategory `X`
 and `n ≥ -2`, the equivalence core (maximal sub-Kan complex) of `τ≤n X` is an
 `(n + 1)`-truncated Kan complex. In particular, `equivalenceCore (τ≤0 X)` is a `1`-truncated
@@ -475,51 +307,22 @@ theorem isHomotopyTruncated_equivalenceCore_truncatedObjects
   let T : SSet.{u} := truncatedObjects n X
   let K : SSet.{u} := equivalenceCore T
   let : K.KanComplex := equivalenceCore_kanComplex T
-  obtain ⟨A, r, hret, _, hH, hNA⟩ := truncatedObjects_exists_minimalModel_isNCategory (X := X) hn
-  let : (A : SSet.{u}).Quasicategory := hNA.quasicategory
-  let KA : SSet.{u} := equivalenceCore A
-  let : KA.KanComplex := equivalenceCore_kanComplex A
-  have hNKA : IsNCategory (n + 1) KA :=
-    isNCategory_of_subcomplex_quasicategory (by omega) hNA (equivalenceCore A)
-  -- Lift `A.ι` and `r` to the equivalence cores.
-  let i' : KA ⟶ K := (equivalenceCoreLiftEquiv KA T).symm ((equivalenceCore A).ι ≫ A.ι)
-  have hi' : i' ≫ (equivalenceCore T).ι = (equivalenceCore A).ι ≫ A.ι :=
-    (equivalenceCoreLiftEquiv KA T).apply_symm_apply _
-  let r' : K ⟶ KA := (equivalenceCoreLiftEquiv K A).symm ((equivalenceCore T).ι ≫ r)
-  have hr' : r' ≫ (equivalenceCore A).ι = (equivalenceCore T).ι ≫ r :=
-    (equivalenceCoreLiftEquiv K A).apply_symm_apply _
-  have hir : i' ≫ r' = 𝟙 KA := by
-    apply (cancel_mono (equivalenceCore A).ι).1
-    rw [Category.assoc, hr', ← Category.assoc, hi', Category.assoc, hret, Category.comp_id,
-      Category.id_comp]
-  -- Lift the deformation homotopy `H` to `K ⊗ Δ[1] ⟶ K`.
-  obtain ⟨H, h₀, h₁, _, _, hInv⟩ := hH
-  have hRange := range_core_homotopy_le_equivalenceCore (C := T) h₀ h₁
-    (fun v ↦ (hInv v).nonempty_invStruct)
-  let H' : K ⊗ (Δ[1] : SSet.{u}) ⟶ K := Subcomplex.lift (((equivalenceCore T).ι ▷ Δ[1]) ≫ H) hRange
-  have hH' : H' ≫ (equivalenceCore T).ι = ((equivalenceCore T).ι ▷ Δ[1]) ≫ H :=
-    Subcomplex.lift_ι _ _
-  have hH'₀ : SSet.ι₀ ≫ H' = 𝟙 K := by
-    apply (cancel_mono (equivalenceCore T).ι).1
-    rw [Category.assoc, hH', ← Category.assoc]
-    have hnat : SSet.ι₀ ≫ ((equivalenceCore T).ι ▷ (Δ[1] : SSet.{u})) =
-        (equivalenceCore T).ι ≫ SSet.ι₀ := by
-      simp [SSet.ι₀]
-    rw [hnat, Category.assoc, h₀, Category.comp_id, Category.id_comp]
-  have hH'₁ : SSet.ι₁ ≫ H' = r' ≫ i' := by
-    apply (cancel_mono (equivalenceCore T).ι).1
-    rw [Category.assoc, hH', ← Category.assoc]
-    have hnat : SSet.ι₁ ≫ ((equivalenceCore T).ι ▷ (Δ[1] : SSet.{u})) =
-        (equivalenceCore T).ι ≫ SSet.ι₁ := by
-      simp [SSet.ι₁]
-    rw [hnat, Category.assoc, h₁, Category.assoc, hi', ← Category.assoc, ← hr', Category.assoc]
-  have hi'_ce : SimplicialMap.IsCategoricalEquivalence i' :=
+  obtain ⟨D, f, hND, hf⟩ :=
+    truncatedObjects_exists_categoricalEquivalence_isNCategory (X := X) hn
+  let : D.Quasicategory := hND.quasicategory
+  let KD : SSet.{u} := equivalenceCore D
+  let : KD.KanComplex := equivalenceCore_kanComplex D
+  have hNKD : IsNCategory (n + 1) KD :=
+    isNCategory_of_subcomplex_quasicategory (by omega) hND (equivalenceCore D)
+  let coreMap : KD ⟶ K := equivalenceCoreMap f
+  have hCoreInverse : HasSimplicialHomotopyInverse coreMap :=
+    hasSimplicialHomotopyInverse_equivalenceCoreMap_of_categoricalEquivalences
+      hf.categoricalEquivalences
+  have hCoreEquiv : SimplicialMap.IsCategoricalEquivalence coreMap :=
     SimplicialMap.IsCategoricalEquivalence.of_categoricalEquivalences _
-      (categoricalEquivalences_of_retraction i' r' hir H' hH'₀ hH'₁ fun v ↦
-        edge_mem_equivalenceCore_iff.mp
-          (range_le_equivalenceCore_of_kanComplex (𝟙 K) _ ⟨cylinderEdge H' v, rfl⟩))
+      ((categoricalEquivalences_iff_hasSimplicialHomotopyInverse_of_kan coreMap).2 hCoreInverse)
   exact (kan_isHomotopyTruncated_iff_categoricallyEquivalentToNCategory (X := K)
-    (n := n + 1) (by omega)).2 ⟨KA, i', hNKA, hi'_ce⟩
+    (n := n + 1) (by omega)).2 ⟨KD, coreMap, hNKD, hCoreEquiv⟩
 
 /-- For any quasicategory `X`, the underlying homotopy type `equivalenceCore (τ≤0 X)` is
 `1`-truncated. -/
